@@ -255,3 +255,6 @@ El usuario pidió las dos pantallas así; respétalo.
 - **WhatsApp del negocio** (`mdOpenWhatsappForm`): "Guardar número" va abajo
   (`.sheet-actions`) y el número solo acepta los dígitos del país (México: 10) con
   `mdWaLimit()`; si pegan "+52 …" le quita la lada.
+- **Caja y corte** (`.cc2-hero`): la tarjeta de la caja abierta es blanca con borde y todo
+  en negro (`--ink`): icono, "Caja" y el monto. Ya no lleva verde.
+- El menú de las tres rayitas (`.vp-sheet button:active`) se pone gris claro al tocar, no verde.

@@ -4117,7 +4117,7 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .vp-sheet{ position:absolute; left:0; right:0; bottom:0; background:#fff; border-radius:26px 26px 0 0; padding:14px 18px calc(22px + env(safe-area-inset-bottom)); box-shadow:0 -12px 40px rgba(22,33,62,.2); }
 .vp-sheet::before{ content:''; display:block; width:42px; height:5px; border-radius:3px; background:var(--vp-line); margin:0 auto 14px; }
 .vp-sheet button{ width:100%; display:flex; align-items:center; gap:14px; border:0; background:none; padding:14px 8px; font:700 16px var(--sans); color:var(--vp-navy); border-radius:14px; text-align:left; }
-.vp-sheet button:active{ background:var(--vp-soft); }
+.vp-sheet button:active{ background:#ECEEF3; }
 .vp-sheet button svg{ width:22px; height:22px; color:var(--vp-navy, #16213E); }
 @media (min-width:700px){ .vp-sheet-bg{ display:none !important; } }
 
@@ -4331,11 +4331,11 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .catmgr-row.dragging{ position:relative; z-index:5; background:var(--surface,#fff); box-shadow:0 10px 24px rgba(20,20,20,.18); transition:none !important; }
 
 /* Caja y corte / Ingreso y gastos */
-.cc2-hero{ background:#EAF8F0; border-radius:26px; padding:26px 18px 24px; text-align:center; margin-top:8px; }
-.cc2-ico{ width:68px; height:68px; border-radius:18px; background:rgba(22,193,91,.14); color:#12803F; display:inline-flex; align-items:center; justify-content:center; }
+.cc2-hero{ background:var(--surface,#fff); border:1px solid var(--border); box-shadow:var(--shadow-card); border-radius:26px; padding:26px 18px 24px; text-align:center; margin-top:8px; }
+.cc2-ico{ width:68px; height:68px; border-radius:18px; background:var(--surface-alt,#EEF0F7); color:var(--ink); display:inline-flex; align-items:center; justify-content:center; }
 .cc2-ico svg{ width:34px; height:34px; }
-.cc2-lbl{ display:block; font-size:22px; font-weight:800; color:#12803F; margin-top:10px; }
-.cc2-amt{ font-size:52px; font-weight:800; letter-spacing:-1px; line-height:1.1; color:#0B6F37; margin-top:2px; }
+.cc2-lbl{ display:block; font-size:22px; font-weight:800; color:var(--ink); margin-top:10px; }
+.cc2-amt{ font-size:52px; font-weight:800; letter-spacing:-1px; line-height:1.1; color:var(--ink); margin-top:2px; }
 .cc2-hero small{ display:block; margin-top:10px; font-size:14px; font-weight:600; line-height:1.4; color:var(--ink-soft,#6B7592); }
 .btn.cc2-close{ margin-top:20px; height:58px; font-size:19px; border-radius:14px; }
 .btn.cc2-cut{ margin-top:12px; height:58px; font-size:19px; border-radius:14px; }
