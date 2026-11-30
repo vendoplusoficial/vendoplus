@@ -2570,8 +2570,6 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .inv-actions .btn.ghost{ background:var(--surface); }
   .inv-actions .btn.block{ flex-basis:100%; }
 
-  .md-charts .vbar{ background:var(--sec-menu); }
-  .md-charts .chart-col.sel .dot{ background:var(--sec-menu); border-color:var(--sec-menu); }
 
   /* ---------- Bienvenida ---------- */
   .auth-brand{ position:absolute; top:calc(20px + env(safe-area-inset-top)); left:20px; z-index:3; display:flex; align-items:center; gap:11px; color:#fff; }
@@ -4072,8 +4070,11 @@ body.dm-feed #dmRoot, body.dm-feed .dm-cartbar{ display:none !important; }
   .vz-noaxis{ grid-template-columns:1fr; }
   .vz-noaxis .vz-y{ display:none; }
   .vz-noaxis .vz-plot, .vz-noaxis .vz-x{ grid-column:1; }
-  .vz-ctrls{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 16px; }
-  .vz-ctrls .period-btn{ margin:0; }
+  .vz-ctrls{ display:flex; align-items:center; gap:8px; flex-wrap:nowrap; margin:0 0 16px; }
+  .vz-ctrls .period-btn{ margin:0; min-width:0; flex:0 1 auto; }
+  .vz-ctrls .period-btn > span:not(.fti-icon):not(.pb-chev){ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .vz-ctrls .vz-detail-btn{ flex:none; }
+  @media (max-width:380px){ .vz-ctrls .period-btn{ padding-left:11px; padding-right:9px; } .vz-ctrls .vz-detail-btn{ padding:0 11px; } }
   .vz-ctrls .vz-detail-btn{ margin-left:auto; }
   .stats-detail{ margin-top:22px; }
   .stats-detail[hidden]{ display:none; }
@@ -11904,7 +11905,12 @@ function renderStats(){
     </div>
 
     ${!d.all.length && !d.exps.length ? `
-      <div class="empty-state">${illustration('chartEmpty')}<div class="empty-title">Sin ventas en este periodo</div><div class="empty-text">Toca el filtro de arriba y elige otras fechas.</div></div>` : `
+      <div class="empty-state">${illustration('chartEmpty')}<div class="empty-title">Sin ventas en este periodo</div><div class="empty-text">Toca el filtro de arriba y elige otras fechas.</div></div>
+      <div id="statsDetail" class="stats-detail" hidden>
+        <div class="section-title">¿Cómo vas?</div>
+        ${statsComparaHTML(d, ant, antNombre, periodoEnCurso(), ver, ticket)}
+        <div class="empty-state">${illustration('chartEmpty')}<div class="empty-title">Sin ventas en este periodo</div><div class="empty-text">Cuando haya ventas en estas fechas, aquí verás todo el detalle. También puedes elegir otras fechas.</div></div>
+      </div>` : `
     <div id="statsDetail" class="stats-detail" hidden>
 
     <div class="section-title">¿Cómo vas?</div>
@@ -22139,7 +22145,8 @@ function withSalesOrigin(fn){
 function setStatsOrigin(o){ statsOrigin = o; statsSel = null; vibrate(8); render(); }
 function statsOriginSegHTML(){
   const o = STATS_ORIGINS.find(x => x.id === statsOrigin) || STATS_ORIGINS[0];
-  return `<button type="button" class="filters-trigger-btn period-btn vz-origin-btn" onclick="openStatsOrigin()" aria-label="Origen de las ventas: ${escapeHtml(o.label)}"><span>${escapeHtml(o.label)}</span><span class="pb-chev">${icon('chevronDown')}</span></button>`;
+  const corto = o.id === 'menu' ? 'Tienda' : o.label;   /* "Tienda digital" no cabe junto a las fechas y Detalles */
+  return `<button type="button" class="filters-trigger-btn period-btn vz-origin-btn" onclick="openStatsOrigin()" aria-label="Origen de las ventas: ${escapeHtml(o.label)}"><span>${escapeHtml(corto)}</span><span class="pb-chev">${icon('chevronDown')}</span></button>`;
 }
 /* Todo / En caja / Tienda digital: se elige en una hoja, como las fechas */
 function openStatsOrigin(){
@@ -22162,14 +22169,7 @@ statsChartsHTML = function(){ return withSalesOrigin(_muStatsChartsHTML); };
 
 const _muRenderStats = renderStats;
 renderStats = function(){
-  if(statsOrigin === 'menu'){
-    try{ return mdiStatsHTML(); }
-    catch(err){
-      console.error('Estadísticas de la Tienda digital:', err);
-      return `<h1 class="page-title">Estadísticas</h1><p class="page-sub">Pedidos hechos en tu Tienda digital</p><div class="vz-ctrls">${statsOriginSegHTML()}</div>
-        <div class="empty-state"><div class="empty-title">No pudimos cargar estas estadísticas</div><div class="empty-text">Vuelve a intentarlo en unos segundos.</div></div>`;
-    }
-  }
+  /* Todo, En caja y Tienda digital usan la MISMA pantalla: solo cambia qué ventas cuenta. */
   let html = withSalesOrigin(_muRenderStats);
   if(html.indexOf('<!--vz-origin-->') >= 0) html = html.replace('<!--vz-origin-->', statsOriginSegHTML());
   else html = html.replace(/(<p class="page-sub[^"]*">[\s\S]*?<\/p>)/, '$1<div class="vz-ctrls">' + statsOriginSegHTML() + '</div>');
@@ -22202,156 +22202,6 @@ renderStats = function(){
   }
   return html;
 };
-
-/* ---------- Estadísticas propias de la Tienda digital ---------- */
-function mdiStatsHTML(){
-  const orders = MDI.all();
-  const all = visibleSales();
-  const menuSales = all.filter(s => saleIsMenu(s) && !s.cancelled);
-  const totalSales = all.filter(s => !s.cancelled);
-  const now = new Date();
-  const sum = a => a.reduce((x, s) => x + s.total, 0);
-  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
-  const head = `
-    <h1 class="page-title">Estadísticas</h1>
-    <p class="page-sub">Pedidos hechos en tu Tienda digital</p>
-    <div class="vz-ctrls">${statsOriginSegHTML()}${orders.length || menuSales.length ? `<button type="button" class="vz-detail-btn" id="statsDetailBtn" aria-haspopup="dialog" onclick="openStatsDetail()">${icon('chart')}<span>Detalles</span></button>` : ''}</div>`;
-  if(!orders.length && !menuSales.length){
-    return head + `
-      <div class="empty-state">
-        ${illustration('chartEmpty')}
-        <div class="empty-title">Aún no hay pedidos de la Tienda digital</div>
-        <div class="empty-text">Cuando cobres los pedidos de tu Tienda digital, aquí verás sus ventas, gráficas y estadísticas.</div>
-      </div>
-      <button class="btn primary block" onclick="goTo('menu')">${icon('tienda')} Ir a la Tienda digital</button>`;
-  }
-  const conf = orders.filter(o => o.status === 'confirmado');
-  const rech = orders.filter(o => o.status === 'rechazado');
-  const pend = orders.filter(o => o.status === 'nuevo');
-  const decididos = conf.length + rech.length;
-  const modificados = conf.filter(o => mdiIsModified(o)).length;
-  const rr = reportRange();
-  const inRR = s => new Date(s.date) >= rr[0] && new Date(s.date) < rr[1];
-  const perMenu = menuSales.filter(inRR), perAll = totalSales.filter(inRR);
-  const ticket = perMenu.length ? sum(perMenu) / perMenu.length : 0;
-  const share = pct(sum(perMenu), sum(perAll));
-
-  /* Pedidos por hora del día (todos los que llegaron) */
-  const horas = new Array(24).fill(0);
-  orders.forEach(o => { horas[new Date(o.createdAt).getHours()]++; });
-  const conDatos = horas.map((n, h) => n ? h : -1).filter(h => h >= 0);
-  const h0 = conDatos.length ? Math.max(0, Math.min(...conDatos) - 1) : 8;
-  const h1 = conDatos.length ? Math.min(23, Math.max(...conDatos) + 1) : 22;
-  const rango = []; for(let h = h0; h <= h1; h++) rango.push(h);
-  const maxH = Math.max(1, ...rango.map(h => horas[h]));
-  const pico = rango.reduce((a, h) => horas[h] > horas[a] ? h : a, rango[0]);
-  const hLabel = h => (h % 12 || 12) + (h < 12 ? 'am' : 'pm');
-
-  /* Productos más pedidos en el menú */
-  const pm = {};
-  menuSales.forEach(s => s.items.forEach(it => {
-    const k = it.productId + '|' + (it.sizeLabel || '');
-    if(!pm[k]) { const pr = it.productId ? findProduct(it.productId) : null; pm[k] = { name:it.name, sizeLabel:it.sizeLabel || '', qty:0, revenue:0, unit:it.unit, image:(pr && pr.image) || it.image || '' }; }
-    pm[k].qty += it.qty; pm[k].revenue += it.price * it.qty;
-  }));
-  const top = Object.values(pm).sort((a, b) => b.revenue - a.revenue).slice(0, 5);
-
-  const motivos = {};
-  rech.forEach(o => { const k = o.rejectReason || 'Sin motivo'; motivos[k] = (motivos[k] || 0) + 1; });
-  const maxMot = Math.max(1, ...Object.values(motivos));
-
-  return head + `
-    <div class="section-title">Gráficas</div>
-    <div id="statsCharts" class="md-charts">${statsChartsHTML()}</div>
-
-    ${salesPeriodFilterHTML()}
-    ${mdiUnpaidAlertHTML()}
-
-    <div class="stat-grid">
-      <div class="stat-card md-stat">
-        <div class="stat-label">Pedidos recibidos</div>
-        <div class="stat-value">${orders.length}</div>
-        <div class="stat-label" style="margin-top:4px;">${orders.filter(o => isSameDay(new Date(o.createdAt), now)).length} hoy</div>
-      </div>
-      <div class="stat-card md-stat">
-        <div class="stat-label">Confirmados</div>
-        <div class="stat-value" style="color:var(--success);">${conf.length}</div>
-        <div class="stat-label" style="margin-top:4px;">${pct(conf.length, decididos)}% de los revisados</div>
-      </div>
-      <div class="stat-card md-stat">
-        <div class="stat-label">Rechazados</div>
-        <div class="stat-value" style="color:var(--accent-2);">${rech.length}</div>
-        <div class="stat-label" style="margin-top:4px;">${pct(rech.length, decididos)}% de los revisados</div>
-      </div>
-      <div class="stat-card md-stat">
-        <div class="stat-label">Por revisar</div>
-        <div class="stat-value">${pend.length}</div>
-        <div class="stat-label" style="margin-top:4px;">${pend.length ? '<a href="#" onclick="event.preventDefault(); mdiFilter=\'nuevo\'; goTo(\'menu\'); setTimeout(() => { const s = document.getElementById(\'mdiSection\'); if(s) s.scrollIntoView({ block:\'start\' }); }, 60);">Revisar ahora →</a>' : 'Todo al día'}</div>
-      </div>
-    </div>
-
-    <div class="section-title">Ventas de la Tienda digital</div>
-    <div class="stat-grid">
-      <div class="stat-card md-stat"><div class="stat-label">Vendido (${escapeHtml(reportState.period === 'custom' ? 'otras fechas' : periodName(reportState.period).toLowerCase())})</div><div class="stat-value">${formatMoney(sum(perMenu))}</div><div class="stat-label" style="margin-top:4px;">${perMenu.length} pedido${perMenu.length === 1 ? '' : 's'}</div></div>
-      <div class="stat-card md-stat"><div class="stat-label">Ticket promedio</div><div class="stat-value">${formatMoney(ticket)}</div><div class="stat-label" style="margin-top:4px;">en el periodo</div></div>
-      <div class="stat-card wide md-stat">
-        <div style="flex:1; min-width:0;">
-          <div class="stat-label">Parte de tus ventas que llega por la Tienda digital</div>
-          <div class="stat-value">${share}%</div>
-          <div class="bar-track" style="margin-top:10px;"><div class="bar-fill" style="width:${share}%; background:var(--sec-menu);"></div></div>
-          <div class="stat-label" style="margin-top:6px;">${formatMoney(sum(perMenu))} de ${formatMoney(sum(perAll))} vendidos en el periodo</div>
-        </div>
-      </div>
-    </div>
-
-    ${top.length ? `
-      <div class="section-title">Productos más vendidos</div>
-      <div class="card top-prods">
-        ${top.map(p => `<div class="tp-row">
-          <span class="tp-photo">${p.image ? `<img src="${vpThumb(p.image)}" alt="" loading="lazy" decoding="async">` : icon('plate')}</span>
-          <span class="tp-name">${escapeHtml(p.name)}${p.sizeLabel ? ' · ' + escapeHtml(p.sizeLabel) : ''}</span>
-          <b class="tp-qty">${escapeHtml(p.unit && !p.sizeLabel && !unitOf(p.unit).plain ? fmtQty(p.qty, p.unit) : fmtNum(p.qty))}</b>
-        </div>`).join('')}
-      </div>` : ''}
-
-    <div id="statsDetail" class="stats-detail" hidden>
-
-    <div class="section-title">¿A qué hora piden?</div>
-    <div class="card">
-      <div class="chart-head">
-        <div><div class="chart-title">Pedidos por hora</div><div class="chart-sub">Todos los pedidos recibidos</div></div>
-        <div class="chart-value" style="font-size:16px;">${conDatos.length ? 'Más a las ' + hLabel(pico) : '—'}</div>
-      </div>
-      <div class="chart-plot">
-        ${rango.map(h => `<div class="chart-col ${h === pico && horas[h] ? 'sel' : ''}" title="${hLabel(h)}: ${horas[h]} pedido${horas[h] === 1 ? '' : 's'}"><span class="vbar md ${horas[h] ? '' : 'zero'}" style="${horas[h] ? 'height:' + Math.max(horas[h] / maxH * 100, 5) + '%' : ''}"></span></div>`).join('')}
-      </div>
-      <div class="chart-x">${rango.map(h => `<span class="${h === pico ? 'sel' : ''}">${(h - h0) % (rango.length > 12 ? 2 : 1) === 0 ? hLabel(h) : ''}</span>`).join('')}</div>
-    </div>
-
-    <div class="section-title">Cómo se resuelven los pedidos</div>
-    <div class="card">
-      ${[[icx('check') + 'Confirmados', conf.length, 'var(--success)'], [icx('edit') + 'Confirmados con cambios', modificados, 'var(--sec-menu)'], [icx('close') + 'Rechazados', rech.length, 'var(--accent-2)'], [icx('clock') + 'Por revisar', pend.length, 'var(--ink-faint)']].map(r => `
-        <div class="bar-row">
-          <div class="bar-row-top"><span>${r[0]}</span><span class="bv">${r[1]} · ${pct(r[1], orders.length)}%</span></div>
-          <div class="bar-track"><div class="bar-fill" style="width:${pct(r[1], orders.length)}%; background:${r[2]};"></div></div>
-        </div>`).join('')}
-    </div>
-
-    ${rech.length ? `
-      <div class="section-title">Motivos de rechazo</div>
-      <div class="card">
-        ${Object.entries(motivos).sort((a, b) => b[1] - a[1]).map(([k, v]) => `
-          <div class="bar-row">
-            <div class="bar-row-top"><span>${escapeHtml(k)}</span><span class="bv">${v}</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:${v / maxMot * 100}%; background:var(--accent-2);"></div></div>
-          </div>`).join('')}
-      </div>` : ''}
-
-    </div>
-
-    <button class="btn ghost block" style="margin-top:18px;" onclick="mdiFilter='todos'; goTo('menu'); setTimeout(() => { const s = document.getElementById('mdiSection'); if(s) s.scrollIntoView({ block:'start' }); }, 60);">${icon('inbox')} Ver pedidos entrantes</button>
-  `;
-}
 
 /* =========================================================
    7. HISTORIAL: origen de la venta

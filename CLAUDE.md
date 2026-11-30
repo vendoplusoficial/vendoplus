@@ -300,6 +300,11 @@ la más alta en azul fuerte con su monto), `vzDonutHTML` (dona + leyenda con mon
      (`openStatsOrigin`) con Todo / En caja / Tienda digital, igual que la de fechas. Ya NO
      hay pestañas de Todo/Caja/Tienda a la vista.
   3. Las tarjetas y lo demás. El título "Estadísticas" queda oculto a la vista (`.vz-sr`).
+  **Todo, En caja y Tienda digital usan la MISMA pantalla** (solo cambia qué ventas cuenta,
+  con `withSalesOrigin`). La pantalla aparte de la Tienda digital (`mdiStatsHTML`) se borró.
+  En el botón, "Tienda digital" dice solo "Tienda" para que quepa en el renglón.
+  **Detalles** funciona en cualquier periodo (Hoy, Ayer…): si no hay ventas, el apartado
+  muestra "¿Cómo vas?" y un aviso de que no hay ventas en esas fechas.
   **Detalles** abre **su propio apartado a pantalla completa** (`openStatsDetail` /
   `closeStatsDetail`, `#vzDet`), con "<" para regresar (o deslizar hacia abajo / Esc). Su
   contenido se copia de `#statsDetail`, que la vista deja siempre escondido. Ya no se
