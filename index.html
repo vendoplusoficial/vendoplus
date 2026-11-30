@@ -1761,6 +1761,14 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .vz-fs-row span small{ display:block; font-size:11.5px; font-weight:500; color:var(--ink-soft); }
   .vz-fs-row b{ font-size:14px; font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; }
   .vz-fs-row.on{ background:#F1F6FE; }
+  /* Apartado de Estadísticas detalladas */
+  .vz-det-t{ flex:1; min-width:0; display:flex; flex-direction:column; }
+  .vz-det-t b{ font-size:19px; font-weight:800; color:var(--ink); line-height:1.2; }
+  .vz-det-t span{ font-size:12.5px; font-weight:600; color:var(--ink-soft); margin-top:2px; }
+  .vz-det-in{ max-width:900px; background:var(--bg,#F5F7FB); min-height:100%; }
+  .vz-det{ background:var(--bg,#F5F7FB); }
+  .vz-det-body > .section-title:first-child{ margin-top:4px; }
+  .vz-det-body .stat-grid{ margin-bottom:6px; }
 
   /* =========================================================
      BLOQUE NUEVO — MENÚ DIGITAL
@@ -11864,7 +11872,7 @@ function renderStats(){
     <div class="vz-ctrls">
       <button type="button" class="filters-trigger-btn period-btn" onclick="openSalesPeriod()"><span class="fti-icon">${icon('calendar')}</span><span>${reportState.period === 'custom' ? 'Otras fechas' : periodName(reportState.period)}</span><span class="pb-chev">${icon('chevronDown')}</span></button>
       <!--vz-origin-->
-      <button type="button" class="vz-detail-btn" id="statsDetailBtn" aria-expanded="${statsDetailOpen}" onclick="toggleStatsDetail()">${icon('chart')}<span class="sdb-txt">${statsDetailOpen ? 'Ocultar' : 'Detalles'}</span></button>
+      <button type="button" class="vz-detail-btn" id="statsDetailBtn" aria-haspopup="dialog" onclick="openStatsDetail()">${icon('chart')}<span>Detalles</span></button>
     </div>
         <div class="stat-grid stats-row">
           ${ver ? `
@@ -11897,7 +11905,7 @@ function renderStats(){
 
     ${!d.all.length && !d.exps.length ? `
       <div class="empty-state">${illustration('chartEmpty')}<div class="empty-title">Sin ventas en este periodo</div><div class="empty-text">Toca el filtro de arriba y elige otras fechas.</div></div>` : `
-    <div id="statsDetail" class="stats-detail" ${statsDetailOpen ? '' : 'hidden'}>
+    <div id="statsDetail" class="stats-detail" hidden>
 
     <div class="section-title">¿Cómo vas?</div>
     ${statsComparaHTML(d, ant, antNombre, periodoEnCurso(), ver, ticket)}
@@ -12091,18 +12099,52 @@ function statsComparaHTML(d, ant, antNombre, enCurso, ver, ticket){
   '</div>';
 }
 
-/* ---------- Estadísticas detalladas: se muestran u ocultan con un botón ---------- */
-let statsDetailOpen = false;
-function toggleStatsDetail(){
-  statsDetailOpen = !statsDetailOpen; vibrate(8);
-  const box = document.getElementById('statsDetail'), btn = document.getElementById('statsDetailBtn');
-  if(box) box.hidden = !statsDetailOpen;
-  if(btn){
-    btn.setAttribute('aria-expanded', String(statsDetailOpen));
-    const t = btn.querySelector('.sdb-txt'); if(t) t.textContent = statsDetailOpen ? (btn.closest('.vz-ctrls') ? 'Ocultar' : 'Ocultar detalles') : 'Detalles';
+/* ---------- Estadísticas detalladas: su propia pantalla ----------
+   "Detalles" abre un apartado a pantalla completa con todo lo detallado
+   (el contenido sale de #statsDetail, que la vista deja escondido) y
+   un "<" arriba para regresar. También se cierra deslizando hacia abajo. */
+let vzDetOn = false;
+function vzDetEl(){
+  let el = document.getElementById('vzDet');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'vzDet'; el.className = 'vz-fs vz-det';
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Estadísticas detalladas');
+    document.body.appendChild(el);
+    let t0 = null;
+    el.addEventListener('touchstart', e => { t0 = el.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive:true });
+    el.addEventListener('touchmove', e => { if(t0 != null && e.touches[0].clientY - t0 > 90){ t0 = null; closeStatsDetail(); } }, { passive:true });
   }
-  if(statsDetailOpen && box) setTimeout(() => { try{ box.scrollIntoView({ behavior:'smooth', block:'start' }); }catch(e){} }, 60);
+  return el;
 }
+function openStatsDetail(){
+  const box = document.getElementById('statsDetail'); if(!box) return;
+  try{ vibrate(8); }catch(e){}
+  const el = vzDetEl();
+  let rango = '';
+  try{ rango = (reportState.period === 'custom' ? 'Otras fechas' : periodName(reportState.period)) + ' · ' + reportRangeLabel(reportRange()); }catch(e){}
+  const origen = (STATS_ORIGINS.find(o => o.id === statsOrigin) || STATS_ORIGINS[0]).label;
+  el.innerHTML = `<div class="vz-fs-in vz-det-in">
+    <div class="vz-fs-top">
+      <button type="button" class="vz-fs-back" onclick="closeStatsDetail()" aria-label="Regresar">${icon('chevronLeft')}</button>
+      <div class="vz-det-t"><b>Estadísticas detalladas</b><span>${escapeHtml(statsOrigin === 'menu' ? 'Tienda digital' : rango + (statsOrigin === 'all' ? '' : ' · ' + origen))}</span></div>
+    </div>
+    <div class="vz-det-body">${box.innerHTML}</div>
+  </div>`;
+  el.scrollTop = 0;
+  vzDetOn = true;
+  el.classList.remove('hiding'); el.classList.add('show');
+  document.body.classList.add('vz-fs-open');
+}
+function closeStatsDetail(){
+  if(!vzDetOn) return;
+  vzDetOn = false;
+  const el = vzDetEl();
+  el.classList.add('hiding');
+  if(!vzFsOn) document.body.classList.remove('vz-fs-open');
+  setTimeout(() => { if(!vzDetOn){ el.classList.remove('show', 'hiding'); el.innerHTML = ''; } }, 220);
+}
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && vzDetOn) closeStatsDetail(); });
 
 /* ---------- Ganancia neta ----------
    Ganancia = (precio de venta − precio de producción) × cantidad, sin IVA
@@ -22173,7 +22215,7 @@ function mdiStatsHTML(){
   const head = `
     <h1 class="page-title">Estadísticas</h1>
     <p class="page-sub">Pedidos hechos en tu Tienda digital</p>
-    <div class="vz-ctrls">${statsOriginSegHTML()}${orders.length || menuSales.length ? `<button type="button" class="vz-detail-btn" id="statsDetailBtn" aria-expanded="${statsDetailOpen}" onclick="toggleStatsDetail()">${icon('chart')}<span class="sdb-txt">${statsDetailOpen ? 'Ocultar' : 'Detalles'}</span></button>` : ''}</div>`;
+    <div class="vz-ctrls">${statsOriginSegHTML()}${orders.length || menuSales.length ? `<button type="button" class="vz-detail-btn" id="statsDetailBtn" aria-haspopup="dialog" onclick="openStatsDetail()">${icon('chart')}<span>Detalles</span></button>` : ''}</div>`;
   if(!orders.length && !menuSales.length){
     return head + `
       <div class="empty-state">
@@ -22272,7 +22314,7 @@ function mdiStatsHTML(){
         </div>`).join('')}
       </div>` : ''}
 
-    <div id="statsDetail" class="stats-detail" ${statsDetailOpen ? '' : 'hidden'}>
+    <div id="statsDetail" class="stats-detail" hidden>
 
     <div class="section-title">¿A qué hora piden?</div>
     <div class="card">

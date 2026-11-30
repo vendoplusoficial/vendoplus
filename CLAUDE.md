@@ -300,6 +300,11 @@ la más alta en azul fuerte con su monto), `vzDonutHTML` (dona + leyenda con mon
      (`openStatsOrigin`) con Todo / En caja / Tienda digital, igual que la de fechas. Ya NO
      hay pestañas de Todo/Caja/Tienda a la vista.
   3. Las tarjetas y lo demás. El título "Estadísticas" queda oculto a la vista (`.vz-sr`).
+  **Detalles** abre **su propio apartado a pantalla completa** (`openStatsDetail` /
+  `closeStatsDetail`, `#vzDet`), con "<" para regresar (o deslizar hacia abajo / Esc). Su
+  contenido se copia de `#statsDetail`, que la vista deja siempre escondido. Ya no se
+  despliega abajo en la misma pantalla (`toggleStatsDetail` / `statsDetailOpen` ya no existen
+  en index.html; el gancho viejo de vendo-premium.js está apagado y no estorba).
   El usuario está pensando si después hace Estadísticas a pantalla completa: pregúntale.
 - **Gráfica en pantalla completa** (`#vzFs`, `vzFsOpen` / `vzFsClose`): se abre
   **deslizando hacia arriba** o **tocando** la gráfica del banner. Arriba "<" para regresar (también se cierra deslizando hacia abajo o con Esc).
