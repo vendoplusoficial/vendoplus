@@ -331,3 +331,17 @@ la más alta en azul fuerte con su monto), `vzDonutHTML` (dona + leyenda con mon
 - Estadísticas **se ven completas aunque no haya ninguna venta** (gráfica, botones y tarjetas
   en $0): el usuario pidió que se vean desde la primera vez. Ya no existe el aviso "Aún no hay
   ventas registradas". Sin datos, los ejes van de $0 a $100 (`vzNiceTop`).
+
+## Cambiar de cuenta en el mismo aparato: no se hereda NADA (30 nov 2026)
+El usuario vio que al entrar con otra cuenta seguían su gráfica en línea y su pantalla de
+Comandas. Lo de `localStorage` "mesa_*" ya se borraba (`Cloud.wipeLocal`), pero:
+- **El tipo de gráfica** era `vp_vz_tipo` (de todo el aparato). Ahora es `mesa_vz_tipo`
+  (`VZ_TIPO_KEY`): es de cada cuenta, se sube a su nube y se borra al salir.
+- **Lo que vive en memoria** se quedaba. `vpResetCuenta()` (la llama `Cloud.wipeLocal`, o
+  sea al cerrar sesión y al entrar con otra cuenta) olvida: **el saldo y pagos de Stripe**
+  (`stFin.data`, antes la siguiente cuenta los veía un instante), la pantalla de Stripe,
+  lo elegido en Estadísticas, la gráfica/Detalles abiertos y Comandas (`VPComandas.reset`:
+  pantalla, canal en vivo y pendientes). También borra `vendo_last_cat`,
+  `vendo_ia_cache` y `cm_sync_state2`.
+- Si agregas algo que sea de la cuenta: usa clave `mesa_…`, y si lo guardas en una variable,
+  límpialo en `vpResetCuenta()`.

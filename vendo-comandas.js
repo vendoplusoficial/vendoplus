@@ -2311,6 +2311,7 @@ window.VPComandas = (() => {
       return m;
     }
     function load(uid) {
+      if (s.uid && s.uid !== uid) last = strip(snapshot());   /* la "foto" era de otra cuenta */
       try { const r = JSON.parse(localStorage.getItem(SK) || 'null'); s = (r && r.uid === uid) ? r : { uid, known:{}, dirty:[] }; }
       catch (e) { s = { uid, known:{}, dirty:[] }; }
       s.known = s.known || {};
@@ -2463,8 +2464,24 @@ window.VPComandas = (() => {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else setTimeout(hook, 0);
     setInterval(tick, 5000);
 
-    return { tick, online, run };
+    /* Cambio de cuenta: se olvida todo lo de la anterior (canal, pendientes y
+       la "foto" de lo local), para no mandar nada suyo a la cuenta nueva. */
+    function reset() {
+      clearTimeout(timer); timer = null;
+      try { if (poll) clearInterval(poll); } catch (e) {}
+      poll = null;
+      try { if (ch && Cloud.sb) Cloud.sb.removeChannel(ch); } catch (e) {}
+      ch = null; chUid = null;
+      s = { uid:null, known:{}, dirty:[] };
+      dirty = new Set(); last = {}; again = false;
+    }
+    return { tick, online, run, reset };
   })();
+
+  function reset() {
+    Object.assign(st, { screen:'home', area:null, form:null, permsDraft:null, kf:'activas', mtab:'mesas', open:null });
+    try { Sync.reset(); } catch (e) {}
+  }
 
   return {
     abrir, guard, esMesero, esCocina, esCajero, puedeAdministrar,
@@ -2472,6 +2489,6 @@ window.VPComandas = (() => {
     tocarMesa, abrirCuenta, verLista, entregarGrupo, tabMesero, tomarMesa, verAviso, avisoVisto, ronda, saleHead, salirMesa, cartActions, enviar, entregar, pedirCuenta, desbloquearCuenta,
     cobrar, editarCuenta, cancelarOrden, cerrarOrden,
     portada, portadaHTML, ayuda, cerrarAyuda, buscarAdd, volverAdd, esSolo, perfil, nombre, guardarNombre, estadoPedidoHTML, esPedidoCocina, botonRegresarCocina, regresarACocina, enCocinaTag, bloqueaQuitar, bloqueaNota, tieneEnviado, ynqCant, confirmarYaNoQuiere, cancelarTodoPedido, quitarPedido, activas, activar, cobroDividido, hayParaCocina, botonCocinaHTML, mandarDesdeCobro,
-    filtro, abrirComanda, estado, noHay, cerrarCapa, nhCant, nhAgotar, confirmarNoHay, reponer, agotado, bloqueaAgotado, historial, cambiar, sync:() => Sync.run()
+    filtro, abrirComanda, estado, noHay, cerrarCapa, nhCant, nhAgotar, confirmarNoHay, reponer, agotado, bloqueaAgotado, historial, cambiar, sync:() => Sync.run(), reset
   };
 })();

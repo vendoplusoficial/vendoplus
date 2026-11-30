@@ -5326,7 +5326,7 @@ div.stf-row{ cursor:default; }
 .vp-err-bar span{ flex:1; }
 .vp-err-bar button{ border:none; border-radius:10px; padding:8px 12px; background:#19C15F; color:#fff; font:800 13px system-ui, sans-serif; }
 </style>
-<script src="vendo-comandas.js?v=67"></script>
+<script src="vendo-comandas.js?v=68"></script>
 <style>
 /* ===== LOGO NUEVO DE VENDO PLUS (V azul marino sobre blanco) =====
    El cuadrito del logo ahora es blanco y la V va en azul marino #01164F.
@@ -12332,6 +12332,7 @@ function statsChartsHTML(){
   const n = rows.length;
   const sel = (statsSel !== null && statsSel < n) ? statsSel : n - 1;
   const tot = rows.reduce((a, r) => a + r.total, 0);
+  vzTipoLeer();
   /* Ganancia de lo que se ve en la gráfica (solo si puede ver ganancias) */
   let gan = null;
   try{
@@ -12378,14 +12379,36 @@ function refreshStatsCharts(){
   if(vzFsOn) vzFsPaint();
 }
 
+/* ---------- Al cerrar sesión o cambiar de cuenta ----------
+   Lo que vive en la MEMORIA de la app (no en localStorage) también es de la
+   cuenta anterior y se tiene que olvidar: el saldo y los pagos de Stripe, lo
+   elegido en Estadísticas, la pantalla abierta de Comandas, etc. Si no, la
+   siguiente cuenta veía un instante los datos de la anterior. Lo llama
+   Cloud.wipeLocal (cerrar sesión y entrar con otra cuenta). */
+function vpResetCuenta(){
+  try{ stFin.data = null; stFin.tab = 'pagos'; stFin.err = ''; stFin.q = ''; stFin.buscar = false; stFin.cargando = false; }catch(e){}
+  try{ const pg = document.getElementById('stfPage'); if(pg) pg.remove(); document.body.classList.remove('stf-abierta'); }catch(e){}
+  try{ stHub.screen = 'home'; }catch(e){}
+  try{ vzFsOn = false; vzDetOn = false; ['vzFs', 'vzDet'].forEach(id => { const el = document.getElementById(id); if(el) el.remove(); }); document.body.classList.remove('vz-fs-open'); }catch(e){}
+  try{ vzFsType = 0; statsPeriod = 'days'; statsSel = null; statsOrigin = 'all'; reportState = { period:'today', from:'', to:'' }; }catch(e){}
+  try{ if(window.VPComandas && VPComandas.reset) VPComandas.reset(); }catch(e){}
+  /* Claves del aparato que guardan algo de la cuenta (no empiezan con "mesa_") */
+  ['vendo_last_cat', 'vendo_ia_cache', 'cm_sync_state2', 'vp_vz_tipo'].forEach(k => { try{ localStorage.removeItem(k); }catch(e){} });
+}
+
 /* ---------- Gráfica en pantalla completa ----------
    Se abre deslizando hacia arriba la gráfica chiquita (o tocando la
    rayita / "Desliza hacia arriba"). Arriba: "<" para regresar. Las
    flechas ‹ › cambian entre Barras, Línea (tipo trading) y Pastel. */
 const VZ_FS_TYPES = ['Barras', 'Línea', 'Pastel'];
 let vzFsOn = false, vzFsType = 0;
-/* El tipo que eligió (Barras / Línea / Pastel) se queda: el banner lo usa también */
-try{ const t = parseInt(localStorage.getItem('vp_vz_tipo'), 10); if(t >= 0 && t <= 2) vzFsType = t; }catch(e){}
+/* El tipo que eligió (Barras / Línea / Pastel) se queda: el banner lo usa también.
+   Es de CADA CUENTA: va en una clave "mesa_" (se sube a su nube y se borra al
+   cerrar sesión). Antes era "vp_vz_tipo" y la heredaba la siguiente cuenta. */
+const VZ_TIPO_KEY = 'mesa_vz_tipo';
+function vzTipoLeer(){ try{ const t = parseInt(localStorage.getItem(VZ_TIPO_KEY), 10); vzFsType = (t >= 0 && t <= 2) ? t : 0; }catch(e){ vzFsType = 0; } return vzFsType; }
+vzTipoLeer();
+try{ localStorage.removeItem('vp_vz_tipo'); }catch(e){}
 function vzFsEl(){
   let el = document.getElementById('vzFs');
   if(!el){
@@ -12419,7 +12442,7 @@ function vzFsClose(){
   const c = document.getElementById('statsCharts'); if(c) c.innerHTML = statsChartsHTML();
 }
 function vzFsPaint(){ const el = vzFsEl(); const y = el.scrollTop; el.innerHTML = withSalesOrigin(vzFsInnerHTML); el.scrollTop = y; }
-function vzFsShift(d){ vzFsType = (vzFsType + d + VZ_FS_TYPES.length) % VZ_FS_TYPES.length; try{ localStorage.setItem('vp_vz_tipo', String(vzFsType)); }catch(e){} try{ vibrate(8); }catch(e){} vzFsPaint(); }
+function vzFsShift(d){ vzFsType = (vzFsType + d + VZ_FS_TYPES.length) % VZ_FS_TYPES.length; try{ localStorage.setItem(VZ_TIPO_KEY, String(vzFsType)); }catch(e){} try{ vibrate(8); }catch(e){} vzFsPaint(); }
 function vzFsSel(i){ statsSel = i; try{ vibrate(8); }catch(e){} vzFsPaint(); }
 function vzFsPeriod(p){ statsPeriod = p; statsSel = null; try{ vibrate(8); }catch(e){} vzFsPaint(); }
 function vzFsInnerHTML(){
@@ -25964,6 +25987,7 @@ const Cloud = {
     return this._hyd;
   },
   wipeLocal(){
+    try{ vpResetCuenta(); }catch(e){ console.warn('Vendo plus · limpiar cuenta', e); }
     this.gen++;                 /* lo que venga en camino de la cuenta anterior se descarta */
     this.dirty.clear();
     this.q.clear();
