@@ -16,13 +16,13 @@
      · 3 pruebas de escaneo de carta con IA en total
 
    PREMIUM · $249 MXN al mes:
-     · Menú Digital con pedidos
+     · Tienda digital con pedidos
      · Chat con IA (el asistente del robot)
      · Escáner de carta con IA sin límite
      · Estadísticas detalladas
 
    CÓMO SE BLOQUEA (a propósito, SIN candados a la vista):
-     · Menú Digital   → se entra y se configura igual; al tocar "Activar"
+     · Tienda digital   → se entra y se configura igual; al tocar "Activar"
                         aparece la pantalla de Premium.
      · Estadísticas   → el botón "Ver estadísticas detalladas" se queda
                         igual que siempre; al tocarlo aparece Premium.
@@ -104,9 +104,9 @@
   ======================================================================= */
   var FUNCIONES = {
     menu: {
-      titulo: 'Menú digital y pedidos',
+      titulo: 'Tienda digital y pedidos',
       texto: 'Tus clientes ven tu menú y hacen su pedido desde el celular. Tú lo recibes en VendoPlus.',
-      ico: 'menuBook'
+      ico: 'tienda'
     },
     chat: {
       titulo: 'Asistente de tu negocio',
@@ -424,7 +424,7 @@
     { k: 'clientes', t: 'Clientes y deudas',             basico: true },
     { k: 'escaner',  t: 'Productos con una foto',        basico: '{N} de prueba', premium: 'Sin límite' },
     { k: 'stats',    t: 'Reportes de ventas y ganancias', basico: true },
-    { k: 'menu',     t: 'Menú digital y pedidos',        basico: false },
+    { k: 'menu',     t: 'Tienda digital y pedidos',        basico: false },
     { k: 'chat',     t: 'Asistente con IA',              basico: false },
     { k: 'usuarios', t: 'Acceso para tus empleados',     basico: false },
     { k: 'comandas', t: 'Comandas',                      basico: false, premium: 'Caja, mesero y cocina conectados', sub: true },
@@ -767,7 +767,7 @@
         if (!antes && activo()) {
           listoPremium();
           try { if (window.VPMascota && typeof VPMascota.revisar === 'function') VPMascota.revisar(); } catch (e) {}
-          avisar('Premium activo', { subtitle: 'Menú Digital, chat con IA, escaneos sin límite y estadísticas detalladas', variant: 'toast-success', icon: ico('check'), duration: 4600 });
+          avisar('Premium activo', { subtitle: 'Tienda digital, chat con IA, escaneos sin límite y estadísticas detalladas', variant: 'toast-success', icon: ico('check'), duration: 4600 });
         }
         pintarMascota();
         return r;
@@ -856,7 +856,7 @@
     var im = window.VP_PROMOS_IMG || {};
     var P = {
     menu: { h: im['menu-h'], v: im['menu-v'], alt: 'VendoPlus Premium: tu menú en internet, recibe pedidos desde ahí',
-            titulo: 'El Menú Digital viene incluido en Premium', sub: 'Tus clientes ven tu menú y te mandan su pedido.' },
+            titulo: 'La Tienda digital viene incluido en Premium', sub: 'Tus clientes ven tu menú y te mandan su pedido.' },
     chat: { h: im['asistente-h'], v: im['asistente-v'], soloX: true,
             alt: 'VendoPlus Premium: tus ventas, en una pregunta, con el Asistente',
             titulo: 'El Asistente viene incluido en Premium', sub: 'Pregúntale cuánto vendiste, cuánto ganaste o qué se está agotando.' },
@@ -977,7 +977,7 @@
   }
 
 
-  /* Sin Premium, la sección Menú Digital es directamente la portada (sin ×):
+  /* Sin Premium, la sección Tienda digital es directamente la portada (sin ×):
      no se puede configurar ni activar. */
   function irMenuPortada() {
     try { if (fn('closeModal')) ref('closeModal')(); } catch (e) {}
@@ -1015,7 +1015,7 @@
       try { mdActivate = envuelto; } catch (e) {}
     }
 
-    /* Sin Premium el botón "Activar Menú Digital" nunca se queda apagado:
+    /* Sin Premium el botón "Activar Tienda digital" nunca se queda apagado:
        siempre se puede tocar, y lo que aparece es la pantalla de Premium.
        Así nadie se queda atorado sin saber por qué no puede activarlo.
        (El botón vive dentro de mdConfigHTML, que es lo que pinta tanto la
@@ -1495,7 +1495,7 @@
   var IMG = window.VP_PROMOS_IMG || {};     /* incrustadas en index.html */
   var PROMOS = [
     { vertical: IMG['asistente-v'], horizontal: IMG['asistente-h'] }   /* 1 · Asistente: "Tus ventas, en una pregunta" ($249 al mes) */
-    , { vertical: IMG['menu-v'], horizontal: IMG['menu-h'] }           /* 2 · Menú digital: "Tu menú en internet" (49 al mes) */
+    , { vertical: IMG['menu-v'], horizontal: IMG['menu-h'] }           /* 2 · Tienda digital: "Tu menú en internet" (49 al mes) */
     , { vertical: IMG['stripe-v'], horizontal: IMG['stripe-h'] }       /* 3 · Stripe: "Cobra sin contacto con NFC" ($249 al mes) */
     , { vertical: IMG['comandas-v'], horizontal: IMG['comandas-h'] }   /* 4 · Comandas: "Coordina caja, mesas y cocina desde el celular" ($249 al mes) */
   ].filter(function (p) { return p && (p.vertical || p.horizontal); });
@@ -2238,7 +2238,7 @@
           '<div class="vp-pg-fila total"><span>Total hoy</span><span><b data-vp-pg-monto>' + total + '</b> <small>MXN</small></span></div>' +
         '</div>' +
         '<div class="vp-pg-incluye"><div class="vp-pg-lbl">Incluye</div><ul>' +
-          ['Menú digital y pedidos', 'Asistente con IA', 'Productos con una foto, sin límite', 'Acceso para tus empleados', 'Comandas: caja, mesero y cocina']
+          ['Tienda digital y pedidos', 'Asistente con IA', 'Productos con una foto, sin límite', 'Acceso para tus empleados', 'Comandas: caja, mesero y cocina']
             .map(function (t) { return '<li>' + SVG_SI + '<span>' + esc(t) + '</span></li>'; }).join('') +
         '</ul></div>' +
        '</div></div>' +
@@ -2263,7 +2263,7 @@
       '<div class="vp-pg vp-pg-ok">' +
         '<div class="vp-pg-check"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7.5 7.5L37.5 19"/></svg></div>' +
         '<h1 class="vp-pg-h1">¡Ya eres Premium!</h1>' +
-        '<p class="vp-pg-lead">Tu pago quedó listo. Ya puedes usar el Menú digital, el asistente con IA, los reportes y todo lo demás.</p>' +
+        '<p class="vp-pg-lead">Tu pago quedó listo. Ya puedes usar la Tienda digital, el asistente con IA, los reportes y todo lo demás.</p>' +
         '<button type="button" class="vp-pg-btn" onclick="VPPremium.pagoListo()"><span class="vp-pg-btn-txt">Empezar</span></button>' +
       '</div>';
   }

@@ -43,7 +43,7 @@ el cobro no funciona aunque se prenda el apagador.
 Para encenderlo: `VP_NFC_ACTIVO = true` y súbele la versión a `vendo-premium.js`.
 Con eso la tarjeta vuelve a ser botón, con su pastilla Activo / Desactivado.
 
-## Pedidos del Menú Digital pagados con tarjeta
+## Pedidos de la Tienda digital pagados con tarjeta
 El pedido se guarda en `menu_orders` desde que el cliente lo manda (hace falta para
 poder cobrarlo), pero **al negocio NO le llega hasta que el pago está confirmado**.
 La puerta es `mdiEsperaPago(row)`: mira **`charge_status` y `received_at`** de la fila,
@@ -84,7 +84,7 @@ bajan solo esas claves de `user_data` y las aplican.
   `mesa_md_gone` (MdiCloud) y `mesa_comandas`, `mesa_cm_agotados`, `mesa_parked`
   (el `Sync` de comandas). No las metas aquí: se pelearían.
 
-### Pedidos del Menú Digital: por qué uno aceptado volvía a salir "por aceptar"
+### Pedidos de la Tienda digital: por qué uno aceptado volvía a salir "por aceptar"
 En `user_data` la lista de pedidos se guarda **completa en una sola fila**, así que el
 último que sube gana sobre toda la lista. Si aceptabas en el celular y la computadora
 subía su copia **después** (con el pedido todavía en "nuevo"), la nube quedaba atrás y
@@ -132,7 +132,7 @@ lista de atrás siempre con `renderBgKeepModal()`.
   `--vp-top-h` midiendo la `.topbar`) y **el usuario pidió regresarlo**: no lo vuelvas
   a hacer pegado.
 - **Texto de la pantalla de atrás asomándose:** era `#md-under`, la copia quieta de la
-  Configuración del Menú Digital que se pinta detrás de sus subsecciones. Se asomaba por
+  Configuración de la Tienda digital que se pinta detrás de sus subsecciones. Se asomaba por
   arriba, así que en celular va `display:none`: la subsección ya tapa toda la pantalla.
 
 ## Mapa: quieto hasta que lo toquen
@@ -143,7 +143,7 @@ vuelve a dejar quieto. Es para que al deslizar la pantalla el dedo no arrastre e
 Aplica también a los editables: ahí el primer toque despierta y el siguiente pone el
 monito. No lo quites.
 
-## Menú Digital: lo que el usuario pidió quitar
+## Tienda digital: lo que el usuario pidió quitar
 - Nada de avisos verdes ni amarillos en el pedido: fuera el de "Se abrirá WhatsApp"
   (portada y confirmación, `dmSendNoteHTML` ya no existe), el del envío
   (`.dm-banner.fee`, el total ya lo incluye) y los textitos de tarjeta
@@ -182,6 +182,20 @@ entrar y salir de cada sección. Lo que lo provocaba y ya se quitó:
 
 Dentro de algo con `zoom` **no uses** `will-change:transform`, `backface-visibility`,
 `translateZ(0)` ni `translate3d`. Con `translateY`/`translateX` se ve igual.
+
+## Nombre e iconos: "Tienda digital" (antes "Menú Digital")
+El usuario pidió el cambio de nombre en toda la app. Se renombró el texto visible, no
+los identificadores: la vista sigue siendo `menu`, las claves `mesa_md_*`, el prefijo
+`mdi`/`md` y `origin:'menu'` quedan igual. **Ojo con el género**: "Menú" era masculino y
+"Tienda" es femenino, así que es **la** Tienda digital, **de la**, **a la**, y
+"está activa / desactivada". Si agregas texto nuevo, cuídalo.
+- Icono: el librito `menuBook` ya no existe; ahora es **`tienda`** (tiendita con toldo
+  de rayas, puerta y ventana).
+- `cashbox` dejó de ser una cajita y es una **caja registradora** (papelito, pantalla,
+  teclas y cajón con jaladera).
+- En Ventas e Historial, el origen "En caja" usa `cashbox` y no `store2`: si no,
+  salían dos tienditas juntas. `store2` se queda para los tipos de servicio
+  ("En tienda", "Igual que el negocio").
 
 ## Diseño: cambiar, no encimar
 - Cuando el usuario pida cambiar un diseño, **edita o borra la regla original**; no agregues

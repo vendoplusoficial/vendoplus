@@ -1,4 +1,4 @@
-// stripe-negocio · El NEGOCIO conecta su propia cuenta de Stripe al Menú Digital.
+// stripe-negocio · El NEGOCIO conecta su propia cuenta de Stripe a la Tienda digital.
 //
 //  action "status" → ¿está conectada? ¿Stripe ya le permite cobrar con tarjeta?
 //  action "start"  → crea (o reutiliza) su cuenta conectada y devuelve el link de

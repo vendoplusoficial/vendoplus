@@ -1,4 +1,4 @@
-# Pago con tarjeta (Stripe) desde el Menú Digital
+# Pago con tarjeta (Stripe) desde la Tienda digital
 
 - El cliente elige Tarjeta y toca «Enviar y pagar»: `submit_menu_order` guarda el
   pedido con `stripeCheckout: true` y fija `charge_total` en el servidor.

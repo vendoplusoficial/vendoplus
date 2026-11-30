@@ -11,7 +11,7 @@
         sección anterior y, en Inicio, pide tocar dos veces para salir.
      3. Use la impresora nativa (Bluetooth clásico, BLE, USB y Wi-Fi).
      4. Lea códigos con el escáner de Google (cámara).
-     5. Comparta el link del Menú Digital con tu dominio (no con el de la app).
+     5. Comparta el link de la Tienda digital con tu dominio (no con el de la app).
      6. Borre la cuenta de verdad (Google Play lo exige).
    Todo lo demás es tu misma página, sin tocar.
 ========================================================================= */
@@ -28,7 +28,7 @@
     PRODUCT_ID: 'vendoplus_app_membresia',   /* ID de la suscripción */
     BASE_PLAN:  'app-mensual'            /* ID del plan base (sin ofertas) */
   };
-  /* Dirección pública de tu página: ahí abren tus clientes el Menú Digital */
+  /* Dirección pública de tu página: ahí abren tus clientes la Tienda digital */
   var WEB_URL = VA.WEB_URL || 'https://vendoplusoficial.com/';
 
   var has = function(name){ try{ return typeof window[name] === 'function' || typeof eval(name) === 'function'; }catch(e){ return false; } };
@@ -96,7 +96,7 @@
       }
       /* Escáner encima del formulario */
       if(document.querySelector('#scan-layer .modal-overlay') && typeof closeScanner === 'function'){ closeScanner(); tick(8); return 'handled'; }
-      /* Menú Digital en modo cliente (no debería pasar en la app) */
+      /* Tienda digital en modo cliente (no debería pasar en la app) */
       if(document.body.classList.contains('dm-mode')){
         if(typeof dm !== 'undefined' && dm.sheet && typeof dmCloseSheet === 'function'){ dmCloseSheet(); return 'handled'; }
         return 'exit';
@@ -146,7 +146,7 @@
   };
 
   /* =======================================================================
-     3) AVISOS: se piden una vez al abrir el Menú Digital (pedidos nuevos)
+     3) AVISOS: se piden una vez al abrir la Tienda digital (pedidos nuevos)
   ======================================================================= */
   function askNotifyOnce(){
     try{
@@ -594,7 +594,7 @@
     confirmDeleteAccount = function(){
       openModal(
         '<h3 class="sheet-title">Eliminar cuenta</h3>' +
-        '<p class="sheet-text">Se borra tu cuenta de ' + APP_NAME + ' <b>para siempre</b>: tus productos, ventas, clientes, fotos y tu Menú Digital, en este aparato y en la nube. ' +
+        '<p class="sheet-text">Se borra tu cuenta de ' + APP_NAME + ' <b>para siempre</b>: tus productos, ventas, clientes, fotos y tu Tienda digital, en este aparato y en la nube. ' +
         'Si pagas la membresía con Google Play, también se cancela su renovación. Esto no se puede deshacer.</p>' +
         '<div class="terms-row checked" id="wipeRow" style="display:none"><span class="terms-box">' + icon('check') + '</span></div>' +
         '<div class="field" style="margin-top:18px;"><label for="delWord">Escribe ELIMINAR para confirmar</label>' +
@@ -1118,7 +1118,7 @@
       case 'sin_internet': return 'Necesitas internet para cobrar con tarjeta.';
       case 'terminal_apagado': return 'Stripe todavía no activa el cobro presencial en tu cuenta.';
       case 'terminal_pendiente': return 'Stripe está revisando tu cuenta para el cobro presencial.';
-      case 'sin_stripe': return 'Primero enlaza tu Stripe en Menú Digital › Pago con tarjeta.';
+      case 'sin_stripe': return 'Primero enlaza tu Stripe en Tienda digital › Pago con tarjeta.';
       default: return '';
     }
   }

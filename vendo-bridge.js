@@ -82,7 +82,7 @@
   function isAppUrl(u){ return u.indexOf(location.origin + '/') === 0; }
   function openExternal(u){
     if(!u || /^about:blank/i.test(u) || /^javascript:/i.test(u)) return;
-    /* Un link a la propia app (por ejemplo el Menú Digital) se abre en la página de internet */
+    /* Un link a la propia app (por ejemplo la Tienda digital) se abre en la página de internet */
     if(isAppUrl(u)){
       var h = u.indexOf('#'); u = VA.WEB_URL + (h >= 0 ? u.slice(h) : '');
     }

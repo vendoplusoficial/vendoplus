@@ -135,7 +135,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
         { "@type": "Offer", "name": "Gratis", "price": "0", "priceCurrency": "MXN",
           "description": "Vender, tickets, historial, caja y corte, clientes y crédito, inventario y estadísticas simples. Sin tarjeta y sin límite de tiempo." },
         { "@type": "Offer", "name": "Premium", "price": "249", "priceCurrency": "MXN",
-          "description": "Menú Digital, asistente con IA, escaneos de carta con IA sin límite y estadísticas detalladas." }
+          "description": "Tienda digital, asistente con IA, escaneos de carta con IA sin límite y estadísticas detalladas." }
       ],
       "publisher": { "@id": "https://vendoplusoficial.com/#org" }
     }
@@ -2046,7 +2046,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     font-size:15px; background:var(--surface); color:var(--ink); font-weight:600;
     resize:none; font-family:inherit; line-height:1.45; outline:none;
   }
-  /* ---------- Horarios (negocio y Menú Digital) ---------- */
+  /* ---------- Horarios (negocio y Tienda digital) ---------- */
   .hrs-list{ margin:4px 0 6px; }
   .hrs-row{ display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--border); flex-wrap:wrap; }
   .hrs-row:last-child{ border-bottom:none; }
@@ -2458,12 +2458,12 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .auth-actions .btn.outline{ border-color:var(--brand); color:var(--brand-ink); }
   @media (min-width:900px){ .auth-brand{ top:32px; left:36px; } }
 
-  /* ---------- Menú Digital en verde ---------- */
+  /* ---------- Tienda digital en verde ---------- */
   .md-status-ico.on{ background:linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow:0 6px 14px rgba(var(--brand-rgb),.3); }
   .btn.md-green{ background:var(--brand); box-shadow:0 6px 16px rgba(var(--brand-rgb),.28); }
   .md-num{ background:var(--brand-soft); color:var(--brand-ink); }
 
-  /* ---------- Menú Digital: vista compacta con la configuración oculta ---------- */
+  /* ---------- Tienda digital: vista compacta con la configuración oculta ---------- */
   .md-compact{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-card); box-shadow:var(--shadow-card); padding:13px 14px; margin-bottom:6px; }
   .md-compact-top{ display:flex; align-items:center; gap:12px; }
   .md-compact-actions{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin-top:12px; }
@@ -2665,7 +2665,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .done-txt{ min-width:0; }
   .done-txt b{ display:block; font-size:15px; font-weight:800; color:#1F6B49; }
   .done-txt span{ display:block; font-size:12.5px; font-weight:600; color:#2E7D59; margin-top:2px; }
-  /* ---------- PC: "Mi cuenta" en el menú lateral, debajo de "Menú Digital" ---------- */
+  /* ---------- PC: "Mi cuenta" en el menú lateral, debajo de "Tienda digital" ---------- */
   @media (min-width:700px){
     .navbtn[data-view="account"]{ display:flex; margin-top:0; }
     .done-box{ padding:10px 12px; }
@@ -2794,7 +2794,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     .dm-top{ box-shadow:0 1px 0 rgba(var(--dm-rgb),.24), 0 8px 24px -18px rgba(22,33,62,.3); }
   }
 
-  /* ---------- Tarjetas de producto del Menú Digital: más chicas y más por fila ---------- */
+  /* ---------- Tarjetas de producto de la Tienda digital: más chicas y más por fila ---------- */
   .dm-grid{ grid-template-columns:repeat(auto-fill, minmax(132px, 1fr)); gap:10px; }
   @media (min-width:640px){ .dm-grid{ grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); } }
   .dm-photo svg{ width:26px; height:26px; }
@@ -3055,7 +3055,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
       linear-gradient(160deg,#3F4E68 0%,#273146 52%,#10151F 100%); }
   }
 
-  /* ---------- Menú Digital (lo que ve el cliente) ---------- */
+  /* ---------- Tienda digital (lo que ve el cliente) ---------- */
   /* El desenfoque de fondo era caro de dibujar al deslizar en celulares
      sencillos; con un fondo sólido se ve igual y se desliza más fluido. */
   .dm-top{ -webkit-backdrop-filter:none; backdrop-filter:none; }
@@ -3075,7 +3075,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     .topbar{ padding-left:36px; padding-right:36px; }
     .chip-row.sticky-index{ margin-left:-36px; margin-right:-36px; padding-left:36px; padding-right:36px; }
 
-    /* Menú lateral un poco más ancho: "Nueva venta" y "Menú Digital"
+    /* Menú lateral un poco más ancho: "Nueva venta" y "Tienda digital"
        caben en un solo renglón */
     .cartbar, .toast{ left:calc(50% + 46px); }
     .modal-overlay{ padding-left:92px; }
@@ -3525,7 +3525,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     .sale-sec-ico{ width:26px; height:26px; border-radius:8px; font-size:14px; }
     .sale-sec-name{ font-size:14.5px; }
   }
-  /* ---------- Menú Digital publicado en internet ---------- */
+  /* ---------- Tienda digital publicada en internet ---------- */
   .md-pub{ display:flex; align-items:flex-start; gap:10px; margin-top:12px; padding:10px 12px; border-radius:12px;
     font-size:12.5px; font-weight:600; line-height:1.45; background:var(--surface-alt); color:var(--ink-soft); }
   .md-pub:empty{ display:none; }
@@ -3572,7 +3572,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   @media (min-width:700px){ .opt-card .opt-emoji svg{ width:18px; height:18px; } }
 </style>
 <style id="menu-disenos-css">
-/* ===== Menú Digital: buscador del diseño Clásico ===== */
+/* ===== Tienda digital: buscador del diseño Clásico ===== */
 .dm-top{ flex-wrap:wrap; }
 .dm-top-r{ display:flex; align-items:center; gap:10px; flex-shrink:0; }
 .dm-srch-btn{ width:42px; height:42px; border-radius:50%; flex-shrink:0; background:var(--surface); color:var(--ink); border:1.5px solid var(--border); box-shadow:var(--shadow-card); display:flex; align-items:center; justify-content:center; }
@@ -3586,7 +3586,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
 .dm-srch-x{ width:34px; height:34px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:var(--ink-soft); background:none; border:none; }
 .dm-srch-x svg{ width:16px; height:16px; }
 
-/* ===== Menú Digital: elegir diseño (en Mesa) ===== */
+/* ===== Tienda digital: elegir diseño (en Mesa) ===== */
 .md-dz-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:4px 0 14px; }
 .md-dz{ display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; padding:12px 10px 14px; border:2px solid var(--border); border-radius:18px; background:var(--surface); font-family:inherit; color:var(--ink); cursor:pointer; position:relative; }
 .md-dz.active{ border-color:var(--sec-menu); background:var(--sec-menu-soft); box-shadow:0 6px 16px rgba(37,211,102,.18); }
@@ -3597,7 +3597,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
 .md-dz.active .md-dz-ok{ display:flex; }
 .md-dz .md-dz-ok svg{ width:13px; height:13px; }
 
-/* ===== Menú Digital: diseño Visual (un producto por pantalla) ===== */
+/* ===== Tienda digital: diseño Visual (un producto por pantalla) ===== */
 body.dm-feed{ overflow:hidden; background:#FFFFFF; }
 body.dm-feed #dmRoot, body.dm-feed .dm-cartbar{ display:none !important; }
 .fdx{ position:fixed; inset:0; z-index:50; overflow:hidden; color:var(--ink); font-family:var(--sans);
@@ -4284,7 +4284,7 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
   #confirm-layer .conf-card:has(#cgOpening){ width:100%; max-width:none; margin:0; border-radius:0; height:calc(100dvh / var(--z,.9)); max-height:calc(100dvh / var(--z,.9)); overflow-y:auto; display:flex; flex-direction:column; justify-content:center; padding:max(24px,env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom)); box-shadow:none; }
 }
 
-/* Menú Digital: tarjeta activa y tarjeta desactivada */
+/* Tienda digital: tarjeta activa y tarjeta desactivada */
 .mdx-title{ margin:0 0 10px; }
 .mdx-row{ display:flex; align-items:center; gap:10px; }
 .mdx-txt{ flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:2px; }
@@ -4300,7 +4300,7 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .mdx-off .md-status-top{ display:flex; align-items:center; gap:12px; }
 .mdx-off:active{ transform:scale(.99); }
 
-/* Menú Digital: pantalla de felicitación */
+/* Tienda digital: pantalla de felicitación */
 .modal-sheet:has(.mdx-done){ display:flex; flex-direction:column; }
 .mdx-done{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:10px; padding:10px 4px 20px; min-height:0; }
 .mdx-done-ico{ width:92px; height:92px; border-radius:50%; background:var(--vp-green,#16C15B); color:#fff; display:flex; align-items:center; justify-content:center; margin-bottom:8px; }
@@ -4495,7 +4495,7 @@ body, button, input, select, textarea{ font-family:var(--sans); }
 .qp-wait small{ font-size:14px; font-weight:600; color:var(--ink-soft,#6B7592); max-width:320px; }
 @keyframes qpPulse{ from{ transform:scale(.94); opacity:.75; } to{ transform:scale(1.04); opacity:1; } }
 
-/* ===== Menú Digital: "Pedido aceptado" a pantalla completa ===== */
+/* ===== Tienda digital: "Pedido aceptado" a pantalla completa ===== */
 .modal-sheet:has(.mdn-full){ display:flex; flex-direction:column; }
 .mdn-done.mdn-full{ flex:1; display:flex; flex-direction:column; min-height:0; padding:0; text-align:center; }
 .mdn-full-main{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px 6px; }
@@ -4507,7 +4507,7 @@ body, button, input, select, textarea{ font-family:var(--sans); }
 .mdn-full-actions .btn{ height:54px; font-size:16px; border-radius:999px; }
 @media (min-width:700px){ .modal-sheet:has(.mdn-full){ min-height:min(560px, 86vh); } }
 
-/* ===== Menú Digital sencillo ===== */
+/* ===== Tienda digital sencilla ===== */
 .mdi-todos-btn{ position:fixed; right:18px; bottom:calc(98px + env(safe-area-inset-bottom)); z-index:30; display:inline-flex; align-items:center; gap:8px;
   background:#fff; border:1.5px solid var(--vp-line,#E6EAF3); border-radius:999px; padding:11px 16px 11px 20px; font:inherit; font-size:15px; font-weight:800;
   color:var(--ink-soft,#6B7592); box-shadow:0 8px 22px rgba(22,33,62,.12); cursor:pointer; }
@@ -4612,7 +4612,7 @@ body[data-section="menu"] #view{ padding-bottom:calc(170px + env(safe-area-inset
 .size-row .pf-size-cost:focus{ border-color:var(--accent-strong); outline:none; }
 .size-row.has-error .pf-size-cost{ border-color:var(--accent-2); background:var(--danger-bg); }
 
-/* ===== Menú Digital · Clásico nuevo: CATÁLOGO ===== */
+/* ===== Tienda digital · Clásico nuevo: CATÁLOGO ===== */
 body.dm-cat{ background:#fff; }
 body.dm-cat .dm{ background:#fff; box-shadow:none; }
 .cg-top{ position:sticky; top:0; z-index:20; padding:calc(12px + env(safe-area-inset-top, 0px)) 0 10px; }
@@ -4860,7 +4860,7 @@ body[data-section="account"] #view .acc-ico svg{ color:#5B6275 !important; }
   .bottomnav .navbtn.vp-fb{ margin-top:auto !important; }
   .bottomnav .nav-collapse{ order:99; margin-top:10px !important; }
 }
-/* ===== Nueva venta: acceso rápido al Menú Digital ===== */
+/* ===== Nueva venta: acceso rápido a la Tienda digital ===== */
 
 
 /* ===== Cobro del pedido: efectivo · tarjeta · transferencia ===== */
@@ -4938,7 +4938,7 @@ body.pg-mode{ background:#F4F6FA; }
 .pg-safe b{ font-weight:800; color:#16213E; }
 .pg-brick{ min-height:120px; }
 
-/* ===== Stripe en "Pago con tarjeta" (Menú Digital) ===== */
+/* ===== Stripe en "Pago con tarjeta" (Tienda digital) ===== */
 .st-box{ display:flex; align-items:center; gap:14px; margin:14px 0 0; padding:14px 14px 14px 18px; min-height:74px; border-radius:20px; background:#F3F1FD; border:1.5px solid transparent; }
 .st-box.on{ background:#F2ECFD; border-color:#7B61F8; padding-right:18px; }
 .st-box-logo{ display:inline-flex; flex:none; color:#5A45F2; }
@@ -5193,7 +5193,7 @@ div.stf-row{ cursor:default; }
 .vp-err-bar span{ flex:1; }
 .vp-err-bar button{ border:none; border-radius:10px; padding:8px 12px; background:#19C15F; color:#fff; font:800 13px system-ui, sans-serif; }
 </style>
-<script src="vendo-comandas.js?v=62"></script>
+<script src="vendo-comandas.js?v=63"></script>
 <style>
 /* ===== LOGO NUEVO DE VENDO PLUS (V azul marino sobre blanco) =====
    El cuadrito del logo ahora es blanco y la V va en azul marino #01164F.
@@ -5630,7 +5630,7 @@ html.sth-sin-scroll .view{ padding-bottom:0 !important; }
 .sth-row-t b{ font-size:15.5px; font-weight:800; color:var(--ink,#16213E); }
 .sth-row-t small{ font-size:12.5px; font-weight:600; color:var(--ink-soft,#6B7592); }
 .sth-row > svg{ flex:none; width:18px; height:18px; color:var(--ink-soft,#6B7592); }
-/* Apartados (NFC y Menú Digital) */
+/* Apartados (NFC y Tienda digital) */
 .sth-sub{ max-width:760px; }
 .sth-sub .sth-art{ border-radius:20px; margin-top:14px; }
 .sth-pasos{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:48px; margin-top:12px; border:1.5px solid #635BFF; border-radius:14px;
@@ -6002,7 +6002,7 @@ html{ -webkit-text-size-adjust:100%; }
     <button class="navbtn" data-view="sale" data-icon="cart" onclick="goTo('sale')"><span class="navicon"></span><span>Nueva venta</span></button>
     <button class="navbtn" data-view="history" data-icon="receipt" onclick="goTo('history')"><span class="navicon"></span><span>Historial</span></button>
     <button class="navbtn" data-view="stats" data-icon="chart" onclick="goTo('stats')"><span class="navicon"></span><span>Estadísticas</span></button>
-    <button class="navbtn" data-view="menu" data-icon="menuBook" onclick="goTo('menu')"><span class="navicon"></span><span>Menú Digital</span></button>
+    <button class="navbtn" data-view="menu" data-icon="tienda" onclick="goTo('menu')"><span class="navicon"></span><span>Tienda digital</span></button>
     <button class="navbtn" data-view="products" data-icon="box" onclick="goTo('products')"><span class="navicon"></span><span>Inventarios</span></button>
     <button class="navbtn nav-pc nav-2l" data-view="customers" data-icon="users" onclick="goTo('customers')"><span class="navicon"></span><span>Clientes y crédito</span></button>
     <button class="navbtn nav-pc nav-2l" data-view="cash" data-icon="cashbox" onclick="goTo('cash')"><span class="navicon"></span><span>Caja y corte</span></button>
@@ -6100,7 +6100,7 @@ function uid(prefix){
   return (prefix || '') + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
 /* Letras al azar seguras (crypto). Para ids que sirven de "llave", como el
-   del pedido del Menú Digital: con él el cliente paga o cancela su pedido. */
+   del pedido de la Tienda digital: con él el cliente paga o cancela su pedido. */
 function vpAzar(n){
   const abc = 'abcdefghijklmnopqrstuvwxyz0123456789';
   try{
@@ -6110,7 +6110,7 @@ function vpAzar(n){
 }
 
 /* ---------- Miniaturas de las fotos de productos ----------
-   Las fotos se guardan grandes (1200 px) para el Menú Digital. En las
+   Las fotos se guardan grandes (1200 px) para la Tienda digital. En las
    pantallas de la app se ven chiquitas, así que se dibuja una copia
    pequeña (solo en memoria, la foto guardada no cambia). Así el celular
    no tiene que cargar decenas de fotos enormes y todo corre más ligero. */
@@ -6261,7 +6261,7 @@ const Store = {
       if(this === LS){ Store._cache.clear(); Store._meta = null; }
       return oClr.call(this);
     };
-    /* Otra pestaña (por ejemplo el Menú Digital) cambió algo */
+    /* Otra pestaña (por ejemplo la Tienda digital) cambió algo */
     window.addEventListener('storage', e => { if(!e.key) Store._cache.clear(); else Store._cache.delete(e.key); });
   }catch(e){ /* navegador sin localStorage: la app sigue, sin guardar */ }
 })();
@@ -6401,7 +6401,7 @@ function icon(name){ return ICONS[name] || ''; }
 ICONS.vpCrown = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>';
 /* Reloj: lo usan el horario del menú y las estadísticas ("la hora más fuerte") */
 ICONS.clock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
-/* Imagen y nota: los usa el apartado del banner del Menú Digital */
+/* Imagen y nota: los usa el apartado del banner de la Tienda digital */
 ICONS.image = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 4.8-4.4a2 2 0 0 1 2.7 0L16 17M14.5 15l1.6-1.4a2 2 0 0 1 2.7 0L21 15.6"/></svg>';
 /* Logo de Stripe (cuadro morado con la figura blanca): es el único ícono a
    color del menú; lo usa "Finanzas de Stripe" en "Más" y en la barra lateral. */
@@ -8522,7 +8522,7 @@ function changeLineQty(i, dir){
   openCartSheet('cart');
   renderBackgroundIfSale();
 }
-/* Si el carrito de un pedido del Menú Digital se queda vacío, deja de ser
+/* Si el carrito de un pedido de la Tienda digital se queda vacío, deja de ser
    ese pedido: lo siguiente que se venda ya no se liga a él. */
 function cartLinkCheck(){
   if(cart.length || !checkout.menuOrderId) return;
@@ -9147,7 +9147,7 @@ function ticketMetaRows(sale){
   const rows = [[ret ? 'Devolución' : 'Pedido', saleFolio(sale)]];
   if(ret && sale.refNumber) rows.push(['De la venta', orderNumberLabel(sale.refNumber)]);
   rows.push(['Fecha', formatDateTime(sale.date)]);
-  if(sale.origin === 'menu') rows.push(['Origen', 'Menú Digital' + (sale.menuCode ? ' ' + sale.menuCode : '')]);
+  if(sale.origin === 'menu') rows.push(['Origen', 'Tienda digital' + (sale.menuCode ? ' ' + sale.menuCode : '')]);
   if(sale.origin === 'app') rows.push(['Origen', saleAppLabel(sale)]);
   if(sale.customerName) rows.push(['Cliente', sale.customerName]);
   if(!ret) rows.push(['Servicio', stripEmoji(serviceOf(sale.serviceType).name)]);
@@ -10981,7 +10981,7 @@ function showTicket(sale, opts){
       <button class="btn ghost" onclick="sendTicketWhatsApp('${sale.id}')">${icon('whatsapp')} WhatsApp</button>
       ${opts.fromCheckout
         ? (saleFromMenu(sale)
-            ? `<button class="btn primary block" onclick="closeModal(); afterSaleMenu();">${icon('mobile')} Regresar al Menú Digital</button>`
+            ? `<button class="btn primary block" onclick="closeModal(); afterSaleMenu();">${icon('mobile')} Regresar a la Tienda digital</button>`
             : `<button class="btn primary block" onclick="closeModal(); afterSaleNew();">${icon('plus')} Nueva venta</button>`)
         : `<button class="btn dark block" onclick="closeModal(); render();">Cerrar</button>`}
     </div>
@@ -10990,13 +10990,13 @@ function showTicket(sale, opts){
   openModal(html, { dismissible:false });
   if(opts.fromCheckout){ const shd = document.querySelector('#modal-layer .modal-sheet'); if(shd) shd.classList.add('vp-done-sheet'); }
 }
-/* ¿Esta venta salió de un pedido del Menú Digital? Si sí, al terminar no
-   tiene caso mandar a "Nueva venta": lo natural es regresar al Menú Digital
+/* ¿Esta venta salió de un pedido de la Tienda digital? Si sí, al terminar no
+   tiene caso mandar a "Nueva venta": lo natural es regresar a la Tienda digital
    a seguir atendiendo los pedidos que están entrando. */
 /* Mientras se está cobrando, la venta todavía no trae la marca del pedido
    (se le pone un instante después, cuando ya se guardó). Por eso se apunta
    aquí cuál pedido se está cobrando: así la pantalla de "Venta realizada"
-   ya sabe desde el primer momento que viene del Menú Digital. */
+   ya sabe desde el primer momento que viene de la Tienda digital. */
 let saleMenuHint = null;
 function saleFromMenu(sale){
   if(sale && (sale.menuOrderId || sale.origin === 'menu')) return true;
@@ -11209,7 +11209,7 @@ function ticketImageSpec(sale){
   const ret = saleIsReturn(sale);
   const retTotal = (sale.returns || []).reduce((a, r) => a + Math.abs(r.total || 0), 0);
   const metas = [ ret ? 'De la venta ' + (sale.refNumber ? orderNumberLabel(sale.refNumber) : '') : 'Pedido ' + orderNumberLabel(sale.number), formatDateTime(sale.date) ];
-  if(typeof saleIsMenu === 'function' && saleIsMenu(sale)) metas.push('Pedido hecho en Menú Digital' + (sale.menuCode ? ' · ' + sale.menuCode : ''));
+  if(typeof saleIsMenu === 'function' && saleIsMenu(sale)) metas.push('Pedido hecho en Tienda digital' + (sale.menuCode ? ' · ' + sale.menuCode : ''));
   if(sale.origin === 'app' && typeof saleAppLabel === 'function') metas.push('Venta de ' + saleAppLabel(sale));
   if(sale.customerName) metas.push('Cliente: ' + sale.customerName);
   if(sale.userName) metas.push('Atendió: ' + sale.userName);
@@ -11254,7 +11254,7 @@ function sendTicketWhatsApp(id){
 function afterSaleClosed(saleId){
   stockAlert = [];
   const s = saleId ? DB.getSales().find(x => x.id === saleId) : null;
-  /* Si se cobró un pedido del Menú Digital, la X regresa al Menú Digital */
+  /* Si se cobró un pedido de la Tienda digital, la X regresa a la Tienda digital */
   if(s && (s.menuOrderId || s.origin === 'menu')){ goTo('menu'); return; }
   goTo('home');
 }
@@ -11272,7 +11272,7 @@ function renderSaleRow(sale){
     <button class="sale-row ${sale.cancelled?'cancelled':''} ${ret ? 'is-return' : ''}" onclick="openSaleDetail('${sale.id}')">
       <div class="sale-row-badge ${sale.origin === 'menu' ? 'md' : ''} ${ret ? 'ret' : ''}">${icon(ret ? 'undo' : (sale.origin === 'menu' ? 'mobile' : service.ico))}</div>
       <div class="sale-row-main">
-        <div class="sale-row-num">${ret ? 'Devolución ' + escapeHtml(sale.folio || '') : orderNumberLabel(sale.number)}${sale.origin === 'menu' ? ' <span class="tag md">Menú Digital' + (sale.menuCode ? ' · ' + escapeHtml(sale.menuCode) : '') + '</span>' : ''}${sale.origin === 'app' ? ' <span class="tag dlv" style="--app:' + ((VP_APPS[sale.app] || {}).c || '#6C7480') + '">' + ((VP_APPS[sale.app] || {}).img ? '<img src="' + VP_APPS[sale.app].img + '" alt="">' : '') + escapeHtml(saleAppLabel(sale)) + '</span>' : ''}${fiado ? ' <span class="tag credit">Fiado</span>' : ''}</div>
+        <div class="sale-row-num">${ret ? 'Devolución ' + escapeHtml(sale.folio || '') : orderNumberLabel(sale.number)}${sale.origin === 'menu' ? ' <span class="tag md">Tienda digital' + (sale.menuCode ? ' · ' + escapeHtml(sale.menuCode) : '') + '</span>' : ''}${sale.origin === 'app' ? ' <span class="tag dlv" style="--app:' + ((VP_APPS[sale.app] || {}).c || '#6C7480') + '">' + ((VP_APPS[sale.app] || {}).img ? '<img src="' + VP_APPS[sale.app].img + '" alt="">' : '') + escapeHtml(saleAppLabel(sale)) + '</span>' : ''}${fiado ? ' <span class="tag credit">Fiado</span>' : ''}</div>
         ${ret && sale.refNumber ? `<div class="sale-row-who">De la venta ${orderNumberLabel(sale.refNumber)}</div>` : ''}
         ${sale.customerName ? `<div class="sale-row-who">Cliente: ${escapeHtml(sale.customerName)}</div>` : ''}
         <div class="sale-row-meta">${formatDateTime(sale.date)} · ${ret ? escapeHtml(refundMethodName(sale.paymentMethod)) : payment.name}${sale.table ? ' · ' + tableTicketLabel(sale) + ' ' + escapeHtml(sale.table) : ''}</div>
@@ -11593,7 +11593,7 @@ function restockItems(items){
 
 function cancelSale(saleId){
   if(!requirePerm('cancelarVentas', 'No tienes permiso para cancelar ventas')) return;
-  /* Si la venta viene de un pedido del Menú Digital, se cancela el pedido
+  /* Si la venta viene de un pedido de la Tienda digital, se cancela el pedido
      completo: venta, existencias y el estado del pedido. */
   const s0 = DB.getSales().find(s => s.id === saleId);
   if(!s0 || s0.cancelled) return;
@@ -12824,7 +12824,7 @@ function openProductForm(productId){
 
 /* Redimensiona/recorta cualquier imagen a un cuadro fijo (cover) para que
    el tamaño de la tarjeta de producto nunca cambie, sin importar la foto original. */
-const PRODUCT_IMAGE_SIZE = 1200;   /* lado más largo: se ve nítida en el Menú Digital y en pantallas de alta resolución */
+const PRODUCT_IMAGE_SIZE = 1200;   /* lado más largo: se ve nítida en la Tienda digital y en pantallas de alta resolución */
 /* Achica la foto en pasos (de mitad en mitad) para que no se vea pixeleada,
    sin recortarla: las tarjetas la acomodan solas (object-fit: cover). */
 function vpPhotoDataUrl(img, maxSide){
@@ -13813,7 +13813,7 @@ function authSideHTML(screen){
       <div class="auth-side-title">${d.t}</div>
       <div class="auth-side-sub">${d.s}</div>
       <div class="auth-side-chips">
-        <span>${icx('receipt')}Ventas</span><span>${icx('box')}Inventario</span><span>${icx('mobile')}Menú Digital</span>
+        <span>${icx('receipt')}Ventas</span><span>${icx('box')}Inventario</span><span>${icx('mobile')}Tienda digital</span>
       </div>
     </div>`;
 }
@@ -13964,7 +13964,7 @@ function openTerms(){
     <div class="terms-doc">
       <p><b>1. Uso del servicio.</b> ${APP_NAME} es una herramienta para administrar ventas, inventario y clientes de tu negocio. Eres responsable de la información que captures y de usar la cuenta de forma legal.</p>
       <p><b>2. Tu cuenta.</b> Tu correo electrónico y tu contraseña son tu acceso. Cuida tu contraseña, no la compartas y no compartas los códigos que te lleguen por correo.</p>
-      <p><b>3. Gratis y membresía Premium.</b> Vendo Plus es gratis y sin tarjeta: vender (hasta 300 ventas completadas al mes en el plan Básico; al llegar a 300 puedes seguir vendiendo ese mismo día y, desde el día siguiente, los cobros nuevos se pausan hasta el mes siguiente o hasta activar Premium), generar y enviar tickets, historial, caja y corte, clientes y crédito, inventario con fotos, tu perfil no se cobran nunca. Aparte existe <b>Premium</b>, de $${TRIAL_PRECIO} MXN al mes con Stripe, que desbloquea las ventas ilimitadas, el Menú Digital, el asistente con IA, los escaneos de carta con IA sin límite (gratis son 3 pruebas en total) y todas las estadísticas. Si no pagas o cancelas, tu cuenta NO se pausa: solo se apagan esas funciones y todos tus datos y productos se quedan guardados.</p>
+      <p><b>3. Gratis y membresía Premium.</b> Vendo Plus es gratis y sin tarjeta: vender (hasta 300 ventas completadas al mes en el plan Básico; al llegar a 300 puedes seguir vendiendo ese mismo día y, desde el día siguiente, los cobros nuevos se pausan hasta el mes siguiente o hasta activar Premium), generar y enviar tickets, historial, caja y corte, clientes y crédito, inventario con fotos, tu perfil no se cobran nunca. Aparte existe <b>Premium</b>, de $${TRIAL_PRECIO} MXN al mes con Stripe, que desbloquea las ventas ilimitadas, la Tienda digital, el asistente con IA, los escaneos de carta con IA sin límite (gratis son 3 pruebas en total) y todas las estadísticas. Si no pagas o cancelas, tu cuenta NO se pausa: solo se apagan esas funciones y todos tus datos y productos se quedan guardados.</p>
       <p><b>4. Disponibilidad.</b> Hacemos lo posible por que el servicio funcione siempre, pero puede haber interrupciones por mantenimiento o fallas de terceros.</p>
       <h3 class="sheet-title" style="margin-top:18px;">Tratamiento de datos personales</h3>
       <p><b>Qué guardamos.</b> Tu correo electrónico, tu nombre, los datos de tu negocio (productos, ventas, clientes) y las fotos que subas.</p>
@@ -16542,16 +16542,18 @@ setInterval(tickClock, 30000);
 /* =========================================================================
    BLOQUE NUEVO — MENÚ DIGITAL
    -------------------------------------------------------------------------
-   · En Mesa: sección "Menú Digital" para configurarlo, activarlo y
+   · En Mesa: sección "Tienda digital" para configurarlo, activarlo y
      obtener el link único del negocio.
    · Para el cliente: el mismo archivo abierto con el link  #menu/<id>
-     muestra el Menú Digital. El pedido se manda al WhatsApp del negocio
+     muestra la Tienda digital. El pedido se manda al WhatsApp del negocio
      (Enviar por WhatsApp → Confirmar). Mesa no guarda los pedidos.
 ========================================================================= */
 
 /* ---------- Íconos nuevos (mismo trazo que los de Mesa) ---------- */
 Object.assign(ICONS, {
-  menuBook: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H18a1 1 0 0 1 1 1v14.5a.5.5 0 0 1-.5.5H6.5A1.5 1.5 0 0 0 5 20.5v-16Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 20.5A1.5 1.5 0 0 0 6.5 22H19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9 7.5h6M9 11h6M9 14.5h3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  /* Tienda digital: tiendita con toldo de rayas, puerta y ventana.
+     (Antes era un librito, de cuando la sección se llamaba Tienda digital.) */
+  tienda: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 8 4.7 3.9A1.3 1.3 0 0 1 5.9 3h12.2a1.3 1.3 0 0 1 1.2.9L21 8" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 8h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9.3 3.2 8.4 8M14.7 3.2l.9 4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M5 8v11.9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.6 20.9v-5.3h4.8v5.3" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
   link: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>`,
   copy: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="8" width="12" height="12" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" stroke="currentColor" stroke-width="1.8"/></svg>`,
   share: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 15V4M8 8l4-4 4 4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11H5.5A1.5 1.5 0 0 0 4 12.5v6A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-6a1.5 1.5 0 0 0-1.5-1.5H18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>`,
@@ -16631,7 +16633,7 @@ function mdUnitSuffix(p){
 ========================================================= */
 const MD_CFG_KEY = 'mesa_menu';
 
-/* ---------- Color del Menú Digital ----------
+/* ---------- Color de la Tienda digital ----------
    El negocio elige un color; con él se calculan el tono suave, el tono
    oscuro para textos y si encima va texto claro u oscuro. */
 const MD_DEFAULT_COLOR = '#CFAE8B';
@@ -16669,7 +16671,7 @@ function mdPalette(hex){
 }
 function mdColorName(hex){ const c = MD_COLORS.find(x => x.hex === (mdValidColor(hex) || '')); return c ? c.name : 'Personalizado'; }
 
-/* El Menú Digital tiene UN SOLO diseño: el catálogo en cuadrícula.
+/* La Tienda digital tiene UN SOLO diseño: el catálogo en cuadrícula.
    Antes se podía elegir entre dos; ya no, para que todos los negocios se
    vean parejos y no haya que mantener dos diseños. */
 const MD_DESIGNS = [
@@ -16905,7 +16907,7 @@ function mdGeoErr(e){
 
    Mientras está escondido:
      · No aparece la hoja de "Enlazar con Mercado Pago".
-     · El cobro con tarjeta del Menú Digital sigue existiendo, pero como
+     · El cobro con tarjeta de la Tienda digital sigue existiendo, pero como
        tarjeta normal (el negocio cobra con su terminal), sin link de pago.
      · A los pedidos ya pagados por Mercado Pago no les pasa nada: se siguen
        revisando y cobrando solos como siempre.
@@ -16960,14 +16962,14 @@ function mdCleanPayments(p){
 }
 let mdPayDraft = null, mdPayKind = 'card';
 function mdOpenCardForm(){
-  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar el Menú Digital')) return;
+  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return;
   mdPayKind = 'card'; mdPayDraft = { on:mdCfg().payments.card };
   mdRenderPayForm();
   /* Se revisa cómo va Stripe por si cambió mientras tanto */
   stSyncStatus(true).then(j => { if(j && j.cambio) stRepaintForm(); });
 }
 function mdOpenTransferForm(){
-  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar el Menú Digital')) return;
+  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return;
   const pm = mdCfg().payments;
   mdPayKind = 'transfer'; mdPayDraft = { on:pm.transfer, clabe:pm.clabe, holder:pm.holder };
   mdRenderPayForm();
@@ -17032,7 +17034,7 @@ function mdRenderPayForm(){
   `, { dismissible:true });
 }
 function mdSavePay(){
-  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar el Menú Digital')) return;
+  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return;
   const d = mdPayDraft; if(!d) return;
   if(d.on === null){ toast('Elige Sí o No'); return; }
   const cfg = mdCfg();
@@ -17059,7 +17061,7 @@ function mdSavePay(){
 /* ---------- ¿Tu negocio tiene servicio a domicilio? ---------- */
 let mdDelDraft = null;
 function mdOpenDeliveryForm(){
-  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar el Menú Digital')) return;
+  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return;
   const d = mdCfg().delivery;
   mdDelDraft = { on:d.on, lat:d.lat, lng:d.lng, rates:d.rates.slice() };
   mdRenderDeliveryForm();
@@ -17143,13 +17145,13 @@ function mdDelPaintSave(){
   if(h && pin){ h.textContent = 'Marcado en el mapa'; h.classList.remove('md-req'); }
 }
 /* Cancelar: si el negocio todavía no tiene ubicación guardada, se avisa en
-   vez de salir callando, porque sin ella el Menú Digital no se puede
+   vez de salir callando, porque sin ella la Tienda digital no se puede
    encender. */
 function mdCloseDeliveryForm(){
   if(mdBizPin()){ closeModal(); return; }
   askConfirm({
     title:'Falta la ubicación de tu negocio',
-    text:'Sin ella no puedes encender el Menú Digital: es la que se le manda al cliente cuando pasa a recoger su pedido.',
+    text:'Sin ella no puedes encender la Tienda digital: es la que se le manda al cliente cuando pasa a recoger su pedido.',
     ok:'Marcarla ahora', cancel:'Salir sin guardar', icon:icon('alert')
   },
   () => { mdRenderDeliveryForm(); },
@@ -17267,7 +17269,7 @@ function mdDelGps(btn){
     .then(() => { if(btn){ btn.disabled = false; btn.classList.remove('is-busy'); } });
 }
 function mdSaveDelivery(){
-  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar el Menú Digital')) return;
+  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return;
   const d = mdDelDraft;
   if(!d || d.on === null){ toast('Elige Sí o No'); return; }
   if(!mdValidLatLng(d.lat, d.lng)){
@@ -17309,7 +17311,7 @@ function mdSaveCfg(c){
     return false;
   }
 }
-/* ---------- Horario del Menú Digital ----------
+/* ---------- Horario de la Tienda digital ----------
    mode 'business' = igual que el horario del negocio (Mi cuenta)
    mode 'custom'   = horario propio del menú
    mode 'always'   = recibe pedidos a cualquier hora
@@ -17342,7 +17344,7 @@ function mdHoursSub(cfg){
 
 let mdHoursMode = 'business';
 function mdOpenHoursForm(){
-  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar el Menú Digital')) return;
+  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return;
   const cfg = mdCfg();
   mdHoursMode = cfg.hours.mode;
   hrsDraft = cfg.hours.days || bizHours() || hrsDefault();
@@ -17353,7 +17355,7 @@ function mdRenderHoursForm(){
   const biz = bizHours();
   let cuerpo = '';
   if(mdHoursMode === 'custom'){
-    cuerpo = `<p class="sheet-text" style="margin-bottom:6px;">Días y horas en que tus clientes pueden enviar pedidos desde el Menú Digital.</p>` + hrsEditorHTML();
+    cuerpo = `<p class="sheet-text" style="margin-bottom:6px;">Días y horas en que tus clientes pueden enviar pedidos desde la Tienda digital.</p>` + hrsEditorHTML();
   }else if(mdHoursMode === 'business'){
     cuerpo = biz
       ? `<div class="card" style="padding:12px 14px; margin-bottom:12px;"><div class="dm-hours-list">${HRS_ORDER.map(d => `<div><span>${HRS_DAYS[d]}</span><span>${biz[d].open ? hrsRange(biz[d]) : 'Cerrado'}</span></div>`).join('')}</div></div>
@@ -17365,7 +17367,7 @@ function mdRenderHoursForm(){
   }
   openModal(`
     <div class="sheet-header">
-      <h2>Horario del Menú Digital</h2>
+      <h2>Horario de la Tienda digital</h2>
       <button class="sheet-close" onclick="closeModal()">${icon('close')}</button>
     </div>
     <p class="sheet-text" style="margin-bottom:14px;">Fuera de este horario tus clientes pueden ver el menú, pero no enviar pedidos.</p>
@@ -17379,7 +17381,7 @@ function mdRenderHoursForm(){
 }
 function mdSetHoursMode(m){ mdHoursMode = m; vibrate(8); mdRenderHoursForm(); }
 function mdSaveHours(){
-  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar el Menú Digital')) return;
+  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return;
   const cfg = mdCfg();
   if(mdHoursMode === 'custom'){
     const days = hrsClean(hrsDraft);
@@ -17439,18 +17441,18 @@ function mdOnSync(fn){
 ========================================================= */
 let mdCfgOpen = false;
 
-/* Menú Digital apagado: primero una portada (imagen, qué puedes hacer y
-   "Activar Menú Digital"), igual que la de conectar Stripe. Al tocar el botón
+/* Tienda digital apagada: primero una portada (imagen, qué puedes hacer y
+   "Activar Tienda digital"), igual que la de conectar Stripe. Al tocar el botón
    se activa si ya está todo listo; si falta algo, se abre la configuración. */
 function mdIntroHTML(){
   const puede = can('gestionarProductos');
   return `<div class="sth">
-    <h1 class="page-title">Menú Digital</h1>
+    <h1 class="page-title">Tienda digital</h1>
     <p class="page-sub">Tu menú en internet. Recibe pedidos desde ahí.</p>
     <section class="sth-connect md-intro">
       <span class="sth-art"><img src="img/menu-digital-intro.webp?v=1" alt="Cliente viendo el menú digital en su celular" decoding="async" draggable="false"></span>
       <div class="sth-connect-b">
-        <h2>Activa tu Menú Digital</h2>
+        <h2>Activa tu Tienda digital</h2>
         <p>Comparte un link y tus clientes ven tus productos y te hacen su pedido desde su celular.</p>
         <ul class="sth-list">
           <li>${ST_CHECK}Tu menú con fotos y precios, siempre al día</li>
@@ -17459,13 +17461,13 @@ function mdIntroHTML(){
           <li>${ST_CHECK}Pago en efectivo, transferencia o tarjeta</li>
         </ul>
         ${puede
-          ? `<button type="button" class="btn primary block md-intro-go" onclick="mdIntroGo()">${icon('menuBook')} Activar Menú Digital</button>
+          ? `<button type="button" class="btn primary block md-intro-go" onclick="mdIntroGo()">${icon('tienda')} Activar Tienda digital</button>
              <p class="sth-nota">Te pedimos solo lo que falte para tenerlo listo.</p>`
           : `<p class="sth-nota">Cuando el Dueño o el Administrador lo activen, aquí verás el link para compartirlo.</p>`}
       </div>
     </section></div>`;
 }
-/* Portadas de Stripe y Menú Digital: que quepan en la pantalla sin bajar */
+/* Portadas de Stripe y Tienda digital: que quepan en la pantalla sin bajar */
 function stFit(){
   const c = document.querySelector('#view .sth-connect');
   /* En estas portadas la página no lleva el espacio extra de abajo: así no se deja bajar */
@@ -17507,8 +17509,8 @@ function renderMenuDigital(){
   if(!cfg.active) return mdIntroHTML();
   return `
     <div class="mdx-head">
-      <div class="mdx-head-txt"><h1 class="page-title">Menú Digital</h1></div>
-      <button class="mdx-gear" onclick="mdOpenLinkSheet()" aria-label="Tu Menú Digital">${icon('gear')}</button>
+      <div class="mdx-head-txt"><h1 class="page-title">Tienda digital</h1></div>
+      <button class="mdx-gear" onclick="mdOpenLinkSheet()" aria-label="Tu Tienda digital">${icon('gear')}</button>
     </div>
     ${mdiSectionHTML()}`;
 }
@@ -17619,14 +17621,14 @@ function mdConfigHTML(cfg){
         <span class="alert-ico">${icon('key')}</span>
         <span class="alert-txt">
           <span class="alert-title">Solo puedes consultar</span>
-          <span class="alert-sub">El Menú Digital lo configuran el Dueño y el Administrador. Tú puedes compartir el link y atender los pedidos.</span>
+          <span class="alert-sub">La Tienda digital lo configuran el Dueño y el Administrador. Tú puedes compartir el link y atender los pedidos.</span>
         </span>
       </div>`}
     <div class="md-status-card">
       <div class="md-status-top">
-        <span class="md-status-ico ${cfg.active ? 'on' : ''}">${icon('menuBook')}</span>
+        <span class="md-status-ico ${cfg.active ? 'on' : ''}">${icon('tienda')}</span>
         <span class="md-status-txt">
-          <span class="md-status-title">${cfg.active ? 'Tu Menú Digital está activo' : 'Menú Digital desactivado'}</span>
+          <span class="md-status-title">${cfg.active ? 'Tu Tienda digital está activa' : 'Tienda digital desactivada'}</span>
           <span class="md-status-sub">${cfg.active ? (cfg.paused ? 'Tus clientes ven el menú, pero no pueden enviar pedidos' : (mdClosedNow(cfg) ? 'Fuera de horario: ven el menú, pero no pueden pedir' + (hrsNextOpen(mdMenuHours(cfg)) ? ' · abre ' + hrsNextOpen(mdMenuHours(cfg)) : '') : 'Los pedidos llegan aquí y a tu WhatsApp')) : 'Confirma estas opciones y actívalo'}</span>
         </span>
         <span class="md-pill ${estado.cls}">${estado.txt}</span>
@@ -17647,7 +17649,7 @@ function mdConfigHTML(cfg){
     ${groupsHTML}
 
     ${!cfg.active ? (puedeMenu ? `
-      <button class="btn md-green block" style="margin-top:14px;" onclick="mdActivate()" ${ready ? '' : 'disabled'}>${icon('check')} Activar Menú Digital</button>
+      <button class="btn md-green block" style="margin-top:14px;" onclick="mdActivate()" ${ready ? '' : 'disabled'}>${icon('check')} Activar Tienda digital</button>
       <p class="md-hint">${ready ? 'Al activarlo se genera el link único de tu negocio con tus productos.' : 'Completa lo marcado con <b>!</b> para poder activarlo.'}</p>
     ` : `
       <p class="md-hint">Cuando el Dueño o el Administrador lo activen, aquí verás el link para compartirlo.</p>
@@ -17666,13 +17668,13 @@ function mdConfigHTML(cfg){
 
 function mdRerenderIfMenu(){ if(currentView === 'menu') render(); }
 function mdSetPaused(value){
-  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar el Menú Digital')){ mdRerenderIfMenu(); return; }
+  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')){ mdRerenderIfMenu(); return; }
   const c = mdCfg(); c.paused = !!value; mdSaveCfg(c);
   toast(value ? 'Pedidos pausados' : 'Recibiendo pedidos');
   mdRerenderIfMenu();
 }
 function mdActivate(){
-  if(!requirePerm('gestionarProductos', 'No tienes permiso para activar el Menú Digital')) return;
+  if(!requirePerm('gestionarProductos', 'No tienes permiso para activar la Tienda digital')) return;
   if(!mdChecklist().every(x => x.ok || x.optional)){ toast('Completa la configuración primero'); return; }
   const c = mdCfg();
   c.active = true; c.paused = false;
@@ -17694,7 +17696,7 @@ function mdOpenDone(){
     <div class="mdx-done">
       <span class="mdx-done-ico">${icon('check')}</span>
       <h2>¡Felicidades!</h2>
-      <p class="mdx-done-lead">Activaste tu Menú Digital</p>
+      <p class="mdx-done-lead">Activaste tu Tienda digital</p>
       <div class="md-link-box mdx-done-link">${icon('link')}<span class="md-link-url" title="${escapeHtml(mdLink(cfg))}">${escapeHtml(mdShortLink(cfg))}</span></div>
       <p class="mdx-done-sub">Este link envíaselo a tu cliente para que pueda usar tu menú</p>
       <div class="mdx-done-actions">
@@ -17706,11 +17708,11 @@ function mdOpenDone(){
   `, { dismissible:true });
 }
 function mdDeactivate(){
-  if(!requirePerm('gestionarProductos', 'No tienes permiso para desactivar el Menú Digital')) return;
-  askConfirm({ title:'¿Desactivar el Menú Digital?', text:'El link dejará de mostrar tu menú hasta que lo actives otra vez.', ok:'Desactivar', danger:true, icon:icon('menuBook') }, () => {
+  if(!requirePerm('gestionarProductos', 'No tienes permiso para desactivar la Tienda digital')) return;
+  askConfirm({ title:'¿Desactivar la Tienda digital?', text:'El link dejará de mostrar tu menú hasta que lo actives otra vez.', ok:'Desactivar', danger:true, icon:icon('tienda') }, () => {
     const c = mdCfg(); c.active = false; mdSaveCfg(c);
     mdCfgOpen = false;
-    toast('Menú Digital desactivado');
+    toast('Tienda digital desactivada');
     render();
   });
 }
@@ -17744,7 +17746,7 @@ function mdShareLink(){
 /* ---------- Color del menú (formulario con vista previa) ---------- */
 let mdColorDraft = null;
 function mdOpenColorForm(){
-  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar el Menú Digital')) return;
+  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return;
   mdColorDraft = mdValidColor(mdCfg().color) || MD_DEFAULT_COLOR;
   mdRenderColorForm();
 }
@@ -17758,7 +17760,7 @@ function mdRenderColorForm(){
       <h2>Color del menú</h2>
       <button class="sheet-close" onclick="closeModal()">${icon('close')}</button>
     </div>
-    <p class="sheet-text" style="margin-bottom:16px;">Elige el color con el que tus clientes verán tu Menú Digital. Los botones para enviar por WhatsApp se quedan en verde.</p>
+    <p class="sheet-text" style="margin-bottom:16px;">Elige el color con el que tus clientes verán tu Tienda digital. Los botones para enviar por WhatsApp se quedan en verde.</p>
     <div class="md-swatches">
       ${MD_COLORS.map(x => `<button class="md-swatch ${x.hex === c ? 'active' : ''}" onclick="mdPickColor('${x.hex}')" aria-label="${x.name}">
         <span class="c" style="background:${x.hex}; color:${mdPalette(x.hex).on}">${icon('check')}</span>${x.name}
@@ -17808,7 +17810,7 @@ function mdPickColor(hex, live){
   mdRenderColorForm();
 }
 function mdSaveColor(){
-  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar el Menú Digital')) return;
+  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return;
   const cfg = mdCfg();
   cfg.color = mdColorDraft || MD_DEFAULT_COLOR;
   mdSaveCfg(cfg);
@@ -17819,14 +17821,14 @@ function mdSaveColor(){
 
 /* ---------- WhatsApp del negocio (formulario) ---------- */
 function mdOpenWhatsappForm(){
-  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar el Menú Digital')) return;
+  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return;
   const w = mdWhatsapp() || { country:((currentUser() || {}).country) || 'MX', number:'' };
   openModal(`
     <div class="sheet-header">
       <h2>WhatsApp del negocio</h2>
       <button class="sheet-close" onclick="closeModal()">${icon('close')}</button>
     </div>
-    <p class="sheet-text" style="margin-bottom:16px;">A este número llegarán los pedidos de tu Menú Digital. Debe tener WhatsApp.</p>
+    <p class="sheet-text" style="margin-bottom:16px;">A este número llegarán los pedidos de tu Tienda digital. Debe tener WhatsApp.</p>
     <div class="field">
       <label for="mdWaCountry">País</label>
       <select id="mdWaCountry">
@@ -17841,7 +17843,7 @@ function mdOpenWhatsappForm(){
   `, { dismissible:true });
 }
 function mdSaveWhatsapp(){
-  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar el Menú Digital')) return;
+  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return;
   clearFieldError('mdWaField');
   const country = document.getElementById('mdWaCountry').value;
   const number = document.getElementById('mdWaNumber').value.replace(/\D/g, '');
@@ -17909,10 +17911,10 @@ function mdOnUnitChange(){
   if(hint){
     const s = parseFloat(stepIn && stepIn.value) || u.step;
     hint.textContent = u.plain
-      ? 'Se vende por cantidad (1, 2, 3…), sin unidad en el ticket ni en el Menú Digital.'
+      ? 'Se vende por cantidad (1, 2, 3…), sin unidad en el ticket ni en la Tienda digital.'
       : u.frac
-        ? `El precio es por ${u.label.toLowerCase()}. En el Menú Digital se pide de ${fmtQty(s, u.id)} en ${fmtQty(s, u.id)}.`
-        : `El precio es por ${u.one}. En el Menú Digital se pide por ${u.many}.`;
+        ? `El precio es por ${u.label.toLowerCase()}. En la Tienda digital se pide de ${fmtQty(s, u.id)} en ${fmtQty(s, u.id)}.`
+        : `El precio es por ${u.one}. En la Tienda digital se pide por ${u.many}.`;
   }
   if(!sizesOn){
     const pl = document.getElementById('pfPriceLabel');
@@ -17933,7 +17935,7 @@ openProductForm = function(productId){
     <div class="field" id="pfDescField">
       <label for="pfDesc">Descripción breve del producto (opcional)</label>
       <textarea id="pfDesc" class="md-textarea" maxlength="160" rows="2" placeholder="Ej. 100 hojas de raya, pasta dura">${escapeHtml((p && p.description) || '')}</textarea>
-      <div class="field-hint" style="color:var(--ink-soft);">Se muestra en tu Menú Digital, debajo del nombre.</div>
+      <div class="field-hint" style="color:var(--ink-soft);">Se muestra en tu Tienda digital, debajo del nombre.</div>
     </div>`);
 };
 const _mdToggleSizeFields = toggleSizeFields;
@@ -18077,7 +18079,7 @@ function dmRender(){
   const d = dmData();
   dmApplyColor(d.cfg.color);
   const nombre = (d.b.name || '').trim() || 'Nuestro menú';
-  document.title = nombre + ' · Menú Digital';
+  document.title = nombre + ' · Tienda digital';
   const logoSrc = d.b.logo || d.u.photo;
   const logo = logoSrc
     ? `<img src="${escapeHtml(logoSrc)}" alt="${escapeHtml(nombre)}">`
@@ -18086,16 +18088,16 @@ function dmRender(){
     <header class="dm-top" id="dmTop">
       <div class="dm-brand">
         <span class="dm-mark">${icon('forkDark')}</span>
-        <span class="dm-brand-txt"><span class="dm-name">${escapeHtml(nombre)}</span><span class="dm-sub">${typeof bizIsFood === 'function' && !bizIsFood() ? 'Catálogo digital' : 'Menú digital'}</span></span>
+        <span class="dm-brand-txt"><span class="dm-name">${escapeHtml(nombre)}</span><span class="dm-sub">${typeof bizIsFood === 'function' && !bizIsFood() ? 'Catálogo digital' : 'Tienda digital'}</span></span>
       </div>
       <div class="dm-logo">${logo}</div>
     </header>`;
 
   if(!d.ok){
     root.innerHTML = top + `
-      <main class="dm-view"><div class="dm-empty">${icon('menuBook')}
+      <main class="dm-view"><div class="dm-empty">${icon('tienda')}
         <h2>Este menú no está disponible</h2>
-        <p>El link no es válido o el negocio desactivó su Menú Digital por ahora. Pide al negocio su link actualizado.</p>
+        <p>El link no es válido o el negocio desactivó su Tienda digital por ahora. Pide al negocio su link actualizado.</p>
       </div></main>`;
     document.getElementById('dmCartbar').classList.remove('show');
     return;
@@ -18534,10 +18536,10 @@ function dmSig(){
      restaurantes. El encabezado muestra el logo y el nombre del negocio.
    · Giro del negocio: cambia los textos del servicio (comer aquí / en
      tienda…).
-   · Pedidos entrantes del Menú Digital: llegan, se revisan contra lo que
+   · Pedidos entrantes de la Tienda digital: llegan, se revisan contra lo que
      dice el WhatsApp, se modifican, y al confirmarlos entran a Historial y
-     Ventas como "Pedido hecho en Menú Digital".
-   · Estadísticas y gráficas propias del Menú Digital.
+     Ventas como "Pedido hecho en Tienda digital".
+   · Estadísticas y gráficas propias de la Tienda digital.
 ========================================================================= */
 
 /* =========================================================
@@ -18674,7 +18676,7 @@ openBusinessForm = function(){
       </div>
       <div class="biz-logo-txt">
         <b>Logo del negocio</b>
-        <span>Se ve arriba en la app y en tu Menú Digital.</span>
+        <span>Se ve arriba en la app y en tu Tienda digital.</span>
         <div class="biz-logo-actions">
           <button type="button" class="btn ghost" onclick="document.getElementById('bizLogoInput').click()">${icon('camera')} ${bizFormLogo ? 'Cambiar' : 'Subir logo'}</button>
           <button type="button" class="btn ghost" id="bizLogoRemove" style="${bizFormLogo ? '' : 'display:none'}" onclick="removeBizLogo()">${icon('trash')}</button>
@@ -18760,7 +18762,7 @@ saveBusinessForm = function(){
 /* =========================================================
    4. PEDIDOS ENTRANTES DEL MENÚ DIGITAL
    -------------------------------------------------------------
-   Cada pedido que el cliente manda desde el Menú Digital lleva un
+   Cada pedido que el cliente manda desde la Tienda digital lleva un
    folio (MD-XXXX). El pedido llega solo a "Pedidos entrantes" (por
    internet, o al instante si se hizo en este mismo dispositivo). Por
    WhatsApp el cliente solo manda su folio.
@@ -18887,7 +18889,7 @@ function mdiDeliveryFee(o){ return mdiHasFee(o) ? Math.max(0, round2(Number(o.de
 function mdiOrderTotal(o){ return round2(mdTotals((o && o.lines) || []).total + mdiDeliveryFee(o)); }
 function mdiMapsUrl(loc){ return 'https://maps.google.com/?q=' + Number(loc.lat).toFixed(6) + ',' + Number(loc.lng).toFixed(6); }
 
-/* ---------- Crear el pedido (lo usa el Menú Digital del cliente) ---------- */
+/* ---------- Crear el pedido (lo usa la Tienda digital del cliente) ---------- */
 function mdiBuildFromCart(cartLines, customerName, extra){
   const customer = mdiCleanCustomer(Object.assign({}, extra || {}, { name:customerName }));
   const lines = cartLines.map(l => {
@@ -18914,7 +18916,7 @@ function mdiBuildFromCart(cartLines, customerName, extra){
    viajan por internet a "Pedidos entrantes"; el negocio confirma el
    pedido y el total desde ahí. */
 function mdiMessage(o){
-  return 'Hola, acabo de hacer un pedido en su Menú Digital.\n\n' +
+  return 'Hola, acabo de hacer un pedido en su Tienda digital.\n\n' +
          'Mi número de pedido es: *' + o.code + '*\n\n' +
          'Quedo en espera de que me confirmen el pedido y el total. ¡Gracias!';
 }
@@ -18986,7 +18988,7 @@ function mdiPaintBadge(){
 }
 
 /* =========================================================
-   VISTA: sección "Pedidos entrantes" hasta abajo del Menú Digital
+   VISTA: sección "Pedidos entrantes" hasta abajo de la Tienda digital
 ========================================================= */
 let mdiFilter = 'nuevo';
 
@@ -19053,7 +19055,7 @@ function mdiSectionHTML(){
       <div class="mdi-empty">
         <span class="mdi-empty-ico">${icon('inbox')}</span>
         <b>Sin pedidos por ahora</b>
-        <span>Cuando un cliente pida desde tu Menú Digital, aparecerá aquí.</span>
+        <span>Cuando un cliente pida desde tu Tienda digital, aparecerá aquí.</span>
       </div>`}
     <button type="button" class="mdi-todos-btn vp-fixed" onclick="mdiOpenToday()">Todos <span>${deHoy.length}</span></button>
   `;
@@ -19376,7 +19378,7 @@ function mdiDetailHTML(o){
   const mod = mdiIsModified(o);
   const editable = o.status === 'nuevo';
   const sale = o.saleId ? DB.getSales().find(s => s.id === o.saleId) : null;
-  const srcTxt = { menu:'desde el Menú Digital', link:'con el link de WhatsApp', pegado:'pegado de WhatsApp' }[o.source] || 'desde el Menú Digital';
+  const srcTxt = { menu:'desde la Tienda digital', link:'con el link de WhatsApp', pegado:'pegado de WhatsApp' }[o.source] || 'desde la Tienda digital';
   const faltan = mdiMissing(o);
   const collapsible = o.status === 'confirmado' && !o.pendingNext;
 
@@ -19944,7 +19946,7 @@ function mdiChargeNow(id, metodo, opts){
 
   /* Al cobrar sale la pantalla de "Venta realizada", igual que en cualquier
      venta del mostrador. La única diferencia es que el botón verde dice
-     "Regresar al Menú Digital" en vez de "Nueva venta".
+     "Regresar a la Tienda digital" en vez de "Nueva venta".
      Cuando el cobro lo dispara solo el sistema (un pago que se confirmó por
      su cuenta), no se le abre nada a nadie: nomás se avisa con el mensajito
      de abajo, porque a lo mejor ni estás viendo el celular. */
@@ -19982,7 +19984,7 @@ function mdiChargeNow(id, metodo, opts){
 /* =========================================================================
    MERCADO PAGO · cada negocio enlaza SU PROPIA cuenta
    -------------------------------------------------------------------------
-   Antes, "pago con tarjeta" en el Menú Digital solo le avisaba al cliente
+   Antes, "pago con tarjeta" en la Tienda digital solo le avisaba al cliente
    que se le iba a cobrar con la terminal del negocio. Ahora no hace falta
    terminal: el negocio enlaza su cuenta de Mercado Pago una sola vez y sus
    clientes pagan con tarjeta desde el menú. El dinero llega DIRECTO a la
@@ -20075,7 +20077,7 @@ async function mpSyncStatus(silencio){
 /* ---------- Enlazar / desenlazar ---------- */
 function mpOpenForm(){
   if(!mpVisible()) return;          /* escondido: no se abre nada */
-  if(!mpCanLink()){ toast('No tienes permiso para cambiar el Menú Digital', { icon:icon('alert'), variant:'toast-danger' }); return; }
+  if(!mpCanLink()){ toast('No tienes permiso para cambiar la Tienda digital', { icon:icon('alert'), variant:'toast-danger' }); return; }
   const m = mpCfg();
   const puesto = mpLinked();
   openModal(`
@@ -20287,7 +20289,7 @@ const MpWatch = {
 /* =========================================================================
    STRIPE · cada negocio conecta SU PROPIA cuenta de Stripe
    -------------------------------------------------------------------------
-   En Menú Digital › Pago con tarjeta aparece el recuadro de Stripe:
+   En Tienda digital › Pago con tarjeta aparece el recuadro de Stripe:
      · "Conectar": Stripe abre su página para crear la cuenta o entrar con
        una que ya tengas. Al regresar se revisa solo.
      · "Stripe enlazado · Desenlazar": ya está; tus clientes pagan en línea.
@@ -20415,7 +20417,7 @@ function stBoxHTML(){
 function stRepaintForm(){ if(mdPayDraft && mdPayKind === 'card' && document.getElementById('stBox')) mdRenderPayForm(); }
 
 async function stConnect(btn){
-  if(!mpCanLink()){ toast('No tienes permiso para cambiar el Menú Digital', { icon:icon('alert'), variant:'toast-danger' }); return; }
+  if(!mpCanLink()){ toast('No tienes permiso para cambiar la Tienda digital', { icon:icon('alert'), variant:'toast-danger' }); return; }
   if(!Cloud.ready || !Cloud.uid){ toast('Entra a tu cuenta para conectar Stripe', { icon:icon('alert'), variant:'toast-danger' }); return; }
   const txt = btn ? btn.textContent : '';
   if(btn){ btn.disabled = true; btn.textContent = 'Conectando…'; }
@@ -20499,9 +20501,9 @@ function stBoot(){
     if(j && j.cambio){ stRepaintForm(); mdRerenderIfMenu(); }
     if(vuelta === 'listo'){
       if(j && j.connected && j.ready) toast('Stripe enlazado', { icon:icon('check'), variant:'toast-success', subtitle:'Tus clientes ya pueden pagar con tarjeta desde tu menú' });
-      else if(j && j.connected) toast('Falta terminar tu Stripe', { icon:icon('alert'), subtitle:'Menú Digital › Pago con tarjeta › Continuar', duration:4200 });
+      else if(j && j.connected) toast('Falta terminar tu Stripe', { icon:icon('alert'), subtitle:'Tienda digital › Pago con tarjeta › Continuar', duration:4200 });
     }else if(vuelta === 'reintentar'){
-      toast('El enlace de Stripe venció', { icon:icon('alert'), subtitle:'Menú Digital › Pago con tarjeta › Continuar', duration:4200 });
+      toast('El enlace de Stripe venció', { icon:icon('alert'), subtitle:'Tienda digital › Pago con tarjeta › Continuar', duration:4200 });
     }
   }, vuelta ? 1500 : 4500);
 }
@@ -20677,7 +20679,7 @@ function stFinFuncionesHTML(bloqueado){
       <span class="stf-fn-txt"><b>${titulo}</b><small>${sub}</small></span>
     </button>`;
   return `<div class="stf-fns">
-    ${fila('card', 'Pago con tarjeta', 'En tu Menú Digital, al hacer su pedido',
+    ${fila('card', 'Pago con tarjeta', 'En tu Tienda digital, al hacer su pedido',
         bloqueado ? 'stFinDesbloquear()' : 'stFinIrMenu()',
         bloqueado ? `<span class="stf-fn-lock">${icon('lock')}</span>` : (menuOn ? '<span class="stf-pill ok">Activo</span>' : ''))}
     ${fila('mobile', 'Pago con NFC', 'Acercando la tarjeta a tu celular', bloqueado ? 'stFinDesbloquear()' : null,
@@ -21117,7 +21119,7 @@ function mdiHomeCardHTML(){
     <button class="mdi-home-card" onclick="mdiFilter='nuevo'; goTo('menu'); setTimeout(() => { const s = document.getElementById('mdiSection'); if(s) s.scrollIntoView({ behavior:'smooth', block:'start' }); }, 60);">
       <span class="mdi-home-ico">${icon('inbox')}<span>${n}</span></span>
       <span class="alert-txt">
-        <span class="alert-title">${n === 1 ? 'Tienes 1 pedido nuevo' : 'Tienes ' + n + ' pedidos nuevos'} del Menú Digital</span>
+        <span class="alert-title">${n === 1 ? 'Tienes 1 pedido nuevo' : 'Tienes ' + n + ' pedidos nuevos'} de la Tienda digital</span>
         <span class="alert-sub">${formatMoney(total)} por revisar · confírmalos o recházalos</span>
       </span>
       <span class="acc-chev">${icon('chevronRight')}</span>
@@ -21147,10 +21149,10 @@ function mdiWatch(){
    (color, WhatsApp, horario…) se abren sobre ella y al cerrarlos
    se regresa a la configuración. */
 var mdCfgSheetOn = false;
-var MD_CFG_TITLE = 'Configuración del Menú Digital';
+var MD_CFG_TITLE = 'Configuración de la Tienda digital';
 /* Configuración inicial (menú desactivado): hoja de pantalla completa */
 var mdSetupOn = false;
-var MD_SETUP_TITLE = 'Configura tu Menú Digital';
+var MD_SETUP_TITLE = 'Configura tu Tienda digital';
 function mdSetupHTML(){
   return `
     <i class="fs-marker" hidden></i>
@@ -21187,7 +21189,7 @@ function mdCfgSheetHTML(){
 }
 /* ---- Volver de una subsección sin perder el lugar ----
    Al entrar a "Servicio a domicilio", "Horarios", etc., la hoja de
-   Configuración del Menú Digital se reemplaza por el formulario. Antes, al
+   Configuración de la Tienda digital se reemplaza por el formulario. Antes, al
    regresar, la configuración se volvía a abrir hasta arriba y había que
    buscar otra vez dónde ibas. Aquí se guarda a qué altura estaba y se
    regresa a esa misma altura. */
@@ -21314,8 +21316,8 @@ function mdOpenLinkSheet(){
       <button class="sheet-close" style="margin-left:auto;" onclick="closeModal()" aria-label="Cerrar">${icon('close')}</button>
     </div>
     <div class="mdx-done">
-      <span class="mdx-done-ico">${icon('menuBook')}</span>
-      <h2>Tu Menú Digital</h2>
+      <span class="mdx-done-ico">${icon('tienda')}</span>
+      <h2>Tu Tienda digital</h2>
       <p class="mdx-done-sub">Este es el link de tu menú. Envíaselo a tus clientes para que hagan sus pedidos.</p>
       <div class="md-link-box mdx-done-link">${icon('link')}<span class="md-link-url" title="${escapeHtml(mdLink(cfg))}">${escapeHtml(mdShortLink(cfg))}</span></div>
       <div class="mdx-done-actions">
@@ -21702,17 +21704,17 @@ async function dmSendAndPay(order){
 }
 
 /* =========================================================
-   6. VENTAS: origen (en caja / Menú Digital) y estadísticas del menú
+   6. VENTAS: origen (en caja / Tienda digital) y estadísticas del menú
 ========================================================= */
 let statsOrigin = 'all';   // all | caja | menu
 const STATS_ORIGINS = [
   { id:'all',  label:'Todo' },
   { id:'caja', label:'En caja' },
-  { id:'menu', label:'Menú Digital' },
+  { id:'menu', label:'Tienda digital' },
   { id:'apps', label:'Apps' },
 ].filter(o => o.id !== 'apps' || window.VP_APPS_ACTIVO);
 
-/* Pedidos del Menú Digital confirmados que todavía no se cobran: aún no son venta */
+/* Pedidos de la Tienda digital confirmados que todavía no se cobran: aún no son venta */
 function mdiUnpaidAlertHTML(){
   let list = [];
   try{ list = MDI.all().filter(o => o.status === 'confirmado' && !o.pendingNext && !mdiIsPaid(o)); }catch(e){ return ''; }
@@ -21720,7 +21722,7 @@ function mdiUnpaidAlertHTML(){
   const tot = list.reduce((a, o) => a + mdiOrderTotal(o), 0);
   return `<button type="button" class="alert-card" style="margin:4px 0 16px; width:100%; text-align:left;" onclick="mdiFilter='pendiente'; goTo('menu')">
     <span class="alert-ico">${icon('alert')}</span>
-    <span class="alert-txt"><span class="alert-title">${formatMoney(tot)} por cobrar</span><span class="alert-sub">${list.length} pedido${list.length === 1 ? '' : 's'} del Menú Digital. Cuenta como venta cuando confirmas el pago del cliente.</span></span>
+    <span class="alert-txt"><span class="alert-title">${formatMoney(tot)} por cobrar</span><span class="alert-sub">${list.length} pedido${list.length === 1 ? '' : 's'} de la Tienda digital. Cuenta como venta cuando confirmas el pago del cliente.</span></span>
     <span class="acc-chev">${icon('chevronRight')}</span>
   </button>`;
 }
@@ -21763,7 +21765,7 @@ function withSalesOrigin(fn){
 function setStatsOrigin(o){ statsOrigin = o; statsSel = null; vibrate(8); render(); }
 function statsOriginSegHTML(){
   return `<div class="seg origin-seg" role="tablist" aria-label="Origen de las ventas">
-    ${STATS_ORIGINS.map(o => `<button role="tab" aria-selected="${o.id === statsOrigin}" class="${o.id === statsOrigin ? 'active' : ''}" onclick="setStatsOrigin('${o.id}')">${o.id === 'menu' ? icon('menuBook') : o.id === 'caja' ? icon('store2') : o.id === 'apps' ? icon('truck') : ''}${o.label}</button>`).join('')}
+    ${STATS_ORIGINS.map(o => `<button role="tab" aria-selected="${o.id === statsOrigin}" class="${o.id === statsOrigin ? 'active' : ''}" onclick="setStatsOrigin('${o.id}')">${o.id === 'menu' ? icon('tienda') : o.id === 'caja' ? icon('cashbox') : o.id === 'apps' ? icon('truck') : ''}${o.label}</button>`).join('')}
   </div>`;
 }
 const _muStatsChartsHTML = statsChartsHTML;
@@ -21774,8 +21776,8 @@ renderStats = function(){
   if(statsOrigin === 'menu'){
     try{ return mdiStatsHTML(); }
     catch(err){
-      console.error('Estadísticas del Menú Digital:', err);
-      return `<h1 class="page-title">Estadísticas</h1><p class="page-sub">Pedidos hechos en tu Menú Digital</p>${statsOriginSegHTML()}
+      console.error('Estadísticas de la Tienda digital:', err);
+      return `<h1 class="page-title">Estadísticas</h1><p class="page-sub">Pedidos hechos en tu Tienda digital</p>${statsOriginSegHTML()}
         <div class="empty-state"><div class="empty-title">No pudimos cargar estas estadísticas</div><div class="empty-text">Vuelve a intentarlo en unos segundos.</div></div>`;
     }
   }
@@ -21798,11 +21800,11 @@ renderStats = function(){
       <div class="section-title">Ventas por origen</div>
       <div class="card">
         <div class="bar-row">
-          <div class="bar-row-top"><span>${icx('store2')}En caja</span><span class="bv">${formatMoney(sum(caja))} · ${caja.length}</span></div>
+          <div class="bar-row-top"><span>${icx('cashbox')}En caja</span><span class="bv">${formatMoney(sum(caja))} · ${caja.length}</span></div>
           <div class="bar-track"><div class="bar-fill" style="width:${sum(caja) / max * 100}%; background:var(--sec-stats);"></div></div>
         </div>
         <div class="bar-row">
-          <div class="bar-row-top"><span>${icx('mobile')}Pedido hecho en Menú Digital</span><span class="bv">${formatMoney(sum(menu))} · ${menu.length}</span></div>
+          <div class="bar-row-top"><span>${icx('mobile')}Pedido hecho en Tienda digital</span><span class="bv">${formatMoney(sum(menu))} · ${menu.length}</span></div>
           <div class="bar-track"><div class="bar-fill" style="width:${sum(menu) / max * 100}%; background:var(--sec-menu);"></div></div>
         </div>${barrasApps}
       </div>`;
@@ -21811,7 +21813,7 @@ renderStats = function(){
   return html;
 };
 
-/* ---------- Estadísticas propias del Menú Digital ---------- */
+/* ---------- Estadísticas propias de la Tienda digital ---------- */
 function mdiStatsHTML(){
   const orders = MDI.all();
   const all = visibleSales();
@@ -21822,16 +21824,16 @@ function mdiStatsHTML(){
   const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
   const head = `
     <h1 class="page-title">Estadísticas</h1>
-    <p class="page-sub">Pedidos hechos en tu Menú Digital</p>
+    <p class="page-sub">Pedidos hechos en tu Tienda digital</p>
     ${statsOriginSegHTML()}`;
   if(!orders.length && !menuSales.length){
     return head + `
       <div class="empty-state">
         ${illustration('chartEmpty')}
-        <div class="empty-title">Aún no hay pedidos del Menú Digital</div>
-        <div class="empty-text">Cuando cobres los pedidos de tu Menú Digital, aquí verás sus ventas, gráficas y estadísticas.</div>
+        <div class="empty-title">Aún no hay pedidos de la Tienda digital</div>
+        <div class="empty-text">Cuando cobres los pedidos de tu Tienda digital, aquí verás sus ventas, gráficas y estadísticas.</div>
       </div>
-      <button class="btn primary block" onclick="goTo('menu')">${icon('menuBook')} Ir al Menú Digital</button>`;
+      <button class="btn primary block" onclick="goTo('menu')">${icon('tienda')} Ir a la Tienda digital</button>`;
   }
   const conf = orders.filter(o => o.status === 'confirmado');
   const rech = orders.filter(o => o.status === 'rechazado');
@@ -21898,13 +21900,13 @@ function mdiStatsHTML(){
       </div>
     </div>
 
-    <div class="section-title">Ventas del Menú Digital</div>
+    <div class="section-title">Ventas de la Tienda digital</div>
     <div class="stat-grid">
       <div class="stat-card md-stat"><div class="stat-label">Vendido (${escapeHtml(reportState.period === 'custom' ? 'otras fechas' : periodName(reportState.period).toLowerCase())})</div><div class="stat-value">${formatMoney(sum(perMenu))}</div><div class="stat-label" style="margin-top:4px;">${perMenu.length} pedido${perMenu.length === 1 ? '' : 's'}</div></div>
       <div class="stat-card md-stat"><div class="stat-label">Ticket promedio</div><div class="stat-value">${formatMoney(ticket)}</div><div class="stat-label" style="margin-top:4px;">en el periodo</div></div>
       <div class="stat-card wide md-stat">
         <div style="flex:1; min-width:0;">
-          <div class="stat-label">Parte de tus ventas que llega por el Menú Digital</div>
+          <div class="stat-label">Parte de tus ventas que llega por la Tienda digital</div>
           <div class="stat-value">${share}%</div>
           <div class="bar-track" style="margin-top:10px;"><div class="bar-fill" style="width:${share}%; background:var(--sec-menu);"></div></div>
           <div class="stat-label" style="margin-top:6px;">${formatMoney(sum(perMenu))} de ${formatMoney(sum(perAll))} vendidos en el periodo</div>
@@ -21977,9 +21979,9 @@ openHistoryFilters = function(){
   const ref = grupos[1] || grupos[0];
   const html = `
     <div class="filter-modal-group">
-      <div class="filter-modal-label"><span class="fml-icon">${icon('menuBook')}</span>Origen</div>
+      <div class="filter-modal-label"><span class="fml-icon">${icon('tienda')}</span>Origen</div>
       <div class="filter-pill-row">
-        ${[['all','Todo origen'],['caja',icx('store2') + 'En caja'],['menu',icx('mobile') + 'Menú Digital'],['apps',icx('truck') + 'Apps']].concat(VP_APPS_ORDEN.map(k => [k, VP_APPS[k].n])).filter(x => window.VP_APPS_ACTIVO || ['all','caja','menu'].indexOf(x[0]) >= 0).map(([id, t]) => `<button class="filter-chip ${historyFilters.origin === id ? 'active' : ''}" onclick="setHistoryFilter('origin','${id}')">${t}</button>`).join('')}
+        ${[['all','Todo origen'],['caja',icx('cashbox') + 'En caja'],['menu',icx('tienda') + 'Tienda digital'],['apps',icx('truck') + 'Apps']].concat(VP_APPS_ORDEN.map(k => [k, VP_APPS[k].n])).filter(x => window.VP_APPS_ACTIVO || ['all','caja','menu'].indexOf(x[0]) >= 0).map(([id, t]) => `<button class="filter-chip ${historyFilters.origin === id ? 'active' : ''}" onclick="setHistoryFilter('origin','${id}')">${t}</button>`).join('')}
       </div>
     </div>`;
   if(ref) ref.insertAdjacentHTML('afterend', html);
@@ -22016,7 +22018,7 @@ renderHistoryShell = function(){
 /* Etiqueta del origen en el ticket y en el detalle */
 function saleOriginHTML(sale){
   let h = '';
-  if(saleIsMenu(sale)) h += `<div class="ticket-origin">${icx('mobile')}Pedido hecho en Menú Digital${sale.menuCode ? ' · ' + escapeHtml(sale.menuCode) : ''}${sale.customerName ? '<br>Cliente: ' + escapeHtml(sale.customerName) : ''}</div>`;
+  if(saleIsMenu(sale)) h += `<div class="ticket-origin">${icx('mobile')}Pedido hecho en Tienda digital${sale.menuCode ? ' · ' + escapeHtml(sale.menuCode) : ''}${sale.customerName ? '<br>Cliente: ' + escapeHtml(sale.customerName) : ''}</div>`;
   if(saleIsApp(sale)) h += `<div class="ticket-origin">${icx('truck')}Venta de ${escapeHtml(saleAppLabel(sale))}${sale.customerName ? '<br>Cliente: ' + escapeHtml(sale.customerName) : ''}</div>`;
   return h;
 }
@@ -22026,7 +22028,7 @@ function saleOriginHTML(sale){
 ========================================================= */
 function muRealCobro(){
   if(cart.length === 0){ toast('El carrito está vacío'); return; }
-  /* ¿Este carrito es un pedido del Menú Digital? Lo es mientras traiga su folio
+  /* ¿Este carrito es un pedido de la Tienda digital? Lo es mientras traiga su folio
      (se quita solo si el carrito se vacía, se vacía a mano o se cobra). */
   const mo = checkout.menuOrderId ? MDI.get(checkout.menuOrderId) : null;
   const esPedido = !!mo;
@@ -22047,7 +22049,7 @@ function muRealCobro(){
     shieldClicks();
     const sale = sales[sales.length - 1];
     sale.origin = sale.origin || 'caja';
-    /* Pedido del Menú Digital: la venta cobrada queda ligada al pedido */
+    /* Pedido de la Tienda digital: la venta cobrada queda ligada al pedido */
     const o = orderId ? MDI.get(orderId) : null;
     if(o && o.status === 'confirmado' && !mdiIsPaid(o)){
       sale.origin = 'menu';
@@ -22102,7 +22104,7 @@ hideAuth = function(){
                     (ventas y pedidos), el único que
                     toca los datos del negocio, la cuenta y los usuarios.
    · Administrador  cobra, ve todas las ventas, administra productos,
-                    precios y el Menú Digital, y cancela ventas
+                    precios y la Tienda digital, y cancela ventas
                     (lo que el Dueño le deje activado en sus permisos).
    · Empleado ..... cobra, atiende pedidos y ve solo lo suyo
                     (ventas y turnos). No cambia precios.
@@ -22212,7 +22214,9 @@ Object.assign(ICONS, {
   pen: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m13.5 6.5 4 4" stroke="currentColor" stroke-width="1.8"/><path d="M12 20h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
   chefHat: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 17.5v2.3c0 .4.3.7.7.7h8.6c.4 0 .7-.3.7-.7v-2.3" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 17.5h10v-3.4a3.6 3.6 0 0 0 .9-7A3.9 3.9 0 0 0 12 4.6a3.9 3.9 0 0 0-5.9 2.5 3.6 3.6 0 0 0 .9 7v3.4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 17.5v-3M14 17.5v-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`,
   comandas: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="4" width="14" height="17" rx="2.4" stroke="currentColor" stroke-width="1.8"/><path d="M9 2.8v2.6M15 2.8v2.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>`,
-  cashbox: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="10" width="18" height="10" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M6 10V6a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v4" stroke="currentColor" stroke-width="1.8"/><path d="M9 8h6M3 15h18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1" fill="currentColor"/></svg>`,
+  /* Caja registradora: el papelito arriba, la pantalla y las teclas, y el
+     cajón con su jaladera. (Antes era una cajita sin más.) */
+  cashbox: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14.8 7.4V4.6a.6.6 0 0 0-.6-.6h-3.6a.6.6 0 0 0-.6.6v2.8" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><rect x="4.6" y="7.4" width="14.8" height="5.4" rx="1.4" stroke="currentColor" stroke-width="1.7"/><rect x="6.8" y="9.3" width="4.4" height="1.8" rx=".6" fill="currentColor"/><circle cx="14.6" cy="10.2" r=".85" fill="currentColor"/><circle cx="17" cy="10.2" r=".85" fill="currentColor"/><rect x="3" y="12.8" width="18" height="7.2" rx="1.6" stroke="currentColor" stroke-width="1.7"/><path d="M9.8 16.4h4.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
   wallet: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H17v3" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><rect x="4" y="8" width="16" height="11" rx="2.2" stroke="currentColor" stroke-width="1.8"/><path d="M15 13.5h2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
   download: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>`,
   upload: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>`,
@@ -24945,7 +24949,7 @@ function xlSubtitle(range){
   return [b.name || APP_NAME, range ? reportRangeLabel(range) : 'Todo lo registrado', 'Descargado el ' + formatDateTime(new Date().toISOString())].join('  ·  ');
 }
 function xlSaleOrigin(s){
-  if(s.origin === 'menu') return 'Menú Digital' + (s.menuCode ? ' ' + s.menuCode : '');
+  if(s.origin === 'menu') return 'Tienda digital' + (s.menuCode ? ' ' + s.menuCode : '');
   if(s.origin === 'app') return saleAppLabel(s);
   return 'Caja';
 }
@@ -26896,7 +26900,7 @@ function dmrStartPoll(id){
         ? { t:'Sin internet: estás viendo la copia de este aparato', s:'Tus clientes ven el menú que se publicó la última vez.' }
         : (r.setup
           ? { t:'Tus clientes todavía no pueden ver este menú', s:'Falta preparar Supabase: corre menu_publico.sql en el SQL Editor. Por ahora solo se ve en este aparato.' }
-          : { t:'Tus clientes todavía no pueden ver este menú', s:'Lo ves porque estás en el aparato del negocio, pero aún no se publica. Abre ' + APP_NAME + ' › Menú Digital para ver por qué.' });
+          : { t:'Tus clientes todavía no pueden ver este menú', s:'Lo ves porque estás en el aparato del negocio, pero aún no se publica. Abre ' + APP_NAME + ' › Tienda digital para ver por qué.' });
       bootLocal(route);
       return;
     }
@@ -27571,7 +27575,7 @@ function mdiAnnounce(nuevos){
   const o = nuevos[nuevos.length - 1];
   /* Cuatro vibradas, igual que las cuatro veces que lo dice la voz */
   vibrate([0, 300, 150, 300, 150, 300, 150, 300]);
-  const titulo = nuevos.length > 1 ? nuevos.length + ' pedidos nuevos del Menú Digital' : 'Nuevo pedido del Menú Digital';
+  const titulo = nuevos.length > 1 ? nuevos.length + ' pedidos nuevos de la Tienda digital' : 'Nuevo pedido de la Tienda digital';
   toast(titulo, { icon:icon('inbox'), variant:'toast-success toast-top', subtitle:o.code + ' · ' + formatMoney(mdTotals(o.lines || []).total) + ((o.customer && o.customer.name) ? ' · ' + o.customer.name : '') + (mdiIsDelivery(o) ? ' · a domicilio' : ''), duration:3600 });
   if(currentView === 'menu' || currentView === 'home'){
     if(document.querySelector('#modal-layer .modal-sheet')) renderBgKeepModal(); else render();
@@ -27895,7 +27899,7 @@ function mdiCloudPaint(){
    de las claves.
 
    Las claves que YA tienen su propio canal en vivo no pasan por aquí: los
-   pedidos del Menú Digital (MdiCloud) y las comandas (su propio Sync). */
+   pedidos de la Tienda digital (MdiCloud) y las comandas (su propio Sync). */
 const LIVE_SKIP = [MDI_KEY, MDI_GONE_KEY, 'mesa_comandas', 'mesa_cm_agotados', 'mesa_parked'];
 const CloudLive = {
   ch:null, uid:null, pend:new Set(), t:null,
@@ -28039,7 +28043,7 @@ const CloudLive = {
    MENÚ DIGITAL · DISEÑOS
    -------------------------------------------------------------------------
    El negocio elige cómo ven su menú sus clientes (se puede cambiar cuando
-   quiera, en Menú Digital › Opciones › Diseño del menú):
+   quiera, en Tienda digital › Opciones › Diseño del menú):
      · Clásico  → lista por categorías con tarjetas (el de siempre).
      · Visual   → un producto por pantalla, con foto grande; se desliza.
    Los dos usan exactamente lo mismo: productos, fotos, precios, tamaños,
@@ -28223,7 +28227,7 @@ function fdRender(d){
   dmApplyColor(d.cfg.color);
   const meta = document.querySelector('meta[name="theme-color"]'); if(meta) meta.content = '#FFFFFF';
   const nombre = (d.b.name || '').trim() || 'Nuestro menú';
-  document.title = nombre + ' · ' + ((typeof bizIsFood === 'function' && !bizIsFood()) ? 'Catálogo digital' : 'Menú Digital');
+  document.title = nombre + ' · ' + ((typeof bizIsFood === 'function' && !bizIsFood()) ? 'Catálogo digital' : 'Tienda digital');
   fdFonts();
   const pal = mdPalette(d.cfg.color);
   const { cats } = fdProds(d);
@@ -28487,7 +28491,7 @@ function cgRender(d){
   dmApplyColor(d.cfg.color);
   const meta = document.querySelector('meta[name="theme-color"]'); if(meta) meta.content = '#FFFFFF';
   const nombre = (d.b.name || '').trim() || 'Nuestro menú';
-  document.title = nombre + ' · ' + ((typeof bizIsFood === 'function' && !bizIsFood()) ? 'Catálogo digital' : 'Menú Digital');
+  document.title = nombre + ' · ' + ((typeof bizIsFood === 'function' && !bizIsFood()) ? 'Catálogo digital' : 'Tienda digital');
   if(typeof fdFonts === 'function') fdFonts();
   const { cats } = fdProds(d);
   if(cg.cat !== 'all' && !cats.some(c => c.id === cg.cat)) cg.cat = 'all';
@@ -28654,7 +28658,7 @@ function mdBanPreviewHTML(){
 let mdBanDraft = null;
 
 function mdOpenBannerForm(){
-  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar el Menú Digital')) return;
+  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return;
   const b = mdCfg().banner || {};
   mdBanDraft = { img:b.img || null, redes:Object.assign({}, b.redes || {}), aviso:'' };
   mdRenderBannerForm();
@@ -28836,7 +28840,7 @@ function mdBanPick(input){
 }
 
 function mdSaveBanner(){
-  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar el Menú Digital')) return;
+  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return;
   mdBanGrab();
   const cfg = mdCfg();
   cfg.banner = mdCleanBanner(mdBanDraft);
@@ -28906,7 +28910,7 @@ function mdRenderDesignForm(){
   `, { dismissible:true });
 }
 function mdSaveDesign(abrir){
-  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar el Menú Digital')) return;
+  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return;
   const cfg = mdCfg();
   cfg.design = mdValidDesign(mdDesignDraft);
   mdSaveCfg(cfg);
@@ -29080,7 +29084,7 @@ if(window.VendoNative && window.VendoApp && !window.__vpAppLoaded){ document.wri
         '<button class="btn ghost" onclick="printTicket(\''+sale.id+'\')">'+icon('print')+' Imprimir</button>'+
         '<button class="btn ghost" onclick="sendTicketWhatsApp(\''+sale.id+'\')">'+icon('whatsapp')+' WhatsApp</button>'+
         (saleFromMenu(sale)
-          ? '<button class="btn primary block" onclick="closeModal(); afterSaleMenu();">'+icon('mobile')+' Regresar al Menú Digital</button>'
+          ? '<button class="btn primary block" onclick="closeModal(); afterSaleMenu();">'+icon('mobile')+' Regresar a la Tienda digital</button>'
           : '<button class="btn primary block" onclick="closeModal(); afterSaleNew();">'+icon('plus')+' Nueva venta</button>')+
       '</div>';
   };
@@ -29861,10 +29865,10 @@ function cartSanitize(){
 </script>
 
 <!-- ===== ESCANER DE PRODUCTOS CON IA (Gemini 2.5 Flash-Lite) ===== -->
-<script src="vendo-escaner-ia.js?v=20261124"></script>
+<script src="vendo-escaner-ia.js?v=20261129"></script>
 
 <!-- ===== ASISTENTE VENDO PLUS (mascota + cerebro) ===== -->
-<script src="vendo-cerebro.js?v=20261125"></script>
+<script src="vendo-cerebro.js?v=20261129"></script>
 <script src="vendo-mascota.js?v=20261126a"></script>
 
 <!-- ===== Formulario de usuario (Nuevo usuario y Nuevo cajero/mesero/cocinero) ===== -->
@@ -29963,14 +29967,14 @@ const UF_AREAS = () => [
   { v:'cocina', t:'Cocinero',  s:'Prepara las comandas que llegan.' }
 ];
 </script>
-<!-- ===== STRIPE (sección propia, solo Premium): conectar, NFC, Menú Digital y tu dinero ===== -->
+<!-- ===== STRIPE (sección propia, solo Premium): conectar, NFC, Tienda digital y tu dinero ===== -->
 <script id="st-hub">
 /* =========================================================================
    STRIPE · sección propia (antes "Finanzas de Stripe")
    · Sin Premium → portada con "Activar Premium".
    · Sin enlazar → imagen + "Conectar con Stripe".
    · Enlazado → "Desenlazar" discreto arriba, dos tarjetas con imagen
-     (Cobro con NFC · Pago con tarjeta en el Menú Digital) y abajo
+     (Cobro con NFC · Pago con tarjeta en la Tienda digital) y abajo
      "Tu dinero e historial" (la pantalla de finanzas de siempre).
    Las fotos de los pasos todavía no existen: van ilustraciones. Para poner
    una foto, llena `img` en ST_PASOS / ST_ARTE con la ruta (img/...).
@@ -29995,7 +29999,7 @@ const ST_PASOS = {
     { t:'El cliente acerca su tarjeta', d:'Que la acerque a la parte de atrás de tu celular hasta que se confirme.', img:'', art:'nfc' }
   ],
   menu: [
-    { t:'Tu cliente arma su pedido', d:'Entra a tu Menú Digital, elige sus productos y va a pagar.', img:'', art:'menu' },
+    { t:'Tu cliente arma su pedido', d:'Entra a tu Tienda digital, elige sus productos y va a pagar.', img:'', art:'menu' },
     { t:'Elige «Tarjeta»', d:'Al terminar su pedido le aparece la opción de pagar con tarjeta.', img:'', art:'menu' },
     { t:'Le llega su link de pago', d:'Cuando aceptas el pedido, el link de pago va en el mismo aviso de WhatsApp.', img:'', art:'menu' },
     { t:'El dinero llega a tu Stripe', d:'Cuando pague, tocas «Ya pagó con tarjeta» y la venta queda registrada.', img:'', art:'menu' }
@@ -30049,7 +30053,7 @@ function stHubView(){
         <p>${pend ? 'Stripe todavía no te deja cobrar: faltan algunos datos de tu cuenta.' : 'Crea tu cuenta o entra con la que ya tienes. Tarda solo unos minutos.'}</p>
         <ul class="sth-list">
           <li>${ST_CHECK}Cobra con NFC acercando la tarjeta a tu celular</li>
-          <li>${ST_CHECK}Tus clientes pagan con tarjeta en tu Menú Digital</li>
+          <li>${ST_CHECK}Tus clientes pagan con tarjeta en tu Tienda digital</li>
           <li>${ST_CHECK}El dinero llega directo a tu cuenta de Stripe</li>
         </ul>
         <button type="button" class="sth-go" id="stGoBtn" onclick="stConnect(this)">${pend ? 'Continuar en' : 'Conectar con'} ${STRIPE_LOGO}</button>
@@ -30077,7 +30081,7 @@ function stHubView(){
       <button type="button" class="sth-card" onclick="stHubIr('menu')">
         ${stArt('menu')}
         <span class="sth-card-b">
-          <span class="sth-card-t"><b>Pago en tu Menú Digital</b><span class="sth-pill ${stMenuOn() ? 'on' : ''}">${stMenuOn() ? 'Activo' : 'Desactivado'}</span></span>
+          <span class="sth-card-t"><b>Pago en tu Tienda digital</b><span class="sth-pill ${stMenuOn() ? 'on' : ''}">${stMenuOn() ? 'Activo' : 'Desactivado'}</span></span>
           <small>Tus clientes pagan su pedido en línea con tarjeta.</small>
         </span>
       </button>
@@ -30113,7 +30117,7 @@ function stHubNfcHTML(){
 }
 function stHubMenuHTML(){
   const on = stMenuOn();
-  return `<div class="sth sth-sub">${stHubSubHead('Pago en tu Menú Digital', on, 'stMenuSet(this.checked)')}
+  return `<div class="sth sth-sub">${stHubSubHead('Pago en tu Tienda digital', on, 'stMenuSet(this.checked)')}
     <p class="page-sub">Tus clientes pagan su pedido en línea y el dinero llega a tu Stripe.</p>
     ${stEstadoHTML(on, 'Tus clientes ya pueden pagar con tarjeta', 'Enciéndelo para cobrar con tarjeta')}
     ${stArt('menu', on)}
@@ -30194,7 +30198,7 @@ window.VP_PROMOS_IMG = {
   'comandas-h': 'img/promo-comandas-h.webp?v=1'
 };
 </script>
-<script src="vendo-premium.js?v=20261126b"></script>
+<script src="vendo-premium.js?v=20261129b"></script>
 <script src="vendo-apps.js?v=20261125a"></script>
 
 </body>

@@ -353,9 +353,9 @@ window.VPComandas = (() => {
     comandas: { nombre:'Comandas', abrir:'comandas', h:'img/promo-comandas-h.webp?v=1', v:'img/promo-comandas-v.webp?v=1',
       alt:'VendoPlus Premium: coordina caja, mesas y cocina desde el celular',
       titulo:'Comandas viene incluido en Premium', sub:'Mesero, cocina y caja conectados en tiempo real.' },
-    menu: { nombre:'Menú Digital', abrir:'menu', h:'img/promo-menu-h.webp?v=2', v:'img/promo-menu-v.webp?v=2',
+    menu: { nombre:'Tienda digital', abrir:'menu', h:'img/promo-menu-h.webp?v=2', v:'img/promo-menu-v.webp?v=2',
       alt:'VendoPlus Premium: tu menú en internet, recibe pedidos desde ahí',
-      titulo:'El Menú Digital viene incluido en Premium', sub:'Tus clientes ven tu menú y te mandan su pedido.' },
+      titulo:'La Tienda digital viene incluido en Premium', sub:'Tus clientes ven tu menú y te mandan su pedido.' },
     stripe: { nombre:'Stripe', abrir:null, h:'img/promo-stripe-h.webp?v=1', v:'img/promo-stripe-v.webp?v=1',
       alt:'VendoPlus Premium: cobra sin contacto con NFC y deja que tus clientes paguen con tarjeta en el menú digital',
       titulo:'Los cobros con Stripe vienen en Premium', sub:'Cobra con NFC y recibe pagos con tarjeta en tu menú digital.' }
@@ -382,7 +382,7 @@ window.VPComandas = (() => {
       </div>
     </section>`;
   }
-  /* Pantalla "portada" para Menú Digital y Stripe sin Premium */
+  /* Pantalla "portada" para Tienda digital y Stripe sin Premium */
   let portadaClave = 'menu';
   function portadaVista() {
     const o = PORTADAS[portadaClave] || PORTADAS.menu;
@@ -390,7 +390,7 @@ window.VPComandas = (() => {
     const logo = portadaClave === 'stripe' ? `<span class="sth-logo" aria-hidden="true">${icon('stripeLogo')}</span>` : '';
     return `<h1 class="page-title cm-promo-title${logo ? ' sth-titulo' : ''}">${logo}${o.nombre}</h1>${promoHTML(o)}`;
   }
-  /* HTML de la portada para usarlo dentro de otra sección (Menú Digital sin Premium) */
+  /* HTML de la portada para usarlo dentro de otra sección (Tienda digital sin Premium) */
   function portadaHTML(clave) {
     if (PORTADAS[clave]) portadaClave = clave;
     return portadaVista();

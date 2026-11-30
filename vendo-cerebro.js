@@ -701,7 +701,7 @@ if (hace) {
           '• ¿Quién me compra más?\n' +
           '• ¿Cuánto me deben?\n' +
           '• ¿Cuántos clientes nuevos tuve?\n' +
-          '• ¿Tengo pedidos del Menú Digital?\n' +
+          '• ¿Tengo pedidos de la Tienda digital?\n' +
           '• ¿Cuál fue mi venta más grande?\n\n' +
           'Puedes decirle el periodo que quieras: hoy, ayer, antier, esta semana, ' +
           'el mes pasado, "hace 5 días", "en marzo" o una fecha. ' +
@@ -1270,10 +1270,10 @@ if (hace) {
       };
     },
 
-    /* "¿Tengo pedidos del Menú Digital?" */
+    /* "¿Tengo pedidos de la Tienda digital?" */
     menu_pedidos: function (q) {
       var cuenta = ref('mdiCounts');
-      if (typeof cuenta !== 'function') return { texto: 'El Menú Digital no está disponible en esta pantalla.' };
+      if (typeof cuenta !== 'function') return { texto: 'La Tienda digital no está disponible en esta pantalla.' };
       var c = cuenta();
       var d = datosDe(q.periodo, q.desde, q.hasta);
       var delMenu = d ? d.orders.filter(function (s) { return s.origin === 'menu'; }) : [];
@@ -1283,7 +1283,7 @@ if (hace) {
         ? 'Tienes ' + porAtender + ' pedido(s) por atender' +
           (c.nuevo ? ': ' + c.nuevo + ' sin revisar' : '') +
           (c.pendiente ? (c.nuevo ? ' y ' : ': ') + c.pendiente + ' por cobrar' : '') + '.'
-        : 'No tienes pedidos pendientes del Menú Digital.';
+        : 'No tienes pedidos pendientes de la Tienda digital.';
       if (delMenu.length) {
         txt += '\n' + q.etiqueta.charAt(0).toUpperCase() + q.etiqueta.slice(1) + ' cobraste ' +
           delMenu.length + ' pedido(s) del menú: ' + dinero(vendido) + '.';
@@ -1368,7 +1368,7 @@ if (hace) {
       '¿A qué hora vendo menos?',
       '¿Cuánto necesito vender para cubrir mis gastos?',
       '¿Cuántos productos tengo?',
-      '¿Tengo pedidos del Menú Digital?',
+      '¿Tengo pedidos de la Tienda digital?',
       '¿Cómo voy en mi turno?',
       '¿Cuántos clientes nuevos tuve?'
     ];
@@ -1655,10 +1655,10 @@ if (hace) {
     var ayuda = [
       [/que es.*(ganancia|utilidad) neta/, 'La ganancia neta es la ganancia de tus ventas menos los gastos registrados. Captura el costo de tus productos para calcularla mejor.'],
       [/que es.*ticket promedio/, 'El ticket promedio es el total de ventas netas dividido entre los pedidos cobrados del periodo.'],
-      [/como.*(subir|aumentar|mejorar).*(ventas|vender)/, 'Revisa tus productos más vendidos, ofrece complementos y comparte tu Menú Digital. Compara periodos para comprobar si tus cambios funcionan.'],
+      [/como.*(subir|aumentar|mejorar).*(ventas|vender)/, 'Revisa tus productos más vendidos, ofrece complementos y comparte tu Tienda digital. Compara periodos para comprobar si tus cambios funcionan.'],
       [/como.*(subir|aumentar|mejorar).*ganancia/, 'Registra tus costos y gastos, revisa tus márgenes y controla los descuentos. Vender más no siempre significa ganar más.'],
-      [/pedido.*(sin pagar|no pagado|por cobrar).*(venta|ganancia)|por que.*pedido.*no.*(cuenta|aparece)/, 'Un pedido del Menú Digital pendiente de pago todavía no es una venta. Confirma el cobro para que se incluya en las ventas y ganancias.'],
-      [/que.*incluye.*premium/, 'Premium incluye todas las estadísticas, el Menú Digital, el asistente con IA y escaneos sin límite.'],
+      [/pedido.*(sin pagar|no pagado|por cobrar).*(venta|ganancia)|por que.*pedido.*no.*(cuenta|aparece)/, 'Un pedido de la Tienda digital pendiente de pago todavía no es una venta. Confirma el cobro para que se incluya en las ventas y ganancias.'],
+      [/que.*incluye.*premium/, 'Premium incluye todas las estadísticas, la Tienda digital, el asistente con IA y escaneos sin límite.'],
       [/cuantas.*(pruebas|escaneos).*gratis/, 'El plan gratuito incluye 3 pruebas de escaneo con IA en total por cuenta. Para seguir escaneando, contrata Premium.']
     ];
     for(var ai = 0; ai < ayuda.length; ai++) if(ayuda[ai][0].test(norm)) return Promise.resolve({ texto: ayuda[ai][1], fuente: 'reglas' });

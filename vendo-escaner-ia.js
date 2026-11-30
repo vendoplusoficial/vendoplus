@@ -401,10 +401,10 @@
     { sel:'.cart-item-photo', tam:'',       raiz:'.cart-item' },     /* líneas del carrito */
     { sel:'.cartbar-thumb',   tam:'mini',   carrito:true },          /* barra del carrito */
     { sel:'.tp-photo',        tam:'',       raiz:'.tp-row' },        /* más vendidos */
-    { sel:'.mdi-thumb',       tam:'',       raiz:'.mdi-line' },      /* pedidos del Menú Digital */
-    { sel:'.dm-photo',        tam:'grande', raiz:'.dm-card' },       /* Menú Digital: tarjeta */
-    { sel:'.dm-pd-photo',     tam:'grande', raiz:'.dm-pd' },         /* Menú Digital: detalle */
-    { sel:'.dm-thumb',        tam:'',       raiz:'.dm-l' },          /* Menú Digital: carrito */
+    { sel:'.mdi-thumb',       tam:'',       raiz:'.mdi-line' },      /* pedidos de la Tienda digital */
+    { sel:'.dm-photo',        tam:'grande', raiz:'.dm-card' },       /* Tienda digital: tarjeta */
+    { sel:'.dm-pd-photo',     tam:'grande', raiz:'.dm-pd' },         /* Tienda digital: detalle */
+    { sel:'.dm-thumb',        tam:'',       raiz:'.dm-l' },          /* Tienda digital: carrito */
     { sel:'.fd-pic',          tam:'grande', raiz:'.fd-slide' },      /* diseño de menú */
     { sel:'.cg-photo',        tam:'grande', raiz:'.cg-card' }        /* diseño de menú */
   ];
@@ -1447,7 +1447,7 @@
 
     /* La descripción va en "description", que es el campo que YA usa
        VendoPlus: el formulario del producto trae el recuadro "Descripción
-       breve del producto", el Menú Digital la muestra debajo del nombre,
+       breve del producto", la Tienda digital la muestra debajo del nombre,
        el buscador la toma en cuenta y sale en el respaldo en CSV.
        El tope de 160 letras es el mismo de ese recuadro. */
     var GUARDAR_DESC = true;
@@ -1552,7 +1552,7 @@
   /* --------------------------------------------------------------- */
   window.vpIaAbrir      = abrir;
   /** El aviso de "contrata Premium" abre la MISMA pantalla de pago que el
-      resto de la app (Menú Digital, chat, estadísticas). */
+      resto de la app (Tienda digital, chat, estadísticas). */
   window.vpIaPremium    = function(){ ofrecerPremium(); };
   /** Para que vendo-premium.js pueda avisar un contador nuevo sin volver
       a preguntarle al servidor. */
