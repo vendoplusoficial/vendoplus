@@ -295,8 +295,9 @@ la más alta en azul fuerte con su monto), `vzDonutHTML` (dona + leyenda con mon
   1. **Banner hasta arriba** (`#vzMini.vz-banner`): arriba el rango de lo que se ve
      (`vzRangoTxt`: "Últimos 7 días · 24 al 30 nov", "Últimas 8 semanas · …", "Últimos 6
      meses · jun a nov 2026", según Días/Semanas/Meses), el **total vendido** de ese rango y
-     "Ganancia $…" (solo si puede ver ganancias). Luego la gráfica y, encima, una pastillita
-     como la del mapa: **"Toca para ver en grande"** (`.vz-bn-pill`). Sin Detalles ni
+     "Ganancia $…" (solo si puede ver ganancias). Luego la gráfica y, **debajo** (no encima:
+     el usuario pidió que no tape la gráfica), una pastillita chica: **"Toca para ver en
+     grande"** (`.vz-bn-pill`). Sin Detalles ni
      Días/Semanas/Meses: eso se cambia adentro, en pantalla completa.
   2. Un renglón (`.vz-ctrls`): **botón de fechas + botón "Todo"** juntos, y **Detalles** a la
      derecha. "Todo" (`statsOriginSegHTML` → `.vz-origin-btn`) abre una hoja
@@ -307,7 +308,8 @@ la más alta en azul fuerte con su monto), `vzDonutHTML` (dona + leyenda con mon
   con `withSalesOrigin`). La pantalla aparte de la Tienda digital (`mdiStatsHTML`) se borró.
   En el botón, "Tienda digital" dice solo "Tienda" para que quepa en el renglón.
   **Detalles** funciona en cualquier periodo (Hoy, Ayer…): si no hay ventas, el apartado
-  muestra "¿Cómo vas?" y un aviso de que no hay ventas en esas fechas.
+  muestra SOLO "Sin ventas hoy / ayer / esta semana / este mes / este año / en estas fechas"
+  (según el filtro). Sin el "Todavía no hay ventas" de ¿Cómo vas? (el usuario lo quitó).
   **Detalles** abre **su propio apartado a pantalla completa** (`openStatsDetail` /
   `closeStatsDetail`, `#vzDet`), con "<" para regresar (o deslizar hacia abajo / Esc). Su
   contenido se copia de `#statsDetail`, que la vista deja siempre escondido. Ya no se

@@ -4065,7 +4065,7 @@ body.dm-feed #dmRoot, body.dm-feed .dm-cartbar{ display:none !important; }
      Debajo, en un renglón: fechas + Todo (botones juntos) y Detalles a la derecha. */
   .vz-sr{ position:absolute !important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; margin:0 !important; padding:0 !important; }
   .vz-banner-wrap{ margin:2px 0 12px; }
-  .vz-banner{ position:relative; height:226px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; padding:12px 14px 8px; border-radius:22px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .vz-banner{ position:relative; height:250px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; padding:12px 14px 8px; border-radius:22px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .vz-banner .vz-line-mini{ max-height:140px; }
   .vz-bn-head{ flex:none; margin-bottom:8px; }
   .vz-bn-head > span{ display:block; font-size:12.5px; font-weight:600; color:var(--ink-soft); }
@@ -4073,8 +4073,8 @@ body.dm-feed #dmRoot, body.dm-feed .dm-cartbar{ display:none !important; }
   .vz-bn-head b{ font-size:24px; font-weight:800; color:var(--ink); letter-spacing:-.4px; line-height:1.15; }
   .vz-bn-head small{ font-size:12.5px; font-weight:700; color:var(--ink-soft); }
   .vz-banner > :not(.vz-bn-head):not(.vz-bn-pill){ flex:1 1 auto; min-height:0; }
-  /* Pastillita como la del mapa: dice que se puede abrir en grande */
-  .vz-bn-pill{ position:absolute; left:50%; top:58%; transform:translate(-50%,-50%); z-index:4; background:rgba(22,33,62,.88); color:#fff; font-size:12px; font-weight:700; padding:8px 14px; border-radius:999px; box-shadow:0 4px 12px rgba(16,22,42,.25); white-space:nowrap; pointer-events:none; }
+  /* Pastillita (como la del mapa) debajo de la gráfica: no tapa nada */
+  .vz-bn-pill{ flex:none; align-self:center; margin-top:8px; background:rgba(22,33,62,.88); color:#fff; font-size:11px; font-weight:700; padding:5px 11px; border-radius:999px; white-space:nowrap; pointer-events:none; }
   .vz-banner:active{ transform:scale(.99); }
   .vz-noaxis{ grid-template-columns:1fr; }
   .vz-noaxis .vz-y{ display:none; }
@@ -11915,9 +11915,7 @@ function renderStats(){
 
     ${!d.all.length && !d.exps.length ? `
       <div id="statsDetail" class="stats-detail" hidden>
-        <div class="section-title">¿Cómo vas?</div>
-        ${statsComparaHTML(d, ant, antNombre, periodoEnCurso(), ver, ticket)}
-        <div class="empty-state">${illustration('chartEmpty')}<div class="empty-title">Sin ventas en este periodo</div><div class="empty-text">Cuando haya ventas en estas fechas, aquí verás todo el detalle. También puedes elegir otras fechas.</div></div>
+        <div class="empty-state">${illustration('chartEmpty')}<div class="empty-title">Sin ventas ${({ today:'hoy', yesterday:'ayer', week:'esta semana', lastweek:'la semana pasada', month:'este mes', lastmonth:'el mes pasado', year:'este año' })[reportState.period] || 'en estas fechas'}</div><div class="empty-text">Cuando haya ventas en estas fechas, aquí verás todo el detalle. También puedes elegir otras fechas.</div></div>
       </div>` : `
     <div id="statsDetail" class="stats-detail" hidden>
 
@@ -12353,10 +12351,11 @@ function statsChartsHTML(){
         <span>${escapeHtml(vzRangoTxt(rows))}</span>
         <div><b>${formatMoney(tot)}</b>${gan != null ? `<small>Ganancia ${formatMoney(gan)}</small>` : ''}</div>
       </div>
-      <span class="vz-bn-pill">Toca para ver en grande</span>
+
       ${vzFsType === 1 ? vzLineHTML(rows, sel, true)
         : vzFsType === 2 ? vzDonutHTML(rows.map((r, i) => ({ name:r.long, value:r.total, color:VZ_COLORS[i % VZ_COLORS.length] })), { label:'Ventas', centerSub:'en total', mini:true })
         : vzColumnsHTML(rows.map(r => ({ label:r.label, value:r.total, long:r.long })), { sel, cls:'vz-small vz-noaxis', noTip:true })}
+      <span class="vz-bn-pill">Toca para ver en grande</span>
     </div>
   `;
 }
