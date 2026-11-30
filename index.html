@@ -4063,8 +4063,19 @@ body.dm-feed #dmRoot, body.dm-feed .dm-cartbar{ display:none !important; }
   .vz-detail-btn svg{ width:16px; height:16px; }
   .vz-detail-btn[aria-expanded="true"]{ background:var(--ink); border-color:var(--ink); color:#fff; }
   .vz-detail-btn:active{ transform:scale(.96); }
-  .vz-period{ margin:0 0 14px; }
-  @media (max-width:899px){ #statsCharts + * , .stats-top .stats-right{ margin-top:12px; } }
+  /* Banner de la gráfica hasta arriba; debajo, las fechas a la derecha y luego Todo/Caja/Tienda */
+  .vz-sr{ position:absolute !important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; margin:0 !important; padding:0 !important; }
+  .vz-banner-wrap{ margin:2px 0 12px; }
+  .vz-banner{ padding:8px 16px 4px; border-radius:22px; }
+  .vz-bn-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:10px; }
+  .vz-bn-txt{ min-width:0; }
+  .vz-bn-txt > span{ display:block; font-size:12.5px; font-weight:600; color:var(--ink-soft); }
+  .vz-bn-txt > div{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:2px; }
+  .vz-bn-txt b{ font-size:26px; font-weight:800; color:var(--ink); letter-spacing:-.5px; line-height:1.15; }
+  .vz-bn-txt .chart-delta{ margin:0; }
+  .vz-bn-seg{ margin:0 0 12px !important; max-width:none !important; }
+  body[data-section="stats"] #view .vz-period .period-bar{ flex-direction:row-reverse; justify-content:space-between; margin:0 0 12px; }
+  body[data-section="stats"] #view .vz-period + .origin-seg{ margin-bottom:16px; }
   .stats-detail{ margin-top:22px; }
   .stats-detail[hidden]{ display:none; }
 
@@ -5446,15 +5457,8 @@ input:autofill{ background-color:var(--surface, #fff) !important; }
 @media (prefers-reduced-motion: reduce){ .sp-card .cart-item.vp-new, .sp-card.vp-enter *, .product-card .pc-qtybar *{ animation:none !important; } }
 </style>
 <style id="stats-layout-css">
-.stats-top{ display:block; }
 .stats-extra{ margin-top:4px; }
 .stats-extra:not(:has(.stat-card)){ display:none; }
-@media (min-width:900px){
-  .stats-top{ display:grid; grid-template-columns:minmax(0,1.9fr) minmax(250px,1fr); gap:18px; align-items:start; }
-  body[data-section="stats"] #view .stats-top .stat-grid.stats-row{ grid-template-columns:1fr; gap:12px; margin-bottom:0; }
-  body[data-section="stats"] #view .stats-top .period-bar, .stats-right > :first-child:not(.stat-grid){ margin-top:0; }
-  .stats-right{ display:flex; flex-direction:column; gap:12px; }
-}
 </style>
 <style id="vp-fx2-css">
 .pay2 .opt-card, .pay2 .filter-chip, .pay2 .split-link, .pay2 .co-cust{ transition:background-color .25s ease, border-color .25s ease, color .25s ease, box-shadow .25s ease, transform .2s ease; }
@@ -11797,8 +11801,8 @@ function deleteSale(saleId){
 function renderStats(){
   const ver = can('verGanancias');
   const head = `
-    <div class="vz-head"><h1 class="page-title">Estadísticas</h1>${visibleSales().some(s => !s.cancelled) ? `<button type="button" class="vz-detail-btn" id="statsDetailBtn" aria-expanded="${statsDetailOpen}" onclick="toggleStatsDetail()">${icon('chart')}<span class="sdb-txt">${statsDetailOpen ? 'Ocultar detalles' : 'Detalles'}</span></button>` : ''}</div>
-    <p class="page-sub">${can('verTodasVentas') ? 'Tus ventas, ganancias y gastos del periodo que elijas' : 'Las ventas que tú cobraste en el periodo que elijas'}</p>`;
+    <h1 class="page-title ${visibleSales().some(s => !s.cancelled) ? 'vz-sr' : ''}">Estadísticas</h1>
+    <p class="page-sub ${visibleSales().some(s => !s.cancelled) ? 'vz-sr' : ''}">${can('verTodasVentas') ? 'Tus ventas, ganancias y gastos del periodo que elijas' : 'Las ventas que tú cobraste en el periodo que elijas'}</p>`;
   if(!visibleSales().some(s => !s.cancelled)){
     return head + `
       <div class="empty-state">
@@ -11865,11 +11869,9 @@ function renderStats(){
       .slice(0, 40);
   }catch(e){ dormidos = []; }
 
-  return head + `
+  return `<div id="statsCharts" class="vz-banner-wrap">${statsChartsHTML()}</div>` + head + `
     <div class="vz-period">${salesPeriodFilterHTML()}</div>
-    <div class="stats-top">
-      <div class="stats-left"><div id="statsCharts">${statsChartsHTML()}</div></div>
-      <div class="stats-right">
+    <!--vz-origin-->
         <div class="stat-grid stats-row">
           ${ver ? `
         <div class="stat-card vz-kpi"><div class="stat-label">Ganancia</div><div class="stat-value" style="${d.prof.profit < 0 ? 'color:var(--accent-2);' : ''}">${formatMoney(d.prof.profit)}</div><div class="vz-kpi-d">${statsDelta(d.prof.profit, ant.profit)}<span>vs ${escapeHtml(antNombre)}</span></div></div>
@@ -11877,8 +11879,6 @@ function renderStats(){
       <div class="stat-card vz-kpi"><div class="stat-label">Ventas netas</div><div class="stat-value">${formatMoney(d.net)}</div><div class="vz-kpi-d">${statsDelta(d.net, ant.net)}<span>vs ${escapeHtml(antNombre)}</span></div></div>
       <div class="stat-card vz-kpi"><div class="stat-label">Pedidos</div><div class="stat-value">${d.orders.length}</div><div class="vz-kpi-d">${statsDelta(d.orders.length, ant.pedidos)}<span>promedio ${formatMoney(ticket)}</span></div></div>
         </div>
-      </div>
-    </div>
 
     <div class="stat-grid stats-extra">
       ${ver ? '' : `
@@ -12105,7 +12105,7 @@ function toggleStatsDetail(){
   if(box) box.hidden = !statsDetailOpen;
   if(btn){
     btn.setAttribute('aria-expanded', String(statsDetailOpen));
-    const t = btn.querySelector('.sdb-txt'); if(t) t.textContent = statsDetailOpen ? 'Ocultar detalles' : 'Detalles';
+    const t = btn.querySelector('.sdb-txt'); if(t) t.textContent = statsDetailOpen ? (btn.closest('.vz-banner') ? 'Ocultar' : 'Ocultar detalles') : 'Detalles';
   }
   if(statsDetailOpen && box) setTimeout(() => { try{ box.scrollIntoView({ behavior:'smooth', block:'start' }); }catch(e){} }, 60);
 }
@@ -12283,14 +12283,17 @@ function statsChartsHTML(){
   const sel = (statsSel !== null && statsSel < n) ? statsSel : n - 1;
   const cur = rows[sel];
   return `
-    <div class="seg" role="tablist" aria-label="Periodo">
-      ${STATS_PERIODS.map(p => `<button role="tab" aria-selected="${p.id === statsPeriod}" class="${p.id === statsPeriod ? 'active' : ''}" onclick="setStatsPeriod('${p.id}')">${p.label}</button>`).join('')}
-    </div>
-    <div class="card vz-mini" id="vzMini">
+    <div class="card vz-mini vz-banner" id="vzMini">
       <button type="button" class="vz-grab" onclick="vzFsOpen()" aria-label="Ver la gráfica en pantalla completa"><span></span></button>
-      <div class="chart-head">
-        <div><div class="chart-title chart-title-lg">Ventas</div><div class="chart-sub">${cur.long}</div></div>
-        <div class="chart-right"><div class="chart-value">${formatMoney(cur.total)}</div>${vzDeltaHTML(rows, sel)}</div>
+      <div class="vz-bn-top">
+        <div class="vz-bn-txt">
+          <span>Ventas · ${escapeHtml(cur.long)}</span>
+          <div><b>${formatMoney(cur.total)}</b>${vzDeltaHTML(rows, sel)}</div>
+        </div>
+        <button type="button" class="vz-detail-btn" id="statsDetailBtn" aria-expanded="${statsDetailOpen}" onclick="toggleStatsDetail()">${icon('chart')}<span class="sdb-txt">${statsDetailOpen ? 'Ocultar' : 'Detalles'}</span></button>
+      </div>
+      <div class="seg vz-bn-seg" role="tablist" aria-label="Periodo de la gráfica">
+        ${STATS_PERIODS.map(p => `<button role="tab" aria-selected="${p.id === statsPeriod}" class="${p.id === statsPeriod ? 'active' : ''}" onclick="setStatsPeriod('${p.id}')">${p.label}</button>`).join('')}
       </div>
       ${vzColumnsHTML(rows.map(r => ({ label:r.label, value:r.total, long:r.long })), { sel, tap:'selectStatsBucket', cls:'vz-small' })}
       <button type="button" class="vz-hint" onclick="vzFsOpen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg><span>Desliza hacia arriba para verla en grande</span></button>
@@ -22128,7 +22131,8 @@ renderStats = function(){
     }
   }
   let html = withSalesOrigin(_muRenderStats);
-  html = html.replace(/(<p class="page-sub">[\s\S]*?<\/p>)/, '$1' + statsOriginSegHTML());
+  if(html.indexOf('<!--vz-origin-->') >= 0) html = html.replace('<!--vz-origin-->', statsOriginSegHTML());
+  else html = html.replace(/(<p class="page-sub[^"]*">[\s\S]*?<\/p>)/, '$1' + statsOriginSegHTML());
   if(statsOrigin === 'all') html = html.replace('<div class="stat-grid stats-extra">', mdiUnpaidAlertHTML() + '<div class="stat-grid stats-extra">');
   if(statsOrigin === 'all'){
     const rr = reportRange();

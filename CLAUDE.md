@@ -291,10 +291,13 @@ la más alta en azul fuerte con su monto), `vzDonutHTML` (dona + leyenda con mon
 - Tarjetas de arriba (`.vz-kpi`): SIN rayita de color (el usuario la quitó) y con el cambio
   vs el periodo anterior. `statsDelta` ya no pone "igual" ni "nuevo" (el usuario los quitó).
 - Las tarjetas de Estadísticas ya NO llevan la raya verde arriba (`border-top` de `.card`).
-- Orden de la pantalla: título con el botón **Detalles** arriba a la derecha
-  (`.vz-detail-btn`, abre/cierra `#statsDetail`; ya no existe el botón "Ver estadísticas
-  detalladas" abajo), Todo/En caja/Tienda digital, el **filtro de fechas arriba**
-  (`.vz-period`), Días/Semanas/Meses y la **gráfica chiquita** (`#vzMini`).
+- Orden de la pantalla (lo pidió así el usuario): **la gráfica hasta arriba como banner**
+  (`#statsCharts.vz-banner-wrap` > `#vzMini.vz-banner`, con "Ventas · Hoy", el monto, el botón
+  **Detalles** a la derecha y Días/Semanas/Meses adentro); debajo, **el botón de fechas a la
+  derecha** (`.vz-period`, la fecha queda a la izquierda); debajo, **Todo / En caja / Tienda
+  digital** (se mete en `<!--vz-origin-->`); luego las tarjetas y lo demás. El título
+  "Estadísticas" sigue en el HTML pero oculto a la vista (`.vz-sr`) cuando hay ventas.
+  El usuario está pensando si después hace Estadísticas a pantalla completa: pregúntale.
 - **Gráfica en pantalla completa** (`#vzFs`, `vzFsOpen` / `vzFsClose`): se abre
   **deslizando hacia arriba** sobre la gráfica chiquita (o tocando la rayita / "Desliza hacia
   arriba"). Arriba "<" para regresar (también se cierra deslizando hacia abajo o con Esc).
