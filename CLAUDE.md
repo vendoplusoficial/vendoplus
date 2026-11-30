@@ -193,8 +193,9 @@ los identificadores: la vista sigue siendo `menu`, las claves `mesa_md_*`, el pr
   **toldo redondeado abajo** (cuatro ondas), cuerpo y puerta. El usuario lo corrigió dos
   veces: primero por el toldo recto y con rayas (se veía cuadrado y apretado) y luego
   porque el toldo quedaba muy alto y se veía "frentona". Déjalo con ondas, sin rayas y
-  con el **toldo bajito** (de y=5 a y=9) y **la puerta alta**, casi pegada al toldo:
-  con la puerta chiquita quedaba mucha pared arriba y eso era lo "frentudo".
+  con el **toldo grande** (de y=3.6 a y=8.6) y **la puerta alta**, casi pegada al toldo:
+  lo "frentudo" era la pared entre la puerta y el toldo, no el tamaño del toldo. Se probó
+  achicando el toldo y el usuario pidió regresarlo grande.
 - La **ruedita** de la portada de la Tienda digital (`mdOpenLinkSheet`) lleva los mismos
   tres botones que la configuración: **Copiar, Abrir y Compartir** (`.md-link-actions`).
   La pantalla de "¡Felicidades!" al activarla sigue con solo Copiar y Compartir.
