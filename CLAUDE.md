@@ -120,7 +120,7 @@ lista de atrás siempre con `renderBgKeepModal()`.
   (regla junto a `.modal-sheet.modal-card`, al principio del `<head>`), salvo dos casos:
   `.modal-card` (avisos y confirmaciones cortas, siguen siendo tarjeta centrada) y
   **`.vp-media`**, que son las que el usuario quiere como hoja de media pantalla:
-  **carrito, Mesas, Escanear, Categorías, Venta libre (`openCustomItem`) y la portada de "Escanear productos con IA"**
+  **carrito, Mesas, Escanear, Categorías, Venta libre (`openCustomItem`), Nueva/Editar categoría (`openCategoryForm`) y la portada de "Escanear productos con IA"**
   (`pantallaInicio` en `vendo-escaner-ia.js`). No las pases a pantalla completa.
   `.vp-media` se pone con `sheetClass` de `openModal` (esa opción ya se pasaba desde
   `vendo-mesas.js` pero `openModal` la ignoraba; ahora sí la aplica).
@@ -262,3 +262,4 @@ El usuario pidió las dos pantallas así; respétalo.
 - **Cobrar pedido también se queda en VERDE**: el método de pago elegido (`.opt-card.active`),
   el efectivo rápido (`.pay2 .quick-cash .filter-chip.active`) y `.doc-opt.active`. Se
   pusieron grises y el usuario pidió regresarlos.
+- **Nueva categoría**: el color que sale de inicio es **crema `#EFDDB8`**, no verde.

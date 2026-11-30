@@ -12571,12 +12571,12 @@ function openCategoryForm(categoryId){
     </div>
     <div class="field">
       <label>Color</label>
-      <input id="cfColor" type="color" style="height:46px; padding:4px;" value="${editing ? editing.color : '#25D366'}">
+      <input id="cfColor" type="color" style="height:46px; padding:4px;" value="${editing ? editing.color : '#EFDDB8'}">
       <div class="field-hint" style="color:var(--ink-soft);">Identifica la categoría en tus ventas y en tu catálogo.</div>
     </div>
     <button class="btn ${editing ? 'white' : 'primary'} block" onclick="saveCategoryForm('${editing ? editing.id : ''}')">${editing ? 'Guardar cambios' : 'Crear categoría'}</button>
   `;
-  openModal(html, { dismissible:true });
+  openModal(html, { dismissible:true, sheetClass:'vp-media' });
 }
 
 /* Categoría que sale elegida al agregar un producto nuevo: la del último
@@ -12590,7 +12590,7 @@ function saveCategoryForm(categoryId){
   if(!requirePerm('gestionarProductos', 'No tienes permiso para administrar productos')) return;
   const name = document.getElementById('cfName').value.trim();
   const emoji = '';
-  const color = document.getElementById('cfColor').value || '#25D366';
+  const color = document.getElementById('cfColor').value || '#EFDDB8';
   if(!name){ toast('Escribe un nombre para la categoría'); return; }
 
   const categories = DB.getCategories();
