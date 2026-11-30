@@ -356,7 +356,7 @@ window.VPComandas = (() => {
     menu: { nombre:'Tienda digital', abrir:'menu', h:'img/promo-menu-h.webp?v=2', v:'img/promo-menu-v.webp?v=2',
       alt:'NVO Plus Premium: tu menú en internet, recibe pedidos desde ahí',
       titulo:'La Tienda digital viene incluido en Premium', sub:'Tus clientes ven tu menú y te mandan su pedido.' },
-    stripe: { nombre:'Stripe', abrir:null, h:'img/promo-stripe-h.webp?v=1', v:'img/promo-stripe-v.webp?v=1',
+    stripe: { nombre:'Stripe', abrir:null, h:'img/promo-stripe-h.webp?v=2', v:'img/promo-stripe-v.webp?v=2',
       alt:'NVO Plus Premium: cobra sin contacto con NFC y deja que tus clientes paguen con tarjeta en el menú digital',
       titulo:'Los cobros con Stripe vienen en Premium', sub:'Cobra con NFC y recibe pagos con tarjeta en tu menú digital.' }
   };
