@@ -120,7 +120,7 @@ lista de atrás siempre con `renderBgKeepModal()`.
   (regla junto a `.modal-sheet.modal-card`, al principio del `<head>`), salvo dos casos:
   `.modal-card` (avisos y confirmaciones cortas, siguen siendo tarjeta centrada) y
   **`.vp-media`**, que son las que el usuario quiere como hoja de media pantalla:
-  **carrito, Mesas, Escanear, Categorías, Venta libre (`openCustomItem`), Nueva/Editar categoría (`openCategoryForm`) y la portada de "Escanear productos con IA"**
+  **carrito, Mesas, Escanear, Categorías, Venta libre (`openCustomItem`), Nueva/Editar categoría (`openCategoryForm`), ¿Cerrar sesión? (`confirmLogout`) y la portada de "Escanear productos con IA"**
   (`pantallaInicio` en `vendo-escaner-ia.js`). No las pases a pantalla completa.
   `.vp-media` se pone con `sheetClass` de `openModal` (esa opción ya se pasaba desde
   `vendo-mesas.js` pero `openModal` la ignoraba; ahora sí la aplica).
@@ -258,3 +258,11 @@ El usuario pidió las dos pantallas así; respétalo.
 - **Caja y corte** (`.cc2-hero`): la tarjeta de la caja abierta es blanca con borde y todo
   en negro (`--ink`): icono, "Caja" y el monto. Ya no lleva verde.
 - **Nueva categoría**: el color que sale de inicio es **crema `#EFDDB8`**, no verde.
+
+## Cerrar sesión y entrar: nunca esperar a internet sin límite
+Antes, si el internet se atoraba, la pantalla de acceso "se quedaba pegada" hasta recargar:
+`cloudBusy` deja `authBusy = true` mientras habla con Supabase, y si la llamada nunca
+contestaba ningún botón volvía a responder. Lo mismo al cerrar sesión (`Cloud.flush()` y
+`signOut` sin tope). Ahora todo va con `conLimiteCloud`: `cloudBusy` 30 s, el `flush` de
+cerrar sesión 10 s (si no alcanza, sale el aviso de "No se pudo guardar en internet" y lo
+pendiente se vuelve a apuntar) y `salirDeSupabase` 6 s. No quites esos topes.

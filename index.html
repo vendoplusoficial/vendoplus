@@ -15082,7 +15082,7 @@ function confirmLogout(){
       <button class="btn ghost block" onclick="closeModal()">Cancelar</button>
       <button class="btn dark block" onclick="closeModal(); doLogout();">Cerrar sesión</button>
     </div>
-  `, { dismissible:true });
+  `, { dismissible:true, sheetClass:'vp-media' });
 }
 function doLogout(){
   AUTH.closeSession();
@@ -25969,7 +25969,10 @@ async function cloudBusy(btnId, label, fn){
   const b = btnId ? document.getElementById(btnId) : null;
   const before = b ? b.innerHTML : '';
   if(b){ b.disabled = true; b.textContent = label; }
-  try{ return await fn(); }
+  /* Con tope de tiempo: si Supabase no contesta (internet atorado), antes el
+     botón se quedaba en "Entrando…" y TODA la pantalla de acceso dejaba de
+     responder hasta recargar, porque authBusy nunca se soltaba. */
+  try{ return await conLimiteCloud(fn(), 30000); }
   catch(e){ console.error(e); Cloud.fail(cloudErr(e)); }
   finally{
     authBusy = false;
@@ -26309,7 +26312,8 @@ nipCheckCode = function(){
    'global' solo al eliminar la cuenta. */
 Cloud.salirDeSupabase = async function(scope){
   this._saliendoAProposito = true;
-  try{ await this.sb.auth.signOut({ scope: scope === 'global' ? 'global' : 'local' }); }
+  /* Con tope: si el internet se atora, cerrar sesión no se queda colgado */
+  try{ await conLimiteCloud(this.sb.auth.signOut({ scope: scope === 'global' ? 'global' : 'local' }), 6000); }
   catch(e){ console.warn('Vendo plus · cerrar sesión', e); }
   finally{ setTimeout(() => { Cloud._saliendoAProposito = false; }, 1500); }
 };
@@ -26326,7 +26330,13 @@ doLogout = async function(){
      sesión se borran los datos de este aparato. Lo pendiente queda
      apuntado con el id de la cuenta, así que si vuelve a entrar en este
      aparato se sube solo. */
-  const subido = await Cloud.flush();
+  /* Con tope: sin él, con internet lento el botón "no hacía nada" y la
+     pantalla se quedaba pegada. Si no alcanza, se pregunta como sin internet. */
+  let subido = false;
+  const enCola = Cloud.q ? [...Cloud.q] : [];
+  toast('Cerrando sesión…', { icon:icon('logout'), duration:2000 });
+  try{ subido = await conLimiteCloud(Cloud.flush(), 10000); }
+  catch(e){ subido = false; try{ Cloud.pendAdd(enCola); enCola.forEach(k => Cloud.q.add(k)); }catch(_){} }
   if(!subido){
     const faltan = Cloud.pendLoad().length;
     return askConfirm({
