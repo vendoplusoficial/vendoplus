@@ -7765,6 +7765,7 @@ function cartUnitsCount(){ return cart.reduce((a, c) => a + (Number.isInteger(c.
 
 function renderSale(){
   saleCardHTML.n = 0;
+  saleCardHTML.pc = !!(window.matchMedia && matchMedia('(min-width:1100px)').matches);
   const categories = DB.getCategories();
   if(saleCategoryFilter !== 'todos' && !categories.some(c => c.id === saleCategoryFilter)){ saleCategoryFilter = 'todos'; }
   const products = DB.getProducts().filter(p => p.active);
@@ -7908,8 +7909,9 @@ function salePcHeadHTML(){
 }
 /** Tarjeta de un producto en Nueva venta (la misma de siempre). */
 function saleCardHTML(p){
-  /* Las primeras fotos se pintan junto con la pantalla (sin aparecer después) */
-  const pronto = (saleCardHTML.n = (saleCardHTML.n || 0) + 1) <= 16;
+  /* PC: las primeras fotos se pintan junto con la pantalla (sin aparecer después).
+     En celular y tablet se queda como siempre (lazy). */
+  const pronto = saleCardHTML.pc && (saleCardHTML.n = (saleCardHTML.n || 0) + 1) <= 16;
   const cat = categoryOf(p.category);
   const sized = hasSizes(p);
   const frac = isFracProduct(p);

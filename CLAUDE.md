@@ -417,5 +417,8 @@ rectángulo): **todo eso quedó descartado** por esta última petición. Solo PC
 - **Entrar y salir de Nueva venta sin brincos** (lo pidió el usuario): el panel se pinta
   con `morphHTML` (solo cambia lo que cambió, las fotos no parpadean) y al ENTRAR aparece
   ya listo, sin animaciones (`spFx(true)`); las animaciones solo son para lo que se agrega
-  estando ahí. Las primeras 16 fotos del catálogo se piden y decodifican junto con la
-  pantalla (`loading="eager" decoding="sync"`), las demás siguen en `lazy`.
+  estando ahí. En PC las primeras 16 fotos del catálogo se piden y decodifican junto con la
+  pantalla (`loading="eager" decoding="sync"`); las demás, y TODAS en celular, siguen en `lazy`.
+- **El usuario pidió: "no me toques nada del celular, ahorita solo es de PC".** Todo lo
+  de este diseño va dentro de `@media (min-width:1100px)` o detrás de `matchMedia` de PC.
+  No cambies nada que se vea o se comporte distinto en celular sin que lo pida.
