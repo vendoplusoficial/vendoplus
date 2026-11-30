@@ -20,12 +20,10 @@ las letras "nvo" a mano en azul marino **#01164F** sobre blanco (ya no es la "V"
   va incrustado en index.html (splash y `ICONS.logo`), 404, privacidad y eliminar-cuenta.
   Iconos en `marca/` e `icon*.png`, `favicon*`, `og-image.png`.
 - La app de Android (nombre, mipmaps, splash) NO está en este repositorio: falta cambiarla.
-- **Letrero "NVO Plus"** (`WORDMARK` junto a `APP_NAME`, archivo `marca/nvo-plus-letrero.svg`):
-  "nvo" es el trazo del logo y "Plus" es la letra **Pacifico** (en curvas, engrosada con
-  `stroke` 10) para que empate. Va **todo en negro** (`#000`) arriba a la izquierda
-  (`.vp-wordmark`, antes era "Vendo" marino + "Plus" verde: el usuario lo pidió negro) y en
-  el splash; en blanco sobre la foto de la entrada (`.auth-wm`) y en privacidad / eliminar
-  cuenta. Toma el color con `currentColor`.
+- El letrero de arriba a la izquierda (`.vp-wordmark`) dice "NVO Plus" en **negro**, con la
+  letra normal de la app (800, 30px). Se probó con la letra del logo (Pacifico) y **el usuario
+  pidió regresarla**: no le pongas la letra del logo. La pantalla de entrada dice "NVO Plus"
+  (`.auth-brand`, `APP_NAME`).
 - Stripe: el producto de la membresía se llama "NVO Plus Premium". El nombre público, el
   estado de cuenta y el logo de la cuenta solo se cambian en el Dashboard (no hay API).
 
