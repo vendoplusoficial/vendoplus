@@ -199,6 +199,21 @@ los identificadores: la vista sigue siendo `menu`, las claves `mesa_md_*`, el pr
   salían dos tienditas juntas. `store2` se queda para los tipos de servicio
   ("En tienda", "Igual que el negocio").
 
+## Tutoriales y la guía de Comandas (letra delgada, nada apretado)
+El usuario pidió las dos pantallas así; respétalo.
+- **"Pasos para usarlo"** (`stPasos`, dentro de Stripe): la **equis arriba a la derecha**
+  (`.stp-x`), la **foto en medio** con el título y el texto centrados debajo, y abajo
+  **`<` dots `>`** (`.stp-arrow`, se deshabilitan en los extremos; ya no hay botones
+  "Anterior / Siguiente" ni "Listo"). Clases `.stp*`; las viejas `.sth-car*` / `.sth-slide*`
+  se borraron.
+- **Guía de Comandas** (el botón `?`): la portada explica **cómo conviven los tres**
+  (`.cm-flujo`: mesero → cocinero → cajero) y abajo van **tres botones, uno por fila**
+  (`.cm-guia-rol`: Mesero, Cocinero, Cajero). El detalle de cada uno vive en su propia
+  pantalla (`guiaRolHTML`, se cambia con `VPComandas.guiaIr(id)` sin cerrar la guía).
+  "Antes de empezar" y "Consejos" se quedan en la portada como secciones chicas.
+- **Letra**: pesos 400/500/600 (nunca 800), colores `--ink-soft` para lo secundario y
+  `line-height` de 1.6 para arriba. No vuelvas a poner negritas de 800 aquí.
+
 ## Diseño: cambiar, no encimar
 - Cuando el usuario pida cambiar un diseño, **edita o borra la regla original**; no agregues
   otro bloque `<style>` "encima" que la tape. Si pide quitar algo, quítalo de verdad
