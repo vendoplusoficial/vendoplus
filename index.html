@@ -23701,7 +23701,7 @@ function openCustomItem(){
       <button class="btn ghost block" onclick="closeModal()">Cancelar</button>
       <button class="btn primary block" onclick="saveCustomItem()">${icon('plus')} Agregar al carrito</button>
     </div>
-  `, { dismissible:true });
+  `, { dismissible:true, sheetClass:'vp-media' });
   setTimeout(() => { const e = document.getElementById('ciPrice'); if(e) e.focus(); }, 80);
   const onEnter = e => { if(e.key === 'Enter'){ e.preventDefault(); saveCustomItem(); } };
   ['ciPrice', 'ciName', 'ciQty'].forEach(k => { const el = document.getElementById(k); if(el) el.addEventListener('keydown', onEnter); });
