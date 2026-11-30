@@ -248,18 +248,13 @@ El usuario pidió las dos pantallas así; respétalo.
 - **Todos los botones de "Guardar" son blancos** (`.btn.white`). Si el mismo botón dice
   "Agregar…" / "Crear…" cuando es nuevo, va verde en ese caso y blanco al editar
   (p. ej. `btn ${editing ? 'white' : 'primary'}`). Botones nuevos de guardar: blancos.
-- **Lo seleccionado va en gris claro `#ECEEF3`, no en verde**: `.filter-chip.active`, `.chip.active`, `.acc-row.picked`,
-  `.user-chip.active`; y "Todo / En caja / Tienda
-  digital" (`.seg`) con letra oscura. El `+` verde de Nueva venta se queda verde.
+- **Lo seleccionado va en VERDE, como siempre** (opciones como "Igual que el negocio",
+  método de pago, filtros, categorías, listas, menú de abajo y de las tres rayitas, "Todo /
+  En caja / Tienda digital"). Se probó pasarlo todo a gris claro y el usuario pidió
+  regresarlo **todo**. No vuelvas a poner gris lo seleccionado.
 - **WhatsApp del negocio** (`mdOpenWhatsappForm`): "Guardar número" va abajo
   (`.sheet-actions`) y el número solo acepta los dígitos del país (México: 10) con
   `mdWaLimit()`; si pegan "+52 …" le quita la lada.
 - **Caja y corte** (`.cc2-hero`): la tarjeta de la caja abierta es blanca con borde y todo
   en negro (`--ink`): icono, "Caja" y el monto. Ya no lleva verde.
-- **Menú de abajo y menú de las tres rayitas: se quedan en VERDE.** Se probó ponerlos en
-  gris (fondito gris en `.navbtn.active` y gris al tocar en `.vp-sheet button:active`) y el
-  usuario pidió regresarlos como estaban. No los vuelvas a poner grises.
-- **Cobrar pedido también se queda en VERDE**: el método de pago elegido (`.opt-card.active`),
-  el efectivo rápido (`.pay2 .quick-cash .filter-chip.active`) y `.doc-opt.active`. Se
-  pusieron grises y el usuario pidió regresarlos.
 - **Nueva categoría**: el color que sale de inicio es **crema `#EFDDB8`**, no verde.
