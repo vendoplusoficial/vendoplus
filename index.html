@@ -27661,7 +27661,8 @@ const MdiCloud = {
       const gone = mdiGoneList();
       const list = MDI.all();
       const byId = {}; list.forEach(o => { byId[o.id] = o; });
-      let changed = false; const nuevos = [];
+      const remoteIds = {}; remote.forEach(r => { if(r && r.id) remoteIds[r.id] = true; });
+      let changed = false, subir = false, tocoAbierto = false; const nuevos = [];
       remote.forEach(r => {
         if(!r || !r.id || gone.indexOf(r.id) >= 0) return;
         const l = byId[r.id];
@@ -27670,14 +27671,36 @@ const MdiCloud = {
           /* Gana el que va más adelante y, si van parejos, el que se tocó
              al último: así también viajan los cambios que no cambian de
              etapa (líneas, tiempo de entrega, costo de envío). */
+          const rangoAntes = mdiRank(l);
           Object.keys(l).forEach(k => delete l[k]); Object.assign(l, r); changed = true;
+          if(mdiUI.id === r.id && mdiRank(l) !== rangoAntes) tocoAbierto = true;
+        }
+        else if(mdiRank(l) > mdiRank(r) || mdiStamp(l) > mdiStamp(r)){
+          /* ESTE aparato va más adelante que la nube. Pasa cuando los dos
+             aparatos tenían el pedido y el otro subió su copia DESPUÉS de que
+             aquí se aceptó: en user_data la lista se guarda completa, así que
+             esa subida dejó la nube atrás. Si no se vuelve a subir, el otro
+             aparato nunca se entera y el pedido se queda "por aceptar" allá
+             para siempre (y al tocar Aceptar no pasa nada, porque aquí ya
+             está aceptado). Se marca para subir y la nube se pone al día. */
+          subir = true;
         }
       });
+      /* Pedidos que están aquí y en la nube no: también hay que subirlos */
+      if(!subir) subir = list.some(o => o && o.id && !remoteIds[o.id] && gone.indexOf(o.id) < 0);
       if(changed){
         MDI.save(list);
         if(nuevos.length) mdiAnnounce(nuevos);
-        else{ mdiPaintBadge(); if((currentView === 'menu' || currentView === 'home') && !document.querySelector('#modal-layer .modal-sheet')) render(); }
+        else{
+          mdiPaintBadge();
+          /* La hoja abierta se repinta SOLO si ese pedido cambió de etapa en
+             el otro aparato; si no, se respeta lo que se esté escribiendo. */
+          if(tocoAbierto && mdiUI.id && MDI.get(mdiUI.id)) mdiOpen(mdiUI.id, true);
+          if(currentView === 'menu' || currentView === 'home') renderBgKeepModal();
+        }
       }
+      /* Se sube DESPUÉS de guardar, para que suba ya la lista juntada */
+      if(subir){ try{ Cloud.queue(MDI_KEY); }catch(e){} }
     }catch(e){ console.warn('Vendo plus · juntar pedidos', e); }
   },
   ok(){ this.err = null; this.last = Date.now(); const cambio = this.state !== 'ok'; this.setState('ok'); if(!cambio) mdiCloudPaint(); },
@@ -27818,25 +27841,165 @@ function mdiCloudPaint(){
    aparatos de la cuenta. Así, si cobras en la computadora, el pedido
    desaparece del celular en el momento, sin tener que salir y volver a entrar
    a la app (y al revés). */
+/* =========================================================================
+   TODO EN SINTONÍA ENTRE APARATOS (CloudLive)
+   -------------------------------------------------------------------------
+   Cada cambio de la cuenta ya se subía a Supabase, pero los demás aparatos
+   solo lo bajaban al volver a entrar a la app o al recuperar el foco (y como
+   máximo una vez por minuto). Resultado: cambiabas algo de Stripe, del
+   catálogo o de la configuración en la computadora y el celular seguía
+   mostrando lo viejo.
+
+   Ahora, en cuanto un aparato termina de SUBIR un cambio, les avisa a los
+   demás de la cuenta QUÉ claves cambiaron. Los demás bajan solo esas claves
+   (no toda la copia) y las aplican al instante.
+
+   Reglas para no pisar nada:
+     · Lo que se cambió en este aparato y aún no se ha subido (Cloud.dirty)
+       gana: no se pisa con lo de la nube.
+     · Si lo que llega es idéntico a lo que ya hay aquí, no se toca nada.
+     · Si alguien está escribiendo en un campo, los datos sí se aplican pero
+       la pantalla no se redibuja (si no, se le borraría lo que escribe).
+
+   Va por "broadcast" (mensaje directo entre aparatos), no por cambios de
+   tabla: así no depende de que user_data esté publicada en Realtime (no lo
+   está) y no hay límite de tamaño, porque el aviso solo lleva los nombres
+   de las claves.
+
+   Las claves que YA tienen su propio canal en vivo no pasan por aquí: los
+   pedidos del Menú Digital (MdiCloud) y las comandas (su propio Sync). */
+const LIVE_SKIP = [MDI_KEY, MDI_GONE_KEY, 'mesa_comandas', 'mesa_cm_agotados', 'mesa_parked'];
+const CloudLive = {
+  ch:null, uid:null, pend:new Set(), t:null,
+  activo(){ return !!(Cloud.ready && Cloud.uid && Cloud.sb && Cloud.sb.channel); },
+  start(){
+    if(!this.activo()) return;
+    this.vigilar();
+    /* Si el canal se murió sin avisar (el celular suspendió la app), se
+       vuelve a abrir: si no, los avisos de los otros aparatos no llegan. */
+    const vivo = this.ch && this.uid === Cloud.uid && (this.ch.state === 'joined' || this.ch.state === 'joining');
+    if(vivo) return;
+    const guardadas = [...this.pend];
+    this.stop();
+    guardadas.forEach(k => this.pend.add(k));
+    const uid = this.uid = Cloud.uid;
+    try{
+      this.ch = Cloud.sb.channel('vendo-datos-' + uid, { config:{ broadcast:{ self:false } } })
+        .on('broadcast', { event:'datos' }, msg => {
+          if(this.uid !== uid || Cloud.uid !== uid) return;
+          const ks = (msg && msg.payload && msg.payload.keys) || [];
+          if(!Array.isArray(ks) || !ks.length) return;
+          ks.forEach(k => { if(Cloud.isSync(k) && LIVE_SKIP.indexOf(k) < 0) this.pend.add(k); });
+          if(!this.pend.size) return;
+          clearTimeout(this.t);
+          this.t = setTimeout(() => this.bajar(), 250);
+        })
+        .subscribe(st => {
+          if(st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED'){
+            if(this.uid !== uid) return;
+            clearTimeout(this.reT);
+            this.reT = setTimeout(() => { this.stop(); this.start(); }, 4000);
+          }
+        });
+    }catch(e){ this.ch = null; this.uid = null; }
+  },
+  /** Revisa que el canal siga vivo al volver a la app, al recuperar el
+      internet y cada medio minuto. */
+  vigilar(){
+    if(this._vig) return;
+    this._vig = true;
+    const revisar = () => { if(!document.hidden) this.start(); };
+    document.addEventListener('visibilitychange', revisar);
+    window.addEventListener('focus', revisar);
+    window.addEventListener('online', revisar);
+    window.addEventListener('pageshow', revisar);
+    setInterval(revisar, 30000);
+  },
+  stop(){
+    clearTimeout(this.reT); clearTimeout(this.t);
+    if(this.ch){ try{ Cloud.sb.removeChannel(this.ch); }catch(e){} }
+    this.ch = null; this.uid = null; this.pend.clear();
+  },
+  /** Le dice a los demás aparatos qué claves acaban de cambiar. */
+  anunciar(keys){
+    const ks = (keys || []).filter(k => Cloud.isSync(k) && LIVE_SKIP.indexOf(k) < 0);
+    if(!ks.length || !this.activo()) return;
+    if(!this.ch) this.start();
+    const mandar = () => {
+      try{
+        if(this.ch && this.ch.state === 'joined'){
+          this.ch.send({ type:'broadcast', event:'datos', payload:{ keys:ks.slice(0, 60) } });
+        }
+      }catch(e){}
+    };
+    mandar();
+    setTimeout(mandar, 1200);     /* por si el canal apenas se estaba conectando */
+  },
+  /** Baja solo las claves avisadas y las aplica. */
+  async bajar(){
+    const keys = [...this.pend]; this.pend.clear();
+    if(!keys.length || !this.activo()) return;
+    const uid = Cloud.uid, gen = Cloud.gen;
+    try{
+      const { data, error } = await Cloud.sb.from('user_data').select('key,value').eq('user_id', uid).in('key', keys);
+      if(error || !data) return;
+      if(Cloud.uid !== uid || Cloud.gen !== gen) return;   /* cambió quién está dentro: se descarta */
+      let cambio = false;
+      Cloud._mute = true;
+      try{
+        data.forEach(r => {
+          if(!Cloud.isSync(r.key) || LIVE_SKIP.indexOf(r.key) >= 0) return;
+          if(Cloud.dirty.has(r.key)) return;               /* cambiado aquí y sin subir: gana lo local */
+          const v = r.value || {};
+          const raw = ('j' in v) ? JSON.stringify(v.j) : String(v.r == null ? '' : v.r);
+          let actual = null;
+          try{ actual = localStorage.getItem(r.key); }catch(e){}
+          if(actual === raw) return;                       /* ya estaba igual */
+          Storage.prototype.__vendoSet.call(localStorage, r.key, raw);
+          Store._cache.delete(r.key);
+          cambio = true;
+        });
+      }finally{ Cloud._mute = false; }
+      if(cambio) this.repintar();
+    }catch(e){ console.warn('Vendo plus · sintonía entre aparatos', e); }
+  },
+  repintar(){
+    /* Escribiendo en un campo: los datos ya se aplicaron, pero no se redibuja
+       la pantalla para no borrarle lo que lleva escrito. */
+    const a = document.activeElement;
+    const escribiendo = !!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable));
+    try{ if(typeof mdiPaintBadge === 'function') mdiPaintBadge(); }catch(e){}
+    try{ if(window.VPComandas) VPComandas.pintarAviso(); }catch(e){}
+    if(escribiendo) return;
+    try{ if(typeof paintChrome === 'function') paintChrome(); }catch(e){}
+    try{
+      if(document.querySelector('#modal-layer .modal-sheet')) renderBgKeepModal();
+      else render();
+    }catch(e){}
+  }
+};
+
 (function(){
   const prevFlush = Cloud.flush;
   Cloud.flush = async function(){
-    const tocaPedidos = this.q && (this.q.has(MDI_KEY) || this.q.has(MDI_GONE_KEY));
+    const claves = this.q ? [...this.q] : [];
+    const tocaPedidos = claves.indexOf(MDI_KEY) >= 0 || claves.indexOf(MDI_GONE_KEY) >= 0;
     const ok = await prevFlush.apply(this, arguments);
     if(ok && tocaPedidos){ try{ MdiCloud.avisar(); }catch(e){} }
+    if(ok && claves.length){ try{ CloudLive.anunciar(claves); }catch(e){} }
     return ok;
   };
 })();
 
 (function(){
-  const arm = () => { MdiCloud.armed = true; MdiCloud.start(); MdiCloud.pull(); };
+  const arm = () => { MdiCloud.armed = true; MdiCloud.start(); MdiCloud.pull(); CloudLive.start(); };
   const prevBoot = bootApp;
   bootApp = async function(){ const r = await prevBoot.apply(this, arguments); arm(); return r; };
   const prevLogin = Cloud.afterLogin;
   Cloud.afterLogin = async function(){ MdiCloud.armed = false; const r = await prevLogin.apply(this, arguments); arm(); return r; };
   const prevLogout = doLogout;
   doLogout = async function(){
-    MdiCloud.armed = false; MdiCloud.unlisten(); MdiCloud.state = 'idle';
+    MdiCloud.armed = false; MdiCloud.unlisten(); MdiCloud.state = 'idle'; CloudLive.stop();
     const r = await prevLogout.apply(this, arguments);
     if(Cloud.uid) arm();          /* no se pudo cerrar la sesión: sigue recibiendo */
     return r;

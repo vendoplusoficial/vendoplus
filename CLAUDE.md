@@ -59,6 +59,41 @@ solo INSERT) dispara otra revisión y el pedido entra al instante.
 Después de pagar, al cliente se le ofrece mandar la **confirmación** por WhatsApp
 ("Confirmar por WhatsApp"): es opcional, el pedido ya llegó solo.
 
+## Todo en sintonía entre aparatos (CloudLive) — IMPORTANTE
+Cada cambio ya se subía a `user_data`, pero los otros aparatos solo lo bajaban al
+volver a entrar a la app o al recuperar el foco (y máximo una vez por minuto). Por eso
+cambiabas algo de Stripe o del catálogo en la computadora y el celular seguía viejo.
+
+`CloudLive` (al final del script de pedidos, junto al wrapper de `Cloud.flush`) lo
+arregla: en cuanto un aparato termina de **subir**, manda un *broadcast* `datos` por el
+canal `vendo-datos-<uid>` con **los nombres de las claves** que cambiaron. Los demás
+bajan solo esas claves de `user_data` y las aplican.
+- Va por broadcast, NO por cambios de tabla, porque **`user_data` no está publicada en
+  Realtime** (sí lo están `menu_orders` y las `vp_comandas_*`). Por eso `listenEstado`
+  nunca se dispara: es solo un respaldo que se apaga solo. Si algún día se publica
+  `user_data`, cuidado con el tamaño: el blob de productos con fotos pasa del límite.
+- No pisa nada: lo que se cambió aquí y no se ha subido (`Cloud.dirty`) gana, lo que
+  llega igual no se toca, y si alguien está escribiendo en un campo los datos se aplican
+  pero no se redibuja la pantalla.
+- `LIVE_SKIP` deja fuera lo que ya tiene su propio canal: `mesa_md_incoming`,
+  `mesa_md_gone` (MdiCloud) y `mesa_comandas`, `mesa_cm_agotados`, `mesa_parked`
+  (el `Sync` de comandas). No las metas aquí: se pelearían.
+
+### Pedidos del Menú Digital: por qué uno aceptado volvía a salir "por aceptar"
+En `user_data` la lista de pedidos se guarda **completa en una sola fila**, así que el
+último que sube gana sobre toda la lista. Si aceptabas en el celular y la computadora
+subía su copia **después** (con el pedido todavía en "nuevo"), la nube quedaba atrás y
+nadie la corregía: el celular ya no cambiaba nada (su copia iba más adelante y `merge()`
+solo guardaba y subía cuando `changed`), y la computadora se quedaba para siempre con el
+botón Aceptar, que al tocarlo no hacía nada (`mdiConfirm` se sale si el estado ya no es
+`'nuevo'`).
+Ahora `merge()` también detecta el caso contrario (`subir`): si **este** aparato va más
+adelante que la nube, o tiene pedidos que allá no están, vuelve a subir la lista juntada.
+Así la nube se pone al día y el otro aparato se entera. No lo quites.
+`merge()` además repinta de verdad: la hoja abierta solo se redibuja si **ese** pedido
+cambió de etapa en el otro aparato (si no, se le borraría lo que esté escribiendo), y la
+lista de atrás siempre con `renderBgKeepModal()`.
+
 ## Arranque rápido y sin internet (sw.js)
 - `sw.js` es SOLO para cuando no hay internet: con internet todo se pide al servidor como una
   página normal (no meter esperas ni "copia primero" para js/css: eso dejaba versiones viejas
