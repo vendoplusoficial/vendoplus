@@ -119,11 +119,18 @@ lista de atrás siempre con `renderBgKeepModal()`.
   debajo de la barra de arriba (`--vp-top-h`, que mide `.topbar` en `vp-redesign-js`).
   `.cmf-top` queda fuera: ese encabezado ya está fijo por su cuenta.
 
-## Mesas que piden la cuenta: numerito rojo
-`VPComandas.pintarAviso()` (se llama en cada `guard()`) pone el `.nav-badge` rojo con
-cuántas mesas pidieron la cuenta: en "Comandas" (PC), en "Más" (celular) y en la fila
-Comandas de la hoja "Más". El acceso rápido a Mesas (`VPMesas.quickButton`) muestra ese
-mismo número en rojo cuando hay mesas pidiendo cuenta.
+## Mesas que piden la cuenta: numerito rojo SOLO en la mesita
+El aviso va únicamente en el acceso rápido a Mesas de Nueva venta
+(`VPMesas.quickButton`): cuando alguna mesa pidió la cuenta, el numerito cuenta ESAS
+mesas y se pone rojo (`.vp-floor-count.is-bill`). **El usuario pidió que NO haya numerito
+en "Comandas" ni en "Más"**: se probó y se quitó. No lo vuelvas a poner.
+
+Para que el aviso llegue al instante, el `refresh()` del `Sync` de comandas repinta la
+pantalla **donde esté cada quien**, no solo Comandas. Antes era
+`if (currentView === 'comandas' && myArea()) render();`, así que el dueño o el cajero en
+el POS no veían el numerito hasta que la pantalla se redibujaba por otra razón. Ahora
+repinta siempre (con `renderBgKeepModal()` si hay una hoja abierta) y solo se salta si
+alguien está escribiendo en un campo. No lo vuelvas a limitar a la vista de Comandas.
 
 ## Diseño: cambiar, no encimar
 - Cuando el usuario pida cambiar un diseño, **edita o borra la regla original**; no agregues

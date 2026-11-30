@@ -4952,9 +4952,6 @@ body.pg-mode{ background:#F4F6FA; }
 .st-nav-lock svg{ width:15px; height:15px; }
 body.st-fin-lock .st-nav-lock{ display:inline-flex; }
 .vp-more-lock{ display:inline-flex; margin-left:8px; vertical-align:-2px; color:#A3AAB5; }
-/* Mesas que pidieron la cuenta, en la fila "Comandas" de la hoja "Más" */
-.vp-sheet button .vp-more-count{ margin-left:auto; min-width:22px; height:22px; padding:0 6px; border-radius:999px;
-  background:var(--accent-2, #E1594C); color:#fff; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; line-height:1; }
 .vp-sheet button .vp-more-lock svg{ width:16px; height:16px; color:#A3AAB5; }
 .stf-lock{ padding:22px 18px; border-radius:18px; background:var(--surface, #fff); border:1px solid var(--border, #EEF1F5); text-align:center; }
 .stf-lock-ico{ display:inline-flex; align-items:center; justify-content:center; width:52px; height:52px; border-radius:16px; background:var(--surface-alt, #F1F3F7); color:var(--ink-soft); margin-bottom:10px; }
@@ -5183,7 +5180,7 @@ div.stf-row{ cursor:default; }
 .vp-err-bar span{ flex:1; }
 .vp-err-bar button{ border:none; border-radius:10px; padding:8px 12px; background:#19C15F; color:#fff; font:800 13px system-ui, sans-serif; }
 </style>
-<script src="vendo-comandas.js?v=61"></script>
+<script src="vendo-comandas.js?v=62"></script>
 <style>
 /* ===== LOGO NUEVO DE VENDO PLUS (V azul marino sobre blanco) =====
    El cuadrito del logo ahora es blanco y la V va en azul marino #01164F.
@@ -27969,7 +27966,6 @@ const CloudLive = {
     const a = document.activeElement;
     const escribiendo = !!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable));
     try{ if(typeof mdiPaintBadge === 'function') mdiPaintBadge(); }catch(e){}
-    try{ if(window.VPComandas) VPComandas.pintarAviso(); }catch(e){}
     if(escribiendo) return;
     try{ if(typeof paintChrome === 'function') paintChrome(); }catch(e){}
     try{
@@ -29098,7 +29094,6 @@ if(window.VendoNative && window.VendoApp && !window.__vpAppLoaded){ document.wri
       document.body.appendChild(bg);
     }
     bg.innerHTML='<div class="vp-sheet">'+((window.VPApps&&window.VP_APPS_ACTIVO&&isOwner())?VPApps.barraMasHTML():'')+moreItems().map(function(i){return '<button data-go="'+i[0]+'">'+icon(i[1])+'<span>'+i[2]+'</span></button>';}).join('')+'</div>';
-    try{ if(window.VPComandas) VPComandas.pintarAviso(); }catch(e){}
     bg.classList.remove('hiding');
     bg.classList.add('show');
   }
