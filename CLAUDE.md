@@ -110,7 +110,7 @@ lista de atrás siempre con `renderBgKeepModal()`.
   incrustadas a propósito.
 - Si una pantalla falla al dibujarse sale un aviso con «Reparar» (`vpRenderError` / `vpReparar`).
 
-## Celular: subsecciones a pantalla completa y el "<" siempre a la vista
+## Celular: subsecciones a pantalla completa
 - En celular (`max-width:699px`) toda `.modal-sheet` se abre a **pantalla completa**
   (regla junto a `.modal-sheet.modal-card`, al principio del `<head>`), salvo dos casos:
   `.modal-card` (avisos y confirmaciones cortas, siguen siendo tarjeta centrada) y
@@ -122,15 +122,13 @@ lista de atrás siempre con `renderBgKeepModal()`.
   (Cancelar / Guardar) se va hasta abajo (`margin-top:auto`, la hoja es flex en columna).
   Con contenido largo quedan al final, como siempre. Los hijos llevan `flex-shrink:0`
   (no `flex:none`: eso rompería las pantallas de "listo" que crecen a propósito).
-- El botón de regresar se queda pegado al hacer scroll: `.modal-sheet > .sheet-header`
-  es `sticky` dentro de la hoja, y `button.cm-back` / `button.page-back` son `sticky`
-  debajo de la barra de arriba (`--vp-top-h`, que mide `.topbar` en `vp-redesign-js`).
-  `.cmf-top` queda fuera: ese encabezado ya está fijo por su cuenta.
-- **Texto de la pantalla de atrás asomándose:** eran dos cosas. `#md-under` (la copia
-  quieta de la Configuración del Menú Digital que se pinta detrás de sus subsecciones)
-  se asomaba por arriba: en celular va `display:none`, porque la subsección ya tapa toda
-  la pantalla. Y `.modal-sheet > .sheet-header::before` tapa la franja entre el borde de
-  la hoja y el encabezado, por donde el propio contenido se colaba al hacer scroll.
+- **El botón "<" se desplaza con la pantalla, como siempre.** Se probó dejarlo pegado
+  arriba (`sticky` en `.sheet-header`, en `button.cm-back` / `button.page-back`, con
+  `--vp-top-h` midiendo la `.topbar`) y **el usuario pidió regresarlo**: no lo vuelvas
+  a hacer pegado.
+- **Texto de la pantalla de atrás asomándose:** era `#md-under`, la copia quieta de la
+  Configuración del Menú Digital que se pinta detrás de sus subsecciones. Se asomaba por
+  arriba, así que en celular va `display:none`: la subsección ya tapa toda la pantalla.
 
 ## Mapa: quieto hasta que lo toquen
 `mdMapMount` deja el mapa SIN movimiento al nacer (dragging, touchZoom,
