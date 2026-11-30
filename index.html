@@ -4242,7 +4242,7 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 @media (min-width:1100px){
   .app{ grid-template-columns:232px 1fr; }
   .bottomnav{ padding:22px 14px 18px; gap:4px; background:#fff; box-shadow:1px 0 0 #EEF0F5; }
-  .navbtn{ flex-direction:row !important; justify-content:flex-start; gap:12px; padding:11px 14px !important; border-radius:12px !important; color:var(--ink-soft) !important; }
+  .navbtn{ flex-direction:row !important; justify-content:flex-start; gap:12px; padding:11px 14px !important; border-radius:0 !important; color:var(--ink-soft) !important; }
   .navbtn .navicon{ margin:0 !important; width:20px; height:20px; }
   .navbtn .navicon svg{ width:20px; height:20px; }
   .navbtn span:last-child{ font-size:14px !important; font-weight:600; white-space:nowrap; text-align:left; }
@@ -4256,8 +4256,9 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
   h1.page-title{ font-size:36px; }
   /* Nueva venta: sin título grande (el carrito de la derecha ya dice "Nueva venta") */
   body[data-section="sale"] #view > h1.page-title, body[data-section="sale"] #view > .page-sub{ display:none; }
-  .sale-tools{ max-width:none; margin:0 0 18px !important; }
-  .sale-tools .sale-search{ flex:1; }
+  .sale-tools{ max-width:760px; margin:0 0 18px !important; }
+  /* Sin esquinas redondas (lo pidió el usuario) */
+  body[data-section="sale"] .sale-search, body[data-section="sale"] .sale-tools .tool-btn{ border-radius:0 !important; }
 }
 /* ---- Menú "Más" (celular) ---- */
 .vp-sheet-bg{ position:fixed; inset:0; background:rgba(22,33,62,.38); z-index:250; display:none; }
@@ -4960,9 +4961,10 @@ body[data-section="account"] #view .acc-ico svg{ color:#5B6275 !important; }
   .sp-card .cart-foot{ background:#fff; box-shadow:none; border-top:1px solid #EEF0F5; padding-top:10px; }
   /* En espera arriba (sencillo) y Cobrar grande a todo lo ancho, hasta abajo */
   .sp-card .cart-actions{ display:flex; flex-direction:column; gap:8px; margin-top:12px; }
-  .sp-card .cart-actions .btn{ width:100%; height:44px; border-radius:12px; font-size:14.5px; }
-  .sp-card .cart-actions .btn.primary{ height:56px; font-size:17px; font-weight:800; border-radius:14px; }
+  .sp-card .cart-actions .btn{ width:100%; height:44px; border-radius:0 !important; font-size:14.5px; }
+  .sp-card .cart-actions .btn.primary{ height:56px; font-size:17px; font-weight:800; }
   .sp-card .link-danger{ display:block; width:100%; margin-top:8px; }
+  .sp-card .cart-opts, .sp-card .cart-opts .acc-row{ border-radius:0 !important; }
   .sp-empty{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:8px; padding:20px 10px; color:var(--ink-soft,#6B7592); }
   .sp-empty svg{ width:150px; height:auto; margin-bottom:6px; }
   .sp-empty b{ font-size:18px; font-weight:800; color:var(--vp-navy,#16213E); }
@@ -5634,15 +5636,15 @@ input:autofill{ background-color:var(--surface, #fff) !important; }
   #view .chip-row.sticky-index .chip,
   #view .chip-row.sticky-index .chip:hover, #view .chip-row.sticky-index .chip:focus,
   #view .chip-row.sticky-index .chip:active, #view .chip-row.sticky-index .chip.active{
-    flex:0 0 148px; height:66px; padding:10px 14px; border-radius:14px; scroll-snap-align:start;
-    flex-direction:column; align-items:flex-start; justify-content:space-between; gap:0; white-space:nowrap;
+    flex:0 0 auto; height:44px; padding:0 16px; border-radius:0 !important; scroll-snap-align:start;
+    flex-direction:row; align-items:center; justify-content:flex-start; gap:8px; white-space:nowrap;
     background:color-mix(in srgb, var(--cat, #E3E7F0) 55%, #fff) !important; border:1.5px solid transparent !important;
     color:var(--ink) !important; font-size:14px; font-weight:700; text-align:left; cursor:pointer;
   }
-  #view .chip-row.sticky-index .chip > span{ max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+  #view .chip-row.sticky-index .chip > span{ max-width:180px; overflow:hidden; text-overflow:ellipsis; }
   #view .chip-row.sticky-index .chip:hover{ filter:brightness(.97); }
   #view .chip-row.sticky-index .chip.active{ border-color:var(--vp-green) !important; box-shadow:0 0 0 1px var(--vp-green) !important; }
-  #view .chip-row.sticky-index .chip .chip-n{ display:block; font-size:12px; font-weight:500; color:var(--ink-soft); }
+  #view .chip-row.sticky-index .chip .chip-n{ display:block; font-size:13px; font-weight:500; color:var(--ink); }
   /* Barrita para deslizar con el mouse */
   #view .chip-row.sticky-index{ scrollbar-width:thin; scrollbar-color:#D5DAE5 transparent; }
   #view .chip-row.sticky-index::-webkit-scrollbar{ display:block; height:6px; }
@@ -5650,11 +5652,10 @@ input:autofill{ background-color:var(--surface, #fff) !important; }
 
   .product-grid{ grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)) !important; gap:12px !important; }
   .product-card{ display:grid !important; grid-template-columns:84px minmax(0,1fr); grid-template-rows:auto auto;
-    align-content:space-between; column-gap:12px; padding:10px; border-radius:16px !important; }
+    align-content:space-between; column-gap:12px; padding:10px; border-radius:0 !important; }
   .product-card .pc-tap{ display:contents; }
   .product-card .pc-photo{ grid-column:1; grid-row:1 / span 2; width:84px; height:84px; aspect-ratio:auto !important;
-    border-radius:12px; align-self:center; cursor:pointer; }
-  .product-card .pc-photo.is-placeholder{ background:#F3F5F9 !important; color:#B8C0D0; }
+    border-radius:0 !important; align-self:center; cursor:pointer; }
   .product-card .pc-photo img{ object-fit:cover; }
   .product-card .pc-inner{ grid-column:2; grid-row:1; padding:2px 0 0; cursor:pointer; }
   .product-card .pc-name{ font-size:14px; height:auto; }

@@ -399,3 +399,9 @@ celular y la tablet no cambiaron.
   abajo "En espera" y el botón grande **"Cobrar $…"** (en celular sigue "Continuar · $…").
   El cambio de textos lo hace `pintar()` del script `vp-sale-panel`.
 - En PC no se ve el título grande "Nueva venta" de la sección (ya lo dice el panel).
+- **Sin esquinas redondas** (el usuario lo pidió): categorías, tarjetas de producto y sus
+  fotos, buscador y sus botones, renglones del menú, "Descuento al pedido", En espera y Cobrar
+  van con `border-radius:0`.
+- **Buscador** del tamaño de antes (`max-width:760px`), no a todo lo ancho.
+- **Categorías**: nombre y "N productos" en **la misma fila**, y el número **sin gris**
+  (color `--ink`).
