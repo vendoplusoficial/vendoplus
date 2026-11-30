@@ -388,9 +388,12 @@ grosor, todos los productos", solo cambiando el naranja por el verde**. Antes ha
 otras cosas (sin esquinas redondas, categorías en una fila deslizable, productos en
 rectángulo): **todo eso quedó descartado** por esta última petición. Solo PC
 (`min-width:1100px`); celular y tablet no cambian.
-- **Menú lateral** (210px): blanco, letra delgada gris (500, 14px); la sección elegida va
-  **rellena de verde** con letra blanca y esquinas de 10px. El botón para ocultar el menú
-  va **hasta arriba** (como el icono de la captura) y "Mi cuenta" hasta abajo.
+- **Menú lateral, SOLO dentro de Nueva venta** (210px): blanco, letra delgada gris (500,
+  14px); la sección elegida va **rellena de verde** con letra blanca y esquinas de 10px. El
+  botón para ocultar el menú va **hasta arriba** y "Mi cuenta" hasta abajo. Las reglas van
+  con `body[data-section="sale"]`. **En las demás secciones el menú es el de siempre**
+  (248px, "Nueva venta" como botón verde grande y la sección elegida en verde clarito): el
+  usuario dijo que el verde relleno en otras secciones "se ve feo". No lo generalices.
 - **Sin encabezado** en Nueva venta (se esconde la `.topbar` con "NVO Plus" y Mi cuenta,
   salvo con el menú oculto, porque ahí está el botón para abrirlo). Fondo blanco.
 - **Buscador** gris clarito a todo lo ancho, sin borde; los botones de escanear y venta

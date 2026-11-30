@@ -4236,29 +4236,42 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
   .user-chip{ box-shadow:0 4px 14px rgba(22,33,62,.07); }
 }
 
-/* ===================== PC (>=1100px): menú lateral =====================
-   Igual a la captura que mandó el usuario (30 nov 2026), con verde en vez de
-   naranja: menú blanco, letra delgada gris y la sección elegida rellena de
-   verde con letra blanca. El botón para ocultar el menú va hasta arriba. */
+/* ===================== PC (>=1100px): menú lateral ancho ===================== */
 @media (min-width:1100px){
-  .app{ grid-template-columns:210px 1fr; }
-  .bottomnav{ padding:18px 14px 18px; gap:6px; background:#fff; box-shadow:1px 0 0 #F0F1F4; }
-  .navbtn{ flex-direction:row !important; justify-content:flex-start; gap:12px; padding:12px 14px !important; border-radius:10px !important; color:#5B6275 !important; }
-  .navbtn .navicon{ margin:0 !important; width:19px; height:19px; }
-  .navbtn .navicon svg{ width:19px; height:19px; stroke-width:1.7; }
-  .navbtn span:last-child{ font-size:14px !important; font-weight:500; white-space:nowrap; text-align:left; }
-  .navbtn:hover{ background:#F6F7F9 !important; }
-  .navbtn.active, .navbtn.active:hover,
-  .navbtn[data-view="sale"].active, .navbtn[data-view="sale"].active:hover{ background:var(--vp-green) !important; color:#fff !important; box-shadow:none !important; }
-  .navbtn.active span:last-child{ font-weight:600; }
-  .navbtn[data-view="sale"]{ margin-bottom:0; background:none !important; color:#5B6275 !important; box-shadow:none !important; }
-  .navbtn[data-view="sale"] span:last-child{ font-size:14px !important; }
-  .navbtn[data-view="sale"] .navicon svg{ stroke-width:1.7; }
-  .bottomnav .nav-collapse{ order:-5 !important; align-self:flex-start; margin:0 0 14px 6px !important; width:34px; height:34px;
-    border:0; box-shadow:none; background:none; color:#5B6275; border-radius:8px; }
-  .bottomnav .nav-collapse:hover{ background:#F6F7F9; }
-  .topbar{ padding:20px 32px 8px; } .view{ padding:10px 32px 120px; }
+  .app{ grid-template-columns:248px 1fr; }
+  .bottomnav{ padding:26px 16px 22px; gap:6px; }
+  .navbtn{ flex-direction:row !important; justify-content:flex-start; gap:14px; padding:13px 16px !important; }
+  .navbtn .navicon{ margin:0 !important; }
+  .navbtn span:last-child{ font-size:14.5px !important; font-weight:700; white-space:nowrap; text-align:left; }
+  .navbtn[data-view="sale"]{ justify-content:center; padding:16px !important; }
+  .navbtn[data-view="sale"] span:last-child{ font-size:15px !important; }
+  .topbar{ padding:26px 44px 12px; } .view{ padding:14px 44px 140px; }
   h1.page-title{ font-size:36px; }
+  .sale-tools{ max-width:760px; }
+}
+/* PC, SOLO dentro de Nueva venta: el menú de la captura del usuario (30 nov 2026),
+   con verde en vez de naranja: blanco, letra delgada gris, la sección elegida
+   rellena de verde y el botón para ocultarlo hasta arriba. En las demás
+   secciones se queda el menú de siempre (el usuario lo pidió: el verde relleno
+   en otras secciones "se ve feo"). */
+@media (min-width:1100px){
+  body[data-section="sale"] .app{ grid-template-columns:210px 1fr; }
+  body[data-section="sale"] .bottomnav{ padding:18px 14px 18px; gap:6px; background:#fff; box-shadow:1px 0 0 #F0F1F4; }
+  body[data-section="sale"] .navbtn{ gap:12px; padding:12px 14px !important; border-radius:10px !important; color:#5B6275 !important; }
+  body[data-section="sale"] .navbtn .navicon{ width:19px; height:19px; }
+  body[data-section="sale"] .navbtn .navicon svg{ width:19px; height:19px; stroke-width:1.7; }
+  body[data-section="sale"] .navbtn span:last-child{ font-size:14px !important; font-weight:500; }
+  body[data-section="sale"] .navbtn:hover{ background:#F6F7F9 !important; }
+  body[data-section="sale"] .navbtn.active, body[data-section="sale"] .navbtn.active:hover,
+  body[data-section="sale"] .navbtn[data-view="sale"].active, body[data-section="sale"] .navbtn[data-view="sale"].active:hover{ background:var(--vp-green) !important; color:#fff !important; box-shadow:none !important; }
+  body[data-section="sale"] .navbtn.active span:last-child{ font-weight:600; }
+  body[data-section="sale"] .navbtn[data-view="sale"]{ justify-content:flex-start; margin-bottom:0; }
+  body[data-section="sale"] .navbtn[data-view="sale"] span:last-child{ font-size:14px !important; }
+  body[data-section="sale"] .navbtn[data-view="sale"] .navicon svg{ stroke-width:1.7; }
+  body[data-section="sale"] .bottomnav .nav-collapse{ order:-5 !important; align-self:flex-start; margin:0 0 14px 6px !important; width:34px; height:34px;
+    border:0; box-shadow:none; background:none; color:#5B6275; border-radius:8px; }
+  body[data-section="sale"] .bottomnav .nav-collapse:hover{ background:#F6F7F9; }
+  body[data-section="sale"] .topbar{ padding:20px 32px 8px; } body[data-section="sale"] .view{ padding:10px 32px 120px; }
 }
 /* ---- Menú "Más" (celular) ---- */
 .vp-sheet-bg{ position:fixed; inset:0; background:rgba(22,33,62,.38); z-index:250; display:none; }
