@@ -1,5 +1,5 @@
 /* =========================================================
-   VendoPlus · copia de la app en el aparato (solo para cuando NO hay internet)
+   NVO Plus · copia de la app en el aparato (solo para cuando NO hay internet)
 
    Con internet la app se comporta exactamente como una página normal:
    todo se pide al servidor (sin esperas extra y sin versiones viejas).

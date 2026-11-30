@@ -1,5 +1,5 @@
 /* =========================================================================
-   Vendo+ · PUENTE CON ANDROID (vendo-bridge.js)
+   NVO Plus · PUENTE CON ANDROID (vendo-bridge.js)
    -------------------------------------------------------------------------
    Se carga en <head>, ANTES que el resto de index.html. Solo hace algo
    dentro de la app de Android (cuando existe window.VendoNative); en un
@@ -10,7 +10,7 @@
      · window.open / links ...... WhatsApp, mapas, Play Store en su app
      · window.print ............. sistema de impresión de Android
      · navigator.share .......... menú "Compartir" con archivos
-     · <a download> ............. guarda en Descargas/Vendo+
+     · <a download> ............. guarda en Descargas/Vendo+ (carpeta que pone la app de Android)
      · Notification ............. avisos del sistema (pedidos nuevos)
      · clipboard ................ copiar
      · Capacitor.Plugins.MesaPrinter  impresora térmica (mismo contrato que iPhone)
@@ -141,7 +141,7 @@
     Object.defineProperty(navigator, 'canShare', { value:function(d){ return !!d && !!(d.files || d.text || d.url || d.title); }, configurable:true, writable:true });
   }catch(e){}
 
-  /* ---------- Descargas (<a download>) → Descargas/Vendo+ ---------- */
+  /* ---------- Descargas (<a download>) → Descargas/Vendo+ (carpeta que pone la app de Android) ---------- */
   function saveBlob(name, blob){
     return blobToB64(blob).then(function(b64){
       return call('file.save', { name:name || 'archivo', mime:blob.type || '', data:b64 });
@@ -182,7 +182,7 @@
   window.print = function(){
     try{ window.dispatchEvent(new Event('beforeprint')); }catch(e){}
     var html = printSnapshot();
-    call('print.html', { html:html, title:(document.title || 'Vendo+').split('·')[0].trim() || 'Vendo+' })
+    call('print.html', { html:html, title:(document.title || 'NVO Plus').split('·')[0].trim() || 'NVO Plus' })
       .catch(function(e){ console.error('print', e); call('toast', { text:'No se pudo abrir la impresión' }); })
       .then(function(){ try{ window.dispatchEvent(new Event('afterprint')); }catch(e){} });
   };

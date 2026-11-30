@@ -1,5 +1,5 @@
 /* =========================================================================
-   VENDO PLUS · MASCOTA Y CHAT  (vendo-mascota.js)
+   NVO PLUS · MASCOTA Y CHAT  (vendo-mascota.js)
    -------------------------------------------------------------------------
    El cuerpo del asistente: el personaje, sus gestos y la ventana de chat.
    El que PIENSA es vendo-cerebro.js (se carga antes que este archivo).
@@ -34,7 +34,7 @@
     return false;
   }
 
-  var VERDE = '#25D366';        /* el verde de Vendo Plus */
+  var VERDE = '#25D366';        /* el verde de NVO Plus */
   var VERDE_CLARO = '#4ADE80';  /* el de los ojos, sobre la pantalla oscura */
   var OSCURO = '#17181C';       /* la "pantalla" de la cara */
 
@@ -77,8 +77,8 @@
   /* ---- cuerpo ---- */
   '<g class="vp-cuerpo">' +
     '<path d="M64 97c-16 0-26 8-26 21s10 20 26 20 26-7 26-20-10-21-26-21z" fill="url(#vpBlanco)"/>' +
-    /* el "V" de Vendo Plus en el pecho */
-    '<path d="M55 113l9 11 9-11" fill="none" stroke="' + VERDE + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' +
+    /* la "N" de NVO Plus en el pecho */
+    '<path d="M56 124v-11l16 11v-11" fill="none" stroke="' + VERDE + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' +
     '<g id="vp-slot-cuerpo"></g>' +           /* ← ranura: playeras, mandiles, peto */
   '</g>' +
 
@@ -412,7 +412,7 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
     nodo.id = 'vp-mascota';
     nodo.setAttribute('role', 'button');
     nodo.setAttribute('tabindex', '0');
-    nodo.setAttribute('aria-label', 'Asistente de Vendo Plus');
+    nodo.setAttribute('aria-label', 'Asistente de NVO Plus');
     nodo.dataset.gesto = 'normal';
     nodo.innerHTML = '<div class="vp-m-burbuja"></div><div class="vp-m-flota">' + svgMascota() + '</div>';
     document.body.appendChild(nodo);
@@ -592,7 +592,7 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
   }
 
   /**
-   * Razones de AFUERA para quitarse: algo de Vendo Plus se puso encima, o
+   * Razones de AFUERA para quitarse: algo de NVO Plus se puso encima, o
    * el negocio apagó el asistente. Estas valen tanto para el personaje
    * como para el chat, y son las únicas que cierran el chat.
    */
@@ -699,7 +699,7 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
     chat = document.createElement('div');
     chat.id = 'vp-chat';
     chat.innerHTML =
-      '<div class="vp-ch-caja" role="dialog" aria-label="Asistente de Vendo Plus">' +
+      '<div class="vp-ch-caja" role="dialog" aria-label="Asistente de NVO Plus">' +
         '<div class="vp-ch-top">' +
           '<div class="vp-ch-cara">' + caraChica() + '</div>' +
           '<div class="vp-ch-tit"><b>Asistente</b><span id="vp-ch-sub">Pregúntame de tu negocio</span></div>' +
@@ -925,7 +925,7 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
     abierto = false;
     chat.classList.remove('vp-abierto');
     /* Se destraba la página y se regresa justo a donde iba.
-       Si esto no se hace, Vendo Plus se queda sin poder deslizarse. */
+       Si esto no se hace, NVO Plus se queda sin poder deslizarse. */
     trabarFondo(false);
     vigilar(false);
     ultimoAcomodo = '';
@@ -1081,7 +1081,7 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
   }
 
   /* La hoja de ajustes usa el MISMO openModal y las mismas clases que el
-     resto de Vendo Plus, para que no se note que viene de otro archivo. */
+     resto de NVO Plus, para que no se note que viene de otro archivo. */
   function ajustes() {
     var abrirModal = window.openModal, cerrar = window.closeModal;
     if (typeof abrirModal !== 'function') return;
@@ -1142,7 +1142,7 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
   }
 
   /**
-   * Se engancha a renderAccount() de Vendo Plus, igual que el propio
+   * Se engancha a renderAccount() de NVO Plus, igual que el propio
    * index.html hace con removeLine y changeLineQty al final del archivo.
    * Las funciones declaradas con "function" sí viven en window, así que se
    * pueden envolver sin tocar el index.html.
@@ -1194,7 +1194,7 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
     repintarEstado: function () {
       try { if (window.VPPremium && typeof VPPremium.pintarMascota === 'function') VPPremium.pintarMascota(); } catch (e) {}
     },
-    /** Preguntar desde cualquier parte de Vendo Plus: VPMascota.preguntar('cuánto vendí hoy') */
+    /** Preguntar desde cualquier parte de NVO Plus: VPMascota.preguntar('cuánto vendí hoy') */
     preguntar: function (texto) {
       abrirChat();
       setTimeout(function () { entrada.value = texto; enviar(); }, 240);
@@ -1223,7 +1223,7 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
 
   /* =======================================================================
      7.  ENCENDER
-     Espera a que Vendo Plus ya esté pintado y con sesión abierta.
+     Espera a que NVO Plus ya esté pintado y con sesión abierta.
   ======================================================================= */
   function sesionLista() {
     try {

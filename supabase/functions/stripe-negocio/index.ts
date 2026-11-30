@@ -10,7 +10,7 @@
 //  action "retirar"    → manda el saldo disponible a su banco (si Stripe deja).
 //
 // El dinero de cada pedido va DIRECTO a la cuenta de Stripe del negocio
-// (cargo directo). VendoPlus no cobra comisión ni toca el dinero.
+// (cargo directo). NVO Plus no cobra comisión ni toca el dinero.
 import Stripe from "npm:stripe@17.7.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -239,7 +239,7 @@ Deno.serve(async (req) => {
     console.error("stripe-negocio", err?.type, err?.code, err?.message);
     const msg = String(err?.message || "");
     if (/connect/i.test(msg) && /(sign up|signed up|platform|not enabled|activate)/i.test(msg)) {
-      return json({ error: "Stripe Connect aún no está activado en la cuenta de VendoPlus.", code: "connect_off" }, 503);
+      return json({ error: "Stripe Connect aún no está activado en la cuenta de NVO Plus.", code: "connect_off" }, 503);
     }
     return json({ error: "No se pudo conectar con Stripe. Inténtalo de nuevo.", code: err?.code || "error" }, 502);
   }

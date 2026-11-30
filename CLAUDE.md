@@ -5,6 +5,22 @@ El usuario pidió que **todo cambio se publique de inmediato** sin esperar a que
 al terminar, sube los cambios a `main` (es lo que se publica en vendoplusoficial.com)
 y avísale. No hace falta pedir permiso ni abrir pull request.
 
+## Nombre y logo: ahora es "NVO Plus" (30 nov 2026)
+El usuario cambió la marca de VendoPlus a **NVO Plus** (solo lo que se ve). Logo nuevo:
+las letras "nvo" a mano en azul marino **#01164F** sobre blanco (ya no es la "V").
+- Todo texto visible dice "NVO Plus" (`APP_NAME`, título, manifest, splash, avisos de
+  pago, asistente, páginas de privacidad / eliminar cuenta / 404). La mascota lleva una
+  "N" en el pecho.
+- Lo que NO se cambió a propósito (no es visible o rompería cosas): el dominio
+  `vendoplusoficial.com`, el correo `soporte.vendoplus@gmail.com`, nombres de archivos
+  (`vendo-*.js`), `VENDO_CONFIG`, metadata `vendoplus_app` / `vendoplus_menu`, el
+  `PRODUCT_ID` de Play, claves `mesa_*` / `vp_*` y la carpeta Descargas/Vendo+ (la pone
+  la app de Android).
+- El vector del logo está en `marca/nvo-logo-solo.svg` (viewBox 772×333); el mismo path
+  va incrustado en index.html (splash y `ICONS.logo`), 404, privacidad y eliminar-cuenta.
+  Iconos en `marca/` e `icon*.png`, `favicon*`, `og-image.png`.
+- La app de Android (nombre, mipmaps, splash) NO está en este repositorio: falta cambiarla.
+
 ## HECHO: el logo de la app de Android ya es el nuevo (26 nov 2026)
 Se cambió el logo viejo (cuadro verde con la bolsita) por el nuevo (fondo blanco +
 la "V" azul marino **#01164F**) en toda la app: los 10 mipmaps, el icono adaptativo

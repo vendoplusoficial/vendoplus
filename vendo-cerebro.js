@@ -1,5 +1,5 @@
 /* =========================================================================
-   VENDO PLUS · CEREBRO DEL ASISTENTE  (vendo-cerebro.js)
+   NVO PLUS · CEREBRO DEL ASISTENTE  (vendo-cerebro.js)
    -------------------------------------------------------------------------
    Este archivo ENTIENDE las preguntas y las RESPONDE con tus datos reales.
 
@@ -7,7 +7,7 @@
      1. Primero intenta entender la pregunta con reglas, sinónimos y
         tolerancia a errores de ortografía.  (0 pesos, 0 red)
      2. Si la entiende, saca la respuesta de los MISMOS cálculos que ya usa
-        Vendo Plus (reportData, DB, lowStockProducts…).  (0 pesos, 0 red)
+        NVO Plus (reportData, DB, lowStockProducts…).  (0 pesos, 0 red)
      3. Si NO la entiende, busca en la memoria de frases ya aprendidas.
         (0 pesos, 0 red)
      4. Solo si todo lo anterior falla, le pregunta a Gemini 2.5 Flash-Lite
@@ -23,14 +23,14 @@
   if (window.VPCerebro) return;
 
   /* =======================================================================
-     0.  PUENTE CON VENDO PLUS
+     0.  PUENTE CON NVO Plus
      index.html declara sus cosas con const/let en el ámbito global, así que
      se pueden usar por su nombre. Todo va envuelto por si algo cambiara.
   ======================================================================= */
   function ref(nombre) {
     try { return eval(nombre); } catch (e) { return undefined; }
   }
-  /* Atajos seguros a lo que ya existe en Vendo Plus */
+  /* Atajos seguros a lo que ya existe en NVO Plus */
   var VP = {
     get DB()          { return ref('DB'); },
     get reportData()  { return ref('reportData'); },
@@ -589,10 +589,10 @@ if (hace) {
   }
 
   /* =======================================================================
-     4.  RESPONDER CON LOS CÁLCULOS QUE YA TIENE VENDO PLUS
+     4.  RESPONDER CON LOS CÁLCULOS QUE YA TIENE NVO Plus
   ======================================================================= */
 
-  /** Usa reportData() de Vendo Plus sin alterar lo que el usuario tenga abierto. */
+  /** Usa reportData() de NVO Plus sin alterar lo que el usuario tenga abierto. */
   function datosDe(periodo, desde, hasta) {
     var rs = VP.reportState, rd = VP.reportData;
     if (!rs || typeof rd !== 'function') return null;
@@ -657,7 +657,7 @@ if (hace) {
         /* Nota para quien edite esto: es un asistente automático y no lo
            niega si se lo preguntan, pero no anda contando con qué está
            hecho por dentro. Eso no le sirve de nada al dueño de la tienda. */
-        texto: 'Soy el asistente de Vendo Plus, un ayudante automático de la app. Leo los datos de tu negocio y te los contesto en español.\n\n' +
+        texto: 'Soy el asistente de NVO Plus, un ayudante automático de la app. Leo los datos de tu negocio y te los contesto en español.\n\n' +
                'Las cuentas las saco de tus propias ventas, las mismas que ves en la pantalla de Ventas. No invento números.',
         chips: ['¿Qué puedes hacer?', '¿Cuánto vendí hoy?']
       };
@@ -723,7 +723,7 @@ if (hace) {
        contestara con números, estaría respondiendo otra cosa. */
     como_hacer: function () {
       return {
-        texto: 'Esa es una pregunta de cómo usar Vendo Plus, y de eso todavía no sé. Yo te contesto sobre tus números: ventas, ganancias, inventario y clientes.',
+        texto: 'Esa es una pregunta de cómo usar NVO Plus, y de eso todavía no sé. Yo te contesto sobre tus números: ventas, ganancias, inventario y clientes.',
         chips: ['¿Cuánto vendí hoy?', '¿Cuál fue mi ganancia?', '¿Qué está por agotarse?']
       };
     },
@@ -1022,7 +1022,7 @@ if (hace) {
 
     /* ===================================================================
        PREGUNTAS NUEVAS DEL NEGOCIO
-       Todas salen de los MISMOS cálculos que ya usa Vendo Plus
+       Todas salen de los MISMOS cálculos que ya usa NVO Plus
        (reportData, DB, shiftTotals, mdiCounts). Cero red, cero costo.
     =================================================================== */
 
@@ -1427,7 +1427,7 @@ if (hace) {
 
   /* =======================================================================
      5.  MEMORIA Y MÉTRICAS  (todo local, no gasta red ni se sincroniza)
-     Se usan claves "vp_" (no "mesa_") a propósito: Vendo Plus solo sube a
+     Se usan claves "vp_" (no "mesa_") a propósito: NVO Plus solo sube a
      la nube las claves que empiezan con "mesa_".
   ======================================================================= */
   var K_MEM = 'vp_ia_memoria';      /* frases que Gemini ya tradujo */
@@ -1626,7 +1626,7 @@ if (hace) {
       r.fuente = q.fuente;
       r.intencion = q.intencion;
       return r;
-    } catch (e) { console.error('VendoPlus asistente', e); return null; }
+    } catch (e) { console.error('NVO Plus asistente', e); return null; }
   }
 
   var NO_ENTENDI = {
@@ -1736,7 +1736,7 @@ if (hace) {
   }
 
   /* =======================================================================
-     8.  LO QUE QUEDA DISPONIBLE PARA EL RESTO DE VENDO PLUS
+     8.  LO QUE QUEDA DISPONIBLE PARA EL RESTO DE NVO Plus
   ======================================================================= */
   window.VPCerebro = {
     responder: responder,

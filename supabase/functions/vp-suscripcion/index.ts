@@ -1,4 +1,4 @@
-// vp-suscripcion · Pago de Premium DENTRO de VendoPlus (sin salir a Stripe Checkout).
+// vp-suscripcion · Pago de Premium DENTRO de NVO Plus (sin salir a Stripe Checkout).
 //
 //  action "iniciar"   → crea (o reutiliza) la suscripción en estado "incompleta"
 //                       y devuelve el client_secret para el formulario de tarjeta

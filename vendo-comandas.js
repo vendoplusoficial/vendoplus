@@ -340,7 +340,7 @@ window.VPComandas = (() => {
   }
 
   /* Fotos de cada área: recorte horizontal en celular, vertical en tablet/PC */
-  const ALT_AREA = { caja:'Cajero cobrando en VendoPlus', mesero:'Mesera tomando pedidos en VendoPlus', cocina:'Cocinero viendo las comandas en VendoPlus' };
+  const ALT_AREA = { caja:'Cajero cobrando en NVO Plus', mesero:'Mesera tomando pedidos en NVO Plus', cocina:'Cocinero viendo las comandas en NVO Plus' };
   function fotoArea(id) {
     return `<picture>
       <source media="(max-width:699px)" srcset="img/comandas-${id}-cel.webp?v=2">
@@ -351,13 +351,13 @@ window.VPComandas = (() => {
   /* Portadas de funciones Premium (misma pantalla para todas) */
   const PORTADAS = {
     comandas: { nombre:'Comandas', abrir:'comandas', h:'img/promo-comandas-h.webp?v=1', v:'img/promo-comandas-v.webp?v=1',
-      alt:'VendoPlus Premium: coordina caja, mesas y cocina desde el celular',
+      alt:'NVO Plus Premium: coordina caja, mesas y cocina desde el celular',
       titulo:'Comandas viene incluido en Premium', sub:'Mesero, cocina y caja conectados en tiempo real.' },
     menu: { nombre:'Tienda digital', abrir:'menu', h:'img/promo-menu-h.webp?v=2', v:'img/promo-menu-v.webp?v=2',
-      alt:'VendoPlus Premium: tu menú en internet, recibe pedidos desde ahí',
+      alt:'NVO Plus Premium: tu menú en internet, recibe pedidos desde ahí',
       titulo:'La Tienda digital viene incluido en Premium', sub:'Tus clientes ven tu menú y te mandan su pedido.' },
     stripe: { nombre:'Stripe', abrir:null, h:'img/promo-stripe-h.webp?v=1', v:'img/promo-stripe-v.webp?v=1',
-      alt:'VendoPlus Premium: cobra sin contacto con NFC y deja que tus clientes paguen con tarjeta en el menú digital',
+      alt:'NVO Plus Premium: cobra sin contacto con NFC y deja que tus clientes paguen con tarjeta en el menú digital',
       titulo:'Los cobros con Stripe vienen en Premium', sub:'Cobra con NFC y recibe pagos con tarjeta en tu menú digital.' }
   };
   function promoHTML(o) {
@@ -496,7 +496,7 @@ window.VPComandas = (() => {
       'Toca <b>Caja</b>, <b>Mesero</b> o <b>Cocinero</b> y luego <b>Agregar</b> para sumar a cada persona de tu equipo.',
       'Escribe su nombre y, si quieres, un <b>NIP de 4 dígitos</b> para que solo esa persona pueda entrar con su nombre.',
       'La primera vez que agregues a alguien, crea también <b>tu NIP de Dueño</b>: así nadie más entra a tu cuenta.',
-      'Cada quien abre VendoPlus en su propio celular o tablet con <b>tu misma cuenta</b>, elige su nombre y escribe su NIP.',
+      'Cada quien abre NVO Plus en su propio celular o tablet con <b>tu misma cuenta</b>, elige su nombre y escribe su NIP.',
       'Cada persona ve solo su pantalla: el mesero ve las mesas, el cocinero la cocina y el cajero la caja.'
     ]},
     { t:'Mesero', q:'Toma los pedidos y los lleva a la mesa', ico:'users', pasos:[
@@ -2421,7 +2421,7 @@ window.VPComandas = (() => {
         await pull();
         if (dirty.size) await push();
       } catch (e) {
-        console.warn('Vendo plus · comandas en vivo', e);
+        console.warn('NVO Plus · comandas en vivo', e);
         soon(8000);
       } finally {
         busy = false;

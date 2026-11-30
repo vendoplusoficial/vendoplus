@@ -1,5 +1,5 @@
 /* =========================================================================
-   Vendo+ · AJUSTES DE LA APP DE ANDROID (vendo-app.js)
+   NVO Plus · AJUSTES DE LA APP DE ANDROID (vendo-app.js)
    -------------------------------------------------------------------------
    Se carga al final de index.html, justo antes del ARRANQUE, y solo actúa
    dentro de la app de Android. Cambia lo mínimo para que la app nativa:
@@ -467,7 +467,7 @@
       if(e) return e;
       var fromPlay = !!(VA.info && VA.info.fromPlayStore);
       var err = new Error(fromPlay ? 'La membresía todavía no está disponible en Google Play. Intenta en unos minutos.'
-                                   : 'Para pagar, instala Vendo+ desde la Play Store.');
+                                   : 'Para pagar, instala NVO Plus desde la Play Store.');
       err.code = fromPlay ? 'not_found' : 'not_from_play';
       return err;
     },
@@ -476,10 +476,10 @@
       var t = 'No se pudo completar el pago', s = (e && e.message) || 'Intenta de nuevo en un momento';
       if(code === 'other_account'){
         t = 'Esa membresía es de otra cuenta';
-        s = 'Esta cuenta de Google ya paga Vendo+ para otro correo. Entra con ese correo, o usa otra cuenta de Google para pagar esta.';
+        s = 'Esta cuenta de Google ya paga NVO Plus para otro correo. Entra con ese correo, o usa otra cuenta de Google para pagar esta.';
       }else if(code === 'not_from_play' || code === 'developer_error'){
         t = 'La app todavía no está lista en Google Play';
-        s = 'Instala Vendo+ desde la Play Store para poder pagar.';
+        s = 'Instala NVO Plus desde la Play Store para poder pagar.';
       }else if(code === 'not_found'){
         t = 'La membresía todavía no está disponible';
       }else if(code === 'network'){
@@ -528,7 +528,7 @@
       return s;
     };
 
-    /* Ya no hay pantalla de "cuenta pausada": Vendo Plus es gratis y lo que
+    /* Ya no hay pantalla de "cuenta pausada": NVO Plus es gratis y lo que
        se vende es Premium (ver vendo-premium.js). Esto solo limpia una
        pantalla vieja si quedó de una versión anterior. */
     Cloud.gate = function(){

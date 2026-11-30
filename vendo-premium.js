@@ -1,5 +1,5 @@
 /* =========================================================================
-   VENDO PLUS · PREMIUM  (vendo-premium.js)
+   NVO PLUS · PREMIUM  (vendo-premium.js)
    -------------------------------------------------------------------------
    Este archivo cambia por completo la forma de cobrar:
 
@@ -105,7 +105,7 @@
   var FUNCIONES = {
     menu: {
       titulo: 'Tienda digital y pedidos',
-      texto: 'Tus clientes ven tu menú y hacen su pedido desde el celular. Tú lo recibes en VendoPlus.',
+      texto: 'Tus clientes ven tu menú y hacen su pedido desde el celular. Tú lo recibes en NVO Plus.',
       ico: 'tienda'
     },
     chat: {
@@ -161,7 +161,7 @@
          clamp() atado al ALTO de la pantalla (vh), así que el mismo diseño
          cabe igual en un celular chiquito que en una tablet.
       ------------------------------------------------------------------ */
-      /* CELULAR (menos de 700 px de ancho): Vendo Plus pone la hoja a
+      /* CELULAR (menos de 700 px de ancho): NVO Plus pone la hoja a
          pantalla completa, así que aquí sí se convierte en una columna que
          llena el alto y NO se desliza. */
       '@media (max-width:699px){',
@@ -274,7 +274,7 @@
       '@media (max-height:470px){ .vp-pr-art{display:none;} }',
       /* ------------------------------------------------------------------
          TABLET Y COMPUTADORA (700 px o más de ancho).
-         Aquí Vendo Plus NO pone la hoja a pantalla completa: la deja como
+         Aquí NVO Plus NO pone la hoja a pantalla completa: la deja como
          una ventana centrada y angosta (max-width 440). Con el diseño del
          celular metido a la fuerza ahí, todo se amontonaba y el último
          bloque quedaba tapado por el precio.
@@ -589,7 +589,7 @@
     }
     return '<div class="vp-pr-pago">' +
              '<div class="vp-pr-precio" data-vp-price>' +
-               '<small>Membresía Vendo Plus</small>' +
+               '<small>Membresía NVO Plus</small>' +
                '<b>' + esc(precio) + '</b>' +
                '<span>por mes · Cancela cuando quieras</span>' +
              '</div>' +
@@ -600,7 +600,7 @@
            (window.PlayPay
              ? '<button type="button" class="vp-pr-link" id="restoreBtn" onclick="PlayPay.restore()">Ya pagué · Restaurar compra</button>'
              : '') +
-           '<p class="vp-pr-pie">' + esc(pie || 'Lo demás de Vendo Plus sigue siendo tuyo, gratis.') + '</p>';
+           '<p class="vp-pr-pie">' + esc(pie || 'Lo demás de NVO Plus sigue siendo tuyo, gratis.') + '</p>';
   }
 
   /**
@@ -687,7 +687,7 @@
   function pintarPrecio() {
     var p = precioTxt();
     var c = document.querySelector('[data-vp-price]');
-    if (c) c.innerHTML = '<small>Membresía Vendo Plus</small><b>' + esc(p) + '</b><span>por mes · Cancela cuando quieras</span>';
+    if (c) c.innerHTML = '<small>Membresía NVO Plus</small><b>' + esc(p) + '</b><span>por mes · Cancela cuando quieras</span>';
     var m = document.querySelector('[data-vp-monto]');
     if (m) m.textContent = String(p).replace(/\s*MXN\s*$/i, '');
   }
@@ -737,10 +737,10 @@
     var c = window.Cloud;
     if (!c) return;
 
-    /* La cuenta ya nunca se pausa: Vendo Plus es gratis. */
+    /* La cuenta ya nunca se pausa: NVO Plus es gratis. */
     c.hasAccess = function () { return true; };
 
-    /* gate() lo llama Vendo Plus cada vez que cambia la membresía, así que
+    /* gate() lo llama NVO Plus cada vez que cambia la membresía, así que
        aquí es el mejor lugar para repintar lo que se desbloquea. */
     var eraPremium = activo();
     c.gate = function () {
@@ -855,13 +855,13 @@
   function datosPortada(clave) {
     var im = window.VP_PROMOS_IMG || {};
     var P = {
-    menu: { h: im['menu-h'], v: im['menu-v'], alt: 'VendoPlus Premium: tu menú en internet, recibe pedidos desde ahí',
+    menu: { h: im['menu-h'], v: im['menu-v'], alt: 'NVO Plus Premium: tu menú en internet, recibe pedidos desde ahí',
             titulo: 'La Tienda digital viene incluido en Premium', sub: 'Tus clientes ven tu menú y te mandan su pedido.' },
     chat: { h: im['asistente-h'], v: im['asistente-v'], soloX: true,
-            alt: 'VendoPlus Premium: tus ventas, en una pregunta, con el Asistente',
+            alt: 'NVO Plus Premium: tus ventas, en una pregunta, con el Asistente',
             titulo: 'El Asistente viene incluido en Premium', sub: 'Pregúntale cuánto vendiste, cuánto ganaste o qué se está agotando.' },
     stripe: { h: im['stripe-h'], v: im['stripe-v'], abrirCon: null,
-            alt: 'VendoPlus Premium: cobra sin contacto con NFC y deja que tus clientes paguen con tarjeta en el menú digital',
+            alt: 'NVO Plus Premium: cobra sin contacto con NFC y deja que tus clientes paguen con tarjeta en el menú digital',
             titulo: 'Cobros con tarjeta con Stripe vienen en Premium', sub: 'Cobra con NFC y recibe pagos con tarjeta en tu menú digital.' }
     };
     return P[clave] || null;
@@ -1107,7 +1107,7 @@
       n.setAttribute('aria-label', 'Chat con IA · se activa con Premium');
       n.title = 'Chat con IA · se activa con Premium';
     } else {
-      n.setAttribute('aria-label', 'Asistente de Vendo Plus');
+      n.setAttribute('aria-label', 'Asistente de NVO Plus');
       n.removeAttribute('title');
     }
   }
@@ -1480,7 +1480,7 @@
 
   /* =======================================================================
      10c. ANUNCIO DIARIO DE PREMIUM (solo plan Básico)
-     · Sale CADA VEZ que se entra a VendoPlus (abrir la app o la pestaña).
+     · Sale CADA VEZ que se entra a NVO Plus (abrir la app o la pestaña).
        NO sale al recargar la página: solo al salir y volver a entrar.
      · Nunca a Premium, nunca el día del registro (empieza al día siguiente).
      · Los anuncios se van turnando: uno y uno (nunca el mismo dos veces seguidas).
@@ -1656,11 +1656,11 @@
     cont.className = 'vp-promo ' + (horizontal ? 'h' : 'v');
     cont.setAttribute('role', 'dialog');
     cont.setAttribute('aria-modal', 'true');
-    cont.setAttribute('aria-label', 'VendoPlus Premium');
+    cont.setAttribute('aria-label', 'NVO Plus Premium');
     cont.innerHTML = '<div class="vp-promo-caja">' +
         (src
-          ? '<img class="vp-promo-img" src="' + esc(src) + '" alt="VendoPlus Premium" decoding="async">'
-          : '<div class="vp-promo-vacio"><b>Aquí va tu imagen</b><span>Imagen promocional de VendoPlus Premium · ' +
+          ? '<img class="vp-promo-img" src="' + esc(src) + '" alt="NVO Plus Premium" decoding="async">'
+          : '<div class="vp-promo-vacio"><b>Aquí va tu imagen</b><span>Imagen promocional de NVO Plus Premium · ' +
             (horizontal ? 'horizontal 1920 × 1080 px' : 'vertical 1080 × 1620 px') + '</span></div>') +
         '<button type="button" class="vp-promo-x" aria-label="Cerrar anuncio">' + ico('close') + '</button>' +
       '</div>';
@@ -1875,7 +1875,7 @@
     }
   })();
   var DESC_CORTA = {
-    menu: 'Tus clientes ven tu menú y hacen su pedido desde el celular. Tú lo recibes en VendoPlus.',
+    menu: 'Tus clientes ven tu menú y hacen su pedido desde el celular. Tú lo recibes en NVO Plus.',
     chat: 'Pregúntale a la IA cuánto vendiste, cuánto ganaste o qué productos se están agotando.',
     escaner: 'Toma una foto de tu carta y la IA carga los productos y precios por ti.',
     stats: 'Consulta cuánto vendes, cuánto ganas y cuáles son tus productos más vendidos.',
@@ -2166,11 +2166,11 @@
   /* =======================================================================
      12b. PANTALLA DE PAGO PROPIA (web)
      Antes "Contratar" mandaba a la página de Stripe Checkout. Ahora el cobro
-     se hace AQUÍ, dentro de VendoPlus, con el diseño de la app:
+     se hace AQUÍ, dentro de NVO Plus, con el diseño de la app:
        · vp-suscripcion (función de Supabase) crea la suscripción y da el
          client_secret.
        · El campo de tarjeta es Stripe Payment Element: la tarjeta va directo
-         y cifrada de la app a Stripe; ni VendoPlus ni Supabase la ven.
+         y cifrada de la app a Stripe; ni NVO Plus ni Supabase la ven.
        · Al pagar, vp-suscripcion "confirmar" activa paid_until al instante
          (el webhook invoice.paid también lo hace, como respaldo).
      Si falta la llave pública de Stripe, se usa el cobro anterior (Stripe
@@ -2231,9 +2231,9 @@
       '<div class="vp-pg">' +
        '<div class="vp-pg-info"><div class="vp-pg-in">' +
         '<h1 class="vp-pg-h1">Completa tu pago</h1>' +
-        '<p class="vp-pg-lead">Activa Premium en tu cuenta de VendoPlus.</p>' +
+        '<p class="vp-pg-lead">Activa Premium en tu cuenta de NVO Plus.</p>' +
         '<div class="vp-pg-resumen">' +
-          '<div class="vp-pg-fila"><span><b>VendoPlus Premium</b><small>Plan mensual · se renueva cada mes</small></span><span data-vp-pg-monto>' + total + '</span></div>' +
+          '<div class="vp-pg-fila"><span><b>NVO Plus Premium</b><small>Plan mensual · se renueva cada mes</small></span><span data-vp-pg-monto>' + total + '</span></div>' +
           '<div class="vp-pg-linea"></div>' +
           '<div class="vp-pg-fila total"><span>Total hoy</span><span><b data-vp-pg-monto>' + total + '</b> <small>MXN</small></span></div>' +
         '</div>' +
@@ -2253,7 +2253,7 @@
           '<span class="vp-pg-btn-txt">Pagar ' + total + ' MXN</span><span class="vp-pg-spin" aria-hidden="true"></span>' +
         '</button>' +
         '<p class="vp-pg-nota">Cancela cuando quieras desde Mi cuenta. Al pagar aceptas que se cobre ' + total + ' MXN cada mes hasta que canceles.</p>' +
-        '<div class="vp-pg-seguro">' + SVG_CANDADO + '<span>Pago seguro y cifrado. Tus datos de tarjeta no se guardan en VendoPlus; los procesa Stripe.</span></div>' +
+        '<div class="vp-pg-seguro">' + SVG_CANDADO + '<span>Pago seguro y cifrado. Tus datos de tarjeta no se guardan en NVO Plus; los procesa Stripe.</span></div>' +
        '</div></div>' +
       '</div>';
   }
@@ -2604,7 +2604,7 @@
   }
 
   /* =======================================================================
-     13. LO QUE QUEDA DISPONIBLE PARA EL RESTO DE VENDO PLUS
+     13. LO QUE QUEDA DISPONIBLE PARA EL RESTO DE NVO Plus
   ======================================================================= */
   window.VPPremium = {
     activo: activo,
