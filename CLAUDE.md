@@ -120,7 +120,8 @@ lista de atrás siempre con `renderBgKeepModal()`.
   (regla junto a `.modal-sheet.modal-card`, al principio del `<head>`), salvo dos casos:
   `.modal-card` (avisos y confirmaciones cortas, siguen siendo tarjeta centrada) y
   **`.vp-media`**, que son las que el usuario quiere como hoja de media pantalla:
-  **carrito, Mesas, Escanear y Categorías**. No las pases a pantalla completa.
+  **carrito, Mesas, Escanear, Categorías y la portada de "Escanear productos con IA"**
+  (`pantallaInicio` en `vendo-escaner-ia.js`). No las pases a pantalla completa.
   `.vp-media` se pone con `sheetClass` de `openModal` (esa opción ya se pasaba desde
   `vendo-mesas.js` pero `openModal` la ignoraba; ahora sí la aplica).
 - Si a una hoja de pantalla completa le sobra espacio, su `.sheet-actions` final
@@ -196,6 +197,8 @@ los identificadores: la vista sigue siendo `menu`, las claves `mesa_md_*`, el pr
   con el **toldo grande** (de y=3.6 a y=8.6) y **la puerta alta**, casi pegada al toldo:
   lo "frentudo" era la pared entre la puerta y el toldo, no el tamaño del toldo. Se probó
   achicando el toldo y el usuario pidió regresarlo grande.
+  Después pidió la **puerta más chica**: ahora es un arco angosto centrado
+  (`M10.1 21v-5.1a1.9 1.9 0 0 1 3.8 0V21`). No la vuelvas a hacer ancha.
 - La **ruedita** de la portada de la Tienda digital (`mdOpenLinkSheet`) lleva los mismos
   tres botones que la configuración: **Copiar, Abrir y Compartir** (`.md-link-actions`).
   La pantalla de "¡Felicidades!" al activarla sigue con solo Copiar y Compartir.
@@ -233,3 +236,12 @@ El usuario pidió las dos pantallas así; respétalo.
 - La compresión NO cambia nombres de funciones/variables ni valores de CSS (solo espacios
   y comentarios), así que los `onclick="..."` y `eval(nombre)` siguen funcionando.
 - Para que aplique, en GitHub: Settings → Pages → Source = "GitHub Actions" (una sola vez).
+
+## Cierre de caja y botones blancos (30 nov 2026)
+- En "Caja cerrada" (`openCutDetail`), Imprimir, WhatsApp y "Abrir la caja de hoy"
+  van **pegados abajo** en celular (`.cut-actions`, sticky). El ticket y el aviso de
+  "¡La caja cuadró!" se quedan igual arriba.
+- Botones que no son de "agregar" van **blancos** con `.btn.white`: Tomar foto (escáner IA),
+  "Ver ventas anteriores / Ver todas las fechas" (Historial) y "Ver estas fechas".
+- El dibujo de la pantalla vacía de **Caja** en Comandas (`img/vacio-caja.webp?v=3`)
+  ya es gris con fondo blanco: al usuario no le gustó en verde.

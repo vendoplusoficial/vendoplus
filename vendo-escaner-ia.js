@@ -735,11 +735,11 @@
       /* Se ven, pero no hacen nada: así se entiende que la función existe
          y que lo único que falta es la membresía. */
       return '<div class="vp-ia-apagados">' +
-               '<button class="btn primary xl block" disabled>' + ico('camera') + ' Tomar foto</button>' +
+               '<button class="btn white xl block" disabled>' + ico('camera') + ' Tomar foto</button>' +
                '<button class="btn ghost block" style="margin-top:8px;" disabled>' + ico('mobile') + ' Elegir de la galería</button>' +
              '</div>';
     }
-    return '<button class="btn primary xl block" onclick="document.getElementById(\'' + a + '\').click()">' +
+    return '<button class="btn white xl block" onclick="document.getElementById(\'' + a + '\').click()">' +
              ico('camera') + ' Tomar foto' +
            '</button>' +
            '<button class="btn ghost block" style="margin-top:8px;" onclick="document.getElementById(\'' + b + '\').click()">' +
@@ -779,7 +779,8 @@
           '</button>' +
           '<p class="vp-ia-nota">Contrata Premium para seguir escaneando sin límite.</p>'
         : '<p class="vp-ia-nota" id="vpIaRestantes">' + esc(notaConsumo()) + '</p>');
-    openModal(html, { dismissible:true });
+    /* Hoja de media pantalla, no pantalla completa (así lo pidió el usuario) */
+    openModal(html, { dismissible:true, sheetClass:'vp-media' });
   }
 
   function pantallaCargando(txt){

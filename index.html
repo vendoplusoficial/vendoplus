@@ -46,7 +46,7 @@ window.VP_IMGS = [
   'img/promo-stripe-v.webp?v=1',
   'img/stripe-conectar.webp?v=2',
   'img/stripe-menu.webp?v=1',
-  'img/vacio-caja.webp?v=2',
+  'img/vacio-caja.webp?v=3',
   'img/vacio-mesero.webp?v=2',
   'img/vacio-cocina.webp?v=2',
   'img/stripe-saldo.webp?v=1',
@@ -343,6 +343,8 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .btn.danger{ background:var(--danger-bg); color:var(--accent-2); }
   .btn.block{ width:100%; }
   .btn.ghost{ background:transparent; border:1.5px solid var(--border); }
+  /* Botones que no son de "agregar" (ver fechas, tomar foto): blancos, no verdes */
+  .btn.white{ background:var(--surface,#fff); color:var(--ink); border:1.5px solid var(--border); box-shadow:0 2px 8px rgba(20,32,62,.06); }
   .btn:disabled{ opacity:.45; }
   .btn svg{ width:16px; height:16px; }
 
@@ -513,6 +515,13 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     /* Si sobra espacio, los botones de abajo (Cancelar / Guardar) se pegan
        hasta abajo; si el contenido es largo quedan al final, como siempre. */
     .modal-sheet:not(.modal-card):not(.vp-media) > .sheet-actions:last-child{ margin-top:auto; padding-top:18px; }
+    /* Corte de caja: Imprimir, WhatsApp y "Abrir la caja de hoy" van pegados
+       abajo; si el ticket es largo se quedan a la vista mientras se baja. */
+    .modal-sheet:not(.modal-card):not(.vp-media) > .cut-actions:last-child{
+      margin-top:auto; position:sticky; bottom:calc(-20px - env(safe-area-inset-bottom));
+      margin-left:-20px; margin-right:-20px; padding:12px 20px calc(20px + env(safe-area-inset-bottom));
+      background:var(--surface,#fff); border-top:1px solid var(--border); z-index:2;
+    }
     /* La copia quieta de la pantalla de atrás (#md-under) sobra cuando la
        subsección tapa toda la pantalla: se asomaba por arriba y se alcanzaba
        a leer su texto encima del encabezado. */
@@ -5193,7 +5202,7 @@ div.stf-row{ cursor:default; }
 .vp-err-bar span{ flex:1; }
 .vp-err-bar button{ border:none; border-radius:10px; padding:8px 12px; background:#19C15F; color:#fff; font:800 13px system-ui, sans-serif; }
 </style>
-<script src="vendo-comandas.js?v=65"></script>
+<script src="vendo-comandas.js?v=66"></script>
 <style>
 /* ===== LOGO NUEVO DE VENDO PLUS (V azul marino sobre blanco) =====
    El cuadrito del logo ahora es blanco y la V va en azul marino #01164F.
@@ -11474,14 +11483,14 @@ function renderHistoryList(){
         ${illustration('searchEmpty')}
         <div class="empty-title">${historyFilters.search ? 'Sin resultados esta semana' : 'Aún no hay ventas esta semana'}</div>
         <div class="empty-text">El historial se reinicia cada lunes. Tus ventas anteriores siguen guardadas.</div>
-        <button class="btn primary" style="margin-top:14px;" onclick="setHistoryFilter('period','all')">${icon('search')} ${historyFilters.search ? 'Buscar en todas las fechas' : 'Ver ventas anteriores'}</button>
+        <button class="btn white" style="margin-top:14px;" onclick="setHistoryFilter('period','all')">${icon('search')} ${historyFilters.search ? 'Buscar en todas las fechas' : 'Ver ventas anteriores'}</button>
       </div>
     ` : `
       <div class="empty-state">
         ${illustration('searchEmpty')}
         <div class="empty-title">${historyFilters.search ? 'Sin resultados' : 'Sin ventas en este periodo'}</div>
         <div class="empty-text">${historyFilters.search ? 'No hay ventas que coincidan en este periodo.' : 'Elige otro periodo para ver tus ventas.'}</div>
-        ${historyFilters.period !== 'all' ? `<button class="btn primary" style="margin-top:14px;" onclick="setHistoryFilter('period','all')">${icon('search')} ${historyFilters.search ? 'Buscar en todas las fechas' : 'Ver todas las fechas'}</button>` : ''}
+        ${historyFilters.period !== 'all' ? `<button class="btn white" style="margin-top:14px;" onclick="setHistoryFilter('period','all')">${icon('search')} ${historyFilters.search ? 'Buscar en todas las fechas' : 'Ver todas las fechas'}</button>` : ''}
       </div>
     `
   ) : histFirstPage(sales);
@@ -16567,7 +16576,7 @@ Object.assign(ICONS, {
      GRANDE (de y=3.6 a y=8.6) y la puerta va ALTA, casi pegada al toldo (con
      la puerta chiquita quedaba mucha pared arriba y se veía "frentuda").
      (Antes era un librito, de cuando la sección se llamaba Menú Digital.) */
-  tienda: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.2 8.6 5.6 3.6H18.4l2.4 5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><path d="M3.2 8.6q2.2 2.8 4.4 0 2.2 2.8 4.4 0 2.2 2.8 4.4 0 2.2 2.8 4.4 0" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><path d="M5.3 10V20a1 1 0 0 0 1 1h11.4a1 1 0 0 0 1-1V10" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.6 21v-7.2a1.3 1.3 0 0 1 1.3-1.3h2.2a1.3 1.3 0 0 1 1.3 1.3V21" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>`,
+  tienda: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.2 8.6 5.6 3.6H18.4l2.4 5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><path d="M3.2 8.6q2.2 2.8 4.4 0 2.2 2.8 4.4 0 2.2 2.8 4.4 0 2.2 2.8 4.4 0" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><path d="M5.3 10V20a1 1 0 0 0 1 1h11.4a1 1 0 0 0 1-1V10" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10.1 21v-5.1a1.9 1.9 0 0 1 3.8 0V21" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
   link: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>`,
   copy: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="8" width="12" height="12" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" stroke="currentColor" stroke-width="1.8"/></svg>`,
   share: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 15V4M8 8l4-4 4 4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11H5.5A1.5 1.5 0 0 0 4 12.5v6A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-6a1.5 1.5 0 0 0-1.5-1.5H18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>`,
@@ -23375,7 +23384,7 @@ function openCutDetail(id, justClosed){
     </div>
     ${justClosed ? `<div class="done-box ${Math.abs(d) < 0.005 ? '' : 'warn'}"><span class="done-ico">${icon(Math.abs(d) < 0.005 ? 'check' : 'alert')}</span><span class="done-txt"><b>${Math.abs(d) < 0.005 ? '¡La caja cuadró!' : (d > 0 ? 'Sobraron ' : 'Faltaron ') + formatMoney(Math.abs(d))}</b><span>Contaste ${formatMoney(sess.counted)} · debía haber ${formatMoney(sess.expected)}</span></span></div>` : ''}
     <div class="ticket">${linesDocScreenHTML(rows)}</div>
-    <div class="ticket-actions">
+    <div class="ticket-actions cut-actions">
       <button class="btn ghost" onclick="printLinesDoc(cashDocRows(cashById('${sess.id}'), cashById('${sess.id}').summary, 'Z'), 'Corte')">${icon('print')} Imprimir</button>
       <button class="btn ghost" onclick="openWhatsApp('', linesDocText(cashDocRows(cashById('${sess.id}'), cashById('${sess.id}').summary, 'Z')))">${icon('whatsapp')} WhatsApp</button>
       ${sigue
@@ -24573,7 +24582,7 @@ function openPeriodSheet(o){
         <div class="field"><label for="psFrom">Desde</label><input id="psFrom" type="date" value="${p.from || dayKey(new Date())}"></div>
         <div class="field"><label for="psTo">Hasta</label><input id="psTo" type="date" value="${p.to || p.from || dayKey(new Date())}"></div>
       </div>
-      <button class="btn primary block" onclick="periodSheetCustom()">${icon('check')} Ver estas fechas</button>` : ''}
+      <button class="btn white block" onclick="periodSheetCustom()">${icon('check')} Ver estas fechas</button>` : ''}
   `, { dismissible:true });
 }
 function periodSheetPick(id){
@@ -29880,7 +29889,7 @@ function cartSanitize(){
 </script>
 
 <!-- ===== ESCANER DE PRODUCTOS CON IA (Gemini 2.5 Flash-Lite) ===== -->
-<script src="vendo-escaner-ia.js?v=20261129"></script>
+<script src="vendo-escaner-ia.js?v=20261130"></script>
 
 <!-- ===== ASISTENTE VENDO PLUS (mascota + cerebro) ===== -->
 <script src="vendo-cerebro.js?v=20261129"></script>
