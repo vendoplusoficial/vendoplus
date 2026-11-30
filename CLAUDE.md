@@ -40,13 +40,24 @@ Para encenderlo: `VP_NFC_ACTIVO = true` y súbele la versión a `vendo-premium.j
 
 ## Pedidos del Menú Digital pagados con tarjeta
 El pedido se guarda en `menu_orders` desde que el cliente lo manda (hace falta para
-poder cobrarlo), pero **al negocio NO le llega hasta que el pago está confirmado**:
-`mdiFromCloud()` devuelve `null` mientras `data.stripeCheckout === true` y
-`charge_status !== 'paid'`, y `MdiCloud.take()` no lo marca como recibido.
-En cuanto Stripe confirma, el Realtime de `menu_orders` (escucha UPDATE) dispara otra
-revisión y el pedido entra al instante.
-Después de pagar, al cliente se le ofrece mandar **su ticket** por WhatsApp: es
-opcional, el pedido ya llegó solo.
+poder cobrarlo), pero **al negocio NO le llega hasta que el pago está confirmado**.
+La puerta es `mdiEsperaPago(row)`: mira **`charge_status` y `received_at`** de la fila,
+nada que mande el cliente. `charge_status` lo pone el servidor y existe solo cuando el
+pedido se cobra en línea (si no, queda en nulo). Mientras no sea `'paid'` **y nadie lo
+haya recibido**, `mdiFromCloud()` devuelve `null` y `MdiCloud.take()` no lo marca como
+recibido. El `received_at` importa porque `mp_arm_order` también pone `'pending'` cuando
+el negocio ACEPTA un pedido de tarjeta para mandarle el link de pago: ese ya se vio en
+la caja y no se debe esconder.
+
+OJO: antes la puerta miraba `data.stripeCheckout`, la marca que manda el celular del
+cliente. Si ese celular traía una versión vieja de la app la marca no llegaba y el
+pedido entraba a la caja mientras el cliente seguía escribiendo su tarjeta. No vuelvas
+a basar la puerta en algo que mande el cliente.
+
+En cuanto Stripe confirma, el Realtime de `menu_orders` (ahora sí escucha UPDATE, no
+solo INSERT) dispara otra revisión y el pedido entra al instante.
+Después de pagar, al cliente se le ofrece mandar la **confirmación** por WhatsApp
+("Confirmar por WhatsApp"): es opcional, el pedido ya llegó solo.
 
 ## Arranque rápido y sin internet (sw.js)
 - `sw.js` es SOLO para cuando no hay internet: con internet todo se pide al servidor como una
@@ -63,6 +74,21 @@ opcional, el pedido ya llegó solo.
   Si cambias una foto, súbele la versión `?v=` en los tres lugares. Las letras (VPInter) siguen
   incrustadas a propósito.
 - Si una pantalla falla al dibujarse sale un aviso con «Reparar» (`vpRenderError` / `vpReparar`).
+
+## Celular: subsecciones a pantalla completa y el "<" siempre a la vista
+- En celular (`max-width:699px`) toda `.modal-sheet` que no sea `.modal-card` se abre a
+  **pantalla completa** (regla junto a `.modal-sheet.modal-card`, al principio del `<head>`).
+  Los avisos y confirmaciones cortas llevan `.modal-card` y siguen siendo tarjeta centrada.
+- El botón de regresar se queda pegado al hacer scroll: `.modal-sheet > .sheet-header`
+  es `sticky` dentro de la hoja, y `button.cm-back` / `button.page-back` son `sticky`
+  debajo de la barra de arriba (`--vp-top-h`, que mide `.topbar` en `vp-redesign-js`).
+  `.cmf-top` queda fuera: ese encabezado ya está fijo por su cuenta.
+
+## Mesas que piden la cuenta: numerito rojo
+`VPComandas.pintarAviso()` (se llama en cada `guard()`) pone el `.nav-badge` rojo con
+cuántas mesas pidieron la cuenta: en "Comandas" (PC), en "Más" (celular) y en la fila
+Comandas de la hoja "Más". El acceso rápido a Mesas (`VPMesas.quickButton`) muestra ese
+mismo número en rojo cuando hay mesas pidiendo cuenta.
 
 ## Diseño: cambiar, no encimar
 - Cuando el usuario pida cambiar un diseño, **edita o borra la regla original**; no agregues

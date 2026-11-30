@@ -263,9 +263,13 @@ window.VPMesas = (() => {
   function quickButton() {
     const count = openOrders().size;
     if (!count) return '<span class="tool-btn vp-floor-placeholder" aria-hidden="true"></span>';
-    const label = count === 1 ? 'Mesas, 1 mesa abierta' : 'Mesas, ' + count + ' mesas abiertas';
     const bills = [...openOrders().values()].filter(o => o.cm && o.cm.billAt).length;
-    const badge = `<span class="vp-floor-count ${bills ? 'is-bill' : ''}" aria-hidden="true">${count}</span>`;
+    /* Si alguna mesa pidió la cuenta, el numerito rojo cuenta ESAS mesas (es
+       el aviso que el cajero necesita ver); si no, las mesas abiertas. */
+    const label = bills
+      ? (bills === 1 ? 'Mesas, 1 mesa pidió la cuenta' : 'Mesas, ' + bills + ' mesas pidieron la cuenta')
+      : (count === 1 ? 'Mesas, 1 mesa abierta' : 'Mesas, ' + count + ' mesas abiertas');
+    const badge = `<span class="vp-floor-count ${bills ? 'is-bill' : ''}" aria-hidden="true">${bills || count}</span>`;
     return `<button class="tool-btn vp-floor-quick ${bills ? 'has-bill' : ''}" onclick="VPMesas.open('sale')" title="Mesas" aria-label="${label}">${tableIcon}${badge}</button>`;
   }
 

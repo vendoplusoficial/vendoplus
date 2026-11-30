@@ -102,7 +102,39 @@ window.VPComandas = (() => {
     b.toggle('cm-mesero', area === 'mesero');
     b.toggle('cm-admin', puedeAdministrar());
     Sync.tick();
+    pintarAviso();
     requestAnimationFrame(ajustarPlano);
+  }
+
+  /* ---------- Numerito rojo: mesas que pidieron la cuenta ----------
+     Cuando un mesero manda la cuenta a caja, el dueño lo tiene que ver desde
+     donde esté: en la barra sale el número en rojo sobre "Comandas" (PC) y
+     sobre "Más" (celular, que es por donde se entra a Comandas). */
+  function cuentasPedidas() {
+    try { return [...VPMesas.openOrders().values()].filter(o => o.cm && o.cm.billAt).length; }
+    catch (e) { return 0; }
+  }
+  function pintarAviso() {
+    const n = puedeAdministrar() ? cuentasPedidas() : 0;
+    const txt = n > 9 ? '9+' : String(n);
+    ['.navbtn[data-view="comandas"]', '.navbtn.vp-more'].forEach(sel => {
+      const btn = document.querySelector(sel);
+      if (!btn) return;
+      let b = btn.querySelector('.nav-badge');
+      if (!n) { if (b) b.remove(); return; }
+      if (!b) { b = document.createElement('b'); b.className = 'nav-badge'; btn.insertBefore(b, btn.firstChild); }
+      b.textContent = txt;
+    });
+    /* Y en la fila "Comandas" de la hoja "Más", si está abierta */
+    const fila = document.querySelector('.vp-sheet [data-go="comandas"]');
+    if (fila) {
+      let p = fila.querySelector('.vp-more-count');
+      if (!n) { if (p) p.remove(); }
+      else {
+        if (!p) { p = document.createElement('b'); p.className = 'vp-more-count'; fila.appendChild(p); }
+        p.textContent = txt;
+      }
+    }
   }
 
   /* ---------- Mesero · pestaña Mesas: una sola pantalla, sin scroll ----------
@@ -2462,6 +2494,6 @@ window.VPComandas = (() => {
     tocarMesa, abrirCuenta, verLista, entregarGrupo, tabMesero, tomarMesa, verAviso, avisoVisto, ronda, saleHead, salirMesa, cartActions, enviar, entregar, pedirCuenta, desbloquearCuenta,
     cobrar, editarCuenta, cancelarOrden, cerrarOrden,
     portada, portadaHTML, ayuda, cerrarAyuda, buscarAdd, volverAdd, esSolo, perfil, nombre, guardarNombre, estadoPedidoHTML, esPedidoCocina, botonRegresarCocina, regresarACocina, enCocinaTag, bloqueaQuitar, bloqueaNota, tieneEnviado, ynqCant, confirmarYaNoQuiere, cancelarTodoPedido, quitarPedido, activas, activar, cobroDividido, hayParaCocina, botonCocinaHTML, mandarDesdeCobro,
-    filtro, abrirComanda, estado, noHay, cerrarCapa, nhCant, nhAgotar, confirmarNoHay, reponer, agotado, bloqueaAgotado, historial, cambiar, sync:() => Sync.run()
+    filtro, abrirComanda, estado, noHay, cerrarCapa, nhCant, nhAgotar, confirmarNoHay, reponer, agotado, bloqueaAgotado, historial, cambiar, cuentasPedidas, pintarAviso, sync:() => Sync.run()
   };
 })();
