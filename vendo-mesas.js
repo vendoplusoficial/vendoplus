@@ -72,7 +72,7 @@ window.VPMesas = (() => {
         </div>
         <div class="vp-floor-controls">
           <button class="btn ghost" onclick="VPMesas.reset()">Restablecer</button>
-          <button class="btn primary" onclick="VPMesas.save()">Guardar</button>
+          <button class="btn white" onclick="VPMesas.save()">Guardar</button>
         </div>` : ''}
     `, { dismissible:false, sheetClass:'vp-floor-sheet vp-media' + (animate ? ' vp-floor-enter' : '') });
 

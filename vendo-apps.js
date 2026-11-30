@@ -284,7 +284,7 @@
             (x.s ? '<small class="vpa-hint">' + esc(x.s) + '</small>' : '') + '</div>';
         }).join('') +
         '<div class="vpa-acts"><button class="btn ghost" onclick="VPApps.formulario(false)">Cancelar</button>' +
-        '<button class="btn primary vpa-btn" id="vpaGuardar" onclick="VPApps.conectar()">' + (conectada ? 'Guardar' : 'Enlazar') + '</button></div>' +
+        '<button class="btn ' + (conectada ? 'white' : 'primary') + ' vpa-btn" id="vpaGuardar" onclick="VPApps.conectar()">' + (conectada ? 'Guardar' : 'Enlazar') + '</button></div>' +
         '</div>';
     }
 

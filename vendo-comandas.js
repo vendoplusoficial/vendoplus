@@ -718,7 +718,7 @@ window.VPComandas = (() => {
           ${ufPermsRowHTML(f.perms, 'VPComandas.permisos()')}` : ''}
         </div>`,
       foot: `<button class="btn ghost" onclick="${u ? `VPComandas.area('${st.area}')` : 'VPComandas.volverAdd()'}">Cancelar</button>
-             <button class="btn primary" onclick="VPComandas.guardarUsuario()">${u ? 'Guardar cambios' : 'Agregar a ' + a.name}</button>`
+             <button class="btn ${u ? 'white' : 'primary'}" onclick="VPComandas.guardarUsuario()">${u ? 'Guardar cambios' : 'Agregar a ' + a.name}</button>`
     };
   }
   function permsParts() {
@@ -739,7 +739,7 @@ window.VPComandas = (() => {
             </label>`).join('')}
         </div>`,
       foot: `<button class="btn ghost" onclick="VPComandas.volverForm()">Cancelar</button>
-             <button class="btn primary" onclick="VPComandas.guardarPermisos()">Guardar permisos</button>`
+             <button class="btn white" onclick="VPComandas.guardarPermisos()">Guardar permisos</button>`
     };
   }
   function pintarFull() {
@@ -2165,7 +2165,7 @@ window.VPComandas = (() => {
       </div>
       <div class="sheet-actions">
         <button class="btn ghost block" onclick="VPComandas.perfil()">Cancelar</button>
-        <button class="btn primary block" onclick="VPComandas.guardarNombre()">Guardar</button>
+        <button class="btn white block" onclick="VPComandas.guardarNombre()">Guardar</button>
       </div>
     `, { dismissible:true });
   }

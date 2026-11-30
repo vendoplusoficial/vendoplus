@@ -273,7 +273,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
 
   body[data-section="history"] #view .search-box svg{ color:var(--sec-history); }
   body[data-section="history"] .filter-chip.active:not(.is-danger){
-    background:var(--sec-history); color:#fff; box-shadow:0 4px 10px rgba(37,211,102,0.3);
+    background:#ECEEF3; color:var(--ink); box-shadow:none;
   }
 
   body[data-section="sale"] .btn.primary{ color:#fff; }
@@ -1622,7 +1622,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     flex:1; border:none; background:none; padding:9px 6px; border-radius:999px;
     font-size:13.5px; font-weight:700; color:var(--ink-soft);
   }
-  .seg button.active{ background:var(--surface); color:var(--sec-stats-ink); box-shadow:0 1px 3px rgba(22,33,62,0.12); }
+  .seg button.active{ background:var(--surface); color:var(--ink); box-shadow:0 1px 3px rgba(22,33,62,0.12); }
   .chart-grid{ display:grid; gap:12px; margin-bottom:18px; }
   .chart-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:16px; }
   .chart-title{ font-size:13px; font-weight:600; color:var(--ink-soft); }
@@ -2143,17 +2143,17 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   body[data-section="products"] .btn.ghost{ border-color:var(--border); color:var(--ink); }
   body[data-section="menu"] .btn.primary{ background:var(--sec-menu); }
   .opt-card.active,
-  body[data-section="sale"] .opt-card.active{ border-color:var(--brand); background:var(--brand-soft); color:var(--brand-ink); }
-  .filter-chip.active{ background:var(--brand); color:#fff; box-shadow:0 4px 10px rgba(var(--brand-rgb),.28); }
+  body[data-section="sale"] .opt-card.active{ border-color:#D5DAE5; background:#ECEEF3; color:var(--ink); }
+  /* Lo seleccionado va en gris claro, no en verde (así lo pidió el usuario) */
+  .filter-chip.active{ background:#ECEEF3; color:var(--ink); box-shadow:none; }
   .section-title::before{ background:var(--brand); }
   .field input:focus, .field select:focus, .md-textarea:focus, .todo-add input:focus{ border-color:var(--brand); outline:none; }
-  .user-chip.active{ border-color:var(--brand); background:var(--brand-soft); }
+  .user-chip.active{ border-color:#D5DAE5; background:#ECEEF3; }
   .avatar-btn.active{ border-color:var(--brand); }
   .todo-item.done .todo-check{ background:var(--brand); border-color:var(--brand); }
   .todo-add button{ background:var(--brand); }
-  body[data-section="sale"] .chip.active{ color:#fff; }
-  .navbtn.active{ background:var(--brand-soft); color:var(--brand-ink); }
-  .navbtn.active[data-view="account"]{ background:var(--brand-soft); color:var(--brand-ink); }
+  .navbtn.active{ background:#ECEEF3; color:var(--ink); }
+  .navbtn.active[data-view="account"]{ background:#ECEEF3; color:var(--ink); }
   body[data-section="products"] #view .prod-row{ border-left-color:var(--sec-products); }
 
   /* ---------- Inicio ---------- */
@@ -2211,7 +2211,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   }
   .doc-opt b{ font-size:12.5px; }
   .doc-opt span:last-child{ font-size:10.5px; color:var(--ink-soft); font-weight:600; line-height:1.3; }
-  .doc-opt.active{ border-color:var(--brand); background:var(--brand-soft); box-shadow:0 0 0 3px rgba(var(--brand-rgb),.12); }
+  .doc-opt.active{ border-color:#D5DAE5; background:#ECEEF3; box-shadow:none; }
 
   /* ---------- Aviso de pedidos en Inicio y en el menú inferior ---------- */
   .navbtn{ position:relative; }
@@ -2443,7 +2443,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .origin-seg{ max-width:440px; }
   .origin-seg button{ display:inline-flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap; }
   .origin-seg button svg{ width:15px; height:15px; }
-  .origin-seg button.active{ color:var(--sec-stats-ink); }
+  .origin-seg button.active{ color:var(--ink); }
   .vbar.md{ background:var(--sec-menu); }
   body[data-section="stats"] #view .stat-card.md-stat{ border-top-color:var(--sec-menu); }
   .md-stat a{ color:var(--sec-menu-ink); font-weight:800; text-decoration:none; }
@@ -3173,7 +3173,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   @media (min-width:700px){ .page-back{ display:none; } }
   .navbtn.nav-pc{ display:none; }
   @media (min-width:700px){ .navbtn.nav-pc{ display:flex; } }
-  .navbtn.active[data-view="customers"], .navbtn.active[data-view="cash"], .navbtn.active[data-view="reports"]{ background:var(--brand-soft); color:var(--brand-ink); }
+  .navbtn.active[data-view="customers"], .navbtn.active[data-view="cash"], .navbtn.active[data-view="reports"]{ background:#ECEEF3; color:var(--ink); }
   body[data-section="customers"] h1.page-title::before, body[data-section="cash"] h1.page-title::before, body[data-section="reports"] h1.page-title::before{ background:var(--brand); }
 
   /* ---------- Inicio ---------- */
@@ -3365,7 +3365,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .cust-av{ background:var(--brand-soft) !important; color:var(--brand-ink); font-weight:800; font-size:14px !important; border-radius:50% !important; }
   .cust-av.big{ width:40px; height:40px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
   .acc-ico.cust-mini{ background:var(--surface-alt); color:var(--ink); font-weight:800; font-size:13px; border-radius:50%; }
-  .acc-row.picked{ background:var(--brand-soft); }
+  .acc-row.picked{ background:#ECEEF3; }
   .cust-info{ display:flex; flex-wrap:wrap; gap:6px; margin:-4px 0 14px; }
   .cust-info > *{ display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:700; color:var(--ink-soft); background:var(--surface); border:1px solid var(--border); border-radius:999px; padding:6px 11px; font-family:inherit; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .cust-info button{ color:var(--whatsapp-ink); background:#E3F8EA; border-color:#BDEFD0; cursor:pointer; }
@@ -4042,7 +4042,7 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .tool-btn{ width:52px; height:52px; border-radius:18px; border:1.5px solid var(--vp-line); background:#fff; color:var(--vp-navy); display:flex; align-items:center; justify-content:center; }
 .tool-btn:hover{ border-color:var(--vp-green); color:var(--vp-green-d); }
 .chip{ border-radius:999px; font-weight:800; padding:12px 22px; border-color:var(--vp-line); background:#fff; color:var(--vp-navy); }
-.chip.active{ background:var(--vp-green); border-color:var(--vp-green); color:#fff; box-shadow:0 6px 14px rgba(22,193,91,.3); }
+.chip.active{ background:#ECEEF3; border-color:#ECEEF3; color:var(--vp-navy); box-shadow:none; }
 .chip-row.sticky-index{ background:#fff; }
 .btn.primary,body[data-section] .btn.primary{ background:var(--vp-green); color:#fff; border-radius:999px; }
 .product-card{ border-radius:20px; }
@@ -4070,8 +4070,9 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
   .navbtn[data-view="sale"]{ order:3; } .navbtn[data-view="menu"]{ order:4; } .navbtn.vp-more{ order:5; display:flex; }
   .navbtn{ background:none !important; color:var(--vp-navy) !important; gap:5px; }
   .navbtn span:last-child{ font-size:11px; font-weight:700; }
-  .navbtn.active:not([data-view="sale"]) span:last-child{ color:var(--vp-green-d); }
-  .navbtn.active:not([data-view="sale"]) .navicon{ color:var(--vp-green-d); }
+  .navbtn.active:not([data-view="sale"]){ background:#ECEEF3 !important; border-radius:14px; }
+  .navbtn.active:not([data-view="sale"]) span:last-child{ color:var(--vp-navy); font-weight:800; }
+  .navbtn.active:not([data-view="sale"]) .navicon{ color:var(--vp-navy); }
   /* El + central = Nueva venta */
   .navbtn[data-view="sale"]{ justify-self:center; padding:0; }
   .navbtn[data-view="sale"] span:last-child{ display:none; }
@@ -4090,7 +4091,7 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
   .bottomnav{ background:#fff; gap:6px; padding:20px 10px; }
   .navbtn.vp-more{ display:none !important; }
   .navbtn{ color:var(--vp-mute) !important; border-radius:16px; }
-  .navbtn.active{ background:var(--vp-soft) !important; color:var(--vp-green-d) !important; }
+  .navbtn.active{ background:#ECEEF3 !important; color:var(--vp-navy) !important; }
   .navbtn[data-view="sale"]{ order:-1; margin-bottom:12px; background:var(--vp-green) !important; color:#fff !important; box-shadow:0 10px 22px rgba(22,193,91,.35); padding:14px 4px; }
   .navbtn[data-view="sale"].active{ background:var(--vp-green-d) !important; }
   .navbtn[data-view="sale"] .navicon svg{ stroke-width:2.6; }
@@ -4460,7 +4461,7 @@ body{ overflow-x:clip; overscroll-behavior-x:none; }
 @media (prefers-reduced-motion: reduce){ .svc-body.open{ animation:none; } .svc-dbl{ transition:none; } }
 .pay2 .quick-cash{ justify-content:center; }
 .pay2 .quick-cash .filter-chip, .pay2 .quick-cash .filter-chip.active{ background:#fff; color:var(--ink); border:1px solid var(--p2-line); font-weight:700; }
-.pay2 .quick-cash .filter-chip.active{ border-color:var(--brand); background:var(--brand-soft); }
+.pay2 .quick-cash .filter-chip.active{ border-color:#D5DAE5; background:#ECEEF3; }
 .pay2 .opt-card{ text-align:center; }
 .pay2 .co-extra{ display:grid !important; grid-template-columns:1fr 1fr; gap:10px; align-items:end; }
 .pay2 .co-extra .field{ margin:0 !important; min-width:0; display:flex; flex-direction:column; justify-content:flex-end; }
@@ -5191,7 +5192,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=14">
-<script src="vendo-mesas.js?v=15"></script>
+<script src="vendo-mesas.js?v=16"></script>
 <link rel="stylesheet" href="vendo-comandas.css?v=53">
 <style>
 .vp-err-card{ max-width:420px; margin:40px auto; padding:22px 20px; border:1px solid var(--border,#E8EBF2); border-radius:18px; background:#fff; display:flex; flex-direction:column; gap:10px; text-align:center; }
@@ -5202,7 +5203,7 @@ div.stf-row{ cursor:default; }
 .vp-err-bar span{ flex:1; }
 .vp-err-bar button{ border:none; border-radius:10px; padding:8px 12px; background:#19C15F; color:#fff; font:800 13px system-ui, sans-serif; }
 </style>
-<script src="vendo-comandas.js?v=66"></script>
+<script src="vendo-comandas.js?v=67"></script>
 <style>
 /* ===== LOGO NUEVO DE VENDO PLUS (V azul marino sobre blanco) =====
    El cuadrito del logo ahora es blanco y la V va en azul marino #01164F.
@@ -7479,7 +7480,7 @@ function editTodo(id){
     </div>
     <div class="sheet-actions">
       <button class="btn danger block" onclick="closeModal(); deleteTodo('${t.id}');">${icon('trash')} Eliminar</button>
-      <button class="btn primary block" onclick="saveTodoEdit('${t.id}')">Guardar</button>
+      <button class="btn white block" onclick="saveTodoEdit('${t.id}')">Guardar</button>
     </div>
   `, { dismissible:true });
   setTimeout(function(){
@@ -7887,7 +7888,7 @@ function openQtyPad(productId){
     <div class="sheet-actions">
       ${qtyPad.editing ? `<button class="btn danger" onclick="qpRemove()">${icon('trash')}</button>` : ''}
       <button class="btn ghost block" onclick="closeModal()">Cancelar</button>
-      <button class="btn primary block" onclick="qpSave()">${qtyPad.editing ? 'Guardar' : 'Agregar'}</button>
+      <button class="btn ${qtyPad.editing ? 'white' : 'primary'} block" onclick="qpSave()">${qtyPad.editing ? 'Guardar' : 'Agregar'}</button>
     </div>
   `, { dismissible:true });
   qpUpdate();
@@ -8160,7 +8161,7 @@ openQtyPad = function(productId){
     <input type="hidden" id="qpQty" value="${items[i].qty}">
     <div class="wh-actions">
       ${qtyPad.editing ? `<button class="btn danger" onclick="wheel=null; qpRemove()" aria-label="Quitar">${icon('trash')}</button>` : ''}
-      <button class="btn ${qtyPad.editing ? 'primary' : 'ghost'} block wh-ok" onclick="whQtyOk()">${qtyPad.editing ? 'Guardar' : 'Listo'}</button>
+      <button class="btn ${qtyPad.editing ? 'white' : 'ghost'} block wh-ok" onclick="whQtyOk()">${qtyPad.editing ? 'Guardar' : 'Listo'}</button>
     </div>
     <button type="button" class="wh-other" onclick="wheel=null; openQtyPadClassic('${productId}')">Escribir otra cantidad o por dinero</button>`), { dismissible:true });
   whMount(i);
@@ -8622,7 +8623,7 @@ function openLineEditor(i){
     <div class="sheet-actions">
       <button class="btn danger" onclick="removeLine(${i})">${icon('trash')}</button>
       <button class="btn ghost block" onclick="openCartSheet('cart')">Cancelar</button>
-      <button class="btn primary block" onclick="saveLineEditor()">Guardar</button>
+      <button class="btn white block" onclick="saveLineEditor()">Guardar</button>
     </div>
   `, { dismissible:true });
   leUpdate();
@@ -12327,7 +12328,7 @@ function openStockForm(productId, mode){
     </div>
     <div class="sheet-actions">
       <button class="btn ghost block" onclick="closeModal()">Cancelar</button>
-      <button class="btn primary block" onclick="saveStockForm('${p.id}')">Guardar</button>
+      <button class="btn white block" onclick="saveStockForm('${p.id}')">Guardar</button>
     </div>
   `, { dismissible:true });
   sfPreview(p.id);
@@ -12574,7 +12575,7 @@ function openCategoryForm(categoryId){
       <input id="cfColor" type="color" style="height:46px; padding:4px;" value="${editing ? editing.color : '#25D366'}">
       <div class="field-hint" style="color:var(--ink-soft);">Identifica la categoría en tus ventas y en tu catálogo.</div>
     </div>
-    <button class="btn primary block" onclick="saveCategoryForm('${editing ? editing.id : ''}')">${editing ? 'Guardar cambios' : 'Crear categoría'}</button>
+    <button class="btn ${editing ? 'white' : 'primary'} block" onclick="saveCategoryForm('${editing ? editing.id : ''}')">${editing ? 'Guardar cambios' : 'Crear categoría'}</button>
   `;
   openModal(html, { dismissible:true });
 }
@@ -12833,7 +12834,7 @@ function openProductForm(productId){
       <div class="field-hint" id="pfSizesHint">Cada tamaño tiene su propio precio: ${su.hint}, tú decides cuánto vale cada uno.</div>
     </div>
 
-    <button class="btn primary block" style="margin-top:18px;" onclick="saveProductForm('${editing ? editing.id : ''}')">${editing ? 'Guardar cambios' : 'Agregar producto'}</button>
+    <button class="btn ${editing ? 'white' : 'primary'} block" style="margin-top:18px;" onclick="saveProductForm('${editing ? editing.id : ''}')">${editing ? 'Guardar cambios' : 'Agregar producto'}</button>
   `;
   openModal(html, { dismissible:true });
   updateProductFormWarnings();
@@ -14568,7 +14569,7 @@ function openEditProfile(){
 
     <div class="sheet-actions">
       <button class="btn ghost block" onclick="closeModal()">Cancelar</button>
-      <button class="btn primary block" onclick="saveProfile()">Guardar cambios</button>
+      <button class="btn white block" onclick="saveProfile()">Guardar cambios</button>
     </div>
   `, { dismissible:true });
 }
@@ -14770,7 +14771,7 @@ function openBusinessHours(){
     ${hrsEditorHTML()}
     <div class="sheet-actions">
       ${bizHours() ? `<button class="btn ghost block" onclick="clearBusinessHours()">Quitar horario</button>` : `<button class="btn ghost block" onclick="closeModal()">Cancelar</button>`}
-      <button class="btn primary block" onclick="saveBusinessHours()">Guardar horario</button>
+      <button class="btn white block" onclick="saveBusinessHours()">Guardar horario</button>
     </div>
   `, { dismissible:true });
 }
@@ -14815,7 +14816,7 @@ function openBusinessForm(){
     </div>
     <div class="sheet-actions">
       <button class="btn ghost block" onclick="closeModal()">Cancelar</button>
-      <button class="btn primary block" onclick="saveBusinessForm()">Guardar</button>
+      <button class="btn white block" onclick="saveBusinessForm()">Guardar</button>
     </div>
   `, { dismissible:true });
 }
@@ -15057,7 +15058,7 @@ function openChangeEmail(){
     </div>
     <div class="sheet-actions">
       <button class="btn ghost block" onclick="openSecurity()">Cancelar</button>
-      <button class="btn primary block" onclick="saveNewEmail()">Guardar</button>
+      <button class="btn white block" onclick="saveNewEmail()">Guardar</button>
     </div>
   `, { dismissible:true });
   setTimeout(() => { const el = document.getElementById('neEmail'); if(el) el.focus(); }, 80);
@@ -15639,7 +15640,7 @@ function openOwnerPinSheet(){
         </div>
       </div>`,
     foot:`<button class="btn ghost" onclick="nuCancelar()">Cancelar</button>
-          <button class="btn primary" onclick="saveOwnerPin()">Guardar y continuar</button>`
+          <button class="btn white" onclick="saveOwnerPin()">Guardar y continuar</button>`
   });
 }
 
@@ -15978,7 +15979,7 @@ function openUserDetail(id){
       ${nipRecoveryNoteHTML(esDueno)}
       ${!esDueno ? `<button class="usd-del" onclick="usdIr(() => confirmDeleteUser('${u.id}'))">${icon('trash')} Eliminar usuario</button>` : ''}`,
     foot: `<button class="btn ghost" onclick="usdCerrar()">Volver</button>
-           <button class="btn primary" onclick="saveUserDetail('${u.id}')">Guardar</button>`
+           <button class="btn white" onclick="saveUserDetail('${u.id}')">Guardar</button>`
   });
 }
 /* Permisos de un usuario (pantalla aparte, se guardan al tocar cada uno) */
@@ -16111,7 +16112,7 @@ function openUserPhotoForm(id){
     </div>
     <div class="sheet-actions">
       <button class="btn ghost block" onclick="backToUser('${u.id}')">Cancelar</button>
-      <button class="btn primary block" onclick="saveUserPhoto('${u.id}')">Guardar</button>
+      <button class="btn white block" onclick="saveUserPhoto('${u.id}')">Guardar</button>
     </div>
   `, { dismissible:true });
 }
@@ -16200,7 +16201,7 @@ function openSetPinForm(id, mine){
     </div>
     <div class="sheet-actions">
       <button class="btn ghost block" onclick="backToUser('${u.id}')">Cancelar</button>
-      <button class="btn primary block" onclick="saveSetPin('${u.id}', ${esMio ? 'true' : 'false'})">Guardar NIP</button>
+      <button class="btn white block" onclick="saveSetPin('${u.id}', ${esMio ? 'true' : 'false'})">Guardar NIP</button>
     </div>
   `, { dismissible:true });
 }
@@ -16432,7 +16433,7 @@ function renderNipRecovery(){
     </div>
     <div class="sheet-actions">
       <button class="btn ghost block" onclick="closeNipRecovery()">Cancelar</button>
-      <button class="btn primary block" onclick="nipSaveNewPin()">Guardar NIP</button>
+      <button class="btn white block" onclick="nipSaveNewPin()">Guardar NIP</button>
     </div>
   `, { dismissible:true });
 }
@@ -17052,7 +17053,7 @@ function mdRenderPayForm(){
       </div>` : ''}
     <div class="sheet-actions">
       <button class="btn ghost block" onclick="closeModal()">Cancelar</button>
-      <button class="btn primary block" onclick="mdSavePay()" ${d.on === null ? 'disabled' : ''}>Guardar</button>
+      <button class="btn white block" onclick="mdSavePay()" ${d.on === null ? 'disabled' : ''}>Guardar</button>
     </div>
   `, { dismissible:true });
 }
@@ -17130,7 +17131,7 @@ function mdRenderDeliveryForm(){
     ` : ''}
     <div class="sheet-actions">
       <button class="btn ghost block" onclick="mdCloseDeliveryForm()">Cancelar</button>
-      <button class="btn primary block" id="mdDelSave" onclick="mdSaveDelivery()" ${(d.on === null || !pin) ? 'disabled' : ''}>Guardar</button>
+      <button class="btn white block" id="mdDelSave" onclick="mdSaveDelivery()" ${(d.on === null || !pin) ? 'disabled' : ''}>Guardar</button>
     </div>
     ${(d.on !== null && !pin) ? `<p class="md-del-falta">${icon('alert')} Marca en el mapa dónde está tu negocio para poder guardar.</p>` : ''}
   `, { dismissible:true });
@@ -17197,7 +17198,7 @@ function mdOpenDeliveryRates(){
     </div>
     <p>Si el cliente está más lejos, los kilómetros adicionales se cobran al precio promedio por kilómetro de la última tarifa.</p>
     <div class="sheet-actions">
-      <button type="button" class="btn primary block" onclick="mdSaveDeliveryRates()">Guardar</button>
+      <button type="button" class="btn white block" onclick="mdSaveDeliveryRates()">Guardar</button>
     </div>
   `, { dismissible:false });
 }
@@ -17398,7 +17399,7 @@ function mdRenderHoursForm(){
     ${cuerpo}
     <div class="sheet-actions">
       <button class="btn ghost block" onclick="closeModal()">Cancelar</button>
-      <button class="btn primary block" onclick="mdSaveHours()">Guardar horario</button>
+      <button class="btn white block" onclick="mdSaveHours()">Guardar horario</button>
     </div>
   `, { dismissible:true });
 }
@@ -17797,7 +17798,7 @@ function mdRenderColorForm(){
     <div class="md-preview" id="mdColorPreview">${mdColorPreviewHTML(pal, nombre)}</div>
     <div class="sheet-actions" style="margin-top:0;">
       <button class="btn ghost" onclick="mdPickColor('${MD_DEFAULT_COLOR}')">Restablecer</button>
-      <button class="btn primary" onclick="mdSaveColor()">Guardar color</button>
+      <button class="btn white" onclick="mdSaveColor()">Guardar color</button>
     </div>
   `, { dismissible:true });
 }
@@ -17854,16 +17855,33 @@ function mdOpenWhatsappForm(){
     <p class="sheet-text" style="margin-bottom:16px;">A este número llegarán los pedidos de tu Tienda digital. Debe tener WhatsApp.</p>
     <div class="field">
       <label for="mdWaCountry">País</label>
-      <select id="mdWaCountry">
+      <select id="mdWaCountry" onchange="mdWaLimit()">
         ${COUNTRIES.map(c => `<option value="${c.code}" ${c.code === w.country ? 'selected' : ''}>${c.name} (${c.dial})</option>`).join('')}
       </select>
     </div>
     <div class="field" id="mdWaField">
       <label for="mdWaNumber">Número de WhatsApp</label>
-      <input id="mdWaNumber" type="tel" inputmode="numeric" maxlength="16" placeholder="Ej. 981 123 4567" value="${escapeHtml(w.number)}">
+      <input id="mdWaNumber" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="${countryOf(w.country).digits + 6}" placeholder="${countryOf(w.country).digits} números" value="${escapeHtml(w.number)}" oninput="mdWaLimit()">
     </div>
-    <button class="btn primary block" onclick="mdSaveWhatsapp()">Guardar número</button>
+    <div class="sheet-actions">
+      <button class="btn white block" onclick="mdSaveWhatsapp()">Guardar número</button>
+    </div>
   `, { dismissible:true });
+  mdWaLimit();
+}
+/* Solo números y exactamente los dígitos del país (México: 10). No deja escribir de más. */
+function mdWaLimit(){
+  const sel = document.getElementById('mdWaCountry'), inp = document.getElementById('mdWaNumber');
+  if(!sel || !inp) return;
+  const c = countryOf(sel.value), n = c.digits;
+  /* maxlength con holgura para que al pegar "+52 981 123 4567" se le quite la lada */
+  inp.maxLength = n + 6;
+  inp.placeholder = n + ' números';
+  let d = inp.value.replace(/\D/g, '');
+  const lada = String(c.dial).replace(/\D/g, '');
+  if(d.length > n && lada && d.startsWith(lada)) d = d.slice(lada.length);
+  const limpio = d.slice(0, n);
+  if(inp.value !== limpio) inp.value = limpio;
 }
 function mdSaveWhatsapp(){
   if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return;
@@ -18727,7 +18745,7 @@ openBusinessForm = function(){
 
     <div class="sheet-actions">
       <button class="btn ghost block" onclick="closeModal()">Cancelar</button>
-      <button class="btn primary block" onclick="saveBusinessForm()">Guardar</button>
+      <button class="btn white block" onclick="saveBusinessForm()">Guardar</button>
     </div>
   `, { dismissible:true });
 };
@@ -19593,7 +19611,7 @@ function mdiRenderLineEditor(){
     <div class="sheet-actions">
       ${e.i >= 0 ? `<button class="btn danger" onclick="mdiRemoveLine()">${icon('trash')}</button>` : ''}
       <button class="btn ghost block" onclick="mdiLe=null; mdiOpen('${e.id}')">Cancelar</button>
-      <button class="btn primary block" onclick="mdiSaveLine()">Guardar</button>
+      <button class="btn white block" onclick="mdiSaveLine()">Guardar</button>
     </div>
   `, { dismissible:false });
 }
@@ -22513,7 +22531,7 @@ function openCustomerForm(id, returnTo){
     </div>
     <div class="sheet-actions">
       <button class="btn ghost block" onclick="custFormBack()">Cancelar</button>
-      <button class="btn primary block" onclick="saveCustomerForm('${c ? c.id : ''}')">${c ? 'Guardar' : 'Agregar cliente'}</button>
+      <button class="btn ${c ? 'white' : 'primary'} block" onclick="saveCustomerForm('${c ? c.id : ''}')">${c ? 'Guardar' : 'Agregar cliente'}</button>
     </div>
   `, { dismissible:true });
   setTimeout(() => { const el = document.getElementById('cuName'); if(el && !c) el.focus(); }, 80);
@@ -23247,7 +23265,7 @@ function openCashMove(type){
     </div>
     <div class="sheet-actions">
       ${type === 'salida' ? `<button class="btn ghost block" onclick="openExpenseForm()">${icon('wallet')} Es un gasto</button>` : `<button class="btn ghost block" onclick="closeModal()">Cancelar</button>`}
-      <button class="btn primary block" onclick="saveCashMove('${type}')">Guardar</button>
+      <button class="btn white block" onclick="saveCashMove('${type}')">Guardar</button>
     </div>
   `, { dismissible:true });
   setTimeout(() => { const e = document.getElementById('cmAmount'); if(e) e.focus(); }, 80);
@@ -23472,7 +23490,7 @@ function openExpenseForm(prefill){
     </div>
     <div class="sheet-actions">
       <button class="btn ghost block" onclick="closeModal()">Cancelar</button>
-      <button class="btn primary block" onclick="saveExpense()">${icon('check')} Guardar gasto</button>
+      <button class="btn white block" onclick="saveExpense()">${icon('check')} Guardar gasto</button>
     </div>
   `, { dismissible:true });
   setTimeout(() => { const e = document.getElementById('exAmount'); if(e) e.focus(); }, 80);
@@ -28764,7 +28782,7 @@ function mdRenderBannerForm(){
 
     <div class="sheet-actions">
       <button class="btn ghost block" onclick="closeModal()">Cancelar</button>
-      <button class="btn primary block" onclick="mdSaveBanner()">Guardar</button>
+      <button class="btn white block" onclick="mdSaveBanner()">Guardar</button>
     </div>
   `, { dismissible:true });
 }
@@ -28928,7 +28946,7 @@ function mdRenderDesignForm(){
     </div>
     <div class="sheet-actions">
       <button class="btn ghost block" onclick="closeModal()">Cancelar</button>
-      <button class="btn primary block" onclick="mdSaveDesign(false)">Guardar diseño</button>
+      <button class="btn white block" onclick="mdSaveDesign(false)">Guardar diseño</button>
     </div>
     ${cfg.active ? `<button class="btn ghost block" style="margin-top:8px;" onclick="mdSaveDesign(true)">${icon('external')} Guardar y ver mi menú</button>` : ''}
   `, { dismissible:true });
@@ -30223,7 +30241,7 @@ window.VP_PROMOS_IMG = {
 };
 </script>
 <script src="vendo-premium.js?v=20261129b"></script>
-<script src="vendo-apps.js?v=20261125a"></script>
+<script src="vendo-apps.js?v=20261130"></script>
 
 </body>
 </html>

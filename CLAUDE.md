@@ -245,3 +245,13 @@ El usuario pidió las dos pantallas así; respétalo.
   "Ver ventas anteriores / Ver todas las fechas" (Historial) y "Ver estas fechas".
 - El dibujo de la pantalla vacía de **Caja** en Comandas (`img/vacio-caja.webp?v=3`)
   ya es gris con fondo blanco: al usuario no le gustó en verde.
+- **Todos los botones de "Guardar" son blancos** (`.btn.white`). Si el mismo botón dice
+  "Agregar…" / "Crear…" cuando es nuevo, va verde en ese caso y blanco al editar
+  (p. ej. `btn ${editing ? 'white' : 'primary'}`). Botones nuevos de guardar: blancos.
+- **Lo seleccionado va en gris claro `#ECEEF3`, no en verde**: el menú de abajo
+  (`.navbtn.active`), `.filter-chip.active`, `.chip.active`, `.acc-row.picked`,
+  `.opt-card.active`, `.doc-opt.active`, `.user-chip.active`; y "Todo / En caja / Tienda
+  digital" (`.seg`) con letra oscura. El `+` verde de Nueva venta se queda verde.
+- **WhatsApp del negocio** (`mdOpenWhatsappForm`): "Guardar número" va abajo
+  (`.sheet-actions`) y el número solo acepta los dígitos del país (México: 10) con
+  `mdWaLimit()`; si pegan "+52 …" le quita la lada.
