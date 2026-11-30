@@ -288,5 +288,16 @@ la más alta en azul fuerte con su monto), `vzDonutHTML` (dona + leyenda con mon
   verde, rojo), validada para daltonismo. No la cicles ni la reordenes; el texto siempre
   en `--ink` / `--ink-soft`, nunca del color de la serie.
 - Donas: Cómo te pagaron, Por tipo de servicio, Por categoría (más de 7 → "Otras").
-- Tarjetas de arriba (`.vz-kpi`): rayita de color y el cambio vs el periodo anterior.
+- Tarjetas de arriba (`.vz-kpi`): SIN rayita de color (el usuario la quitó) y con el cambio
+  vs el periodo anterior. `statsDelta` ya no pone "igual" ni "nuevo" (el usuario los quitó).
+- Las tarjetas de Estadísticas ya NO llevan la raya verde arriba (`border-top` de `.card`).
+- Orden de la pantalla: título con el botón **Detalles** arriba a la derecha
+  (`.vz-detail-btn`, abre/cierra `#statsDetail`; ya no existe el botón "Ver estadísticas
+  detalladas" abajo), Todo/En caja/Tienda digital, el **filtro de fechas arriba**
+  (`.vz-period`), Días/Semanas/Meses y la **gráfica chiquita** (`#vzMini`).
+- **Gráfica en pantalla completa** (`#vzFs`, `vzFsOpen` / `vzFsClose`): se abre
+  **deslizando hacia arriba** sobre la gráfica chiquita (o tocando la rayita / "Desliza hacia
+  arriba"). Arriba "<" para regresar (también se cierra deslizando hacia abajo o con Esc).
+  Flechas ‹ › cambian entre **Barras, Línea (tipo trading, `vzLineHTML`) y Pastel**. Abajo,
+  la lista de cada día/semana/mes (tocar uno lo elige).
 - La gráfica de horas de la Tienda digital (`md-charts`) NO se cambió.

@@ -266,8 +266,6 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   body[data-section="stats"] #view .section-title::before{ background:var(--sec-stats); }
   body[data-section="products"] #view .section-title::before{ background:var(--sec-products); }
 
-  body[data-section="stats"] #view .stat-card,
-  body[data-section="stats"] #view .card{ border-top:3px solid var(--sec-stats); }
   body[data-section="history"] #view .card{ border-top:3px solid var(--sec-history); }
   body[data-section="products"] #view .prod-row{ border-left:3px solid var(--sec-products); }
 
@@ -1708,7 +1706,6 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .vz-hb-sub{ display:block; margin-top:4px; font-size:11.5px; font-weight:500; color:var(--ink-soft); }
   /* Tarjetas de arriba: rayita de color y cambio vs el periodo anterior */
   .stat-card.vz-kpi{ position:relative; overflow:hidden; }
-  .stat-card.vz-kpi::before{ content:""; position:absolute; left:0; top:14px; bottom:14px; width:4px; border-radius:0 4px 4px 0; background:var(--kc, #257de0); }
   .vz-kpi-d{ display:flex; align-items:center; gap:6px; margin-top:6px; flex-wrap:wrap; }
   .vz-kpi-d > span:last-child{ font-size:11px; font-weight:600; color:var(--ink-soft); }
   .stat-card.vz-ring-card{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
@@ -1716,6 +1713,60 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .vz-pair{ display:grid; grid-template-columns:1fr; gap:0 16px; }
   @media (min-width:900px){ .vz-pair{ grid-template-columns:1fr 1fr; } }
   @media (max-width:360px){ .vz-donut{ width:112px; height:112px; } .vz-donut-wrap{ gap:12px; } }
+  /* Gráfica chiquita: se abre en grande deslizando hacia arriba */
+  .vz-mini{ position:relative; padding:10px 16px 6px; }
+  .vz-grab{ display:flex; justify-content:center; width:100%; padding:2px 0 10px; border:0; background:none; cursor:pointer; }
+  .vz-grab span{ width:40px; height:5px; border-radius:999px; background:#D9DEE8; }
+  .vz-small .vz-plot, .vz-small .vz-y{ height:110px; }
+  .vz-hint{ display:flex; align-items:center; justify-content:center; gap:6px; width:100%; margin-top:8px; padding:8px 0 6px; border:0; background:none; font:inherit; font-size:12px; font-weight:600; color:var(--ink-soft); cursor:pointer; }
+  .vz-hint svg{ width:15px; height:15px; animation:vzBob 1.6s ease-in-out infinite; }
+  @keyframes vzBob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-3px); } }
+  @media (prefers-reduced-motion: reduce){ .vz-hint svg{ animation:none; } }
+  /* Pantalla completa */
+  .vz-fs{ position:fixed; top:0; left:0; z-index:450; display:none; width:calc(100vw / var(--z,1)); height:calc(100dvh / var(--z,1)); zoom:var(--z); background:var(--surface,#fff); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+  .vz-fs.show{ display:block; animation:vzFsIn .3s cubic-bezier(.22,1,.36,1) both; }
+  .vz-fs.hiding{ animation:vzFsOut .22s ease both; }
+  @keyframes vzFsIn{ from{ transform:translateY(60px); opacity:0; } to{ transform:none; opacity:1; } }
+  @keyframes vzFsOut{ to{ transform:translateY(60px); opacity:0; } }
+  @media (prefers-reduced-motion: reduce){ .vz-fs.show, .vz-fs.hiding{ animation:none; } }
+  body.vz-fs-open{ overflow:hidden; }
+  .vz-fs-in{ max-width:760px; margin:0 auto; padding:max(14px, env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom)); }
+  .vz-fs-top{ display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+  .vz-fs-top > b{ flex:1; font-size:20px; font-weight:800; color:var(--ink); }
+  .vz-fs-back{ flex:none; width:42px; height:42px; border-radius:13px; border:0; background:var(--surface-alt,#EEF0F7); color:var(--ink); display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+  .vz-fs-back svg{ width:20px; height:20px; }
+  .vz-fs-total{ display:flex; flex-direction:column; align-items:flex-end; font-size:15px; font-weight:800; color:var(--ink); }
+  .vz-fs-total small{ font-size:11px; font-weight:600; color:var(--ink-soft); }
+  .vz-fs-kpi{ margin:4px 0 14px; }
+  .vz-fs-kpi > span{ font-size:13px; font-weight:600; color:var(--ink-soft); }
+  .vz-fs-kpi > div{ display:flex; align-items:center; gap:10px; margin-top:2px; }
+  .vz-fs-kpi b{ font-size:32px; font-weight:800; color:var(--ink); letter-spacing:-.6px; }
+  .vz-fs-type{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+  .vz-fs-type > button{ flex:none; width:42px; height:42px; border-radius:50%; border:1.5px solid var(--border); background:var(--surface,#fff); color:var(--ink); display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+  .vz-fs-type > button svg{ width:19px; height:19px; }
+  .vz-fs-type > button:active{ transform:scale(.94); }
+  .vz-fs-type > div{ display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .vz-fs-type > div b{ font-size:15px; font-weight:800; color:var(--ink); }
+  .vz-dots{ display:flex; gap:6px; }
+  .vz-dots i{ width:6px; height:6px; border-radius:50%; background:#D9DEE8; }
+  .vz-dots i.on{ width:18px; border-radius:999px; background:var(--ink); }
+  .vz-fs-chart{ border:1px solid var(--border); border-radius:20px; padding:18px 14px 14px; min-height:300px; display:flex; flex-direction:column; justify-content:center; }
+  .vz-big .vz-plot, .vz-big .vz-y{ height:min(46vh, 340px); }
+  .vz-line{ display:block; width:100%; height:auto; }
+  .vz-lt{ font-size:10.5px; font-weight:600; fill:#6B7592; font-family:inherit; }
+  .vz-lt-on{ fill:#fff; font-weight:700; }
+  .vz-lt-sel{ fill:#16213E; font-weight:800; }
+  .vz-donut-big{ flex-direction:column; gap:20px; }
+  .vz-donut-big .vz-donut{ width:min(62vw, 240px); height:min(62vw, 240px); }
+  .vz-donut-big .vz-donut-c b{ font-size:24px; }
+  .vz-donut-big .vz-legend{ width:100%; max-width:none; }
+  .vz-fs-list{ margin-top:16px; border:1px solid var(--border); border-radius:18px; overflow:hidden; }
+  .vz-fs-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; padding:12px 14px; border:0; border-top:1px solid var(--border); background:none; font:inherit; text-align:left; cursor:pointer; }
+  .vz-fs-row:first-child{ border-top:0; }
+  .vz-fs-row span{ font-size:13.5px; font-weight:600; color:var(--ink); }
+  .vz-fs-row span small{ display:block; font-size:11.5px; font-weight:500; color:var(--ink-soft); }
+  .vz-fs-row b{ font-size:14px; font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .vz-fs-row.on{ background:#F1F6FE; }
 
   /* =========================================================
      BLOQUE NUEVO — MENÚ DIGITAL
@@ -4005,10 +4056,16 @@ body.dm-feed #dmRoot, body.dm-feed .dm-cartbar{ display:none !important; }
     .sd-cara-txt b{ font-size:15px; }
   }
 
-  .stats-detail-btn{ margin-top:26px; display:flex; align-items:center; justify-content:center; gap:8px; }
-  .stats-detail-btn .sdb-chev{ display:flex; transition:transform .2s ease; }
-  .stats-detail-btn .sdb-chev svg{ width:18px; height:18px; }
-  .stats-detail-btn[aria-expanded="true"] .sdb-chev{ transform:rotate(180deg); }
+  /* Estadísticas: botón de detalles arriba a la derecha */
+  .vz-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .vz-head .page-title{ margin-bottom:0; }
+  .vz-detail-btn{ flex:none; display:inline-flex; align-items:center; gap:6px; height:38px; padding:0 14px; border-radius:999px; border:1.5px solid var(--border); background:var(--surface,#fff); color:var(--ink); font:inherit; font-size:13.5px; font-weight:700; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .vz-detail-btn svg{ width:16px; height:16px; }
+  .vz-detail-btn[aria-expanded="true"]{ background:var(--ink); border-color:var(--ink); color:#fff; }
+  .vz-detail-btn:active{ transform:scale(.96); }
+  .vz-period{ margin:0 0 14px; }
+  @media (max-width:899px){ #statsCharts + * , .stats-top .stats-right{ margin-top:12px; } }
+  .stats-detail{ margin-top:22px; }
   .stats-detail[hidden]{ display:none; }
 
   /* Pedido pendiente de pago */
@@ -11740,7 +11797,7 @@ function deleteSale(saleId){
 function renderStats(){
   const ver = can('verGanancias');
   const head = `
-    <h1 class="page-title">Estadísticas</h1>
+    <div class="vz-head"><h1 class="page-title">Estadísticas</h1>${visibleSales().some(s => !s.cancelled) ? `<button type="button" class="vz-detail-btn" id="statsDetailBtn" aria-expanded="${statsDetailOpen}" onclick="toggleStatsDetail()">${icon('chart')}<span class="sdb-txt">${statsDetailOpen ? 'Ocultar detalles' : 'Detalles'}</span></button>` : ''}</div>
     <p class="page-sub">${can('verTodasVentas') ? 'Tus ventas, ganancias y gastos del periodo que elijas' : 'Las ventas que tú cobraste en el periodo que elijas'}</p>`;
   if(!visibleSales().some(s => !s.cancelled)){
     return head + `
@@ -11809,17 +11866,16 @@ function renderStats(){
   }catch(e){ dormidos = []; }
 
   return head + `
-    <div class="section-title">Gráficas</div>
+    <div class="vz-period">${salesPeriodFilterHTML()}</div>
     <div class="stats-top">
       <div class="stats-left"><div id="statsCharts">${statsChartsHTML()}</div></div>
       <div class="stats-right">
-        ${salesPeriodFilterHTML()}
         <div class="stat-grid stats-row">
           ${ver ? `
-        <div class="stat-card vz-kpi" style="--kc:#00b894"><div class="stat-label">Ganancia</div><div class="stat-value" style="${d.prof.profit < 0 ? 'color:var(--accent-2);' : ''}">${formatMoney(d.prof.profit)}</div><div class="vz-kpi-d">${statsDelta(d.prof.profit, ant.profit)}<span>vs ${escapeHtml(antNombre)}</span></div></div>
+        <div class="stat-card vz-kpi"><div class="stat-label">Ganancia</div><div class="stat-value" style="${d.prof.profit < 0 ? 'color:var(--accent-2);' : ''}">${formatMoney(d.prof.profit)}</div><div class="vz-kpi-d">${statsDelta(d.prof.profit, ant.profit)}<span>vs ${escapeHtml(antNombre)}</span></div></div>
 ` : ''}
-      <div class="stat-card vz-kpi" style="--kc:#257de0"><div class="stat-label">Ventas netas</div><div class="stat-value">${formatMoney(d.net)}</div><div class="vz-kpi-d">${statsDelta(d.net, ant.net)}<span>vs ${escapeHtml(antNombre)}</span></div></div>
-      <div class="stat-card vz-kpi" style="--kc:#f47230"><div class="stat-label">Pedidos</div><div class="stat-value">${d.orders.length}</div><div class="vz-kpi-d">${statsDelta(d.orders.length, ant.pedidos)}<span>promedio ${formatMoney(ticket)}</span></div></div>
+      <div class="stat-card vz-kpi"><div class="stat-label">Ventas netas</div><div class="stat-value">${formatMoney(d.net)}</div><div class="vz-kpi-d">${statsDelta(d.net, ant.net)}<span>vs ${escapeHtml(antNombre)}</span></div></div>
+      <div class="stat-card vz-kpi"><div class="stat-label">Pedidos</div><div class="stat-value">${d.orders.length}</div><div class="vz-kpi-d">${statsDelta(d.orders.length, ant.pedidos)}<span>promedio ${formatMoney(ticket)}</span></div></div>
         </div>
       </div>
     </div>
@@ -11847,9 +11903,6 @@ function renderStats(){
 
     ${!d.all.length && !d.exps.length ? `
       <div class="empty-state">${illustration('chartEmpty')}<div class="empty-title">Sin ventas en este periodo</div><div class="empty-text">Toca el filtro de arriba y elige otras fechas.</div></div>` : `
-    <button type="button" class="btn ghost block stats-detail-btn" id="statsDetailBtn" aria-expanded="${statsDetailOpen}" onclick="toggleStatsDetail()">
-      <span class="sdb-txt">${statsDetailOpen ? 'Ocultar estadísticas detalladas' : 'Ver estadísticas detalladas'}</span><span class="sdb-chev">${icon('chevronDown')}</span>
-    </button>
     <div id="statsDetail" class="stats-detail" ${statsDetailOpen ? '' : 'hidden'}>
 
     <div class="section-title">¿Cómo vas?</div>
@@ -11971,11 +12024,10 @@ function statsDelta(ahora, antes, opts){
   opts = opts || {};
   ahora = Number(ahora) || 0; antes = Number(antes) || 0;
   if(Math.abs(antes) < 0.004){
-    if(Math.abs(ahora) < 0.004) return '<span class="sd-chip flat">igual</span>';
-    return '<span class="sd-chip up">nuevo</span>';
+    return '';
   }
   const pct = (ahora - antes) / Math.abs(antes) * 100;
-  if(Math.abs(pct) < 0.5) return '<span class="sd-chip flat">igual</span>';
+  if(Math.abs(pct) < 0.5) return '';
   const sube = pct > 0;
   /* En los gastos, subir es malo: se puede invertir el color. */
   const bueno = opts.menosEsMejor ? !sube : sube;
@@ -12053,8 +12105,9 @@ function toggleStatsDetail(){
   if(box) box.hidden = !statsDetailOpen;
   if(btn){
     btn.setAttribute('aria-expanded', String(statsDetailOpen));
-    const t = btn.querySelector('.sdb-txt'); if(t) t.textContent = statsDetailOpen ? 'Ocultar estadísticas detalladas' : 'Ver estadísticas detalladas';
+    const t = btn.querySelector('.sdb-txt'); if(t) t.textContent = statsDetailOpen ? 'Ocultar detalles' : 'Detalles';
   }
+  if(statsDetailOpen && box) setTimeout(() => { try{ box.scrollIntoView({ behavior:'smooth', block:'start' }); }catch(e){} }, 60);
 }
 
 /* ---------- Ganancia neta ----------
@@ -12146,7 +12199,7 @@ function vzDonutHTML(items, o){
     const seg = `<circle cx="60" cy="60" r="${R}" fill="none" stroke="${col}" stroke-width="16" stroke-dasharray="${Math.max(0.01, len - gap)} ${C}" stroke-dashoffset="${-off}"><title>${escapeHtml(it.name)}: ${(o.fmt || formatMoney)(it.value)} (${vzPct(it.value, tot)}%)</title></circle>`;
     off += len; it._c = col; return seg;
   }).join('');
-  return `<div class="vz-donut-wrap">
+  return `<div class="vz-donut-wrap ${o.big ? 'vz-donut-big' : ''}">
     <div class="vz-donut">
       <svg viewBox="0 0 120 120" role="img" aria-label="${escapeHtml(o.label || '')}"><g transform="rotate(-90 60 60)"><circle cx="60" cy="60" r="${R}" fill="none" stroke="#EEF1F6" stroke-width="16"/>${arcs}</g></svg>
       <div class="vz-donut-c"><b>${o.center != null ? o.center : vzShort(tot)}</b><span>${o.centerSub || 'Total'}</span></div>
@@ -12229,33 +12282,161 @@ function statsChartsHTML(){
   const n = rows.length;
   const sel = (statsSel !== null && statsSel < n) ? statsSel : n - 1;
   const cur = rows[sel];
-
-  const prev = sel > 0 ? rows[sel - 1] : null;
-  let delta = '';
-  if(prev && prev.total > 0.004){
-    const pc = Math.round((cur.total - prev.total) / prev.total * 100);
-    delta = `<div class="chart-delta ${pc < 0 ? 'down' : 'up'}">${pc < 0 ? '↓' : '↑'} ${pc > 0 ? '+' : ''}${pc}%</div>`;
-  }
-
   return `
     <div class="seg" role="tablist" aria-label="Periodo">
       ${STATS_PERIODS.map(p => `<button role="tab" aria-selected="${p.id === statsPeriod}" class="${p.id === statsPeriod ? 'active' : ''}" onclick="setStatsPeriod('${p.id}')">${p.label}</button>`).join('')}
     </div>
-    <div class="chart-grid">
-      <div class="card">
-        <div class="chart-head">
-          <div><div class="chart-title chart-title-lg">Resumen</div><div class="chart-sub">${cur.long}</div></div>
-          <div class="chart-right"><div class="chart-sub" style="margin:0;">Ventas · ${cur.count} pedido${cur.count === 1 ? '' : 's'}</div><div class="chart-value">${formatMoney(cur.total)}</div>${delta}</div>
-        </div>
-        ${vzColumnsHTML(rows.map(r => ({ label:r.label, value:r.total, long:r.long })), { sel, tap:'selectStatsBucket', avg:true, cls:'vz-main' })}
+    <div class="card vz-mini" id="vzMini">
+      <button type="button" class="vz-grab" onclick="vzFsOpen()" aria-label="Ver la gráfica en pantalla completa"><span></span></button>
+      <div class="chart-head">
+        <div><div class="chart-title chart-title-lg">Ventas</div><div class="chart-sub">${cur.long}</div></div>
+        <div class="chart-right"><div class="chart-value">${formatMoney(cur.total)}</div>${vzDeltaHTML(rows, sel)}</div>
       </div>
+      ${vzColumnsHTML(rows.map(r => ({ label:r.label, value:r.total, long:r.long })), { sel, tap:'selectStatsBucket', cls:'vz-small' })}
+      <button type="button" class="vz-hint" onclick="vzFsOpen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg><span>Desliza hacia arriba para verla en grande</span></button>
     </div>
   `;
+}
+/* Cambio contra la columna anterior (solo si hay con qué comparar) */
+function vzDeltaHTML(rows, sel){
+  const prev = sel > 0 ? rows[sel - 1] : null, cur = rows[sel];
+  if(!prev || prev.total <= 0.004) return '';
+  const pc = Math.round((cur.total - prev.total) / prev.total * 100);
+  if(!pc) return '';
+  return `<div class="chart-delta ${pc < 0 ? 'down' : 'up'}">${pc < 0 ? '↓' : '↑'} ${pc > 0 ? '+' : ''}${pc}%</div>`;
 }
 function refreshStatsCharts(){
   const el = document.getElementById('statsCharts');
   if(el) el.innerHTML = statsChartsHTML();
+  if(vzFsOn) vzFsPaint();
 }
+
+/* ---------- Gráfica en pantalla completa ----------
+   Se abre deslizando hacia arriba la gráfica chiquita (o tocando la
+   rayita / "Desliza hacia arriba"). Arriba: "<" para regresar. Las
+   flechas ‹ › cambian entre Barras, Línea (tipo trading) y Pastel. */
+const VZ_FS_TYPES = ['Barras', 'Línea', 'Pastel'];
+let vzFsOn = false, vzFsType = 0;
+function vzFsEl(){
+  let el = document.getElementById('vzFs');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'vzFs'; el.className = 'vz-fs';
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Gráfica de ventas');
+    document.body.appendChild(el);
+    /* Deslizar hacia abajo desde arriba también la cierra */
+    let t0 = null;
+    el.addEventListener('touchstart', e => { t0 = el.scrollTop <= 0 && !e.target.closest('.vz-fs-chart') ? e.touches[0].clientY : null; }, { passive:true });
+    el.addEventListener('touchmove', e => { if(t0 != null && e.touches[0].clientY - t0 > 90){ t0 = null; vzFsClose(); } }, { passive:true });
+  }
+  return el;
+}
+function vzFsOpen(){
+  if(vzFsOn) return;
+  vzFsOn = true;
+  const el = vzFsEl();
+  vzFsPaint();
+  el.classList.remove('hiding'); el.classList.add('show');
+  document.body.classList.add('vz-fs-open');
+  try{ vibrate(10); }catch(e){}
+}
+function vzFsClose(){
+  if(!vzFsOn) return;
+  vzFsOn = false;
+  const el = vzFsEl();
+  el.classList.add('hiding');
+  document.body.classList.remove('vz-fs-open');
+  setTimeout(() => { if(!vzFsOn){ el.classList.remove('show', 'hiding'); el.innerHTML = ''; } }, 220);
+  const c = document.getElementById('statsCharts'); if(c) c.innerHTML = statsChartsHTML();
+}
+function vzFsPaint(){ const el = vzFsEl(); const y = el.scrollTop; el.innerHTML = withSalesOrigin(vzFsInnerHTML); el.scrollTop = y; }
+function vzFsShift(d){ vzFsType = (vzFsType + d + VZ_FS_TYPES.length) % VZ_FS_TYPES.length; try{ vibrate(8); }catch(e){} vzFsPaint(); }
+function vzFsSel(i){ statsSel = i; try{ vibrate(8); }catch(e){} vzFsPaint(); }
+function vzFsPeriod(p){ statsPeriod = p; statsSel = null; try{ vibrate(8); }catch(e){} vzFsPaint(); }
+function vzFsInnerHTML(){
+  const rows = buildStatsBuckets(visibleSales().filter(s => !s.cancelled), statsPeriod);
+  const n = rows.length;
+  const sel = (statsSel !== null && statsSel < n) ? statsSel : n - 1;
+  const cur = rows[sel];
+  const tot = rows.reduce((a, r) => a + r.total, 0);
+  const tipo = VZ_FS_TYPES[vzFsType];
+  let chart;
+  if(vzFsType === 0) chart = vzColumnsHTML(rows.map(r => ({ label:r.label, value:r.total, long:r.long })), { sel, tap:'vzFsSel', avg:true, cls:'vz-big' });
+  else if(vzFsType === 1) chart = vzLineHTML(rows, sel);
+  else chart = vzDonutHTML(rows.map((r, i) => ({ name:r.long, value:r.total, color:VZ_COLORS[i % VZ_COLORS.length] })), { label:'Ventas', centerSub:'en total', big:true });
+  return `<div class="vz-fs-in">
+    <div class="vz-fs-top">
+      <button type="button" class="vz-fs-back" onclick="vzFsClose()" aria-label="Regresar">${icon('chevronLeft')}</button>
+      <b>Ventas</b>
+      <span class="vz-fs-total">${formatMoney(tot)}<small>en ${n} ${STATS_PERIODS.find(p => p.id === statsPeriod).label.toLowerCase()}</small></span>
+    </div>
+    <div class="seg" role="tablist" aria-label="Periodo">
+      ${STATS_PERIODS.map(p => `<button role="tab" aria-selected="${p.id === statsPeriod}" class="${p.id === statsPeriod ? 'active' : ''}" onclick="vzFsPeriod('${p.id}')">${p.label}</button>`).join('')}
+    </div>
+    <div class="vz-fs-kpi">
+      <span>${escapeHtml(cur.long)} · ${cur.count} pedido${cur.count === 1 ? '' : 's'}</span>
+      <div><b>${formatMoney(cur.total)}</b>${vzDeltaHTML(rows, sel)}</div>
+    </div>
+    <div class="vz-fs-type">
+      <button type="button" onclick="vzFsShift(-1)" aria-label="Gráfica anterior">${icon('chevronLeft')}</button>
+      <div><b>${tipo}</b><span class="vz-dots">${VZ_FS_TYPES.map((t, i) => `<i class="${i === vzFsType ? 'on' : ''}"></i>`).join('')}</span></div>
+      <button type="button" onclick="vzFsShift(1)" aria-label="Gráfica siguiente">${icon('chevronRight')}</button>
+    </div>
+    <div class="vz-fs-chart">${chart}</div>
+    <div class="vz-fs-list">
+      ${rows.map((r, i) => ({ r, i })).reverse().map(({ r, i }) => `<button type="button" class="vz-fs-row ${i === sel ? 'on' : ''}" onclick="vzFsSel(${i})">
+        <span>${escapeHtml(r.long)}<small>${r.count} pedido${r.count === 1 ? '' : 's'}</small></span><b>${formatMoney(r.total)}</b>
+      </button>`).join('')}
+    </div>
+  </div>`;
+}
+
+/* Línea tipo trading: área con degradado, eje de montos a la derecha y
+   la "etiqueta de precio" del punto elegido pegada al eje. */
+function vzLineHTML(rows, sel){
+  const W = 360, H = 240, pl = 18, pr = 50, pt = 16, pb = 28;
+  const pw = W - pl - pr, ph = H - pt - pb, n = rows.length;
+  const top = vzNice(Math.max(1, ...rows.map(r => r.total)));
+  const x = i => pl + (n > 1 ? i * pw / (n - 1) : pw / 2);
+  const y = v => pt + ph * (1 - Math.max(0, v) / top);
+  const pts = rows.map((r, i) => [x(i), y(r.total)]);
+  const line = pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
+  const area = line + ` L${x(n - 1).toFixed(1)} ${pt + ph} L${x(0).toFixed(1)} ${pt + ph} Z`;
+  const grid = [0, .25, .5, .75, 1];
+  const sp = pts[sel], sv = rows[sel].total;
+  const step = n > 8 ? 2 : 1;
+  const colW = pw / Math.max(1, n - 1);
+  return `<svg class="vz-line" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ventas en línea">
+    <defs><linearGradient id="vzLg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#257de0" stop-opacity=".28"/><stop offset="1" stop-color="#257de0" stop-opacity="0"/></linearGradient></defs>
+    ${grid.map(g => `<line x1="${pl}" x2="${pl + pw}" y1="${(pt + ph * (1 - g)).toFixed(1)}" y2="${(pt + ph * (1 - g)).toFixed(1)}" stroke="${g ? '#E3E7EF' : '#D9DEE8'}" stroke-width="1" ${g ? 'stroke-dasharray="3 4"' : ''}/><text x="${W - 4}" y="${(pt + ph * (1 - g) + 3.5).toFixed(1)}" text-anchor="end" class="vz-lt">${vzShort(top * g)}</text>`).join('')}
+    <path d="${area}" fill="url(#vzLg)"/>
+    <path d="${line}" fill="none" stroke="#257de0" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+    <line x1="${sp[0].toFixed(1)}" x2="${sp[0].toFixed(1)}" y1="${pt}" y2="${pt + ph}" stroke="#16213E" stroke-width="1" stroke-dasharray="3 3" opacity=".45"/>
+    <line x1="${sp[0].toFixed(1)}" x2="${pl + pw}" y1="${sp[1].toFixed(1)}" y2="${sp[1].toFixed(1)}" stroke="#16213E" stroke-width="1" stroke-dasharray="3 3" opacity=".45"/>
+    ${pts.map((q, i) => i === sel ? '' : `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3" fill="#fff" stroke="#257de0" stroke-width="2"/>`).join('')}
+    <circle cx="${sp[0].toFixed(1)}" cy="${sp[1].toFixed(1)}" r="6" fill="#257de0" stroke="#fff" stroke-width="2.5"/>
+    <rect x="${pl + pw + 2}" y="${(sp[1] - 10).toFixed(1)}" width="${pr - 4}" height="20" rx="5" fill="#16213E"/>
+    <text x="${pl + pw + 2 + (pr - 4) / 2}" y="${(sp[1] + 4).toFixed(1)}" text-anchor="middle" class="vz-lt vz-lt-on">${vzShort(sv)}</text>
+    ${rows.map((r, i) => i % step && i !== sel ? '' : `<text x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" class="vz-lt ${i === sel ? 'vz-lt-sel' : ''}">${escapeHtml(r.label)}</text>`).join('')}
+    ${rows.map((r, i) => `<rect x="${(x(i) - colW / 2).toFixed(1)}" y="0" width="${colW.toFixed(1)}" height="${H}" fill="transparent" style="cursor:pointer" onclick="vzFsSel(${i})"><title>${escapeHtml(r.long)}: ${formatMoney(r.total)}</title></rect>`).join('')}
+  </svg>`;
+}
+
+/* Deslizar hacia arriba sobre la gráfica chiquita la abre en grande */
+(function(){
+  let t = null;
+  document.addEventListener('touchstart', e => {
+    const m = e.target && e.target.closest ? e.target.closest('#vzMini') : null;
+    t = m ? { x:e.touches[0].clientX, y:e.touches[0].clientY } : null;
+  }, { passive:true });
+  document.addEventListener('touchmove', e => {
+    if(!t) return;
+    const dy = e.touches[0].clientY - t.y, dx = e.touches[0].clientX - t.x;
+    if(dy < -50 && Math.abs(dy) > Math.abs(dx) * 1.3){ t = null; vzFsOpen(); }
+  }, { passive:true });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape' && vzFsOn) vzFsClose(); });
+})();
+
 function setStatsPeriod(p){ statsPeriod = p; statsSel = null; vibrate(8); refreshStatsCharts(); }
 function selectStatsBucket(i){ statsSel = i; vibrate(8); refreshStatsCharts(); }
 
@@ -21988,7 +22169,7 @@ function mdiStatsHTML(){
   const sum = a => a.reduce((x, s) => x + s.total, 0);
   const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
   const head = `
-    <h1 class="page-title">Estadísticas</h1>
+    <div class="vz-head"><h1 class="page-title">Estadísticas</h1>${orders.length || menuSales.length ? `<button type="button" class="vz-detail-btn" id="statsDetailBtn" aria-expanded="${statsDetailOpen}" onclick="toggleStatsDetail()">${icon('chart')}<span class="sdb-txt">${statsDetailOpen ? 'Ocultar detalles' : 'Detalles'}</span></button>` : ''}</div>
     <p class="page-sub">Pedidos hechos en tu Tienda digital</p>
     ${statsOriginSegHTML()}`;
   if(!orders.length && !menuSales.length){
@@ -22089,9 +22270,6 @@ function mdiStatsHTML(){
         </div>`).join('')}
       </div>` : ''}
 
-    <button type="button" class="btn ghost block stats-detail-btn" id="statsDetailBtn" aria-expanded="${statsDetailOpen}" onclick="toggleStatsDetail()">
-      <span class="sdb-txt">${statsDetailOpen ? 'Ocultar estadísticas detalladas' : 'Ver estadísticas detalladas'}</span><span class="sdb-chev">${icon('chevronDown')}</span>
-    </button>
     <div id="statsDetail" class="stats-detail" ${statsDetailOpen ? '' : 'hidden'}>
 
     <div class="section-title">¿A qué hora piden?</div>
