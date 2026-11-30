@@ -52,11 +52,10 @@ esté apagado, en la portada de Stripe **no sale ninguna tarjeta de NFC** (ya no
 conectar, `stHubIr('nfc')` se sale solo y `stHubView()` manda a `home` si el estado trae `nfc`.
 No la vuelvas a mostrar mientras `VP_NFC_ACTIVO` sea `false`.
 
-**Portada de Stripe ya enlazado** (`stHubView`): dos tarjetas grandes **iguales** que
-"armonizan" (así lo pidió el usuario): **Pago en tu Tienda digital** (con su pastilla Activo /
-Desactivado) y **Ver finanzas** (`stOpenFinanzas`, imagen `stripe-saldo.webp`, flechita `>`).
-En celular van una debajo de otra a todo el ancho; en computadora, lado a lado. El viejo
-renglón chico de "Stripe · Saldo, pagos…" (`.sth-row`) se borró.
+**Portada de Stripe ya enlazado** (`stHubView`): la tarjeta grande **Pago en tu Tienda digital**
+(en celular a todo el ancho) y abajo el **renglón chico de Stripe** (`.sth-row`, con el icono de
+Stripe: "Stripe · Saldo, pagos, retiros y devoluciones", abre `stOpenFinanzas`). Se probó hacer
+"Ver finanzas" otra tarjeta grande igual y **el usuario pidió regresarla chica con el icono**.
 
 Todo lo demás ya está programado:
 - App Android: `NfcCobro.java` (SDK de Stripe Terminal), `NfcSoporte.java` (revisa si
