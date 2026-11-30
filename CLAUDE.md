@@ -382,26 +382,32 @@ Comandas. Lo de `localStorage` "mesa_*" ya se borraba (`Cloud.wipeLocal`), pero:
 - Si agregas algo que sea de la cuenta: usa clave `mesa_…`, y si lo guardas en una variable,
   límpialo en `vpResetCuenta()`.
 
-## Nueva venta en PC: diseño nuevo (30 nov 2026)
-El usuario mandó una captura de referencia (POS de tablet: menú blanco a la izquierda,
-catálogo al centro y la venta a la derecha). Solo aplica en PC (`min-width:1100px`); el
-celular y la tablet no cambiaron.
-- **Menú lateral**: blanco, todas las secciones iguales; la elegida va **rellena de verde
-  con letra blanca** (en la captura era naranja, pero lo seleccionado es verde). "Nueva venta"
-  ya no es el botón verde gigante: es una sección más.
-- **Categorías**: tarjetitas chicas del color de la categoría (`--cat`, mezclado con blanco)
-  con el nombre y "N productos" (`.chip-n`, oculto en celular), en **UNA fila que se desliza
-  de lado** (la ruedita del mouse también la mueve). El usuario las pidió más chicas que en
-  la captura. Al tocarla te lleva a su sección y queda con borde verde.
-- **Productos**: **rectángulos** con la foto a la izquierda y el nombre y el precio a la
-  derecha (lo pidió así). `.pc-tap` va con `display:contents` para acomodar la tarjeta en grid.
-- **Panel derecho**: se llama **"Nueva venta"** (no "Carrito"), blanco pegado a la orilla, y
-  abajo "En espera" y el botón grande **"Cobrar $…"** (en celular sigue "Continuar · $…").
-  El cambio de textos lo hace `pintar()` del script `vp-sale-panel`.
-- En PC no se ve el título grande "Nueva venta" de la sección (ya lo dice el panel).
-- **Sin esquinas redondas** (el usuario lo pidió): categorías, tarjetas de producto y sus
-  fotos, buscador y sus botones, renglones del menú, "Descuento al pedido", En espera y Cobrar
-  van con `border-radius:0`.
-- **Buscador** del tamaño de antes (`max-width:760px`), no a todo lo ancho.
-- **Categorías**: nombre y "N productos" en **la misma fila**, y el número **sin gris**
-  (color `--ink`).
+## Nueva venta en PC: IGUAL a la captura del usuario (30 nov 2026)
+El usuario mandó una captura de un POS de tablet y pidió **"igualito: distancia, tamaño,
+grosor, todos los productos", solo cambiando el naranja por el verde**. Antes había pedido
+otras cosas (sin esquinas redondas, categorías en una fila deslizable, productos en
+rectángulo): **todo eso quedó descartado** por esta última petición. Solo PC
+(`min-width:1100px`); celular y tablet no cambian.
+- **Menú lateral** (210px): blanco, letra delgada gris (500, 14px); la sección elegida va
+  **rellena de verde** con letra blanca y esquinas de 10px. El botón para ocultar el menú
+  va **hasta arriba** (como el icono de la captura) y "Mi cuenta" hasta abajo.
+- **Sin encabezado** en Nueva venta (se esconde la `.topbar` con "NVO Plus" y Mi cuenta,
+  salvo con el menú oculto, porque ahí está el botón para abrirlo). Fondo blanco.
+- **Buscador** gris clarito a todo lo ancho, sin borde; los botones de escanear y venta
+  libre (y la mesita) van al lado, del mismo gris.
+- **"Productos"** (`salePcHeadHTML`) con los botones **lista / cuadros** (`saleSetVista`,
+  `localStorage vp_sale_vista`, clase `body.sale-lista`). En lista los productos son
+  renglones con la foto a la izquierda.
+- **Categorías**: tarjetas de color (`--cat` mezclado con blanco), **4 por fila**, nombre
+  arriba y "N productos" abajo; debajo una rayita y luego los productos.
+- **Productos**: TODOS, por categoría, con el nombre de la categoría como título grande
+  (como "Favoritos de los clientes"). Tarjeta con la **foto arriba** (2.2:1), el "+" blanco
+  en la esquina (`.pc-plus`; con el producto en la venta se pone verde con la cantidad),
+  nombre, y abajo el precio y la pastillita de existencias (`.pc-foot`; amarilla si quedan
+  pocas, roja si se acabó). En PC no se ven la barra de − / + ni el aviso "Quedan N".
+- **Panel derecho** (`vp-sale-panel`, `spPiezas()`): "Nueva venta" con dos botoncitos
+  redondos (ventas en espera y vaciar); cada producto sin foto: nombre, la cajita
+  [− 1 +] (el − se vuelve bote de basura cuando queda 1) y su importe; luego el total;
+  hasta abajo **"Más opciones | Guardar orden"** y el botón verde **"Cobrar $… »"**.
+  "Más opciones" (`spMasOpciones`) abre: descuento, venta libre, ventas en espera y vaciar.
+  "Guardar orden" = En espera (con mesa o comandas conserva su propio texto).
