@@ -4965,11 +4965,14 @@ body[data-section="account"] #view .acc-ico svg{ color:#5B6275 !important; }
   .sp-head-btns button:hover{ background:#E8EAEF; }
   .sp-head-btns svg{ width:18px; height:18px; }
   .sp-card .cart-list{ flex:0 1 auto; min-height:0; overflow-y:auto; }
-  .sp-card .cart-item{ display:grid; grid-template-columns:auto 1fr auto; grid-template-areas:"info info info" "qty . sub"; align-items:center; gap:10px 8px; padding:16px 0; border-bottom:1px solid #F0F1F4; }
-  .sp-card .cart-item-photo, .sp-card .cart-item-price, .sp-card .cart-item-remove, .sp-card .ci-edit{ display:none !important; }
+  .sp-card .cart-item{ display:grid; grid-template-columns:56px auto 1fr auto; grid-template-areas:"photo info info info" "photo qty . sub"; align-items:center; gap:8px 12px; padding:14px 0; border-bottom:1px solid #F0F1F4; }
+  .sp-card .cart-item-photo{ grid-area:photo; width:56px; height:56px; border-radius:8px; overflow:hidden; background:#F4F5F7; display:flex; align-items:center; justify-content:center; cursor:pointer; align-self:center; }
+  .sp-card .cart-item-photo img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .sp-card .cart-item-photo svg{ width:24px; height:24px; color:#B8C0D0; }
+  .sp-card .cart-item-price, .sp-card .cart-item-remove, .sp-card .ci-edit{ display:none !important; }
   .sp-card .cart-item-info{ grid-area:info; min-width:0; }
   .sp-card .cart-item-name{ font-size:14.5px; font-weight:600; line-height:1.3; color:var(--ink); }
-  .sp-card .qty-control{ grid-area:qty; display:inline-flex; align-items:center; gap:0; padding:0; border:1px solid #DDE0E6; border-radius:6px; background:#fff; box-shadow:none; }
+  .sp-card .qty-control{ grid-area:qty; justify-self:start; display:inline-flex; align-items:center; gap:0; padding:0; border:1px solid #DDE0E6; border-radius:6px; background:#fff; box-shadow:none; }
   .sp-card .qty-control .qty-btn{ width:32px; height:30px; border-radius:0; background:none; box-shadow:none; border:0; color:var(--ink); font-size:16px; }
   .sp-card .qty-control .qty-btn svg{ width:15px; height:15px; }
   .sp-card .qty-control .qty-val{ min-width:26px; text-align:center; font-size:14px; font-weight:600; }
@@ -5665,20 +5668,20 @@ input:autofill{ background-color:var(--surface, #fff) !important; }
   .sale-vista button{ width:38px; height:38px; border-radius:8px; border:0; background:#F2F3F6; color:#4A5164; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
   .sale-vista button.on{ background:#1E2230; color:#fff; }
   .sale-vista svg{ width:18px; height:18px; }
-  /* Categorías: tarjetas de color, 4 por fila */
+  /* Categorías: tarjetas de color chicas, 4 por fila, con el nombre y cuántos productos en una sola fila */
   #view .chip-row.sticky-index{ display:grid !important; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; overflow:visible !important;
-    margin:0 0 26px !important; padding:0 0 26px !important; background:none !important; box-shadow:none !important; border-bottom:1px solid #F0F1F4; position:static !important; }
+    margin:0 0 24px !important; padding:0 0 24px !important; background:none !important; box-shadow:none !important; border-bottom:1px solid #F0F1F4; position:static !important; }
   #view .chip-row.sticky-index .chip,
   #view .chip-row.sticky-index .chip:hover, #view .chip-row.sticky-index .chip:focus,
   #view .chip-row.sticky-index .chip:active, #view .chip-row.sticky-index .chip.active{
-    min-width:0; aspect-ratio:1.8 / 1; min-height:84px; padding:16px; border-radius:8px !important;
-    flex-direction:column; align-items:flex-start; justify-content:space-between; gap:0; white-space:nowrap;
+    min-width:0; height:50px; padding:0 14px; border-radius:8px !important;
+    flex-direction:row; align-items:center; justify-content:space-between; gap:8px; white-space:nowrap;
     background:color-mix(in srgb, var(--cat, #E3E7F0) 60%, #fff) !important; border:0 !important; box-shadow:none !important;
     color:var(--ink) !important; font-size:15px; font-weight:600; text-align:left; cursor:pointer;
   }
-  #view .chip-row.sticky-index .chip > span{ max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+  #view .chip-row.sticky-index .chip > span{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
   #view .chip-row.sticky-index .chip:hover{ filter:brightness(.97); }
-  #view .chip-row.sticky-index .chip .chip-n{ display:block; font-size:12.5px; font-weight:400; color:#3B4256; }
+  #view .chip-row.sticky-index .chip .chip-n{ display:block; flex:none; font-size:12.5px; font-weight:400; color:#3B4256; }
   /* Encabezado de cada categoría, como "Favoritos de los clientes" */
   body[data-section="sale"] .sale-sec{ margin-bottom:26px; }
   body[data-section="sale"] .sale-sec-head{ margin:0 0 14px; gap:0; }
@@ -7761,6 +7764,7 @@ function isFracProduct(p){ return !!p && !hasSizes(p) && !!productUnit(p).frac; 
 function cartUnitsCount(){ return cart.reduce((a, c) => a + (Number.isInteger(c.qty) ? c.qty : 1), 0); }
 
 function renderSale(){
+  saleCardHTML.n = 0;
   const categories = DB.getCategories();
   if(saleCategoryFilter !== 'todos' && !categories.some(c => c.id === saleCategoryFilter)){ saleCategoryFilter = 'todos'; }
   const products = DB.getProducts().filter(p => p.active);
@@ -7872,7 +7876,7 @@ function saleSectionHTML(cat, items){
       <h2 class="sale-sec-name">${escapeHtml(cat.name)}</h2>
       <span class="sale-sec-count">${items.length}</span>
     </div>
-    <div class="product-grid">${items.map(saleCardHTML).join('')}</div>
+    <div class="product-grid">${items.map(p => saleCardHTML(p)).join('')}</div>
   </section>`;
 }
 /* El "+" chiquito sobre la foto (solo PC) */
@@ -7880,9 +7884,16 @@ const PC_PLUS_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 /* PC: los productos en cuadros o en lista (se recuerda en este aparato) */
 function saleVista(){ try{ return localStorage.getItem('vp_sale_vista') === 'lista' ? 'lista' : 'cuadros'; }catch(e){ return 'cuadros'; } }
 function saleSetVista(v){
+  if(v === saleVista() && document.body.classList.contains('sale-lista') === (v === 'lista')) return;
   try{ localStorage.setItem('vp_sale_vista', v); }catch(e){}
+  /* Solo cambia la forma de las tarjetas: no se redibuja la pantalla y el
+     producto que tenías arriba se queda en el mismo lugar. */
+  const cards = Array.from(document.querySelectorAll('#view .product-card'));
+  const ancla = cards.find(c => c.getBoundingClientRect().bottom > 80);
+  const antes = ancla ? ancla.getBoundingClientRect().top : 0;
   document.body.classList.toggle('sale-lista', v === 'lista');
-  render();
+  document.querySelectorAll('.sale-vista button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if(ancla && window.scrollY > 0){ window.scrollBy(0, ancla.getBoundingClientRect().top - antes); }
 }
 document.body.classList.toggle('sale-lista', saleVista() === 'lista');
 function salePcHeadHTML(){
@@ -7890,13 +7901,15 @@ function salePcHeadHTML(){
   return `<div class="sale-pc-head no-print">
     <h2>Productos</h2>
     <div class="sale-vista">
-      <button class="${v === 'lista' ? 'on' : ''}" onclick="saleSetVista('lista')" title="Ver en lista" aria-label="Ver en lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
-      <button class="${v === 'cuadros' ? 'on' : ''}" onclick="saleSetVista('cuadros')" title="Ver en cuadros" aria-label="Ver en cuadros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></button>
+      <button data-v="lista" class="${v === 'lista' ? 'on' : ''}" onclick="saleSetVista('lista')" title="Ver en lista" aria-label="Ver en lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+      <button data-v="cuadros" class="${v === 'cuadros' ? 'on' : ''}" onclick="saleSetVista('cuadros')" title="Ver en cuadros" aria-label="Ver en cuadros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></button>
     </div>
   </div>`;
 }
 /** Tarjeta de un producto en Nueva venta (la misma de siempre). */
 function saleCardHTML(p){
+  /* Las primeras fotos se pintan junto con la pantalla (sin aparecer después) */
+  const pronto = (saleCardHTML.n = (saleCardHTML.n || 0) + 1) <= 16;
   const cat = categoryOf(p.category);
   const sized = hasSizes(p);
   const frac = isFracProduct(p);
@@ -7914,7 +7927,7 @@ function saleCardHTML(p){
     <div class="pc-tap" onclick="${tapAction}">
       <div class="pc-top" style="background:${cat.color}"></div>
       <div class="pc-photo ${p.image ? '' : 'is-placeholder'}">
-        ${p.image ? `<img src="${vpThumb(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async">` : icon('plateSet')}
+        ${p.image ? `<img src="${vpThumb(p.image)}" alt="${escapeHtml(p.name)}" loading="${pronto ? 'eager' : 'lazy'}" decoding="${pronto ? 'sync' : 'async'}">` : icon('plateSet')}
         <span class="pc-plus" aria-hidden="true">${qty > 0 ? (frac ? fmtQty(qty, productUnit(p).id) : fmtNum(qty)) : PC_PLUS_SVG}</span>
       </div>
       <div class="pc-inner">
@@ -29980,16 +29993,23 @@ function cartSanitize(){
   function pintar(){
     var on = activo();
     document.body.classList.toggle('sale-panel-on', on);
-    if(!on){ if(panel.innerHTML) panel.innerHTML = ''; fxKeys = []; fxHad = false; return; }
+    if(!on){ if(panel.innerHTML) panel.innerHTML = ''; return; }
+    /* Al ENTRAR a Nueva venta el panel aparece ya listo, sin animaciones (antes
+       cada vez que entrabas se volvían a "aparecer" los productos y los botones
+       con retraso). Las animaciones solo son para lo que se agrega estando aquí. */
+    var entrando = !panel.firstChild;
     var lista = panel.querySelector('.cart-list');
     var y = lista ? lista.scrollTop : 0;
     var html = (cart.length || checkout.floorOrderId) ? cartSheetHTML('cart').replace(/<button class="sheet-close"[^>]*>[\s\S]*?<\/button>/, '') : vacioHTML();
     /* En PC el panel se llama "Nueva venta" y el botón dice "Cobrar $… »" */
     html = html.replace('<h2>Carrito</h2>', '<h2>Nueva venta</h2>').replace(/>Continuar · ([^<]*)</, '>Cobrar $1 »<');
-    panel.innerHTML = '<div class="sp-card">' + html + '</div>';
-    try{ spPiezas(); }catch(e){}
-    var l2 = panel.querySelector('.cart-list'); if(l2 && y) l2.scrollTop = y;
-    try{ spFx(); }catch(e){}
+    var tmp = document.createElement('div');
+    tmp.innerHTML = '<div class="sp-card">' + html + '</div>';
+    try{ spPiezas(tmp); }catch(e){}
+    /* Solo se cambia lo que cambió: las fotos no parpadean en cada toque */
+    if(entrando) panel.innerHTML = tmp.innerHTML; else morphHTML(panel, tmp.innerHTML);
+    var l2 = panel.querySelector('.cart-list'); if(l2 && y && l2.scrollTop !== y) l2.scrollTop = y;
+    try{ spFx(entrando); }catch(e){}
   }
   /* Lo que lleva el panel en PC, igual a la captura del usuario:
      - arriba, dos botoncitos redondos: ventas en espera y vaciar;
@@ -29997,21 +30017,21 @@ function cartSanitize(){
      - abajo, "Más opciones | Guardar orden" y luego Cobrar. */
   var SVG_PAUSA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg>';
   var SVG_BOTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
-  function spPiezas(){
-    var head = panel.querySelector('.sp-card > .sheet-header');
+  function spPiezas(root){
+    var head = root.querySelector('.sp-card > .sheet-header');
     if(head && !head.querySelector('.sp-head-btns')){
       var b = document.createElement('div'); b.className = 'sp-head-btns';
       b.innerHTML = '<button onclick="openParkedList()" title="Ventas en espera" aria-label="Ventas en espera">' + SVG_PAUSA + '</button>' +
         (cart.length && !checkout.floorOrderId ? '<button onclick="clearCart()" title="Vaciar" aria-label="Vaciar">' + SVG_BOTE + '</button>' : '');
       head.appendChild(b);
     }
-    panel.querySelectorAll('.cart-item').forEach(function(el, i){
+    root.querySelectorAll('.cart-item').forEach(function(el, i){
       var c = cart[i], p = c && findProduct(c.productId), btn = el.querySelector('.qty-btn');
       if(!c || !p || !btn) return;
       var step = c.sizeId ? 1 : (isFracProduct(p) ? productStep(p) : 1);
       if(r3(c.qty - step) < step / 2){ btn.innerHTML = SVG_BOTE; btn.setAttribute('aria-label', 'Quitar'); }
     });
-    var acts = panel.querySelector('.cart-foot .cart-actions');
+    var acts = root.querySelector('.cart-foot .cart-actions');
     var cobrar = acts && acts.querySelector('.btn.primary');
     if(acts && cobrar && !acts.querySelector('.sp-more')){
       var ghost = acts.querySelector('.btn.ghost');
@@ -30044,12 +30064,17 @@ function cartSanitize(){
       '</div>', { sheetClass:'vp-media' });
   };
   var fxKeys = [], fxHad = false, fxTot = '';
-  function spFx(){
+  function spFx(quieto){
     var keys = cart.map(function(c){ return c.productId + '|' + (c.sizeId || '') + '|' + (c.note || '') + '|' + (c.manualPrice == null ? '' : c.manualPrice); });
+    var card = panel.firstChild;
+    if(quieto){
+      var p0 = panel.querySelector('.cart-total-pill'), t0 = panel.querySelector('.totals-row.grand .v');
+      fxTot = (p0 ? p0.textContent : '') + '|' + (t0 ? t0.textContent : ''); fxKeys = keys; fxHad = cart.length > 0;
+      return;
+    }
     panel.querySelectorAll('.cart-item').forEach(function(el, i){
       if(keys[i] && fxKeys.indexOf(keys[i]) < 0) el.classList.add('vp-new');
     });
-    var card = panel.firstChild;
     if(cart.length && !fxHad && card) card.classList.add('vp-enter');
     var pill = panel.querySelector('.cart-total-pill'), tot = panel.querySelector('.totals-row.grand .v');
     var tt = (pill ? pill.textContent : '') + '|' + (tot ? tot.textContent : '');
