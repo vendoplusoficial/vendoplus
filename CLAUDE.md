@@ -190,9 +190,13 @@ los identificadores: la vista sigue siendo `menu`, las claves `mesa_md_*`, el pr
 "Tienda" es femenino, así que es **la** Tienda digital, **de la**, **a la**, y
 "está activa / desactivada". Si agregas texto nuevo, cuídalo.
 - Icono: el librito `menuBook` ya no existe; ahora es **`tienda`**: una tiendita con el
-  **toldo redondeado abajo** (cuatro ondas), cuerpo y puerta. Se probó con el toldo recto
-  y con rayas y el usuario pidió cambiarlo: se veía cuadrado y apretado. Déjalo con ondas
-  y sin rayas.
+  **toldo redondeado abajo** (cuatro ondas), cuerpo y puerta. El usuario lo corrigió dos
+  veces: primero por el toldo recto y con rayas (se veía cuadrado y apretado) y luego
+  porque el toldo quedaba muy alto y se veía "frentona". Déjalo con ondas, sin rayas y
+  con el **toldo bajito** (de y=5 a y=9) y el cuerpo alto.
+- La **ruedita** de la portada de la Tienda digital (`mdOpenLinkSheet`) lleva los mismos
+  tres botones que la configuración: **Copiar, Abrir y Compartir** (`.md-link-actions`).
+  La pantalla de "¡Felicidades!" al activarla sigue con solo Copiar y Compartir.
 - `cashbox` dejó de ser una cajita y es una **caja registradora** (papelito, pantalla,
   teclas y cajón con jaladera).
 - En Ventas e Historial, el origen "En caja" usa `cashbox` y no `store2`: si no,

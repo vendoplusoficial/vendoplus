@@ -16563,9 +16563,9 @@ setInterval(tickClock, 30000);
 /* ---------- Íconos nuevos (mismo trazo que los de Mesa) ---------- */
 Object.assign(ICONS, {
   /* Tienda digital: tiendita con el toldo redondeado abajo (ondas), cuerpo y
-     puerta. Sin rayas: a 22 px se veía apretado.
+     puerta. El toldo va bajito a propósito: más alto se veía "frentona".
      (Antes era un librito, de cuando la sección se llamaba Menú Digital.) */
-  tienda: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.2 8.6 5.6 3.6H18.4l2.4 5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M3.2 8.6q2.2 2.8 4.4 0 2.2 2.8 4.4 0 2.2 2.8 4.4 0 2.2 2.8 4.4 0" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M5.3 10V20a1 1 0 0 0 1 1h11.4a1 1 0 0 0 1-1V10" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.8 21v-5.1a1.1 1.1 0 0 1 1.1-1.1h2.2a1.1 1.1 0 0 1 1.1 1.1V21" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
+  tienda: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.4 9 5.4 5h13.2l2 4" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><path d="M3.4 9q2.15 2.5 4.3 0 2.15 2.5 4.3 0 2.15 2.5 4.3 0 2.15 2.5 4.3 0" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><path d="M5.4 10.3V20a1 1 0 0 0 1 1h11.2a1 1 0 0 0 1-1v-9.7" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.9 21v-4.6a1.1 1.1 0 0 1 1.1-1.1h2a1.1 1.1 0 0 1 1.1 1.1V21" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>`,
   link: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>`,
   copy: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="8" width="12" height="12" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" stroke="currentColor" stroke-width="1.8"/></svg>`,
   share: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 15V4M8 8l4-4 4 4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11H5.5A1.5 1.5 0 0 0 4 12.5v6A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-6a1.5 1.5 0 0 0-1.5-1.5H18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>`,
@@ -21332,8 +21332,9 @@ function mdOpenLinkSheet(){
       <h2>Tu Tienda digital</h2>
       <p class="mdx-done-sub">Este es el link de tu menú. Envíaselo a tus clientes para que hagan sus pedidos.</p>
       <div class="md-link-box mdx-done-link">${icon('link')}<span class="md-link-url" title="${escapeHtml(mdLink(cfg))}">${escapeHtml(mdShortLink(cfg))}</span></div>
-      <div class="mdx-done-actions">
+      <div class="md-link-actions mdx-done-link">
         <button class="btn ghost" onclick="mdCopyLink()">${icon('copy')} Copiar</button>
+        <button class="btn ghost" onclick="mdOpenLink()">${icon('external')} Abrir</button>
         <button class="btn ghost" onclick="mdShareLink()">${icon('share')} Compartir</button>
       </div>
       <button class="btn ghost block" style="max-width:380px;margin-top:22px;" onclick="mdSetCfgVisible(true)">${icon('gear')} ${puede ? 'Configurar menú' : 'Ver detalles'}</button>
