@@ -2905,16 +2905,6 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     .navbtn span:last-child{ font-size:10.5px; letter-spacing:-.15px; }
   }
 
-  /* ---------- Entrada suave al cambiar de sección ---------- */
-  @keyframes viewIn{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
-  #view.view-enter > *:not(.cartbar):not(.chip-row){ animation:viewIn .34s var(--ease-out) both; }
-  #view.view-enter > .chip-row{ animation:fadeIn .25s ease both; }
-  #view.view-enter > :nth-child(2){ animation-delay:.02s; }
-  #view.view-enter > :nth-child(3){ animation-delay:.04s; }
-  #view.view-enter > :nth-child(4){ animation-delay:.06s; }
-  #view.view-enter > :nth-child(5){ animation-delay:.08s; }
-  #view.view-enter > :nth-child(n+6){ animation-delay:.1s; }
-
   /* ---------- Hojas / ventanas ---------- */
   /* El fondo oscuro se anima aparte (más barato que animar toda la capa) */
   .modal-overlay, .dm-overlay{ background:transparent; animation:none; overscroll-behavior:contain; }
@@ -4548,12 +4538,6 @@ body[data-section="menu"] #view{ padding-bottom:calc(170px + env(safe-area-inset
 .udc-note{ margin:2px 0 4px; font-size:13.5px; font-weight:600; color:var(--ink-soft,#6B7592); }
 .btn.udc-ok{ height:48px; border-radius:999px; margin-top:4px; }
 
-/* ===== Al entrar a una sección: la pantalla sube desde abajo, suave ===== */
-@keyframes vpViewUp{ from{ opacity:0; transform:translate3d(0, 10px, 0); } to{ opacity:1; transform:translate3d(0, 0, 0); } }
-#view.view-enter > *:not(.cartbar):not(.vp-fixed){ animation:vpViewUp .24s cubic-bezier(.22, 1, .36, 1) both !important; animation-delay:0s !important; }
-#view.view-enter > .vp-fixed{ animation:fadeIn .2s ease both !important; }
-@media (prefers-reduced-motion: reduce){ #view.view-enter > *{ animation:none !important; } }
-
 /* Pedidos entrantes: rayita izquierda gris (nuevo y por cobrar) */
 /* Detalle del pedido: subtotal, total y botones hasta abajo */
 .modal-sheet:has(.fs-marker) .mdi-dwrap{ min-height:100%; display:flex; flex-direction:column; }
@@ -4571,10 +4555,12 @@ body[data-section="menu"] #view{ padding-bottom:calc(170px + env(safe-area-inset
 .mdi-count{ background:var(--accent-strong,#F5BF3C) !important; color:#4A3300 !important; }
 
 /* ===== Todo fluido: pantallas completas, menú Más y hojas ===== */
-@keyframes vpFsIn{ from{ opacity:0; transform:translate3d(0, 34px, 0); } to{ opacity:1; transform:translate3d(0, 0, 0); } }
-@keyframes vpFsOut{ from{ opacity:1; transform:translate3d(0, 0, 0); } to{ opacity:0; transform:translate3d(0, 18px, 0); } }
-@keyframes vpSheetIn{ from{ transform:translate3d(0, 100%, 0); } to{ transform:translate3d(0, 0, 0); } }
-@keyframes vpSheetOut{ from{ transform:translate3d(0, 0, 0); } to{ transform:translate3d(0, 100%, 0); } }
+/* translateY y no translate3d: con la app en zoom, forzar capa aparte hacía
+   que la hoja se dibujara un instante en otro tamaño y diera un brinquito. */
+@keyframes vpFsIn{ from{ opacity:0; transform:translateY(34px); } to{ opacity:1; transform:translateY(0); } }
+@keyframes vpFsOut{ from{ opacity:1; transform:translateY(0); } to{ opacity:0; transform:translateY(18px); } }
+@keyframes vpSheetIn{ from{ transform:translateY(100%); } to{ transform:translateY(0); } }
+@keyframes vpSheetOut{ from{ transform:translateY(0); } to{ transform:translateY(100%); } }
 @media (max-width:699px){
   /* Pantallas completas (Pedidos de hoy, pedido, cerrar caja, corte…): suben desde abajo */
   .modal-overlay:has(.fs-marker):not(.is-swap):not(.is-closing){ animation:fadeIn .28s ease both; }
@@ -4585,7 +4571,6 @@ body[data-section="menu"] #view{ padding-bottom:calc(170px + env(safe-area-inset
   .modal-sheet, .dm-sheet{ animation-name:vpSheetIn; animation-duration:.46s; }
   .modal-overlay.is-closing .modal-sheet, .dm-overlay.is-closing .dm-sheet{ animation:vpSheetOut .26s cubic-bezier(.4, 0, 1, 1) both; }
 }
-.modal-sheet, .dm-sheet, .vp-sheet{ will-change:transform; backface-visibility:hidden; }
 /* Menú Más (3 rayitas) */
 .vp-sheet-bg.show{ animation:fadeIn .26s ease both; }
 .vp-sheet-bg.show .vp-sheet{ animation:vpSheetIn .44s cubic-bezier(.32, .72, 0, 1) both; }
@@ -4812,7 +4797,7 @@ body[data-section="account"] #view .acc-ico svg{ color:#5B6275 !important; }
   body.nav-hidden.nav-peek .bottomnav{ height:calc(100dvh / var(--z)) !important; }
   .nav-backdrop{ display:none; }
   body.nav-hidden.nav-peek .nav-backdrop{ display:block; position:fixed; inset:0; z-index:60; background:rgba(16,22,42,.28); animation:fadeIn .25s ease both; }
-  @keyframes navPeekIn{ from{ transform:translate3d(-100%,0,0); } to{ transform:translate3d(0,0,0); } }
+  @keyframes navPeekIn{ from{ transform:translateX(-100%); } to{ transform:translateX(0); } }
   @media (min-width:1100px){ body.nav-hidden.nav-peek .bottomnav{ width:248px; } }
   body.nav-hidden .topbar{ width:100%; justify-self:center; margin-left:auto; margin-right:auto; }
   .nav-collapse{ order:99; }
@@ -7169,12 +7154,6 @@ function goTo(view){
   /* La página completa es la que se desliza: al cambiar de sección se
      regresa arriba (antes te quedabas a media pantalla de la anterior). */
   window.scrollTo(0, 0);
-  /* Entrada suave de la sección nueva */
-  el.classList.remove('view-enter');
-  void el.offsetWidth;
-  el.classList.add('view-enter');
-  clearTimeout(goTo._t);
-  goTo._t = setTimeout(() => el.classList.remove('view-enter'), 350);
 }
 
 function render(){

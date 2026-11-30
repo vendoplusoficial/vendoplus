@@ -163,6 +163,21 @@ el POS no veían el numerito hasta que la pantalla se redibujaba por otra razón
 repinta siempre (con `renderBgKeepModal()` si hay una hoja abierta) y solo se salta si
 alguien está escribiendo en un campo. No lo vuelvas a limitar a la vista de Comandas.
 
+## El brinquito al cambiar de pantalla (ya arreglado) — NO lo vuelvas a provocar
+La app entera va con `zoom:var(--z)` (`.app`, `#modal-layer`, `#modal-ghost`…). En
+iPhone, a un elemento al que se le promete una **capa aparte** se le dibuja un instante
+en el tamaño SIN zoom y luego salta al bueno: se veía chico y de repente grande, al
+entrar y salir de cada sección. Lo que lo provocaba y ya se quitó:
+- La animación de entrada de sección (`view-enter` / `viewIn` / `vpViewUp`, y la clase
+  que `goTo()` ponía y quitaba). **Las secciones ya no tienen animación de entrada.**
+- `will-change:transform; backface-visibility:hidden` en `.modal-sheet`, `.dm-sheet` y
+  `.vp-sheet`. Eran solo pistas de rendimiento y costaban el brinco.
+- Los `translate3d` de `vpFsIn/Out`, `vpSheetIn/Out` y `navPeekIn`: ahora son
+  `translateY` / `translateX`, se ve igual y no fuerza capa.
+
+Dentro de algo con `zoom` **no uses** `will-change:transform`, `backface-visibility`,
+`translateZ(0)` ni `translate3d`. Con `translateY`/`translateX` se ve igual.
+
 ## Diseño: cambiar, no encimar
 - Cuando el usuario pida cambiar un diseño, **edita o borra la regla original**; no agregues
   otro bloque `<style>` "encima" que la tape. Si pide quitar algo, quítalo de verdad
