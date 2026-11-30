@@ -122,9 +122,11 @@
          pasó de 88 ms a 38 ms por repintado, y la lista de Inventarios de
          54 a 46 ms. "contain-intrinsic-size: auto" hace que el navegador
          recuerde el alto real de cada tarjeta, así la barra de scroll no
-         da brincos. Los navegadores viejos lo ignoran y todo sigue igual. */
-      '.product-card{content-visibility:auto;contain-intrinsic-size:auto 236px;}',
-      '.prod-row{content-visibility:auto;contain-intrinsic-size:auto 68px;}',
+         da brincos. Los navegadores viejos lo ignoran y todo sigue igual.
+         OJO: NO a .product-card, .prod-row ni .sale-row. La primera vez que se pintan salen
+         con el alto "de mentira" y luego se encogen al real: al entrar a
+         Inventarios la lista entera "se levantaba" (lo reportó el usuario), y
+         en Nueva venta las tarjetas salían chicas y luego crecían. */
       '.dm-card{content-visibility:auto;contain-intrinsic-size:auto 250px;}',
 
       /* ---- Encabezado del carrito ----------------------------------

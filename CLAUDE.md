@@ -270,3 +270,10 @@ contestaba ningún botón volvía a responder. Lo mismo al cerrar sesión (`Clou
 `signOut` sin tope). Ahora todo va con `conLimiteCloud`: `cloudBusy` 30 s, el `flush` de
 cerrar sesión 10 s (si no alcanza, sale el aviso de "No se pudo guardar en internet" y lo
 pendiente se vuelve a apuntar) y `salirDeSupabase` 6 s. No quites esos topes.
+
+## Las listas que "se levantaban" al cambiar de sección (ya arreglado)
+Al entrar a Inventarios la lista se recorría hacia arriba, y en Nueva venta las tarjetas
+crecían de golpe. Era `content-visibility:auto` + `contain-intrinsic-size` en `.prod-row`,
+`.sale-row` (index.html) y `.product-card` (vendo-escaner-ia.js): la primera vez se pintan
+con el alto "de mentira" y un instante después con el real. Se quitó. **No lo vuelvas a
+poner en filas o tarjetas que se ven al entrar a una sección.** (`.dm-card` sigue igual.)
