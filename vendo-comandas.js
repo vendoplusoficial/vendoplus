@@ -491,7 +491,7 @@ window.VPComandas = (() => {
 
   /* "?": guía completa de Comandas a pantalla completa */
   const GUIA = [
-    { id:'inicio', t:'Antes de empezar', q:'Lo hace el Dueño una sola vez', ico:'key', pasos:[
+    { t:'Antes de empezar', q:'Lo hace el Dueño una sola vez', ico:'key', pasos:[
       'Enciende el interruptor que está al lado de <b>Comandas</b>.',
       'Toca <b>Caja</b>, <b>Mesero</b> o <b>Cocinero</b> y luego <b>Agregar</b> para sumar a cada persona de tu equipo.',
       'Escribe su nombre y, si quieres, un <b>NIP de 4 dígitos</b> para que solo esa persona pueda entrar con su nombre.',
@@ -499,7 +499,7 @@ window.VPComandas = (() => {
       'Cada quien abre VendoPlus en su propio celular o tablet con <b>tu misma cuenta</b>, elige su nombre y escribe su NIP.',
       'Cada persona ve solo su pantalla: el mesero ve las mesas, el cocinero la cocina y el cajero la caja.'
     ]},
-    { id:'mesero', t:'Mesero', q:'Toma los pedidos y los lleva a la mesa', ico:'users', pasos:[
+    { t:'Mesero', q:'Toma los pedidos y los lleva a la mesa', ico:'users', pasos:[
       'En <b>Mesas</b> toca una mesa libre para abrirla.',
       'Agrega los productos del catálogo. En el carrito, toca un producto para ponerle una <b>nota</b> (por ejemplo «sin cebolla»).',
       'Mantén presionado <b>Mandar a cocina</b>. Se manda como <b>Ronda 1</b> y se suma a la cuenta de la mesa.',
@@ -510,7 +510,7 @@ window.VPComandas = (() => {
       'Cuando el cliente quiera pagar, mantén presionado <b>Pedir la cuenta</b>: la caja se entera en ese momento.',
       'Si otro mesero atendía la mesa, puedes tocar <b>Tomar esta mesa</b> para seguir tú con ella.'
     ]},
-    { id:'cocinero', t:'Cocinero', q:'Prepara lo que llega de las mesas', ico:'chefHat', pasos:[
+    { t:'Cocinero', q:'Prepara lo que llega de las mesas', ico:'chefHat', pasos:[
       'En <b>Por preparar</b> aparecen las comandas nuevas en cuadritos, con la mesa y la ronda.',
       'Abre una comanda para ver cada producto con su foto, la cantidad y las notas del mesero.',
       'Mantén presionado <b>Empezar a preparar</b> para que el mesero sepa que ya se está cocinando.',
@@ -520,90 +520,40 @@ window.VPComandas = (() => {
       'Si se acabó un producto, márcalo con <b>No hay</b> y toca <b>Avisar al mesero</b>: queda en <b>Agotados</b> y nadie lo puede volver a pedir.',
       'Cuando vuelva a haber, entra a <b>Agotados</b> y toca <b>Ya hay</b> para que se pueda pedir otra vez.'
     ]},
-    { id:'cajero', t:'Cajero', q:'Cobra las cuentas de las mesas', ico:'cashbox', pasos:[
+    { t:'Caja', q:'Cobra las cuentas de las mesas', ico:'cashbox', pasos:[
       'Ves todas las mesas abiertas con su total y cuáles ya <b>pidieron la cuenta</b>.',
       'Abre la cuenta de una mesa para revisar todo lo que se pidió, ronda por ronda.',
       'Toca <b>Cobrar</b> y elige cómo paga el cliente (efectivo, tarjeta, transferencia…).',
       'Al cobrar, la venta queda registrada y la <b>mesa queda libre</b> para los siguientes clientes.',
       'En <b>Nueva venta</b> también puedes mandar a cocina pedidos de mostrador con <b>Mandar a cocina</b>.'
     ]},
-    { id:'consejos', t:'Consejos', q:'Para que todo salga bien', ico:'alert', pasos:[
+    { t:'Consejos', q:'Para que todo salga bien', ico:'alert', pasos:[
       'Los botones importantes se <b>mantienen presionados</b> un momento: así no se mandan por accidente.',
       'Con internet, todo se ve <b>en vivo</b> en los celulares y tablets de tu equipo.',
       'Si se va el internet, cada aparato sigue funcionando y se pone al día cuando regresa la conexión.',
       'Para apagar las comandas, usa el interruptor de arriba: tu equipo vuelve al punto de venta normal.'
     ]}
   ];
-  const guiaDe = id => GUIA.find(g => g.id === id);
-  const GUIA_ROLES = ['mesero', 'cocinero', 'cajero'];
-
-  /* Portada de la guía: cómo conviven los tres y un botón por cada uno */
-  function guiaHomeHTML() {
-    const vivo = Sync.online();
-    const paso = (ico, nombre, que) => `<span class="cm-flujo-p"><span class="cm-flujo-i">${icon(ico)}</span><b>${nombre}</b><small>${que}</small></span>`;
-    return `
-      <div class="cm-guia-top"><div class="cm-guia-top-in">
-        <button type="button" class="cm-back" onclick="VPComandas.cerrarAyuda()" aria-label="Cerrar">${icon('close')}</button>
-        <h1>Cómo usar Comandas</h1>
-      </div></div>
-      <div class="cm-guia-scroll"><div class="cm-guia-in">
-        <p class="cm-guia-intro">Tres personas, una sola cuenta. Cada quien entra con su nombre desde su propio celular, ve solo su pantalla, y lo que hace uno le llega a los otros al instante.</p>
-        <div class="cm-flujo">
-          ${paso('users', 'Mesero', 'Toma el pedido')}
-          <span class="cm-flujo-fl">${icon('chevronRight')}</span>
-          ${paso('chefHat', 'Cocinero', 'Lo prepara')}
-          <span class="cm-flujo-fl">${icon('chevronRight')}</span>
-          ${paso('cashbox', 'Cajero', 'Lo cobra')}
-        </div>
-        <p class="cm-live ${vivo ? 'on' : ''}">${icon(vivo ? 'check' : 'alert')} ${vivo ? 'En vivo: tu equipo ya está conectado.' : 'Sin conexión a la nube: por ahora solo funciona en este aparato.'}</p>
-        <p class="cm-guia-lead">Mira lo que le toca a cada quien</p>
-        <div class="cm-guia-roles">
-          ${GUIA_ROLES.map(id => { const g = guiaDe(id); return `<button type="button" class="cm-guia-rol" onclick="VPComandas.guiaIr('${id}')">
-            <span class="cm-guia-ico">${icon(g.ico)}</span>
-            <span class="cm-guia-rol-t"><b>${g.t}</b><small>${g.q}</small></span>
-            <span class="acc-chev">${icon('chevronRight')}</span>
-          </button>`; }).join('')}
-        </div>
-        ${['inicio', 'consejos'].map(id => { const g = guiaDe(id); return `<section class="cm-guia-sec">
-          <div class="cm-guia-h"><span class="cm-guia-ico sm">${icon(g.ico)}</span><span><b>${g.t}</b><small>${g.q}</small></span></div>
-          <ol>${g.pasos.map(x => `<li>${x}</li>`).join('')}</ol>
-        </section>`; }).join('')}
-        <button type="button" class="btn primary block cm-guia-ok" onclick="VPComandas.cerrarAyuda()">Entendido</button>
-      </div></div>`;
-  }
-
-  /* Lo que le toca a un rol, con todo el detalle */
-  function guiaRolHTML(id) {
-    const g = guiaDe(id);
-    if (!g) return guiaHomeHTML();
-    return `
-      <div class="cm-guia-top"><div class="cm-guia-top-in">
-        <button type="button" class="cm-back" onclick="VPComandas.guiaIr('')" aria-label="Regresar">${icon('chevronLeft')}</button>
-        <h1>${g.t}</h1>
-      </div></div>
-      <div class="cm-guia-scroll"><div class="cm-guia-in">
-        <div class="cm-guia-h cm-guia-h-solo"><span class="cm-guia-ico">${icon(g.ico)}</span><span><b>${g.t}</b><small>${g.q}</small></span></div>
-        <ol class="cm-guia-pasos">${g.pasos.map(x => `<li>${x}</li>`).join('')}</ol>
-        <button type="button" class="btn primary block cm-guia-ok" onclick="VPComandas.guiaIr('')">Regresar</button>
-      </div></div>`;
-  }
-
-  /* Cambia entre la portada y el detalle de un rol, sin cerrar la guía */
-  function guiaIr(id) {
-    const el = document.getElementById('cmGuia');
-    if (!el) return;
-    el.innerHTML = id ? guiaRolHTML(id) : guiaHomeHTML();
-    const sc = el.querySelector('.cm-guia-scroll');
-    if (sc) sc.scrollTop = 0;
-    vibrate(8);
-  }
-
   function ayuda() {
     cerrarAyuda();
+    const vivo = Sync.online();
     const el = document.createElement('div');
     el.id = 'cmGuia'; el.className = 'cm-guia';
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Cómo usar Comandas');
-    el.innerHTML = guiaHomeHTML();
+    el.innerHTML = `
+      <div class="cm-guia-top"><div class="cm-guia-top-in">
+        <button type="button" class="cm-back" onclick="VPComandas.cerrarAyuda()" aria-label="Regresar">${icon('chevronLeft')}</button>
+        <h1>Cómo usar Comandas</h1>
+      </div></div>
+      <div class="cm-guia-scroll"><div class="cm-guia-in">
+        <p class="cm-guia-intro">El <b>mesero</b> toma el pedido, la <b>cocina</b> lo prepara y la <b>caja</b> lo cobra. Todo conectado, cada quien desde su celular o tablet.</p>
+        <p class="cm-live ${vivo ? 'on' : ''}">${icon(vivo ? 'check' : 'alert')} ${vivo ? 'En vivo: tu equipo ya está conectado.' : 'Sin conexión a la nube: por ahora solo funciona en este aparato.'}</p>
+        ${GUIA.map(g => `<section class="cm-guia-sec">
+          <div class="cm-guia-h"><span class="cm-guia-ico">${icon(g.ico)}</span><span><b>${g.t}</b><small>${g.q}</small></span></div>
+          <ol>${g.pasos.map(x => `<li>${x}</li>`).join('')}</ol>
+        </section>`).join('')}
+        <button type="button" class="btn primary block cm-guia-ok" onclick="VPComandas.cerrarAyuda()">Entendido</button>
+      </div></div>`;
     document.body.appendChild(el);
     document.body.classList.add('cm-guia-abierta');
     requestAnimationFrame(() => el.classList.add('on'));
@@ -2521,7 +2471,7 @@ window.VPComandas = (() => {
     area, agregar, nuevo, editar, campo, cargo, permisos, perm, guardarPermisos, volverForm, guardarUsuario, asignar, quitar,
     tocarMesa, abrirCuenta, verLista, entregarGrupo, tabMesero, tomarMesa, verAviso, avisoVisto, ronda, saleHead, salirMesa, cartActions, enviar, entregar, pedirCuenta, desbloquearCuenta,
     cobrar, editarCuenta, cancelarOrden, cerrarOrden,
-    portada, portadaHTML, ayuda, cerrarAyuda, guiaIr, buscarAdd, volverAdd, esSolo, perfil, nombre, guardarNombre, estadoPedidoHTML, esPedidoCocina, botonRegresarCocina, regresarACocina, enCocinaTag, bloqueaQuitar, bloqueaNota, tieneEnviado, ynqCant, confirmarYaNoQuiere, cancelarTodoPedido, quitarPedido, activas, activar, cobroDividido, hayParaCocina, botonCocinaHTML, mandarDesdeCobro,
+    portada, portadaHTML, ayuda, cerrarAyuda, buscarAdd, volverAdd, esSolo, perfil, nombre, guardarNombre, estadoPedidoHTML, esPedidoCocina, botonRegresarCocina, regresarACocina, enCocinaTag, bloqueaQuitar, bloqueaNota, tieneEnviado, ynqCant, confirmarYaNoQuiere, cancelarTodoPedido, quitarPedido, activas, activar, cobroDividido, hayParaCocina, botonCocinaHTML, mandarDesdeCobro,
     filtro, abrirComanda, estado, noHay, cerrarCapa, nhCant, nhAgotar, confirmarNoHay, reponer, agotado, bloqueaAgotado, historial, cambiar, sync:() => Sync.run()
   };
 })();

@@ -193,7 +193,8 @@ los identificadores: la vista sigue siendo `menu`, las claves `mesa_md_*`, el pr
   **toldo redondeado abajo** (cuatro ondas), cuerpo y puerta. El usuario lo corrigió dos
   veces: primero por el toldo recto y con rayas (se veía cuadrado y apretado) y luego
   porque el toldo quedaba muy alto y se veía "frentona". Déjalo con ondas, sin rayas y
-  con el **toldo bajito** (de y=5 a y=9) y el cuerpo alto.
+  con el **toldo bajito** (de y=5 a y=9) y **la puerta alta**, casi pegada al toldo:
+  con la puerta chiquita quedaba mucha pared arriba y eso era lo "frentudo".
 - La **ruedita** de la portada de la Tienda digital (`mdOpenLinkSheet`) lleva los mismos
   tres botones que la configuración: **Copiar, Abrir y Compartir** (`.md-link-actions`).
   La pantalla de "¡Felicidades!" al activarla sigue con solo Copiar y Compartir.
@@ -210,13 +211,13 @@ El usuario pidió las dos pantallas así; respétalo.
   **`<` dots `>`** (`.stp-arrow`, se deshabilitan en los extremos; ya no hay botones
   "Anterior / Siguiente" ni "Listo"). Clases `.stp*`; las viejas `.sth-car*` / `.sth-slide*`
   se borraron.
-- **Guía de Comandas** (el botón `?`): la portada explica **cómo conviven los tres**
-  (`.cm-flujo`: mesero → cocinero → cajero) y abajo van **tres botones, uno por fila**
-  (`.cm-guia-rol`: Mesero, Cocinero, Cajero). El detalle de cada uno vive en su propia
-  pantalla (`guiaRolHTML`, se cambia con `VPComandas.guiaIr(id)` sin cerrar la guía).
-  "Antes de empezar" y "Consejos" se quedan en la portada como secciones chicas.
-- **Letra**: pesos 400/500/600 (nunca 800), colores `--ink-soft` para lo secundario y
-  `line-height` de 1.6 para arriba. No vuelvas a poner negritas de 800 aquí.
+- **Guía de Comandas** (el botón `?`): es **una sola lista** con los cinco apartados
+  (Antes de empezar, Mesero, Cocinero, Caja, Consejos), uno debajo del otro. Se probó
+  partirla en una portada con tres botones por rol y **el usuario pidió regresarla**:
+  déjala como lista.
+- **Letra de la guía**: 15.5 px, peso 400 para el texto y 600 para los títulos (nunca
+  800), color `--ink` normal (no gris pálido) y `line-height` 1.6. Así se entiende bien
+  sin cansar. Lo mismo para los pasos del tutorial.
 
 ## Diseño: cambiar, no encimar
 - Cuando el usuario pida cambiar un diseño, **edita o borra la regla original**; no agregues

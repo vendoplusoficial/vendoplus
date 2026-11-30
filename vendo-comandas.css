@@ -448,40 +448,10 @@ section.cm-promo.cm-fit:not(.cm-fit-ok){ visibility:hidden; }
 .cm-guia-top h1{ margin:0; font-size:19px; font-weight:600; letter-spacing:-.2px; color:var(--ink,#16213E); }
 .cm-guia-scroll{ flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
 .cm-guia-in{ max-width:760px; margin:0 auto; padding:18px 16px calc(28px + env(safe-area-inset-bottom,0px)); }
-/* Letra delgada y aire entre renglones: la guía se lee largo y no debe cansar */
-.cm-guia-intro{ margin:0 0 14px; font-size:15px; font-weight:400; color:var(--ink-soft,#6B7592); line-height:1.65; }
+/* La guía se lee largo: letra normal (ni gruesa ni gris pálido) y renglones
+   con aire, para que se entienda bien sin cansar la vista. */
+.cm-guia-intro{ margin:0 0 12px; font-size:15.5px; font-weight:500; color:var(--ink,#16213E); line-height:1.6; }
 
-/* Cómo conviven los tres: mesero → cocinero → cajero */
-.cm-flujo{ display:flex; align-items:flex-start; gap:4px; padding:16px 10px; margin-bottom:14px;
-  border:1px solid var(--border,#E6E9F2); border-radius:18px; background:var(--surface,#fff); }
-.cm-flujo-p{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; gap:7px; text-align:center; }
-.cm-flujo-i{ width:42px; height:42px; border-radius:14px; background:#EAF8F0; color:#0B6F37; display:flex; align-items:center; justify-content:center; }
-.cm-flujo-i svg{ width:21px; height:21px; }
-.cm-flujo-p b{ font-size:14px; font-weight:600; color:var(--ink,#16213E); }
-.cm-flujo-p small{ font-size:12px; font-weight:400; line-height:1.35; color:var(--ink-soft,#6B7592); }
-.cm-flujo-fl{ flex:none; display:flex; align-items:center; margin-top:12px; color:var(--ink-faint,#A8B0C2); }
-.cm-flujo-fl svg{ width:16px; height:16px; }
-
-/* Un botón por cada rol; adentro va el detalle */
-.cm-guia-lead{ margin:18px 0 10px; font-size:12.5px; font-weight:500; letter-spacing:.2px; color:var(--ink-soft,#6B7592); }
-.cm-guia-roles{ display:flex; flex-direction:column; gap:10px; }
-.cm-guia-rol{ display:flex; align-items:center; gap:13px; width:100%; padding:14px 16px; border:1px solid var(--border,#E6E9F2);
-  border-radius:18px; background:var(--surface,#fff); color:inherit; font:inherit; text-align:left; cursor:pointer;
-  -webkit-tap-highlight-color:transparent; transition:box-shadow .15s ease, transform .15s ease; }
-.cm-guia-rol:active{ transform:scale(.99); }
-@media (hover:hover){ .cm-guia-rol:hover{ box-shadow:0 8px 22px rgba(22,33,62,.09); } }
-.cm-guia-rol-t{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
-.cm-guia-rol-t b{ font-size:16px; font-weight:600; color:var(--ink,#16213E); }
-.cm-guia-rol-t small{ font-size:13px; font-weight:400; line-height:1.4; color:var(--ink-soft,#6B7592); }
-.cm-guia-rol .acc-chev{ flex:none; display:flex; color:var(--ink-faint,#A8B0C2); }
-.cm-guia-rol .acc-chev svg{ width:18px; height:18px; }
-
-/* Detalle de un rol */
-.cm-guia-h-solo{ margin:2px 0 16px; }
-.cm-guia-pasos{ margin:0; padding-left:22px; display:flex; flex-direction:column; gap:12px;
-  font-size:15px; font-weight:400; line-height:1.65; color:var(--ink,#16213E); }
-.cm-guia-pasos li::marker{ font-weight:600; color:#0B6F37; }
-.cm-guia-pasos b{ font-weight:600; }
 .cm-guia-sec{ margin-top:14px; padding:16px 18px; border:1px solid var(--border,#E6E9F2); border-radius:18px; background:var(--surface,#fff); }
 .cm-guia-h{ display:flex; align-items:center; gap:12px; margin-bottom:10px; }
 .cm-guia-ico{ flex:none; width:40px; height:40px; border-radius:12px; background:#EAF8F0; color:#0B6F37; display:flex; align-items:center; justify-content:center; }
@@ -489,8 +459,8 @@ section.cm-promo.cm-fit:not(.cm-fit-ok){ visibility:hidden; }
 .cm-guia-ico.sm{ width:34px; height:34px; border-radius:11px; }
 .cm-guia-ico.sm svg{ width:18px; height:18px; }
 .cm-guia-h b{ display:block; font-size:16.5px; font-weight:600; color:var(--ink,#16213E); }
-.cm-guia-h small{ display:block; font-size:12.5px; font-weight:400; color:var(--ink-soft,#6B7592); margin-top:2px; line-height:1.4; }
-.cm-guia-sec ol{ margin:0; padding-left:22px; display:flex; flex-direction:column; gap:10px; font-size:14.5px; font-weight:400; line-height:1.6; color:var(--ink,#16213E); }
+.cm-guia-h small{ display:block; font-size:13.5px; font-weight:400; color:var(--ink-soft,#6B7592); margin-top:2px; line-height:1.4; }
+.cm-guia-sec ol{ margin:0; padding-left:22px; display:flex; flex-direction:column; gap:11px; font-size:15.5px; font-weight:400; line-height:1.65; color:var(--ink,#16213E); }
 .cm-guia-sec ol li::marker{ font-weight:600; color:#0B6F37; }
 .cm-guia-sec ol b{ font-weight:600; }
 .cm-guia-ok{ margin-top:18px; }
