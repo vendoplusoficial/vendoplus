@@ -249,7 +249,7 @@ El usuario pidió las dos pantallas así; respétalo.
   "Agregar…" / "Crear…" cuando es nuevo, va verde en ese caso y blanco al editar
   (p. ej. `btn ${editing ? 'white' : 'primary'}`). Botones nuevos de guardar: blancos.
 - **Lo seleccionado va en gris claro `#ECEEF3`, no en verde**: `.filter-chip.active`, `.chip.active`, `.acc-row.picked`,
-  `.opt-card.active`, `.doc-opt.active`, `.user-chip.active`; y "Todo / En caja / Tienda
+  `.user-chip.active`; y "Todo / En caja / Tienda
   digital" (`.seg`) con letra oscura. El `+` verde de Nueva venta se queda verde.
 - **WhatsApp del negocio** (`mdOpenWhatsappForm`): "Guardar número" va abajo
   (`.sheet-actions`) y el número solo acepta los dígitos del país (México: 10) con
@@ -259,3 +259,6 @@ El usuario pidió las dos pantallas así; respétalo.
 - **Menú de abajo y menú de las tres rayitas: se quedan en VERDE.** Se probó ponerlos en
   gris (fondito gris en `.navbtn.active` y gris al tocar en `.vp-sheet button:active`) y el
   usuario pidió regresarlos como estaban. No los vuelvas a poner grises.
+- **Cobrar pedido también se queda en VERDE**: el método de pago elegido (`.opt-card.active`),
+  el efectivo rápido (`.pay2 .quick-cash .filter-chip.active`) y `.doc-opt.active`. Se
+  pusieron grises y el usuario pidió regresarlos.
