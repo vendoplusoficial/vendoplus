@@ -292,9 +292,12 @@ la más alta en azul fuerte con su monto), `vzDonutHTML` (dona + leyenda con mon
   vs el periodo anterior. `statsDelta` ya no pone "igual" ni "nuevo" (el usuario los quitó).
 - Las tarjetas de Estadísticas ya NO llevan la raya verde arriba (`border-top` de `.card`).
 - Orden de la pantalla (lo pidió así el usuario):
-  1. **Banner hasta arriba con SOLO la gráfica** (`#vzMini.vz-banner`, `vz-noaxis`, sin
-     título, monto, Detalles, Días/Semanas/Meses ni textos). Tocarla o deslizarla hacia
-     arriba la abre en grande; ahí adentro se cambia Días/Semanas/Meses y el tipo de gráfica.
+  1. **Banner hasta arriba** (`#vzMini.vz-banner`): arriba el rango de lo que se ve
+     (`vzRangoTxt`: "Últimos 7 días · 24 al 30 nov", "Últimas 8 semanas · …", "Últimos 6
+     meses · jun a nov 2026", según Días/Semanas/Meses), el **total vendido** de ese rango y
+     "Ganancia $…" (solo si puede ver ganancias). Luego la gráfica y, encima, una pastillita
+     como la del mapa: **"Toca para ver en grande"** (`.vz-bn-pill`). Sin Detalles ni
+     Días/Semanas/Meses: eso se cambia adentro, en pantalla completa.
   2. Un renglón (`.vz-ctrls`): **botón de fechas + botón "Todo"** juntos, y **Detalles** a la
      derecha. "Todo" (`statsOriginSegHTML` → `.vz-origin-btn`) abre una hoja
      (`openStatsOrigin`) con Todo / En caja / Tienda digital, igual que la de fechas. Ya NO
