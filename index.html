@@ -5697,6 +5697,8 @@ input:autofill{ background-color:var(--surface, #fff) !important; }
   }
   #view .chip-row.sticky-index .chip > span{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
   #view .chip-row.sticky-index .chip:hover{ filter:brightness(.97); }
+  /* "Sin categoría": gris clarito (su gris normal se veía muy oscuro) */
+  #view .chip-row.sticky-index .chip[data-cat="_none"]{ background:#F1F2F5 !important; }
   #view .chip-row.sticky-index .chip .chip-n{ display:block; flex:none; font-size:12.5px; font-weight:400; color:#3B4256; }
   /* Encabezado de cada categoría, como "Favoritos de los clientes" */
   body[data-section="sale"] .sale-sec{ margin-bottom:26px; }

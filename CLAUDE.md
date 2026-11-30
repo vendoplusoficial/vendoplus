@@ -404,7 +404,8 @@ rectángulo): **todo eso quedó descartado** por esta última petición. Solo PC
   pantalla**: solo cambia la clase y deja el producto de arriba en el mismo lugar.
 - **Categorías**: tarjetas de color **chicas** (50px de alto, `--cat` mezclado con blanco),
   **4 por fila**, con el nombre y "N productos" **en la misma fila** (lo pidió así después);
-  debajo una rayita y luego los productos.
+  debajo una rayita y luego los productos. **"Sin categoría"** (`data-cat="_none"`) va en
+  gris clarito `#F1F2F5` (lo pidió el usuario).
 - **Productos**: TODOS, por categoría, con el nombre de la categoría como título grande
   (como "Favoritos de los clientes"). Tarjeta con la **foto arriba** (2.2:1), el "+" blanco
   en la esquina (`.pc-plus`; con el producto en la venta se pone verde con la cantidad),
