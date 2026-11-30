@@ -277,3 +277,16 @@ crecían de golpe. Era `content-visibility:auto` + `contain-intrinsic-size` en `
 `.sale-row` (index.html) y `.product-card` (vendo-escaner-ia.js): la primera vez se pintan
 con el alto "de mentira" y un instante después con el real. Se quitó. **No lo vuelvas a
 poner en filas o tarjetas que se ven al entrar a una sección.** (`.dm-card` sigue igual.)
+
+## Gráficas de Estadísticas (vz-*)
+El usuario pidió gráficas "más profesionales y entendibles" (referencia: dashboards con
+donas de colores y barras). Funciones en index.html junto a `statsChartsHTML`:
+`vzColumnsHTML` (columnas con eje $, rayas guía, promedio punteado naranja, la elegida o
+la más alta en azul fuerte con su monto), `vzDonutHTML` (dona + leyenda con monto y %),
+`vzHBarsHTML` (ranking con número, monto y %), `vzRingHTML` (anillo del margen).
+- Paleta `VZ_COLORS` en **orden fijo** (azul, naranja, aqua, amarillo, rosa, violeta,
+  verde, rojo), validada para daltonismo. No la cicles ni la reordenes; el texto siempre
+  en `--ink` / `--ink-soft`, nunca del color de la serie.
+- Donas: Cómo te pagaron, Por tipo de servicio, Por categoría (más de 7 → "Otras").
+- Tarjetas de arriba (`.vz-kpi`): rayita de color y el cambio vs el periodo anterior.
+- La gráfica de horas de la Tienda digital (`md-charts`) NO se cambió.

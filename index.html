@@ -1654,6 +1654,69 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     .chart-plot{ height:180px; }
   }
 
+  /* ---------- Gráficas de Estadísticas (vz-*) ---------- */
+  .vz-cols{ display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto; column-gap:8px; }
+  .vz-y{ grid-row:1; display:flex; flex-direction:column; justify-content:space-between; height:160px; margin:-6px 0; }
+  .vz-y span{ font-size:10.5px; font-weight:600; color:var(--ink-soft); text-align:right; line-height:12px; font-variant-numeric:tabular-nums; }
+  .vz-plot{ grid-row:1; grid-column:2; position:relative; height:160px; display:flex; align-items:stretch; gap:6px; }
+  .vz-grid{ position:absolute; left:0; right:0; height:0; border-top:1px dashed #E3E7EF; pointer-events:none; }
+  .vz-grid[style*="bottom:0%"]{ border-top:1.5px solid #D9DEE8; }
+  .vz-avg{ position:absolute; left:0; right:0; height:0; border-top:1.5px dashed #f47230; z-index:2; pointer-events:none; }
+  .vz-avg em{ position:absolute; left:2px; bottom:3px; font-style:normal; font-size:10px; font-weight:700; color:#B4501C; background:rgba(255,255,255,.92); padding:1px 5px; border-radius:6px; }
+  .vz-col{ flex:1; min-width:0; position:relative; z-index:1; display:flex; align-items:flex-end; justify-content:center; padding:0; border:0; background:none; font:inherit; cursor:default; -webkit-tap-highlight-color:transparent; }
+  button.vz-col{ cursor:pointer; }
+  .vz-bar{ position:relative; width:72%; max-width:30px; min-height:2px; border-radius:6px 6px 2px 2px; background:#9dc8f7; transition:background-color .2s ease; }
+  .vz-col.on .vz-bar{ background:#257de0; }
+  .vz-bar.zero{ height:2px; background:#E3E7EF; border-radius:2px; }
+  .vz-tip{ position:absolute; left:50%; bottom:calc(100% + 5px); transform:translateX(-50%); background:var(--ink); color:#fff; font-size:10.5px; font-weight:700; padding:3px 6px; border-radius:7px; white-space:nowrap; z-index:3; }
+  .vz-x{ grid-row:2; grid-column:2; display:flex; gap:6px; margin-top:8px; }
+  .vz-x span{ flex:1; min-width:0; text-align:center; font-size:10.5px; font-weight:600; color:var(--ink-soft); white-space:nowrap; overflow:visible; }
+  .vz-x span.on{ color:var(--ink); font-weight:800; }
+  .vz-main .vz-plot, .vz-main .vz-y{ height:170px; }
+  .vz-card{ padding:16px; }
+  .vz-foot{ display:flex; align-items:center; gap:8px; margin-top:14px; padding-top:12px; border-top:1px solid var(--border); font-size:13px; font-weight:500; color:var(--ink); }
+  .vz-foot svg{ width:16px; height:16px; color:var(--ink-soft); flex:none; }
+  /* Dona */
+  .vz-donut-wrap{ display:flex; align-items:center; gap:18px; }
+  .vz-donut{ position:relative; flex:none; width:132px; height:132px; }
+  .vz-donut svg{ width:100%; height:100%; display:block; }
+  .vz-donut-c{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .vz-donut-c b{ font-size:18px; font-weight:800; color:var(--ink); letter-spacing:-.3px; line-height:1.1; }
+  .vz-donut-c span{ font-size:11px; font-weight:600; color:var(--ink-soft); margin-top:2px; }
+  .vz-legend{ flex:1; min-width:0; max-width:380px; display:flex; flex-direction:column; gap:10px; }
+  .vz-leg{ display:flex; align-items:center; gap:9px; min-width:0; }
+  .vz-leg > i{ flex:none; width:10px; height:10px; border-radius:3px; }
+  .vz-leg-n{ flex:1; min-width:0; font-size:13px; font-weight:600; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .vz-leg-n small{ display:block; font-size:11px; font-weight:500; color:var(--ink-soft); }
+  .vz-leg-v{ flex:none; display:flex; flex-direction:column; align-items:flex-end; }
+  .vz-leg-v b{ font-size:13px; font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .vz-leg-v em{ font-style:normal; font-size:11px; font-weight:700; color:var(--ink-soft); }
+  .vz-empty{ padding:18px 0; text-align:center; font-size:13px; font-weight:600; color:var(--ink-soft); }
+  /* Barras horizontales en ranking */
+  .vz-hbars{ display:flex; flex-direction:column; gap:14px; }
+  .vz-hb{ display:flex; align-items:flex-start; gap:10px; }
+  .vz-hb-rank{ flex:none; width:22px; height:22px; border-radius:7px; background:#F1F3F8; color:var(--ink-soft); font-size:11.5px; font-weight:800; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+  .vz-hb:first-child .vz-hb-rank{ background:var(--ink); color:#fff; }
+  .vz-hb-main{ flex:1; min-width:0; }
+  .vz-hb-top{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:6px; }
+  .vz-hb-n{ min-width:0; font-size:13.5px; font-weight:600; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .vz-hb-v{ flex:none; display:flex; align-items:baseline; gap:6px; }
+  .vz-hb-v b{ font-size:13.5px; font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .vz-hb-v em{ font-style:normal; font-size:11px; font-weight:700; color:var(--ink-soft); min-width:30px; text-align:right; }
+  .vz-hb-track{ height:10px; background:#F1F3F8; border-radius:999px; overflow:hidden; }
+  .vz-hb-track span{ display:block; height:100%; border-radius:999px; }
+  .vz-hb-sub{ display:block; margin-top:4px; font-size:11.5px; font-weight:500; color:var(--ink-soft); }
+  /* Tarjetas de arriba: rayita de color y cambio vs el periodo anterior */
+  .stat-card.vz-kpi{ position:relative; overflow:hidden; }
+  .stat-card.vz-kpi::before{ content:""; position:absolute; left:0; top:14px; bottom:14px; width:4px; border-radius:0 4px 4px 0; background:var(--kc, #257de0); }
+  .vz-kpi-d{ display:flex; align-items:center; gap:6px; margin-top:6px; flex-wrap:wrap; }
+  .vz-kpi-d > span:last-child{ font-size:11px; font-weight:600; color:var(--ink-soft); }
+  .stat-card.vz-ring-card{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .vz-ring{ flex:none; width:44px; height:44px; }
+  .vz-pair{ display:grid; grid-template-columns:1fr; gap:0 16px; }
+  @media (min-width:900px){ .vz-pair{ grid-template-columns:1fr 1fr; } }
+  @media (max-width:360px){ .vz-donut{ width:112px; height:112px; } .vz-donut-wrap{ gap:12px; } }
+
   /* =========================================================
      BLOQUE NUEVO — MENÚ DIGITAL
      Usa los mismos tokens del resto de Mesa. Color propio de la
@@ -11691,21 +11754,16 @@ function renderStats(){
   /* Todo lo de abajo es del periodo elegido en el filtro */
   const d = reportData();
   const cats = Object.values(d.byCat).filter(c => Math.abs(c.total) > 0.004).sort((a, b) => b.total - a.total);
-  const maxCat = Math.max(1, ...cats.map(c => c.total));
   const prods = Object.values(d.byProd).filter(p => p.qty > 0).sort((a, b) => b.total - a.total);
   const users = Object.entries(d.byUser).sort((a, b) => b[1].total - a[1].total);
-  const maxUser = Math.max(1, ...users.map(u => u[1].total));
   const days = Object.keys(d.byDay).sort();
   const pays = PAYMENT_METHODS.filter(p => p.id !== 'mixto' && (d.byMethod[p.id] || p.id !== 'credito' || posCfg().creditOn));
-  const maxPay = Math.max(1, ...pays.map(p => Math.abs(d.byMethod[p.id] || 0)));
   const byService = {};
   SERVICE_TYPES.forEach(s => byService[s.id] = { total:0, count:0 });
   d.active.forEach(s => { const b = byService[s.serviceType]; if(!b) return; b.total += s.total; if(!saleIsReturn(s)) b.count += 1; });
-  const maxService = Math.max(1, ...Object.values(byService).map(v => Math.abs(v.total)));
   const horas = d.byHour.map((v, h) => ({ h, v })).filter(x => x.v);
   const h0 = horas.length ? Math.min(...horas.map(x => x.h)) : 9, h1 = horas.length ? Math.max(...horas.map(x => x.h)) : 20;
   const rango = []; for(let h = h0; h <= h1; h++) rango.push(h);
-  const maxH = Math.max(1, ...rango.map(h => d.byHour[h]));
   const hLabel = h => (h % 12 || 12) + (h < 12 ? 'am' : 'pm');
   const ticket = d.orders.length ? d.net / d.orders.length : 0;
   const abonosTot = d.abonos.reduce((a, p) => a + Number(p.amount || 0), 0);
@@ -11737,7 +11795,6 @@ function renderStats(){
 
   /* ---- Lo que más ganancia deja (no es lo mismo que lo más vendido) ---- */
   const porGanancia = prods.filter(p => p.profit > 0.004).sort((a, b) => b.profit - a.profit);
-  const maxGan = Math.max(0.01, ...porGanancia.map(p => p.profit));
   /* Lo que se vende pero deja poco o nada */
   const flojos = prods.filter(p => p.total > 0.004 && p.profit <= 0.004);
 
@@ -11759,10 +11816,10 @@ function renderStats(){
         ${salesPeriodFilterHTML()}
         <div class="stat-grid stats-row">
           ${ver ? `
-        <div class="stat-card"><div class="stat-label">Ganancia</div><div class="stat-value" style="${d.prof.profit < 0 ? 'color:var(--accent-2);' : ''}">${formatMoney(d.prof.profit)}</div><div class="stat-label" style="margin-top:4px;">de lo vendido, sin IVA</div></div>
+        <div class="stat-card vz-kpi" style="--kc:#00b894"><div class="stat-label">Ganancia</div><div class="stat-value" style="${d.prof.profit < 0 ? 'color:var(--accent-2);' : ''}">${formatMoney(d.prof.profit)}</div><div class="vz-kpi-d">${statsDelta(d.prof.profit, ant.profit)}<span>vs ${escapeHtml(antNombre)}</span></div></div>
 ` : ''}
-      <div class="stat-card"><div class="stat-label">Ventas netas</div><div class="stat-value">${formatMoney(d.net)}</div><div class="stat-label" style="margin-top:4px;">${d.iva ? 'IVA incluido, ' : ''}sin propinas</div></div>
-      <div class="stat-card"><div class="stat-label">Pedidos</div><div class="stat-value">${d.orders.length}</div><div class="stat-label" style="margin-top:4px;">ticket promedio ${formatMoney(ticket)}</div></div>
+      <div class="stat-card vz-kpi" style="--kc:#257de0"><div class="stat-label">Ventas netas</div><div class="stat-value">${formatMoney(d.net)}</div><div class="vz-kpi-d">${statsDelta(d.net, ant.net)}<span>vs ${escapeHtml(antNombre)}</span></div></div>
+      <div class="stat-card vz-kpi" style="--kc:#f47230"><div class="stat-label">Pedidos</div><div class="stat-value">${d.orders.length}</div><div class="vz-kpi-d">${statsDelta(d.orders.length, ant.pedidos)}<span>promedio ${formatMoney(ticket)}</span></div></div>
         </div>
       </div>
     </div>
@@ -11812,7 +11869,7 @@ function renderStats(){
     <div class="section-title">Indicadores del periodo</div>
     <div class="stat-grid">
       <div class="stat-card"><div class="stat-label">Ticket promedio</div><div class="stat-value">${formatMoney(ticket)}</div></div>
-      ${ver ? `<div class="stat-card"><div class="stat-label">Margen de ganancia</div><div class="stat-value">${d.net > 0 ? (d.prof.profit / Math.max(.01, d.net - d.iva) * 100).toFixed(1) : '0'}%</div><div class="stat-label">sobre ventas sin IVA</div></div>
+      ${ver ? `<div class="stat-card vz-ring-card"><div><div class="stat-label">Margen de ganancia</div><div class="stat-value">${d.net > 0 ? (d.prof.profit / Math.max(.01, d.net - d.iva) * 100).toFixed(1) : '0'}%</div><div class="stat-label">sobre ventas sin IVA</div></div>${vzRingHTML(d.net > 0 ? d.prof.profit / Math.max(.01, d.net - d.iva) * 100 : 0, '#00b894')}</div>
       <div class="stat-card"><div class="stat-label">Ganancia después de gastos</div><div class="stat-value">${formatMoney(d.prof.profit - d.gastos)}</div></div>` : ''}
       <div class="stat-card"><div class="stat-label">Días con ventas</div><div class="stat-value">${days.filter(k => d.byDay[k] > 0).length}</div></div>
     </div>
@@ -11836,37 +11893,34 @@ function renderStats(){
       ${porCobrar > 0.004 && can('darCredito') ? `<div class="kv-row tap" onclick="custFilter='deben'; goTo('customers')"><span>Te deben de fiado (a hoy) · ver clientes</span><b class="warn">${formatMoney(porCobrar)}</b></div>` : ''}
     </div>
 
-    <div class="section-title">Cómo te pagaron</div>
-    <div class="card">
-      ${pays.map(p => `<div class="bar-row">
-        <div class="bar-row-top"><span>${icx(p.ico)}${p.name}</span><span class="bv">${formatMoney(d.byMethod[p.id] || 0)}</span></div>
-        <div class="bar-track"><div class="bar-fill" style="width:${Math.max(0, (d.byMethod[p.id] || 0) / maxPay) * 100}%; background:var(--sec-stats);"></div></div>
-      </div>`).join('')}
-      ${abonosTot ? `<div class="kv-row" style="margin-top:10px;"><span>${icx('cash')}Abonos de fiado recibidos</span><b>${formatMoney(abonosTot)}</b></div>` : ''}
-    </div>
-
-    <div class="section-title">Por tipo de servicio</div>
-    <div class="card">
-      ${SERVICE_TYPES.map(s => { const v = byService[s.id]; return `<div class="bar-row">
-        <div class="bar-row-top"><span>${icx(s.ico)}${s.name}</span><span class="bv">${formatMoney(v.total)} · ${v.count}</span></div>
-        <div class="bar-track"><div class="bar-fill" style="width:${Math.max(0, v.total / maxService) * 100}%; background:var(--ink);"></div></div>
-      </div>`; }).join('')}
+    <div class="vz-pair">
+      <div>
+        <div class="section-title">Cómo te pagaron</div>
+        <div class="card vz-card">
+          ${vzDonutHTML(pays.map(p => ({ name:p.name, value:d.byMethod[p.id] || 0 })), { label:'Cómo te pagaron', center:vzShort(pays.reduce((a, p) => a + Math.max(0, d.byMethod[p.id] || 0), 0)), centerSub:'cobrado' })}
+          ${abonosTot ? `<div class="kv-row" style="margin-top:12px;"><span>${icx('cash')}Abonos de fiado recibidos</span><b>${formatMoney(abonosTot)}</b></div>` : ''}
+        </div>
+      </div>
+      <div>
+        <div class="section-title">Por tipo de servicio</div>
+        <div class="card vz-card">
+          ${vzDonutHTML(SERVICE_TYPES.map(sv => ({ name:sv.name, value:byService[sv.id].total, sub:pedidos(byService[sv.id].count) })), { label:'Por tipo de servicio', center:fmtNum(Object.values(byService).reduce((a, v) => a + v.count, 0)), centerSub:'pedidos' })}
+        </div>
+      </div>
     </div>
 
     ${cats.length ? `
       <div class="section-title">Por categoría</div>
-      <div class="card">${cats.map(c => `<div class="bar-row">
-        <div class="bar-row-top"><span>${catDot(c)}${escapeHtml(c.name)}</span><span class="bv">${formatMoney(c.total)}</span></div>
-        <div class="bar-track"><div class="bar-fill" style="width:${Math.max(0, c.total / maxCat) * 100}%; background:var(--ink);"></div></div>
-      </div>`).join('')}</div>` : ''}
+      <div class="card vz-card">
+        ${vzDonutHTML(cats.slice(0, 7).map((c, i) => ({ name:c.name, value:c.total, color:VZ_COLORS[i] }))
+          .concat(cats.length > 7 ? [{ name:'Otras', value:cats.slice(7).reduce((a, c) => a + c.total, 0), color:'#A3AAB5' }] : []),
+          { label:'Ventas por categoría', centerSub:'vendido' })}
+      </div>` : ''}
 
     ${ver && porGanancia.length ? `
       <div class="section-title">Los que más ganancia te dejan</div>
       <div class="card">
-        ${porGanancia.slice(0, 8).map(p => `<div class="bar-row">
-          <div class="bar-row-top"><span>${escapeHtml(p.name)}${p.sizeLabel ? ' · ' + escapeHtml(p.sizeLabel) : ''}</span><span class="bv">${formatMoney(p.profit)}</span></div>
-          <div class="bar-track"><div class="bar-fill" style="width:${Math.max(2, p.profit / maxGan * 100)}%; background:var(--vp-green,#16C15B);"></div></div>
-        </div>`).join('')}
+        ${vzHBarsHTML(porGanancia.slice(0, 8).map(p => ({ name:p.name + (p.sizeLabel ? ' · ' + p.sizeLabel : ''), value:p.profit, sub:fmtNum(p.qty) + ' vendidos · ' + formatMoney(p.total) })), { color:'#00b894' })}
         <div class="sd-pie">No siempre es lo más vendido: aquí está lo que de verdad te deja dinero.</div>
         ${flojos.length ? `<div class="kv-note">${fmtNum(flojos.length)} producto${flojos.length === 1 ? '' : 's'} se ${flojos.length === 1 ? 'vendió' : 'vendieron'} sin dejar ganancia: revisa su precio de producción.</div>` : ''}
       </div>` : ''}
@@ -11889,23 +11943,19 @@ function renderStats(){
 
     ${users.length > 1 || (users.length === 1 && users[0][0] !== 'Sin usuario') ? `
       <div class="section-title">Por quién cobró</div>
-      <div class="card">${users.map(([n, v]) => `<div class="bar-row">
-        <div class="bar-row-top"><span>${escapeHtml(n)}</span><span class="bv">${formatMoney(v.total)} · ${pedidos(v.count)}</span></div>
-        <div class="bar-track"><div class="bar-fill" style="width:${Math.max(0, v.total / maxUser) * 100}%; background:var(--teal, var(--ink));"></div></div>
-      </div>`).join('')}</div>` : ''}
+      <div class="card vz-card">${vzHBarsHTML(users.map(([n, v]) => ({ name:n, value:v.total, sub:pedidos(v.count) })), { color:'#6a4ce2' })}</div>` : ''}
 
     ${horas.length > 1 ? `
       <div class="section-title">¿A qué hora vendes más?</div>
-      <div class="card">
-        <div class="chart-plot">${rango.map(h => `<div class="chart-col" title="${hLabel(h)}: ${formatMoney(d.byHour[h])}"><span class="vbar ${d.byHour[h] ? '' : 'zero'}" style="opacity:${d.byHour[h] === maxH ? 1 : .55}; ${d.byHour[h] ? 'height:' + Math.max(5, d.byHour[h] / maxH * 100) + '%' : ''}"></span></div>`).join('')}</div>
-        <div class="chart-x">${rango.map((h, i) => `<span>${rango.length > 10 && i % 2 ? '' : hLabel(h)}</span>`).join('')}</div>
+      <div class="card vz-card">
+        ${vzColumnsHTML(rango.map(h => ({ label:hLabel(h), value:d.byHour[h] || 0, long:'A las ' + hLabel(h) })), { peak:true })}
+        ${mejorHora ? `<div class="vz-foot">${icon('clock')}<span>Tu hora más fuerte: <b>${hLabel(mejorHora.h)}</b> con ${formatMoney(mejorHora.v)}</span></div>` : ''}
       </div>` : ''}
 
     ${days.length > 1 ? `
-      <div class="section-title">Por día</div>
-      <div class="card">
-        <div class="chart-plot">${days.slice(-31).map(k => `<div class="chart-col" title="${k}: ${formatMoney(d.byDay[k])}"><span class="vbar ${d.byDay[k] > 0 ? '' : 'zero'}" style="opacity:1; ${d.byDay[k] > 0 ? 'height:' + Math.max(4, d.byDay[k] / Math.max(1, ...days.map(x => d.byDay[x])) * 100) + '%' : ''}"></span></div>`).join('')}</div>
-        <div class="chart-x">${days.slice(-31).map((k, i, a) => `<span>${a.length > 12 && i % Math.ceil(a.length / 8) ? '' : Number(k.slice(8))}</span>`).join('')}</div>
+      <div class="section-title">Ventas por día</div>
+      <div class="card vz-card">
+        ${vzColumnsHTML(days.slice(-31).map(k => ({ label:String(Number(k.slice(8))), value:d.byDay[k] || 0, long:new Date(Number(k.slice(0, 4)), Number(k.slice(5, 7)) - 1, Number(k.slice(8, 10))).toLocaleDateString('es-MX', { weekday:'short', day:'numeric', month:'short' }) })), { peak:true, avg:true })}
       </div>` : ''}
     </div>
     `}
@@ -12033,6 +12083,103 @@ function computeProfit(sales){
   return { profit: round2(profit), missing: r3(missing), cost: round2(cost) };
 }
 
+/* =========================================================
+   GRÁFICAS (vz-*): donas, columnas con eje y barras horizontales
+   Paleta categórica en orden fijo (validada para daltonismo); el texto
+   siempre va en negro/gris, el color solo marca a quién pertenece.
+========================================================= */
+const VZ_COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#6a4ce2', '#008a17', '#ec4647'];
+const VZ_BLUE = '#257de0', VZ_BLUE_SOFT = '#9dc8f7';
+function vzNice(max){
+  if(!(max > 0)) return 1;
+  const e = Math.pow(10, Math.floor(Math.log10(max))), f = max / e;
+  const pasos = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+  return pasos.find(x => f <= x + 1e-9) * e;
+}
+function vzShort(v){
+  const a = Math.abs(v), sg = v < 0 ? '-' : '';
+  if(a >= 1e6) return sg + '$' + (a / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M';
+  if(a >= 1e3) return sg + '$' + (a / 1e3).toFixed(a >= 1e4 ? 0 : 1).replace(/\.0$/, '') + 'k';
+  return sg + '$' + Math.round(a);
+}
+function vzPct(v, tot){ return tot > 0 ? Math.round(v / tot * 100) : 0; }
+
+/* Columnas con eje: rows = [{label, value, long}].
+   o.sel = índice elegido (se pinta fuerte), o.tap = 'fn' para tocar,
+   o.peak = resaltar la más alta con su monto, o.avg = línea de promedio. */
+function vzColumnsHTML(rows, o){
+  o = o || {};
+  const max = Math.max(0, ...rows.map(r => r.value));
+  const top = vzNice(max || 1);
+  const peakI = o.peak && max > 0 ? rows.findIndex(r => r.value === max) : -1;
+  const vals = rows.map(r => r.value).filter(v => v > 0);
+  const avg = o.avg && vals.length > 1 ? vals.reduce((a, v) => a + v, 0) / vals.length : 0;
+  const grid = [1, .5, 0];
+  const strong = i => (o.sel != null ? i === o.sel : i === peakI);
+  const tag = o.tap ? 'button type="button"' : 'div';
+  const endTag = o.tap ? 'button' : 'div';
+  const step = rows.length > 12 ? Math.ceil(rows.length / 7) : 1;
+  return `<div class="vz-cols ${o.cls || ''}">
+    <div class="vz-y">${grid.map(g => `<span>${vzShort(top * g)}</span>`).join('')}</div>
+    <div class="vz-plot">
+      ${grid.map(g => `<i class="vz-grid" style="bottom:${g * 100}%"></i>`).join('')}
+      ${avg ? `<i class="vz-avg" style="bottom:${avg / top * 100}%"><em>Promedio ${vzShort(avg)}</em></i>` : ''}
+      ${rows.map((r, i) => `<${tag} class="vz-col ${strong(i) ? 'on' : ''}" ${o.tap ? `onclick="${o.tap}(${i})"` : ''} title="${escapeHtml(r.long || r.label)}: ${formatMoney(r.value)}" aria-label="${escapeHtml(r.long || r.label)}: ${formatMoney(r.value)}">
+        ${r.value > 0 ? `<span class="vz-bar" style="height:${Math.max(2, r.value / top * 100)}%">${strong(i) && (o.peak || o.sel != null) ? `<b class="vz-tip">${vzShort(r.value)}</b>` : ''}</span>` : '<span class="vz-bar zero"></span>'}
+      </${endTag}>`).join('')}
+    </div>
+    <div class="vz-x">${rows.map((r, i) => `<span class="${strong(i) ? 'on' : ''}">${i % step && i !== rows.length - 1 ? '' : escapeHtml(r.label)}</span>`).join('')}</div>
+  </div>`;
+}
+
+/* Dona con leyenda: items = [{name, value, color?, ico?, sub?}] */
+function vzDonutHTML(items, o){
+  o = o || {};
+  const list = items.filter(it => it.value > 0.004);
+  const tot = list.reduce((a, it) => a + it.value, 0);
+  if(!list.length || tot <= 0) return `<div class="vz-empty">Sin datos en este periodo</div>`;
+  const R = 46, C = 2 * Math.PI * R, gap = list.length > 1 ? 1.6 : 0;
+  let off = 0;
+  const arcs = list.map((it, i) => {
+    const col = it.color || VZ_COLORS[i % VZ_COLORS.length];
+    const len = it.value / tot * C;
+    const seg = `<circle cx="60" cy="60" r="${R}" fill="none" stroke="${col}" stroke-width="16" stroke-dasharray="${Math.max(0.01, len - gap)} ${C}" stroke-dashoffset="${-off}"><title>${escapeHtml(it.name)}: ${(o.fmt || formatMoney)(it.value)} (${vzPct(it.value, tot)}%)</title></circle>`;
+    off += len; it._c = col; return seg;
+  }).join('');
+  return `<div class="vz-donut-wrap">
+    <div class="vz-donut">
+      <svg viewBox="0 0 120 120" role="img" aria-label="${escapeHtml(o.label || '')}"><g transform="rotate(-90 60 60)"><circle cx="60" cy="60" r="${R}" fill="none" stroke="#EEF1F6" stroke-width="16"/>${arcs}</g></svg>
+      <div class="vz-donut-c"><b>${o.center != null ? o.center : vzShort(tot)}</b><span>${o.centerSub || 'Total'}</span></div>
+    </div>
+    <div class="vz-legend">${list.map(it => `<div class="vz-leg">
+      <i style="background:${it._c}"></i>
+      <span class="vz-leg-n">${escapeHtml(it.name)}${it.sub ? `<small>${it.sub}</small>` : ''}</span>
+      <span class="vz-leg-v"><b>${(o.fmt || formatMoney)(it.value)}</b><em>${vzPct(it.value, tot)}%</em></span>
+    </div>`).join('')}</div>
+  </div>`;
+}
+
+/* Barras horizontales en ranking: items = [{name, value, sub?}] */
+function vzHBarsHTML(items, o){
+  o = o || {};
+  const max = Math.max(0.01, ...items.map(it => it.value));
+  const tot = items.reduce((a, it) => a + Math.max(0, it.value), 0);
+  return `<div class="vz-hbars">${items.map((it, i) => `<div class="vz-hb">
+    <span class="vz-hb-rank">${i + 1}</span>
+    <div class="vz-hb-main">
+      <div class="vz-hb-top"><span class="vz-hb-n">${escapeHtml(it.name)}</span><span class="vz-hb-v"><b>${(o.fmt || formatMoney)(it.value)}</b>${o.share === false ? '' : `<em>${vzPct(Math.max(0, it.value), tot)}%</em>`}</span></div>
+      <div class="vz-hb-track"><span style="width:${Math.max(2, it.value / max * 100)}%; background:${it.color || o.color || VZ_BLUE};"></span></div>
+      ${it.sub ? `<small class="vz-hb-sub">${it.sub}</small>` : ''}
+    </div>
+  </div>`).join('')}</div>`;
+}
+
+/* Anillo de porcentaje (margen de ganancia) */
+function vzRingHTML(pct, color){
+  const p = Math.max(0, Math.min(100, pct)), R = 18, C = 2 * Math.PI * R;
+  return `<svg class="vz-ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="${R}" fill="none" stroke="#EEF1F6" stroke-width="6"/><circle cx="22" cy="22" r="${R}" fill="none" stroke="${color || VZ_BLUE}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${p / 100 * C} ${C}" transform="rotate(-90 22 22)"/></svg>`;
+}
+
 /* ---------- Gráficas de Ventas (barras y líneas) ----------
    Se calculan al vuelo con las ventas guardadas (sin canceladas).
    Cambian solas al elegir Días / Semanas / Meses. */
@@ -12082,9 +12229,7 @@ function statsChartsHTML(){
   const n = rows.length;
   const sel = (statsSel !== null && statsSel < n) ? statsSel : n - 1;
   const cur = rows[sel];
-  const maxTotal = Math.max(1, ...rows.map(r => r.total));
 
-  const xLabels = `<div class="chart-x">${rows.map((r, i) => `<span class="${i === sel ? 'sel' : ''}">${r.label}</span>`).join('')}</div>`;
   const prev = sel > 0 ? rows[sel - 1] : null;
   let delta = '';
   if(prev && prev.total > 0.004){
@@ -12100,14 +12245,9 @@ function statsChartsHTML(){
       <div class="card">
         <div class="chart-head">
           <div><div class="chart-title chart-title-lg">Resumen</div><div class="chart-sub">${cur.long}</div></div>
-          <div class="chart-right"><div class="chart-sub" style="margin:0;">Ventas</div><div class="chart-value">${formatMoney(cur.total)}</div>${delta}</div>
+          <div class="chart-right"><div class="chart-sub" style="margin:0;">Ventas · ${cur.count} pedido${cur.count === 1 ? '' : 's'}</div><div class="chart-value">${formatMoney(cur.total)}</div>${delta}</div>
         </div>
-        <div class="chart-plot">
-          ${rows.map((r, i) => `<button class="chart-col ${i === sel ? 'sel' : ''}" onclick="selectStatsBucket(${i})" aria-label="${r.long}: ${formatMoney(r.total)}">
-            <span class="vbar ${r.total ? '' : 'zero'}" style="${r.total ? 'height:' + Math.max(r.total / maxTotal * 100, 4) + '%' : ''}"></span>
-          </button>`).join('')}
-        </div>
-        ${xLabels}
+        ${vzColumnsHTML(rows.map(r => ({ label:r.label, value:r.total, long:r.long })), { sel, tap:'selectStatsBucket', avg:true, cls:'vz-main' })}
       </div>
     </div>
   `;
