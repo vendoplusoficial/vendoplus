@@ -313,6 +313,10 @@ la más alta en azul fuerte con su monto), `vzDonutHTML` (dona + leyenda con mon
   El usuario está pensando si después hace Estadísticas a pantalla completa: pregúntale.
 - **Gráfica en pantalla completa** (`#vzFs`, `vzFsOpen` / `vzFsClose`): se abre
   **deslizando hacia arriba** o **tocando** la gráfica del banner. Arriba "<" para regresar (también se cierra deslizando hacia abajo o con Esc).
-  Flechas ‹ › cambian entre **Barras, Línea (tipo trading, `vzLineHTML`) y Pastel**. Abajo,
-  la lista de cada día/semana/mes (tocar uno lo elige).
+  Flechas ‹ › cambian entre **Barras, Línea (tipo trading, `vzLineHTML`) y Pastel**, y las
+  tres ocupan **el mismo cuadro** (`.vz-fs-chart`, alto fijo `--vzh`). Abajo ya NO va la lista
+  de Hoy/domingo/sábado… (el usuario la quitó).
+  **El tipo elegido se guarda** (`vzFsType`, `localStorage vp_vz_tipo`) y **el banner se
+  dibuja con ese mismo tipo** (barras, `vzLineMiniHTML` o la dona sola con `mini`). El banner
+  mide siempre lo mismo (164 px) sin importar el tipo.
 - La gráfica de horas de la Tienda digital (`md-charts`) NO se cambió.
