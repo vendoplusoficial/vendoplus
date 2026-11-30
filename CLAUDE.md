@@ -111,13 +111,46 @@ lista de atrás siempre con `renderBgKeepModal()`.
 - Si una pantalla falla al dibujarse sale un aviso con «Reparar» (`vpRenderError` / `vpReparar`).
 
 ## Celular: subsecciones a pantalla completa y el "<" siempre a la vista
-- En celular (`max-width:699px`) toda `.modal-sheet` que no sea `.modal-card` se abre a
-  **pantalla completa** (regla junto a `.modal-sheet.modal-card`, al principio del `<head>`).
-  Los avisos y confirmaciones cortas llevan `.modal-card` y siguen siendo tarjeta centrada.
+- En celular (`max-width:699px`) toda `.modal-sheet` se abre a **pantalla completa**
+  (regla junto a `.modal-sheet.modal-card`, al principio del `<head>`), salvo dos casos:
+  `.modal-card` (avisos y confirmaciones cortas, siguen siendo tarjeta centrada) y
+  **`.vp-media`**, que son las que el usuario quiere como hoja de media pantalla:
+  **carrito, Mesas, Escanear y Categorías**. No las pases a pantalla completa.
+  `.vp-media` se pone con `sheetClass` de `openModal` (esa opción ya se pasaba desde
+  `vendo-mesas.js` pero `openModal` la ignoraba; ahora sí la aplica).
+- Si a una hoja de pantalla completa le sobra espacio, su `.sheet-actions` final
+  (Cancelar / Guardar) se va hasta abajo (`margin-top:auto`, la hoja es flex en columna).
+  Con contenido largo quedan al final, como siempre. Los hijos llevan `flex-shrink:0`
+  (no `flex:none`: eso rompería las pantallas de "listo" que crecen a propósito).
 - El botón de regresar se queda pegado al hacer scroll: `.modal-sheet > .sheet-header`
   es `sticky` dentro de la hoja, y `button.cm-back` / `button.page-back` son `sticky`
   debajo de la barra de arriba (`--vp-top-h`, que mide `.topbar` en `vp-redesign-js`).
   `.cmf-top` queda fuera: ese encabezado ya está fijo por su cuenta.
+- **Texto de la pantalla de atrás asomándose:** eran dos cosas. `#md-under` (la copia
+  quieta de la Configuración del Menú Digital que se pinta detrás de sus subsecciones)
+  se asomaba por arriba: en celular va `display:none`, porque la subsección ya tapa toda
+  la pantalla. Y `.modal-sheet > .sheet-header::before` tapa la franja entre el borde de
+  la hoja y el encabezado, por donde el propio contenido se colaba al hacer scroll.
+
+## Mapa: quieto hasta que lo toquen
+`mdMapMount` deja el mapa SIN movimiento al nacer (dragging, touchZoom,
+doubleClickZoom, boxZoom, keyboard, tap apagados) y le pone encima `.md-map-lock`:
+un toque lo despierta (`.md-map.is-suelto`) y el botón "Listo" (`.md-map-unlock`) lo
+vuelve a dejar quieto. Es para que al deslizar la pantalla el dedo no arrastre el mapa.
+Aplica también a los editables: ahí el primer toque despierta y el siguiente pone el
+monito. No lo quites.
+
+## Menú Digital: lo que el usuario pidió quitar
+- Nada de avisos verdes ni amarillos en el pedido: fuera el de "Se abrirá WhatsApp"
+  (portada y confirmación, `dmSendNoteHTML` ya no existe), el del envío
+  (`.dm-banner.fee`, el total ya lo incluye) y los textitos de tarjeta
+  (`dm-pi-note` de Stripe y de Mercado Pago). Los de "Estamos cerrados" y
+  "Pedidos pausados" SE QUEDAN: el cliente los necesita.
+- El nombre del cliente es **obligatorio**, pero **sin etiqueta que lo diga**:
+  `dmCoNext()` no deja pasar y marca el campo en rojo con `dmCoNeed('dmName', …)`.
+- En "Pedidos entrantes", debajo del mapa del cliente hay **Compartir ubicación**
+  (`mdiShareLoc`): manda nombre, total, referencia y el link de Google Maps por el
+  menú de compartir del celular, o lo copia si no hay.
 
 ## Mesas que piden la cuenta: numerito rojo SOLO en la mesita
 El aviso va únicamente en el acceso rápido a Mesas de Nueva venta

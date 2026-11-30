@@ -74,7 +74,7 @@ window.VPMesas = (() => {
           <button class="btn ghost" onclick="VPMesas.reset()">Restablecer</button>
           <button class="btn primary" onclick="VPMesas.save()">Guardar</button>
         </div>` : ''}
-    `, { dismissible:false, sheetClass:'vp-floor-sheet' + (animate ? ' vp-floor-enter' : '') });
+    `, { dismissible:false, sheetClass:'vp-floor-sheet vp-media' + (animate ? ' vp-floor-enter' : '') });
 
     const floor = document.querySelector('#modal-layer .vp-floor');
     for (const button of floor.querySelectorAll('button')) {

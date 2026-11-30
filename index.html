@@ -492,16 +492,31 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
 
   /* ---------- Celular: las subsecciones ocupan TODA la pantalla ----------
      Antes se abrían como hoja a media pantalla y había que arrastrarlas para
-     ver el resto. Los avisos cortos (.modal-card) siguen siendo tarjeta. */
+     ver el resto. Dos excepciones:
+       · los avisos cortos (.modal-card) siguen siendo tarjeta centrada;
+       · las que llevan .vp-media se quedan como hoja de media pantalla
+         (el usuario las quiere así): el carrito, Mesas, Escanear y
+         Categorías. Se les pone con la opción sheetClass de openModal. */
   @media (max-width:699px){
-    .modal-overlay:not(:has(.modal-card)){ padding:0; align-items:stretch; }
-    .modal-sheet:not(.modal-card){
+    .modal-overlay:not(:has(.modal-card)):not(:has(.vp-media)){ padding:0; align-items:stretch; }
+    .modal-sheet:not(.modal-card):not(.vp-media){
       width:100%; max-width:none; margin:0; border-radius:0;
       height:calc(100dvh / var(--z,1)); max-height:calc(100dvh / var(--z,1));
       overflow-x:hidden; overflow-y:auto;
       padding:max(14px,env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+      display:flex; flex-direction:column;
     }
-    .modal-sheet:not(.modal-card) > .sheet-grip{ display:none; }
+    /* flex-shrink y no "flex:none": lo que ya crece a propósito (pantallas de
+       "listo", listas con scroll propio) sigue creciendo, pero nada se aplasta. */
+    .modal-sheet:not(.modal-card):not(.vp-media) > *{ flex-shrink:0; }
+    .modal-sheet:not(.modal-card):not(.vp-media) > .sheet-grip{ display:none; }
+    /* Si sobra espacio, los botones de abajo (Cancelar / Guardar) se pegan
+       hasta abajo; si el contenido es largo quedan al final, como siempre. */
+    .modal-sheet:not(.modal-card):not(.vp-media) > .sheet-actions:last-child{ margin-top:auto; padding-top:18px; }
+    /* La copia quieta de la pantalla de atrás (#md-under) sobra cuando la
+       subsección tapa toda la pantalla: se asomaba por arriba y se alcanzaba
+       a leer su texto encima del encabezado. */
+    #md-under{ display:none !important; }
   }
 
   /* ---------- El botón de regresar nunca se va con el scroll ----------
@@ -510,6 +525,12 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .modal-sheet > .sheet-header{
     position:sticky; top:0; z-index:6; background:inherit;
     padding-top:6px; padding-bottom:8px;
+  }
+  /* Tapa la franja que queda entre el borde de la hoja y el encabezado: sin
+     esto, al hacer scroll el contenido se asomaba por ahí arriba del título. */
+  .modal-sheet > .sheet-header::before{
+    content:''; position:absolute; left:0; right:0; bottom:100%; height:90px;
+    background:inherit; pointer-events:none;
   }
 
   .sheet-header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
@@ -1974,6 +1995,26 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .md-map-tip span{ overflow:hidden; text-overflow:ellipsis; }
   .md-map-tip svg{ width:14px; height:14px; flex-shrink:0; }
   .md-map.has-pin .md-map-tip{ display:none; }
+  /* El mapa empieza QUIETO: al deslizar la pantalla ya no se arrastra sin
+     querer. Un toque lo despierta y el botón "Listo" lo vuelve a dejar quieto. */
+  .md-map-lock{
+    position:absolute; inset:0; z-index:1100; display:flex; align-items:flex-end; justify-content:center;
+    padding:0 0 14px; border:0; background:rgba(22,33,62,.05); font:inherit; cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .md-map-lock span{
+    background:rgba(22,33,62,.88); color:#fff; font-size:12px; font-weight:700; padding:8px 14px;
+    border-radius:999px; box-shadow:0 4px 12px rgba(16,22,42,.25);
+  }
+  .md-map-unlock{
+    position:absolute; z-index:1100; right:10px; bottom:10px; display:none; align-items:center; gap:5px;
+    border:0; border-radius:999px; background:rgba(22,33,62,.88); color:#fff; font:inherit; font-size:12px;
+    font-weight:700; padding:7px 12px; cursor:pointer; box-shadow:0 4px 12px rgba(16,22,42,.25);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .md-map-unlock svg{ width:14px; height:14px; }
+  .md-map.is-suelto .md-map-lock{ display:none; }
+  .md-map.is-suelto .md-map-unlock{ display:flex; }
   .md-pin-wrap{ background:none; border:none; }
   .md-pin{
     position:absolute; left:5px; top:0; width:34px; height:34px; box-sizing:border-box;
@@ -5169,7 +5210,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=14">
-<script src="vendo-mesas.js?v=14"></script>
+<script src="vendo-mesas.js?v=15"></script>
 <link rel="stylesheet" href="vendo-comandas.css?v=51">
 <style>
 .vp-err-card{ max-width:420px; margin:40px auto; padding:22px 20px; border:1px solid var(--border,#E8EBF2); border-radius:18px; background:#fff; display:flex; flex-direction:column; gap:10px; text-align:center; }
@@ -8171,7 +8212,7 @@ function openModal(html, opts){
   const prevY = prevSheet ? prevSheet.scrollTop : 0;
   const prevKeep = prevSheet ? Array.from(prevSheet.querySelectorAll('[data-keep-scroll]')).map(e => [e.getAttribute('data-keep-scroll'), e.scrollTop]) : [];
   layer.innerHTML = `<div class="modal-overlay ${opts.center?'modal-center':''} ${swap?'is-swap':''}" id="modalOverlay" ${opts.dismissible === false ? 'data-lock="1"' : ''}>
-      <div class="modal-sheet ${opts.card?'modal-card':''}">
+      <div class="modal-sheet ${opts.card?'modal-card':''} ${opts.sheetClass||''}">
         ${opts.grip !== false ? '<div class="sheet-grip"></div>' : ''}
         ${html}
       </div>
@@ -8217,7 +8258,7 @@ function closeModal(){
 
 function openCartSheet(step, restoreScroll){
   if(cart.length === 0 && step !== 'cart'){ step = 'cart'; }
-  openModal(cartSheetHTML(step), { dismissible:true, restoreScroll:step === 'checkout' ? restoreScroll : null });
+  openModal(cartSheetHTML(step), { dismissible:true, sheetClass:step === 'cart' ? 'vp-media' : '', restoreScroll:step === 'checkout' ? restoreScroll : null });
 }
 
 /* Texto de la cantidad de una línea: "2", "1.5 kg", "3 × Litro" */
@@ -12415,7 +12456,7 @@ function openCategoryManager(){
     }).join('') + '</div>'}
     <button class="btn primary block" style="margin-top:14px;" onclick="openCategoryForm()">${icon('plus')} Nueva categoría</button>
   `;
-  openModal(html, { dismissible:true });
+  openModal(html, { dismissible:true, sheetClass:'vp-media' });
 }
 
 /* Arrastrar categorías para cambiar su orden.
@@ -16832,6 +16873,24 @@ function mdMapMount(key, el, opts){
       tip.innerHTML = icon('monito') + '<span>' + (opts.tip || 'Toca el mapa para poner el monito') + '</span>';
       el.appendChild(tip);
     }
+    /* ---- Quieto hasta que lo toquen ----
+       Antes, al deslizar la pantalla hacia abajo el dedo caía en el mapa y lo
+       arrastraba (se iba hasta arriba). Ahora el mapa nace sin movimiento: un
+       toque lo despierta y el botón "Listo" lo vuelve a dejar quieto. */
+    const manos = ['dragging', 'touchZoom', 'doubleClickZoom', 'boxZoom', 'keyboard', 'tap'];
+    const mover = v => manos.forEach(h => { try{ if(map[h]) v ? map[h].enable() : map[h].disable(); }catch(e){} });
+    const capa = document.createElement('button');
+    capa.type = 'button'; capa.className = 'md-map-lock';
+    capa.innerHTML = '<span>' + (opts.editable ? 'Toca para usar el mapa' : 'Toca para mover el mapa') + '</span>';
+    const listo = document.createElement('button');
+    listo.type = 'button'; listo.className = 'md-map-unlock';
+    listo.innerHTML = icon('check') + '<span>Listo</span>';
+    const soltar = v => { mover(v); el.classList.toggle('is-suelto', v); };
+    capa.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); soltar(true); });
+    listo.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); soltar(false); });
+    el.appendChild(capa); el.appendChild(listo);
+    soltar(false);
+    inst.quieto = () => soltar(false);
     setTimeout(() => { try{ map.invalidateSize(); }catch(e){} }, 80);
     mdMaps[key] = inst;
     el._mdInst = inst;
@@ -18365,7 +18424,6 @@ function dmConfirmHTML(){
     </div>
     ${dmLinesHTML(false)}
     ${dmTotalsHTML()}
-    <div class="dm-banner wa" style="margin:14px 0 0;">${icon('whatsapp')}<span><b>Se abrirá WhatsApp</b>Con tu número de pedido, listo para enviárselo${nombre ? ' a ' + escapeHtml(nombre) : ' al negocio'}. Ahí te confirmarán tu pedido y el total.</span></div>
     <div class="dm-actions">
       <button class="btn" onclick="dmOpenSheet('cart')">Volver</button>
       <button class="btn dm-green" onclick="dmSendWhatsApp()">${icon('check')} Confirmar</button>
@@ -19163,7 +19221,8 @@ function mdiDeliveryHTML(o){
       ${loc ? `
         <div class="md-map mdi-map" id="mdiMap">${mdMapPH()}</div>
         ${loc.ref ? `<div class="mdi-ref">${icon('pin')}<span><small>Dirección o referencias</small>${escapeHtml(loc.ref)}</span></div>` : ''}
-        <button class="btn ghost block mdi-gmaps" onclick="mdiOpenMaps('${o.id}')">${icon('external')} Abrir en Google Maps</button>` : `
+        <button class="btn ghost block mdi-gmaps" onclick="mdiOpenMaps('${o.id}')">${icon('external')} Abrir en Google Maps</button>
+        <button class="btn ghost block mdi-gmaps" onclick="mdiShareLoc('${o.id}')">${icon('share')} Compartir ubicación</button>` : `
         <div class="mdi-noloc">${icon('alert')}<span>El cliente no mandó su ubicación. Pídesela por WhatsApp.</span></div>`}
       ${editable ? `
         <div class="mdi-fee" id="mdiFeeBox">
@@ -19286,6 +19345,24 @@ function mdiNeed(id, msg, focusId){
   if(focusId){ const i = document.getElementById(focusId); if(i) setTimeout(() => { try{ i.focus({ preventScroll:true }); }catch(e){} }, 380); }
 }
 function mdiNeedClear(id){ const el = document.getElementById(id); if(el) el.classList.remove('mdi-need'); }
+/* Manda a quien reparte el nombre del cliente, el total y el link con la
+   ubicación. Se abre el menú de compartir del celular; si no lo hay, se copia. */
+function mdiShareLoc(id){
+  const o = MDI.get(id);
+  if(!o || !mdiIsDelivery(o) || !o.customer || !o.customer.loc) return;
+  const nombre = String((o.customer.name || '')).trim();
+  const ref = String((o.customer.loc.ref || '')).trim();
+  const txt = 'Entrega del pedido ' + o.code +
+    (nombre ? '\nCliente: ' + nombre : '') +
+    '\nTotal: ' + formatMoney(mdiOrderTotal(o)) + ' MXN' +
+    (ref ? '\nReferencia: ' + ref : '') +
+    '\nUbicación: ' + mdiMapsUrl(o.customer.loc);
+  if(navigator.share){
+    navigator.share({ title:'Pedido ' + o.code, text:txt }).catch(() => {});
+    return;
+  }
+  mdCopy(txt, 'Ubicación copiada');
+}
 function mdiOpenMaps(id){
   const o = MDI.get(id); if(!o || !mdiIsDelivery(o) || !o.customer.loc) return;
   const url = mdiMapsUrl(o.customer.loc);
@@ -21341,7 +21418,6 @@ dmConfirmHTML = function(){
       <span class="dm-co-sum-txt"><b>${n} producto${n === 1 ? '' : 's'}</b><small>Toca para ver o cambiar tu pedido</small></span>
       <b class="dm-co-sum-total">${formatMoney(t.total + (envio?.fee ?? 0))}</b>
     </button>
-    ${step === 2 && envio ? `<div class="dm-banner fee">${icon('truck')}<span>Envío incluido en el total · ${formatMoney(envio.fee)}</span></div>` : ''}
 
     ${step === 1 ? `
     <div class="dm-co-sec" id="dmCoSvc">
@@ -21365,7 +21441,6 @@ dmConfirmHTML = function(){
       <div class="field" style="margin:10px 0 0;">
         <input id="dmRef" type="text" maxlength="200" autocomplete="street-address" placeholder="Dirección o referencias (opcional)" value="${escapeHtml(co.ref)}" oninput="dmCoState().ref=this.value">
       </div>
-      <div class="dm-banner fee">${icon('truck')}<span id="dmDeliveryQuote" aria-live="polite">${dmDeliveryQuoteText(envio)}</span></div>
     </div>` : ''}
 
     <div class="field dm-co-sec" style="margin-bottom:0;">
@@ -21384,9 +21459,7 @@ dmConfirmHTML = function(){
       <div class="dm-pi-box" id="dmPayInfo">${dmPayInfoHTML()}</div>
     </div>
 
-    <div class="dm-banner wa" id="dmSendNote" style="margin:16px 0 0;">${dmSendNoteHTML(nombre)}</div>
-    <div class="dm-banner" id="dmSendErr" style="display:none; margin:10px 0 0;">${icon('alert')}<span><b>Tu pedido no se pudo enviar</b>Revisa tu conexión a internet y toca «Enviar pedido» otra vez.</span></div>
-    <div class="dm-banner" id="dmSendErr" style="display:none; margin:10px 0 0;">${icon('alert')}<span><b>Tu pedido no se pudo enviar</b>Revisa tu conexión a internet y toca «Enviar pedido» otra vez.</span></div>
+    <div class="dm-banner" id="dmSendErr" style="display:none; margin:16px 0 0;">${icon('alert')}<span><b>Tu pedido no se pudo enviar</b>Revisa tu conexión a internet e inténtalo otra vez.</span></div>
     <div class="dm-actions dm-co-actions">
       <button class="btn" onclick="dmCoBack()">Volver</button>
       <button class="btn dm-green" id="dmSendBtn" onclick="dmSendWhatsApp()">${dmSendBtnHTML()}</button>
@@ -21410,6 +21483,9 @@ function dmCoNext(){
   if(!dmDeliveryOn()) co.svc = 'llevar';
   if(!co.svc){ dmCoNeed('dmCoSvc', 'Elige el tipo de servicio'); return; }
   if(co.svc === 'domicilio' && !co.loc){ dmCoNeed('dmCoDel', 'Marca en el mapa dónde te lo llevamos'); return; }
+  /* El nombre hace falta para identificar el pedido. No se marca el campo
+     como "obligatorio": simplemente no deja pasar hasta que lo escriban. */
+  if(!String(co.name || '').trim()){ dmCoNeed('dmName', 'Escribe tu nombre'); if(nameEl) nameEl.focus(); return; }
   co.step = 2; dmVib(8);
   dmOpenSheet('confirm'); dmCoStepAnim(1);
 }
@@ -21434,10 +21510,6 @@ function dmCoSvc(id){
 }
 /* Con tarjeta y Stripe, el cliente paga aquí mismo al enviar su pedido */
 function dmPaysOnline(){ const co = dmCoState(); const pm = mdCfg().payments; return co.pay === 'tarjeta' && !!(pm.st && pm.st.on) && !!(VENDO_CONFIG.SUPABASE_URL && VENDO_CONFIG.SUPABASE_ANON_KEY); }
-function dmSendNoteHTML(nombre){
-  if(dmPaysOnline()) return `${icon('card')}<span><b>Paga y listo</b>Pagas con tu tarjeta aquí mismo y tu pedido le llega al negocio al instante.</span>`;
-  return `${icon('whatsapp')}<span><b>Se abrirá WhatsApp</b>Con tu número de pedido, listo para enviárselo${nombre ? ' a ' + escapeHtml(nombre) : ' al negocio'}. Ahí te confirmarán tu pedido y el total.</span>`;
-}
 function dmSendBtnHTML(){ return dmPaysOnline() ? icon('card') + ' Pagar y enviar' : icon('whatsapp') + ' Enviar pedido'; }
 function dmCoPay(id){
   const co = dmCoState(); const changed = co.pay !== id;
@@ -21447,8 +21519,6 @@ function dmCoPay(id){
   const box = document.getElementById('dmCoPay'); if(box) box.classList.remove('need');
   const info = document.getElementById('dmPayInfo');
   if(info && changed){ info.innerHTML = dmPayInfoHTML(); }
-  const note = document.getElementById('dmSendNote');
-  if(note) note.innerHTML = dmSendNoteHTML(((((currentUser() || {}).business) || {}).name || '').trim());
   const sb = document.getElementById('dmSendBtn');
   if(sb && !sb.disabled) sb.innerHTML = dmSendBtnHTML();
 }
@@ -21471,14 +21541,12 @@ function dmPayInfoHTML(){
     if(pm.st && pm.st.on){
       return `<div class="dm-pi">
         ${head('card', 'Pago con tarjeta', 'Pagas aquí mismo al enviar tu pedido.')}
-        <small class="dm-pi-note">Es seguro: el negocio no ve los datos de tu tarjeta.</small>
       </div>`;
     }
     const mpOn = !!(pm.mp && pm.mp.on);
     if(mpOn){
       return `<div class="dm-pi">
         ${head('card', 'Pago con tarjeta', 'Pagas en línea con Mercado Pago, desde tu celular.')}
-        <small class="dm-pi-note">Al confirmarte el pedido, el negocio te manda por WhatsApp tu link de pago. Ahí pones tu tarjeta en Mercado Pago y listo: el negocio ve el pago al instante. Tus datos de tarjeta no los ve el negocio ni esta app.</small>
       </div>`;
     }
     return `<div class="dm-pi">${head('card', 'Pago con tarjeta', dom ? 'Te cobramos con tarjeta cuando te entreguen tu pedido.' : 'Te cobramos con tarjeta cuando pases por tu pedido.')}</div>`;
@@ -21495,19 +21563,14 @@ function dmPayInfoHTML(){
         ${row('CLABE', mdClabeFmt(pm.clabe), pm.clabe)}
         ${row('Concepto', co.code, co.code)}
       </div>
-      <small class="dm-pi-note">En el concepto pon tu número de pedido y mándanos tu comprobante por WhatsApp.</small>
+      <small class="dm-pi-note">En el concepto pon tu número de pedido.</small>
     </div>`;
   }
   return '';
 }
-function dmDeliveryQuoteText(envio){
-  return envio ? 'Envío: ' + formatMoney(envio.fee) + ' · ' + envio.km.toFixed(2) + ' km' : 'Marca tu ubicación para calcular el envío.';
-}
 function dmCoLocPaint(){
   const co = dmCoState();
   const envio = co.svc === 'domicilio' ? mdDeliveryQuote(mdCfg().delivery, co.loc) : null;
-  const quote = document.getElementById('dmDeliveryQuote');
-  if(quote) quote.textContent = dmDeliveryQuoteText(envio);
   const total = document.querySelector('.dm-co-sum-total');
   if(total) total.textContent = formatMoney(mdTotals(dm.cart).total + (envio?.fee ?? 0));
   const st = document.getElementById('dmLocSt');
@@ -21560,6 +21623,7 @@ dmSendWhatsApp = async function(){
   if(!co.svc){ dmCoNeed('dmCoSvc', 'Elige el tipo de servicio'); return; }
   if(co.svc === 'domicilio' && !co.loc){ dmCoNeed('dmCoDel', 'Marca en el mapa dónde te lo llevamos'); return; }
   if(!co.pay){ dmCoNeed('dmCoPay', 'Elige cómo vas a pagar'); return; }
+  if(!String(co.name || '').trim()){ dmToast('Falta tu nombre', 'warn'); dmCoBack(); return; }
   const name = (co.name || '').trim().slice(0, 60);
   try{ if(name) localStorage.setItem('mesa_dm_name', name); }catch(e){}
   const order = mdiBuildFromCart(dm.cart, name, {
@@ -23948,9 +24012,9 @@ function openScanner(targetField){
     /* Desde el formulario de un producto: el escáner va ENCIMA, el formulario sigue abierto con todo lo escrito */
     let sl = document.getElementById('scan-layer');
     if(!sl){ sl = document.createElement('div'); sl.id = 'scan-layer'; document.body.appendChild(sl); }
-    sl.innerHTML = '<div class="modal-overlay" data-lock="1"><div class="modal-sheet"><div class="sheet-grip"></div>' + scanHTML + '</div></div>';
+    sl.innerHTML = '<div class="modal-overlay" data-lock="1"><div class="modal-sheet vp-media"><div class="sheet-grip"></div>' + scanHTML + '</div></div>';
   }else{
-    openModal(scanHTML, { dismissible:false });
+    openModal(scanHTML, { dismissible:false, sheetClass:'vp-media' });
   }
   navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment' }, audio:false }).then(stream => {
     scanStream = stream;
