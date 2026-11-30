@@ -416,6 +416,10 @@ rectángulo): **todo eso quedó descartado** por esta última petición. Solo PC
   [− 1 +] (el − se vuelve bote de basura cuando queda 1) y su importe; luego el total;
   hasta abajo **"Más opciones | Guardar orden"** y el botón verde **"Cobrar $… »"**.
   "Más opciones" (`spMasOpciones`) abre: descuento, venta libre, ventas en espera y vaciar.
+  **Ventas en espera en PC: SOLO el botoncito de pausa** de arriba del panel, con un
+  numerito rojo (`.sp-badge`) si hay alguna. El usuario pidió quitar en PC la barra
+  "Ventas en espera" de arriba de los productos (`.parked-bar`, en celular se queda) y el
+  botón "Ver ventas en espera (N)" del panel vacío (`vacioHTML`). No los regreses.
   "Guardar orden" = En espera (con mesa o comandas conserva su propio texto).
 - **Entrar y salir de Nueva venta sin brincos** (lo pidió el usuario): el panel se pinta
   con `morphHTML` (solo cambia lo que cambió, las fotos no parpadean) y al ENTRAR aparece

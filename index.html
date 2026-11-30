@@ -4977,6 +4977,9 @@ body[data-section="account"] #view .acc-ico svg{ color:#5B6275 !important; }
   .sp-head-btns button{ width:38px; height:38px; border-radius:50%; border:0; background:#F2F3F6; color:#4A5164; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
   .sp-head-btns button:hover{ background:#E8EAEF; }
   .sp-head-btns svg{ width:18px; height:18px; }
+  .sp-head-btns .sp-pausa{ position:relative; }
+  .sp-badge{ position:absolute; top:-4px; right:-4px; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:#E5484D; color:#fff;
+    font:700 11px/18px var(--sans); font-style:normal; text-align:center; box-shadow:0 0 0 2px #fff; }
   .sp-card .cart-list{ flex:0 1 auto; min-height:0; overflow-y:auto; }
   .sp-card .cart-item{ display:grid; grid-template-columns:56px auto 1fr auto; grid-template-areas:"photo info info info" "photo qty . sub"; align-items:center; gap:8px 12px; padding:14px 0; border-bottom:1px solid #F0F1F4; }
   .sp-card .cart-item-photo{ grid-area:photo; width:56px; height:56px; border-radius:8px; overflow:hidden; background:#F4F5F7; display:flex; align-items:center; justify-content:center; cursor:pointer; align-self:center; }
@@ -5667,7 +5670,7 @@ input:autofill{ background-color:var(--surface, #fff) !important; }
   body[data-section="sale"]:not(.nav-hidden) .app > .topbar{ display:none; }
   body[data-section="sale"] .view{ padding-top:20px; }
   body[data-section="sale"] #view > h1.page-title, body[data-section="sale"] #view > .page-sub,
-  body[data-section="sale"] .kbd-hint{ display:none; }
+  body[data-section="sale"] .kbd-hint, body[data-section="sale"] #view .parked-bar{ display:none; }
   /* Buscador */
   body[data-section="sale"] .sale-tools{ max-width:none; margin:0 0 6px !important; gap:8px; }
   body[data-section="sale"] .sale-search{ flex:1; height:46px; border:0; border-radius:10px; background:#F4F5F7; box-shadow:none; }
@@ -29996,13 +29999,12 @@ function cartSanitize(){
   function hayProductos(){ try{ return DB.getProducts().some(function(p){ return p && p.active; }); }catch(e){ return true; } }
   function activo(){ return mq.matches && currentView === 'sale' && !document.body.classList.contains('dm-mode') && hayProductos(); }
   window.salePanelOn = activo;
+  /* Las ventas en espera solo se ven en el botoncito de pausa de arriba (con su número) */
   function vacioHTML(){
-    var n = (typeof parkedCount === 'function') ? parkedCount() : 0;
     return '<div class="sheet-header"><div class="sheet-header-left"><h2>Nueva venta</h2></div></div>' +
       '<div class="sp-empty">' + illustration('cartEmpty') +
         '<b>No tienes nada agregado en el carrito</b>' +
         '<span>Toca un producto para agregarlo a la venta.</span>' +
-        (n ? '<button class="btn ghost block" onclick="openParkedList()">' + icon('pause') + ' Ver ventas en espera (' + n + ')</button>' : '') +
       '</div>';
   }
   function pintar(){
@@ -30036,7 +30038,8 @@ function cartSanitize(){
     var head = root.querySelector('.sp-card > .sheet-header');
     if(head && !head.querySelector('.sp-head-btns')){
       var b = document.createElement('div'); b.className = 'sp-head-btns';
-      b.innerHTML = '<button onclick="openParkedList()" title="Ventas en espera" aria-label="Ventas en espera">' + SVG_PAUSA + '</button>' +
+      var n = (typeof parkedCount === 'function') ? parkedCount() : 0;
+      b.innerHTML = '<button class="sp-pausa" onclick="openParkedList()" title="Ventas en espera" aria-label="Ventas en espera' + (n ? ' (' + n + ')' : '') + '">' + SVG_PAUSA + (n ? '<i class="sp-badge">' + n + '</i>' : '') + '</button>' +
         (cart.length && !checkout.floorOrderId ? '<button onclick="clearCart()" title="Vaciar" aria-label="Vaciar">' + SVG_BOTE + '</button>' : '');
       head.appendChild(b);
     }
