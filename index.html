@@ -4236,18 +4236,28 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
   .user-chip{ box-shadow:0 4px 14px rgba(22,33,62,.07); }
 }
 
-/* ===================== PC (>=1100px): menú lateral ancho ===================== */
+/* ===================== PC (>=1100px): menú lateral ancho =====================
+   Diseño nuevo (30 nov 2026): menú blanco y sencillo; todas las secciones
+   iguales y la elegida rellena de verde con letra blanca. */
 @media (min-width:1100px){
-  .app{ grid-template-columns:248px 1fr; }
-  .bottomnav{ padding:26px 16px 22px; gap:6px; }
-  .navbtn{ flex-direction:row !important; justify-content:flex-start; gap:14px; padding:13px 16px !important; }
-  .navbtn .navicon{ margin:0 !important; }
-  .navbtn span:last-child{ font-size:14.5px !important; font-weight:700; white-space:nowrap; text-align:left; }
-  .navbtn[data-view="sale"]{ justify-content:center; padding:16px !important; }
-  .navbtn[data-view="sale"] span:last-child{ font-size:15px !important; }
-  .topbar{ padding:26px 44px 12px; } .view{ padding:14px 44px 140px; }
+  .app{ grid-template-columns:232px 1fr; }
+  .bottomnav{ padding:22px 14px 18px; gap:4px; background:#fff; box-shadow:1px 0 0 #EEF0F5; }
+  .navbtn{ flex-direction:row !important; justify-content:flex-start; gap:12px; padding:11px 14px !important; border-radius:12px !important; color:var(--ink-soft) !important; }
+  .navbtn .navicon{ margin:0 !important; width:20px; height:20px; }
+  .navbtn .navicon svg{ width:20px; height:20px; }
+  .navbtn span:last-child{ font-size:14px !important; font-weight:600; white-space:nowrap; text-align:left; }
+  .navbtn:hover{ background:#F5F7FB !important; }
+  .navbtn.active, .navbtn.active:hover,
+  .navbtn[data-view="sale"].active, .navbtn[data-view="sale"].active:hover{ background:var(--vp-green) !important; color:#fff !important; box-shadow:0 6px 16px rgba(22,193,91,.28) !important; }
+  .navbtn.active span:last-child{ font-weight:700; }
+  .navbtn[data-view="sale"]{ margin-bottom:0; background:none !important; color:var(--ink-soft) !important; box-shadow:none !important; }
+  .navbtn[data-view="sale"] span:last-child{ font-size:14px !important; }
+  .topbar{ padding:20px 32px 8px; } .view{ padding:10px 32px 120px; }
   h1.page-title{ font-size:36px; }
-  .sale-tools{ max-width:760px; }
+  /* Nueva venta: sin título grande (el carrito de la derecha ya dice "Nueva venta") */
+  body[data-section="sale"] #view > h1.page-title, body[data-section="sale"] #view > .page-sub{ display:none; }
+  .sale-tools{ max-width:none; margin:0 0 18px !important; }
+  .sale-tools .sale-search{ flex:1; }
 }
 /* ---- Menú "Más" (celular) ---- */
 .vp-sheet-bg{ position:fixed; inset:0; background:rgba(22,33,62,.38); z-index:250; display:none; }
@@ -4941,15 +4951,18 @@ body[data-section="account"] #view .acc-ico svg{ color:#5B6275 !important; }
 .sale-panel{ display:none; }
 @media (min-width:1100px){
   body.sale-panel-on .cartbar{ display:none !important; }
-  body.sale-panel-on .sale-panel{ display:block; position:fixed; top:0; right:0; bottom:0; z-index:30; padding:18px 18px 18px 0; }
-  .sp-card{ height:100%; background:#fff; border-radius:26px; box-shadow:0 10px 34px rgba(22,33,62,.08), 0 0 0 1px #EEF0F5; padding:22px 22px 18px; display:flex; flex-direction:column; overflow:hidden; }
+  /* Diseño nuevo: panel blanco pegado a la orilla, de arriba a abajo */
+  body.sale-panel-on .sale-panel{ display:block; position:fixed; top:0; right:0; bottom:0; z-index:30; padding:0; }
+  .sp-card{ height:100%; background:#fff; border-radius:0; box-shadow:-1px 0 0 #EEF0F5; padding:22px 22px 18px; display:flex; flex-direction:column; overflow:hidden; }
   .sp-card > .sheet-header{ flex:none; padding-bottom:14px; margin-bottom:4px; border-bottom:1px solid #EEF0F5; }
-  .sp-card > .sheet-header h2{ font-size:28px; }
+  .sp-card > .sheet-header h2{ font-size:22px; font-weight:800; }
   .sp-card .cart-list{ flex:1 1 auto; min-height:0; overflow-y:auto; }
   .sp-card .cart-foot{ background:#fff; box-shadow:none; border-top:1px solid #EEF0F5; padding-top:10px; }
-  .sp-card .cart-actions{ display:flex; gap:10px; margin-top:14px; }
-  .sp-card .cart-actions .btn{ height:54px; border-radius:16px; font-size:16px; }
-  .sp-card .link-danger{ display:block; width:100%; margin-top:10px; }
+  /* En espera arriba (sencillo) y Cobrar grande a todo lo ancho, hasta abajo */
+  .sp-card .cart-actions{ display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+  .sp-card .cart-actions .btn{ width:100%; height:44px; border-radius:12px; font-size:14.5px; }
+  .sp-card .cart-actions .btn.primary{ height:56px; font-size:17px; font-weight:800; border-radius:14px; }
+  .sp-card .link-danger{ display:block; width:100%; margin-top:8px; }
   .sp-empty{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:8px; padding:20px 10px; color:var(--ink-soft,#6B7592); }
   .sp-empty svg{ width:150px; height:auto; margin-bottom:6px; }
   .sp-empty b{ font-size:18px; font-weight:800; color:var(--vp-navy,#16213E); }
@@ -4975,8 +4988,8 @@ body[data-section="account"] #view .acc-ico svg{ color:#5B6275 !important; }
   :root{ --z:.88; }
   .dm, .dm-cartbar, #dmLayer, #dmGhost, .dm-toast{ zoom:1 !important; }
   .dm{ min-height:100dvh; }
-  body.sale-panel-on .app{ padding-right:410px; }
-  body.sale-panel-on .sale-panel{ width:410px; }
+  body.sale-panel-on .app{ padding-right:380px; }
+  body.sale-panel-on .sale-panel{ width:380px; }
 }
 /* ===== Barra lateral: "Mi cuenta" hasta abajo, arriba del botón para cerrar ===== */
 @media (min-width:700px){
@@ -5601,14 +5614,55 @@ input:autofill{ background-color:var(--surface, #fff) !important; }
   box-shadow:none !important; outline:none; -webkit-tap-highlight-color:transparent;
 }
 /* PC (mouse): las categorías se acomodan en renglones, la barra no se corre de lado */
-@media (hover:hover) and (pointer:fine){
+@media (hover:hover) and (pointer:fine) and (max-width:1099px){
   #view .chip-row.sticky-index, .topbar-index .chip-row{ flex-wrap:wrap; overflow-x:hidden !important; overflow-y:visible; row-gap:8px; }
 }
+.chip .chip-n{ display:none; }
 
-/* ===== Nueva venta en PC/tablet: fotos del mismo tamaño que en el celular, sin recortar ===== */
-@media (min-width:700px){
+/* ===== Nueva venta en tablet: fotos del mismo tamaño que en el celular, sin recortar ===== */
+@media (min-width:700px) and (max-width:1099px){
   .product-grid{ grid-template-columns:repeat(auto-fill, 170px) !important; justify-content:start; gap:14px !important; }
   .product-card .pc-photo{ aspect-ratio:1 / 1 !important; }
+}
+
+/* ===== Nueva venta en PC (diseño nuevo, 30 nov 2026) =====
+   Categorías: tarjetitas de color en UNA fila que se desliza de lado.
+   Productos: rectángulos con la foto a la izquierda y nombre y precio a la derecha. */
+@media (min-width:1100px){
+  #view .chip-row.sticky-index{ flex-wrap:nowrap; overflow-x:auto !important; overflow-y:hidden; gap:10px;
+    margin:0 0 18px !important; padding:2px 2px 8px !important; background:none !important; box-shadow:none !important; scroll-snap-type:x proximity; }
+  #view .chip-row.sticky-index .chip,
+  #view .chip-row.sticky-index .chip:hover, #view .chip-row.sticky-index .chip:focus,
+  #view .chip-row.sticky-index .chip:active, #view .chip-row.sticky-index .chip.active{
+    flex:0 0 148px; height:66px; padding:10px 14px; border-radius:14px; scroll-snap-align:start;
+    flex-direction:column; align-items:flex-start; justify-content:space-between; gap:0; white-space:nowrap;
+    background:color-mix(in srgb, var(--cat, #E3E7F0) 55%, #fff) !important; border:1.5px solid transparent !important;
+    color:var(--ink) !important; font-size:14px; font-weight:700; text-align:left; cursor:pointer;
+  }
+  #view .chip-row.sticky-index .chip > span{ max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+  #view .chip-row.sticky-index .chip:hover{ filter:brightness(.97); }
+  #view .chip-row.sticky-index .chip.active{ border-color:var(--vp-green) !important; box-shadow:0 0 0 1px var(--vp-green) !important; }
+  #view .chip-row.sticky-index .chip .chip-n{ display:block; font-size:12px; font-weight:500; color:var(--ink-soft); }
+  /* Barrita para deslizar con el mouse */
+  #view .chip-row.sticky-index{ scrollbar-width:thin; scrollbar-color:#D5DAE5 transparent; }
+  #view .chip-row.sticky-index::-webkit-scrollbar{ display:block; height:6px; }
+  #view .chip-row.sticky-index::-webkit-scrollbar-thumb{ background:#D5DAE5; border-radius:3px; }
+
+  .product-grid{ grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)) !important; gap:12px !important; }
+  .product-card{ display:grid !important; grid-template-columns:84px minmax(0,1fr); grid-template-rows:auto auto;
+    align-content:space-between; column-gap:12px; padding:10px; border-radius:16px !important; }
+  .product-card .pc-tap{ display:contents; }
+  .product-card .pc-photo{ grid-column:1; grid-row:1 / span 2; width:84px; height:84px; aspect-ratio:auto !important;
+    border-radius:12px; align-self:center; cursor:pointer; }
+  .product-card .pc-photo.is-placeholder{ background:#F3F5F9 !important; color:#B8C0D0; }
+  .product-card .pc-photo img{ object-fit:cover; }
+  .product-card .pc-inner{ grid-column:2; grid-row:1; padding:2px 0 0; cursor:pointer; }
+  .product-card .pc-name{ font-size:14px; height:auto; }
+  .product-card .pc-pricebar, .product-card .pc-qtybar{ grid-column:2; grid-row:2; padding:6px 0 0; min-height:0; }
+  .product-card .pc-price{ font-size:15px; }
+  .product-card .qty-control.mini.ghost{ display:none; }   /* el precio usa todo lo ancho */
+  .product-card .pc-flag{ top:6px; left:6px; right:auto; }
+  .sale-sec-head{ margin-top:6px; }
 }
 </style>
 <style id="uf-css">
@@ -7671,7 +7725,7 @@ function renderSale(){
       if(!gruposIdx.some(g => g.cat.id === saleActiveCat)) saleActiveCat = gruposIdx.length ? gruposIdx[0].cat.id : null;
       return `<div class="chip-row sticky-index">
       ${gruposIdx.map(g => `
-        <button class="chip ${saleActiveCat===g.cat.id?'active':''}" data-cat="${escapeHtml(String(g.cat.id))}" onclick="saleJumpTo(this.dataset.cat)">${escapeHtml(g.cat.name)}</button>
+        <button class="chip ${saleActiveCat===g.cat.id?'active':''}" data-cat="${escapeHtml(String(g.cat.id))}" style="--cat:${escapeHtml(g.cat.color || '#E3E7F0')}" onclick="saleJumpTo(this.dataset.cat)"><span>${escapeHtml(g.cat.name)}</span><small class="chip-n">${g.items.length} producto${g.items.length === 1 ? '' : 's'}</small></button>
       `).join('')}
     </div>`;
     })();
@@ -29838,7 +29892,7 @@ function cartSanitize(){
   window.salePanelOn = activo;
   function vacioHTML(){
     var n = (typeof parkedCount === 'function') ? parkedCount() : 0;
-    return '<div class="sheet-header"><div class="sheet-header-left"><h2>Carrito</h2></div></div>' +
+    return '<div class="sheet-header"><div class="sheet-header-left"><h2>Nueva venta</h2></div></div>' +
       '<div class="sp-empty">' + illustration('cartEmpty') +
         '<b>No tienes nada agregado en el carrito</b>' +
         '<span>Toca un producto para agregarlo a la venta.</span>' +
@@ -29852,6 +29906,8 @@ function cartSanitize(){
     var lista = panel.querySelector('.cart-list');
     var y = lista ? lista.scrollTop : 0;
     var html = (cart.length || checkout.floorOrderId) ? cartSheetHTML('cart').replace(/<button class="sheet-close"[^>]*>[\s\S]*?<\/button>/, '') : vacioHTML();
+    /* En PC el panel se llama "Nueva venta" y el botón dice "Cobrar $…" */
+    html = html.replace('<h2>Carrito</h2>', '<h2>Nueva venta</h2>').replace('>Continuar · ', '>Cobrar ');
     panel.innerHTML = '<div class="sp-card">' + html + '</div>';
     var l2 = panel.querySelector('.cart-list'); if(l2 && y) l2.scrollTop = y;
     try{ spFx(); }catch(e){}
@@ -30133,7 +30189,6 @@ function cartSanitize(){
   function setActive(id){
     if(id === saleActiveCat) return;
     saleActiveCat = id;
-    if(!isAndroid) return;   // en PC y iPhone la barra no se mueve sola
     var b = bars();
     if(b.row){
       var cs = b.row.querySelectorAll('.chip[data-cat]');
@@ -30142,6 +30197,7 @@ function cartSanitize(){
         cs[i].classList.toggle('active', on);
       }
     }
+    if(!isAndroid) return;   // en PC y iPhone la barra no se mueve sola
     /* el índice flotante se rehace solo al cambiar la fila; se centra después */
     setTimeout(function(){
       var b2 = bars();
@@ -30161,6 +30217,13 @@ function cartSanitize(){
   }
   function luego(){ if(!raf) raf = requestAnimationFrame(spy); }
   function unlock(){ locked = false; }
+  /* PC: las categorías van en una sola fila; la ruedita del mouse la desliza de lado */
+  document.addEventListener('wheel', function(e){
+    var r = e.target && e.target.closest && e.target.closest('#view .chip-row.sticky-index');
+    if(!r || r.scrollWidth <= r.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    r.scrollLeft += e.deltaY;
+  }, { passive:false });
   if(isAndroid){
     window.addEventListener('scroll', luego, { passive:true });
     window.addEventListener('resize', luego);

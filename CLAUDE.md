@@ -381,3 +381,21 @@ Comandas. Lo de `localStorage` "mesa_*" ya se borraba (`Cloud.wipeLocal`), pero:
   `vendo_ia_cache` y `cm_sync_state2`.
 - Si agregas algo que sea de la cuenta: usa clave `mesa_…`, y si lo guardas en una variable,
   límpialo en `vpResetCuenta()`.
+
+## Nueva venta en PC: diseño nuevo (30 nov 2026)
+El usuario mandó una captura de referencia (POS de tablet: menú blanco a la izquierda,
+catálogo al centro y la venta a la derecha). Solo aplica en PC (`min-width:1100px`); el
+celular y la tablet no cambiaron.
+- **Menú lateral**: blanco, todas las secciones iguales; la elegida va **rellena de verde
+  con letra blanca** (en la captura era naranja, pero lo seleccionado es verde). "Nueva venta"
+  ya no es el botón verde gigante: es una sección más.
+- **Categorías**: tarjetitas chicas del color de la categoría (`--cat`, mezclado con blanco)
+  con el nombre y "N productos" (`.chip-n`, oculto en celular), en **UNA fila que se desliza
+  de lado** (la ruedita del mouse también la mueve). El usuario las pidió más chicas que en
+  la captura. Al tocarla te lleva a su sección y queda con borde verde.
+- **Productos**: **rectángulos** con la foto a la izquierda y el nombre y el precio a la
+  derecha (lo pidió así). `.pc-tap` va con `display:contents` para acomodar la tarjeta en grid.
+- **Panel derecho**: se llama **"Nueva venta"** (no "Carrito"), blanco pegado a la orilla, y
+  abajo "En espera" y el botón grande **"Cobrar $…"** (en celular sigue "Continuar · $…").
+  El cambio de textos lo hace `pintar()` del script `vp-sale-panel`.
+- En PC no se ve el título grande "Nueva venta" de la sección (ya lo dice el panel).
