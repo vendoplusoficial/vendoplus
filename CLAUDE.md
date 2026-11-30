@@ -257,9 +257,9 @@ El usuario pidió las dos pantallas así; respétalo.
   `mdWaLimit()`; si pegan "+52 …" le quita la lada.
 - **Caja y corte, caja ABIERTA** (`.cash-hero.open`): el usuario la pidió **parecida (no
   idéntica) a la de caja cerrada** (`.cash-hero.off`): tarjeta blanca en renglón con el
-  icono gris a la izquierda, "● Caja abierta" (puntito verde), el monto grande en negro,
-  "Desde … · fondo …" y el botón del reloj (historial) a la derecha. Abajo, en dos
-  columnas: Corte (blanco) y Cerrar caja (oscuro). El viejo `.cc2-*` (tarjeta centrada
+  icono gris a la izquierda, "Caja abierta" (sin puntito: el usuario lo quitó), el monto
+  grande en negro, "Desde … · fondo …" y el botón del reloj (historial) a la derecha. Abajo,
+  en dos columnas: Corte (blanco) y Cerrar caja (**verde**, no marino). El viejo `.cc2-*` (tarjeta centrada
   gigante) se borró.
 - **Nueva categoría**: el color que sale de inicio es **crema `#EFDDB8`**, no verde.
 

@@ -4330,11 +4330,9 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .catmgr-row.dragging{ position:relative; z-index:5; background:var(--surface,#fff); box-shadow:0 10px 24px rgba(20,20,20,.18); transition:none !important; }
 
 /* Caja y corte: caja ABIERTA. Misma tarjeta que la caja cerrada (.cash-hero.off),
-   pero con el monto grande y un puntito verde de "Caja abierta". */
+   pero con el monto grande. */
 .cash-hero.open{ background:var(--surface,#fff); color:var(--ink); border:1px solid var(--border); box-shadow:var(--shadow-card); align-items:center; }
 .cash-hero.open .cash-hero-ico{ background:var(--surface-alt,#EEF0F7); color:var(--ink); }
-.cash-hero.open .cash-hero-txt .cash-live{ display:inline-flex; align-items:center; gap:6px; opacity:1; color:var(--ink); }
-.cash-live i{ width:8px; height:8px; border-radius:50%; background:var(--vp-green,#16C15B); box-shadow:0 0 0 3px rgba(22,193,91,.16); flex:none; }
 .cash-hero.open .cash-hero-txt b{ font-size:30px; }
 .cash-open-actions{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
 .cash-open-actions .btn{ margin:0; }
@@ -23103,7 +23101,7 @@ function renderCash(){
     <div class="cash-hero open"${vieja ? ' style="margin-top:12px;"' : ''}>
       <span class="cash-hero-ico">${icon('cashbox')}</span>
       <div class="cash-hero-txt">
-        <span class="cash-live"><i></i>Caja abierta</span>
+        <span>Caja abierta</span>
         <b>${formatMoney(sum.expected)}</b>
         <small>Desde ${fmtDay(sess.openedAt)} ${fmtTime(sess.openedAt)}${sess.openedBy ? ' · ' + escapeHtml(sess.openedBy) : ''} · fondo ${formatMoney(sum.opening)}</small>
       </div>
@@ -23111,7 +23109,7 @@ function renderCash(){
     </div>
     <div class="cash-open-actions">
       <button class="btn ghost block" onclick="openCashCutSheet()">${icon('document')} Corte</button>
-      ${puede ? `<button class="btn dark block" onclick="${vieja ? 'cashCloseOld()' : "openCashCut('Z')"}">${icon('check')} Cerrar caja</button>` : ''}
+      ${puede ? `<button class="btn primary block" onclick="${vieja ? 'cashCloseOld()' : "openCashCut('Z')"}">${icon('check')} Cerrar caja</button>` : ''}
     </div>
   `;
 }
