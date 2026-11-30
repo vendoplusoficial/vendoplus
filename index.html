@@ -25947,6 +25947,7 @@ const Cloud = {
       return false;
     }
     const saltadas = [];
+    let cambiaron = 0;
     this._mute = true;
     try{
       for(const r of data){
@@ -25954,9 +25955,13 @@ const Cloud = {
         if(this.dirty.has(r.key)){ saltadas.push(r.key); continue; }   /* cambiado aquí: gana lo local */
         const v = r.value || {};
         const raw = ('j' in v) ? JSON.stringify(v.j) : String(v.r == null ? '' : v.r);
+        /* Si ya es igual a lo de este aparato, no se vuelve a guardar (ni se redibuja) */
+        if(localStorage.getItem(r.key) === raw) continue;
         Storage.prototype.__vendoSet.call(localStorage, r.key, raw); Store._cache.delete(r.key);
+        cambiaron++;
       }
     }finally{ this._mute = false; }
+    this._cambiaron = cambiaron;
     /* Lo que se respetó de este aparato se vuelve a poner en cola para subir */
     if(saltadas.length){ saltadas.forEach(k => this.q.add(k)); this.pendAdd(saltadas); this.flush(); }
     return data.length === 0;       /* true = cuenta nueva: se sube lo que haya en este aparato */
@@ -25966,7 +25971,7 @@ const Cloud = {
     if(!this.ready || !this.uid) return false;
     if(this._hyd) return this._hyd;
     this._hyd = (async () => {
-      try{ await this.hydrate(); try{ paintChrome(); render(); }catch(e){} return true; }
+      try{ this._cambiaron = 1; await this.hydrate(); if(this._cambiaron){ try{ paintChrome(); render(); }catch(e){} } return true; }
       catch(e){ console.warn('[nube] no se pudo bajar la copia ahorita', e); return false; }
       finally{ this._hyd = null; }
     })();

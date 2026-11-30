@@ -64,7 +64,19 @@ const js = async (code, nombre) => {
       let nuevo = cuerpo;
       if (tag === 'script' && !/\bsrc=/.test(m[2]) && !/type=/.test(m[2]) && cuerpo.trim()) nuevo = await js(cuerpo, f + '@' + ini);
       else if (tag === 'style' && cuerpo.trim()) nuevo = css(cuerpo, f + '@' + ini);
-      res += h.slice(i, ini) + nuevo;
+      res += h.slice(i, ini);
+      /* Los <script> GRANDES de index.html se publican como archivo aparte (app/<huella>.js).
+         El nombre es la huella del contenido: si el código no cambia, el nombre tampoco, y el
+         celular lo toma de su copia (y ya compilado) en vez de volver a bajarlo y leerlo en
+         cada recarga. Se ejecutan en el mismo orden y lugar que antes. */
+      if (f === 'index.html' && tag === 'script' && nuevo !== cuerpo && nuevo.length > 8000) {
+        const huella = require('crypto').createHash('sha1').update(nuevo).digest('hex').slice(0, 12);
+        fs.mkdirSync(path.join(out, 'app'), { recursive: true });
+        fs.writeFileSync(path.join(out, 'app', huella + '.js'), nuevo);
+        res = res.slice(0, res.length - m[0].length) + '<script' + m[2] + ' src="app/' + huella + '.js?v=' + huella + '">';
+        nuevo = '';
+      }
+      res += nuevo;
       i = fin;
     }
     res += h.slice(i);

@@ -83,8 +83,9 @@ self.addEventListener('fetch', e => {
   try { url = new URL(req.url); } catch (x) { return; }
   if (url.origin !== self.location.origin) return;
   if (req.mode === 'navigate') { e.respondWith(pagina(e, req)); return; }
-  /* Fotos y librería fija: nunca cambian, la copia primero */
-  if (url.pathname.indexOf('/vendor/') >= 0 || /\.(png|svg|ico|webp|jpe?g|gif|woff2?)$/i.test(url.pathname)) {
+  /* Fotos, librería fija y el código publicado en app/<huella>.js: nunca cambian
+     (si cambia el contenido, cambia el nombre), así que la copia primero */
+  if (url.pathname.indexOf('/vendor/') >= 0 || url.pathname.indexOf('/app/') >= 0 || /\.(png|svg|ico|webp|jpe?g|gif|woff2?)$/i.test(url.pathname)) {
     e.respondWith(primeroCopia(req));
     return;
   }
@@ -106,6 +107,10 @@ async function guardarLoQuePide(cache, resp) {
       if (await cache.match(u)) return;
       try { const r = await fetch(u); if (sirve(r)) await cache.put(u, r); } catch (x) {}
     }));
+    /* Los app/<huella>.js que la página ya no pide (de versiones pasadas) se borran */
+    for (const k of await cache.keys()) {
+      if (new URL(k.url).pathname.indexOf('/app/') >= 0 && !urls.has(k.url)) await cache.delete(k);
+    }
   } catch (x) {}
 }
 

@@ -35,7 +35,7 @@ jobs:
       - name: Comprimir
         run: NODE_PATH=/tmp/h/node_modules node .github/minificar.js . _site
       - name: Revisar que el JavaScript comprimido esté sano
-        run: for f in _site/vendo-*.js _site/sw.js; do node --check "$f"; done
+        run: for f in _site/vendo-*.js _site/app/*.js _site/sw.js; do node --check "$f"; done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

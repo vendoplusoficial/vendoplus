@@ -262,6 +262,16 @@ El usuario pidió las dos pantallas así; respétalo.
 - La compresión NO cambia nombres de funciones/variables ni valores de CSS (solo espacios
   y comentarios), así que los `onclick="..."` y `eval(nombre)` siguen funcionando.
 - Para que aplique, en GitHub: Settings → Pages → Source = "GitHub Actions" (una sola vez).
+- **Carga rápida (30 nov 2026):** al publicar, los `<script>` GRANDES de index.html (más de 8 KB
+  ya comprimidos) salen a `app/<huella>.js?v=<huella>` (la huella es del contenido). En `main`
+  siguen dentro de index.html: edita ahí como siempre. Así el index publicado baja de ~500 KB a
+  ~220 KB (gzip) y en cada recarga el celular toma ese código de su copia, ya compilado.
+  `sw.js` sirve `/app/` "copia primero" (nunca cambian: si cambia el código, cambia el nombre) y
+  borra los `app/` viejos que la página ya no pide. No metas en esos scripts cosas que dependan
+  de estar en línea (`document.currentScript`, `document.write`): los chiquitos con
+  `document.write` (`vp-native-loader*`) se quedan dentro porque pesan menos de 8 KB.
+- `Cloud.hydrate()` no vuelve a guardar las claves que llegan iguales a las del aparato, y
+  `hydrateSoon()` solo redibuja si algo cambió (`Cloud._cambiaron`).
 
 ## Cierre de caja y botones blancos (30 nov 2026)
 - En "Caja cerrada" (`openCutDetail`), Imprimir, WhatsApp y "Abrir la caja de hoy"
