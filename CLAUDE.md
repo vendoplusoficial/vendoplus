@@ -397,17 +397,25 @@ rectángulo): **todo eso quedó descartado** por esta última petición. Solo PC
   libre (y la mesita) van al lado, del mismo gris.
 - **"Productos"** (`salePcHeadHTML`) con los botones **lista / cuadros** (`saleSetVista`,
   `localStorage vp_sale_vista`, clase `body.sale-lista`). En lista los productos son
-  renglones con la foto a la izquierda.
-- **Categorías**: tarjetas de color (`--cat` mezclado con blanco), **4 por fila**, nombre
-  arriba y "N productos" abajo; debajo una rayita y luego los productos.
+  renglones con la foto a la izquierda. **Cambiar de lista a cuadros NO redibuja la
+  pantalla**: solo cambia la clase y deja el producto de arriba en el mismo lugar.
+- **Categorías**: tarjetas de color **chicas** (50px de alto, `--cat` mezclado con blanco),
+  **4 por fila**, con el nombre y "N productos" **en la misma fila** (lo pidió así después);
+  debajo una rayita y luego los productos.
 - **Productos**: TODOS, por categoría, con el nombre de la categoría como título grande
   (como "Favoritos de los clientes"). Tarjeta con la **foto arriba** (2.2:1), el "+" blanco
   en la esquina (`.pc-plus`; con el producto en la venta se pone verde con la cantidad),
   nombre, y abajo el precio y la pastillita de existencias (`.pc-foot`; amarilla si quedan
   pocas, roja si se acabó). En PC no se ven la barra de − / + ni el aviso "Quedan N".
 - **Panel derecho** (`vp-sale-panel`, `spPiezas()`): "Nueva venta" con dos botoncitos
-  redondos (ventas en espera y vaciar); cada producto sin foto: nombre, la cajita
+  redondos (ventas en espera y vaciar); cada producto **con su foto a la
+  izquierda** (lo pidió después), el nombre, la cajita
   [− 1 +] (el − se vuelve bote de basura cuando queda 1) y su importe; luego el total;
   hasta abajo **"Más opciones | Guardar orden"** y el botón verde **"Cobrar $… »"**.
   "Más opciones" (`spMasOpciones`) abre: descuento, venta libre, ventas en espera y vaciar.
   "Guardar orden" = En espera (con mesa o comandas conserva su propio texto).
+- **Entrar y salir de Nueva venta sin brincos** (lo pidió el usuario): el panel se pinta
+  con `morphHTML` (solo cambia lo que cambió, las fotos no parpadean) y al ENTRAR aparece
+  ya listo, sin animaciones (`spFx(true)`); las animaciones solo son para lo que se agrega
+  estando ahí. Las primeras 16 fotos del catálogo se piden y decodifican junto con la
+  pantalla (`loading="eager" decoding="sync"`), las demás siguen en `lazy`.
