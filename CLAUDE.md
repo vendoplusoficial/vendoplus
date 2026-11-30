@@ -320,3 +320,6 @@ la más alta en azul fuerte con su monto), `vzDonutHTML` (dona + leyenda con mon
   dibuja con ese mismo tipo** (barras, `vzLineMiniHTML` o la dona sola con `mini`). El banner
   mide siempre lo mismo (164 px) sin importar el tipo.
 - La gráfica de horas de la Tienda digital (`md-charts`) NO se cambió.
+- Estadísticas: **Imprimir va abajo a la derecha** (`.inv-actions.rep-solo`, `justify-content:flex-end`)
+  y ya NO sale el aviso "Sin ventas en este periodo · Toca el filtro…" en la pantalla (el
+  usuario lo quitó; dentro de Detalles sí queda un aviso propio).
