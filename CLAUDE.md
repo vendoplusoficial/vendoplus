@@ -189,8 +189,10 @@ los identificadores: la vista sigue siendo `menu`, las claves `mesa_md_*`, el pr
 `mdi`/`md` y `origin:'menu'` quedan igual. **Ojo con el género**: "Menú" era masculino y
 "Tienda" es femenino, así que es **la** Tienda digital, **de la**, **a la**, y
 "está activa / desactivada". Si agregas texto nuevo, cuídalo.
-- Icono: el librito `menuBook` ya no existe; ahora es **`tienda`** (tiendita con toldo
-  de rayas, puerta y ventana).
+- Icono: el librito `menuBook` ya no existe; ahora es **`tienda`**: una tiendita con el
+  **toldo redondeado abajo** (cuatro ondas), cuerpo y puerta. Se probó con el toldo recto
+  y con rayas y el usuario pidió cambiarlo: se veía cuadrado y apretado. Déjalo con ondas
+  y sin rayas.
 - `cashbox` dejó de ser una cajita y es una **caja registradora** (papelito, pantalla,
   teclas y cajón con jaladera).
 - En Ventas e Historial, el origen "En caja" usa `cashbox` y no `store2`: si no,
