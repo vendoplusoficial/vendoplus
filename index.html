@@ -4329,29 +4329,17 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .catmgr-grip{ flex:none; width:28px; height:36px; margin-left:-6px; display:flex; align-items:center; justify-content:center; border:0; background:none; padding:0; color:var(--ink-soft); cursor:grab; touch-action:none; -webkit-user-select:none; user-select:none; }
 .catmgr-row.dragging{ position:relative; z-index:5; background:var(--surface,#fff); box-shadow:0 10px 24px rgba(20,20,20,.18); transition:none !important; }
 
-/* Caja y corte / Ingreso y gastos */
-.cc2-hero{ background:var(--surface,#fff); border:1px solid var(--border); box-shadow:var(--shadow-card); border-radius:26px; padding:26px 18px 24px; text-align:center; margin-top:8px; }
-.cc2-ico{ width:68px; height:68px; border-radius:18px; background:var(--surface-alt,#EEF0F7); color:var(--ink); display:inline-flex; align-items:center; justify-content:center; }
-.cc2-ico svg{ width:34px; height:34px; }
-.cc2-lbl{ display:block; font-size:22px; font-weight:800; color:var(--ink); margin-top:10px; }
-.cc2-amt{ font-size:52px; font-weight:800; letter-spacing:-1px; line-height:1.1; color:var(--ink); margin-top:2px; }
-.cc2-hero small{ display:block; margin-top:10px; font-size:14px; font-weight:600; line-height:1.4; color:var(--ink-soft,#6B7592); }
-.btn.cc2-close{ margin-top:20px; height:58px; font-size:19px; border-radius:14px; }
-.btn.cc2-cut{ margin-top:12px; height:58px; font-size:19px; border-radius:14px; }
-/* En tablet y PC la caja va más chica y centrada (no a lo ancho de toda la pantalla) */
-@media (min-width:700px){
-  .cc2-wrap{ max-width:520px; margin:0 auto; }
-  .cc2-wrap .alert-card{ width:100%; }
-  .cc2-hero{ padding:20px 16px 18px; border-radius:22px; }
-  .cc2-ico{ width:52px; height:52px; border-radius:14px; }
-  .cc2-ico svg{ width:26px; height:26px; }
-  .cc2-lbl{ font-size:17px; margin-top:8px; }
-  .cc2-amt{ font-size:38px; }
-  .cc2-hero small{ font-size:13px; margin-top:8px; }
-  .btn.cc2-close, .btn.cc2-cut{ height:48px; font-size:16px; border-radius:12px; }
-  .btn.cc2-close{ margin-top:16px; }
-  .btn.cc2-cut{ margin-top:10px; }
-}
+/* Caja y corte: caja ABIERTA. Misma tarjeta que la caja cerrada (.cash-hero.off),
+   pero con el monto grande y un puntito verde de "Caja abierta". */
+.cash-hero.open{ background:var(--surface,#fff); color:var(--ink); border:1px solid var(--border); box-shadow:var(--shadow-card); align-items:center; }
+.cash-hero.open .cash-hero-ico{ background:var(--surface-alt,#EEF0F7); color:var(--ink); }
+.cash-hero.open .cash-hero-txt .cash-live{ display:inline-flex; align-items:center; gap:6px; opacity:1; color:var(--ink); }
+.cash-live i{ width:8px; height:8px; border-radius:50%; background:var(--vp-green,#16C15B); box-shadow:0 0 0 3px rgba(22,193,91,.16); flex:none; }
+.cash-hero.open .cash-hero-txt b{ font-size:30px; }
+.cash-open-actions{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+.cash-open-actions .btn{ margin:0; }
+.cash-open-actions .btn.ghost{ background:var(--surface,#fff); }
+.cash-open-actions .btn:only-child{ grid-column:1 / -1; }
 </style>
 <style id="no-side-scroll">
 /* La pantalla nunca se desliza ni se estira hacia los lados.
@@ -23105,22 +23093,27 @@ function renderCash(){
   }
   const sum = cashSummary(sess);
   const vieja = cashIsStale(sess);
-  return head + `<div class="cc2-wrap">
+  return head + `
     ${vieja ? `
-      <button class="alert-card danger" style="margin-top:12px;" onclick="${puede ? 'cashCloseOld()' : "toast('Pídele al Dueño o al Administrador que haga el corte')"}">
+      <button class="alert-card danger" style="margin-top:12px; width:100%;" onclick="${puede ? 'cashCloseOld()' : "toast('Pídele al Dueño o al Administrador que haga el corte')"}">
         <span class="alert-ico">${icon('alert')}</span>
         <span class="alert-txt"><span class="alert-title">Esta caja es ${cashDayName(sess.openedAt)}</span><span class="alert-sub">Para vender hoy, haz su corte y abre la caja de hoy.</span></span>
         <span class="acc-chev">${icon('chevronRight')}</span>
       </button>` : ''}
-    <div class="cc2-hero">
-      <span class="cc2-ico">${icon('cashbox')}</span>
-      <b class="cc2-lbl">Caja</b>
-      <div class="cc2-amt">${formatMoney(sum.expected)}</div>
-      <small>Abierta ${fmtDay(sess.openedAt)} ${fmtTime(sess.openedAt)}${sess.openedBy ? ' · ' + escapeHtml(sess.openedBy) : ''} · fondo ${formatMoney(sum.opening)}</small>
+    <div class="cash-hero open"${vieja ? ' style="margin-top:12px;"' : ''}>
+      <span class="cash-hero-ico">${icon('cashbox')}</span>
+      <div class="cash-hero-txt">
+        <span class="cash-live"><i></i>Caja abierta</span>
+        <b>${formatMoney(sum.expected)}</b>
+        <small>Desde ${fmtDay(sess.openedAt)} ${fmtTime(sess.openedAt)}${sess.openedBy ? ' · ' + escapeHtml(sess.openedBy) : ''} · fondo ${formatMoney(sum.opening)}</small>
+      </div>
+      <button type="button" class="cash-hero-hist" onclick="openCashCutSheet()" aria-label="Ver historial de cortes" title="Historial de cortes"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.6 12.2a8.4 8.4 0 1 0 2.5-6L3.6 8.6M3.6 4.4v4.2h4.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7.6V12l3 1.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
-    ${puede ? `<button class="btn dark block cc2-close" onclick="${vieja ? 'cashCloseOld()' : "openCashCut('Z')"}">${icon('check')} Cerrar caja</button>` : ''}
-    <button class="btn ghost block cc2-cut" onclick="openCashCutSheet()">${icon('document')} Corte</button>
-  </div>`;
+    <div class="cash-open-actions">
+      <button class="btn ghost block" onclick="openCashCutSheet()">${icon('document')} Corte</button>
+      ${puede ? `<button class="btn dark block" onclick="${vieja ? 'cashCloseOld()' : "openCashCut('Z')"}">${icon('check')} Cerrar caja</button>` : ''}
+    </div>
+  `;
 }
 /* Corte: pantalla completa con corte parcial, entradas/salidas y cortes anteriores */
 /* Todo lo que movió el efectivo de una caja: ventas, abonos, devoluciones,
