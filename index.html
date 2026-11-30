@@ -2152,8 +2152,8 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .avatar-btn.active{ border-color:var(--brand); }
   .todo-item.done .todo-check{ background:var(--brand); border-color:var(--brand); }
   .todo-add button{ background:var(--brand); }
-  .navbtn.active{ background:#ECEEF3; color:var(--ink); }
-  .navbtn.active[data-view="account"]{ background:#ECEEF3; color:var(--ink); }
+  .navbtn.active{ background:var(--brand-soft); color:var(--brand-ink); }
+  .navbtn.active[data-view="account"]{ background:var(--brand-soft); color:var(--brand-ink); }
   body[data-section="products"] #view .prod-row{ border-left-color:var(--sec-products); }
 
   /* ---------- Inicio ---------- */
@@ -3173,7 +3173,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   @media (min-width:700px){ .page-back{ display:none; } }
   .navbtn.nav-pc{ display:none; }
   @media (min-width:700px){ .navbtn.nav-pc{ display:flex; } }
-  .navbtn.active[data-view="customers"], .navbtn.active[data-view="cash"], .navbtn.active[data-view="reports"]{ background:#ECEEF3; color:var(--ink); }
+  .navbtn.active[data-view="customers"], .navbtn.active[data-view="cash"], .navbtn.active[data-view="reports"]{ background:var(--brand-soft); color:var(--brand-ink); }
   body[data-section="customers"] h1.page-title::before, body[data-section="cash"] h1.page-title::before, body[data-section="reports"] h1.page-title::before{ background:var(--brand); }
 
   /* ---------- Inicio ---------- */
@@ -4070,9 +4070,8 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
   .navbtn[data-view="sale"]{ order:3; } .navbtn[data-view="menu"]{ order:4; } .navbtn.vp-more{ order:5; display:flex; }
   .navbtn{ background:none !important; color:var(--vp-navy) !important; gap:5px; }
   .navbtn span:last-child{ font-size:11px; font-weight:700; }
-  .navbtn.active:not([data-view="sale"]){ background:#ECEEF3 !important; border-radius:14px; }
-  .navbtn.active:not([data-view="sale"]) span:last-child{ color:var(--vp-navy); font-weight:800; }
-  .navbtn.active:not([data-view="sale"]) .navicon{ color:var(--vp-navy); }
+  .navbtn.active:not([data-view="sale"]) span:last-child{ color:var(--vp-green-d); }
+  .navbtn.active:not([data-view="sale"]) .navicon{ color:var(--vp-green-d); }
   /* El + central = Nueva venta */
   .navbtn[data-view="sale"]{ justify-self:center; padding:0; }
   .navbtn[data-view="sale"] span:last-child{ display:none; }
@@ -4091,7 +4090,7 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
   .bottomnav{ background:#fff; gap:6px; padding:20px 10px; }
   .navbtn.vp-more{ display:none !important; }
   .navbtn{ color:var(--vp-mute) !important; border-radius:16px; }
-  .navbtn.active{ background:#ECEEF3 !important; color:var(--vp-navy) !important; }
+  .navbtn.active{ background:var(--vp-soft) !important; color:var(--vp-green-d) !important; }
   .navbtn[data-view="sale"]{ order:-1; margin-bottom:12px; background:var(--vp-green) !important; color:#fff !important; box-shadow:0 10px 22px rgba(22,193,91,.35); padding:14px 4px; }
   .navbtn[data-view="sale"].active{ background:var(--vp-green-d) !important; }
   .navbtn[data-view="sale"] .navicon svg{ stroke-width:2.6; }
@@ -4117,7 +4116,7 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .vp-sheet{ position:absolute; left:0; right:0; bottom:0; background:#fff; border-radius:26px 26px 0 0; padding:14px 18px calc(22px + env(safe-area-inset-bottom)); box-shadow:0 -12px 40px rgba(22,33,62,.2); }
 .vp-sheet::before{ content:''; display:block; width:42px; height:5px; border-radius:3px; background:var(--vp-line); margin:0 auto 14px; }
 .vp-sheet button{ width:100%; display:flex; align-items:center; gap:14px; border:0; background:none; padding:14px 8px; font:700 16px var(--sans); color:var(--vp-navy); border-radius:14px; text-align:left; }
-.vp-sheet button:active{ background:#ECEEF3; }
+.vp-sheet button:active{ background:var(--vp-soft); }
 .vp-sheet button svg{ width:22px; height:22px; color:var(--vp-navy, #16213E); }
 @media (min-width:700px){ .vp-sheet-bg{ display:none !important; } }
 
