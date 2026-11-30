@@ -24,8 +24,12 @@ Para activarlas: en `index.html` cambia `window.VP_APPS_ACTIVO = false;` a `true
 versión de `vendo-apps.js` y `vendo-premium.js` en sus `<script src=...?v=>`.
 
 ## Cobro con NFC (Tap to Pay con Stripe): APAGADO por ahora
-En `index.html`: `window.VP_NFC_ACTIVO = false;`. El apartado se ve dentro de Stripe
-pero dice **Próximamente** y no se puede activar (`stHubNfcHTML`, `stNfcSet`, `stNfcOn`).
+En `index.html`: `window.VP_NFC_ACTIVO = false;`. Dentro de Stripe se ve la tarjeta
+"Cobro con NFC" con **la imagen en gris y "Próximamente" en medio**, y **no se puede
+entrar**: la tarjeta es un `div.sth-card.is-soon` sin `onclick`, `stHubIr('nfc')` se
+sale solo y `stHubView()` manda a `home` si el estado guardado trae `nfc`. Así lo pidió
+el usuario; no la vuelvas a hacer clicable mientras `VP_NFC_ACTIVO` sea `false`.
+`stHubNfcHTML` ya solo tiene la versión encendida.
 
 Todo lo demás ya está programado:
 - App Android: `NfcCobro.java` (SDK de Stripe Terminal), `NfcSoporte.java` (revisa si
@@ -37,6 +41,7 @@ Todo lo demás ya está programado:
 cuenta (México está en vista previa pública de Tap to Pay on Android). Mientras no,
 el cobro no funciona aunque se prenda el apagador.
 Para encenderlo: `VP_NFC_ACTIVO = true` y súbele la versión a `vendo-premium.js`.
+Con eso la tarjeta vuelve a ser botón, con su pastilla Activo / Desactivado.
 
 ## Pedidos del Menú Digital pagados con tarjeta
 El pedido se guarda en `menu_orders` desde que el cliente lo manda (hace falta para

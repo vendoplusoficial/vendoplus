@@ -5601,17 +5601,24 @@ html.sth-sin-scroll .view{ padding-bottom:0 !important; }
   background:var(--surface,#fff); color:inherit; font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:box-shadow .15s ease, transform .15s ease; }
 .sth-card:active{ transform:scale(.985); }
 @media (hover:hover){ .sth-card:hover{ box-shadow:0 10px 26px rgba(22,33,62,.12); } }
+/* Cobro con NFC mientras no se puede usar: la imagen en gris, "Próximamente"
+   en medio y la tarjeta no se toca. */
+.sth-card.is-soon{ cursor:default; }
+.sth-card.is-soon:active{ transform:none; }
+@media (hover:hover){ .sth-card.is-soon:hover{ box-shadow:none; } }
+.sth-card.is-soon .sth-art{ position:relative; background:#E9ECF3; }
+.sth-card.is-soon .sth-art img, .sth-card.is-soon .sth-art svg{ filter:grayscale(1); opacity:.45; }
+.sth-card.is-soon .sth-art::after{
+  content:'Próximamente'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  color:#5A6276; font-family:var(--sans, inherit); font-size:14px; font-weight:800; line-height:1; letter-spacing:-.2px;
+}
+.sth-card.is-soon .sth-card-t b, .sth-card.is-soon .sth-card-b small{ color:var(--ink-soft,#6B7592); }
 .sth-card-b{ display:flex; flex-direction:column; gap:4px; padding:14px 16px 16px; }
 .sth-card-t{ display:flex; align-items:center; gap:8px; }
 .sth-card-t b{ flex:1; min-width:0; font-size:16.5px; font-weight:800; color:var(--ink,#16213E); }
 .sth-card-b small{ font-size:13px; font-weight:600; color:var(--ink-soft,#6B7592); line-height:1.4; }
 .sth-pill{ flex:none; font-size:11.5px; font-weight:800; padding:4px 9px; border-radius:999px; background:#EEF1F6; color:#6B7592; }
 .sth-pill.on{ background:#EAF8F0; color:#0B6F37; }
-  .sth-pill.soon, .sth-estado.soon{ background:#FFF4E2; }
-  .sth-pill.soon{ color:#8A5A09; }
-  .sth-estado.soon i{ background:#D98A1A; }
-  .sth-estado.soon b{ color:#8A5A09; }
-  .sth-estado.soon span{ color:#A8762B; }
 .sth-row{ display:flex; align-items:center; gap:14px; width:100%; margin-top:16px; padding:16px 18px; border:1px solid var(--border,#E6E9F2); border-radius:18px;
   background:var(--surface,#fff); color:inherit; font:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .sth-row:active{ transform:scale(.99); }
@@ -30014,13 +30021,18 @@ function stAbrir(){
   stHub.screen = 'home';
   goTo('stripefin');
 }
-function stHubIr(screen){ stHub.screen = screen; goTo('stripefin'); }
+function stHubIr(screen){
+  /* Cobro con NFC apagado: no se puede entrar (la tarjeta tampoco se toca) */
+  if(screen === 'nfc' && window.VP_NFC_ACTIVO !== true) return;
+  stHub.screen = screen; goTo('stripefin');
+}
 
 function stHubView(){
   if(stFinEstado() === 'bloqueado') return window.VPComandas && VPComandas.portadaHTML ? VPComandas.portadaHTML('stripe') : '';
   if(!isOwner()) return `<h1 class="page-title">Stripe</h1><p class="page-sub">Solo el Dueño puede ver esta sección.</p>`;
   const s = stCfg();
   if(!stLinked()) stHub.screen = 'home';
+  if(stHub.screen === 'nfc' && window.VP_NFC_ACTIVO !== true) stHub.screen = 'home';
   if(stHub.screen === 'nfc') return stHubNfcHTML();
   if(stHub.screen === 'menu') return stHubMenuHTML();
   const pend = s.on && !s.ready;
@@ -30047,15 +30059,21 @@ function stHubView(){
   return `<div class="sth">${head}
     <p class="page-sub">Elige cómo quieres cobrar con tarjeta.</p>
     <div class="sth-cards">
+      ${window.VP_NFC_ACTIVO !== true ? `
+      <div class="sth-card is-soon" aria-disabled="true">
+        ${stArt('nfc')}
+        <span class="sth-card-b">
+          <span class="sth-card-t"><b>Cobro con NFC</b></span>
+          <small>Cobra acercando la tarjeta del cliente a tu celular.</small>
+        </span>
+      </div>` : `
       <button type="button" class="sth-card" onclick="stHubIr('nfc')">
         ${stArt('nfc')}
         <span class="sth-card-b">
-          <span class="sth-card-t"><b>Cobro con NFC</b>${window.VP_NFC_ACTIVO !== true
-            ? '<span class="sth-pill soon">Próximamente</span>'
-            : `<span class="sth-pill ${stNfcOn() ? 'on' : ''}">${stNfcOn() ? 'Activo' : 'Desactivado'}</span>`}</span>
+          <span class="sth-card-t"><b>Cobro con NFC</b><span class="sth-pill ${stNfcOn() ? 'on' : ''}">${stNfcOn() ? 'Activo' : 'Desactivado'}</span></span>
           <small>Cobra acercando la tarjeta del cliente a tu celular.</small>
         </span>
-      </button>
+      </button>`}
       <button type="button" class="sth-card" onclick="stHubIr('menu')">
         ${stArt('menu')}
         <span class="sth-card-b">
@@ -30083,17 +30101,8 @@ function stEstadoHTML(on, siTxt, noTxt){
   return `<span class="sth-estado ${on ? 'on' : ''}"><i></i><b>${on ? 'Activado' : 'Desactivado'}</b><span>${on ? siTxt : noTxt}</span></span>`;
 }
 function stHubNfcHTML(){
-  /* Mientras VP_NFC_ACTIVO esté en false: se ve, pero sin interruptor. */
-  if(window.VP_NFC_ACTIVO !== true){
-    return `<div class="sth sth-sub">
-      <button class="cm-back" onclick="stHubIr('home')" aria-label="Regresar a Stripe">${icon('chevronLeft')} Stripe</button>
-      <div class="sth-tit"><h1 class="page-title">Cobro con NFC</h1></div>
-      <p class="page-sub">Cobra con tarjeta acercándola a tu celular, sin terminal.</p>
-      <span class="sth-estado soon"><i></i><b>Próximamente</b><span>Lo estamos terminando</span></span>
-      ${stArt('nfc', false)}
-      <p class="sth-nota">Muy pronto vas a poder cobrar tarjetas acercándolas a tu celular, sin comprar terminal. Te avisamos aquí mismo en cuanto esté listo.</p>
-    </div>`;
-  }
+  /* Solo se llega aquí con VP_NFC_ACTIVO en true: mientras esté apagado, la
+     tarjeta del apartado sale en gris con "Próximamente" y no se puede tocar. */
   const on = stNfcOn();
   return `<div class="sth sth-sub">${stHubSubHead('Cobro con NFC', on, 'stNfcSet(this.checked)')}
     <p class="page-sub">Cobra con tarjeta acercándola a tu celular, sin terminal.</p>
