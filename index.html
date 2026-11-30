@@ -11810,16 +11810,10 @@ function deleteSale(saleId){
 function renderStats(){
   const ver = can('verGanancias');
   const head = `
-    <h1 class="page-title ${visibleSales().some(s => !s.cancelled) ? 'vz-sr' : ''}">Estadísticas</h1>
-    <p class="page-sub ${visibleSales().some(s => !s.cancelled) ? 'vz-sr' : ''}">${can('verTodasVentas') ? 'Tus ventas, ganancias y gastos del periodo que elijas' : 'Las ventas que tú cobraste en el periodo que elijas'}</p>`;
-  if(!visibleSales().some(s => !s.cancelled)){
-    return head + `
-      <div class="empty-state">
-        ${illustration('chartEmpty')}
-        <div class="empty-title">Aún no hay ventas registradas</div>
-        <div class="empty-text">Cuando cobres tu primer pedido, verás aquí tus ventas, gráficas y reportes.</div>
-      </div>`;
-  }
+    <h1 class="page-title vz-sr">Estadísticas</h1>
+    <p class="page-sub vz-sr">${can('verTodasVentas') ? 'Tus ventas, ganancias y gastos del periodo que elijas' : 'Las ventas que tú cobraste en el periodo que elijas'}</p>`;
+  /* Aunque todavía no haya ninguna venta, se ve la pantalla completa (gráfica,
+     botones y tarjetas en $0): así el usuario conoce sus estadísticas desde el día uno. */
 
   /* Todo lo de abajo es del periodo elegido en el filtro */
   const d = reportData();
@@ -12201,8 +12195,9 @@ function vzShort(v){
   const a = Math.abs(v), sg = v < 0 ? '-' : '';
   if(a >= 1e6) return sg + '$' + (a / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M';
   if(a >= 1e3) return sg + '$' + (a / 1e3).toFixed(a >= 1e4 ? 0 : 1).replace(/\.0$/, '') + 'k';
-  return sg + '$' + Math.round(a);
+  return sg + '$' + (a < 10 && a % 1 ? a.toFixed(1) : Math.round(a));
 }
+function vzNiceTop(rows){ const m = Math.max(0, ...rows.map(r => r.total)); return m > 0 ? vzNice(m) : 100; }
 function vzPct(v, tot){ return tot > 0 ? Math.round(v / tot * 100) : 0; }
 
 /* Columnas con eje: rows = [{label, value, long}].
@@ -12211,7 +12206,7 @@ function vzPct(v, tot){ return tot > 0 ? Math.round(v / tot * 100) : 0; }
 function vzColumnsHTML(rows, o){
   o = o || {};
   const max = Math.max(0, ...rows.map(r => r.value));
-  const top = vzNice(max || 1);
+  const top = max > 0 ? vzNice(max) : 100;   /* sin ventas: escala limpia de $0 a $100 */
   const peakI = o.peak && max > 0 ? rows.findIndex(r => r.value === max) : -1;
   const vals = rows.map(r => r.value).filter(v => v > 0);
   const avg = o.avg && vals.length > 1 ? vals.reduce((a, v) => a + v, 0) / vals.length : 0;
@@ -12466,7 +12461,7 @@ function vzLineHTML(rows, sel, mini){
   if(mini) return vzLineMiniHTML(rows, sel);
   const W = 360, H = 420, pl = 18, pr = 50, pt = 16, pb = 28;
   const pw = W - pl - pr, ph = H - pt - pb, n = rows.length;
-  const top = vzNice(Math.max(1, ...rows.map(r => r.total)));
+  const top = vzNiceTop(rows);
   const x = i => pl + (n > 1 ? i * pw / (n - 1) : pw / 2);
   const y = v => pt + ph * (1 - Math.max(0, v) / top);
   const pts = rows.map((r, i) => [x(i), y(r.total)]);
@@ -12496,7 +12491,7 @@ function vzLineHTML(rows, sel, mini){
 function vzLineMiniHTML(rows, sel){
   const W = 360, H = 140, pl = 14, pr = 14, pt = 10, pb = 24;
   const pw = W - pl - pr, ph = H - pt - pb, n = rows.length;
-  const top = vzNice(Math.max(1, ...rows.map(r => r.total)));
+  const top = vzNiceTop(rows);
   const x = i => pl + (n > 1 ? i * pw / (n - 1) : pw / 2);
   const y = v => pt + ph * (1 - Math.max(0, v) / top);
   const pts = rows.map((r, i) => [x(i), y(r.total)]);

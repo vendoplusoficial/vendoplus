@@ -328,3 +328,6 @@ la más alta en azul fuerte con su monto), `vzDonutHTML` (dona + leyenda con mon
 - Estadísticas: **Imprimir va abajo a la derecha** (`.inv-actions.rep-solo`, `justify-content:flex-end`)
   y ya NO sale el aviso "Sin ventas en este periodo · Toca el filtro…" en la pantalla (el
   usuario lo quitó; dentro de Detalles sí queda un aviso propio).
+- Estadísticas **se ven completas aunque no haya ninguna venta** (gráfica, botones y tarjetas
+  en $0): el usuario pidió que se vean desde la primera vez. Ya no existe el aviso "Aún no hay
+  ventas registradas". Sin datos, los ejes van de $0 a $100 (`vzNiceTop`).
