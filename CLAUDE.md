@@ -695,7 +695,9 @@ Solo PC (`min-width:1100px`); en celular y tablet nada cambia.
 Solo PC (`min-width:1100px`, bloque "Stripe en PC: la pantalla completa, sin huecos", después
 del de 900px). En celular y tablet NADA cambia.
 - **A todo lo ancho** (`max-width:none`; antes estaba topada en 1120 px y dejaba franjas blancas
-  a los lados), con la izquierda de 320–360 px.
+  a los lados), con la izquierda de 320–360 px. **El encabezado también** (`.stf-top-in` con
+  `max-width:none`): se quedó topado en 1120 px y el usuario vio el "<" y "Stripe" centrados,
+  sin cuadrar con las tarjetas de abajo. Si cambias el ancho de uno, cambia el del otro.
 - **La tarjeta de la derecha llega hasta abajo sola**: `.stf` va `flex:1 1 auto; min-height:0;
   align-items:stretch` y `.stf-col-b` con `height:auto` (ya NO `calc(100dvh - 160px)`, que
   dejaba un hueco de ~140 px cuando el encabezado medía distinto). No regreses la cuenta fija.

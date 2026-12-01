@@ -5461,6 +5461,9 @@ body.stf-abierta{ overflow:hidden; }
    para que no se estiren de lado a lado. */
 .stf-rz{ display:none; }
 @media (min-width:1100px){
+  /* El encabezado también a todo lo ancho: si se queda topado en 1120px, el "<" y
+     "Stripe" salen centrados y no cuadran con las tarjetas de abajo. */
+  .stf-top-in{ max-width:none; }
   .stf-scroll > .stf{ max-width:none; grid-template-columns:minmax(320px, 360px) minmax(0,1fr); gap:22px;
     flex:1 1 auto; min-height:0; align-items:stretch; }
   /* La tarjeta de la derecha llega hasta abajo sola (ya no con una cuenta fija,
