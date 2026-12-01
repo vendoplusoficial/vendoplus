@@ -559,3 +559,12 @@ otros POS, **sin agregar botones** (solo diseño):
   color a la izquierda**; folio con la letra normal, nombre 15/600, productos 13/400, total
   16/700. El estado lo dice la pastilla (Nuevo ámbar, Por cobrar verde).
 - La ruedita (`.mdx-gear`) 42px, esquinas 10px, borde fino.
+
+## Caja y corte en PC: una sola tarjeta (1 dic 2026)
+Solo PC. `renderCash` envuelve la tarjeta y los botones en `.cash-wrap` (en celular no tiene
+estilo: se ve igual que antes). En PC es **una tarjeta blanca de borde fino**: a la izquierda
+el icono gris, "Caja abierta", el monto (30/700) y "Desde …"; a la derecha, en fila, el
+**historial** (cuadrito gris), **Corte** (blanco) y **Cerrar caja** (verde), a tamaño normal
+(44px, esquinas 8px, sin sombra), ya no las dos barras gigantes a todo lo ancho. Caja cerrada
+igual, con "Abrir caja" a la derecha. **El usuario reiteró: de aquí en adelante SOLO PC, en
+celular ya no se toca nada.**

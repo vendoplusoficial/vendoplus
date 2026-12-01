@@ -4544,6 +4544,26 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .cash-open-actions .btn{ margin:0; }
 .cash-open-actions .btn.ghost{ background:var(--surface,#fff); }
 .cash-open-actions .btn:only-child{ grid-column:1 / -1; }
+/* PC: una sola tarjeta. A la izquierda el icono, "Caja abierta", el monto y desde cuándo;
+   a la derecha el historial, Corte y Cerrar caja (o Abrir caja) a tamaño normal.
+   En celular .cash-wrap no tiene estilo: se ve igual que antes. */
+@media (min-width:1100px){
+  .cash-wrap{ display:flex; align-items:center; gap:12px; background:#fff; border:1px solid #ECEEF2; border-radius:12px; padding:22px 24px; margin-top:6px; }
+  .cash-wrap .cash-hero{ flex:1 1 auto; min-width:0; background:none; border:0; box-shadow:none; padding:0; gap:16px; }
+  .cash-wrap .cash-hero-ico{ width:52px; height:52px; border-radius:10px; background:#F4F5F7; color:var(--ink-soft); }
+  .cash-wrap .cash-hero-txt span{ font-size:13px; font-weight:500; color:var(--ink-soft); opacity:1; }
+  .cash-wrap .cash-hero.open .cash-hero-txt b{ font-size:30px; font-weight:700; letter-spacing:-.5px; margin:1px 0 2px; }
+  .cash-wrap .cash-hero.off .cash-hero-txt b{ font-size:18px; font-weight:600; }
+  .cash-wrap .cash-hero-txt small{ font-size:13px; font-weight:400; color:var(--ink-soft); opacity:1; }
+  .cash-wrap .cash-hero-hist{ width:44px; height:44px; border-radius:8px; background:#F4F5F7; color:var(--ink); }
+  .cash-wrap .cash-hero-hist svg{ width:20px; height:20px; }
+  .cash-wrap .cash-hero-hist:hover{ background:#ECEEF2; }
+  .cash-wrap .cash-open-actions{ display:flex; gap:10px; margin:0; flex:none; }
+  body .cash-wrap .cash-open-actions .btn, body .cash-wrap .cash-open-btn.btn.primary{ width:auto; min-width:150px; height:44px; padding:0 22px; border-radius:8px; box-shadow:none; font-size:14.5px; font-weight:600; }
+  .cash-wrap .cash-open-actions .btn.ghost{ border:1px solid #E3E6EC; }
+  .cash-wrap .cash-open-btn{ margin:0 !important; flex:none; }
+  .cash-wrap > .md-hint{ margin:0; flex:none; }
+}
 </style>
 <style id="no-side-scroll">
 /* La pantalla nunca se desliza ni se estira hacia los lados.
@@ -23647,6 +23667,7 @@ function renderCash(){
   if(!sess){
     const last = cashLast();
     return head + `
+      <div class="cash-wrap">
       <div class="cash-hero off">
         <span class="cash-hero-ico">${icon('cashbox')}</span>
         <div class="cash-hero-txt">
@@ -23656,13 +23677,15 @@ function renderCash(){
         </div>
         <button type="button" class="cash-hero-hist" onclick="openCashCutSheet()" aria-label="Ver historial de cortes" title="Historial de cortes"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.6 12.2a8.4 8.4 0 1 0 2.5-6L3.6 8.6M3.6 4.4v4.2h4.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7.6V12l3 1.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
-      ${puede ? `<button class="btn primary block" style="margin-top:14px;" onclick="openCashOpen()">${icon('cashbox')} Abrir caja</button>`
+      ${puede ? `<button class="btn primary block cash-open-btn" style="margin-top:14px;" onclick="openCashOpen()">${icon('cashbox')} Abrir caja</button>`
               : `<p class="md-hint" style="text-align:center;">Pídele al Dueño o al Administrador que abra la caja.</p>`}
+      </div>
     `;
   }
   const sum = cashSummary(sess);
   const vieja = cashIsStale(sess);
   return head + `
+    <div class="cash-wrap">
     <div class="cash-hero open">
       <span class="cash-hero-ico">${icon('cashbox')}</span>
       <div class="cash-hero-txt">
@@ -23675,6 +23698,7 @@ function renderCash(){
     <div class="cash-open-actions">
       <button class="btn ghost block" onclick="openCashCutSheet()">${icon('document')} Corte</button>
       ${puede ? `<button class="btn primary block" onclick="${vieja ? 'cashCloseOld()' : "openCashCut('Z')"}">${icon('check')} Cerrar caja</button>` : ''}
+    </div>
     </div>
   `;
 }
