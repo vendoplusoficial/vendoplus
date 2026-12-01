@@ -449,6 +449,9 @@ Solo PC (`min-width:1100px`); en celular nada cambia (tocar el renglón no hace 
   código, y abajo **Modificar producto** (abre `openProductForm`), Existencias y Eliminar.
   Tocar el mismo renglón o la X lo deselecciona. `invSel` se olvida en `vpResetCuenta()`.
 - **Pocos verdes** (lo pidió el usuario: "veo muchos colores verde"): en PC los renglones
-  van **sin la rayita de color** a la izquierda, el seleccionado va en **gris** (no verde),
+  van **sin la rayita de color** a la izquierda, el seleccionado va con **fondo verde clarito
+  y SIN borde** (se probó en gris con borde y no le gustó),
   "Activo" es una pastilla gris con puntito verde, la ganancia va en negro y "Modificar
   producto" es un botón **oscuro** (#1E2230). Los switches siguen verdes.
+- En PC **no sale el aviso amarillo "Te queda poco de N productos"** en Inventarios
+  (`.stock-warn`, el usuario lo quitó; el stock ya se ve en la tabla). En celular sigue.

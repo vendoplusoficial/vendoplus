@@ -5043,8 +5043,10 @@ body[data-section="account"] #view .acc-ico svg{ color:#5B6275 !important; }
   .prod-row .pr-c-stock.low{ color:#9A5B00; font-weight:700; }
   .prod-row .pr-c-stock.out{ color:#B42318; font-weight:700; }
   .prod-row .pr-actions{ justify-self:end; }
-  /* Seleccionado: gris, sin verde (el usuario dijo que había demasiado verde) */
-  body[data-section="products"] #view .prod-row.is-sel{ background:#F4F5F8; border-color:#AEB5C4; box-shadow:0 0 0 1px #AEB5C4; }
+  /* Seleccionado: solo el fondo verde clarito, sin borde de color */
+  body[data-section="products"] #view .prod-row.is-sel{ background:#EAF8EF; }
+  /* Sin el aviso amarillo de "Te queda poco de N productos" (el stock ya se ve en la tabla) */
+  body[data-section="products"] #view .stock-warn{ display:none; }
   /* Panel */
   .ip-card > .sheet-header{ flex:none; display:flex; align-items:center; justify-content:space-between; padding:2px 0 16px; margin:0; border-bottom:1px solid #F0F1F4; }
   .ip-card > .sheet-header h2{ font-size:19px; font-weight:700; }
@@ -7808,7 +7810,7 @@ function stockWarningCardHTML(){
     : (bajos.length === 1 ? 'Te queda poco de 1 producto' : 'Te queda poco de ' + bajos.length + ' productos');
 
   return `
-    <button class="alert-card ${agotados.length ? 'danger' : ''}" onclick="goTo('products')" style="margin-top:16px;">
+    <button class="alert-card stock-warn ${agotados.length ? 'danger' : ''}" onclick="goTo('products')" style="margin-top:16px;">
       <span class="alert-ico">${icon('alert')}</span>
       <span class="alert-txt">
         <span class="alert-title">${titulo}</span>
