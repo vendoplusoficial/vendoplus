@@ -344,7 +344,7 @@ window.VPComandas = (() => {
   function fotoArea(id) {
     return `<picture>
       <source media="(max-width:699px)" srcset="img/comandas-${id}-cel.webp?v=2">
-      <img class="cm-fit-img" src="img/comandas-${id}-pc.webp?v=2" alt="${ALT_AREA[id] || ''}" loading="lazy" decoding="async" draggable="false">
+      <img class="cm-fit-img" src="img/comandas-${id}-pc.webp?v=3" alt="${ALT_AREA[id] || ''}" loading="lazy" decoding="async" draggable="false">
     </picture>`;
   }
   /* Sin Premium: presentación de Comandas (no es un anuncio que estorba: es la portada de la sección) */

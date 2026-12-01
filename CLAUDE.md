@@ -668,3 +668,9 @@ tarjeta gris clarito, y el aviso del pedido de la Tienda digital), `.p2-r` (dere
 recibido, método de pago, lo de tarjeta/fiado/mixto, tipo de servicio y propina) y `.p2-l2`
 (izquierda abajo: totales, mesa y **Cobrar** con **Volver** debajo). La hoja mide 1000px.
 La animación de `vp-pay-fx` ahora busca `[data-fx]` dentro de esas cajas (antes `:scope >`).
+- **Fotos de las áreas (PC) mejoradas (1 dic 2026):** `img/comandas-{caja,mesero,cocina}-pc.webp`
+  eran 480×810 muy comprimidas y al verse grandes salían "pixeleadas, con cositas blancas". Se
+  procesaron (quitar ruido de compresión mezclado con la original, al doble 960×1620, nitidez
+  suave, blancos neutros al 12% y saturación +5%), sin hacerlas "más reales" (el usuario solo
+  quería buenos colores). Versión `?v=3` en `vendo-comandas.js`, `VP_IMGS` (index.html) y `sw.js`.
+  Las `-cel` no se tocaron. No hay originales más grandes en el repositorio.
