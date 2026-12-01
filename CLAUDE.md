@@ -409,7 +409,7 @@ rectángulo): **todo eso quedó descartado** por esta última petición. Solo PC
   la foto a la izquierda. **Cuadros y lista usan la MISMA tarjeta del MISMO tamaño y en el
   mismo lugar** (4 por fila, `aspect-ratio:4/3`, la tarjeta es un grid): el usuario pidió
   que al cambiar de vista nada cambie de tamaño. Solo cambia dónde va la foto (arriba /
-  izquierda). **Cambiar de vista NO redibuja la pantalla**: solo cambia la clase.
+  izquierda). En lista la foto es un **cuadrado** centrado a la izquierda (lo pidió así). **Cambiar de vista NO redibuja la pantalla**: solo cambia la clase.
 - **Categorías**: tarjetas de color **chicas** (50px de alto, `--cat` mezclado con blanco),
   **4 por fila**, con el nombre y "N productos" **en la misma fila** (lo pidió así después);
   debajo una rayita y luego los productos. **"Sin categoría"** (`data-cat="_none"`) va en
