@@ -2414,7 +2414,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .mdi-empty-ico svg{ width:24px; height:24px; }
   .mdi-empty b{ font-size:16px; font-weight:600; }
   /* El de la pantalla principal: dibujo de tickets y todo centrado en el espacio libre */
-  .mdi-empty-main{ justify-content:center; padding:24px 20px; }   /* el alto lo pone mdiEmptyFit (lo que queda libre, sin pasarse) */
+  .mdi-empty-main{ justify-content:center; padding:72px 20px; }   /* celular: espacio fijo. PC/tablet: el alto lo pone mdiEmptyFit */
   .mdi-empty-art{ width:148px; height:111px; margin-bottom:14px; }
   .mdi-empty-main b{ font-size:17px; }
   .mdi-empty span:last-child{ font-size:14px; color:var(--ink-soft); line-height:1.55; max-width:320px; font-weight:400; }
@@ -19808,6 +19808,10 @@ function mdiSectionHTML(){
 function mdiEmptyFit(){
   const el = document.getElementById('mdiEmptyMain');
   if(!el) return;
+  /* En celular NO se mide: al deslizar, la barra del navegador sale y se esconde, la
+     pantalla cambia de alto y volver a medir hacía que todo temblara. Ahí va con su
+     espacio fijo (padding) y listo. */
+  if(!window.matchMedia || !matchMedia('(min-width:700px)').matches){ el.style.minHeight = ''; return; }
   el.style.minHeight = '';
   const r = el.getBoundingClientRect();
   const z = el.offsetWidth ? (r.width / el.offsetWidth) || 1 : 1;
@@ -19827,7 +19831,13 @@ function mdiEmptyFit(){
 }
 function mdiEmptyFitSoon(){
   requestAnimationFrame(() => requestAnimationFrame(mdiEmptyFit));
-  if(!window.__mdiEmptyRs){ window.__mdiEmptyRs = 1; window.addEventListener('resize', () => mdiEmptyFit()); }
+  /* Solo se vuelve a medir si cambia el ANCHO (otra ventana, girar la pantalla), nunca
+     solo por el alto: eso pasa al deslizar y provocaba el temblor */
+  if(!window.__mdiEmptyRs){
+    window.__mdiEmptyRs = 1;
+    let w = window.innerWidth;
+    window.addEventListener('resize', () => { if(window.innerWidth === w) return; w = window.innerWidth; mdiEmptyFit(); });
+  }
 }
 /* Dibujo de "sin pedidos": dos tickets apilados en grises, con una bolsita de la tienda */
 function mdiEmptyArt(){
