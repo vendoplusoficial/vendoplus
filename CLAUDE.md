@@ -674,3 +674,38 @@ La animación de `vp-pay-fx` ahora busca `[data-fx]` dentro de esas cajas (antes
   suave, blancos neutros al 12% y saturación +5%), sin hacerlas "más reales" (el usuario solo
   quería buenos colores). Versión `?v=3` en `vendo-comandas.js`, `VP_IMGS` (index.html) y `sw.js`.
   Las `-cel` no se tocaron. No hay originales más grandes en el repositorio.
+
+## Productos de Nueva venta en PC: tarjeta bajita y foto CUADRADA (1 dic 2026)
+Solo PC (`min-width:1100px`); en celular y tablet nada cambia.
+- La tarjeta pasó de `aspect-ratio:4/3` a **`2 / 1`** (la mitad de alta que ancha): de ~235 px
+  de alto bajó a ~153. Lleva `box-sizing:content-box` **a propósito**: sin eso el borde de
+  1 px hace que la foto de la vista de lista quede 151×150 en vez de cuadrada. No lo quites.
+- **Vista de lista:** la foto va a la izquierda ocupando el **50 %** del ancho y todo el alto,
+  así queda un **cuadrado exacto** (se midió: 151×151 en 1920, 188×188 en 1440). Antes era 42 %
+  y salía un rectángulo parado.
+- **Vista de cuadros:** la foto sigue arriba, ahora como una franja (≈3.4:1, antes 3:1), y las
+  filas son `minmax(0,1fr) auto auto` (la foto se queda con lo que sobra) en vez de `44%`.
+  El usuario eligió que las dos vistas sigan midiendo lo mismo, sabiendo que en cuadros la
+  foto se vuelve más delgada.
+- **La rejilla se acomoda sola**: `repeat(auto-fill, minmax(300px,1fr))` en vez de `repeat(4,…)`.
+  Quedan 4 por fila en pantalla grande (1920), 3 en 1600 y 2 en laptop de 1440, para que la foto
+  cuadrada y el texto nunca se aprieten. **Lo eligió el usuario**: no lo regreses a 4 fijas.
+
+## Stripe (finanzas) en PC: a todo lo ancho y con el Resumen (1 dic 2026)
+Solo PC (`min-width:1100px`, bloque "Stripe en PC: la pantalla completa, sin huecos", después
+del de 900px). En celular y tablet NADA cambia.
+- **A todo lo ancho** (`max-width:none`; antes estaba topada en 1120 px y dejaba franjas blancas
+  a los lados), con la izquierda de 320–360 px.
+- **La tarjeta de la derecha llega hasta abajo sola**: `.stf` va `flex:1 1 auto; min-height:0;
+  align-items:stretch` y `.stf-col-b` con `height:auto` (ya NO `calc(100dvh - 160px)`, que
+  dejaba un hueco de ~140 px cuando el encabezado medía distinto). No regreses la cuenta fija.
+- **Resumen** nuevo debajo de los botones (`stFinResumenHTML`, clases `.stf-rz*`): cuatro
+  cuadritos con **Cobrado con tarjeta** (y cuántos pagos), **Comisiones de Stripe**, **Devuelto
+  a clientes** y **Retirado a tu banco** (con la fecha del último). Se saca de lo que ya trae
+  `finanzas` (`charges`, `movements`, `payouts`): **no le pide nada nuevo a Stripe**. Por eso el
+  pie dice "De tus movimientos más recientes": la función solo trae los últimos 25 pagos y 30
+  movimientos, así que no lo presentes como el total histórico.
+  `.stf-rz{ display:none }` fuera de PC: en celular no se ve.
+- **Los renglones de Pagos / Historial se acomodan en columnas**
+  (`repeat(auto-fill, minmax(380px,1fr))`): 3 a lo ancho en 1920 y 2 en 1440, para que no se
+  estiren de lado a lado. `.stf-vacio` va `grid-column:1 / -1`.
