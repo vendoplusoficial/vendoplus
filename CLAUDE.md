@@ -586,3 +586,16 @@ se ve igual que antes). `openCashCutSheet`:
 - **El botón del reloj** (`.cash-hero-hist` → `cashHistBtn()`): abre **solo el historial**
   (`openCashHistory`, "Historial de cortes" con `cutsTabHTML()`), **en PC y en celular** (el
   usuario lo pidió también en Android).
+
+## Estadísticas: "<" en Android y gráfica grande en PC con la explicación a la derecha (1 dic 2026)
+- **Android:** `renderStats` ahora lleva `subViewBackHTML()` arriba (el mismo cuadrito "<"
+  de Clientes y Caja; en PC/tablet va oculto). En la gráfica grande (`#vzFs`) y en Detalles
+  (`#vzDet`), en celular el "<" (`.vz-fs-back`) va **solo en su renglón arriba del título**,
+  40px y esquinas 12px, como las demás secciones.
+- **PC** (`#vzFs`): ocupa toda la pantalla. **A la izquierda la gráfica** (`.vz-fs-main`, máx.
+  860px, sin estirarse) con Días/Semanas/Meses, el monto y el cambio de tipo; **a la derecha**
+  (`vzFsSideHTML`, `.vz-fs-side`, con su propio scroll) una tabla "Ventas por día/semana/mes":
+  cada renglón es una barrita (cuadrito del mismo color que la barra, o el color de la rebanada
+  en Pastel), con **Pedidos, Vendido y Ganancia** (la ganancia solo si `verGanancias`, con
+  `computeProfit`), y al final el **Total**. Tocar un renglón elige esa barrita (`vzFsSel`).
+  En celular `.vz-fs-side` va oculto.

@@ -1725,6 +1725,38 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   @media (prefers-reduced-motion: reduce){ .vz-fs.show, .vz-fs.hiding{ animation:none; } }
   body.vz-fs-open{ overflow:hidden; }
   .vz-fs-in{ max-width:760px; margin:0 auto; padding:max(14px, env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom)); }
+  .vz-fs-side{ display:none; }
+  /* Celular: el "<" arriba del título, en su propio renglón, como en las demás secciones */
+  @media (max-width:699px){
+    .vz-fs-top{ flex-wrap:wrap; }
+    .vz-fs-top .vz-fs-back{ width:40px; height:40px; border-radius:12px; margin:0 calc(100% - 40px) 4px 0; }
+  }
+  /* PC: la gráfica a la izquierda (sin estirarse) y a la derecha qué es cada barrita */
+  @media (min-width:1100px){
+    .vz-fs-in{ max-width:none; padding:28px 48px 28px; height:100%; box-sizing:border-box; display:flex; flex-direction:column; }
+    .vz-fs-in > .vz-fs-top{ flex:none; }
+    .vz-fs-grid{ flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 860px) minmax(380px, 1fr); gap:44px; }
+    .vz-fs-main{ min-width:0; }
+    .vz-fs-main .vz-fs-chart{ --vzh:min(60vh, 520px); border-radius:12px; border-color:#ECEEF2; }
+    .vz-fs-side{ display:flex; flex-direction:column; min-height:0; overflow-y:auto; border-left:1px solid #F0F1F4; padding-left:36px; scrollbar-width:thin; }
+    .vz-fs-side-h{ display:flex; flex-direction:column; gap:3px; margin-bottom:14px; }
+    .vz-fs-side-h b{ font-size:16px; font-weight:600; color:var(--ink); }
+    .vz-fs-side-h span{ font-size:13px; color:var(--ink-soft); }
+    .vz-fs-tbl{ display:flex; flex-direction:column; }
+    .vz-fs-tr{ display:grid; grid-template-columns:minmax(0,1.6fr) 64px minmax(0,1fr); gap:10px; align-items:center; width:100%; padding:11px 10px; border:0; border-bottom:1px solid #F1F2F5;
+      background:none; font:inherit; font-size:14px; color:var(--ink); text-align:right; border-radius:0; }
+    .vz-fs-tbl.con-gan .vz-fs-tr{ grid-template-columns:minmax(0,1.6fr) 60px minmax(0,1fr) minmax(0,1fr); }
+    .vz-fs-tr > span{ font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .vz-fs-tr > span:first-child{ text-align:left; }
+    button.vz-fs-tr{ cursor:pointer; }
+    button.vz-fs-tr:hover{ background:#F8F9FB; }
+    button.vz-fs-tr.on{ background:#EEF5FD; }
+    .vz-fs-n{ display:flex; align-items:center; gap:10px; }
+    .vz-fs-n i{ flex:none; width:10px; height:10px; border-radius:3px; }
+    .vz-fs-th{ font-size:12px; font-weight:600; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.3px; padding-top:0; }
+    .vz-fs-tf{ font-weight:700; border-bottom:0; border-top:1px solid #E3E6EC; margin-top:2px; }
+    .vz-fs-tr .neg{ color:#B42318; }
+  }
   .vz-fs-top{ display:flex; align-items:center; gap:12px; margin-bottom:16px; }
   .vz-fs-top > b{ flex:1; font-size:20px; font-weight:800; color:var(--ink); }
   .vz-fs-back{ flex:none; width:42px; height:42px; border-radius:13px; border:0; background:var(--surface-alt,#EEF0F7); color:var(--ink); display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
@@ -12114,6 +12146,7 @@ function deleteSale(saleId){
 function renderStats(){
   const ver = can('verGanancias');
   const head = `
+    ${subViewBackHTML()}
     <h1 class="page-title vz-sr">Estadísticas</h1>
     <p class="page-sub vz-sr">${can('verTodasVentas') ? 'Tus ventas, ganancias y gastos del periodo que elijas' : 'Las ventas que tú cobraste en el periodo que elijas'}</p>`;
   /* Aunque todavía no haya ninguna venta, se ve la pantalla completa (gráfica,
@@ -12750,7 +12783,8 @@ function vzFsShift(d){ vzFsType = (vzFsType + d + VZ_FS_TYPES.length) % VZ_FS_TY
 function vzFsSel(i){ statsSel = i; try{ vibrate(8); }catch(e){} vzFsPaint(); }
 function vzFsPeriod(p){ statsPeriod = p; statsSel = null; try{ vibrate(8); }catch(e){} vzFsPaint(); }
 function vzFsInnerHTML(){
-  const rows = buildStatsBuckets(visibleSales().filter(s => !s.cancelled), statsPeriod);
+  const activas = visibleSales().filter(s => !s.cancelled);
+  const rows = buildStatsBuckets(activas, statsPeriod);
   const n = rows.length;
   const sel = (statsSel !== null && statsSel < n) ? statsSel : n - 1;
   const cur = rows[sel];
@@ -12766,6 +12800,7 @@ function vzFsInnerHTML(){
       <b>Ventas</b>
       <span class="vz-fs-total">${formatMoney(tot)}<small>en ${n} ${STATS_PERIODS.find(p => p.id === statsPeriod).label.toLowerCase()}</small></span>
     </div>
+    <div class="vz-fs-grid"><div class="vz-fs-main">
     <div class="seg" role="tablist" aria-label="Periodo">
       ${STATS_PERIODS.map(p => `<button role="tab" aria-selected="${p.id === statsPeriod}" class="${p.id === statsPeriod ? 'active' : ''}" onclick="vzFsPeriod('${p.id}')">${p.label}</button>`).join('')}
     </div>
@@ -12779,7 +12814,32 @@ function vzFsInnerHTML(){
       <button type="button" onclick="vzFsShift(1)" aria-label="Gráfica siguiente">${icon('chevronRight')}</button>
     </div>
     <div class="vz-fs-chart">${chart}</div>
+    </div>
+    ${vzFsSideHTML(rows, activas, sel)}
+    </div>
   </div>`;
+}
+/* PC: a la derecha de la gráfica, qué es cada barrita (o rebanada): el periodo, los pedidos,
+   lo vendido y lo que se ganó. Tocar un renglón elige esa barrita. En celular va oculto. */
+function vzFsSideHTML(rows, activas, sel){
+  const ver = can('verGanancias');
+  const gan = rows.map(r => { try{ return computeProfit(activas.filter(s => { const t = new Date(s.date).getTime(); return t >= r.start && t < r.end; })).profit; }catch(e){ return 0; } });
+  const tot = rows.reduce((a, r) => a + r.total, 0);
+  const ped = rows.reduce((a, r) => a + r.count, 0);
+  const ganT = gan.reduce((a, g) => a + g, 0);
+  const que = { days:'día', weeks:'semana', months:'mes' }[statsPeriod] || 'periodo';
+  const color = i => vzFsType === 2 ? VZ_COLORS[i % VZ_COLORS.length] : (i === sel ? '#257de0' : '#9dc8f7');
+  return `<aside class="vz-fs-side">
+    <div class="vz-fs-side-h"><b>Ventas por ${que}</b><span>Cada ${vzFsType === 2 ? 'rebanada' : (vzFsType === 1 ? 'punto' : 'barra')} de la gráfica, con lo que vendiste${ver ? ' y lo que ganaste' : ''}</span></div>
+    <div class="vz-fs-tbl ${ver ? 'con-gan' : ''}">
+      <div class="vz-fs-tr vz-fs-th"><span>${que.charAt(0).toUpperCase() + que.slice(1)}</span><span>Pedidos</span><span>Vendido</span>${ver ? '<span>Ganancia</span>' : ''}</div>
+      ${rows.map((r, i) => `<button type="button" class="vz-fs-tr ${i === sel ? 'on' : ''}" onclick="vzFsSel(${i})">
+        <span class="vz-fs-n"><i style="background:${color(i)}"></i>${escapeHtml(r.long)}</span>
+        <span>${r.count}</span><span>${formatMoney(r.total)}</span>${ver ? `<span class="${gan[i] < 0 ? 'neg' : ''}">${formatMoney(gan[i])}</span>` : ''}
+      </button>`).join('')}
+      <div class="vz-fs-tr vz-fs-tf"><span>Total</span><span>${ped}</span><span>${formatMoney(tot)}</span>${ver ? `<span class="${ganT < 0 ? 'neg' : ''}">${formatMoney(ganT)}</span>` : ''}</div>
+    </div>
+  </aside>`;
 }
 
 /* Línea tipo trading: área con degradado, eje de montos a la derecha y
