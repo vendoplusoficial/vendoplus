@@ -4544,6 +4544,28 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .cash-open-actions .btn{ margin:0; }
 .cash-open-actions .btn.ghost{ background:var(--surface,#fff); }
 .cash-open-actions .btn:only-child{ grid-column:1 / -1; }
+/* Hoja de Corte: en celular igual que antes (.ccs sin estilo y sin el "Debe haber") */
+.ccs-due{ display:none; }
+/* PC: dos columnas. Izquierda quieta (lo que debe haber, Hacer corte parcial, Entrada,
+   Salida, Gasto); derecha con su propio scroll (resumen, movimientos y cortes anteriores). */
+@media (min-width:1100px){
+  .modal-sheet:has(.ccs.ccs-two){ max-width:960px !important; width:calc(100% - 48px); height:min(720px, 86vh); max-height:86vh;
+    display:flex; flex-direction:column; overflow:hidden; padding-bottom:0; }
+  .modal-sheet:has(.ccs.ccs-two) > .sheet-header{ flex:none; }
+  .ccs.ccs-two{ flex:1; min-height:0; display:grid; grid-template-columns:300px minmax(0,1fr); gap:28px; margin:0 -24px; padding:0 24px; border-top:1px solid #F0F1F4; }
+  .ccs-two .ccs-left{ padding:20px 0 24px; display:flex; flex-direction:column; gap:10px; }
+  .ccs-two .ccs-due{ display:flex; flex-direction:column; gap:2px; border:1px solid #ECEEF2; border-radius:10px; padding:14px 16px; margin-bottom:4px; }
+  .ccs-two .ccs-due span{ font-size:13px; color:var(--ink-soft); }
+  .ccs-two .ccs-due b{ font-size:26px; font-weight:700; letter-spacing:-.4px; color:var(--ink); }
+  .ccs-two .ccs-due small{ font-size:12.5px; color:var(--ink-soft); }
+  .ccs-two .ccs-left .cash-actions{ grid-template-columns:1fr; margin-top:0 !important; }
+  .ccs-two .ccs-left .btn{ height:44px; justify-content:center; }
+  .ccs-two .ccs-right{ min-height:0; overflow-y:auto; padding:20px 4px 24px 28px; border-left:1px solid #F0F1F4; scrollbar-width:thin; }
+  .ccs-two .ccs-right > .mdi-today:first-child{ margin-top:0 !important; }
+  .modal-sheet:has(.ccs.ccs-two) .ccs-listo{ display:none; }
+  /* Historial de cortes (el reloj) */
+  .modal-sheet.cch-sheet{ max-width:560px !important; max-height:80vh; }
+}
 /* PC: una sola tarjeta. A la izquierda el icono, "Caja abierta", el monto y desde cuándo;
    a la derecha el historial, Corte y Cerrar caja (o Abrir caja) a tamaño normal.
    En celular .cash-wrap no tiene estilo: se ve igual que antes. */
@@ -23712,7 +23734,7 @@ function renderCash(){
           <b>${last ? 'Último corte ' + fmtDay(last.closedAt) : 'Aún no la has abierto'}</b>
           <small>${last ? 'Quedaron ' + formatMoney(last.keep != null ? last.keep : (last.counted || 0)) + ' en caja' : 'Ábrela con el efectivo con el que empiezas el día (fondo).'}</small>
         </div>
-        <button type="button" class="cash-hero-hist" onclick="openCashCutSheet()" aria-label="Ver historial de cortes" title="Historial de cortes"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.6 12.2a8.4 8.4 0 1 0 2.5-6L3.6 8.6M3.6 4.4v4.2h4.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7.6V12l3 1.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="cash-hero-hist" onclick="cashHistBtn()" aria-label="Ver historial de cortes" title="Historial de cortes"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.6 12.2a8.4 8.4 0 1 0 2.5-6L3.6 8.6M3.6 4.4v4.2h4.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7.6V12l3 1.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
       ${puede ? `<button class="btn primary block cash-open-btn" style="margin-top:14px;" onclick="openCashOpen()">${icon('cashbox')} Abrir caja</button>`
               : `<p class="md-hint" style="text-align:center;">Pídele al Dueño o al Administrador que abra la caja.</p>`}
@@ -23730,7 +23752,7 @@ function renderCash(){
         <b>${formatMoney(sum.expected)}</b>
         <small>Desde ${fmtDay(sess.openedAt)} ${fmtTime(sess.openedAt)}${sess.openedBy ? ' · ' + escapeHtml(sess.openedBy) : ''} · fondo ${formatMoney(sum.opening)}</small>
       </div>
-      <button type="button" class="cash-hero-hist" onclick="openCashCutSheet()" aria-label="Ver historial de cortes" title="Historial de cortes"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.6 12.2a8.4 8.4 0 1 0 2.5-6L3.6 8.6M3.6 4.4v4.2h4.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7.6V12l3 1.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="cash-hero-hist" onclick="cashHistBtn()" aria-label="Ver historial de cortes" title="Historial de cortes"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.6 12.2a8.4 8.4 0 1 0 2.5-6L3.6 8.6M3.6 4.4v4.2h4.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7.6V12l3 1.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
     <div class="cash-open-actions">
       <button class="btn ghost block" onclick="openCashCutSheet()">${icon('document')} Corte</button>
@@ -23802,13 +23824,16 @@ function openCashCutSheet(){
       <h2>Corte</h2>
       <button class="sheet-close" onclick="closeModal()" aria-label="Cerrar">${icon('close')}</button>
     </div>
-    ${puede && sess ? `
+    <div class="ccs ${puede && sess ? 'ccs-two' : ''}">
+    ${puede && sess ? `<div class="ccs-left">
+      <div class="ccs-due"><span>Debe haber en efectivo</span><b>${formatMoney(sum.expected)}</b><small>Desde ${fmtTime(sess.openedAt)} · fondo ${formatMoney(sum.opening)}</small></div>
       <button class="btn primary block" onclick="openCashCut('X')">${icon('document')} Hacer corte parcial</button>
       <div class="cash-actions" style="margin-top:10px;">
         <button class="btn ghost" onclick="openCashMove('entrada')">${icon('plus')} Entrada</button>
         <button class="btn ghost" onclick="openCashMove('salida')">${icon('minus')} Salida</button>
         <button class="btn ghost" onclick="openExpenseForm()">${icon('wallet')} Gasto</button>
-      </div>` : ''}
+      </div></div>` : ''}
+    <div class="ccs-right">
     ${sum ? `
     <div class="mdi-today" style="margin-top:14px;">
       <div><span>Vendido</span><b>${formatMoney(sum.ventas)}</b><small>${sum.orders} venta${sum.orders === 1 ? '' : 's'}</small></div>
@@ -23819,8 +23844,24 @@ function openCashCutSheet(){
     ${cashMovesHTML(sess)}` : ''}
     <div class="section-title">Cortes anteriores</div>
     ${cutsTabHTML()}
-    <button type="button" class="btn ghost block" style="margin-top:18px;" onclick="closeModal()">Listo</button>
+    </div></div>
+    <button type="button" class="btn ghost block ccs-listo" style="margin-top:18px;" onclick="closeModal()">Listo</button>
   `, { dismissible:true });
+}
+/* El botón del reloj (historial): en PC abre SOLO el historial de cortes; en celular
+   sigue abriendo la hoja de Corte completa, como antes. */
+function cashHistBtn(){
+  if(window.matchMedia && matchMedia('(min-width:1100px)').matches) openCashHistory();
+  else openCashCutSheet();
+}
+function openCashHistory(){
+  openModal(`
+    <div class="sheet-header">
+      <h2>Historial de cortes</h2>
+      <button class="sheet-close" onclick="closeModal()" aria-label="Cerrar">${icon('close')}</button>
+    </div>
+    <div class="cch-body">${cutsTabHTML()}</div>
+  `, { dismissible:true, sheetClass:'cch-sheet' });
 }
 
 EXTRA_VIEWS.cash = renderCash;

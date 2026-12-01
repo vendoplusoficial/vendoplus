@@ -574,3 +574,15 @@ el icono gris, "Caja abierta", el monto (30/700) y "Desde …"; a la derecha, en
 (44px, esquinas 8px, sin sombra), ya no las dos barras gigantes a todo lo ancho. Caja cerrada
 igual, con "Abrir caja" a la derecha. **El usuario reiteró: de aquí en adelante SOLO PC, en
 celular ya no se toca nada.**
+
+## Hoja de "Corte" en PC: dos columnas + el reloj solo abre el historial (1 dic 2026)
+Solo PC (en celular `.ccs`, `.ccs-left`, `.ccs-right` no tienen estilo y `.ccs-due` va oculto:
+se ve igual que antes). `openCashCutSheet`:
+- **Izquierda quieta** (`.ccs-left`, 300px): "Debe haber en efectivo" (`.ccs-due`), **Hacer
+  corte parcial** y Entrada / Salida / Gasto uno debajo del otro.
+- **Derecha con su propio scroll** (`.ccs-right`): Vendido / Efectivo / Tarjeta, Movimientos
+  de caja y Cortes anteriores. La hoja mide fijo (`min(720px, 86vh)`, 960px de ancho) y solo
+  se desliza la derecha. "Listo" se esconde en PC (está la X).
+- **El botón del reloj** (`.cash-hero-hist` → `cashHistBtn()`): en PC abre **solo el historial**
+  (`openCashHistory`, "Historial de cortes" con `cutsTabHTML()`); en celular sigue abriendo
+  la hoja de Corte completa.
