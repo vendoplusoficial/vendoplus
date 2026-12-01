@@ -448,3 +448,7 @@ Solo PC (`min-width:1100px`); en celular nada cambia (tocar el renglón no hace 
   nombre, categoría, Activo/Inactivo, precio, costo, ganancia, stock, stock mínimo y
   código, y abajo **Modificar producto** (abre `openProductForm`), Existencias y Eliminar.
   Tocar el mismo renglón o la X lo deselecciona. `invSel` se olvida en `vpResetCuenta()`.
+- **Pocos verdes** (lo pidió el usuario: "veo muchos colores verde"): en PC los renglones
+  van **sin la rayita de color** a la izquierda, el seleccionado va en **gris** (no verde),
+  "Activo" es una pastilla gris con puntito verde, la ganancia va en negro y "Modificar
+  producto" es un botón **oscuro** (#1E2230). Los switches siguen verdes.

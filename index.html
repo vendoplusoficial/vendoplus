@@ -5032,7 +5032,8 @@ body[data-section="account"] #view .acc-ico svg{ color:#5B6275 !important; }
     padding:0 14px 8px 17px; margin:18px 0 0; border-bottom:1px solid #E8EAF0; font-size:12px; font-weight:600; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.3px; }
   .inv-thead span:first-child{ grid-column:span 2; }
   .inv-thead .n{ text-align:right; } .inv-thead .a{ grid-column:span 2; text-align:right; }
-  body[data-section="products"] #view .prod-row{ display:grid; grid-template-columns:44px minmax(0,1fr) 112px 64px 76px 80px 88px 44px 108px; gap:10px; cursor:pointer; }
+  body[data-section="products"] #view .prod-row{ display:grid; grid-template-columns:44px minmax(0,1fr) 112px 64px 76px 80px 88px 44px 108px; gap:10px; cursor:pointer;
+    border-left:1px solid var(--border); }   /* sin la rayita de color a la izquierda (lo pidió el usuario) */
   body[data-section="products"] #view .prod-row .pr-price, body[data-section="products"] #view .prod-row .pr-stock{ display:none; }
   .prod-row .pr-col{ display:block; font-size:13.5px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .prod-row .pr-c-num{ text-align:right; font-variant-numeric:tabular-nums; }
@@ -5042,7 +5043,8 @@ body[data-section="account"] #view .acc-ico svg{ color:#5B6275 !important; }
   .prod-row .pr-c-stock.low{ color:#9A5B00; font-weight:700; }
   .prod-row .pr-c-stock.out{ color:#B42318; font-weight:700; }
   .prod-row .pr-actions{ justify-self:end; }
-  body[data-section="products"] #view .prod-row.is-sel{ background:#F0FBF4; border-color:var(--vp-green); box-shadow:0 0 0 1px var(--vp-green); }
+  /* Seleccionado: gris, sin verde (el usuario dijo que había demasiado verde) */
+  body[data-section="products"] #view .prod-row.is-sel{ background:#F4F5F8; border-color:#AEB5C4; box-shadow:0 0 0 1px #AEB5C4; }
   /* Panel */
   .ip-card > .sheet-header{ flex:none; display:flex; align-items:center; justify-content:space-between; padding:2px 0 16px; margin:0; border-bottom:1px solid #F0F1F4; }
   .ip-card > .sheet-header h2{ font-size:19px; font-weight:700; }
@@ -5059,15 +5061,17 @@ body[data-section="account"] #view .acc-ico svg{ color:#5B6275 !important; }
   .ip-tags{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
   .ip-cat, .ip-state{ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; padding:4px 10px; border-radius:999px; background:#F2F3F6; color:#4A5164; }
   .ip-cat i{ width:8px; height:8px; border-radius:50%; }
-  .ip-state.on{ background:#E7F8EE; color:var(--vp-green-d, #0F9F4A); }
+  .ip-state::before{ content:''; width:7px; height:7px; border-radius:50%; background:#AEB5C4; }
+  .ip-state.on::before{ background:var(--vp-green); }
   .ip-list{ border-top:1px solid #F0F1F4; }
   .ip-row{ display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid #F0F1F4; font-size:14px; }
   .ip-row span{ color:var(--ink-soft); }
   .ip-row b{ font-weight:600; color:var(--ink); text-align:right; }
-  .ip-row b.ok{ color:var(--vp-green-d, #0F9F4A); } .ip-row b.bad, .ip-row b.out{ color:#B42318; } .ip-row b.low{ color:#9A5B00; }
+  .ip-row b.ok{ color:var(--ink); } .ip-row b.bad, .ip-row b.out{ color:#B42318; } .ip-row b.low{ color:#9A5B00; }
   .ip-actions{ flex:none; display:flex; flex-direction:column; gap:10px; padding-top:14px; border-top:1px solid #F0F1F4; }
   .ip-actions .btn{ height:46px; border-radius:8px !important; font-size:14.5px; box-shadow:none; }
-  .ip-actions .btn.primary{ height:52px; font-size:15.5px; }
+  .ip-actions .btn.primary{ height:52px; font-size:15.5px; background:#1E2230 !important; border-color:#1E2230 !important; color:#fff !important; }
+  .ip-actions .btn.primary:hover{ background:#2C3142 !important; }
   .ip-actions-2{ display:flex; gap:10px; } .ip-actions-2 .btn{ flex:1; }
   .ip-actions .ip-del{ color:#B42318; }
 }
