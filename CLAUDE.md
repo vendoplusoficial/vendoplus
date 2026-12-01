@@ -388,22 +388,19 @@ grosor, todos los productos", solo cambiando el naranja por el verde**. Antes ha
 otras cosas (sin esquinas redondas, categorías en una fila deslizable, productos en
 rectángulo): **todo eso quedó descartado** por esta última petición. Solo PC
 (`min-width:1100px`); celular y tablet no cambian.
-- **Menú lateral, SOLO dentro de Nueva venta**: blanco, letra delgada gris (500); la sección
-  elegida va **rellena de verde** con letra blanca y esquinas de 10px. **Mismo ancho (248px),
-  mismas medidas y mismas posiciones que en las demás pantallas**: solo cambian los colores
-  (el usuario pidió que todo cuadre al cambiar de pantalla). Las reglas van
-  con `body[data-section="sale"]`. **En las demás secciones el menú es el de siempre**
-  (248px, "Nueva venta" como botón verde grande y la sección elegida en verde clarito): el
-  usuario dijo que el verde relleno en otras secciones "se ve feo". No lo generalices.
-- **TODO CUADRA ENTRE PANTALLAS** (lo pidió el usuario): Nueva venta lleva el mismo
-  encabezado (`.topbar` con "NVO Plus" y el usuario, en la misma fila que en todas), el
-  mismo fondo gris clarito (`#F5F7FB`) y los mismos márgenes que las demás. Los dos paneles
-  de la derecha (Nueva venta y Detalle del producto) tienen su título **en la misma fila
-  que el usuario** y la rayita del encabezado a la altura de la de arriba (`padding-top:32px`
-  en `.sale-panel .sp-card, .inv-panel .sp-card`; el encabezado mide igual con o sin
-  botoncitos). Si cambias márgenes de una pantalla, revisa que sigan cuadrando.
-- **Buscador** blanco con borde clarito a todo lo ancho; los botones de escanear y venta
-  libre (y la mesita) van al lado, iguales.
+- **Menú lateral en TODAS las pantallas de PC** (el usuario lo eligió el 1 dic, después de
+  haber pedido antes que solo fuera en Nueva venta): blanco, letra delgada gris (500); la
+  sección elegida va **rellena de verde** con letra blanca y esquinas de 10px; "Nueva venta"
+  ya no es un botón verde aparte. Mismo ancho (248px) y mismas posiciones en todas.
+- **TODO CUADRA ENTRE PANTALLAS** (lo pidió el usuario): en PC todas las pantallas llevan
+  el diseño de Nueva venta: **fondo blanco** (también el encabezado), el encabezado con
+  "NVO Plus" y el usuario **en la misma fila** en todas, y los buscadores **gris clarito
+  sin borde** (`#F4F5F7`). Los dos paneles de la derecha (Nueva venta y Detalle del
+  producto) tienen su título en la misma fila que el usuario y la rayita del encabezado a la
+  altura de la de arriba (`padding-top:32px` en `.sale-panel .sp-card, .inv-panel .sp-card`;
+  el encabezado mide igual con o sin botoncitos). Si cambias márgenes, revisa que cuadre.
+- **Buscador de Nueva venta** gris clarito a todo lo ancho, sin borde; los botones de
+  escanear y venta libre (y la mesita) van al lado, del mismo gris.
 - **"Productos"** (`salePcHeadHTML`) con los botones **lista / cuadros** (`saleSetVista`,
   `localStorage vp_sale_vista`, clase `body.sale-lista`). En lista los productos son
   renglones con la foto a la izquierda. **Cambiar de lista a cuadros NO redibuja la

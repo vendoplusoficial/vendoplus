@@ -4249,23 +4249,27 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
   h1.page-title{ font-size:36px; }
   .sale-tools{ max-width:760px; }
 }
-/* PC, SOLO dentro de Nueva venta: el menú de la captura del usuario (30 nov 2026),
-   con verde en vez de naranja: blanco, letra delgada gris y la sección elegida
-   rellena de verde. Mismo ancho, mismas medidas y mismas posiciones que en las
-   demás pantallas (el usuario pidió que todo cuadre): solo cambian los colores. En las demás
-   secciones se queda el menú de siempre (el usuario lo pidió: el verde relleno
-   en otras secciones "se ve feo"). */
+/* PC: el diseño de Nueva venta (captura del usuario, 30 nov 2026) en TODAS las
+   pantallas: menú blanco, letra delgada gris y la sección elegida rellena de verde
+   con letra blanca ("Nueva venta" ya no es un botón verde aparte). Fondo blanco y
+   el encabezado (NVO Plus + usuario) blanco también. El usuario lo eligió así. */
 @media (min-width:1100px){
-  body[data-section="sale"] .bottomnav{ background:#fff; box-shadow:1px 0 0 #F0F1F4; }
-  body[data-section="sale"] .navbtn{ border-radius:10px !important; color:#5B6275 !important; }
-  body[data-section="sale"] .navbtn .navicon svg{ stroke-width:1.7; }
-  body[data-section="sale"] .navbtn span:last-child{ font-weight:500; }
-  body[data-section="sale"] .navbtn:hover{ background:#F6F7F9 !important; }
-  body[data-section="sale"] .navbtn.active, body[data-section="sale"] .navbtn.active:hover,
-  body[data-section="sale"] .navbtn[data-view="sale"].active, body[data-section="sale"] .navbtn[data-view="sale"].active:hover{ background:var(--vp-green) !important; color:#fff !important; box-shadow:none !important; }
-  body[data-section="sale"] .navbtn.active span:last-child{ font-weight:600; }
-  body[data-section="sale"] .navbtn[data-view="sale"]{ justify-content:flex-start; }
-  body[data-section="sale"] .navbtn[data-view="sale"] .navicon svg{ stroke-width:1.7; }
+  body, .app, .app > .topbar{ background:#fff !important; }
+  /* El encabezado con el mismo ancho que el contenido: "NVO Plus" y el usuario quedan
+     en el mismo lugar en todas las pantallas (antes en Historial salían recorridos) */
+  .app > .topbar, body.nav-hidden .app > .topbar{ max-width:1500px !important; }
+  .bottomnav{ background:#fff !important; box-shadow:1px 0 0 #F0F1F4 !important; }
+  .navbtn{ border-radius:10px !important; color:#5B6275 !important; }
+  .navbtn .navicon svg{ stroke-width:1.7; }
+  .navbtn span:last-child{ font-weight:500; }
+  .navbtn:hover{ background:#F6F7F9 !important; }
+  .navbtn[data-view="sale"]:not(.active){ background:none !important; color:#5B6275 !important; box-shadow:none !important; }
+  .navbtn.active, .navbtn.active:hover,
+  .navbtn[data-view="sale"].active, .navbtn[data-view="sale"].active:hover{ background:var(--vp-green) !important; color:#fff !important; box-shadow:none !important; }
+  .navbtn.active span:last-child{ font-weight:600; }
+  .navbtn[data-view="sale"]{ justify-content:flex-start; }
+  /* Buscadores como el de Nueva venta: gris clarito, sin borde */
+  #view .search-box{ background:#F4F5F7 !important; border:0 !important; box-shadow:none !important; }
 }
 /* ---- Menú "Más" (celular) ---- */
 .vp-sheet-bg{ position:fixed; inset:0; background:rgba(22,33,62,.38); z-index:250; display:none; }
@@ -5737,16 +5741,16 @@ input:autofill{ background-color:var(--surface, #fff) !important; }
   body[data-section="sale"] .kbd-hint, body[data-section="sale"] #view .parked-bar{ display:none; }
   /* Buscador */
   body[data-section="sale"] .sale-tools{ max-width:none; margin:0 0 6px !important; gap:8px; }
-  body[data-section="sale"] .sale-search{ flex:1; height:46px; border:1px solid #E6E8EE; border-radius:10px; background:#fff; box-shadow:none; }
+  body[data-section="sale"] .sale-search{ flex:1; height:46px; border:0; border-radius:10px; background:#F4F5F7; box-shadow:none; }
   body[data-section="sale"] .sale-search input{ font-size:15px; background:none; }
-  body[data-section="sale"] .sale-tools .tool-btn{ width:46px; height:46px; border:1px solid #E6E8EE; border-radius:10px; background:#fff; box-shadow:none; color:#4A5164; }
-  body[data-section="sale"] .sale-tools .tool-btn:hover{ background:#F6F7F9; }
+  body[data-section="sale"] .sale-tools .tool-btn{ width:46px; height:46px; border:0; border-radius:10px; background:#F4F5F7; box-shadow:none; color:#4A5164; }
+  body[data-section="sale"] .sale-tools .tool-btn:hover{ background:#ECEEF2; }
   /* "Productos" y los botones de lista / cuadros */
   .sale-pc-head{ display:flex; align-items:center; justify-content:space-between; margin:22px 0 16px; }
   .sale-pc-head h2{ margin:0; font-size:20px; font-weight:700; color:var(--ink); letter-spacing:0; }
   .sale-vista{ display:flex; gap:6px; }
-  .sale-vista button{ width:38px; height:38px; border-radius:8px; border:1px solid #E6E8EE; background:#fff; color:#4A5164; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
-  .sale-vista button.on{ background:#1E2230; border-color:#1E2230; color:#fff; }
+  .sale-vista button{ width:38px; height:38px; border-radius:8px; border:0; background:#F2F3F6; color:#4A5164; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+  .sale-vista button.on{ background:#1E2230; color:#fff; }
   .sale-vista svg{ width:18px; height:18px; }
   /* Categorías: tarjetas de color chicas, 4 por fila, con el nombre y cuántos productos en una sola fila */
   #view .chip-row.sticky-index{ display:grid !important; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; overflow:visible !important;
