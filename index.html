@@ -5774,18 +5774,22 @@ input:autofill{ background-color:var(--surface, #fff) !important; }
   body[data-section="sale"] .sale-sec-head{ margin:0 0 14px; gap:0; }
   body[data-section="sale"] .sale-sec-head::after, body[data-section="sale"] .sale-sec-ico, body[data-section="sale"] .sale-sec-count{ display:none !important; }
   body[data-section="sale"] .sale-sec-name{ font-size:20px; font-weight:700; color:var(--ink); }
-  /* Productos: cuadros (la foto arriba) */
+  /* Productos. Cuadros y lista usan la MISMA tarjeta, del mismo tamaño y en el mismo
+     lugar (4 por fila, 4:3): al cambiar de vista nada se mueve de tamaño (lo pidió el
+     usuario). Solo cambia dónde va la foto: arriba (cuadros) o a la izquierda (lista). */
   body[data-section="sale"] .product-grid{ grid-template-columns:repeat(4, minmax(0,1fr)) !important; gap:10px !important; }
-  body[data-section="sale"] .product-card{ border:1px solid #ECEEF2 !important; border-radius:8px !important; box-shadow:none !important; overflow:hidden; display:flex; flex-direction:column; }
+  body[data-section="sale"] .product-card{ border:1px solid #ECEEF2 !important; border-radius:8px !important; box-shadow:none !important; overflow:hidden;
+    display:grid !important; aspect-ratio:4 / 3; grid-template-columns:minmax(0,1fr); grid-template-rows:44% minmax(0,1fr) auto; }
   body[data-section="sale"] .product-card:hover{ transform:none; box-shadow:0 4px 14px rgba(22,33,62,.07) !important; }
-  body[data-section="sale"] .product-card .pc-tap{ flex:1; }
-  body[data-section="sale"] .product-card .pc-photo{ aspect-ratio:2.2 / 1 !important; position:relative; background:#F4F5F7 !important; border-radius:0; }
+  body[data-section="sale"] .product-card .pc-tap{ display:contents; }
+  body[data-section="sale"] .product-card .pc-photo{ grid-column:1; grid-row:1; height:100%; aspect-ratio:auto !important; position:relative; background:#F4F5F7 !important; border-radius:0; cursor:pointer; }
   body[data-section="sale"] .product-card .pc-photo img{ width:100% !important; height:100% !important; aspect-ratio:auto !important; object-fit:cover !important; }
-  body[data-section="sale"] .product-card .pc-inner{ padding:12px 12px 4px; flex:1; }
-  body[data-section="sale"] .product-card .pc-name{ font-size:14px; font-weight:600; line-height:1.35; height:auto; min-height:2.7em; }
+  body[data-section="sale"] .product-card .pc-inner{ grid-column:1; grid-row:2; padding:10px 12px 0; min-height:0; overflow:hidden; cursor:pointer; }
+  body[data-section="sale"] .product-card .pc-name{ font-size:14px; font-weight:600; line-height:1.35; height:auto; -webkit-line-clamp:1; }
+  body.sale-lista[data-section="sale"] .product-card .pc-name{ -webkit-line-clamp:2; }
   body[data-section="sale"] .product-card .pc-stock{ display:none; }
   body[data-section="sale"] .product-card .pc-pricebar, body[data-section="sale"] .product-card .pc-qtybar{ display:none !important; }
-  body[data-section="sale"] .pc-foot{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 12px 12px; cursor:pointer; }
+  body[data-section="sale"] .pc-foot{ grid-column:1; grid-row:3; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 12px 10px; cursor:pointer; }
   .pc-foot b{ font-size:13.5px; font-weight:500; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .pc-foot i{ font-style:normal; font-size:12px; font-weight:500; color:#4A5164; background:#F2F3F6; border-radius:6px; padding:3px 8px; white-space:nowrap; }
   .pc-foot i.low{ background:#FFF1D9; color:#9A5B00; }
@@ -5796,14 +5800,11 @@ input:autofill{ background-color:var(--surface, #fff) !important; }
   body[data-section="sale"] .pc-plus svg{ width:14px; height:14px; stroke-width:2.6; }
   body[data-section="sale"] .product-card.in-cart .pc-plus{ background:var(--vp-green); color:#fff; }
   body[data-section="sale"] .product-card .pc-flag{ display:none; }   /* ya lo dice la pastillita de existencias */
-  /* Vista de lista: renglones con la foto a la izquierda */
-  body.sale-lista[data-section="sale"] .product-grid{ grid-template-columns:repeat(2, minmax(0,1fr)) !important; }
-  body.sale-lista[data-section="sale"] .product-card{ display:grid !important; grid-template-columns:96px minmax(0,1fr); grid-template-rows:auto auto; align-content:center; }
-  body.sale-lista[data-section="sale"] .product-card .pc-tap{ display:contents; }
-  body.sale-lista[data-section="sale"] .product-card .pc-photo{ grid-column:1; grid-row:1 / span 2; aspect-ratio:auto !important; height:100%; min-height:84px; }
-  body.sale-lista[data-section="sale"] .product-card .pc-inner{ grid-column:2; grid-row:1; padding:12px 12px 0; min-height:0; cursor:pointer; }
-  body.sale-lista[data-section="sale"] .product-card .pc-name{ min-height:0; }
-  body.sale-lista[data-section="sale"] .pc-foot{ grid-column:2; grid-row:2; }
+  /* Vista de lista: la misma tarjeta, con la foto a la izquierda */
+  body.sale-lista[data-section="sale"] .product-card{ grid-template-columns:42% minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; }
+  body.sale-lista[data-section="sale"] .product-card .pc-photo{ grid-column:1; grid-row:1 / span 2; }
+  body.sale-lista[data-section="sale"] .product-card .pc-inner{ grid-column:2; grid-row:1; padding:12px 12px 0; }
+  body.sale-lista[data-section="sale"] .pc-foot{ grid-column:2; grid-row:2; flex-direction:column; align-items:flex-start; gap:6px; }
   body.sale-lista[data-section="sale"] .pc-plus{ top:6px; right:6px; }
 }
 </style>
