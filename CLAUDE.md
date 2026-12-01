@@ -620,16 +620,20 @@ derecha con aire (`clamp`), y el botón **"Activar Tienda digital" de tamaño no
 ancho automático, esquinas 8px, sin sombra). **El usuario NO quiere el botón verde enorme.**
 La portada de Stripe (`.sth-connect` sin `.md-intro`) no se tocó.
 
-## Comandas en PC: áreas a la izquierda + panel a la derecha (1 dic 2026)
+## Comandas en PC: áreas a la izquierda + "Tu equipo" a la derecha, SIN scroll (1 dic 2026)
 Solo PC (bloque al final de `vendo-comandas.css`, antes de "Sin Premium"). Sin el `max-width`
 de la página (`#view` y `.topbar` con `:has(.cm-areas)` / `:has(.cm-head)`):
-- **Pantalla de Comandas:** las 3 áreas (Caja, Mesero, Cocinero) a la **IZQUIERDA, del tamaño
-  de siempre** (`--cm-h` con `data-max` 620 y la foto vertical 480×810). Se probó estirarlas a
-  todo lo ancho y el usuario pidió regresarlas así. A la **DERECHA** (`ladoHTML()`, `.cm-side`,
-  oculto en celular/tablet) completa la pantalla: **"Tu equipo"** (pastilla Comandas
-  activas/desactivadas, personas por área con su nombre y cuántas en turno) y **"Cómo
-  funciona"** (3 pasos, `ol.cm-how`). OJO: NO uses la clase `.cm-steps` para eso: ya es la de
-  los pasos de un pedido y chocaban.
+- **Pantalla de Comandas:** las 3 áreas (Caja, Mesero, Cocinero) a la **IZQUIERDA** y la foto
+  **llega hasta abajo sin que la página se deslice**: mide `--cm-h` (fitCm, en PC `data-max`
+  1000) y si la tarjeta queda angosta se recortan un poco los lados (`cover`, la persona y su
+  aparato al centro). Se probó estirarlas a todo lo ancho y el usuario no lo quiso.
+- A la **DERECHA** (`ladoHTML()`, `.cm-side`, mín. 440px, oculto en celular/tablet) **solo "Tu
+  equipo"**: pastilla Comandas activas/desactivadas, total, y un renglón por área con el
+  nombre del área a la izquierda y **las personas hacia la derecha** (chips que se acomodan a la
+  derecha al agregar más). El panel mide lo mismo que las fotos (`position:absolute` adentro)
+  y NO hace más alta la página; si hay mucha gente se desliza por dentro.
+  **"Cómo funciona" se quitó** (lo pidió el usuario). OJO: no uses `.cm-steps` en este panel:
+  es la clase de los pasos de un pedido.
 - **Dentro de un área:** título a la izquierda y **"Agregar" a la derecha en la misma fila,
   tamaño normal** (44px, esquinas 8px, sin sombra; NO la pastilla verde grande), y la lista
   de personas a todo lo ancho, sin sombra.
