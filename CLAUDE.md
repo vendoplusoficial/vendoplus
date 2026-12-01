@@ -398,7 +398,8 @@ rectángulo): **todo eso quedó descartado** por esta última petición. Solo PC
 - **TODO CUADRA ENTRE PANTALLAS** (lo pidió el usuario): en PC todas las pantallas llevan
   el diseño de Nueva venta: **fondo blanco** (también el encabezado), el encabezado con
   "NVO Plus" y el usuario **en la misma fila** en todas, y los buscadores **gris clarito
-  sin borde** (`#F4F5F7`). Los dos paneles de la derecha (Nueva venta y Detalle del
+  sin borde** (`#F4F5F7`). **Sin la barra de scroll de la página** a la derecha (ni al
+  deslizar): el usuario la pidió quitar; se desliza igual con ruedita/touchpad/teclado. Los dos paneles de la derecha (Nueva venta y Detalle del
   producto) tienen su título en la misma fila que el usuario y la rayita del encabezado a la
   altura de la de arriba (`padding-top:32px` en `.sale-panel .sp-card, .inv-panel .sp-card`;
   el encabezado mide igual con o sin botoncitos). Si cambias márgenes, revisa que cuadre.
