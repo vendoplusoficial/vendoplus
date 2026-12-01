@@ -440,19 +440,21 @@ Solo PC (`min-width:1100px`); en celular nada cambia (tocar el renglón no hace 
 `invSelect` se sale si no es PC, y las columnas `.pr-col` / `.inv-thead` van ocultas).
 - Cada renglón (`renderProdRow`) muestra en columnas: **foto, nombre, categoría, stock,
   stock mínimo, costo y precio**, y al final el switch de activo y las acciones. Arriba,
-  los títulos de las columnas (`.inv-thead`). La columna de costo dice "—" si el usuario
+  los títulos de las columnas (`.inv-thead`). En PC angosta (1100–1439px) se esconde la
+  columna Categoría para que quepa el nombre (cada grupo ya tiene su título). La columna de costo dice "—" si el usuario
   no puede ver ganancias. Stock en amarillo si quedan pocos, en rojo si se acabó.
 - **Panel derecho "Detalle del producto"** (`invPanelHTML`, script `vp-inv-panel`, como el
   de Nueva venta, 380px, `body.inv-panel-on`): sin producto elegido dice "Selecciona un
   producto"; al tocar un renglón (`invSelect`, se marca en verde) muestra la foto grande,
   nombre, categoría, Activo/Inactivo, precio, costo, ganancia, stock, stock mínimo y
   código, y abajo **Modificar producto** (abre `openProductForm`), Existencias y Eliminar.
-  Tocar el mismo renglón o la X lo deselecciona. `invSel` se olvida en `vpResetCuenta()`.
+  Tocar el mismo renglón o la X lo deselecciona. El panel **no muestra la barra
+  gris del scroll** (el usuario no la quiere) y la foto mide máx. 190px de alto. `invSel` se olvida en `vpResetCuenta()`.
 - **Pocos verdes** (lo pidió el usuario: "veo muchos colores verde"): en PC los renglones
   van **sin la rayita de color** a la izquierda, el seleccionado va con **fondo verde clarito
   y SIN borde** (se probó en gris con borde y no le gustó),
   "Activo" es una pastilla gris con puntito verde, la ganancia va en negro y "Modificar
-  producto" es un botón **oscuro** (#1E2230). Los switches siguen verdes.
+  producto" es un botón **blanco** (`.btn.white`, lo pidió así después de verlo oscuro). Los switches siguen verdes.
 - **Inventarios ya no tiene el aviso amarillo/naranja "Te queda poco de N productos"**, ni
   en PC ni en celular (el usuario lo quitó en los dos). Se quitó la llamada a
   `stockWarningCardHTML()` en `renderProducts`; la función se queda porque la usa la vieja

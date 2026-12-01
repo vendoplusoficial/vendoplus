@@ -5045,6 +5045,14 @@ body[data-section="account"] #view .acc-ico svg{ color:#5B6275 !important; }
   .prod-row .pr-actions{ justify-self:end; }
   /* Seleccionado: solo el fondo verde clarito, sin borde de color */
   body[data-section="products"] #view .prod-row.is-sel{ background:#EAF8EF; }
+}
+/* PC más angosta (hasta 1439px): sin la columna de Categoría (cada grupo ya tiene su
+   título), para que el nombre del producto quepa */
+@media (min-width:1100px) and (max-width:1439px){
+  .inv-thead, body[data-section="products"] #view .prod-row{ grid-template-columns:44px minmax(0,1fr) 64px 76px 80px 88px 44px 108px !important; }
+  .inv-thead span:nth-child(2), .prod-row .pr-c-cat{ display:none !important; }
+}
+@media (min-width:1100px){
   /* Panel */
   .ip-card > .sheet-header{ flex:none; display:flex; align-items:center; justify-content:space-between; padding:2px 0 16px; margin:0; border-bottom:1px solid #F0F1F4; }
   .ip-card > .sheet-header h2{ font-size:19px; font-weight:700; }
@@ -5053,8 +5061,10 @@ body[data-section="account"] #view .acc-ico svg{ color:#5B6275 !important; }
   .ip-empty b{ font-size:15.5px; font-weight:600; color:var(--ink); }
   .ip-empty > span:not(.sp-empty-ico){ font-size:13.5px; line-height:1.5; color:var(--ink-soft); }
   .ip-empty .sp-empty-ico svg{ width:24px; height:24px; }
-  .ip-body{ flex:1; min-height:0; overflow-y:auto; padding:18px 0 10px; }
-  .ip-photo{ width:100%; aspect-ratio:16 / 10; border-radius:10px; overflow:hidden; background:#F4F5F7; display:flex; align-items:center; justify-content:center; }
+  /* Sin la barra gris del scroll (se sigue pudiendo deslizar si no cabe) */
+  .ip-body{ flex:1; min-height:0; overflow-y:auto; padding:18px 0 10px; scrollbar-width:none; }
+  .ip-body::-webkit-scrollbar{ display:none; }
+  .ip-photo{ width:100%; aspect-ratio:16 / 9; max-height:190px; border-radius:10px; overflow:hidden; background:#F4F5F7; display:flex; align-items:center; justify-content:center; }
   .ip-photo img{ width:100%; height:100%; object-fit:cover; display:block; }
   .ip-photo svg{ width:44px; height:44px; }
   .ip-name{ font-size:20px; font-weight:700; color:var(--ink); margin:16px 0 8px; line-height:1.25; }
@@ -5070,8 +5080,7 @@ body[data-section="account"] #view .acc-ico svg{ color:#5B6275 !important; }
   .ip-row b.ok{ color:var(--ink); } .ip-row b.bad, .ip-row b.out{ color:#B42318; } .ip-row b.low{ color:#9A5B00; }
   .ip-actions{ flex:none; display:flex; flex-direction:column; gap:10px; padding-top:14px; border-top:1px solid #F0F1F4; }
   .ip-actions .btn{ height:46px; border-radius:8px !important; font-size:14.5px; box-shadow:none; }
-  .ip-actions .btn.primary{ height:52px; font-size:15.5px; background:#1E2230 !important; border-color:#1E2230 !important; color:#fff !important; }
-  .ip-actions .btn.primary:hover{ background:#2C3142 !important; }
+  .ip-actions .ip-edit{ height:52px; font-size:15.5px; }
   .ip-actions-2{ display:flex; gap:10px; } .ip-actions-2 .btn{ flex:1; }
   .ip-actions .ip-del{ color:#B42318; }
 }
@@ -12916,7 +12925,7 @@ function invPanelHTML(){
       </div>
     </div>
     ${puedeEditar ? `<div class="ip-actions">
-      <button class="btn primary block" onclick="openProductForm('${p.id}')">${icon('edit')} Modificar producto</button>
+      <button class="btn white block ip-edit" onclick="openProductForm('${p.id}')">${icon('edit')} Modificar producto</button>
       <div class="ip-actions-2">
         ${st.control ? `<button class="btn white" onclick="openStockForm('${p.id}')">${icon('boxes')} Existencias</button>` : ''}
         <button class="btn white ip-del" onclick="deleteProduct('${p.id}')">${icon('trash')} Eliminar</button>
