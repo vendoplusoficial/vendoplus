@@ -5093,6 +5093,17 @@ body[data-section="account"] #view .acc-ico svg{ color:#5B6275 !important; }
   .prod-row .pr-actions{ justify-self:end; }
 }
 
+/* ===== PC: Cerrar caja sin azul marino =====
+   "Debe haber en efectivo" en tarjeta blanca con borde y el botón Cerrar caja gris clarito. */
+@media (min-width:1100px){
+  .pay-due.cc-due{ background:#fff; color:var(--ink); border:1px solid #E6E8EE; }
+  .pay-due.cc-due span{ color:var(--ink-soft); font-weight:600; }
+  .pay-due.cc-due b{ color:var(--ink); }
+  .pay-due.cc-due small{ color:var(--ink-soft); font-weight:500; }
+  .btn.dark.cc-close-btn{ background:#F2F3F6; color:var(--ink); border:1px solid #F2F3F6; box-shadow:none; }
+  .btn.dark.cc-close-btn:hover{ background:#E8EAEF; border-color:#E8EAEF; }
+}
+
 /* ===== PC: títulos sin la rayita de color (en celular y tablet sí va) ===== */
 @media (min-width:1100px){
   h1.page-title::before, body[data-section] h1.page-title::before,
@@ -23813,7 +23824,7 @@ function openCashCut(kind){
       <div class="ticket">${linesDocScreenHTML(rows)}</div>
       <div class="ticket-actions">
         <button class="btn ghost" onclick="printLinesDoc(cashDocRows(cashCurrent(), cashSummary(cashCurrent()), 'X'), 'Corte')">${icon('print')} Imprimir</button>
-        <button class="btn dark block" onclick="openCashCut('Z')">${icon('check')} Cerrar caja</button>
+        <button class="btn dark block cc-close-btn" onclick="openCashCut('Z')">${icon('check')} Cerrar caja</button>
       </div>
     `, { dismissible:true });
     return;
@@ -23825,7 +23836,7 @@ function openCashCut(kind){
       <button class="sheet-close" onclick="closeModal()">${icon('close')}</button>
     </div>
     ${cashIsStale(sess) ? `<div class="doc-note warn-note">${icon('cashbox')}<span><b>Caja ${cashDayName(sess.openedAt)}</b>Cuenta el efectivo y ciérrala. Enseguida abres la caja de hoy para seguir vendiendo.</span></div>` : ''}
-    <div class="pay-due"><span>Debe haber en efectivo</span><b>${formatMoney(sum.expected)}</b><small>${sum.orders} venta${sum.orders === 1 ? '' : 's'} · vendido ${formatMoney(sum.ventas)}</small></div>
+    <div class="pay-due cc-due"><span>Debe haber en efectivo</span><b>${formatMoney(sum.expected)}</b><small>${sum.orders} venta${sum.orders === 1 ? '' : 's'} · vendido ${formatMoney(sum.ventas)}</small></div>
     <div class="field">
       <label for="ccCounted">¿Cuánto efectivo hay? (cuéntalo)</label>
       <input id="ccCounted" type="number" inputmode="decimal" min="0" step="any" placeholder="0.00" oninput="cutDiff(${sum.expected})">
@@ -23849,7 +23860,7 @@ function openCashCut(kind){
     </div>
     <div class="sheet-actions">
       <button class="btn ghost block" onclick="closeModal()">Cancelar</button>
-      <button class="btn dark block" onclick="saveCashClose()">${icon('check')} Cerrar caja</button>
+      <button class="btn dark block cc-close-btn" onclick="saveCashClose()">${icon('check')} Cerrar caja</button>
     </div>
   `, { dismissible:true });
   setTimeout(() => { const e = document.getElementById('ccCounted'); if(e) e.focus(); }, 560);
