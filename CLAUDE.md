@@ -611,3 +611,11 @@ se ve igual que antes). `openCashCutSheet`:
   llena el mismo espacio que las Barras y las letras miden igual (12px). En el banner los
   puntos caen al centro de cada columna, igual que las barras. Guarda lo último dibujado en
   `vzLineLast`. Solo PC; en celular la línea queda como estaba.
+
+## Portada "Activa tu Tienda digital" en PC (1 dic 2026)
+Solo PC (bloque junto a `.md-intro .md-intro-go`). A **todo lo ancho en cualquier pantalla**
+(sin el `max-width` de `.sth`, `#view` ni la `.topbar` mientras se ve la portada, con `:has(.md-intro)`):
+foto a la izquierda **siempre llena** (`object-fit:cover`, sin franjas grises), texto a la
+derecha con aire (`clamp`), y el botón **"Activar Tienda digital" de tamaño normal** (46px,
+ancho automático, esquinas 8px, sin sombra). **El usuario NO quiere el botón verde enorme.**
+La portada de Stripe (`.sth-connect` sin `.md-intro`) no se tocó.
