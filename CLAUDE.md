@@ -529,4 +529,7 @@ espera" y el usuario pidió el mismo estilo en todas: toda `.modal-sheet` (y `as
 va con esquinas de 12px; icono, casillas, botones, "Debe haber", nota y ticket con 8–10px
 (medio cuadrados, no pastilla) y los botones sin sombra. Al escribir en una casilla NO sale
 el brillo verde alrededor (`box-shadow:none` en los `:focus`), solo el borde verde. Agregar /
-editar producto en PC sigue a pantalla completa sin esquinas. En celular nada cambió.
+editar producto en PC sigue a pantalla completa sin esquinas. En celular nada cambió. Lo de ADENTRO de las hojas
+también (lo pidió con "Más opciones"): listas `.acc-list`, tarjetas, avisos, buscador,
+opciones y fotos con 10px; los cuadritos de icono (`.acc-ico`…) con 8px; listas y tarjetas
+sin sombra.
