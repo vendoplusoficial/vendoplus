@@ -620,13 +620,16 @@ derecha con aire (`clamp`), y el botón **"Activar Tienda digital" de tamaño no
 ancho automático, esquinas 8px, sin sombra). **El usuario NO quiere el botón verde enorme.**
 La portada de Stripe (`.sth-connect` sin `.md-intro`) no se tocó.
 
-## Comandas en PC: a todo lo ancho (1 dic 2026)
+## Comandas en PC: áreas a la izquierda + panel a la derecha (1 dic 2026)
 Solo PC (bloque al final de `vendo-comandas.css`, antes de "Sin Premium"). Sin el `max-width`
 de la página (`#view` y `.topbar` con `:has(.cm-areas)` / `:has(.cm-head)`):
-- **Áreas (Caja, Mesero, Cocinero):** las tres llenan la fila; cada una mide un tercio, pero
-  **nunca más ancha que alta** (`min(1/3, --cm-h)`), porque la foto es vertical y si se
-  recorta de más se pierde la tablet/celular. La foto mide `--cm-h` (lo pone `fitCm`, en PC
-  con `data-max` 900 en vez de 620) con `cover`. Borde fino, esquinas 12px, sin sombra.
+- **Pantalla de Comandas:** las 3 áreas (Caja, Mesero, Cocinero) a la **IZQUIERDA, del tamaño
+  de siempre** (`--cm-h` con `data-max` 620 y la foto vertical 480×810). Se probó estirarlas a
+  todo lo ancho y el usuario pidió regresarlas así. A la **DERECHA** (`ladoHTML()`, `.cm-side`,
+  oculto en celular/tablet) completa la pantalla: **"Tu equipo"** (pastilla Comandas
+  activas/desactivadas, personas por área con su nombre y cuántas en turno) y **"Cómo
+  funciona"** (3 pasos, `ol.cm-how`). OJO: NO uses la clase `.cm-steps` para eso: ya es la de
+  los pasos de un pedido y chocaban.
 - **Dentro de un área:** título a la izquierda y **"Agregar" a la derecha en la misma fila,
   tamaño normal** (44px, esquinas 8px, sin sombra; NO la pastilla verde grande), y la lista
   de personas a todo lo ancho, sin sombra.

@@ -578,7 +578,8 @@ window.VPComandas = (() => {
         <label class="switch sth-sw" aria-label="${activas() ? 'Desactivar' : 'Activar'} comandas"><input type="checkbox" ${activas() ? 'checked' : ''} onchange="VPComandas.activar(this.checked)"><span class="track"></span></label>
       </div>
       <p class="page-sub">Elige un área para ver y agregar a tu equipo</p>
-      <div class="cm-areas cm-fit ${activas() ? '' : 'cm-apagadas'}" data-pc="1" data-max="${matchMedia('(min-width:1100px)').matches ? 900 : 620}" data-min="200">
+      <div class="cm-home-grid"><div class="cm-home-main">
+      <div class="cm-areas cm-fit ${activas() ? '' : 'cm-apagadas'}" data-pc="1" data-max="620" data-min="200">
         ${ORDER.map(id => {
           const n = gente(id).length;
           return `<button type="button" class="cm-area" onclick="VPComandas.area('${id}')">
@@ -593,7 +594,33 @@ window.VPComandas = (() => {
           </button>`;
         }).join('')}
       </div>
+      </div>${ladoHTML()}</div>
       <div class="cm-ayuda-fila"><button type="button" class="cm-ayuda" onclick="VPComandas.ayuda()" aria-label="¿Cómo funcionan las comandas?">?</button></div>`;
+  }
+  /* PC: a la derecha de las áreas, tu equipo y cómo funciona (en celular y tablet va oculto) */
+  function ladoHTML() {
+    const total = ORDER.reduce((a, id) => a + gente(id).length, 0);
+    return `<aside class="cm-side">
+      <section class="cm-side-card">
+        <div class="cm-side-h"><b>Tu equipo</b><span class="cm-side-pill ${activas() ? 'on' : ''}">${activas() ? 'Comandas activas' : 'Comandas desactivadas'}</span></div>
+        <p class="cm-side-sub">${total ? plural(total, 'persona', 'personas') + ' en total' : 'Todavía no agregas a nadie'}</p>
+        ${ORDER.map(id => {
+          const g = gente(id), t = g.filter(enTurno).length;
+          return `<div class="cm-side-row">
+            <div class="cm-side-row-t"><b>${AREAS[id].who}</b><span>${g.length ? plural(g.length, 'persona', 'personas') + (t ? ' · ' + t + ' en turno' : '') : 'Sin personas'}</span></div>
+            <div class="cm-side-names">${g.length ? g.slice(0, 4).map(u => `<span class="cm-side-name">${avatar(u)}${escapeHtml(u.name)}</span>`).join('') + (g.length > 4 ? `<span class="cm-side-more">+${g.length - 4}</span>` : '') : `<span class="cm-side-empty">${AREAS[id].sub}</span>`}</div>
+          </div>`;
+        }).join('')}
+      </section>
+      <section class="cm-side-card">
+        <div class="cm-side-h"><b>Cómo funciona</b></div>
+        <ol class="cm-how">
+          <li><i>1</i><div><b>El mesero toma la orden</b><span>Desde su celular, en la mesa, y la manda a cocina.</span></div></li>
+          <li><i>2</i><div><b>La cocina la prepara</b><span>Le llega al instante y la marca como lista.</span></div></li>
+          <li><i>3</i><div><b>La caja cobra</b><span>Cobra la cuenta de la mesa y la venta queda registrada.</span></div></li>
+        </ol>
+      </section>
+    </aside>`;
   }
 
   /* Pantalla vacía de cada área (mismo estilo que las demás secciones vacías) */
