@@ -543,3 +543,16 @@ Estando en Nueva venta (`.active`), la regla de PC `.navbtn[data-view="sale"].ac
 pintaba la letra verde oscuro sobre el fondo verde oscuro de `body.nav-hidden` y el "+" se
 borraba con el mouse encima. En `nav-rail-css` va `color:#fff !important` para `:hover` y
 `.active:hover`. No lo quites.
+
+## Tienda digital · Pedidos entrantes: minimalista (1 dic 2026, PC y celular)
+El usuario la pidió "profesional pero más que nada minimalista", como el gestor de pedidos de
+otros POS, **sin agregar botones** (solo diseño):
+- Encabezado de la lista (`.mdi-title`): "Pedidos entrantes" + "N nuevos" (pastilla ámbar
+  suave) y **"Todos N" a la derecha en la misma fila** (`.mdi-todos-btn`, botón de texto
+  discreto), con una rayita fina abajo. Ya NO es la pastilla flotante de abajo a la derecha.
+- Sin pedidos (`.mdi-empty`): sin recuadro punteado; icono en círculo gris, título 16/600 y
+  una línea 14/400, centrado con aire (72px celular, 110px PC).
+- Tarjetas (`.mdi-card`): borde fino `#ECEEF2`, esquinas 12px, sin sombra y **sin rayita de
+  color a la izquierda**; folio con la letra normal, nombre 15/600, productos 13/400, total
+  16/700. El estado lo dice la pastilla (Nuevo ámbar, Por cobrar verde).
+- La ruedita (`.mdx-gear`) 42px, esquinas 10px, borde fino.
