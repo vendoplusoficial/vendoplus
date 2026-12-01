@@ -599,3 +599,8 @@ se ve igual que antes). `openCashCutSheet`:
   en Pastel), con **Pedidos, Vendido y Ganancia** (la ganancia solo si `verGanancias`, con
   `computeProfit`), y al final el **Total**. Tocar un renglón elige esa barrita (`vzFsSel`).
   En celular `.vz-fs-side` va oculto.
+- **PC, más acomodo (lo pidió después):** el total del periodo ("$1,550.00 en 7 días") ya no va
+  arriba en la esquina: va **en la misma fila que Días / Semanas / Meses**, a la derecha
+  (`.vz-fs-segrow`, `.vz-fs-total.vz-fs-total-pc`; en celular oculto y queda el de arriba). La
+  **Línea** en PC se dibuja ancha (`vzLineHTML(rows, sel, false, { W:760, H:440 })`) para llenar
+  el cuadro; antes era 360×420 y quedaba angosta en medio.

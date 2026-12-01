@@ -1725,7 +1725,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   @media (prefers-reduced-motion: reduce){ .vz-fs.show, .vz-fs.hiding{ animation:none; } }
   body.vz-fs-open{ overflow:hidden; }
   .vz-fs-in{ max-width:760px; margin:0 auto; padding:max(14px, env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom)); }
-  .vz-fs-side{ display:none; }
+  .vz-fs-side, .vz-fs-total.vz-fs-total-pc{ display:none; }
   /* Celular: el "<" arriba del título, en su propio renglón, como en las demás secciones */
   @media (max-width:699px){
     .vz-fs-top{ flex-wrap:wrap; }
@@ -1734,7 +1734,15 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   /* PC: la gráfica a la izquierda (sin estirarse) y a la derecha qué es cada barrita */
   @media (min-width:1100px){
     .vz-fs-in{ max-width:none; padding:28px 48px 28px; height:100%; box-sizing:border-box; display:flex; flex-direction:column; }
-    .vz-fs-in > .vz-fs-top{ flex:none; }
+    .vz-fs-in > .vz-fs-top{ flex:none; margin-bottom:22px; }
+    /* El total va en la MISMA fila que Días / Semanas / Meses (a la derecha) y no arriba en la esquina */
+    .vz-fs-top > .vz-fs-total{ display:none; }
+    .vz-fs-segrow{ display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:22px; }
+    .vz-fs-segrow .seg{ flex:0 1 420px; margin:0; }
+    .vz-fs-total.vz-fs-total-pc{ display:flex; font-size:22px; font-weight:700; letter-spacing:-.3px; }
+    .vz-fs-total-pc small{ font-size:12.5px; font-weight:500; }
+    .vz-fs-main .vz-fs-kpi{ margin:0 0 18px; }
+    .vz-fs-main .vz-fs-chart{ padding:20px 20px 14px; }
     .vz-fs-grid{ flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 860px) minmax(380px, 1fr); gap:44px; }
     .vz-fs-main{ min-width:0; }
     .vz-fs-main .vz-fs-chart{ --vzh:min(60vh, 520px); border-radius:12px; border-color:#ECEEF2; }
@@ -12792,7 +12800,7 @@ function vzFsInnerHTML(){
   const tipo = VZ_FS_TYPES[vzFsType];
   let chart;
   if(vzFsType === 0) chart = vzColumnsHTML(rows.map(r => ({ label:r.label, value:r.total, long:r.long })), { sel, tap:'vzFsSel', avg:true, cls:'vz-big' });
-  else if(vzFsType === 1) chart = vzLineHTML(rows, sel);
+  else if(vzFsType === 1) chart = vzLineHTML(rows, sel, false, (window.matchMedia && matchMedia('(min-width:1100px)').matches) ? { W:760, H:440 } : null);
   else chart = vzDonutHTML(rows.map((r, i) => ({ name:r.long, value:r.total, color:VZ_COLORS[i % VZ_COLORS.length] })), { label:'Ventas', centerSub:'en total', big:true });
   return `<div class="vz-fs-in">
     <div class="vz-fs-top">
@@ -12801,8 +12809,11 @@ function vzFsInnerHTML(){
       <span class="vz-fs-total">${formatMoney(tot)}<small>en ${n} ${STATS_PERIODS.find(p => p.id === statsPeriod).label.toLowerCase()}</small></span>
     </div>
     <div class="vz-fs-grid"><div class="vz-fs-main">
+    <div class="vz-fs-segrow">
     <div class="seg" role="tablist" aria-label="Periodo">
       ${STATS_PERIODS.map(p => `<button role="tab" aria-selected="${p.id === statsPeriod}" class="${p.id === statsPeriod ? 'active' : ''}" onclick="vzFsPeriod('${p.id}')">${p.label}</button>`).join('')}
+    </div>
+    <span class="vz-fs-total vz-fs-total-pc">${formatMoney(tot)}<small>en ${n} ${STATS_PERIODS.find(p => p.id === statsPeriod).label.toLowerCase()}</small></span>
     </div>
     <div class="vz-fs-kpi">
       <span>${escapeHtml(cur.long)} · ${cur.count} pedido${cur.count === 1 ? '' : 's'}</span>
@@ -12844,9 +12855,10 @@ function vzFsSideHTML(rows, activas, sel){
 
 /* Línea tipo trading: área con degradado, eje de montos a la derecha y
    la "etiqueta de precio" del punto elegido pegada al eje. */
-function vzLineHTML(rows, sel, mini){
+function vzLineHTML(rows, sel, mini, dims){
   if(mini) return vzLineMiniHTML(rows, sel);
-  const W = 360, H = 420, pl = 18, pr = 50, pt = 16, pb = 28;
+  /* dims: en PC la línea se dibuja ancha (antes era angosta y quedaba en medio del cuadro) */
+  const W = (dims && dims.W) || 360, H = (dims && dims.H) || 420, pl = 18, pr = 50, pt = 16, pb = 28;
   const pw = W - pl - pr, ph = H - pt - pb, n = rows.length;
   const top = vzNiceTop(rows);
   const x = i => pl + (n > 1 ? i * pw / (n - 1) : pw / 2);
