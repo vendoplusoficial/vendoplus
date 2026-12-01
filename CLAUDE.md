@@ -486,3 +486,17 @@ Solo PC (`min-width:1100px`); en celular nada cambia (tocar el renglón no hace 
   en PC ni en celular (el usuario lo quitó en los dos). Se quitó la llamada a
   `stockWarningCardHTML()` en `renderProducts`; la función se queda porque la usa la vieja
   pantalla de Inicio. No lo vuelvas a poner en Inventarios.
+
+## Agregar / editar producto en PC: pantalla completa en dos columnas (1 dic 2026)
+Solo PC (`min-width:1100px`, `pfPcLayout()` en el script del formulario, junto a
+`vpEnhanceProductForm`); en celular el formulario queda igual. Reacomoda el MISMO
+formulario (mismos ids y el mismo guardado), no es otro:
+- **Izquierda** (`.pfpc-left`): una tarjeta con la **foto** grande (se toca para subirla) y
+  debajo la **vista previa en vivo**: categoría, nombre, precio y descripción
+  (`.pfpc-prev`, se actualiza al escribir). Abajo: "Así se verá en tu catálogo…".
+- **Derecha** (`.pfpc-right`): nombre, **precio de venta y de producción lado a lado**
+  (`.pfpc-two`), categoría y el botón **"Opciones avanzadas"** que **se despliega ahí
+  mismo** (no cambia de pantalla como en celular): descripción, mayoreo, código,
+  existencias y tamaños. Si al guardar hay un error allá adentro, se abre solo.
+- **Abajo, fijo** (`.pfpc-foot`): Cancelar y "Agregar producto" (verde) o "Guardar cambios"
+  (blanco, `.is-edit`). Encabezado: "←" y el título juntos a la izquierda.

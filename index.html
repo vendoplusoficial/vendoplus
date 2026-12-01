@@ -4349,6 +4349,43 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
   .navbtn[data-view="sale"] .navicon svg{ width:24px; height:24px; }
 }
 @media (min-width:700px){ .modal-sheet.vp-pf{ max-width:520px; } }
+/* ---- Agregar / editar producto en PC: pantalla completa en dos columnas (pfPcLayout) ---- */
+@media (min-width:1100px){
+  .modal-overlay:has(.vp-pf-pc){ padding:0 !important; align-items:stretch !important; background:#fff !important; }
+  .modal-sheet.vp-pf.vp-pf-pc{ max-width:none !important; width:100%; height:calc(100dvh / var(--z,1)) !important; max-height:calc(100dvh / var(--z,1)) !important;
+    border-radius:0 !important; box-shadow:none; padding:28px 48px 0 !important; display:flex; flex-direction:column; overflow:hidden; animation:none; }
+  .vp-pf-pc .sheet-header{ flex:none; flex-direction:row !important; align-items:center !important; justify-content:flex-start !important; gap:16px !important; width:100%; max-width:1180px; margin:0 auto 22px !important; }
+  .vp-pf-pc .sheet-header h2{ font-size:26px !important; }
+  .pfpc{ flex:1; min-height:0; width:100%; max-width:1180px; margin:0 auto; display:grid; grid-template-columns:400px minmax(0,1fr); gap:56px; }
+  .pfpc-left{ min-height:0; overflow-y:auto; scrollbar-width:none; padding-bottom:28px; }
+  .pfpc-left::-webkit-scrollbar, .pfpc-right::-webkit-scrollbar{ display:none; }
+  .pfpc-card{ border:1px solid #ECEEF2; border-radius:14px; overflow:hidden; background:#fff; }
+  .pfpc-card .field{ margin:0 !important; }
+  .pfpc-card .field > label:not(.photo-upload){ display:none; }
+  .vp-pf.vp-pf-pc .pfpc-card .field label.photo-upload{ width:100% !important; height:auto !important; aspect-ratio:4 / 3; margin:0 !important; border-radius:0 !important;
+    border:0 !important; border-bottom:1px solid #ECEEF2 !important; background:#F4F5F7 !important; cursor:pointer; }
+  .vp-pf.vp-pf-pc .pfpc-card .photo-upload svg{ width:30px !important; height:30px !important; }
+  .vp-pf.vp-pf-pc .pfpc-card .photo-upload-hint{ font-size:13px !important; }
+  .vp-pf.vp-pf-pc .pfpc-card .photo-upload-remove-block{ margin:10px auto 0 !important; }
+  .pfpc-prev{ padding:16px 18px 20px; display:flex; flex-direction:column; gap:6px; }
+  .pfpc-cat{ align-self:flex-start; font-size:12px; font-weight:600; color:#4A5164; background:#F2F3F6; border-radius:999px; padding:3px 10px; }
+  .pfpc-name{ font-size:20px; font-weight:700; color:var(--ink); line-height:1.25; word-break:break-word; }
+  .pfpc-price{ font-size:18px; font-weight:600; color:var(--ink); }
+  .pfpc-desc{ margin:4px 0 0; font-size:14px; line-height:1.5; color:var(--ink-soft); white-space:pre-wrap; word-break:break-word; }
+  .pfpc-prev .ph{ color:#AEB5C4; font-weight:500; }
+  .pfpc-note{ margin:12px 2px 0; font-size:13px; color:var(--ink-soft); text-align:center; }
+  .pfpc-right{ min-height:0; overflow-y:auto; scrollbar-width:none; display:flex; flex-direction:column; }
+  .pfpc-right > *{ flex-shrink:0; }
+  .pfpc-two{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .pfpc-right .field{ margin-bottom:18px !important; }
+  .pfpc-right .vp-adv-toggle{ margin:6px 0 16px !important; }
+  .pfpc-right #vpAdv{ padding:4px 0 8px; }
+  .pfpc-foot{ position:sticky; bottom:0; z-index:2; background:#fff; border-top:1px solid #F0F1F4; padding:16px 0 26px; margin-top:auto; display:flex; justify-content:flex-end; gap:12px; }
+  .pfpc-foot .btn.white{ height:48px; padding:0 24px; border-radius:12px; font-size:15px; }
+  .pfpc-foot .vp-save{ width:auto !important; min-width:240px; height:48px !important; padding:0 28px; margin:0 !important; border-radius:12px !important; box-shadow:none !important; }
+  /* "Guardar cambios" en blanco (los botones de guardar son blancos); "Agregar producto" sigue verde */
+  .pfpc-foot .vp-save.is-edit{ background:#fff !important; color:var(--ink) !important; border:1.5px solid var(--vp-line) !important; }
+}
 
 /* ---- Inventarios vacío ---- */
 .fab-row.vp-cat-only{ justify-content:flex-end; }
@@ -29675,7 +29712,64 @@ if(window.VendoNative && window.VendoApp && !window.__vpAppLoaded){ document.wri
       var sh0=q('#modal-layer .modal-sheet'); if(sh0 && fs) sh0.dataset.fromSale='1';
       var d=document.getElementById('pfDescField'), adv=document.getElementById('vpAdv');
       if(d&&adv) adv.insertBefore(d,adv.firstChild);
+      try{ pfPcLayout(); }catch(e){}
     };
+  }
+
+  /* ---- Agregar / editar producto en PC: pantalla completa en dos columnas ----
+     Izquierda: la foto y, debajo, cómo se verá (nombre, precio y descripción, en vivo).
+     Derecha: nombre, precio de venta, precio de producción y categoría; abajo el botón
+     "Opciones avanzadas" que se despliega ahí mismo. Solo PC: en celular queda igual. */
+  function pfPcLayout(){
+    if(!(window.matchMedia && matchMedia('(min-width:1100px)').matches)) return;
+    var sh=q('#modal-layer .modal-sheet.vp-pf'); if(!sh || sh.classList.contains('vp-pf-pc')) return;
+    var head=q('.sheet-header',sh), box=document.getElementById('pfPhotoBox');
+    var photoF=box ? box.closest('.field') : null;
+    sh.classList.add('vp-pf-pc');
+    var wrap=document.createElement('div'); wrap.className='pfpc';
+    var left=document.createElement('div'); left.className='pfpc-left';
+    var right=document.createElement('div'); right.className='pfpc-right';
+    Array.prototype.slice.call(sh.children).forEach(function(k){ if(k!==head && !k.classList.contains('sheet-grip')) right.appendChild(k); });
+    var card=document.createElement('div'); card.className='pfpc-card';
+    if(photoF) card.appendChild(photoF);
+    card.insertAdjacentHTML('beforeend','<div class="pfpc-prev"><span class="pfpc-cat"></span><b class="pfpc-name"></b><span class="pfpc-price"></span><p class="pfpc-desc"></p></div>');
+    left.appendChild(card);
+    left.insertAdjacentHTML('beforeend','<p class="pfpc-note">Así se verá en tu catálogo y en tu Tienda digital.</p>');
+    wrap.appendChild(left); wrap.appendChild(right); sh.appendChild(wrap);
+    /* Opciones avanzadas: se despliegan ahí mismo, debajo */
+    var adv=document.getElementById('vpAdv'), tg=q('.vp-adv-toggle',sh);
+    if(adv && tg){
+      var set=function(o){ adv.hidden=!o; tg.classList.toggle('open',o); tg.setAttribute('aria-expanded', o ? 'true' : 'false'); tg.style.display=''; };
+      sh.vpSetAdv=set; tg.onclick=function(){ set(adv.hidden); }; set(false);
+    }
+    var cl=q('.sheet-header .sheet-close',sh); if(cl) cl.onclick=function(e){ e.preventDefault(); closeModal(); };
+    /* Precio de venta y de producción lado a lado */
+    var pF=document.getElementById('pfPriceField'), cF=document.getElementById('pfCostField');
+    if(pF && cF && pF.parentNode===right){ var two=document.createElement('div'); two.className='pfpc-two'; right.insertBefore(two,pF); two.appendChild(pF); two.appendChild(cF); }
+    var save=q('.vp-save',right);
+    if(save && editing0()) save.classList.add('is-edit');
+    if(save){ var f=document.createElement('div'); f.className='pfpc-foot'; f.innerHTML='<button type="button" class="btn white" onclick="closeModal()">Cancelar</button>'; right.appendChild(f); f.appendChild(save); }
+    function txt(sel){ var e=q(sel,sh); return e; }
+    function editing0(){ var h=q('.sheet-header h2',sh); return !!(h && /Editar/.test(h.textContent)); }
+    function upd(){
+      var nm=document.getElementById('pfName'), pr=document.getElementById('pfPrice'), ds=document.getElementById('pfDesc'), ct=document.getElementById('pfCategory'), sz=document.getElementById('pfSizesOn');
+      var n=txt('.pfpc-name'), p=txt('.pfpc-price'), d=txt('.pfpc-desc'), c=txt('.pfpc-cat');
+      var nv=nm ? nm.value.trim() : '';
+      n.textContent=nv || 'Nombre del producto'; n.classList.toggle('ph', !nv);
+      var precio='';
+      if(sz && sz.checked){
+        var ps=Array.prototype.slice.call(sh.querySelectorAll('.pf-size-price')).map(function(i){ return parseFloat(i.value); }).filter(function(v){ return v > 0; });
+        precio=ps.length ? 'Desde ' + formatMoney(Math.min.apply(null, ps)) : '';
+      }else if(pr && pr.value !== '' && !isNaN(parseFloat(pr.value))) precio=formatMoney(parseFloat(pr.value));
+      p.textContent=precio || formatMoney(0); p.classList.toggle('ph', !precio);
+      var dv=ds ? ds.value.trim() : '';
+      d.textContent=dv || 'Sin descripción. Puedes agregarla en Opciones avanzadas.'; d.classList.toggle('ph', !dv);
+      var cv=(ct && ct.value && ct.selectedIndex >= 0) ? ct.options[ct.selectedIndex].text.trim() : '';
+      c.textContent=cv || 'Sin categoría';
+    }
+    sh.addEventListener('input', upd); sh.addEventListener('change', upd); sh.addEventListener('click', function(){ setTimeout(upd, 0); });
+    upd();
+    var nmI=document.getElementById('pfName'); if(nmI && !nmI.value){ try{ nmI.focus({ preventScroll:true }); }catch(e){} }
   }
 
   /* ---- Pantalla "Venta realizada" ---- */
