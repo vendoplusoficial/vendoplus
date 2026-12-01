@@ -5753,7 +5753,8 @@ input:autofill{ background-color:var(--surface, #fff) !important; }
   .sale-pc-head h2{ margin:0; font-size:20px; font-weight:700; color:var(--ink); letter-spacing:0; }
   .sale-vista{ display:flex; gap:6px; }
   .sale-vista button{ width:38px; height:38px; border-radius:8px; border:0; background:#F2F3F6; color:#4A5164; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
-  .sale-vista button.on{ background:#1E2230; color:#fff; }
+  /* El elegido en verde clarito (como lo seleccionado en el menú), no negro */
+  .sale-vista button.on{ background:var(--vp-soft); color:var(--vp-green-d); }
   .sale-vista svg{ width:18px; height:18px; }
   /* Categorías: tarjetas de color chicas, 4 por fila, con el nombre y cuántos productos en una sola fila */
   #view .chip-row.sticky-index{ display:grid !important; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; overflow:visible !important;

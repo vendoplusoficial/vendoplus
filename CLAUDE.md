@@ -406,7 +406,8 @@ rectángulo): **todo eso quedó descartado** por esta última petición. Solo PC
 - **Buscador de Nueva venta** gris clarito a todo lo ancho, sin borde; los botones de
   escanear y venta libre (y la mesita) van al lado, del mismo gris.
 - **"Productos"** (`salePcHeadHTML`) con los botones **lista / cuadros** (`saleSetVista`,
-  `localStorage vp_sale_vista`, clase `body.sale-lista`). En lista los productos son
+  `localStorage vp_sale_vista`, clase `body.sale-lista`); el botón elegido va en
+  **verde clarito** con icono verde (era negro y al usuario "se veía feo"). En lista los productos son
   la foto a la izquierda. **Cuadros y lista usan la MISMA tarjeta del MISMO tamaño y en el
   mismo lugar** (4 por fila, `aspect-ratio:4/3`, la tarjeta es un grid): el usuario pidió
   que al cambiar de vista nada cambie de tamaño. Solo cambia dónde va la foto (arriba /
