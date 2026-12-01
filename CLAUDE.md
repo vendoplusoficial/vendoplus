@@ -447,7 +447,11 @@ Solo PC (`min-width:1100px`); en celular nada cambia (tocar el renglón no hace 
   de Nueva venta, 380px, `body.inv-panel-on`): sin producto elegido dice "Selecciona un
   producto"; al tocar un renglón (`invSelect`, se marca en verde) muestra la foto grande,
   nombre, categoría, Activo/Inactivo, precio, costo, ganancia, stock, stock mínimo y
-  código, y abajo **Modificar producto** (abre `openProductForm`), Existencias y Eliminar.
+  código, y abajo una fila **"Existencias | Eliminar"** (`.sp-more`) y el botón grande
+  **Modificar producto** (abre `openProductForm`). **Debe medir y verse IGUAL que el panel
+  de Nueva venta** (lo pidió el usuario): mismo `.sp-card`, mismo encabezado con botoncitos
+  redondos (`.sp-head-btns`, la X va ahí) y misma forma abajo (fila `.sp-more` + botón de
+  52px). Si cambias uno de los dos paneles, cambia el otro igual.
   Tocar el mismo renglón o la X lo deselecciona. El panel **no muestra la barra
   gris del scroll** (el usuario no la quiere) y la foto mide máx. 190px de alto. `invSel` se olvida en `vpResetCuenta()`.
 - **Pocos verdes** (lo pidió el usuario: "veo muchos colores verde"): en PC los renglones

@@ -5054,9 +5054,8 @@ body[data-section="account"] #view .acc-ico svg{ color:#5B6275 !important; }
 }
 @media (min-width:1100px){
   /* Panel */
-  .ip-card > .sheet-header{ flex:none; display:flex; align-items:center; justify-content:space-between; padding:2px 0 16px; margin:0; border-bottom:1px solid #F0F1F4; }
-  .ip-card > .sheet-header h2{ font-size:19px; font-weight:700; }
-  .ip-card .sheet-close{ width:34px; height:34px; }
+  /* Mismas medidas que el panel de Nueva venta: encabezado (.sheet-header de .sp-card y
+     botoncitos redondos .sp-head-btns), y abajo la fila .sp-more + el botón grande */
   .ip-empty{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:6px; padding:20px 10px; }
   .ip-empty b{ font-size:15.5px; font-weight:600; color:var(--ink); }
   .ip-empty > span:not(.sp-empty-ico){ font-size:13.5px; line-height:1.5; color:var(--ink-soft); }
@@ -5078,11 +5077,10 @@ body[data-section="account"] #view .acc-ico svg{ color:#5B6275 !important; }
   .ip-row span{ color:var(--ink-soft); }
   .ip-row b{ font-weight:600; color:var(--ink); text-align:right; }
   .ip-row b.ok{ color:var(--ink); } .ip-row b.bad, .ip-row b.out{ color:#B42318; } .ip-row b.low{ color:#9A5B00; }
-  .ip-actions{ flex:none; display:flex; flex-direction:column; gap:10px; padding-top:14px; border-top:1px solid #F0F1F4; }
-  .ip-actions .btn{ height:46px; border-radius:8px !important; font-size:14.5px; box-shadow:none; }
-  .ip-actions .ip-edit{ height:52px; font-size:15.5px; }
-  .ip-actions-2{ display:flex; gap:10px; } .ip-actions-2 .btn{ flex:1; }
+  .ip-actions{ flex:none; display:flex; flex-direction:column; gap:14px; }
+  .ip-actions .sp-more.uno{ grid-template-columns:1fr; }
   .ip-actions .ip-del{ color:#B42318; }
+  .ip-actions .ip-edit{ width:100%; height:52px; border-radius:8px !important; font-size:16px; font-weight:600; box-shadow:none; }
 }
 
 /* ===== PC: todo un poco más chico para que quepa bien en la pantalla ===== */
@@ -12906,7 +12904,7 @@ function invPanelHTML(){
   const fila = (t, v, cls) => `<div class="ip-row"><span>${t}</span><b class="${cls || ''}">${v}</b></div>`;
   return `<div class="sheet-header">
       <div class="sheet-header-left"><h2>Detalle del producto</h2></div>
-      <button class="sheet-close" onclick="invSelect(null, '${p.id}')" aria-label="Cerrar">${icon('close')}</button>
+      <div class="sp-head-btns"><button onclick="invSelect(null, '${p.id}')" title="Cerrar" aria-label="Cerrar">${icon('close')}</button></div>
     </div>
     <div class="ip-body">
       <div class="ip-photo">${p.image ? `<img src="${vpThumb(p.image)}" alt="${escapeHtml(p.name)}" decoding="async">` : `<span style="color:${escapeHtml(cat.color || '#B8C0D0')}">${icon('plate')}</span>`}</div>
@@ -12925,11 +12923,11 @@ function invPanelHTML(){
       </div>
     </div>
     ${puedeEditar ? `<div class="ip-actions">
-      <button class="btn white block ip-edit" onclick="openProductForm('${p.id}')">${icon('edit')} Modificar producto</button>
-      <div class="ip-actions-2">
-        ${st.control ? `<button class="btn white" onclick="openStockForm('${p.id}')">${icon('boxes')} Existencias</button>` : ''}
-        <button class="btn white ip-del" onclick="deleteProduct('${p.id}')">${icon('trash')} Eliminar</button>
+      <div class="sp-more ${st.control ? '' : 'uno'}">
+        ${st.control ? `<button onclick="openStockForm('${p.id}')">Existencias</button>` : ''}
+        <button class="ip-del" onclick="deleteProduct('${p.id}')">Eliminar</button>
       </div>
+      <button class="btn white block ip-edit" onclick="openProductForm('${p.id}')">${icon('edit')} Modificar producto</button>
     </div>` : ''}`;
 }
 function renderProdRow(p, cat){
