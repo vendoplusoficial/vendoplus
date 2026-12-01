@@ -660,3 +660,11 @@ el usuario dijo que se confundía con lo de adentro. Bordes finos, esquinas 12px
   avoid`, no se parte entre columnas). En celular esas cajas no tienen estilo: se ve igual.
   Sin ventas (solo el aviso "Sin ventas hoy…"): `.vz-det-body:has(> .vz-det-sec:only-child)` va
   sin columnas y el aviso **centrado en la pantalla** (antes se iba pegado a la izquierda).
+
+## Cobrar pedido en PC: dos columnas, una sola pantalla (1 dic 2026)
+Solo PC. `.pay2` se reparte en tres cajas que en celular son `display:contents` (no cambian
+nada, mismo orden de siempre): `.p2-l1` (izquierda arriba: **Total a cobrar** grande en una
+tarjeta gris clarito, y el aviso del pedido de la Tienda digital), `.p2-r` (derecha: efectivo
+recibido, método de pago, lo de tarjeta/fiado/mixto, tipo de servicio y propina) y `.p2-l2`
+(izquierda abajo: totales, mesa y **Cobrar** con **Volver** debajo). La hoja mide 1000px.
+La animación de `vp-pay-fx` ahora busca `[data-fx]` dentro de esas cajas (antes `:scope >`).

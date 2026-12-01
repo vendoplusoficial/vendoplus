@@ -4715,6 +4715,23 @@ body{ overflow-x:clip; overscroll-behavior-x:none; }
 <style id="svc-toggle-css">
 /* Cobrar pedido · versión simple y minimalista */
 .pay2{ --p2-line:#E9ECF3; --p2-mute:#8A93AC; display:flex; flex-direction:column; gap:12px; padding-top:4px; }
+/* Las tres cajas (izquierda arriba, derecha, izquierda abajo) solo sirven en PC; en celular
+   no existen para el acomodo (display:contents) y todo queda en el mismo orden de siempre */
+.p2-l1, .p2-r, .p2-l2{ display:contents; }
+/* PC: Cobrar pedido en dos columnas y en UNA sola pantalla. Izquierda: el total a cobrar
+   (grande) y abajo los totales y los botones Volver / Cobrar. Derecha: efectivo recibido,
+   método de pago, tipo de servicio y propina. */
+@media (min-width:1100px){
+  .modal-sheet:has(.pay2){ max-width:1000px !important; width:calc(100% - 48px); }
+  .pay2{ display:grid; grid-template-columns:320px minmax(0,1fr); grid-template-rows:auto 1fr; column-gap:28px; row-gap:0; }
+  .p2-l1, .p2-r, .p2-l2{ display:flex; flex-direction:column; gap:12px; min-width:0; }
+  .p2-l1{ grid-column:1; grid-row:1; }
+  .p2-r{ grid-column:2; grid-row:1 / span 2; }
+  .p2-l2{ grid-column:1; grid-row:2; justify-content:flex-end; padding-top:12px; }
+  .pay2 .p2-l1 .p2-due{ background:#F7F8FA; border:1px solid #ECEEF2; border-radius:12px; padding:28px 20px; text-align:center; }
+  .p2-l2 .p2-actions{ flex-direction:column-reverse; gap:8px; margin-top:0; }
+  .p2-l2 .p2-actions .btn{ width:100%; }
+}
 .pay2 .p2-due{ background:none; color:var(--ink); border-radius:0; padding:6px 0 4px; margin:0; align-items:center; text-align:center; gap:4px; }
 .pay2 .p2-due span{ font-size:13px; font-weight:700; color:var(--p2-mute); }
 .pay2 .p2-due b{ font-size:40px; line-height:1.1; font-weight:800; letter-spacing:-1px; color:var(--ink); }
@@ -8904,6 +8921,7 @@ function cartSheetHTML(step){
       </div>
 
       <div class="pay2">
+      <div class="p2-l1">
       <div class="pay-due p2-due">
         <span>Total a cobrar</span>
         <b>${formatMoney(toPay)}</b>
@@ -8911,6 +8929,8 @@ function cartSheetHTML(step){
       </div>
 
       ${(() => { const mo = checkout.menuOrderId ? MDI.get(checkout.menuOrderId) : null; if(!mo) return ''; const c = mo.customer || {}; return `<div class="mdi-banner ok" style="margin-bottom:14px;">${icon('person')}<span><b>Pedido ${escapeHtml(mo.code)} · ${escapeHtml(c.name || 'Cliente sin nombre')}</b>Ya cargamos lo que mandó el cliente: productos, tipo de servicio${c.payment ? ', método de pago' : ''}${mdiIsDelivery(mo) ? ' y costo de envío' : ''}. Solo revisa y cobra.</span></div>`; })()}
+      </div>
+      <div class="p2-r">
       ${cashFirst ? `<div class="p2-card" data-fx="cash">${cashFirst}</div>` : ''}
 
       <div class="p2-card" data-fx="method">
@@ -8964,6 +8984,8 @@ function cartSheetHTML(step){
           <button class="filter-chip ${checkout.tip && checkout.tip.amt != null ? 'active' : ''}" onclick="askTipAmount()">${checkout.tip && checkout.tip.amt != null ? formatMoney(checkout.tip.amt) : 'Otra'}</button>
         </div></div>` : ''}
 
+      </div>
+      <div class="p2-l2">
       ${(totals.discount > 0 || showsTax(tax) || totals.tip > 0) ? totalRows(true) : ''}
 
       ${checkout.floorTableId ? `<button class="btn ghost block" onclick="VPMesas.park()">${VPMesas.tableIcon} ${checkout.floorOrderId ? 'Guardar cambios' : 'Dejar mesa abierta'}</button>` : ''}
@@ -8976,6 +8998,7 @@ function cartSheetHTML(step){
         <button class="btn ghost" onclick="openCartSheet('cart')">Volver</button>
         <button class="btn whatsapp block" id="btnCobrar" onclick="confirmarCobro()">${icon('check')} Cobrar ${formatMoney(toPay)}</button>
       </div>`}
+      </div>
       </div>
     `;
   }
@@ -30731,7 +30754,7 @@ function cartSanitize(){
     var L = layer(); if(!L) return null;
     var pay = L.querySelector('.modal-overlay:not(.is-closing) .pay2'); if(!pay) return null;
     var blocks = {};
-    pay.querySelectorAll(':scope > [data-fx]').forEach(function(el){ blocks[el.getAttribute('data-fx')] = el.getBoundingClientRect().top; });
+    pay.querySelectorAll('[data-fx]').forEach(function(el){ blocks[el.getAttribute('data-fx')] = el.getBoundingClientRect().top; });
     var act = [];
     pay.querySelectorAll('.opt-grid').forEach(function(g){ act.push(Array.prototype.findIndex.call(g.querySelectorAll('.opt-card'), function(c){ return c.classList.contains('active'); })); });
     return { blocks:blocks, act:act, t:Date.now() };
@@ -30751,7 +30774,7 @@ function cartSanitize(){
   }
   function post(pre){
     var L = layer(); var pay = L && L.querySelector('.modal-overlay .pay2'); if(!pay) return;
-    pay.querySelectorAll(':scope > [data-fx]').forEach(function(el){
+    pay.querySelectorAll('[data-fx]').forEach(function(el){
       var k = el.getAttribute('data-fx'), r = el.getBoundingClientRect();
       if(!(k in pre.blocks)){
         el.animate([{ opacity:0, transform:'translateY(-12px) scale(.97)' }, { opacity:1, transform:'none' }], { duration:420, easing:EASE });
