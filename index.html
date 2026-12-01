@@ -4250,9 +4250,10 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
   .sale-tools{ max-width:760px; }
 }
 /* PC: el diseño de Nueva venta (captura del usuario, 30 nov 2026) en TODAS las
-   pantallas: menú blanco, letra delgada gris y la sección elegida rellena de verde
-   con letra blanca ("Nueva venta" ya no es un botón verde aparte). Fondo blanco y
-   el encabezado (NVO Plus + usuario) blanco también. El usuario lo eligió así. */
+   pantallas: menú blanco, letra delgada gris y la sección elegida en VERDE CLARITO con
+   letra verde ("Nueva venta" es una opción más, no un botón verde aparte). Fondo blanco
+   y el encabezado (NVO Plus + usuario) blanco también.
+   El relleno verde fuerte con letra blanca se BORRÓ: el usuario no lo quiere. */
 @media (min-width:1100px){
   body, .app, .app > .topbar{ background:#fff !important; }
   /* El encabezado con el mismo ancho que el contenido: "NVO Plus" y el usuario quedan
@@ -4265,7 +4266,7 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
   .navbtn:hover{ background:#F6F7F9 !important; }
   .navbtn[data-view="sale"]:not(.active){ background:none !important; color:#5B6275 !important; box-shadow:none !important; }
   .navbtn.active, .navbtn.active:hover,
-  .navbtn[data-view="sale"].active, .navbtn[data-view="sale"].active:hover{ background:var(--vp-green) !important; color:#fff !important; box-shadow:none !important; }
+  .navbtn[data-view="sale"].active, .navbtn[data-view="sale"].active:hover{ background:var(--vp-soft) !important; color:var(--vp-green-d) !important; box-shadow:none !important; }
   .navbtn.active span:last-child{ font-weight:600; }
   .navbtn[data-view="sale"]{ justify-content:flex-start; }
   /* Buscadores como el de Nueva venta: gris clarito, sin borde */

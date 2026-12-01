@@ -388,10 +388,13 @@ grosor, todos los productos", solo cambiando el naranja por el verde**. Antes ha
 otras cosas (sin esquinas redondas, categorías en una fila deslizable, productos en
 rectángulo): **todo eso quedó descartado** por esta última petición. Solo PC
 (`min-width:1100px`); celular y tablet no cambian.
-- **Menú lateral en TODAS las pantallas de PC** (el usuario lo eligió el 1 dic, después de
-  haber pedido antes que solo fuera en Nueva venta): blanco, letra delgada gris (500); la
-  sección elegida va **rellena de verde** con letra blanca y esquinas de 10px; "Nueva venta"
-  ya no es un botón verde aparte. Mismo ancho (248px) y mismas posiciones en todas.
+- **Menú lateral en TODAS las pantallas de PC**: blanco, letra delgada gris (500); la
+  sección elegida va en **verde clarito (`--vp-soft`) con letra verde (`--vp-green-d`)**;
+  "Nueva venta" es una opción más (no un botón verde aparte). Mismo ancho (248px) y mismas
+  posiciones en todas.
+  **PROHIBIDO el relleno verde fuerte con letra blanca en los botones del menú** (el de la
+  captura con naranja → verde). El usuario lo rechazó dos veces y pidió borrarlo "para que
+  no lo vuelvas a poner". No lo uses en el menú en ninguna pantalla.
 - **TODO CUADRA ENTRE PANTALLAS** (lo pidió el usuario): en PC todas las pantallas llevan
   el diseño de Nueva venta: **fondo blanco** (también el encabezado), el encabezado con
   "NVO Plus" y el usuario **en la misma fila** en todas, y los buscadores **gris clarito
