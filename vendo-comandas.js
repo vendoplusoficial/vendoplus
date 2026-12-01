@@ -578,7 +578,7 @@ window.VPComandas = (() => {
         <label class="switch sth-sw" aria-label="${activas() ? 'Desactivar' : 'Activar'} comandas"><input type="checkbox" ${activas() ? 'checked' : ''} onchange="VPComandas.activar(this.checked)"><span class="track"></span></label>
       </div>
       <p class="page-sub">Elige un área para ver y agregar a tu equipo</p>
-      <div class="cm-areas cm-fit ${activas() ? '' : 'cm-apagadas'}" data-pc="1" data-max="620" data-min="200">
+      <div class="cm-areas cm-fit ${activas() ? '' : 'cm-apagadas'}" data-pc="1" data-max="${matchMedia('(min-width:1100px)').matches ? 900 : 620}" data-min="200">
         ${ORDER.map(id => {
           const n = gente(id).length;
           return `<button type="button" class="cm-area" onclick="VPComandas.area('${id}')">

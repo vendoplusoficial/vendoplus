@@ -619,3 +619,14 @@ foto a la izquierda **siempre llena** (`object-fit:cover`, sin franjas grises), 
 derecha con aire (`clamp`), y el botón **"Activar Tienda digital" de tamaño normal** (46px,
 ancho automático, esquinas 8px, sin sombra). **El usuario NO quiere el botón verde enorme.**
 La portada de Stripe (`.sth-connect` sin `.md-intro`) no se tocó.
+
+## Comandas en PC: a todo lo ancho (1 dic 2026)
+Solo PC (bloque al final de `vendo-comandas.css`, antes de "Sin Premium"). Sin el `max-width`
+de la página (`#view` y `.topbar` con `:has(.cm-areas)` / `:has(.cm-head)`):
+- **Áreas (Caja, Mesero, Cocinero):** las tres llenan la fila; cada una mide un tercio, pero
+  **nunca más ancha que alta** (`min(1/3, --cm-h)`), porque la foto es vertical y si se
+  recorta de más se pierde la tablet/celular. La foto mide `--cm-h` (lo pone `fitCm`, en PC
+  con `data-max` 900 en vez de 620) con `cover`. Borde fino, esquinas 12px, sin sombra.
+- **Dentro de un área:** título a la izquierda y **"Agregar" a la derecha en la misma fila,
+  tamaño normal** (44px, esquinas 8px, sin sombra; NO la pastilla verde grande), y la lista
+  de personas a todo lo ancho, sin sombra.
