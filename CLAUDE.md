@@ -550,8 +550,11 @@ otros POS, **sin agregar botones** (solo diseño):
 - Encabezado de la lista (`.mdi-title`): "Pedidos entrantes" + "N nuevos" (pastilla ámbar
   suave) y **"Todos N" a la derecha en la misma fila** (`.mdi-todos-btn`, botón de texto
   discreto), con una rayita fina abajo. Ya NO es la pastilla flotante de abajo a la derecha.
-- Sin pedidos (`.mdi-empty`): sin recuadro punteado; icono en círculo gris, título 16/600 y
-  una línea 14/400, centrado con aire (72px celular, 110px PC).
+- Sin pedidos en la pantalla principal (`.mdi-empty.mdi-empty-main`): sin recuadro; un
+  **dibujo de dos tickets apilados en grises con una bolsita** (`mdiEmptyArt()`), "Sin pedidos
+  por ahora" 17/600 y una línea 14/400, **centrado a lo alto en el espacio libre**. (El usuario
+  pidió más diseño que el iconito en círculo.) El vacío de "Pedidos de hoy" sigue con el
+  iconito en círculo gris.
 - Tarjetas (`.mdi-card`): borde fino `#ECEEF2`, esquinas 12px, sin sombra y **sin rayita de
   color a la izquierda**; folio con la letra normal, nombre 15/600, productos 13/400, total
   16/700. El estado lo dice la pastilla (Nuevo ámbar, Por cobrar verde).

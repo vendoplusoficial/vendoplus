@@ -2413,6 +2413,10 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .mdi-empty-ico{ width:56px; height:56px; border-radius:50%; background:#F4F5F7; color:#8A91A3; display:flex; align-items:center; justify-content:center; margin-bottom:10px; }
   .mdi-empty-ico svg{ width:24px; height:24px; }
   .mdi-empty b{ font-size:16px; font-weight:600; }
+  /* El de la pantalla principal: dibujo de tickets y todo centrado en el espacio libre */
+  .mdi-empty-main{ min-height:calc(100dvh / var(--z, 1) - 330px); justify-content:center; padding:24px 20px; }
+  .mdi-empty-art{ width:148px; height:111px; margin-bottom:14px; }
+  .mdi-empty-main b{ font-size:17px; }
   .mdi-empty span:last-child{ font-size:14px; color:var(--ink-soft); line-height:1.55; max-width:320px; font-weight:400; }
   .mdi-foot-actions{ display:grid; grid-template-columns:1fr; gap:8px; margin-top:14px; }
   .mdi-foot-actions .btn{ padding:12px 8px; font-size:13px; background:var(--surface); }
@@ -2757,6 +2761,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     .mdi-list{ grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:10px; }
     .mdi-card{ padding:14px 16px; gap:5px; }
     .mdi-empty{ padding:110px 20px; }
+    .mdi-empty-main{ padding:24px 20px; min-height:calc(100dvh / var(--z, 1) - 300px); }
     .mdi-foot-actions{ grid-template-columns:repeat(2, max-content); }
     .mdi-foot-actions .btn{ padding:9px 13px; font-size:12.5px; }
     .mdi-meta{ font-size:12px; }
@@ -19770,12 +19775,30 @@ function mdiSectionHTML(){
       <button type="button" class="mdi-todos-btn" onclick="mdiOpenToday()">Todos <span>${deHoy.length}</span></button></div>
     ${typeof mdiCloudStatusHTML === 'function' ? mdiCloudStatusHTML() : ''}
     ${activos.length ? `<div class="mdi-list">${activos.map(o => mdiCardSimpleHTML(o, false)).join('')}</div>` : `
-      <div class="mdi-empty">
-        <span class="mdi-empty-ico">${icon('inbox')}</span>
+      <div class="mdi-empty mdi-empty-main">
+        ${mdiEmptyArt()}
         <b>Sin pedidos por ahora</b>
         <span>Cuando un cliente pida desde tu Tienda digital, aparecerá aquí.</span>
       </div>`}
   `;
+}
+/* Dibujo de "sin pedidos": dos tickets apilados en grises, con una bolsita de la tienda */
+function mdiEmptyArt(){
+  return `<svg class="mdi-empty-art" viewBox="0 0 160 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <ellipse cx="80" cy="110" rx="50" ry="5" fill="#F1F2F5"/>
+    <g transform="rotate(-8 64 58)">
+      <path d="M38 20h52v74l-6.5-4-6.5 4-6.5-4-6.5 4-6.5-4-6.5 4-6.5-4-7 4z" fill="#F4F5F7" stroke="#DADDE4" stroke-width="2" stroke-linejoin="round"/>
+    </g>
+    <path d="M62 16h56v80l-7-4.3-7 4.3-7-4.3-7 4.3-7-4.3-7 4.3-7-4.3-7 4.3z" fill="#fff" stroke="#C9CDD6" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="72" y="28" width="22" height="5" rx="2.5" fill="#D5D9E1"/>
+    <rect x="72" y="42" width="36" height="4" rx="2" fill="#E6E8ED"/>
+    <rect x="72" y="52" width="30" height="4" rx="2" fill="#E6E8ED"/>
+    <rect x="72" y="62" width="34" height="4" rx="2" fill="#E6E8ED"/>
+    <path d="M72 76h36" stroke="#E6E8ED" stroke-width="2" stroke-dasharray="3 3"/>
+    <circle cx="118" cy="82" r="15" fill="#fff" stroke="#C9CDD6" stroke-width="2"/>
+    <path d="M112 79h12l-1 9h-10z" stroke="#8A91A3" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M115 79v-1.5a3 3 0 0 1 6 0V79" stroke="#8A91A3" stroke-width="1.8" stroke-linecap="round"/>
+  </svg>`;
 }
 /* Si el pedido se abrió desde "Pedidos de hoy", al cerrarlo se regresa ahí */
 let mdiFromToday = false, mdiTodayY = 0;
