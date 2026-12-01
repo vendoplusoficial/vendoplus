@@ -1820,8 +1820,9 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     .vz-det::-webkit-scrollbar{ display:none; }
     .vz-fs-in.vz-det-in{ max-width:none; height:auto; display:block; padding:28px 48px 40px; }
     .vz-det-in > .vz-fs-top{ margin-bottom:10px; }
-    .vz-det-body{ columns:440px 3; column-gap:28px; }
-    .vz-det-sec{ break-inside:avoid; display:flow-root; padding-bottom:22px; }
+    .vz-det-body{ columns:600px 3; column-gap:32px; }
+    .vz-det-body .stat-grid{ grid-template-columns:repeat(2, minmax(0,1fr)) !important; }
+    .vz-det-sec{ break-inside:avoid; display:flow-root; padding-bottom:22px; min-width:0; overflow:hidden; }
     /* Sin ventas: solo hay un apartado (el aviso). Sin columnas y centrado en la pantalla */
     .vz-det-body:has(> .vz-det-sec:only-child){ columns:auto; min-height:calc(100dvh / var(--z, 1) - 160px); display:flex; align-items:center; justify-content:center; }
     .vz-det-body > .vz-det-sec:only-child{ width:100%; max-width:560px; text-align:center; }
@@ -12571,8 +12572,15 @@ function openStatsDetail(){
      columnas sin partirse; en celular no cambia nada */
   try{
     const body = el.querySelector('.vz-det-body');
+    const pc = window.matchMedia && matchMedia('(min-width:1100px)').matches;
     let sec = null;
     Array.from(body.children).forEach(ch => {
+      /* En PC las dos donas que vienen juntas (.vz-pair) se separan: cada una es su propio
+         apartado (juntas no cabían en una columna y se encimaban en la de al lado) */
+      if(pc && ch.classList.contains('vz-pair')){
+        Array.from(ch.children).forEach(k => { const s2 = document.createElement('div'); s2.className = 'vz-det-sec'; while(k.firstChild) s2.appendChild(k.firstChild); body.insertBefore(s2, ch); });
+        ch.remove(); sec = null; return;
+      }
       if(!sec || ch.classList.contains('section-title')){ sec = document.createElement('div'); sec.className = 'vz-det-sec'; body.insertBefore(sec, ch); }
       sec.appendChild(ch);
     });

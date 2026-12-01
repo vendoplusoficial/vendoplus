@@ -653,7 +653,9 @@ el usuario dijo que se confundía con lo de adentro. Bordes finos, esquinas 12px
   de abajo (`#view` con `padding-bottom:18px`), así las fotos y "Tu equipo" llegan casi al borde
   de la pantalla sin scroll (el usuario pidió "bajarlo un poco más").
 - **Estadísticas detalladas (`#vzDet`) en PC:** a todo lo ancho, sin la barra del scroll, y los
-  apartados en **columnas** (`.vz-det-body{ columns:440px 3 }`: 2 o 3 según la pantalla).
+  apartados en **columnas** (`.vz-det-body{ columns:600px 3 }`: 2 en laptop, 3 en pantalla muy
+  grande), indicadores de 2 en 2, y en PC las dos donas de `.vz-pair` se separan en dos
+  apartados (juntas se salían de la columna y se encimaban: el usuario dijo "se ve todo acumulado").
   `openStatsDetail` mete cada título con lo que va debajo en un `.vz-det-sec` (`break-inside:
   avoid`, no se parte entre columnas). En celular esas cajas no tienen estilo: se ve igual.
   Sin ventas (solo el aviso "Sin ventas hoy…"): `.vz-det-body:has(> .vz-det-sec:only-child)` va
