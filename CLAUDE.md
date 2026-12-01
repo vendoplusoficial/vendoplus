@@ -583,6 +583,6 @@ se ve igual que antes). `openCashCutSheet`:
 - **Derecha con su propio scroll** (`.ccs-right`): Vendido / Efectivo / Tarjeta, Movimientos
   de caja y Cortes anteriores. La hoja mide fijo (`min(720px, 86vh)`, 960px de ancho) y solo
   se desliza la derecha. "Listo" se esconde en PC (está la X).
-- **El botón del reloj** (`.cash-hero-hist` → `cashHistBtn()`): en PC abre **solo el historial**
-  (`openCashHistory`, "Historial de cortes" con `cutsTabHTML()`); en celular sigue abriendo
-  la hoja de Corte completa.
+- **El botón del reloj** (`.cash-hero-hist` → `cashHistBtn()`): abre **solo el historial**
+  (`openCashHistory`, "Historial de cortes" con `cutsTabHTML()`), **en PC y en celular** (el
+  usuario lo pidió también en Android).

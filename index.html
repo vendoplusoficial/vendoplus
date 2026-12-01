@@ -23848,12 +23848,8 @@ function openCashCutSheet(){
     <button type="button" class="btn ghost block ccs-listo" style="margin-top:18px;" onclick="closeModal()">Listo</button>
   `, { dismissible:true });
 }
-/* El botón del reloj (historial): en PC abre SOLO el historial de cortes; en celular
-   sigue abriendo la hoja de Corte completa, como antes. */
-function cashHistBtn(){
-  if(window.matchMedia && matchMedia('(min-width:1100px)').matches) openCashHistory();
-  else openCashCutSheet();
-}
+/* El botón del reloj (historial): abre SOLO el historial de cortes, en PC y en celular */
+function cashHistBtn(){ openCashHistory(); }
 function openCashHistory(){
   openModal(`
     <div class="sheet-header">
