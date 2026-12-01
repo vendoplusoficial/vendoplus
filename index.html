@@ -4989,7 +4989,8 @@ body[data-section="account"] #view .acc-ico svg{ color:#5B6275 !important; }
   .sp-head-btns .sp-pausa{ position:relative; }
   .sp-badge{ position:absolute; top:-4px; right:-4px; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:#E5484D; color:#fff;
     font:700 11px/18px var(--sans); font-style:normal; text-align:center; box-shadow:0 0 0 2px #fff; }
-  .sp-card .cart-list{ flex:0 1 auto; min-height:0; overflow-y:auto; }
+  .sp-card .cart-list{ flex:0 1 auto; min-height:0; overflow-y:auto; scrollbar-width:none; }
+  .sp-card .cart-list::-webkit-scrollbar{ display:none; }
   .sp-card .cart-item{ display:grid; grid-template-columns:56px auto 1fr auto; grid-template-areas:"photo info info info" "photo qty . sub"; align-items:center; gap:8px 12px; padding:14px 0; border-bottom:1px solid #F0F1F4; }
   .sp-card .cart-item-photo{ grid-area:photo; width:56px; height:56px; border-radius:8px; overflow:hidden; background:#F4F5F7; display:flex; align-items:center; justify-content:center; cursor:pointer; align-self:center; }
   .sp-card .cart-item-photo img{ width:100%; height:100%; object-fit:cover; display:block; }
@@ -30241,7 +30242,10 @@ function cartSanitize(){
     var qtys = cart.map(function(c){ return c.qty; });
     var calma = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     function brillo(el, ms){ el.animate([{ backgroundColor:'#E8F6EE' }, { backgroundColor:'rgba(232,246,238,0)' }], { duration:ms, easing:'ease-out' }); }
+    var lista = panel.querySelector('.cart-list'), verEste = null;
     panel.querySelectorAll('.cart-item').forEach(function(el, i){
+      var j0 = keys[i] ? fxKeys.indexOf(keys[i]) : 0;
+      if(keys[i] && (j0 < 0 || fxQty[j0] !== qtys[i])) verEste = el;
       if(!keys[i] || !el.animate || calma) return;
       var j = fxKeys.indexOf(keys[i]);
       if(j < 0){
@@ -30249,6 +30253,15 @@ function cartSanitize(){
         brillo(el, 1400);
       }else if(fxQty[j] !== qtys[i]) brillo(el, 900);
     });
+    /* Cuando ya no caben, el total y los botones se quedan abajo y la lista se recorre
+       (sin barra) para que se vea el producto que se acaba de agregar o cambiar */
+    if(lista && verEste && lista.scrollHeight > lista.clientHeight){
+      var lr = lista.getBoundingClientRect(), er = verEste.getBoundingClientRect();
+      var dest = null;
+      if(er.bottom > lr.bottom) dest = lista.scrollTop + (er.bottom - lr.bottom) / (lr.height / lista.clientHeight || 1);
+      else if(er.top < lr.top) dest = lista.scrollTop - (lr.top - er.top) / (lr.height / lista.clientHeight || 1);
+      if(dest != null){ try{ lista.scrollTo({ top:dest, behavior: calma ? 'auto' : 'smooth' }); }catch(e){ lista.scrollTop = dest; } }
+    }
     if(cart.length && !fxHad && card) card.classList.add('vp-enter');
     if(!cart.length && fxHad && card) card.classList.add('vp-empty-in');
     fxKeys = keys; fxQty = qtys; fxHad = cart.length > 0;
@@ -30462,6 +30475,10 @@ function cartSanitize(){
   function itemEl(i){ var all = document.querySelectorAll('.cart-list .cart-item'); return all[i] || null; }
   function collapse(el, done){
     if(!el || el.__out || !el.animate){ done(); return; }
+    /* Al terminar se quita la animación: el panel de PC reusa el mismo renglón para el
+       producto de abajo y, si se quedaba "invisible", ese producto desaparecía. */
+    var fin = done;
+    done = function(){ fin(); try{ a.cancel(); }catch(e){} el.style.overflow = ''; el.style.pointerEvents = ''; el.__out = false; };
     el.__out = true;
     var h = el.offsetHeight;
     el.style.overflow = 'hidden'; el.style.pointerEvents = 'none';
@@ -30469,7 +30486,8 @@ function cartSanitize(){
       { height:h + 'px', opacity:1, transform:'translateX(0)', paddingTop:getComputedStyle(el).paddingTop, paddingBottom:getComputedStyle(el).paddingBottom },
       { height:'0px', opacity:0, transform:'translateX(36px)', paddingTop:'0px', paddingBottom:'0px' }
     ], { duration:300, easing:'cubic-bezier(.4,0,.2,1)', fill:'forwards' });
-    a.onfinish = done; setTimeout(function(){ if(el.__out === true){ el.__out = 2; done(); } }, 420);
+    var una = false; function listo(){ if(una) return; una = true; done(); }
+    a.onfinish = listo; setTimeout(listo, 420);
   }
   function once(fn){ var d = false; return function(){ if(d) return; d = true; fn(); }; }
   var _rm = window.removeLine;

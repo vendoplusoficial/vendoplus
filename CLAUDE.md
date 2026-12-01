@@ -445,6 +445,12 @@ rectángulo): **todo eso quedó descartado** por esta última petición. Solo PC
   redibujar) hace que el renglón nuevo aparezca suave (260 ms, baja 6 px) y se ilumine en
   verde clarito que se apaga solo (1.4 s); si solo subió la cantidad, solo se ilumina
   (0.9 s). Sin rebotes en el total ni en los botones. En celular el vuelo sigue igual.
+  **Muchos productos:** el total y los botones se quedan fijos abajo y la lista se recorre
+  sola (sin barra de scroll) hasta el producto que se acaba de agregar o cambiar (`spFx`).
+  **OJO al borrar:** `collapse()` (animación de salida del renglón, con `fill:forwards`)
+  cancela su animación al terminar. Como el panel reusa los renglones con `morphHTML`, si
+  la animación se quedaba, el producto de abajo heredaba el renglón invisible y
+  "desaparecía". No quites ese `a.cancel()`.
   En PC las primeras 16 fotos del catálogo se piden y decodifican junto con la
   pantalla (`loading="eager" decoding="sync"`); las demás, y TODAS en celular, siguen en `lazy`.
 - **El usuario pidió: "no me toques nada del celular, ahorita solo es de PC".** Todo lo
