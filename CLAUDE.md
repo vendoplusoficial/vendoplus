@@ -533,3 +533,7 @@ editar producto en PC sigue a pantalla completa sin esquinas. En celular nada ca
 también (lo pidió con "Más opciones"): listas `.acc-list`, tarjetas, avisos, buscador,
 opciones y fotos con 10px; los cuadritos de icono (`.acc-ico`…) con 8px; listas y tarjetas
 sin sombra.
+
+## PC: botón verde "Agregar" de Inventarios sin sombra (1 dic 2026)
+Solo PC: `.fab-row .btn.primary{ box-shadow:none; }` (el verde de arriba junto a Categorías
+y Escanear). No le regreses la sombra verde.
