@@ -645,3 +645,8 @@ tarjeta horizontal** (`.sth-card:only-child`): imagen a la izquierda (cover) y t
 Activo/Desactivado y texto a la derecha, igual que la portada de la Tienda digital. Abajo
 sigue el **renglón chico de Stripe con su icono** (el usuario lo quiere chico). Bordes finos,
 esquinas 12px, sin sombra. Si algún día se prende NFC (2 tarjetas) quedan en dos columnas.
+- **"Pago en tu Tienda digital" (`stHubMenuHTML`) en PC, SIN scroll:** imagen más chica a la
+  izquierda (`.sth-sub-grid`, alto máx. el de la pantalla menos el encabezado), **sin el
+  contorno verde** y **sin la franja "Activado"** (`.sth-estado` oculto: el apagador de arriba ya
+  lo dice); a la derecha **"Cómo funciona" con los 4 pasos** (`stPasosLadoHTML`, de `ST_PASOS`) y
+  por eso en PC se oculta el botón "Ver pasos para usarlo". En celular todo sigue igual.
