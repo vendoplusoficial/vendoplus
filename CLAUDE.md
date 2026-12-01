@@ -656,3 +656,5 @@ el usuario dijo que se confundía con lo de adentro. Bordes finos, esquinas 12px
   apartados en **columnas** (`.vz-det-body{ columns:440px 3 }`: 2 o 3 según la pantalla).
   `openStatsDetail` mete cada título con lo que va debajo en un `.vz-det-sec` (`break-inside:
   avoid`, no se parte entre columnas). En celular esas cajas no tienen estilo: se ve igual.
+  Sin ventas (solo el aviso "Sin ventas hoy…"): `.vz-det-body:has(> .vz-det-sec:only-child)` va
+  sin columnas y el aviso **centrado en la pantalla** (antes se iba pegado a la izquierda).

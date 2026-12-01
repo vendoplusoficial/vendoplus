@@ -1822,6 +1822,9 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     .vz-det-in > .vz-fs-top{ margin-bottom:10px; }
     .vz-det-body{ columns:440px 3; column-gap:28px; }
     .vz-det-sec{ break-inside:avoid; display:flow-root; padding-bottom:22px; }
+    /* Sin ventas: solo hay un apartado (el aviso). Sin columnas y centrado en la pantalla */
+    .vz-det-body:has(> .vz-det-sec:only-child){ columns:auto; min-height:calc(100dvh / var(--z, 1) - 160px); display:flex; align-items:center; justify-content:center; }
+    .vz-det-body > .vz-det-sec:only-child{ width:100%; max-width:560px; text-align:center; }
     .vz-det-body .vz-det-sec > .section-title{ margin-top:0; }
     .vz-det-body .card, .vz-det-body .stat-card{ border-radius:12px; box-shadow:none; }
   }
