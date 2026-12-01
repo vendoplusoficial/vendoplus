@@ -499,3 +499,9 @@ de `h1.page-title`, `.section-title` y `.vp-pf .sheet-header h2` (Editar / Agreg
 y `p.page-sub` ya no lleva el margen de 17px que lo alineaba con la rayita. No los regreses.
 La rayita de `.dm-title` ("Nuestro menú", en la página que ve el CLIENTE, con el color del
 negocio) se dejó igual.
+
+## Caja abierta de otro día: SIN el aviso rojo (1 dic 2026)
+El usuario pidió quitar (PC y celular) el aviso rojo "Esta caja es de ayer · Para vender hoy,
+haz su corte y abre la caja de hoy" de Caja y corte. "Cerrar caja" sigue haciendo el corte de
+la caja vieja (`cashCloseOld`) y al intentar vender sigue saliendo lo de hacer el corte. No
+regreses el aviso.

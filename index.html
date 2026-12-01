@@ -23585,13 +23585,7 @@ function renderCash(){
   const sum = cashSummary(sess);
   const vieja = cashIsStale(sess);
   return head + `
-    ${vieja ? `
-      <button class="alert-card danger" style="margin-top:12px; width:100%;" onclick="${puede ? 'cashCloseOld()' : "toast('Pídele al Dueño o al Administrador que haga el corte')"}">
-        <span class="alert-ico">${icon('alert')}</span>
-        <span class="alert-txt"><span class="alert-title">Esta caja es ${cashDayName(sess.openedAt)}</span><span class="alert-sub">Para vender hoy, haz su corte y abre la caja de hoy.</span></span>
-        <span class="acc-chev">${icon('chevronRight')}</span>
-      </button>` : ''}
-    <div class="cash-hero open"${vieja ? ' style="margin-top:12px;"' : ''}>
+    <div class="cash-hero open">
       <span class="cash-hero-ico">${icon('cashbox')}</span>
       <div class="cash-hero-txt">
         <span>Caja abierta</span>
