@@ -5012,8 +5012,8 @@ body[data-section="account"] #view .acc-ico svg{ color:#5B6275 !important; }
   body.sale-panel-on .sale-panel{ display:block; position:fixed; top:0; right:0; bottom:0; z-index:30; padding:0; }
   .sp-card{ height:100%; background:#fff; box-shadow:-1px 0 0 #F0F1F4; padding:18px 20px 18px; display:flex; flex-direction:column; overflow:hidden; }
   /* Los dos paneles de la derecha: el encabezado en la misma fila que el usuario de arriba.
-     (Va con .sale-panel / .inv-panel porque .sp-card también es la tarjeta del pago con Stripe) */
-  .sale-panel .sp-card, .inv-panel .sp-card{ padding:32px 20px 18px; }
+     (Va con .sale-panel porque .sp-card también es la tarjeta del pago con Stripe) */
+  .sale-panel .sp-card{ padding:32px 20px 18px; }
   .sp-card > .sheet-header{ flex:none; display:flex; align-items:center; justify-content:space-between; padding:2px 0 16px; margin:0; border-bottom:1px solid #F0F1F4; }
   .sp-card > .sheet-header h2{ font-size:19px; font-weight:700; letter-spacing:0; }
   /* Mismo alto con o sin botoncitos: así la rayita queda a la altura de la de arriba */
@@ -5069,18 +5069,18 @@ body[data-section="account"] #view .acc-ico svg{ color:#5B6275 !important; }
   body.sale-panel-on .topbar-index{ right:0; }
 }
 
-/* ===== Inventarios en PC: tabla con columnas + panel de detalle a la derecha =====
+/* ===== Inventarios en PC: tabla con columnas a todo lo ancho =====
    Columnas: foto y nombre, categoría, stock, stock mínimo, costo, precio y
-   activo / acciones. Al tocar un renglón se ve todo del producto a la derecha. */
-.inv-panel, .inv-thead, .prod-row .pr-col{ display:none; }
+   activo / acciones. Sin panel de detalle (el usuario lo quitó): la tabla
+   ocupa toda la pantalla. */
+.inv-thead, .prod-row .pr-col{ display:none; }
 @media (min-width:1100px){
-  body.inv-panel-on .inv-panel{ display:block; position:fixed; top:0; right:0; bottom:0; width:380px; z-index:30; }
-  body.inv-panel-on .app{ padding-right:380px; }
-  .inv-thead{ display:grid; grid-template-columns:44px minmax(0,1fr) 112px 64px 76px 80px 88px 44px 108px; gap:10px; align-items:center;
+  body[data-section="products"] #view, body[data-section="products"] .app > .topbar{ max-width:none !important; }
+  .inv-thead{ display:grid; grid-template-columns:44px minmax(0,1fr) minmax(112px,.55fr) minmax(70px,.3fr) minmax(84px,.3fr) minmax(88px,.32fr) minmax(96px,.32fr) 44px 108px; gap:14px; align-items:center;
     padding:0 14px 8px 17px; margin:18px 0 0; border-bottom:1px solid #E8EAF0; font-size:12px; font-weight:600; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.3px; }
   .inv-thead span:first-child{ grid-column:span 2; }
   .inv-thead .n{ text-align:right; } .inv-thead .a{ grid-column:span 2; text-align:right; }
-  body[data-section="products"] #view .prod-row{ display:grid; grid-template-columns:44px minmax(0,1fr) 112px 64px 76px 80px 88px 44px 108px; gap:10px; cursor:pointer;
+  body[data-section="products"] #view .prod-row{ display:grid; grid-template-columns:44px minmax(0,1fr) minmax(112px,.55fr) minmax(70px,.3fr) minmax(84px,.3fr) minmax(88px,.32fr) minmax(96px,.32fr) 44px 108px; gap:14px;
     border-left:1px solid var(--border); }   /* sin la rayita de color a la izquierda (lo pidió el usuario) */
   body[data-section="products"] #view .prod-row .pr-price, body[data-section="products"] #view .prod-row .pr-stock{ display:none; }
   .prod-row .pr-col{ display:block; font-size:13.5px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -5091,44 +5091,6 @@ body[data-section="account"] #view .acc-ico svg{ color:#5B6275 !important; }
   .prod-row .pr-c-stock.low{ color:#9A5B00; font-weight:700; }
   .prod-row .pr-c-stock.out{ color:#B42318; font-weight:700; }
   .prod-row .pr-actions{ justify-self:end; }
-  /* Seleccionado: solo el fondo verde clarito, sin borde de color */
-  body[data-section="products"] #view .prod-row.is-sel{ background:#EAF8EF; }
-}
-/* PC más angosta (hasta 1439px): sin la columna de Categoría (cada grupo ya tiene su
-   título), para que el nombre del producto quepa */
-@media (min-width:1100px) and (max-width:1439px){
-  .inv-thead, body[data-section="products"] #view .prod-row{ grid-template-columns:44px minmax(0,1fr) 64px 76px 80px 88px 44px 108px !important; }
-  .inv-thead span:nth-child(2), .prod-row .pr-c-cat{ display:none !important; }
-}
-@media (min-width:1100px){
-  /* Panel */
-  /* Mismas medidas que el panel de Nueva venta: encabezado (.sheet-header de .sp-card y
-     botoncitos redondos .sp-head-btns), y abajo la fila .sp-more + el botón grande */
-  .ip-empty{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:6px; padding:20px 10px; }
-  .ip-empty b{ font-size:15.5px; font-weight:600; color:var(--ink); }
-  .ip-empty > span:not(.sp-empty-ico){ font-size:13.5px; line-height:1.5; color:var(--ink-soft); }
-  .ip-empty .sp-empty-ico svg{ width:24px; height:24px; }
-  /* Sin la barra gris del scroll (se sigue pudiendo deslizar si no cabe) */
-  .ip-body{ flex:1; min-height:0; overflow-y:auto; padding:18px 0 10px; scrollbar-width:none; }
-  .ip-body::-webkit-scrollbar{ display:none; }
-  .ip-photo{ width:100%; aspect-ratio:16 / 9; max-height:190px; border-radius:10px; overflow:hidden; background:#F4F5F7; display:flex; align-items:center; justify-content:center; }
-  .ip-photo img{ width:100%; height:100%; object-fit:cover; display:block; }
-  .ip-photo svg{ width:44px; height:44px; }
-  .ip-name{ font-size:20px; font-weight:700; color:var(--ink); margin:16px 0 8px; line-height:1.25; }
-  .ip-tags{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
-  .ip-cat, .ip-state{ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; padding:4px 10px; border-radius:999px; background:#F2F3F6; color:#4A5164; }
-  .ip-cat i{ width:8px; height:8px; border-radius:50%; }
-  .ip-state::before{ content:''; width:7px; height:7px; border-radius:50%; background:#AEB5C4; }
-  .ip-state.on::before{ background:var(--vp-green); }
-  .ip-list{ border-top:1px solid #F0F1F4; }
-  .ip-row{ display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid #F0F1F4; font-size:14px; }
-  .ip-row span{ color:var(--ink-soft); }
-  .ip-row b{ font-weight:600; color:var(--ink); text-align:right; }
-  .ip-row b.ok{ color:var(--ink); } .ip-row b.bad, .ip-row b.out{ color:#B42318; } .ip-row b.low{ color:#9A5B00; }
-  .ip-actions{ flex:none; display:flex; flex-direction:column; gap:14px; }
-  .ip-actions .sp-more.uno{ grid-template-columns:1fr; }
-  .ip-actions .ip-del{ color:#B42318; }
-  .ip-actions .ip-edit{ width:100%; height:52px; border-radius:8px !important; font-size:16px; font-weight:600; box-shadow:none; }
 }
 
 /* ===== PC: todo un poco más chico para que quepa bien en la pantalla ===== */
@@ -12654,7 +12616,6 @@ function vpResetCuenta(){
   try{ vzFsOn = false; vzDetOn = false; ['vzFs', 'vzDet'].forEach(id => { const el = document.getElementById(id); if(el) el.remove(); }); document.body.classList.remove('vz-fs-open'); }catch(e){}
   try{ vzFsType = 0; statsPeriod = 'days'; statsSel = null; statsOrigin = 'all'; reportState = { period:'today', from:'', to:'' }; }catch(e){}
   try{ if(window.VPComandas && VPComandas.reset) VPComandas.reset(); }catch(e){}
-  try{ invSel = null; }catch(e){}
   /* Claves del aparato que guardan algo de la cuenta (no empiezan con "mesa_") */
   ['vendo_last_cat', 'vendo_ia_cache', 'cm_sync_state2', 'vp_vz_tipo'].forEach(k => { try{ localStorage.removeItem(k); }catch(e){} });
 }
@@ -12915,71 +12876,12 @@ function renderProducts(){
   `;
 }
 
-/* ---------- Inventarios en PC: tabla + panel de detalle a la derecha ----------
-   Al tocar un producto de la lista se ve todo de él a la derecha y desde ahí se
-   modifica. Sin producto elegido, el panel dice cómo usarlo. Solo PC (>=1100px):
-   en celular tocar el renglón no hace nada nuevo. */
-let invSel = null;
-function invEsPC(){ return !!(window.matchMedia && matchMedia('(min-width:1100px)').matches); }
-function invSelect(ev, id){
-  if(!invEsPC()) return;
-  if(ev && ev.target && ev.target.closest && ev.target.closest('button, label, input, a')) return;
-  invSel = (invSel === id) ? null : id;
-  render();
-}
-function invPanelHTML(){
-  const p = invSel ? DB.getProducts().find(x => x.id === invSel) : null;
-  if(!p){
-    invSel = null;
-    return `<div class="sheet-header"><div class="sheet-header-left"><h2>Detalle del producto</h2></div></div>
-      <div class="ip-empty">
-        <span class="sp-empty-ico">${icon('box')}</span>
-        <b>Selecciona un producto</b>
-        <span>Tócalo en la lista para ver sus datos<br>y modificarlo desde aquí.</span>
-      </div>`;
-  }
-  const cat = categoryOf(p.category);
-  const st = stockInfo(p);
-  const verG = can('verGanancias');
-  const puedeEditar = can('gestionarProductos');
-  const sized = hasSizes(p);
-  const cost = (p.cost != null && p.cost !== '') ? Number(p.cost) : null;
-  const gan = (!sized && verG && cost != null && Number(p.price) > 0) ? Number(p.price) - cost : null;
-  const fila = (t, v, cls) => `<div class="ip-row"><span>${t}</span><b class="${cls || ''}">${v}</b></div>`;
-  return `<div class="sheet-header">
-      <div class="sheet-header-left"><h2>Detalle del producto</h2></div>
-      <div class="sp-head-btns"><button onclick="invSelect(null, '${p.id}')" title="Cerrar" aria-label="Cerrar">${icon('close')}</button></div>
-    </div>
-    <div class="ip-body">
-      <div class="ip-photo">${p.image ? `<img src="${vpThumb(p.image)}" alt="${escapeHtml(p.name)}" decoding="async">` : `<span style="color:${escapeHtml(cat.color || '#B8C0D0')}">${icon('plate')}</span>`}</div>
-      <div class="ip-name">${escapeHtml(p.name)}</div>
-      <div class="ip-tags">
-        <span class="ip-cat"><i style="background:${escapeHtml(cat.color || '#C9CED9')}"></i>${escapeHtml(cat.name)}</span>
-        <span class="ip-state ${p.active ? 'on' : ''}">${p.active ? 'Activo' : 'Inactivo'}</span>
-      </div>
-      <div class="ip-list">
-        ${fila('Precio', sized ? 'Desde ' + formatMoney(Math.min.apply(null, p.sizes.map(s => s.price))) + ' · ' + p.sizes.length + ' tamaños' : formatMoney(p.price) + mdUnitSuffix(p))}
-        ${verG ? fila('Costo', cost != null ? formatMoney(cost) : '—') : ''}
-        ${gan != null ? fila('Ganancia', formatMoney(gan) + (Number(p.price) > 0 ? ' · ' + Math.round(gan / Number(p.price) * 100) + '%' : ''), gan >= 0 ? 'ok' : 'bad') : ''}
-        ${fila('Stock', st.control ? fmtStock(p, st.stock) : 'Sin control', st.control ? st.level : '')}
-        ${fila('Stock mínimo', st.control ? fmtStock(p, st.min) : '—')}
-        ${p.sku ? fila('Código', escapeHtml(p.sku)) : ''}
-      </div>
-    </div>
-    ${puedeEditar ? `<div class="ip-actions">
-      <div class="sp-more ${st.control ? '' : 'uno'}">
-        ${st.control ? `<button onclick="openStockForm('${p.id}')">Existencias</button>` : ''}
-        <button class="ip-del" onclick="deleteProduct('${p.id}')">Eliminar</button>
-      </div>
-      <button class="btn white block ip-edit" onclick="openProductForm('${p.id}')">${icon('edit')} Modificar producto</button>
-    </div>` : ''}`;
-}
 function renderProdRow(p, cat){
   const st = stockInfo(p);
   const puedeEditar = can('gestionarProductos');
   const wp = Number(p.wholesalePrice), wm = Number(p.wholesaleMin);
   return `
-    <div class="prod-row ${invSel === p.id ? 'is-sel' : ''}" data-pid="${p.id}" onclick="invSelect(event, '${p.id}')">
+    <div class="prod-row" data-pid="${p.id}">
       <div class="pr-photo">
         ${p.image ? `<img src="${vpThumb(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async">` : `<span style="color:${cat.color}">${icon('plate')}</span>`}
       </div>
@@ -30383,33 +30285,6 @@ function cartSanitize(){
     if(!cart.length){ closeModal(); toast('El carrito está vacío', { icon:icon('alert'), subtitle:'Agrega productos para poder cobrar' }); render(); return; }
     return _cobro.apply(this, arguments);
   };
-  pintar();
-})();
-</script>
-<script id="vp-inv-panel">
-/* =========================================================
-   INVENTARIOS EN PC: PANEL DE DETALLE A LA DERECHA
-   Se pinta junto con la pantalla (solo cambia lo que cambió).
-========================================================= */
-(function(){
-  var app = document.querySelector('.app');
-  if(!app) return;
-  var mq = window.matchMedia('(min-width:1100px)');
-  var panel = document.createElement('aside');
-  panel.className = 'inv-panel no-print';
-  panel.id = 'invPanel';
-  app.appendChild(panel);
-  function activo(){ return mq.matches && currentView === 'products' && !document.body.classList.contains('dm-mode') && DB.getProducts().length > 0; }
-  function pintar(){
-    var on = activo();
-    document.body.classList.toggle('inv-panel-on', on);
-    if(!on){ if(panel.innerHTML) panel.innerHTML = ''; return; }
-    var html = '<div class="sp-card ip-card">' + invPanelHTML() + '</div>';
-    if(!panel.firstChild) panel.innerHTML = html; else morphHTML(panel, html);
-  }
-  var _render = render;
-  render = function(){ var r = _render.apply(this, arguments); try{ pintar(); }catch(e){} return r; };
-  try{ mq.addEventListener('change', function(){ pintar(); }); }catch(e){ try{ mq.addListener(pintar); }catch(_){} }
   pintar();
 })();
 </script>

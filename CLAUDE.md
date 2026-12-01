@@ -399,8 +399,7 @@ rectángulo): **todo eso quedó descartado** por esta última petición. Solo PC
   el diseño de Nueva venta: **fondo blanco** (también el encabezado), el encabezado con
   "NVO Plus" y el usuario **en la misma fila** en todas, y los buscadores **gris clarito
   sin borde** (`#F4F5F7`). **Sin la barra de scroll de la página** a la derecha (ni al
-  deslizar): el usuario la pidió quitar; se desliza igual con ruedita/touchpad/teclado. Los dos paneles de la derecha (Nueva venta y Detalle del
-  producto) tienen su título en la misma fila que el usuario y la rayita del encabezado a la
+  deslizar): el usuario la pidió quitar; se desliza igual con ruedita/touchpad/teclado. El panel de la derecha de Nueva venta tiene su título en la misma fila que el usuario y la rayita del encabezado a la
   altura de la de arriba (`padding-top:32px` en `.sale-panel .sp-card, .inv-panel .sp-card`;
   el encabezado mide igual con o sin botoncitos). Si cambias márgenes, revisa que cuadre.
 - **Buscador de Nueva venta** gris clarito a todo lo ancho, sin borde; los botones de
@@ -458,30 +457,22 @@ rectángulo): **todo eso quedó descartado** por esta última petición. Solo PC
   de este diseño va dentro de `@media (min-width:1100px)` o detrás de `matchMedia` de PC.
   No cambies nada que se vea o se comporte distinto en celular sin que lo pida.
 
-## Inventarios en PC: tabla + panel de detalle (1 dic 2026)
-Solo PC (`min-width:1100px`); en celular nada cambia (tocar el renglón no hace nada nuevo:
-`invSelect` se sale si no es PC, y las columnas `.pr-col` / `.inv-thead` van ocultas).
+## Inventarios en PC: tabla a todo lo ancho, SIN panel de detalle (1 dic 2026)
+Solo PC (`min-width:1100px`); en celular nada cambia (las columnas `.pr-col` / `.inv-thead`
+van ocultas).
 - Cada renglón (`renderProdRow`) muestra en columnas: **foto, nombre, categoría, stock,
-  stock mínimo, costo y precio**, y al final el switch de activo y las acciones. Arriba,
-  los títulos de las columnas (`.inv-thead`). En PC angosta (1100–1439px) se esconde la
-  columna Categoría para que quepa el nombre (cada grupo ya tiene su título). La columna de costo dice "—" si el usuario
-  no puede ver ganancias. Stock en amarillo si quedan pocos, en rojo si se acabó.
-- **Panel derecho "Detalle del producto"** (`invPanelHTML`, script `vp-inv-panel`, como el
-  de Nueva venta, 380px, `body.inv-panel-on`): sin producto elegido dice "Selecciona un
-  producto"; al tocar un renglón (`invSelect`, se marca en verde) muestra la foto grande,
-  nombre, categoría, Activo/Inactivo, precio, costo, ganancia, stock, stock mínimo y
-  código, y abajo una fila **"Existencias | Eliminar"** (`.sp-more`) y el botón grande
-  **Modificar producto** (abre `openProductForm`). **Debe medir y verse IGUAL que el panel
-  de Nueva venta** (lo pidió el usuario): mismo `.sp-card`, mismo encabezado con botoncitos
-  redondos (`.sp-head-btns`, la X va ahí) y misma forma abajo (fila `.sp-more` + botón de
-  52px). Si cambias uno de los dos paneles, cambia el otro igual.
-  Tocar el mismo renglón o la X lo deselecciona. El panel **no muestra la barra
-  gris del scroll** (el usuario no la quiere) y la foto mide máx. 190px de alto. `invSel` se olvida en `vpResetCuenta()`.
-- **Pocos verdes** (lo pidió el usuario: "veo muchos colores verde"): en PC los renglones
-  van **sin la rayita de color** a la izquierda, el seleccionado va con **fondo verde clarito
-  y SIN borde** (se probó en gris con borde y no le gustó),
-  "Activo" es una pastilla gris con puntito verde, la ganancia va en negro y "Modificar
-  producto" es un botón **blanco** (`.btn.white`, lo pidió así después de verlo oscuro). Los switches siguen verdes.
+  stock mínimo, costo y precio**, y al final el switch de activo y las acciones (existencias,
+  editar, eliminar). Arriba, los títulos de las columnas (`.inv-thead`). La columna de costo
+  dice "—" si el usuario no puede ver ganancias. Stock en amarillo si quedan pocos, en rojo
+  si se acabó.
+- **El panel derecho "Detalle del producto" se QUITÓ** (lo pidió el usuario): se borraron
+  `invPanelHTML`, `invSelect`, `invSel`, el script `vp-inv-panel` y los estilos `.inv-panel` /
+  `.ip-*`. Tocar un renglón ya no hace nada. No lo vuelvas a poner.
+- **La tabla ocupa toda la pantalla**: en Inventarios la vista y el encabezado van sin ancho
+  máximo (`max-width:none`) y las columnas crecen proporcionalmente (`minmax(...fr)`). La
+  columna Categoría se ve siempre (ya no se esconde en PC angosta).
+- **Pocos verdes** (lo pidió el usuario): en PC los renglones van **sin la rayita de color**
+  a la izquierda. Los switches siguen verdes.
 - **Inventarios ya no tiene el aviso amarillo/naranja "Te queda poco de N productos"**, ni
   en PC ni en celular (el usuario lo quitó en los dos). Se quitó la llamada a
   `stockWarningCardHTML()` en `renderProducts`; la función se queda porque la usa la vieja
