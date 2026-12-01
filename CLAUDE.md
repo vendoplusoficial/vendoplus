@@ -523,9 +523,10 @@ PC y celular. En la hoja "Cerrar caja" (`openCashCut('Z')`), la tarjeta "Debe ha
 efectivo" (`.pay-due.cc-due`) va **blanca con borde gris**. El botón "Cerrar caja" se probó
 gris clarito y **el usuario pidió regresarlo a azul marino** (`.btn.dark`). No lo cambies.
 
-## PC: ventanitas más cuadradas y sin brillo en las casillas (1 dic 2026)
-Solo PC (bloque "PC: ventanitas … más cuadradas"). Las `.modal-sheet.modal-card` (Poner en
-espera y todas las de `askConfirm`) van con esquinas de 12px; icono, casillas y botones con
-8px (medio cuadrados, no pastilla) y los botones sin sombra. Al escribir en una casilla ya
-NO sale el brillo verde alrededor (`box-shadow:none` en los `:focus`), solo el borde verde.
-En celular nada cambió.
+## PC: todas las hojas y ventanitas más cuadradas, sin brillo en las casillas (1 dic 2026)
+Solo PC (bloque "PC: todas las hojas y ventanitas más cuadradas"). Empezó con "Poner en
+espera" y el usuario pidió el mismo estilo en todas: toda `.modal-sheet` (y `askConfirm`)
+va con esquinas de 12px; icono, casillas, botones, "Debe haber", nota y ticket con 8–10px
+(medio cuadrados, no pastilla) y los botones sin sombra. Al escribir en una casilla NO sale
+el brillo verde alrededor (`box-shadow:none` en los `:focus`), solo el borde verde. Agregar /
+editar producto en PC sigue a pantalla completa sin esquinas. En celular nada cambió.
