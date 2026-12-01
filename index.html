@@ -6033,24 +6033,26 @@ html.sth-sin-scroll .view{ padding-bottom:0 !important; }
 }
 .md-intro .md-intro-go{ height:52px; margin-top:6px; }
 .md-intro .sth-list li svg{ color:var(--vp-green, #16C15B); }
-/* PC: portada de la Tienda digital a todo lo ancho, en cualquier tamaño de pantalla.
-   Foto a la izquierda siempre llena (cover, sin franjas), texto a la derecha con aire y un
-   botón de tamaño normal (no la barra verde gigante). Celular igual que antes. */
+/* PC: portadas "Activa tu Tienda digital" y "Conecta tu cuenta de Stripe" (las dos son
+   .sth-connect) a todo lo ancho, en cualquier tamaño de pantalla. Foto a la izquierda siempre
+   llena (cover, sin franjas), texto a la derecha con aire y un botón de tamaño normal (no la
+   barra gigante verde o morada). Celular igual que antes. */
 @media (min-width:1100px){
-  .sth:has(.md-intro){ max-width:none; }
+  .sth:has(.sth-connect){ max-width:none; }
   /* Sin el ancho máximo de la página: en pantallas grandes no queda una isla en medio */
-  body:has(.md-intro) #view, body:has(.md-intro) .app > .topbar{ max-width:none !important; }
-  .sth-connect.md-intro{ grid-template-columns:minmax(0,1.15fr) minmax(380px,1fr); align-items:stretch; border-radius:12px; border-color:#ECEEF2; }
-  .sth-connect.md-intro .sth-art{ height:100%; min-height:340px; }
-  .sth-connect.md-intro .sth-art img{ object-fit:cover; }
-  .md-intro .sth-connect-b{ padding:clamp(28px, 4vw, 64px); gap:16px; justify-content:center; }
-  .md-intro .sth-connect-b h2{ font-size:clamp(24px, 2vw, 32px); font-weight:700; letter-spacing:-.4px; }
-  .md-intro .sth-connect-b > p:not(.sth-nota){ font-size:15.5px; font-weight:400; line-height:1.55; max-width:460px; }
-  .md-intro .sth-list{ gap:10px; margin-top:4px; }
-  .md-intro .sth-list li{ font-size:15px; font-weight:500; }
-  .md-intro .sth-list li svg{ width:18px; height:18px; }
-  body .md-intro .btn.md-intro-go{ align-self:flex-start; width:auto; height:46px !important; padding:0 26px; margin-top:10px; border-radius:8px; box-shadow:none; font-size:15px; font-weight:600; }
-  .md-intro .sth-nota{ font-size:13px !important; font-weight:400; }
+  body:has(#view .sth-connect) #view, body:has(#view .sth-connect) .app > .topbar{ max-width:none !important; }
+  .sth-connect{ grid-template-columns:minmax(0,1.15fr) minmax(380px,1fr); align-items:stretch; border-radius:12px; border-color:#ECEEF2; }
+  .sth-connect .sth-art{ height:100%; min-height:340px; }
+  .sth-connect .sth-art img{ object-fit:cover; }
+  .sth-connect .sth-connect-b{ padding:clamp(28px, 4vw, 64px); gap:16px; justify-content:center; }
+  .sth-connect .sth-connect-b h2{ font-size:clamp(24px, 2vw, 32px); font-weight:700; letter-spacing:-.4px; }
+  .sth-connect .sth-connect-b > p:not(.sth-nota){ font-size:clamp(15px, .85vw, 18px); font-weight:400; line-height:1.55; max-width:520px; }
+  .sth-connect .sth-list{ gap:10px; margin-top:4px; }
+  .sth-connect .sth-list li{ font-size:clamp(15px, .8vw, 17px); font-weight:500; }
+  .sth-connect .sth-list li svg{ width:18px; height:18px; }
+  body .md-intro .btn.md-intro-go, .sth-connect .sth-go{ align-self:flex-start; width:auto; height:46px !important; padding:0 26px; margin-top:10px; border-radius:8px; box-shadow:none; font-size:15px; font-weight:600; }
+  .sth-connect .sth-go .st-logo{ height:18px; }
+  .sth-connect .sth-nota{ font-size:13px !important; font-weight:400; }
 }
 .sth-connect-b{ padding:26px 26px 24px; display:flex; flex-direction:column; justify-content:center; gap:12px; }
 .sth-connect-b h2{ margin:0; font-size:22px; font-weight:800; color:var(--ink,#16213E); letter-spacing:-.3px; line-height:1.2; }

@@ -618,7 +618,7 @@ Solo PC (bloque junto a `.md-intro .md-intro-go`). A **todo lo ancho en cualquie
 foto a la izquierda **siempre llena** (`object-fit:cover`, sin franjas grises), texto a la
 derecha con aire (`clamp`), y el botón **"Activar Tienda digital" de tamaño normal** (46px,
 ancho automático, esquinas 8px, sin sombra). **El usuario NO quiere el botón verde enorme.**
-La portada de Stripe (`.sth-connect` sin `.md-intro`) no se tocó.
+La portada **"Conecta tu cuenta de Stripe"** (también `.sth-connect`) lleva el MISMO acomodo en PC, con su botón morado de tamaño normal (lo pidió después).
 
 ## Comandas en PC: áreas a la izquierda + "Tu equipo" a la derecha, SIN scroll (1 dic 2026)
 Solo PC (bloque al final de `vendo-comandas.css`, antes de "Sin Premium"). Sin el `max-width`
