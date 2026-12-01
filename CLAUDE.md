@@ -638,13 +638,12 @@ de la página (`#view` y `.topbar` con `:has(.cm-areas)` / `:has(.cm-head)`):
   tamaño normal** (44px, esquinas 8px, sin sombra; NO la pastilla verde grande), y la lista
   de personas a todo lo ancho, sin sombra.
 
-## Stripe en PC (ya enlazado): a todo lo ancho (1 dic 2026)
-Solo PC (bloque después de `.sth-row > svg`). Sin `max-width` (`.sth`, `#view`, `.topbar` con
-`:has(.sth-cards)`). Con una sola opción (NFC apagado), **"Pago en tu Tienda digital" es una
-tarjeta horizontal** (`.sth-card:only-child`): imagen a la izquierda (cover) y título, pastilla
-Activo/Desactivado y texto a la derecha, igual que la portada de la Tienda digital. Abajo
-sigue el **renglón chico de Stripe con su icono** (el usuario lo quiere chico). Bordes finos,
-esquinas 12px, sin sombra. Si algún día se prende NFC (2 tarjetas) quedan en dos columnas.
+## Stripe en PC (ya enlazado): portada sin imagen grande (1 dic 2026)
+Solo PC. **Dos opciones del mismo tamaño lado a lado** (`.sth` en grid de 2 columnas): "Pago en
+tu Tienda digital" con **miniatura chica** (132px) de su imagen, título, pastilla y texto, y
+"Stripe · Saldo, pagos…" con su logo (el renglón chico, como lo quiere el usuario). La imagen
+grande **solo va adentro** del apartado: se probó una tarjeta horizontal grande en la portada y
+el usuario dijo que se confundía con lo de adentro. Bordes finos, esquinas 12px, sin sombra.
 - **"Pago en tu Tienda digital" (`stHubMenuHTML`) en PC, SIN scroll:** imagen más chica a la
   izquierda (`.sth-sub-grid`, alto máx. el de la pantalla menos el encabezado), **sin el
   contorno verde** y **sin la franja "Activado"** (`.sth-estado` oculto: el apagador de arriba ya

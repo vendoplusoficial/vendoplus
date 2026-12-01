@@ -6108,25 +6108,29 @@ html.sth-sin-scroll .view{ padding-bottom:0 !important; }
   .sth-lado li b{ display:block; font-size:15.5px; font-weight:600; color:var(--ink); }
   .sth-lado li span{ display:block; margin-top:3px; font-size:14px; line-height:1.5; color:var(--ink-soft); }
 }
-/* PC: portada de Stripe ya enlazado a todo lo ancho, como la de la Tienda digital.
-   Con una sola opción (NFC apagado), "Pago en tu Tienda digital" es una tarjeta horizontal:
-   imagen a la izquierda y texto a la derecha. Abajo sigue el renglón chico de Stripe. */
+/* PC: portada de Stripe ya enlazado. Dos opciones del MISMO tamaño lado a lado (como un menú
+   de ajustes): "Pago en tu Tienda digital" con una miniatura chica de su imagen y "Stripe"
+   (saldo, pagos…) con su logo. La imagen grande solo va ADENTRO del apartado, para que la
+   portada y lo de adentro no se confundan (el usuario lo pidió así). */
 @media (min-width:1100px){
-  .sth:has(.sth-cards){ max-width:none; }
+  .sth:has(> .sth-cards){ max-width:none; display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); column-gap:16px; align-items:stretch; }
+  .sth:has(> .sth-cards) > :not(.sth-cards):not(.sth-row){ grid-column:1 / -1; }
   body:has(#view .sth-cards) #view, body:has(#view .sth-cards) .app > .topbar{ max-width:none !important; }
-  .sth-cards:has(> .sth-card:only-child){ grid-template-columns:1fr; }
-  .sth-cards > .sth-card:only-child{ display:grid; grid-template-columns:minmax(0,1.15fr) minmax(360px,1fr); align-items:stretch; border-radius:12px; border-color:#ECEEF2; }
-  .sth-cards > .sth-card:only-child .sth-art{ aspect-ratio:16/9; height:100%; }
-  .sth-cards > .sth-card:only-child .sth-art img, .sth-cards > .sth-card:only-child .sth-art svg{ object-fit:cover; }
-  .sth-cards > .sth-card:only-child .sth-card-b{ justify-content:center; gap:12px; padding:clamp(28px, 4vw, 64px); }
-  .sth-cards > .sth-card:only-child .sth-card-t{ gap:14px; }
-  .sth-cards > .sth-card:only-child .sth-card-t b{ flex:none; font-size:clamp(22px, 1.9vw, 30px); font-weight:700; letter-spacing:-.4px; }
-  .sth-cards > .sth-card:only-child .sth-card-b small{ font-size:15.5px; font-weight:400; line-height:1.55; max-width:440px; }
-  .sth-cards > .sth-card:only-child .sth-pill{ font-size:12.5px; font-weight:600; padding:4px 11px; }
-  @media (hover:hover){ .sth-cards > .sth-card:only-child:hover{ box-shadow:none; border-color:#DADDE4; } }
-  .sth:has(.sth-cards) .sth-row{ border-radius:12px; border-color:#ECEEF2; padding:16px 20px; }
-  .sth:has(.sth-cards) .sth-row:hover{ border-color:#DADDE4; }
-  .sth:has(.sth-cards) .sth-unlink{ border-radius:8px; }
+  .sth > .sth-cards:has(> .sth-card:only-child){ grid-template-columns:1fr; margin-top:20px; }
+  .sth > .sth-cards > .sth-card:only-child{ height:100%; flex-direction:row; align-items:center; gap:18px; padding:16px 20px 16px 16px; border-radius:12px; border-color:#ECEEF2; }
+  .sth > .sth-cards > .sth-card:only-child .sth-art{ flex:none; width:132px; aspect-ratio:16/9; height:auto; border-radius:8px; }
+  .sth > .sth-cards > .sth-card:only-child .sth-art img{ object-fit:cover; }
+  .sth > .sth-cards > .sth-card:only-child .sth-card-b{ flex:1; min-width:0; padding:0; gap:4px; }
+  .sth > .sth-cards > .sth-card:only-child .sth-card-t b{ flex:none; font-size:16px; font-weight:600; }
+  .sth > .sth-cards > .sth-card:only-child .sth-card-b small{ font-size:13.5px; font-weight:400; }
+  .sth > .sth-cards > .sth-card:only-child .sth-pill{ font-size:12px; font-weight:600; }
+  .sth > .sth-cards > .sth-card:only-child::after{ content:''; flex:none; width:8px; height:8px; border-right:2px solid #8A91A3; border-top:2px solid #8A91A3; transform:rotate(45deg); margin-right:4px; }
+  @media (hover:hover){ .sth > .sth-cards > .sth-card:hover{ box-shadow:none; border-color:#DADDE4; } }
+  .sth:has(> .sth-cards) > .sth-row{ margin-top:20px; border-radius:12px; border-color:#ECEEF2; padding:16px 20px; }
+  .sth:has(> .sth-cards) > .sth-row .sth-row-t b{ font-size:16px; font-weight:600; }
+  .sth:has(> .sth-cards) > .sth-row .sth-row-t small{ font-size:13.5px; font-weight:400; }
+  .sth:has(> .sth-cards) > .sth-row:hover{ border-color:#DADDE4; }
+  .sth:has(> .sth-cards) .sth-unlink{ border-radius:8px; }
 }
 /* Apartados (NFC y Tienda digital) */
 .sth-sub{ max-width:760px; }
