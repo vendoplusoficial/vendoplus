@@ -434,3 +434,17 @@ rectángulo): **todo eso quedó descartado** por esta última petición. Solo PC
 - **El usuario pidió: "no me toques nada del celular, ahorita solo es de PC".** Todo lo
   de este diseño va dentro de `@media (min-width:1100px)` o detrás de `matchMedia` de PC.
   No cambies nada que se vea o se comporte distinto en celular sin que lo pida.
+
+## Inventarios en PC: tabla + panel de detalle (1 dic 2026)
+Solo PC (`min-width:1100px`); en celular nada cambia (tocar el renglón no hace nada nuevo:
+`invSelect` se sale si no es PC, y las columnas `.pr-col` / `.inv-thead` van ocultas).
+- Cada renglón (`renderProdRow`) muestra en columnas: **foto, nombre, categoría, stock,
+  stock mínimo, costo y precio**, y al final el switch de activo y las acciones. Arriba,
+  los títulos de las columnas (`.inv-thead`). La columna de costo dice "—" si el usuario
+  no puede ver ganancias. Stock en amarillo si quedan pocos, en rojo si se acabó.
+- **Panel derecho "Detalle del producto"** (`invPanelHTML`, script `vp-inv-panel`, como el
+  de Nueva venta, 380px, `body.inv-panel-on`): sin producto elegido dice "Selecciona un
+  producto"; al tocar un renglón (`invSelect`, se marca en verde) muestra la foto grande,
+  nombre, categoría, Activo/Inactivo, precio, costo, ganancia, stock, stock mínimo y
+  código, y abajo **Modificar producto** (abre `openProductForm`), Existencias y Eliminar.
+  Tocar el mismo renglón o la X lo deselecciona. `invSel` se olvida en `vpResetCuenta()`.
