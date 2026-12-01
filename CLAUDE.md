@@ -421,6 +421,10 @@ rectángulo): **todo eso quedó descartado** por esta última petición. Solo PC
   numerito rojo (`.sp-badge`) si hay alguna. El usuario pidió quitar en PC la barra
   "Ventas en espera" de arriba de los productos (`.parked-bar`, en celular se queda) y el
   botón "Ver ventas en espera (N)" del panel vacío (`vacioHTML`). No los regreses.
+  **Panel vacío** (`vacioHTML`): el usuario pidió algo "más profesional" que el carrito
+  dibujado. Ahora es un icono chico de ticket en un círculo gris, "Sin productos todavía",
+  una línea de ayuda, y abajo el **Total $0.00 y Cobrar apagado** (misma forma que con
+  productos). Sin animación de rebote (solo aparece suave).
   "Guardar orden" = En espera (con mesa o comandas conserva su propio texto).
 - **Entrar y salir de Nueva venta sin brincos** (lo pidió el usuario): el panel se pinta
   con `morphHTML` (solo cambia lo que cambió, las fotos no parpadean) y al ENTRAR aparece

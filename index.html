@@ -5008,11 +5008,16 @@ body[data-section="account"] #view .acc-ico svg{ color:#5B6275 !important; }
   .sp-more button svg{ width:16px; height:16px; }
   .sp-card .cart-actions .btn.primary{ width:100%; height:52px; border-radius:8px; font-size:16px; font-weight:600; box-shadow:none; }
   .sp-card > .link-danger{ display:block; width:100%; margin-top:8px; }
-  .sp-empty{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:8px; padding:20px 10px; color:var(--ink-soft,#6B7592); }
-  .sp-empty svg{ width:150px; height:auto; margin-bottom:6px; }
-  .sp-empty b{ font-size:17px; font-weight:700; color:var(--vp-navy,#16213E); }
-  .sp-empty span{ font-size:14px; font-weight:500; }
-  .sp-empty .btn{ margin-top:12px; }
+  .sp-empty{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:6px; padding:20px 10px; }
+  .sp-empty-ico{ width:56px; height:56px; border-radius:50%; background:#F4F5F7; color:#8A91A3; display:flex; align-items:center; justify-content:center; margin-bottom:10px; }
+  .sp-empty-ico svg{ width:26px; height:26px; }
+  .sp-empty b{ font-size:15.5px; font-weight:600; color:var(--ink); }
+  .sp-empty > span:not(.sp-empty-ico){ font-size:13.5px; font-weight:400; line-height:1.5; color:var(--ink-soft,#6B7592); }
+  .sp-empty-foot{ flex:none; border-top:1px solid #F0F1F4; padding-top:16px; display:flex; flex-direction:column; gap:14px; }
+  .sp-empty-tot{ display:flex; justify-content:space-between; align-items:center; font-size:16px; color:var(--ink); }
+  .sp-empty-tot b{ font-weight:700; }
+  .sp-empty-foot .btn.primary{ height:52px; border-radius:8px !important; font-size:16px; font-weight:600; box-shadow:none; }
+  .sp-empty-foot .btn.primary:disabled{ opacity:.4; cursor:default; }
   body.sale-panel-on .topbar-index{ right:0; }
 }
 
@@ -5557,7 +5562,7 @@ input:autofill{ background-color:var(--surface, #fff) !important; }
 @media (min-width:700px){ .profile-hero, .btn.profile-edit-btn{ max-width:560px; margin-left:auto !important; margin-right:auto !important; } .btn.profile-edit-btn{ display:flex; width:100%; box-sizing:border-box; } }
 </style>
 <style id="vp-fx3-css">
-.sp-card.vp-empty-in .sp-empty{ animation:vpPop .5s cubic-bezier(.34,1.56,.64,1) both; }
+.sp-card.vp-empty-in .sp-empty{ animation:vpFadeIn .3s ease both; }
 .sp-card.vp-empty-in .sp-empty > *{ animation:vpRise .45s cubic-bezier(.22,1,.36,1) both; }
 .sp-card.vp-empty-in .sp-empty > :nth-child(2){ animation-delay:.08s; } .sp-card.vp-empty-in .sp-empty > :nth-child(3){ animation-delay:.16s; }
 </style>
@@ -30001,12 +30006,19 @@ function cartSanitize(){
   function hayProductos(){ try{ return DB.getProducts().some(function(p){ return p && p.active; }); }catch(e){ return true; } }
   function activo(){ return mq.matches && currentView === 'sale' && !document.body.classList.contains('dm-mode') && hayProductos(); }
   window.salePanelOn = activo;
-  /* Las ventas en espera solo se ven en el botoncito de pausa de arriba (con su número) */
+  /* Venta vacía: un icono chico y sobrio, y abajo el total en $0.00 con Cobrar
+     apagado (el panel tiene la misma forma con y sin productos).
+     Las ventas en espera solo se ven en el botoncito de pausa de arriba (con su número). */
   function vacioHTML(){
     return '<div class="sheet-header"><div class="sheet-header-left"><h2>Nueva venta</h2></div></div>' +
-      '<div class="sp-empty">' + illustration('cartEmpty') +
-        '<b>No tienes nada agregado en el carrito</b>' +
-        '<span>Toca un producto para agregarlo a la venta.</span>' +
+      '<div class="sp-empty">' +
+        '<span class="sp-empty-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>' +
+        '<b>Sin productos todavía</b>' +
+        '<span>Busca, escanea o toca un producto<br>para agregarlo a la venta.</span>' +
+      '</div>' +
+      '<div class="sp-empty-foot">' +
+        '<div class="sp-empty-tot"><span>Total</span><b>' + formatMoney(0) + '</b></div>' +
+        '<button class="btn primary block" disabled>Cobrar ' + formatMoney(0) + '</button>' +
       '</div>';
   }
   function pintar(){
