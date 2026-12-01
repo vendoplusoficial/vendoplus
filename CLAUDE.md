@@ -388,16 +388,22 @@ grosor, todos los productos", solo cambiando el naranja por el verde**. Antes ha
 otras cosas (sin esquinas redondas, categorías en una fila deslizable, productos en
 rectángulo): **todo eso quedó descartado** por esta última petición. Solo PC
 (`min-width:1100px`); celular y tablet no cambian.
-- **Menú lateral, SOLO dentro de Nueva venta** (210px): blanco, letra delgada gris (500,
-  14px); la sección elegida va **rellena de verde** con letra blanca y esquinas de 10px. El
-  botón para ocultar el menú va **hasta arriba** y "Mi cuenta" hasta abajo. Las reglas van
+- **Menú lateral, SOLO dentro de Nueva venta**: blanco, letra delgada gris (500); la sección
+  elegida va **rellena de verde** con letra blanca y esquinas de 10px. **Mismo ancho (248px),
+  mismas medidas y mismas posiciones que en las demás pantallas**: solo cambian los colores
+  (el usuario pidió que todo cuadre al cambiar de pantalla). Las reglas van
   con `body[data-section="sale"]`. **En las demás secciones el menú es el de siempre**
   (248px, "Nueva venta" como botón verde grande y la sección elegida en verde clarito): el
   usuario dijo que el verde relleno en otras secciones "se ve feo". No lo generalices.
-- **Sin encabezado** en Nueva venta (se esconde la `.topbar` con "NVO Plus" y Mi cuenta,
-  salvo con el menú oculto, porque ahí está el botón para abrirlo). Fondo blanco.
-- **Buscador** gris clarito a todo lo ancho, sin borde; los botones de escanear y venta
-  libre (y la mesita) van al lado, del mismo gris.
+- **TODO CUADRA ENTRE PANTALLAS** (lo pidió el usuario): Nueva venta lleva el mismo
+  encabezado (`.topbar` con "NVO Plus" y el usuario, en la misma fila que en todas), el
+  mismo fondo gris clarito (`#F5F7FB`) y los mismos márgenes que las demás. Los dos paneles
+  de la derecha (Nueva venta y Detalle del producto) tienen su título **en la misma fila
+  que el usuario** y la rayita del encabezado a la altura de la de arriba (`padding-top:32px`
+  en `.sale-panel .sp-card, .inv-panel .sp-card`; el encabezado mide igual con o sin
+  botoncitos). Si cambias márgenes de una pantalla, revisa que sigan cuadrando.
+- **Buscador** blanco con borde clarito a todo lo ancho; los botones de escanear y venta
+  libre (y la mesita) van al lado, iguales.
 - **"Productos"** (`salePcHeadHTML`) con los botones **lista / cuadros** (`saleSetVista`,
   `localStorage vp_sale_vista`, clase `body.sale-lista`). En lista los productos son
   renglones con la foto a la izquierda. **Cambiar de lista a cuadros NO redibuja la

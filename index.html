@@ -4250,28 +4250,22 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
   .sale-tools{ max-width:760px; }
 }
 /* PC, SOLO dentro de Nueva venta: el menú de la captura del usuario (30 nov 2026),
-   con verde en vez de naranja: blanco, letra delgada gris, la sección elegida
-   rellena de verde y el botón para ocultarlo hasta arriba. En las demás
+   con verde en vez de naranja: blanco, letra delgada gris y la sección elegida
+   rellena de verde. Mismo ancho, mismas medidas y mismas posiciones que en las
+   demás pantallas (el usuario pidió que todo cuadre): solo cambian los colores. En las demás
    secciones se queda el menú de siempre (el usuario lo pidió: el verde relleno
    en otras secciones "se ve feo"). */
 @media (min-width:1100px){
-  body[data-section="sale"] .app{ grid-template-columns:210px 1fr; }
-  body[data-section="sale"] .bottomnav{ padding:18px 14px 18px; gap:6px; background:#fff; box-shadow:1px 0 0 #F0F1F4; }
-  body[data-section="sale"] .navbtn{ gap:12px; padding:12px 14px !important; border-radius:10px !important; color:#5B6275 !important; }
-  body[data-section="sale"] .navbtn .navicon{ width:19px; height:19px; }
-  body[data-section="sale"] .navbtn .navicon svg{ width:19px; height:19px; stroke-width:1.7; }
-  body[data-section="sale"] .navbtn span:last-child{ font-size:14px !important; font-weight:500; }
+  body[data-section="sale"] .bottomnav{ background:#fff; box-shadow:1px 0 0 #F0F1F4; }
+  body[data-section="sale"] .navbtn{ border-radius:10px !important; color:#5B6275 !important; }
+  body[data-section="sale"] .navbtn .navicon svg{ stroke-width:1.7; }
+  body[data-section="sale"] .navbtn span:last-child{ font-weight:500; }
   body[data-section="sale"] .navbtn:hover{ background:#F6F7F9 !important; }
   body[data-section="sale"] .navbtn.active, body[data-section="sale"] .navbtn.active:hover,
   body[data-section="sale"] .navbtn[data-view="sale"].active, body[data-section="sale"] .navbtn[data-view="sale"].active:hover{ background:var(--vp-green) !important; color:#fff !important; box-shadow:none !important; }
   body[data-section="sale"] .navbtn.active span:last-child{ font-weight:600; }
-  body[data-section="sale"] .navbtn[data-view="sale"]{ justify-content:flex-start; margin-bottom:0; }
-  body[data-section="sale"] .navbtn[data-view="sale"] span:last-child{ font-size:14px !important; }
+  body[data-section="sale"] .navbtn[data-view="sale"]{ justify-content:flex-start; }
   body[data-section="sale"] .navbtn[data-view="sale"] .navicon svg{ stroke-width:1.7; }
-  body[data-section="sale"] .bottomnav .nav-collapse{ order:-5 !important; align-self:flex-start; margin:0 0 14px 6px !important; width:34px; height:34px;
-    border:0; box-shadow:none; background:none; color:#5B6275; border-radius:8px; }
-  body[data-section="sale"] .bottomnav .nav-collapse:hover{ background:#F6F7F9; }
-  body[data-section="sale"] .topbar{ padding:20px 32px 8px; } body[data-section="sale"] .view{ padding:10px 32px 120px; }
 }
 /* ---- Menú "Más" (celular) ---- */
 .vp-sheet-bg{ position:fixed; inset:0; background:rgba(22,33,62,.38); z-index:250; display:none; }
@@ -4970,8 +4964,14 @@ body[data-section="account"] #view .acc-ico svg{ color:#5B6275 !important; }
   body.sale-panel-on .cartbar{ display:none !important; }
   body.sale-panel-on .sale-panel{ display:block; position:fixed; top:0; right:0; bottom:0; z-index:30; padding:0; }
   .sp-card{ height:100%; background:#fff; box-shadow:-1px 0 0 #F0F1F4; padding:18px 20px 18px; display:flex; flex-direction:column; overflow:hidden; }
+  /* Los dos paneles de la derecha: el encabezado en la misma fila que el usuario de arriba.
+     (Va con .sale-panel / .inv-panel porque .sp-card también es la tarjeta del pago con Stripe) */
+  .sale-panel .sp-card, .inv-panel .sp-card{ padding:32px 20px 18px; }
   .sp-card > .sheet-header{ flex:none; display:flex; align-items:center; justify-content:space-between; padding:2px 0 16px; margin:0; border-bottom:1px solid #F0F1F4; }
   .sp-card > .sheet-header h2{ font-size:19px; font-weight:700; letter-spacing:0; }
+  /* Mismo alto con o sin botoncitos: así la rayita queda a la altura de la de arriba */
+  .sp-card > .sheet-header{ min-height:56px; }
+  .sp-card > .sheet-header .sheet-header-left{ min-height:38px; display:flex; align-items:center; }
   .sp-card .cart-total-pill{ display:none; }
   .sp-head-btns{ display:flex; gap:8px; }
   .sp-head-btns button{ width:38px; height:38px; border-radius:50%; border:0; background:#F2F3F6; color:#4A5164; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
@@ -5733,23 +5733,20 @@ input:autofill{ background-color:var(--surface, #fff) !important; }
    foto a la izquierda. Solo PC: celular y tablet no cambian. */
 .sale-pc-head, .pc-plus, .pc-foot{ display:none; }
 @media (min-width:1100px){
-  body[data-section="sale"], body[data-section="sale"] .app{ background:#fff; }
-  body[data-section="sale"]:not(.nav-hidden) .app > .topbar{ display:none; }
-  body[data-section="sale"] .view{ padding-top:20px; }
   body[data-section="sale"] #view > h1.page-title, body[data-section="sale"] #view > .page-sub,
   body[data-section="sale"] .kbd-hint, body[data-section="sale"] #view .parked-bar{ display:none; }
   /* Buscador */
   body[data-section="sale"] .sale-tools{ max-width:none; margin:0 0 6px !important; gap:8px; }
-  body[data-section="sale"] .sale-search{ flex:1; height:46px; border:0; border-radius:10px; background:#F4F5F7; box-shadow:none; }
+  body[data-section="sale"] .sale-search{ flex:1; height:46px; border:1px solid #E6E8EE; border-radius:10px; background:#fff; box-shadow:none; }
   body[data-section="sale"] .sale-search input{ font-size:15px; background:none; }
-  body[data-section="sale"] .sale-tools .tool-btn{ width:46px; height:46px; border:0; border-radius:10px; background:#F4F5F7; box-shadow:none; color:#4A5164; }
-  body[data-section="sale"] .sale-tools .tool-btn:hover{ background:#ECEEF2; }
+  body[data-section="sale"] .sale-tools .tool-btn{ width:46px; height:46px; border:1px solid #E6E8EE; border-radius:10px; background:#fff; box-shadow:none; color:#4A5164; }
+  body[data-section="sale"] .sale-tools .tool-btn:hover{ background:#F6F7F9; }
   /* "Productos" y los botones de lista / cuadros */
   .sale-pc-head{ display:flex; align-items:center; justify-content:space-between; margin:22px 0 16px; }
   .sale-pc-head h2{ margin:0; font-size:20px; font-weight:700; color:var(--ink); letter-spacing:0; }
   .sale-vista{ display:flex; gap:6px; }
-  .sale-vista button{ width:38px; height:38px; border-radius:8px; border:0; background:#F2F3F6; color:#4A5164; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
-  .sale-vista button.on{ background:#1E2230; color:#fff; }
+  .sale-vista button{ width:38px; height:38px; border-radius:8px; border:1px solid #E6E8EE; background:#fff; color:#4A5164; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+  .sale-vista button.on{ background:#1E2230; border-color:#1E2230; color:#fff; }
   .sale-vista svg{ width:18px; height:18px; }
   /* Categorías: tarjetas de color chicas, 4 por fila, con el nombre y cuántos productos en una sola fila */
   #view .chip-row.sticky-index{ display:grid !important; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; overflow:visible !important;
