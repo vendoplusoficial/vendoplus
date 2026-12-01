@@ -439,7 +439,13 @@ rectángulo): **todo eso quedó descartado** por esta última petición. Solo PC
 - **Entrar y salir de Nueva venta sin brincos** (lo pidió el usuario): el panel se pinta
   con `morphHTML` (solo cambia lo que cambió, las fotos no parpadean) y al ENTRAR aparece
   ya listo, sin animaciones (`spFx(true)`); las animaciones solo son para lo que se agrega
-  estando ahí. En PC las primeras 16 fotos del catálogo se piden y decodifican junto con la
+  estando ahí. **Al agregar un producto en PC NO "vuela" al carrito** (el usuario lo quitó:
+  quería algo "profesional, no tan juguetón"): `fly()` de `vp-fly` se sale si hay
+  `sale-panel-on`. En su lugar `spFx` (con `el.animate`, para que no se corte al
+  redibujar) hace que el renglón nuevo aparezca suave (260 ms, baja 6 px) y se ilumine en
+  verde clarito que se apaga solo (1.4 s); si solo subió la cantidad, solo se ilumina
+  (0.9 s). Sin rebotes en el total ni en los botones. En celular el vuelo sigue igual.
+  En PC las primeras 16 fotos del catálogo se piden y decodifican junto con la
   pantalla (`loading="eager" decoding="sync"`); las demás, y TODAS en celular, siguen en `lazy`.
 - **El usuario pidió: "no me toques nada del celular, ahorita solo es de PC".** Todo lo
   de este diseño va dentro de `@media (min-width:1100px)` o detrás de `matchMedia` de PC.
