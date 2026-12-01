@@ -1811,8 +1811,20 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .vz-det-t span{ font-size:12.5px; font-weight:600; color:var(--ink-soft); margin-top:2px; }
   .vz-det-in{ max-width:900px; background:var(--bg,#F5F7FB); min-height:100%; }
   .vz-det{ background:var(--bg,#F5F7FB); }
-  .vz-det-body > .section-title:first-child{ margin-top:4px; }
+  .vz-det-body > .section-title:first-child, .vz-det-body > .vz-det-sec:first-child > .section-title:first-child{ margin-top:4px; }
   .vz-det-body .stat-grid{ margin-bottom:6px; }
+  /* PC: Estadísticas detalladas a todo lo ancho, con los apartados en columnas (2 o 3 según la
+     pantalla; ninguno se parte entre columnas) y sin la barra gris del scroll */
+  @media (min-width:1100px){
+    .vz-det{ scrollbar-width:none; }
+    .vz-det::-webkit-scrollbar{ display:none; }
+    .vz-fs-in.vz-det-in{ max-width:none; height:auto; display:block; padding:28px 48px 40px; }
+    .vz-det-in > .vz-fs-top{ margin-bottom:10px; }
+    .vz-det-body{ columns:440px 3; column-gap:28px; }
+    .vz-det-sec{ break-inside:avoid; display:flow-root; padding-bottom:22px; }
+    .vz-det-body .vz-det-sec > .section-title{ margin-top:0; }
+    .vz-det-body .card, .vz-det-body .stat-card{ border-radius:12px; box-shadow:none; }
+  }
 
   /* =========================================================
      BLOQUE NUEVO — MENÚ DIGITAL
@@ -12552,6 +12564,16 @@ function openStatsDetail(){
     </div>
     <div class="vz-det-body">${box.innerHTML}</div>
   </div>`;
+  /* Cada apartado (su título y lo que va debajo) en su propia caja: en PC se acomodan en
+     columnas sin partirse; en celular no cambia nada */
+  try{
+    const body = el.querySelector('.vz-det-body');
+    let sec = null;
+    Array.from(body.children).forEach(ch => {
+      if(!sec || ch.classList.contains('section-title')){ sec = document.createElement('div'); sec.className = 'vz-det-sec'; body.insertBefore(sec, ch); }
+      sec.appendChild(ch);
+    });
+  }catch(e){}
   el.scrollTop = 0;
   vzDetOn = true;
   el.classList.remove('hiding'); el.classList.add('show');

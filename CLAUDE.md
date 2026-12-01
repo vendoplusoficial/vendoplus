@@ -652,3 +652,7 @@ el usuario dijo que se confundía con lo de adentro. Bordes finos, esquinas 12px
 - **Comandas en PC, más abajo:** en la pantalla de las áreas la página va sin su espacio vacío
   de abajo (`#view` con `padding-bottom:18px`), así las fotos y "Tu equipo" llegan casi al borde
   de la pantalla sin scroll (el usuario pidió "bajarlo un poco más").
+- **Estadísticas detalladas (`#vzDet`) en PC:** a todo lo ancho, sin la barra del scroll, y los
+  apartados en **columnas** (`.vz-det-body{ columns:440px 3 }`: 2 o 3 según la pantalla).
+  `openStatsDetail` mete cada título con lo que va debajo en un `.vz-det-sec` (`break-inside:
+  avoid`, no se parte entre columnas). En celular esas cajas no tienen estilo: se ve igual.
