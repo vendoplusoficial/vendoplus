@@ -5603,6 +5603,9 @@ input:autofill{ background-color:var(--surface, #fff) !important; }
   body.nav-hidden .navbtn[data-view="sale"] .navicon{ background:none !important; box-shadow:none !important; border:0 !important; width:22px; height:22px; margin-top:0 !important; }
   body.nav-hidden .navbtn[data-view="sale"] .navicon svg{ width:22px; height:22px; stroke-width:2.8; }
   body.nav-hidden .navbtn[data-view="sale"].active{ background:var(--vp-green-d,#0F8F46) !important; }
+  /* Con el mouse encima, el + sigue blanco (antes la regla de PC de .active:hover lo pintaba
+     verde oscuro sobre el verde oscuro y "desaparecía") */
+  body.nav-hidden .navbtn[data-view="sale"]:hover, body.nav-hidden .navbtn[data-view="sale"].active:hover{ color:#fff !important; }
   body.nav-hidden .topbar{ max-width:none !important; }
   /* Fondo oscuro con entrada y salida suaves */
   body.nav-hidden .nav-backdrop{ display:block !important; position:fixed; inset:0; z-index:60; background:rgba(16,22,42,.28); opacity:0; pointer-events:none; animation:none !important; transition:opacity .5s ease; }

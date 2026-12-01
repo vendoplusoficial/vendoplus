@@ -537,3 +537,9 @@ sin sombra.
 ## PC: botón verde "Agregar" de Inventarios sin sombra (1 dic 2026)
 Solo PC: `.fab-row .btn.primary{ box-shadow:none; }` (el verde de arriba junto a Categorías
 y Escanear). No le regreses la sombra verde.
+
+## Barra lateral cerrada (PC): el "+" de Nueva venta no desaparece al pasar el mouse (1 dic 2026)
+Estando en Nueva venta (`.active`), la regla de PC `.navbtn[data-view="sale"].active:hover`
+pintaba la letra verde oscuro sobre el fondo verde oscuro de `body.nav-hidden` y el "+" se
+borraba con el mouse encima. En `nav-rail-css` va `color:#fff !important` para `:hover` y
+`.active:hover`. No lo quites.
