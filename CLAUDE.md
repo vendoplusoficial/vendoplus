@@ -505,3 +505,12 @@ El usuario pidió quitar (PC y celular) el aviso rojo "Esta caja es de ayer · P
 haz su corte y abre la caja de hoy" de Caja y corte. "Cerrar caja" sigue haciendo el corte de
 la caja vieja (`cashCloseOld`) y al intentar vender sigue saliendo lo de hacer el corte. No
 regreses el aviso.
+
+## Aviso de caja (corte pendiente / abrir caja): estilo sobrio (1 dic 2026)
+El usuario pidió "más profesional" el icono y el mensaje de "corte de caja pendiente" (PC y
+celular). `cashLockedSVG(pendiente)` ya no es el dibujo grande de la caja con candado y rayitas:
+es una **caja registradora de línea en un círculo gris** (`.cc-ico`, como el panel vacío de
+Nueva venta) y, si hay corte pendiente, un **relojito ámbar** en la esquina. Título 19px/700,
+texto 14.5px/400, botón verde de 48px con esquinas de 10px (no pastilla). Textos: "Corte de
+caja pendiente" · "La caja de ayer sigue abierta. Haz su corte para empezar a vender hoy." ·
+"Hacer corte de caja". La ventanita de "abre tu caja" usa el mismo estilo (sin relojito).
