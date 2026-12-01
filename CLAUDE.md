@@ -504,7 +504,7 @@ el margen de 17px. La de `.dm-title` (página del cliente) no se tocó.
 El usuario pidió que **todas las modificaciones nuevas sean solo para las pantallas de PC**
 (`@media (min-width:1100px)` o `matchMedia` de PC). No cambies celular/Android ni tablet
 a menos que lo pida explícitamente. (Los cambios de caja de antes de esto —quitar el aviso
-rojo y el icono sobrio del corte pendiente— sí aplican también en celular, porque los pidió así.)
+rojo de Caja y corte— sí aplica también en celular, porque lo pidió así.)
 
 ## Caja abierta de otro día: SIN el aviso rojo (1 dic 2026)
 El usuario pidió quitar (PC y celular) el aviso rojo "Esta caja es de ayer · Para vender hoy,
@@ -512,11 +512,8 @@ haz su corte y abre la caja de hoy" de Caja y corte. "Cerrar caja" sigue haciend
 la caja vieja (`cashCloseOld`) y al intentar vender sigue saliendo lo de hacer el corte. No
 regreses el aviso.
 
-## Aviso de caja (corte pendiente / abrir caja): estilo sobrio (1 dic 2026)
-El usuario pidió "más profesional" el icono y el mensaje de "corte de caja pendiente" (PC y
-celular). `cashLockedSVG(pendiente)` ya no es el dibujo grande de la caja con candado y rayitas:
-es una **caja registradora de línea en un círculo gris** (`.cc-ico`, como el panel vacío de
-Nueva venta) y, si hay corte pendiente, un **relojito ámbar** en la esquina. Título 19px/700,
-texto 14.5px/400, botón verde de 48px con esquinas de 10px (no pastilla). Textos: "Corte de
-caja pendiente" · "La caja de ayer sigue abierta. Haz su corte para empezar a vender hoy." ·
-"Hacer corte de caja". La ventanita de "abre tu caja" usa el mismo estilo (sin relojito).
+## Aviso de caja pendiente en Nueva venta: el diseño ORIGINAL (1 dic 2026)
+Se probó un estilo "más sobrio" (caja registradora en círculo gris con relojito, botón de
+esquinas de 10px, "Corte de caja pendiente") y **el usuario pidió regresar el antiguo** en
+celular y PC: la caja con candado (`cashLockedSVG`), "Tienes un cierre de caja pendiente" y
+el botón verde en pastilla "Hacer el corte". No lo vuelvas a cambiar.
