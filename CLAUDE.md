@@ -588,7 +588,7 @@ se ve igual que antes). `openCashCutSheet`:
   usuario lo pidió también en Android).
 
 ## Estadísticas: "<" en Android y gráfica grande en PC con la explicación a la derecha (1 dic 2026)
-- **Android:** `renderStats` ahora lleva `subViewBackHTML()` arriba (el mismo cuadrito "<"
+- **Android:** `renderStats` ahora lleva `subViewBackHTML()` **hasta arriba, ENCIMA de la gráfica** (antes del `#statsCharts`; el usuario lo pidió ahí) (el mismo cuadrito "<"
   de Clientes y Caja; en PC/tablet va oculto). En la gráfica grande (`#vzFs`) y en Detalles
   (`#vzDet`), en celular el "<" (`.vz-fs-back`) va **solo en su renglón arriba del título**,
   40px y esquinas 12px, como las demás secciones.

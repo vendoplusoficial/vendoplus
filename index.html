@@ -12146,7 +12146,6 @@ function deleteSale(saleId){
 function renderStats(){
   const ver = can('verGanancias');
   const head = `
-    ${subViewBackHTML()}
     <h1 class="page-title vz-sr">Estadísticas</h1>
     <p class="page-sub vz-sr">${can('verTodasVentas') ? 'Tus ventas, ganancias y gastos del periodo que elijas' : 'Las ventas que tú cobraste en el periodo que elijas'}</p>`;
   /* Aunque todavía no haya ninguna venta, se ve la pantalla completa (gráfica,
@@ -12209,7 +12208,8 @@ function renderStats(){
       .slice(0, 40);
   }catch(e){ dormidos = []; }
 
-  return `<div id="statsCharts" class="vz-banner-wrap">${statsChartsHTML()}</div>` + head + `
+  /* El "<" (solo celular) va hasta arriba, encima de la gráfica, como en las demás secciones */
+  return subViewBackHTML() + `<div id="statsCharts" class="vz-banner-wrap">${statsChartsHTML()}</div>` + head + `
     <div class="vz-ctrls">
       <button type="button" class="filters-trigger-btn period-btn" onclick="openSalesPeriod()"><span class="fti-icon">${icon('calendar')}</span><span>${reportState.period === 'custom' ? 'Otras fechas' : periodName(reportState.period)}</span><span class="pb-chev">${icon('chevronDown')}</span></button>
       <!--vz-origin-->
