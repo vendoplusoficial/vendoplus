@@ -5093,14 +5093,12 @@ body[data-section="account"] #view .acc-ico svg{ color:#5B6275 !important; }
   .prod-row .pr-actions{ justify-self:end; }
 }
 
-/* ===== Cerrar caja sin azul marino (PC y celular) =====
-   "Debe haber en efectivo" en tarjeta blanca con borde y el botón Cerrar caja gris clarito. */
+/* ===== Cerrar caja: tarjeta blanca (PC y celular) =====
+   "Debe haber en efectivo" en tarjeta blanca con borde (el botón Cerrar caja sigue azul marino). */
 .pay-due.cc-due{ background:#fff; color:var(--ink); border:1px solid #E6E8EE; }
 .pay-due.cc-due span{ color:var(--ink-soft); font-weight:600; }
 .pay-due.cc-due b{ color:var(--ink); }
 .pay-due.cc-due small{ color:var(--ink-soft); font-weight:500; }
-.btn.dark.cc-close-btn{ background:#F2F3F6; color:var(--ink); border:1px solid #F2F3F6; box-shadow:none; }
-@media (hover:hover){ .btn.dark.cc-close-btn:hover{ background:#E8EAEF; border-color:#E8EAEF; } }
 
 /* ===== PC: títulos sin la rayita de color (en celular y tablet sí va) ===== */
 @media (min-width:1100px){
@@ -23822,7 +23820,7 @@ function openCashCut(kind){
       <div class="ticket">${linesDocScreenHTML(rows)}</div>
       <div class="ticket-actions">
         <button class="btn ghost" onclick="printLinesDoc(cashDocRows(cashCurrent(), cashSummary(cashCurrent()), 'X'), 'Corte')">${icon('print')} Imprimir</button>
-        <button class="btn dark block cc-close-btn" onclick="openCashCut('Z')">${icon('check')} Cerrar caja</button>
+        <button class="btn dark block" onclick="openCashCut('Z')">${icon('check')} Cerrar caja</button>
       </div>
     `, { dismissible:true });
     return;
@@ -23858,7 +23856,7 @@ function openCashCut(kind){
     </div>
     <div class="sheet-actions">
       <button class="btn ghost block" onclick="closeModal()">Cancelar</button>
-      <button class="btn dark block cc-close-btn" onclick="saveCashClose()">${icon('check')} Cerrar caja</button>
+      <button class="btn dark block" onclick="saveCashClose()">${icon('check')} Cerrar caja</button>
     </div>
   `, { dismissible:true });
   setTimeout(() => { const e = document.getElementById('ccCounted'); if(e) e.focus(); }, 560);

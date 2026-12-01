@@ -518,8 +518,7 @@ esquinas de 10px, "Corte de caja pendiente") y **el usuario pidió regresar el a
 celular y PC: la caja con candado (`cashLockedSVG`), "Tienes un cierre de caja pendiente" y
 el botón verde en pastilla "Hacer el corte". No lo vuelvas a cambiar.
 
-## Cerrar caja: sin azul marino, en PC Y celular (1 dic 2026)
-En la hoja "Cerrar caja" (`openCashCut('Z')`), la tarjeta "Debe haber en efectivo"
-(`.pay-due.cc-due`) va **blanca con borde gris** y el botón "Cerrar caja" (`.cc-close-btn`,
-también el del corte parcial) va **gris clarito** (`#F2F3F6`, letra oscura). Primero fue solo PC y
-el usuario pidió lo mismo en Android.
+## Cerrar caja: tarjeta blanca, botón azul marino (1 dic 2026)
+PC y celular. En la hoja "Cerrar caja" (`openCashCut('Z')`), la tarjeta "Debe haber en
+efectivo" (`.pay-due.cc-due`) va **blanca con borde gris**. El botón "Cerrar caja" se probó
+gris clarito y **el usuario pidió regresarlo a azul marino** (`.btn.dark`). No lo cambies.
