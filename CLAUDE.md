@@ -453,5 +453,7 @@ Solo PC (`min-width:1100px`); en celular nada cambia (tocar el renglón no hace 
   y SIN borde** (se probó en gris con borde y no le gustó),
   "Activo" es una pastilla gris con puntito verde, la ganancia va en negro y "Modificar
   producto" es un botón **oscuro** (#1E2230). Los switches siguen verdes.
-- En PC **no sale el aviso amarillo "Te queda poco de N productos"** en Inventarios
-  (`.stock-warn`, el usuario lo quitó; el stock ya se ve en la tabla). En celular sigue.
+- **Inventarios ya no tiene el aviso amarillo/naranja "Te queda poco de N productos"**, ni
+  en PC ni en celular (el usuario lo quitó en los dos). Se quitó la llamada a
+  `stockWarningCardHTML()` en `renderProducts`; la función se queda porque la usa la vieja
+  pantalla de Inicio. No lo vuelvas a poner en Inventarios.
