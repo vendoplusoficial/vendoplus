@@ -493,12 +493,18 @@ formulario (mismos ids y el mismo guardado), no es otro:
 - **Abajo, fijo** (`.pfpc-foot`): Cancelar y "Agregar producto" (verde) o "Guardar cambios"
   (blanco, `.is-edit`). Encabezado: "←" y el título juntos a la izquierda.
 
-## Títulos SIN la rayita de color (1 dic 2026)
-El usuario pidió quitar "todas las cositas verdes de los títulos": se borraron los `::before`
-de `h1.page-title`, `.section-title` y `.vp-pf .sheet-header h2` (Editar / Agregar producto),
-y `p.page-sub` ya no lleva el margen de 17px que lo alineaba con la rayita. No los regreses.
-La rayita de `.dm-title` ("Nuestro menú", en la página que ve el CLIENTE, con el color del
-negocio) se dejó igual.
+## Títulos: rayita de color SOLO en celular/tablet, en PC sin ella (1 dic 2026)
+El usuario pidió quitar la rayita verde de los títulos (`h1.page-title`, `.section-title`,
+`.vp-pf .sheet-header h2`) y luego pidió **regresarla en Android**. Quedó: las reglas
+originales siguen igual (celular y tablet la ven) y en PC (`min-width:1100px`, bloque
+"PC: títulos sin la rayita de color") se esconde con `content:none` y `p.page-sub` va sin
+el margen de 17px. La de `.dm-title` (página del cliente) no se tocó.
+
+## De aquí en adelante: SOLO PC (1 dic 2026)
+El usuario pidió que **todas las modificaciones nuevas sean solo para las pantallas de PC**
+(`@media (min-width:1100px)` o `matchMedia` de PC). No cambies celular/Android ni tablet
+a menos que lo pida explícitamente. (Los cambios de caja de antes de esto —quitar el aviso
+rojo y el icono sobrio del corte pendiente— sí aplican también en celular, porque los pidió así.)
 
 ## Caja abierta de otro día: SIN el aviso rojo (1 dic 2026)
 El usuario pidió quitar (PC y celular) el aviso rojo "Esta caja es de ayer · Para vender hoy,
