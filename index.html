@@ -1743,6 +1743,10 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     .vz-fs-total-pc small{ font-size:12.5px; font-weight:500; }
     .vz-fs-main .vz-fs-kpi{ margin:0 0 18px; }
     .vz-fs-main .vz-fs-chart{ padding:20px 20px 14px; }
+    /* Letras de la línea del mismo tamaño que las de las barras */
+    .vz-fs-chart .vz-line .vz-lt{ font-size:12px; }
+    .vz-banner .vz-line-mini{ width:100%; max-height:none; }
+    .vz-banner .vz-line-mini .vz-lt{ font-size:12.5px; }
     .vz-fs-grid{ flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 860px) minmax(380px, 1fr); gap:44px; }
     .vz-fs-main{ min-width:0; }
     .vz-fs-main .vz-fs-chart{ --vzh:min(60vh, 520px); border-radius:12px; border-color:#ECEEF2; }
@@ -12784,9 +12788,9 @@ function vzFsClose(){
   el.classList.add('hiding');
   document.body.classList.remove('vz-fs-open');
   setTimeout(() => { if(!vzFsOn){ el.classList.remove('show', 'hiding'); el.innerHTML = ''; } }, 220);
-  const c = document.getElementById('statsCharts'); if(c) c.innerHTML = statsChartsHTML();
+  const c = document.getElementById('statsCharts'); if(c){ c.innerHTML = statsChartsHTML(); vzLineFitSoon(); }
 }
-function vzFsPaint(){ const el = vzFsEl(); const y = el.scrollTop; el.innerHTML = withSalesOrigin(vzFsInnerHTML); el.scrollTop = y; }
+function vzFsPaint(){ const el = vzFsEl(); const y = el.scrollTop; el.innerHTML = withSalesOrigin(vzFsInnerHTML); el.scrollTop = y; vzLineFitSoon(); }
 function vzFsShift(d){ vzFsType = (vzFsType + d + VZ_FS_TYPES.length) % VZ_FS_TYPES.length; try{ localStorage.setItem(VZ_TIPO_KEY, String(vzFsType)); }catch(e){} try{ vibrate(8); }catch(e){} vzFsPaint(); }
 function vzFsSel(i){ statsSel = i; try{ vibrate(8); }catch(e){} vzFsPaint(); }
 function vzFsPeriod(p){ statsPeriod = p; statsSel = null; try{ vibrate(8); }catch(e){} vzFsPaint(); }
@@ -12853,10 +12857,41 @@ function vzFsSideHTML(rows, activas, sel){
   </aside>`;
 }
 
+/* PC: la línea se vuelve a dibujar al tamaño EXACTO de su cuadro (1 a 1), en el banner y en
+   la pantalla grande. Así llena el mismo espacio que las barras y sus letras miden lo mismo;
+   antes se dibujaba en un tamaño fijo y quedaba chiquita en medio o con huecos a los lados. */
+const vzLineLast = { mini:null, big:null };
+function vzLineFit(){
+  if(!window.matchMedia || !matchMedia('(min-width:1100px)').matches) return;
+  try{
+    const m = document.querySelector('#vzMini .vz-line-mini');
+    if(m && vzLineLast.mini){
+      const box = m.parentElement, cs = getComputedStyle(box);
+      const W = Math.round(box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+      if(W > 200 && m.viewBox.baseVal.width !== W) m.outerHTML = vzLineMiniHTML(vzLineLast.mini.rows, vzLineLast.mini.sel, { W, H:150 });
+    }
+    const b = document.querySelector('.vz-fs-chart .vz-line:not(.vz-line-mini)');
+    if(b && vzLineLast.big){
+      const box = b.parentElement, cs = getComputedStyle(box);
+      const W = Math.round(box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+      const H = Math.round(box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
+      if(W > 200 && H > 150 && (b.viewBox.baseVal.width !== W || b.viewBox.baseVal.height !== H)) b.outerHTML = vzLineHTML(vzLineLast.big.rows, vzLineLast.big.sel, false, { W, H });
+    }
+  }catch(e){}
+}
+function vzLineFitSoon(){ requestAnimationFrame(vzLineFit); }
+(function(){
+  const _r = render;
+  render = function(){ const x = _r.apply(this, arguments); if(currentView === 'stats') vzLineFitSoon(); return x; };
+  let w = window.innerWidth;
+  window.addEventListener('resize', () => { if(window.innerWidth === w) return; w = window.innerWidth; vzLineFitSoon(); });
+})();
+
 /* Línea tipo trading: área con degradado, eje de montos a la derecha y
    la "etiqueta de precio" del punto elegido pegada al eje. */
 function vzLineHTML(rows, sel, mini, dims){
-  if(mini) return vzLineMiniHTML(rows, sel);
+  if(mini) return vzLineMiniHTML(rows, sel, dims);
+  vzLineLast.big = { rows, sel };
   /* dims: en PC la línea se dibuja ancha (antes era angosta y quedaba en medio del cuadro) */
   const W = (dims && dims.W) || 360, H = (dims && dims.H) || 420, pl = 18, pr = 50, pt = 16, pb = 28;
   const pw = W - pl - pr, ph = H - pt - pb, n = rows.length;
@@ -12887,11 +12922,13 @@ function vzLineHTML(rows, sel, mini, dims){
 }
 
 /* Línea para el banner: solo la gráfica (sin montos ni etiqueta), con los días abajo */
-function vzLineMiniHTML(rows, sel){
-  const W = 360, H = 140, pl = 14, pr = 14, pt = 10, pb = 24;
+function vzLineMiniHTML(rows, sel, dims){
+  vzLineLast.mini = { rows, sel };
+  const W = (dims && dims.W) || 360, H = (dims && dims.H) || 140, pl = dims ? 0 : 14, pr = dims ? 0 : 14, pt = 10, pb = 24;
   const pw = W - pl - pr, ph = H - pt - pb, n = rows.length;
   const top = vzNiceTop(rows);
-  const x = i => pl + (n > 1 ? i * pw / (n - 1) : pw / 2);
+  /* PC (dims): cada punto al centro de su columna, igual que las barras del banner */
+  const x = dims ? (i => pl + (i + .5) * pw / n) : (i => pl + (n > 1 ? i * pw / (n - 1) : pw / 2));
   const y = v => pt + ph * (1 - Math.max(0, v) / top);
   const pts = rows.map((r, i) => [x(i), y(r.total)]);
   const line = pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');

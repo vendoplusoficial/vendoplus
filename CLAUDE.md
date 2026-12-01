@@ -604,3 +604,10 @@ se ve igual que antes). `openCashCutSheet`:
   (`.vz-fs-segrow`, `.vz-fs-total.vz-fs-total-pc`; en celular oculto y queda el de arriba). La
   **Línea** en PC se dibuja ancha (`vzLineHTML(rows, sel, false, { W:760, H:440 })`) para llenar
   el cuadro; antes era 360×420 y quedaba angosta en medio.
+- **PC, gráficas coherentes (el usuario se quejó de "una chiquita y otra grande"):**
+  `vzLineFit()` vuelve a dibujar la **Línea al tamaño exacto de su cuadro (1 a 1)**, en el
+  banner (`#vzMini`) y en la pantalla grande (`.vz-fs-chart`), después de cada `render` de
+  Estadísticas, de `vzFsPaint`, al cerrar la grande y si cambia el ancho de la ventana. Así
+  llena el mismo espacio que las Barras y las letras miden igual (12px). En el banner los
+  puntos caen al centro de cada columna, igual que las barras. Guarda lo último dibujado en
+  `vzLineLast`. Solo PC; en celular la línea queda como estaba.
