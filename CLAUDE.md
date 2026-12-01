@@ -522,3 +522,10 @@ el botón verde en pastilla "Hacer el corte". No lo vuelvas a cambiar.
 PC y celular. En la hoja "Cerrar caja" (`openCashCut('Z')`), la tarjeta "Debe haber en
 efectivo" (`.pay-due.cc-due`) va **blanca con borde gris**. El botón "Cerrar caja" se probó
 gris clarito y **el usuario pidió regresarlo a azul marino** (`.btn.dark`). No lo cambies.
+
+## PC: ventanitas más cuadradas y sin brillo en las casillas (1 dic 2026)
+Solo PC (bloque "PC: ventanitas … más cuadradas"). Las `.modal-sheet.modal-card` (Poner en
+espera y todas las de `askConfirm`) van con esquinas de 12px; icono, casillas y botones con
+8px (medio cuadrados, no pastilla) y los botones sin sombra. Al escribir en una casilla ya
+NO sale el brillo verde alrededor (`box-shadow:none` en los `:focus`), solo el borde verde.
+En celular nada cambió.

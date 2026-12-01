@@ -5100,6 +5100,20 @@ body[data-section="account"] #view .acc-ico svg{ color:#5B6275 !important; }
 .pay-due.cc-due b{ color:var(--ink); }
 .pay-due.cc-due small{ color:var(--ink-soft); font-weight:500; }
 
+/* ===== PC: ventanitas (Poner en espera, confirmaciones…) más cuadradas =====
+   Esquinas chicas en la tarjeta, el icono, las casillas y los botones (medio
+   cuadrados, no pastilla), sin sombra verde en Guardar y sin el brillo verde
+   alrededor de la casilla al escribir (solo el borde verde). */
+@media (min-width:1100px){
+  .modal-sheet.modal-card{ border-radius:12px; }
+  .modal-sheet.modal-card .conf-ico{ border-radius:8px; }
+  .modal-sheet.modal-card .btn{ border-radius:8px; box-shadow:none; }
+  .modal-sheet.modal-card .field input, .modal-sheet.modal-card .field select, .modal-sheet.modal-card .field textarea{ border-radius:8px; }
+  .field input:focus, .field select:focus, .field textarea:focus, .md-textarea:focus, .todo-add input:focus, .phone-input:focus, .email-input:focus,
+  .size-row .pf-size-label:focus, .size-row .pf-size-price:focus, .hrs-times input:focus, .disc-row input:focus, .qp-big:focus-within,
+  .vp-pf .field input:focus, .vp-pf .field select:focus{ box-shadow:none; }
+}
+
 /* ===== PC: títulos sin la rayita de color (en celular y tablet sí va) ===== */
 @media (min-width:1100px){
   h1.page-title::before, body[data-section] h1.page-title::before,
