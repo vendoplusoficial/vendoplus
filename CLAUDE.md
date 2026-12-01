@@ -637,3 +637,11 @@ de la página (`#view` y `.topbar` con `:has(.cm-areas)` / `:has(.cm-head)`):
 - **Dentro de un área:** título a la izquierda y **"Agregar" a la derecha en la misma fila,
   tamaño normal** (44px, esquinas 8px, sin sombra; NO la pastilla verde grande), y la lista
   de personas a todo lo ancho, sin sombra.
+
+## Stripe en PC (ya enlazado): a todo lo ancho (1 dic 2026)
+Solo PC (bloque después de `.sth-row > svg`). Sin `max-width` (`.sth`, `#view`, `.topbar` con
+`:has(.sth-cards)`). Con una sola opción (NFC apagado), **"Pago en tu Tienda digital" es una
+tarjeta horizontal** (`.sth-card:only-child`): imagen a la izquierda (cover) y título, pastilla
+Activo/Desactivado y texto a la derecha, igual que la portada de la Tienda digital. Abajo
+sigue el **renglón chico de Stripe con su icono** (el usuario lo quiere chico). Bordes finos,
+esquinas 12px, sin sombra. Si algún día se prende NFC (2 tarjetas) quedan en dos columnas.
