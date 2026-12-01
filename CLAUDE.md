@@ -649,3 +649,6 @@ el usuario dijo que se confundía con lo de adentro. Bordes finos, esquinas 12px
   contorno verde** y **sin la franja "Activado"** (`.sth-estado` oculto: el apagador de arriba ya
   lo dice); a la derecha **"Cómo funciona" con los 4 pasos** (`stPasosLadoHTML`, de `ST_PASOS`) y
   por eso en PC se oculta el botón "Ver pasos para usarlo". En celular todo sigue igual.
+- **Comandas en PC, más abajo:** en la pantalla de las áreas la página va sin su espacio vacío
+  de abajo (`#view` con `padding-bottom:18px`), así las fotos y "Tu equipo" llegan casi al borde
+  de la pantalla sin scroll (el usuario pidió "bajarlo un poco más").

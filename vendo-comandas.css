@@ -412,6 +412,10 @@ html.cm-fija .cm-legend{ margin-bottom:0; }
   /* Izquierda: las áreas con el ancho que les da su foto (--cm-h, como siempre); derecha: el panel
      toma lo que sobra. Si no cabe, las áreas se encogen antes que el panel baje de 320px. */
   .cm-home-grid{ display:flex; gap:32px; align-items:stretch; margin-top:18px; }
+  /* Sin el espacio vacío de abajo de la página (140px): así fitCm deja las fotos llegar casi
+     hasta el borde de la pantalla (el usuario pidió "bajarlo un poco más") */
+  body:has(#view .cm-home-grid) #view{ padding-bottom:18px !important; }
+  .cm-home-grid ~ .cm-ayuda-fila{ margin-top:10px; }
   .cm-home-main{ flex:0 1 auto; min-width:0; }
   .cm-home-main .cm-areas.cm-fit{ justify-content:flex-start; margin-top:0; width:calc(var(--cm-h, 620px) * 480 / 810 * 3 + 28px); max-width:100%; }
   /* El panel mide lo mismo que las fotos y NO hace más alta la página (si tiene mucha gente,
