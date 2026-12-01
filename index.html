@@ -6157,16 +6157,16 @@ html.sth-sin-scroll .view{ padding-bottom:0 !important; }
 .sth-row-t small{ font-size:12.5px; font-weight:600; color:var(--ink-soft,#6B7592); }
 .sth-row > svg{ flex:none; width:18px; height:18px; color:var(--ink-soft,#6B7592); }
 .sth-lado{ display:none; }
-/* PC: "Pago en tu Tienda digital" (y NFC) sin scroll: imagen más chica a la izquierda, sin
-   contorno verde, y los pasos a la derecha. Sin la franja "Activado" (el apagador de arriba ya
-   lo dice) ni el botón "Ver pasos" (los pasos ya se ven). */
+/* PC: "Pago en tu Tienda digital" (y NFC) sin scroll: imagen más chica a la izquierda y los
+   pasos a la derecha, sin el botón "Ver pasos" (los pasos ya se ven). El contorno verde y la
+   franja "Activado" ya se quitan arriba, para PC y celular por igual. */
 @media (min-width:1100px){
   .sth.sth-sub:has(.sth-sub-grid){ max-width:none; }
   body:has(#view .sth-sub-grid) #view, body:has(#view .sth-sub-grid) .app > .topbar{ max-width:none !important; }
-  .sth-sub:has(.sth-sub-grid) .sth-estado, .sth-sub:has(.sth-sub-grid) .sth-pasos{ display:none; }
+  .sth-sub:has(.sth-sub-grid) .sth-pasos{ display:none; }
   .sth-sub:has(.sth-sub-grid) .sth-tit{ max-width:none; }
   .sth-sub-grid{ display:grid; grid-template-columns:minmax(0,1fr) minmax(380px,1fr); gap:48px; align-items:center; margin-top:22px; }
-  .sth-sub .sth-sub-grid > .sth-art{ margin:0; border-radius:12px; border:1px solid #ECEEF2; box-shadow:none !important; aspect-ratio:16/9; height:auto;
+  .sth-sub .sth-sub-grid > .sth-art{ margin:0; border-radius:12px; border:1px solid #ECEEF2; aspect-ratio:16/9; height:auto;
     max-height:calc(100dvh / var(--z, 1) - 320px); }
   .sth-sub .sth-sub-grid > .sth-art img{ object-fit:cover; }
   .sth-lado{ display:flex; flex-direction:column; gap:18px; }
@@ -6249,7 +6249,11 @@ button.cm-back:active, button.page-back:active{ transform:scale(.94); }
 @media (prefers-reduced-motion:reduce){ .sth-estado.on i{ animation:none; } }
 .sth-sub .sth-art{ position:relative; transition:filter .25s ease; }
 .sth-sub .sth-art.off{ filter:grayscale(.55) brightness(1.02); }
-.sth-sub .sth-art.on{ box-shadow:0 0 0 1.5px var(--vp-green,#16C15B); }
+/* El contorno verde de la imagen se queda SOLO en Cobro con NFC: en "Pago en tu Tienda
+   digital" el usuario lo pidió quitar, en PC y en celular (1 dic 2026). */
+.sth-sub:not(:has(.sth-sub-grid)) .sth-art.on{ box-shadow:0 0 0 1.5px var(--vp-green,#16C15B); }
+/* Y ahí tampoco va la franja "Activado / Desactivado": el apagador de arriba ya lo dice. */
+.sth-sub:has(.sth-sub-grid) .sth-estado{ display:none; }
 /* Pasos para usarlo: la equis arriba, la foto en medio y < > abajo.
    Letra delgada y colores suaves: se lee de un vistazo y no cansa la vista. */
 .stp{ flex:1 1 auto; display:flex; flex-direction:column; min-height:0; }

@@ -645,10 +645,17 @@ tu Tienda digital" con **miniatura chica** (132px) de su imagen, título, pastil
 grande **solo va adentro** del apartado: se probó una tarjeta horizontal grande en la portada y
 el usuario dijo que se confundía con lo de adentro. Bordes finos, esquinas 12px, sin sombra.
 - **"Pago en tu Tienda digital" (`stHubMenuHTML`) en PC, SIN scroll:** imagen más chica a la
-  izquierda (`.sth-sub-grid`, alto máx. el de la pantalla menos el encabezado), **sin el
-  contorno verde** y **sin la franja "Activado"** (`.sth-estado` oculto: el apagador de arriba ya
-  lo dice); a la derecha **"Cómo funciona" con los 4 pasos** (`stPasosLadoHTML`, de `ST_PASOS`) y
-  por eso en PC se oculta el botón "Ver pasos para usarlo". En celular todo sigue igual.
+  izquierda (`.sth-sub-grid`, alto máx. el de la pantalla menos el encabezado); a la derecha
+  **"Cómo funciona" con los 4 pasos** (`stPasosLadoHTML`, de `ST_PASOS`) y por eso en PC se
+  oculta el botón "Ver pasos para usarlo" (en celular ese botón SE QUEDA). Lo demás de esta
+  pantalla sigue igual en celular.
+- **Sin contorno verde y sin "Activado", también en CELULAR (1 dic 2026).** El usuario lo pidió
+  explícitamente para Android, así que estas dos reglas ya NO viven en el bloque de PC:
+  · `.sth-sub:not(:has(.sth-sub-grid)) .sth-art.on{ box-shadow:… }` — el contorno verde de la
+    imagen se quedó **solo en Cobro con NFC**, que es el otro `.sth-sub` (no tiene `.sth-sub-grid`).
+  · `.sth-sub:has(.sth-sub-grid) .sth-estado{ display:none }` — la franja Activado / Desactivado
+    ya no sale ahí en ningún tamaño; el apagador del título ya lo dice.
+  `stEstadoHTML` sigue existiendo porque la usa la pantalla de NFC. No regreses ninguna de las dos.
 - **Comandas en PC, más abajo:** en la pantalla de las áreas la página va sin su espacio vacío
   de abajo (`#view` con `padding-bottom:18px`), así las fotos y "Tu equipo" llegan casi al borde
   de la pantalla sin scroll (el usuario pidió "bajarlo un poco más").
