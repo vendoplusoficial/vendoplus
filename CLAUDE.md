@@ -552,7 +552,10 @@ otros POS, **sin agregar botones** (solo diseño):
   discreto), con una rayita fina abajo. Ya NO es la pastilla flotante de abajo a la derecha.
 - Sin pedidos en la pantalla principal (`.mdi-empty.mdi-empty-main`): sin recuadro; un
   **dibujo de dos tickets apilados en grises con una bolsita** (`mdiEmptyArt()`), "Sin pedidos
-  por ahora" 17/600 y una línea 14/400, **centrado a lo alto en el espacio libre**. (El usuario
+  por ahora" 17/600 y una línea 14/400, **centrado a lo alto en el espacio libre**.
+  El alto lo mide `mdiEmptyFit()` (como `cashStaleFit`): lo que queda libre y **nunca más
+  que la pantalla**. Antes era un `min-height:calc(100dvh - 330px)` fijo y en muchas
+  pantallas la página quedaba más alta y "el scroll no funcionaba bien". No regreses el alto fijo. (El usuario
   pidió más diseño que el iconito en círculo.) El vacío de "Pedidos de hoy" sigue con el
   iconito en círculo gris.
 - Tarjetas (`.mdi-card`): borde fino `#ECEEF2`, esquinas 12px, sin sombra y **sin rayita de

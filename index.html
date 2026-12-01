@@ -2414,7 +2414,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .mdi-empty-ico svg{ width:24px; height:24px; }
   .mdi-empty b{ font-size:16px; font-weight:600; }
   /* El de la pantalla principal: dibujo de tickets y todo centrado en el espacio libre */
-  .mdi-empty-main{ min-height:calc(100dvh / var(--z, 1) - 330px); justify-content:center; padding:24px 20px; }
+  .mdi-empty-main{ justify-content:center; padding:24px 20px; }   /* el alto lo pone mdiEmptyFit (lo que queda libre, sin pasarse) */
   .mdi-empty-art{ width:148px; height:111px; margin-bottom:14px; }
   .mdi-empty-main b{ font-size:17px; }
   .mdi-empty span:last-child{ font-size:14px; color:var(--ink-soft); line-height:1.55; max-width:320px; font-weight:400; }
@@ -2761,7 +2761,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     .mdi-list{ grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:10px; }
     .mdi-card{ padding:14px 16px; gap:5px; }
     .mdi-empty{ padding:110px 20px; }
-    .mdi-empty-main{ padding:24px 20px; min-height:calc(100dvh / var(--z, 1) - 300px); }
+    .mdi-empty-main{ padding:24px 20px; }
     .mdi-foot-actions{ grid-template-columns:repeat(2, max-content); }
     .mdi-foot-actions .btn{ padding:9px 13px; font-size:12.5px; }
     .mdi-meta{ font-size:12px; }
@@ -19790,17 +19790,44 @@ function mdiSectionHTML(){
   const activos = all.filter(o => { const id = mdiStage(o).id; return id === 'nuevo' || id === 'pendiente'; });
   const nuevos = activos.filter(o => mdiStage(o).id === 'nuevo').length;
   const deHoy = all.filter(o => isSameDay(new Date(o.receivedAt || o.createdAt), new Date()));
+  if(!activos.length) mdiEmptyFitSoon();
   return `
     <div class="section-title mdi-title" id="mdiSection"><span>Pedidos entrantes</span>${nuevos ? `<span class="mdi-count">${nuevos} nuevo${nuevos === 1 ? '' : 's'}</span>` : ''}
       <button type="button" class="mdi-todos-btn" onclick="mdiOpenToday()">Todos <span>${deHoy.length}</span></button></div>
     ${typeof mdiCloudStatusHTML === 'function' ? mdiCloudStatusHTML() : ''}
     ${activos.length ? `<div class="mdi-list">${activos.map(o => mdiCardSimpleHTML(o, false)).join('')}</div>` : `
-      <div class="mdi-empty mdi-empty-main">
+      <div class="mdi-empty mdi-empty-main" id="mdiEmptyMain">
         ${mdiEmptyArt()}
         <b>Sin pedidos por ahora</b>
         <span>Cuando un cliente pida desde tu Tienda digital, aparecerá aquí.</span>
       </div>`}
   `;
+}
+/* Centra "Sin pedidos" en el espacio libre SIN que la página quede más alta que la pantalla
+   (antes tenía un alto fijo y en muchas pantallas sobraba y la página se deslizaba sola). */
+function mdiEmptyFit(){
+  const el = document.getElementById('mdiEmptyMain');
+  if(!el) return;
+  el.style.minHeight = '';
+  const r = el.getBoundingClientRect();
+  const z = el.offsetWidth ? (r.width / el.offsetWidth) || 1 : 1;
+  let bottom = 0;
+  document.querySelectorAll('.bottomnav').forEach(b => {
+    const br = b.getBoundingClientRect();
+    if(br.height && br.height < window.innerHeight / 2 && br.top > window.innerHeight / 2) bottom = Math.max(bottom, window.innerHeight - br.top);
+  });
+  const view = document.getElementById('view');
+  const padB = view ? (parseFloat(getComputedStyle(view).paddingBottom) || 0) * z : 0;
+  const libre = (window.innerHeight - r.top - bottom - padB) / z;
+  if(libre > r.height / z) el.style.minHeight = Math.floor(libre) + 'px';
+  /* Si aun así la página quedó con scroll, se quita esa sobra */
+  const se = document.scrollingElement;
+  const sobra = se ? se.scrollHeight - window.innerHeight : 0;
+  if(sobra > 0 && el.style.minHeight) el.style.minHeight = Math.max(0, Math.floor(parseFloat(el.style.minHeight) - sobra / z)) + 'px';
+}
+function mdiEmptyFitSoon(){
+  requestAnimationFrame(() => requestAnimationFrame(mdiEmptyFit));
+  if(!window.__mdiEmptyRs){ window.__mdiEmptyRs = 1; window.addEventListener('resize', () => mdiEmptyFit()); }
 }
 /* Dibujo de "sin pedidos": dos tickets apilados en grises, con una bolsita de la tienda */
 function mdiEmptyArt(){
