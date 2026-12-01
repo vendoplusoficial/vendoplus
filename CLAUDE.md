@@ -488,6 +488,7 @@ Solo PC (`min-width:1100px`); en celular nada cambia (tocar el renglón no hace 
   pantalla de Inicio. No lo vuelvas a poner en Inventarios.
 
 ## Agregar / editar producto en PC: pantalla completa en dos columnas (1 dic 2026)
+**A todo lo ancho de la pantalla** (sin ancho máximo; la izquierda mide ~32%).
 Solo PC (`min-width:1100px`, `pfPcLayout()` en el script del formulario, junto a
 `vpEnhanceProductForm`); en celular el formulario queda igual. Reacomoda el MISMO
 formulario (mismos ids y el mismo guardado), no es otro:

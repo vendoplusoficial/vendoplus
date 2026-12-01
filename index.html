@@ -4354,9 +4354,10 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
   .modal-overlay:has(.vp-pf-pc){ padding:0 !important; align-items:stretch !important; background:#fff !important; }
   .modal-sheet.vp-pf.vp-pf-pc{ max-width:none !important; width:100%; height:calc(100dvh / var(--z,1)) !important; max-height:calc(100dvh / var(--z,1)) !important;
     border-radius:0 !important; box-shadow:none; padding:28px 48px 0 !important; display:flex; flex-direction:column; overflow:hidden; animation:none; }
-  .vp-pf-pc .sheet-header{ flex:none; flex-direction:row !important; align-items:center !important; justify-content:flex-start !important; gap:16px !important; width:100%; max-width:1180px; margin:0 auto 22px !important; }
+  .vp-pf-pc .sheet-header{ flex:none; flex-direction:row !important; align-items:center !important; justify-content:flex-start !important; gap:16px !important; width:100%; max-width:none; margin:0 0 22px !important; }
   .vp-pf-pc .sheet-header h2{ font-size:26px !important; }
-  .pfpc{ flex:1; min-height:0; width:100%; max-width:1180px; margin:0 auto; display:grid; grid-template-columns:400px minmax(0,1fr); gap:56px; }
+  /* A todo lo ancho de la pantalla (lo pidió el usuario): la foto/vista previa ocupa ~1/3 */
+  .pfpc{ flex:1; min-height:0; width:100%; display:grid; grid-template-columns:minmax(360px, 32%) minmax(0,1fr); gap:56px; }
   .pfpc-left{ min-height:0; overflow-y:auto; scrollbar-width:none; padding-bottom:28px; }
   .pfpc-left::-webkit-scrollbar, .pfpc-right::-webkit-scrollbar{ display:none; }
   .pfpc-card{ border:1px solid #ECEEF2; border-radius:14px; overflow:hidden; background:#fff; }
