@@ -5988,11 +5988,9 @@ input:autofill{ background-color:var(--surface, #fff) !important; }
   .pc-foot i{ font-style:normal; font-size:12px; font-weight:500; color:#4A5164; background:#F2F3F6; border-radius:6px; padding:3px 8px; white-space:nowrap; }
   .pc-foot i.low{ background:#FFF1D9; color:#9A5B00; }
   .pc-foot i.out{ background:#FDE7E7; color:#B42318; }
-  /* El "+" de la foto; con el producto en la venta muestra cuántos van, en verde */
+  /* Sin "+" (el usuario lo quitó): solo sale, en verde, cuántos van cuando el producto ya está en la venta */
   body[data-section="sale"] .pc-plus{ display:flex; position:absolute; top:8px; right:8px; min-width:24px; height:24px; padding:0 6px; border-radius:6px;
-    background:#fff; color:var(--ink); align-items:center; justify-content:center; font-size:13px; font-weight:700; box-shadow:0 1px 3px rgba(0,0,0,.18); }
-  body[data-section="sale"] .pc-plus svg{ width:14px; height:14px; stroke-width:2.6; }
-  body[data-section="sale"] .product-card.in-cart .pc-plus{ background:var(--vp-green); color:#fff; }
+    background:var(--vp-green); color:#fff; align-items:center; justify-content:center; font-size:13px; font-weight:700; box-shadow:0 1px 3px rgba(0,0,0,.18); }
   body[data-section="sale"] .product-card .pc-flag{ display:none; }   /* ya lo dice la pastillita de existencias */
   /* Vista de lista: la misma tarjeta, con la foto a la izquierda */
   body.sale-lista[data-section="sale"] .product-card{ grid-template-columns:50% minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; }
@@ -8233,7 +8231,6 @@ function saleSectionHTML(cat, items){
   </section>`;
 }
 /* El "+" chiquito sobre la foto (solo PC) */
-const PC_PLUS_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 /* PC: los productos en cuadros o en lista (se recuerda en este aparato) */
 function saleVista(){ try{ return localStorage.getItem('vp_sale_vista') === 'lista' ? 'lista' : 'cuadros'; }catch(e){ return 'cuadros'; } }
 function saleSetVista(v){
@@ -8282,7 +8279,7 @@ function saleCardHTML(p){
       <div class="pc-top" style="background:${cat.color}"></div>
       <div class="pc-photo ${p.image ? '' : 'is-placeholder'}">
         ${p.image ? `<img src="${vpThumb(p.image)}" alt="${escapeHtml(p.name)}" loading="${pronto ? 'eager' : 'lazy'}" decoding="${pronto ? 'sync' : 'async'}">` : icon('plateSet')}
-        <span class="pc-plus" aria-hidden="true">${qty > 0 ? (frac ? fmtQty(qty, productUnit(p).id) : fmtNum(qty)) : PC_PLUS_SVG}</span>
+        ${qty > 0 ? `<span class="pc-plus" aria-hidden="true">${frac ? fmtQty(qty, productUnit(p).id) : fmtNum(qty)}</span>` : ''}
       </div>
       <div class="pc-inner">
         <div class="pc-name">${escapeHtml(p.name)}</div>

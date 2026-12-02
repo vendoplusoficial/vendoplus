@@ -417,8 +417,9 @@ rectángulo): **todo eso quedó descartado** por esta última petición. Solo PC
   debajo una rayita y luego los productos. **"Sin categoría"** (`data-cat="_none"`) va en
   gris clarito `#F1F2F5` (lo pidió el usuario).
 - **Productos**: TODOS, por categoría, con el nombre de la categoría como título grande
-  (como "Favoritos de los clientes"). Tarjeta con la **foto arriba** (2.2:1), el "+" blanco
-  en la esquina (`.pc-plus`; con el producto en la venta se pone verde con la cantidad),
+  (como "Favoritos de los clientes"). Tarjeta con la **foto arriba** (2.2:1), **SIN el "+"
+  blanco** en la esquina (el usuario lo quitó, 2 dic 2026): `.pc-plus` solo aparece, verde
+  con la cantidad, cuando el producto ya está en la venta. No regreses el "+",
   nombre, y abajo el precio y la pastillita de existencias (`.pc-foot`; amarilla si quedan
   pocas, roja si se acabó). En PC no se ven la barra de − / + ni el aviso "Quedan N".
 - **Panel derecho** (`vp-sale-panel`, `spPiezas()`): "Nueva venta" con dos botoncitos
