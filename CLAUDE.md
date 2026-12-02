@@ -44,6 +44,11 @@ Todo sale de los tokens del primer `:root` de index.html:
   ventas (caja, mesas, Tienda digital) pasan por esa pantalla. No lo quites ni lo pases a gris.
 - La foto de la tarjeta de Tienda digital (`img/premium-menu.webp?v=2`) ya no trae verde: fondo
   gris y los iconos en `#111827`.
+- El círculo de "Tu Tienda digital" (link, `mdOpenLinkSheet`) y de "¡Felicidades!" (`mdOpenDone`)
+  va en negro (`.mdx-done-ico.md-ink`), no en verde: lo pidió el usuario.
+- "¿Cómo vas?" (`statsComparaHTML`): el usuario dijo que la flechita en zigzag sobre fondo de color
+  "se veía muy IA". Ahora es una flecha recta ↑ / ↓ (o "—") sobre un cuadrito gris con borde fino;
+  solo la flecha lleva el color (verde apagado / rojo). No regreses el zigzag.
 - **Cristal (`backdrop-filter`) SOLO en tablet/PC** (barra de arriba en PC, menús flotantes,
   avisos), en el bloque `vp-sistema` antes de `</head>`. **En celular NO**: la app va con zoom y
   el desenfoque le daría capa propia (el brinquito de iPhone) y costaría cuadros en Android

@@ -4164,12 +4164,14 @@ body.dm-feed #dmRoot, body.dm-feed .dm-cartbar{ display:none !important; }
   /* "¿Cómo vas?": primero la frase, luego los números */
   .sd-compara{ padding:0; overflow:hidden; }
   .sd-cara{ display:flex; align-items:flex-start; gap:12px; padding:15px 15px 14px; }
-  .sd-cara-ico{ flex:none; width:38px; height:38px; border-radius:12px;
+  .sd-cara-ico{ flex:none; width:38px; height:38px; border-radius:10px;
     display:flex; align-items:center; justify-content:center; }
   .sd-cara-ico svg{ width:20px; height:20px; }
-  .sd-compara.up    .sd-cara-ico{ background:var(--success-bg,#EEF5F1); color:#24603F; }
-  .sd-compara.down  .sd-cara-ico{ background:var(--danger-bg,#FDE8E8); color:var(--accent-2,#D23B3B); }
-  .sd-compara.flat  .sd-cara-ico{ background:var(--surface-alt); color:var(--ink-soft); }
+  /* Flecha sencilla sobre un cuadrito gris (antes: zigzag sobre fondo de color, "se veía muy IA") */
+  .sd-compara .sd-cara-ico{ background:var(--c-pearl,#F1F3F5); box-shadow:inset 0 0 0 1px var(--c-silver,#E2E5E9); }
+  .sd-compara.up    .sd-cara-ico{ color:var(--success,#2F7A55); }
+  .sd-compara.down  .sd-cara-ico{ color:var(--danger,#C2412D); }
+  .sd-compara.flat  .sd-cara-ico{ color:var(--c-slate,#6B7280); }
   .sd-cara-txt{ min-width:0; }
   .sd-cara-txt b{ display:block; font-size:16px; font-weight:800; letter-spacing:-.2px; color:var(--ink); line-height:1.25; }
   .sd-cara-txt > span{ display:block; margin-top:4px; font-size:13px; font-weight:600; line-height:1.45; color:var(--ink-soft); }
@@ -4677,6 +4679,8 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .mdx-done{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:10px; padding:10px 4px 20px; min-height:0; }
 .mdx-done-ico{ width:92px; height:92px; border-radius:50%; background:var(--success); color:#fff; display:flex; align-items:center; justify-content:center; margin-bottom:8px; }
 .mdx-done-ico svg{ width:46px; height:46px; }
+/* Tienda digital (link y ¡Felicidades!): en el negro de la app, no en verde (lo pidió el usuario) */
+.mdx-done-ico.md-ink{ background:var(--c-ink,#111827); }
 .mdx-done h2{ margin:0; font-size:28px; font-weight:800; letter-spacing:-.6px; }
 .mdx-done-lead{ margin:0; font-size:16px; font-weight:700; color:var(--ink-soft,#6B7280); }
 .mdx-done-link{ width:100%; max-width:380px; margin-top:14px; }
@@ -12871,10 +12875,10 @@ function statsComparaHTML(d, ant, antNombre, enCurso, ver, ticket){
   }
 
   const flecha = cara === 'up'
-    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6 4 4 6-7"/><path d="M15 8h5v5"/></svg>'
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6.5 10.5 12 5l5.5 5.5"/></svg>'
     : cara === 'down'
-    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l6 6 4-4 6 7"/><path d="M15 16h5v-5"/></svg>'
-    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>';
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M6.5 13.5 12 19l5.5-5.5"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 12h12"/></svg>';
 
   /* Si no hay nada con qué comparar, los renglones solo dirían "$0.00" en
      todo: se quitan y se queda nada más la frase, que ya lo explica. */
@@ -19011,7 +19015,7 @@ function mdOpenDone(){
       <button class="sheet-close" style="margin-left:auto;" onclick="closeModal()" aria-label="Cerrar">${icon('close')}</button>
     </div>
     <div class="mdx-done">
-      <span class="mdx-done-ico">${icon('check')}</span>
+      <span class="mdx-done-ico md-ink">${icon('check')}</span>
       <h2>¡Felicidades!</h2>
       <p class="mdx-done-lead">Activaste tu Tienda digital</p>
       <div class="md-link-box mdx-done-link">${icon('link')}<span class="md-link-url" title="${escapeHtml(mdLink(cfg))}">${escapeHtml(mdShortLink(cfg))}</span></div>
@@ -22729,7 +22733,7 @@ function mdOpenLinkSheet(){
       <button class="sheet-close" style="margin-left:auto;" onclick="closeModal()" aria-label="Cerrar">${icon('close')}</button>
     </div>
     <div class="mdx-done">
-      <span class="mdx-done-ico">${icon('tienda')}</span>
+      <span class="mdx-done-ico md-ink">${icon('tienda')}</span>
       <h2>Tu Tienda digital</h2>
       <p class="mdx-done-sub">Este es el link de tu menú. Envíaselo a tus clientes para que hagan sus pedidos.</p>
       <div class="md-link-box mdx-done-link">${icon('link')}<span class="md-link-url" title="${escapeHtml(mdLink(cfg))}">${escapeHtml(mdShortLink(cfg))}</span></div>
