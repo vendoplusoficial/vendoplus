@@ -63,7 +63,15 @@ El usuario tiene el navegador de su PC al 80 % y pidió que todo se viera como s
 - Se borró el bloque viejo `tamano-y-menu-css` de zoom 0.84 / 0.78 (ya no aplicaba).
 - El cristal (`backdrop-filter`) ahora solo va con mouse (`hover:hover` + `pointer:fine`): en
   iPad, con la app en zoom, daría el brinquito.
-- Si el usuario pide más grande o más chico, cambia solo esos dos `--z`.
+- **PC con mouse: el tamaño sigue a la PANTALLA, no al zoom** (script `vp-escala-pc`, antes de
+  `vp-sistema`): `--z = screen.width / 1850` (entre .55 y 1), puesto en `<html>`. Así se ve igual de
+  proporcionado en cualquier PC con el navegador al 100 %. El usuario tiene la escala de Windows
+  alta (su pantalla mide ~1097 px) y le salía el diseño de TABLET, todo grande.
+- Por eso el diseño de PC ya no es solo `(min-width:1100px)`: es
+  `(min-width:1100px), (min-width:900px) and (pointer:fine)` (también en los `matchMedia`).
+  Las reglas de tablet que terminaban en 1099 px ahora son hasta 899 px, o hasta 1099 solo con
+  `(pointer:coarse)`. Tablets táctiles siguen con el `--z` del CSS (.84 / .74).
+- Si el usuario pide más grande o más chico en PC, cambia el 1850 (más chico = todo más grande).
 
 ## HECHO: el logo de la app de Android ya es el nuevo (26 nov 2026)
 Se cambió el logo viejo (cuadro verde con la bolsita) por el nuevo (fondo blanco +

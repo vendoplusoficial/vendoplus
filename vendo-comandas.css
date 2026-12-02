@@ -406,7 +406,7 @@ html.cm-fija .cm-legend{ margin-bottom:0; }
    - Dentro de cada área: título a la izquierda y "Agregar" a la derecha en la misma fila, de
      tamaño normal (no pastilla verde gigante), y la lista de personas a todo lo ancho.
    Celular y tablet no cambian. */
-@media (min-width:1100px){
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
   body:has(#view .cm-areas) #view, body:has(#view .cm-areas) .app > .topbar,
   body:has(#view .cm-head) #view, body:has(#view .cm-head) .app > .topbar{ max-width:none !important; }
   /* Izquierda: las áreas con el ancho que les da su foto (--cm-h, como siempre); derecha: el panel

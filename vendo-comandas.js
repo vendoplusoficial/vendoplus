@@ -579,7 +579,7 @@ window.VPComandas = (() => {
       </div>
       <p class="page-sub">Elige un área para ver y agregar a tu equipo</p>
       <div class="cm-home-grid"><div class="cm-home-main">
-      <div class="cm-areas cm-fit ${activas() ? '' : 'cm-apagadas'}" data-pc="1" data-max="${matchMedia('(min-width:1100px)').matches ? 1400 : 620}" data-min="200">
+      <div class="cm-areas cm-fit ${activas() ? '' : 'cm-apagadas'}" data-pc="1" data-max="${matchMedia('(min-width:1100px), (min-width:900px) and (pointer:fine)').matches ? 1400 : 620}" data-min="200">
         ${ORDER.map(id => {
           const n = gente(id).length;
           return `<button type="button" class="cm-area" onclick="VPComandas.area('${id}')">

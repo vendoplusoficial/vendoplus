@@ -1105,7 +1105,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     }
   }
 
-  @media (min-width:1100px){
+  @media (min-width:1100px), (min-width:900px) and (pointer:fine){
     .stat-grid{ grid-template-columns:repeat(4,1fr); }
   }
 
@@ -1807,7 +1807,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     .vz-fs-top .vz-fs-back{ width:40px; height:40px; border-radius:12px; margin:0 calc(100% - 40px) 4px 0; }
   }
   /* PC: la gráfica a la izquierda (sin estirarse) y a la derecha qué es cada barrita */
-  @media (min-width:1100px){
+  @media (min-width:1100px), (min-width:900px) and (pointer:fine){
     .vz-fs-in{ max-width:none; padding:28px 48px 28px; height:100%; box-sizing:border-box; display:flex; flex-direction:column; }
     .vz-fs-in > .vz-fs-top{ flex:none; margin-bottom:22px; }
     /* El total va en la MISMA fila que Días / Semanas / Meses (a la derecha) y no arriba en la esquina */
@@ -1890,7 +1890,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .vz-det-body .stat-grid{ margin-bottom:6px; }
   /* PC: Estadísticas detalladas a todo lo ancho, con los apartados en columnas (2 o 3 según la
      pantalla; ninguno se parte entre columnas) y sin la barra gris del scroll */
-  @media (min-width:1100px){
+  @media (min-width:1100px), (min-width:900px) and (pointer:fine){
     .vz-det{ scrollbar-width:none; }
     .vz-det::-webkit-scrollbar{ display:none; }
     .vz-fs-in.vz-det-in{ max-width:none; height:auto; display:block; padding:28px 48px 40px; }
@@ -4358,7 +4358,7 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 }
 
 /* ===================== PC (>=1100px): menú lateral ancho ===================== */
-@media (min-width:1100px){
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
   .app{ grid-template-columns:248px 1fr; }
   .bottomnav{ padding:26px 16px 22px; gap:6px; }
   .navbtn{ flex-direction:row !important; justify-content:flex-start; gap:14px; padding:13px 16px !important; }
@@ -4375,7 +4375,7 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
    letra verde ("Nueva venta" es una opción más, no un botón verde aparte). Fondo blanco
    y el encabezado (VendoPlus + usuario) blanco también.
    El relleno verde fuerte con letra blanca se BORRÓ: el usuario no lo quiere. */
-@media (min-width:1100px){
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
   /* Fondo general en blanco frío; tarjetas, menú y paneles en blanco puro encima */
   body, .app{ background:var(--c-snow) !important; }
   .app > .topbar{ background:rgba(248,249,251,.97) !important; }
@@ -4473,7 +4473,7 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 }
 @media (min-width:700px){ .modal-sheet.vp-pf{ max-width:520px; } }
 /* ---- Agregar / editar producto en PC: pantalla completa en dos columnas (pfPcLayout) ---- */
-@media (min-width:1100px){
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
   .modal-overlay:has(.vp-pf-pc){ padding:0 !important; align-items:stretch !important; background:#fff !important; }
   .modal-sheet.vp-pf.vp-pf-pc{ max-width:none !important; width:100%; height:calc(100dvh / var(--z,1)) !important; max-height:calc(100dvh / var(--z,1)) !important;
     border-radius:0 !important; box-shadow:none; padding:28px 48px 0 !important; display:flex; flex-direction:column; overflow:hidden; animation:none; }
@@ -4665,7 +4665,7 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .ccs-due{ display:none; }
 /* PC: dos columnas. Izquierda quieta (lo que debe haber, Hacer corte parcial, Entrada,
    Salida, Gasto); derecha con su propio scroll (resumen, movimientos y cortes anteriores). */
-@media (min-width:1100px){
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
   .modal-sheet:has(.ccs.ccs-two){ max-width:960px !important; width:calc(100% - 48px); height:min(860px, calc(86vh / var(--z,1))); max-height:calc(86vh / var(--z,1));
     display:flex; flex-direction:column; overflow:hidden; padding-bottom:0; }
   .modal-sheet:has(.ccs.ccs-two) > .sheet-header{ flex:none; }
@@ -4686,7 +4686,7 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 /* PC: una sola tarjeta. A la izquierda el icono, "Caja abierta", el monto y desde cuándo;
    a la derecha el historial, Corte y Cerrar caja (o Abrir caja) a tamaño normal.
    En celular .cash-wrap no tiene estilo: se ve igual que antes. */
-@media (min-width:1100px){
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
   .cash-wrap{ display:flex; align-items:center; gap:12px; background:#fff; border:1px solid #E2E5E9; border-radius:12px; padding:22px 24px; margin-top:6px; }
   .cash-wrap .cash-hero{ flex:1 1 auto; min-width:0; background:none; border:0; box-shadow:none; padding:0; gap:16px; }
   .cash-wrap .cash-hero-ico{ width:52px; height:52px; border-radius:10px; background:#F1F3F5; color:var(--ink-soft); }
@@ -4778,7 +4778,7 @@ body{ overflow-x:clip; overscroll-behavior-x:none; }
 /* PC: Cobrar pedido en dos columnas y en UNA sola pantalla. Izquierda: el total a cobrar
    (grande) y abajo los totales y los botones Volver / Cobrar. Derecha: efectivo recibido,
    método de pago, tipo de servicio y propina. */
-@media (min-width:1100px){
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
   .modal-sheet:has(.pay2){ max-width:1000px !important; width:calc(100% - 48px); }
   .pay2{ display:grid; grid-template-columns:320px minmax(0,1fr); grid-template-rows:auto 1fr; column-gap:28px; row-gap:0; }
   .p2-l1, .p2-r, .p2-l2{ display:flex; flex-direction:column; gap:12px; min-width:0; }
@@ -5012,7 +5012,7 @@ body.dm-cat .dm{ background:#fff; box-shadow:none; }
 .dm-owner-note{ margin:12px 16px !important; }
 .cg-grid{ position:relative; z-index:1; display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:12px 14px 0; }
 @media (min-width:700px){ .cg-grid{ grid-template-columns:repeat(4, 1fr); gap:14px; padding:14px 22px 0; max-width:1180px; margin:0 auto; } }
-@media (min-width:1100px){ .cg-grid{ grid-template-columns:repeat(5, 1fr); } }
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){ .cg-grid{ grid-template-columns:repeat(5, 1fr); } }
 .cg-card{ position:relative; display:flex; flex-direction:column; background:#fff; border-radius:16px; border:2px solid transparent; overflow:hidden; }
 .cg-card.in-cart{ border-color:rgba(var(--dm-rgb,232,180,140), .7); }
 .cg-card.out{ opacity:.6; }
@@ -5164,7 +5164,7 @@ body[data-section="account"] #view .acc-ico svg{ color:#6B7280 !important; }
   .nav-backdrop{ display:none; }
   body.nav-hidden.nav-peek .nav-backdrop{ display:block; position:fixed; inset:0; z-index:60; background:rgba(17,24,39,.28); animation:fadeIn .25s ease both; }
   @keyframes navPeekIn{ from{ transform:translateX(-100%); } to{ transform:translateX(0); } }
-  @media (min-width:1100px){ body.nav-hidden.nav-peek .bottomnav{ width:248px; } }
+  @media (min-width:1100px), (min-width:900px) and (pointer:fine){ body.nav-hidden.nav-peek .bottomnav{ width:248px; } }
   body.nav-hidden .topbar{ width:100%; justify-self:center; margin-left:auto; margin-right:auto; }
   .nav-collapse{ order:99; }
   body.nav-hidden .cartbar{ left:50% !important; }
@@ -5176,7 +5176,7 @@ body[data-section="account"] #view .acc-ico svg{ color:#6B7280 !important; }
    cada producto con su nombre, la cajita [− 1 +] y su importe, el subtotal
    debajo, y hasta abajo "Más opciones | Guardar orden" y el botón Cobrar. */
 .sale-panel{ display:none; }
-@media (min-width:1100px){
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
   body.sale-panel-on .cartbar{ display:none !important; }
   body.sale-panel-on .sale-panel{ display:block; position:fixed; top:0; right:0; bottom:0; z-index:30; padding:0; }
   .sp-card{ height:100%; background:#fff; box-shadow:-1px 0 0 #F1F3F5; padding:18px 20px 18px; display:flex; flex-direction:column; overflow:hidden; }
@@ -5243,7 +5243,7 @@ body[data-section="account"] #view .acc-ico svg{ color:#6B7280 !important; }
    activo / acciones. Sin panel de detalle (el usuario lo quitó): la tabla
    ocupa toda la pantalla. */
 .inv-thead, .prod-row .pr-col{ display:none; }
-@media (min-width:1100px){
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
   body[data-section="products"] #view, body[data-section="products"] .app > .topbar{ max-width:none !important; }
   .inv-thead{ display:grid; grid-template-columns:44px minmax(0,1fr) minmax(112px,.55fr) minmax(70px,.3fr) minmax(84px,.3fr) minmax(88px,.32fr) minmax(96px,.32fr) 44px 108px; gap:14px; align-items:center;
     padding:0 14px 8px 17px; margin:18px 0 0; border-bottom:1px solid #E2E5E9; font-size:12px; font-weight:600; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.3px; }
@@ -5275,7 +5275,7 @@ body[data-section="account"] #view .acc-ico svg{ color:#6B7280 !important; }
    cuadrados, no pastilla), botones sin sombra y sin el brillo verde alrededor
    de la casilla al escribir (solo el borde verde). Las de pantalla completa
    (Agregar/editar producto en PC) siguen sin esquinas. */
-@media (min-width:1100px){
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
   .modal-sheet, .modal-sheet.modal-card, .modal-sheet.vp-pf, .modal-sheet.vp-done-sheet, .modal-sheet.modal-card:has(.udc){ border-radius:12px; }
   .modal-sheet .conf-ico{ border-radius:8px; }
   body .modal-sheet .btn, body .modal-sheet .btn.primary, .modal-sheet .vp-done-actions .btn, .modal-sheet .vp-done-actions .btn.primary{ border-radius:8px; box-shadow:none; }
@@ -5292,12 +5292,12 @@ body[data-section="account"] #view .acc-ico svg{ color:#6B7280 !important; }
 }
 
 /* ===== PC: botón verde de arriba (Agregar, Nuevo producto…) sin sombra ===== */
-@media (min-width:1100px){
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
   .fab-row .btn.primary{ box-shadow:none; }
 }
 
 /* ===== PC: títulos sin la rayita de color (en celular y tablet sí va) ===== */
-@media (min-width:1100px){
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
   h1.page-title::before, body[data-section] h1.page-title::before,
   .section-title::before, body[data-section] #view .section-title::before,
   .vp-pf .sheet-header h2::before{ content:none; display:none; }
@@ -5305,7 +5305,7 @@ body[data-section="account"] #view .acc-ico svg{ color:#6B7280 !important; }
 }
 
 /* ===== PC: todo un poco más chico para que quepa bien en la pantalla ===== */
-@media (min-width:1100px){
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
   :root{ --z:.74; }   /* antes .88; el usuario pidió todo ~16 % más chico (como el navegador al 67 %) */
   .dm, .dm-cartbar, #dmLayer, #dmGhost, .dm-toast{ zoom:1 !important; }
   .dm{ min-height:100dvh; }
@@ -5519,7 +5519,7 @@ body.stf-abierta{ overflow:hidden; }
    debajo del saldo y los renglones de Pagos / Historial acomodados en columnas
    para que no se estiren de lado a lado. */
 .stf-rz{ display:none; }
-@media (min-width:1100px){
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
   /* El encabezado también a todo lo ancho: si se queda topado en 1120px, el "<" y
      "Stripe" salen centrados y no cuadran con las tarjetas de abajo. */
   .stf-top-in{ max-width:none; }
@@ -5681,7 +5681,7 @@ div.stf-row{ cursor:default; }
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=15">
 <script src="vendo-mesas.js?v=16"></script>
-<link rel="stylesheet" href="vendo-comandas.css?v=61">
+<link rel="stylesheet" href="vendo-comandas.css?v=62">
 <style>
 .vp-err-card{ max-width:420px; margin:40px auto; padding:22px 20px; border:1px solid var(--border,#E2E5E9); border-radius:12px; background:#fff; display:flex; flex-direction:column; gap:10px; text-align:center; }
 .vp-err-card b{ font-size:17px; color:var(--ink,#111827); }
@@ -5691,7 +5691,7 @@ div.stf-row{ cursor:default; }
 .vp-err-bar span{ flex:1; }
 .vp-err-bar button{ border:none; border-radius:10px; padding:8px 12px; background:#272B33; color:#fff; font:800 13px system-ui, sans-serif; }
 </style>
-<script src="vendo-comandas.js?v=77"></script>
+<script src="vendo-comandas.js?v=78"></script>
 <style>
 /* ===== LOGO NUEVO DE VendoPlus (V azul marino sobre blanco) =====
    El cuadrito del logo ahora es blanco y la V va en azul marino #111827.
@@ -5773,6 +5773,30 @@ input:autofill{ background-color:var(--surface, #fff) !important; }
   font-family:inherit; font-size:14px; font-weight:600; color:var(--accent-2); cursor:pointer; }
 .usd-del svg{ width:16px; height:16px; }
 </style>
+<script id="vp-escala-pc">
+/* PC con mouse: el tamaño de la app sigue al tamaño de la PANTALLA (screen.width),
+   no a la ventana ni al zoom del navegador. Así se ve igual de proporcionado en
+   cualquier PC, también en laptops con la escala de Windows al 150–200 %
+   (ahí la pantalla mide ~1100 px y antes salía el diseño de tablet, todo grande).
+   Referencia (lo pidió el usuario): su PC de 1097 px con el navegador al 80 % y
+   --z .74 → 1850 px de "ancho de diseño". El zoom del navegador sigue funcionando
+   encima (Ctrl + / −). Tablets y celulares no usan esto: siguen con --z del CSS. */
+(function(){
+  var q = window.matchMedia && matchMedia('(min-width:1100px), (min-width:900px) and (pointer:fine)');
+  var fino = window.matchMedia && matchMedia('(pointer:fine)');
+  function aplica(){
+    var r = document.documentElement;
+    if(q && q.matches && fino && fino.matches){
+      var w = Math.max(screen.width || 0, screen.height || 0) || 1850;
+      var z = Math.min(1, Math.max(0.55, w / 1850));
+      r.style.setProperty('--z', z.toFixed(3));
+    } else r.style.removeProperty('--z');
+  }
+  aplica();
+  if(q && q.addEventListener){ q.addEventListener('change', aplica); fino.addEventListener('change', aplica); }
+  window.addEventListener('resize', aplica);
+})();
+</script>
 <style id="vp-sistema">
 /* =========================================================
    SISTEMA VISUAL · lo que no existía antes (los colores, radios y
@@ -5819,7 +5843,7 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
     }
   }
 }
-@media (min-width:1100px) and (hover:hover) and (pointer:fine){
+@media (min-width:900px) and (hover:hover) and (pointer:fine){
   @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
     .app > .topbar{ background:rgba(248,249,251,.78) !important; -webkit-backdrop-filter:var(--glass-filter); backdrop-filter:var(--glass-filter); }
   }
@@ -6025,13 +6049,13 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
   box-shadow:none !important; outline:none; -webkit-tap-highlight-color:transparent;
 }
 /* PC (mouse): las categorías se acomodan en renglones, la barra no se corre de lado */
-@media (hover:hover) and (pointer:fine) and (max-width:1099px){
+@media (hover:hover) and (pointer:fine) and (max-width:899px){
   #view .chip-row.sticky-index, .topbar-index .chip-row{ flex-wrap:wrap; overflow-x:hidden !important; overflow-y:visible; row-gap:8px; }
 }
 .chip .chip-n{ display:none; }
 
 /* ===== Nueva venta en tablet: fotos del mismo tamaño que en el celular, sin recortar ===== */
-@media (min-width:700px) and (max-width:1099px){
+@media (min-width:700px) and (max-width:899px), (min-width:900px) and (max-width:1099px) and (pointer:coarse){
   .product-grid{ grid-template-columns:repeat(auto-fill, 170px) !important; justify-content:start; gap:14px !important; }
   .product-card .pc-photo{ aspect-ratio:1 / 1 !important; }
 }
@@ -6043,7 +6067,7 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
    la pastillita de existencias. En "lista" los productos son renglones con la
    foto a la izquierda. Solo PC: celular y tablet no cambian. */
 .sale-pc-head, .pc-foot{ display:none; }
-@media (min-width:1100px){
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
   body[data-section="sale"] #view > h1.page-title, body[data-section="sale"] #view > .page-sub,
   body[data-section="sale"] .kbd-hint, body[data-section="sale"] #view .parked-bar{ display:none; }
   /* Buscador */
@@ -6215,7 +6239,7 @@ html.sth-sin-scroll .view{ padding-bottom:0 !important; }
    .sth-connect) a todo lo ancho, en cualquier tamaño de pantalla. Foto a la izquierda siempre
    llena (cover, sin franjas), texto a la derecha con aire y un botón de tamaño normal (no la
    barra gigante verde o morada). Celular igual que antes. */
-@media (min-width:1100px){
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
   .sth:has(.sth-connect){ max-width:none; }
   /* Sin el ancho máximo de la página: en pantallas grandes no queda una isla en medio */
   body:has(#view .sth-connect) #view, body:has(#view .sth-connect) .app > .topbar{ max-width:none !important; }
@@ -6271,7 +6295,7 @@ html.sth-sin-scroll .view{ padding-bottom:0 !important; }
 /* PC: "Pago en tu Tienda digital" (y NFC) sin scroll: imagen más chica a la izquierda y los
    pasos a la derecha, sin el botón "Ver pasos" (los pasos ya se ven). El contorno verde y la
    franja "Activado" ya se quitan arriba, para PC y celular por igual. */
-@media (min-width:1100px){
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
   .sth.sth-sub:has(.sth-sub-grid){ max-width:none; }
   body:has(#view .sth-sub-grid) #view, body:has(#view .sth-sub-grid) .app > .topbar{ max-width:none !important; }
   .sth-sub:has(.sth-sub-grid) .sth-pasos{ display:none; }
@@ -6292,7 +6316,7 @@ html.sth-sin-scroll .view{ padding-bottom:0 !important; }
    de ajustes): "Pago en tu Tienda digital" con una miniatura chica de su imagen y "Stripe"
    (saldo, pagos…) con su logo. La imagen grande solo va ADENTRO del apartado, para que la
    portada y lo de adentro no se confundan (el usuario lo pidió así). */
-@media (min-width:1100px){
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
   .sth:has(> .sth-cards){ max-width:none; display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); column-gap:16px; align-items:stretch; }
   .sth:has(> .sth-cards) > :not(.sth-cards):not(.sth-row){ grid-column:1 / -1; }
   body:has(#view .sth-cards) #view, body:has(#view .sth-cards) .app > .topbar{ max-width:none !important; }
@@ -8241,7 +8265,7 @@ function cartUnitsCount(){ return cart.reduce((a, c) => a + (Number.isInteger(c.
 
 function renderSale(){
   saleCardHTML.n = 0;
-  saleCardHTML.pc = !!(window.matchMedia && matchMedia('(min-width:1100px)').matches);
+  saleCardHTML.pc = !!(window.matchMedia && matchMedia('(min-width:1100px), (min-width:900px) and (pointer:fine)').matches);
   const categories = DB.getCategories();
   if(saleCategoryFilter !== 'todos' && !categories.some(c => c.id === saleCategoryFilter)){ saleCategoryFilter = 'todos'; }
   const products = DB.getProducts().filter(p => p.active);
@@ -12755,7 +12779,7 @@ function openStatsDetail(){
      columnas sin partirse; en celular no cambia nada */
   try{
     const body = el.querySelector('.vz-det-body');
-    const pc = window.matchMedia && matchMedia('(min-width:1100px)').matches;
+    const pc = window.matchMedia && matchMedia('(min-width:1100px), (min-width:900px) and (pointer:fine)').matches;
     let sec = null;
     Array.from(body.children).forEach(ch => {
       /* En PC las dos donas que vienen juntas (.vz-pair) se separan: cada una es su propio
@@ -13086,7 +13110,7 @@ function vzFsInnerHTML(){
   const tipo = VZ_FS_TYPES[vzFsType];
   let chart;
   if(vzFsType === 0) chart = vzColumnsHTML(rows.map(r => ({ label:r.label, value:r.total, long:r.long })), { sel, tap:'vzFsSel', avg:true, cls:'vz-big' });
-  else if(vzFsType === 1) chart = vzLineHTML(rows, sel, false, (window.matchMedia && matchMedia('(min-width:1100px)').matches) ? { W:760, H:440 } : null);
+  else if(vzFsType === 1) chart = vzLineHTML(rows, sel, false, (window.matchMedia && matchMedia('(min-width:1100px), (min-width:900px) and (pointer:fine)').matches) ? { W:760, H:440 } : null);
   else chart = vzDonutHTML(rows.map((r, i) => ({ name:r.long, value:r.total, color:VZ_COLORS[i % VZ_COLORS.length] })), { label:'Ventas', centerSub:'en total', big:true });
   return `<div class="vz-fs-in">
     <div class="vz-fs-top">
@@ -13144,7 +13168,7 @@ function vzFsSideHTML(rows, activas, sel){
    antes se dibujaba en un tamaño fijo y quedaba chiquita en medio o con huecos a los lados. */
 const vzLineLast = { mini:null, big:null };
 function vzLineFit(){
-  if(!window.matchMedia || !matchMedia('(min-width:1100px)').matches) return;
+  if(!window.matchMedia || !matchMedia('(min-width:1100px), (min-width:900px) and (pointer:fine)').matches) return;
   try{
     const m = document.querySelector('#vzMini .vz-line-mini');
     if(m && vzLineLast.mini){
@@ -30187,7 +30211,7 @@ if(window.VendoNative && window.VendoApp && !window.__vpAppLoaded){ document.wri
      Derecha: nombre, precio de venta, precio de producción y categoría; abajo el botón
      "Opciones avanzadas" que se despliega ahí mismo. Solo PC: en celular queda igual. */
   function pfPcLayout(){
-    if(!(window.matchMedia && matchMedia('(min-width:1100px)').matches)) return;
+    if(!(window.matchMedia && matchMedia('(min-width:1100px), (min-width:900px) and (pointer:fine)').matches)) return;
     var sh=q('#modal-layer .modal-sheet.vp-pf'); if(!sh || sh.classList.contains('vp-pf-pc')) return;
     var head=q('.sheet-header',sh), box=document.getElementById('pfPhotoBox');
     var photoF=box ? box.closest('.field') : null;
@@ -30687,7 +30711,7 @@ function cartSanitize(){
 (function(){
   var app = document.querySelector('.app');
   if(!app) return;
-  var mq = window.matchMedia('(min-width:1100px)');
+  var mq = window.matchMedia('(min-width:1100px), (min-width:900px) and (pointer:fine)');
   var panel = document.createElement('aside');
   panel.className = 'sale-panel no-print';
   panel.id = 'salePanel';
