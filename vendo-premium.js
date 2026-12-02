@@ -1855,7 +1855,7 @@
      16:10 exacto, y así se ven completas y sin deformarse en cualquier
      pantalla (el CSS usa aspect-ratio 16/10 con object-fit:cover). */
   var FOTOS = {
-    menu: 'img/premium-menu.webp?v=1',
+    menu: 'img/premium-menu.webp?v=2',
     chat: 'img/premium-chat.webp?v=1',
     escaner: 'img/premium-escaner.webp?v=1',
     stats: 'img/premium-stats.webp?v=1',

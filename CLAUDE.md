@@ -38,7 +38,12 @@ Todo sale de los tokens del primer `:root` de index.html:
 - **Radios:** `--r-xs..xl` (6/8/10/12/16). Botones `--radius-btn` 10px (nada de pastillas en
   botones), tarjetas 12px, hojas 16px. Las pastillas 999px se quedan solo en etiquetas de estado.
 - **Movimiento:** `--dur-fast 120ms`, `--dur-base 180ms`, `--dur-slow 240ms`, `--ease-std`.
-  Sin rebotes (se quitaron todas las `cubic-bezier(.34,1.56,…)`) y sin confeti al vender.
+  Sin rebotes (se quitaron todas las `cubic-bezier(.34,1.56,…)`).
+- **Excepción: "Venta realizada" (`vpDoneHTML`) va VERDE y con CONFETI** (el usuario lo pidió de
+  regreso): círculo `#16C15B`, "Cobrado $…" en `#0FA84C` y el confeti `.vp-confetti`. Todas las
+  ventas (caja, mesas, Tienda digital) pasan por esa pantalla. No lo quites ni lo pases a gris.
+- La foto de la tarjeta de Tienda digital (`img/premium-menu.webp?v=2`) ya no trae verde: fondo
+  gris y los iconos en `#111827`.
 - **Cristal (`backdrop-filter`) SOLO en tablet/PC** (barra de arriba en PC, menús flotantes,
   avisos), en el bloque `vp-sistema` antes de `</head>`. **En celular NO**: la app va con zoom y
   el desenfoque le daría capa propia (el brinquito de iPhone) y costaría cuadros en Android
