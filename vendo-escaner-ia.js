@@ -1,5 +1,5 @@
 /* =====================================================================
-   NVO PLUS · ESCÁNER DE PRODUCTOS CON IA
+   VENDOPLUS · ESCÁNER DE PRODUCTOS CON IA
    ---------------------------------------------------------------------
    El dueño toma una foto de su menú, su carta o su lista de precios y
    Gemini 2.5 Flash-Lite (desde la Edge Function vp-escaner-ia) saca los
@@ -59,7 +59,7 @@
          el resto) y el tamaño de letra se adapta al ancho del teléfono. */
       '.fab-row.vp-ia-row{display:flex;flex-wrap:nowrap;gap:6px;justify-content:stretch;}',
       '.fab-row.vp-ia-row .btn{flex:1 1 0;min-width:0;white-space:nowrap;gap:6px;',
-        'font-size:clamp(11.5px, 3.4vw, 14px);padding:12px 8px;border-radius:16px;}',
+        'font-size:clamp(11.5px, 3.4vw, 14px);padding:12px 8px;border-radius:12px;}',
       '.fab-row.vp-ia-row .btn svg{width:17px;height:17px;flex:0 0 auto;}',
       '@media (min-width:600px){.fab-row.vp-ia-row{justify-content:flex-end;}',
         '.fab-row.vp-ia-row .btn{flex:0 0 auto;padding:12px 18px;}}',
@@ -81,14 +81,14 @@
       '.vp-ia-apagados .btn{cursor:default;}',
       /* El aviso ES el botón: toda la tarjeta lleva a pagar la membresía */
       '.vp-ia-premium{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;cursor:pointer;',
-      'border:1.5px solid #BFE9D0;border-radius:16px;background:#E8F9EF;padding:14px 15px;',
+      'border:1.5px solid #E2E5E9;border-radius:12px;background:#F1F3F5;padding:14px 15px;',
       'font-family:inherit;text-align:left;-webkit-tap-highlight-color:transparent;',
       'transition:transform .12s ease, background .15s ease;}',
-      '.vp-ia-premium:active{transform:scale(.99);background:#D5F3E2;}',
+      '.vp-ia-premium:active{transform:scale(.99);background:#E2E5E9;}',
       '.vp-ia-premium-txt{flex:1;min-width:0;}',
-      '.vp-ia-premium-txt b{display:block;font-size:15px;font-weight:800;color:#15181C;line-height:1.3;}',
-      '.vp-ia-premium-txt span{display:block;font-size:13.5px;font-weight:700;color:#16A34A;margin-top:3px;line-height:1.35;}',
-      '.vp-ia-premium-chev{flex:none;display:flex;color:#16A34A;}',
+      '.vp-ia-premium-txt b{display:block;font-size:15px;font-weight:800;color:#111827;line-height:1.3;}',
+      '.vp-ia-premium-txt span{display:block;font-size:13.5px;font-weight:700;color:#272B33;margin-top:3px;line-height:1.35;}',
+      '.vp-ia-premium-chev{flex:none;display:flex;color:#272B33;}',
       '.vp-ia-premium-chev svg{width:19px;height:19px;}',
 
       /* ---- Pantalla de inicio --------------------------------------- */
@@ -101,7 +101,7 @@
 
       /* ---- Contadores ----------------------------------------------- */
       '.vp-ia-count{display:flex;gap:8px;margin:0 0 14px;}',
-      '.vp-ia-count>div{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:11px 6px;text-align:center;font-family:inherit;}',
+      '.vp-ia-count>div{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 6px;text-align:center;font-family:inherit;}',
       '.vp-ia-count b{display:block;font-size:19px;font-weight:800;color:var(--ink);line-height:1.15;}',
       '.vp-ia-count span{display:block;font-size:11.5px;font-weight:700;color:var(--ink-soft);margin-top:3px;}',
       '.vp-ia-count>div.on{background:var(--accent-soft);border-color:#F0DCA0;}',
@@ -139,9 +139,9 @@
       /* ---- Al pasar de un paso a otro dentro de la misma hoja -------
          (Carrito → Cobrar pedido, Fiado → Elegir cliente). Solo cuando
          de verdad cambia de pantalla: al subir una cantidad no se mueve
-         nada, que era justo lo que NVO Plus evitaba a propósito. */
+         nada, que era justo lo que VendoPlus evitaba a propósito. */
       '@keyframes vpIaPaso{from{opacity:.25;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}',
-      /* NVO Plus apaga toda animación en los cambios de contenido con
+      /* VendoPlus apaga toda animación en los cambios de contenido con
          ".modal-overlay.is-swap .modal-sheet{animation:none}". Hay que
          pesar más que esa regla para poder animar solo el cambio de paso. */
       '.modal-overlay.is-swap .modal-sheet.vp-ia-paso,.modal-overlay .modal-sheet.vp-ia-paso{',
@@ -158,7 +158,7 @@
       '[data-vp-dot]{position:relative;}',
       '[data-vp-dot] > *:not([class*="flag"]):not(.sheet-close){display:none !important;}',
       '[data-vp-dot]::after{content:"";display:block;margin:auto;border-radius:50%;',
-        'width:13px;height:13px;background:var(--vp-dot,#8A93AC);}',
+        'width:13px;height:13px;background:var(--vp-dot,#9CA3AF);}',
       '[data-vp-dot][data-vp-tam="grande"]::after{width:26px;height:26px;}',
       '[data-vp-dot][data-vp-tam="mini"]::after{width:9px;height:9px;}',
       '@media (max-width:699px){[data-vp-dot][data-vp-tam="grande"]::after{width:20px;height:20px;}}',
@@ -184,7 +184,7 @@
       '.vp-ia-del{background:var(--surface-alt);border:none;width:30px;height:30px;border-radius:50%;color:var(--ink-soft);flex-shrink:0;display:flex;align-items:center;justify-content:center;}',
       '.vp-ia-del svg{width:15px;height:15px;}',
 
-      /* ---- Campos: mismo estilo que los formularios de NVO Plus ---- */
+      /* ---- Campos: mismo estilo que los formularios de VendoPlus ---- */
       '.vp-ia-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:10px;margin-top:11px;}',
       '.vp-ia-f.full{grid-column:1 / -1;}',
       '.vp-ia-f label{display:block;font-size:12.5px;font-weight:700;color:var(--ink-soft);margin-bottom:6px;}',
@@ -388,13 +388,13 @@
   /* ---------------------------------------------------------------
      Producto sin foto: en vez del icono de imagen, un punto del color
      de su sección. Se hace sobre el HTML ya pintado, no cambiando las
-     funciones de NVO Plus, para que funcione igual en Inventarios y
+     funciones de VendoPlus, para que funcione igual en Inventarios y
      en Nueva venta, en celular, tablet y PC, y sin importar qué icono
      tenga puesto cada quien.
   ---------------------------------------------------------------- */
-  var GRIS = '#8A93AC';
+  var GRIS = '#9CA3AF';
 
-  /* Todos los lugares donde NVO Plus dibuja la foto de un producto.
+  /* Todos los lugares donde VendoPlus dibuja la foto de un producto.
      "tam" es el tamaño del punto; "fila" es el renglón donde buscar el
      nombre cuando el elemento no trae el id del producto. */
   var LUGARES = [
@@ -562,7 +562,7 @@
 
   /* ---------------------------------------------------------------
      Animación al cambiar de paso dentro de una hoja abierta.
-     NVO Plus a propósito NO vuelve a deslizar la hoja cuando solo
+     VendoPlus a propósito NO vuelve a deslizar la hoja cuando solo
      cambia su contenido (si no, "brincaba" con cada toque). Así que
      aquí se anima únicamente cuando el título cambia, que es cuando
      de verdad pasaste a otra pantalla.
@@ -1356,7 +1356,7 @@
   }
 
   /* --------------------------------------------------------------- */
-  /* 8) Guardar en el inventario (misma estructura de NVO Plus)      */
+  /* 8) Guardar en el inventario (misma estructura de VendoPlus)      */
   /* --------------------------------------------------------------- */
   /* Colores para las categorías que crea el escáner: pastel, pero de
      familias distintas (rosa, vainilla, menta, lavanda, durazno, cielo…)
@@ -1366,12 +1366,12 @@
   var CREMAS = [
     '#E8A0B4',  /* rosa      */
     '#E6C77D',  /* vainilla  */
-    '#8FCFB4',  /* menta     */
-    '#B1A5D8',  /* lavanda   */
+    '#9CA3AF',  /* menta     */
+    '#9CA3AF',  /* lavanda   */
     '#EFA98A',  /* durazno   */
-    '#8FBEDC',  /* cielo     */
+    '#9CA3AF',  /* cielo     */
     '#D4A3C8',  /* lila      */
-    '#B9CE8E',  /* pistache  */
+    '#9CA3AF',  /* pistache  */
     '#E59A8E',  /* coral     */
     '#D9BC94'   /* arena     */
   ];
@@ -1449,7 +1449,7 @@
     }
 
     /* La descripción va en "description", que es el campo que YA usa
-       NVO Plus: el formulario del producto trae el recuadro "Descripción
+       VendoPlus: el formulario del producto trae el recuadro "Descripción
        breve del producto", la Tienda digital la muestra debajo del nombre,
        el buscador la toma en cuenta y sale en el respaldo en CSV.
        El tope de 160 letras es el mismo de ese recuadro. */

@@ -10,7 +10,7 @@
    · Pantalla de cada app: enlazar, dirección del webhook, resumen,
      "Enlazar productos" y "Ver historial".
    · Pantalla aparte para vincular productos de la plataforma con los de
-     NVO Plus (Producto de la plataforma → Producto de NVO Plus).
+     VendoPlus (Producto de la plataforma → Producto de VendoPlus).
    Usa lo que ya existe en index.html (DB, Cloud, icon, toast…).
 ========================================================================= */
 (function () {
@@ -68,7 +68,7 @@
   ======================================================================= */
   var sync = { busy: false, t: null, last: 0 };
 
-  /** Producto de NVO Plus vinculado a un artículo del pedido (por ID; si no, por nombre). */
+  /** Producto de VendoPlus vinculado a un artículo del pedido (por ID; si no, por nombre). */
   function vinculado(plat, it, vincs, prods) {
     var v = vincs.find(function (x) { return x.plataforma === plat && x.producto_id === it.id; });
     if (!v) {
@@ -177,7 +177,7 @@
       if (document.getElementById('vpaPage')) pintar();
       return nuevas.length;
     } catch (e) {
-      console.warn('NVO Plus · apps de delivery', e);
+      console.warn('VendoPlus · apps de delivery', e);
       if (ids.length) { try { await Cloud.sb.rpc('vp_apps_soltar', { ids: ids }); } catch (e2) {} }
       return 0;
     } finally { sync.busy = false; }
@@ -245,11 +245,11 @@
 
   var AYUDA = {
     rappi: { id: 'ID de tu tienda en Rappi', ej: 'Ej. 900123456', portal: 'Rappi Partners → Integraciones → Webhooks',
-      extra: [{ k: 'webhook_secret', t: 'Secreto del webhook (opcional)', s: 'Rappi lo da al crear el webhook. Con él NVO Plus revisa que cada aviso venga de verdad de Rappi.' }] },
+      extra: [{ k: 'webhook_secret', t: 'Secreto del webhook (opcional)', s: 'Rappi lo da al crear el webhook. Con él VendoPlus revisa que cada aviso venga de verdad de Rappi.' }] },
     didi: { id: 'ID de tu tienda en DiDi Food', ej: 'Ej. 5764608123', portal: 'DiDi Food Open Platform (o tu integrador) → Notificaciones de pedidos',
       extra: [] },
     uber: { id: 'Store ID de Uber Eats', ej: 'Ej. 1a2b3c4d-…', portal: 'Uber Eats Developer → tu app → Webhooks',
-      extra: [{ k: 'client_id', t: 'Client ID (opcional)', s: '' }, { k: 'client_secret', t: 'Client secret (opcional)', s: 'Con estos dos datos NVO Plus revisa la firma de Uber y baja el detalle de cada pedido.' }] }
+      extra: [{ k: 'client_id', t: 'Client ID (opcional)', s: '' }, { k: 'client_secret', t: 'Client secret (opcional)', s: 'Con estos dos datos VendoPlus revisa la firma de Uber y baja el detalle de cada pedido.' }] }
   };
 
   function cuerpoApp() {
@@ -270,7 +270,7 @@
       if (!st.form) {
         return h + '<div class="vpa-card">' +
           (esPro() ? '' : '<span class="vpa-pro">Función Premium</span>') +
-          '<p class="vpa-p">Los pedidos se siguen atendiendo en la app de ' + esc(a.n) + '. Cuando un pedido se <b>completa</b>, NVO Plus:</p>' +
+          '<p class="vpa-p">Los pedidos se siguen atendiendo en la app de ' + esc(a.n) + '. Cuando un pedido se <b>completa</b>, VendoPlus:</p>' +
           '<ul class="vpa-lista"><li>' + icon('receipt') + '<span>Lo registra en tu <b>Historial</b> y en <b>Estadísticas</b>, marcado como ' + esc(a.n) + '.</span></li>' +
           '<li>' + icon('box') + '<span>Descuenta de tu <b>inventario</b> los productos que vincules.</span></li></ul>' +
           '<button class="btn primary block vpa-btn" onclick="VPApps.formulario(true)">' + icon('link') + ' Enlazar con ' + esc(a.n) + '</button>' +
@@ -440,7 +440,7 @@
       '<div class="vpa-row-top">' +
         '<span class="vpa-plat"><b>' + esc(pr.nombre) + '</b><small>' + (pr.precio != null ? formatMoney(Number(pr.precio)) + ' · ' : '') + esc(nombre(vin.app)) + '</small></span>' +
         '<span class="vpa-flecha" aria-hidden="true">→</span>' +
-        '<span class="vpa-vp' + (vn ? '' : ' none') + '"><b>' + (vn ? esc(vn) : (vid ? 'Producto borrado' : 'Sin vincular')) + '</b>' + (cambio ? '<small>Sin guardar</small>' : '<small>NVO Plus</small>') + '</span>' +
+        '<span class="vpa-vp' + (vn ? '' : ' none') + '"><b>' + (vn ? esc(vn) : (vid ? 'Producto borrado' : 'Sin vincular')) + '</b>' + (cambio ? '<small>Sin guardar</small>' : '<small>VendoPlus</small>') + '</span>' +
         '<button type="button" class="vpa-elegir" onclick="VPApps.abrirFila(\'' + esc(pr.producto_id).replace(/'/g, '&#39;') + '\')">' + (abierta ? 'Cerrar' : vid ? 'Editar' : 'Elegir') + '</button>' +
       '</div>' +
       (abierta ?
@@ -570,28 +570,28 @@
     '.vpa-in{max-width:620px;margin:0 auto;padding:14px 16px calc(28px + env(safe-area-inset-bottom));zoom:var(--z,1);}',
     '.vpa-vinc .vpa-in{padding-bottom:110px;}',
     /* Barra de las 3 apps dentro de la sección: con su fondo gris */
-    '.vpa-seg{display:flex;gap:2px;background:var(--surface-alt,#F1F3F7);border-radius:999px;padding:4px;margin:0 0 16px;}',
-    '.vpa-seg button{flex:1;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;border-radius:999px;padding:9px 6px;font:inherit;font-size:13px;font-weight:700;color:var(--ink-soft);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;}',
-    '.vpa-seg .vpa-logo.sm{width:18px;height:18px;border-radius:5px;flex:none;box-shadow:0 0 0 1px rgba(16,22,42,.08);}',
+    '.vpa-seg{display:flex;gap:2px;background:var(--surface-alt,#F1F3F5);border-radius:999px;padding:4px;margin:0 0 16px;}',
+    '.vpa-seg button{flex:1;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;border-radius:var(--radius-btn);padding:9px 6px;font:inherit;font-size:13px;font-weight:700;color:var(--ink-soft);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;}',
+    '.vpa-seg .vpa-logo.sm{width:18px;height:18px;border-radius:5px;flex:none;box-shadow:0 0 0 1px rgba(17,24,39,.08);}',
     '.vp-sheet .vpa-seg.mas .vpa-logo.sm{width:20px;height:20px;}',
-    '.vpa-seg button.active{background:var(--surface,#fff);color:var(--ink);box-shadow:0 1px 3px rgba(22,33,62,.12);}',
+    '.vpa-seg button.active{background:var(--surface,#fff);color:var(--ink);box-shadow:0 1px 3px rgba(17,24,39,.12);}',
     /* en la hoja de "Más" (celular): mismo estilo, sin heredar el de los renglones */
     '.vpa-mas-tit{margin:2px 8px 8px;font-size:12px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.3px;}',
     /* En "Más": sin fondo gris ni sombras; cada app es un botón con borde fino */
     '.vp-sheet .vpa-seg.mas{margin:0 0 10px;gap:8px;padding:0;background:none;border-radius:0;}',
-    '.vp-sheet .vpa-seg.mas button{width:auto;flex:1;display:inline-flex;gap:6px;padding:10px 4px;border-radius:999px;border:1px solid var(--border,#E6E9EF);font:700 13px var(--sans);color:var(--ink);text-align:center;background:var(--surface,#fff);box-shadow:none;}',
-    '.vp-sheet .vpa-seg.mas button:active{background:var(--vp-soft,#EEF1F5);}',
-    '.vpa-logo{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:8px;color:#fff;font-weight:800;font-size:14px;object-fit:cover;box-shadow:0 0 0 1px rgba(16,22,42,.08);}',
+    '.vp-sheet .vpa-seg.mas button{width:auto;flex:1;display:inline-flex;gap:6px;padding:10px 4px;border-radius:var(--radius-btn);border:1px solid var(--border,#E2E5E9);font:700 13px var(--sans);color:var(--ink);text-align:center;background:var(--surface,#fff);box-shadow:none;}',
+    '.vp-sheet .vpa-seg.mas button:active{background:var(--vp-soft,#F1F3F5);}',
+    '.vpa-logo{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:8px;color:#fff;font-weight:800;font-size:14px;object-fit:cover;box-shadow:0 0 0 1px rgba(17,24,39,.08);}',
     '.vpa-logo.md{width:30px;height:30px;margin:0 4px 0 2px;}',
-    '.vpa-logo.xl{width:50px;height:50px;border-radius:14px;font-size:22px;box-shadow:0 0 0 1px rgba(16,22,42,.08),0 4px 12px -4px rgba(16,22,42,.25);}',
+    '.vpa-logo.xl{width:50px;height:50px;border-radius:12px;font-size:22px;box-shadow:0 0 0 1px rgba(17,24,39,.08),0 4px 12px -4px rgba(17,24,39,.25);}',
     '.vpa-head{display:flex;align-items:center;gap:12px;margin-bottom:14px;}',
     '.vpa-head-txt{flex:1;min-width:0;}',
     '.vpa-head-txt b{display:block;font-size:19px;font-weight:800;color:var(--ink);letter-spacing:-.2px;}',
     '.vpa-head-txt small{display:block;margin-top:2px;font-size:12.5px;font-weight:600;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
-    '.vpa-pro{display:inline-block;margin:0 0 10px;padding:4px 9px;border-radius:8px;background:#E8F9EF;color:#16A34A;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;}',
-    '.vpa-aviso{display:block;width:100%;margin:0 0 12px;padding:12px 14px;border:0;border-radius:14px;background:#FFF6E5;color:#8A5A00;font:inherit;font-size:12.5px;font-weight:500;line-height:1.4;text-align:left;cursor:pointer;}',
+    '.vpa-pro{display:inline-block;margin:0 0 10px;padding:4px 9px;border-radius:8px;background:#F1F3F5;color:#272B33;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;}',
+    '.vpa-aviso{display:block;width:100%;margin:0 0 12px;padding:12px 14px;border:0;border-radius:12px;background:#FFF6E5;color:#8A5A00;font:inherit;font-size:12.5px;font-weight:500;line-height:1.4;text-align:left;cursor:pointer;}',
     '.vpa-aviso b{display:block;font-size:13.5px;font-weight:800;color:#6B4500;margin-bottom:2px;}',
-    '.vpa-card{padding:16px;border-radius:18px;background:var(--surface,#fff);border:1px solid var(--border,#EEF1F5);margin-bottom:12px;}',
+    '.vpa-card{padding:16px;border-radius:12px;background:var(--surface,#fff);border:1px solid var(--border,#F1F3F5);margin-bottom:12px;}',
     '.vpa-p{margin:0 0 10px;font-size:14px;font-weight:500;line-height:1.45;color:var(--ink);}',
     '.vpa-p.sm{font-size:12.5px;color:var(--ink-soft);}',
     '.vpa-lista{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:10px;}',
@@ -610,56 +610,56 @@
     '.vpa-acts .btn{flex:1;}',
     '.vpa-hint{display:block;margin-top:5px;font-size:11.5px;font-weight:500;color:var(--ink-soft);line-height:1.35;}',
     '.vpa-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}',
-    '.vpa-stats > div{padding:12px 14px;border-radius:16px;background:var(--surface,#fff);border:1px solid var(--border,#EEF1F5);}',
+    '.vpa-stats > div{padding:12px 14px;border-radius:12px;background:var(--surface,#fff);border:1px solid var(--border,#F1F3F5);}',
     '.vpa-stats small{display:block;font-size:12px;font-weight:600;color:var(--ink-soft);}',
     '.vpa-stats b{display:block;margin-top:3px;font-size:20px;font-weight:800;color:var(--ink);letter-spacing:-.3px;}',
     '.vpa-lbl{margin:0 0 6px;font-size:12.5px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.3px;}',
-    '.vpa-url{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-radius:12px;background:var(--surface-alt,#F4F6FA);margin-bottom:8px;}',
+    '.vpa-url{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-radius:12px;background:var(--surface-alt,#F8F9FB);margin-bottom:8px;}',
     '.vpa-url code{flex:1;min-width:0;font-size:11.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
     '.vpa-url button{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:0;border-radius:10px;background:var(--surface,#fff);color:var(--ink);cursor:pointer;}',
     '.vpa-url button svg{width:16px;height:16px;}',
-    '.vpa-opc{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;margin-bottom:10px;border:1px solid var(--border,#EEF1F5);border-radius:16px;background:var(--surface,#fff);font:inherit;text-align:left;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;}',
-    '.vpa-opc:active{background:var(--surface-alt,#F6F7FA);}',
-    '.vpa-opc > svg{width:18px;height:18px;color:var(--ink-faint,#A3AAB5);flex:none;}',
+    '.vpa-opc{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;margin-bottom:10px;border:1px solid var(--border,#F1F3F5);border-radius:12px;background:var(--surface,#fff);font:inherit;text-align:left;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;}',
+    '.vpa-opc:active{background:var(--surface-alt,#F8F9FB);}',
+    '.vpa-opc > svg{width:18px;height:18px;color:var(--ink-faint,#9CA3AF);flex:none;}',
     '.vpa-opc-ico{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:none;border-radius:12px;background:color-mix(in srgb, var(--app) 12%, #fff);color:color-mix(in srgb, var(--app) 80%, #000);}',
     '.vpa-opc-ico svg{width:19px;height:19px;}',
     '.vpa-opc-txt{flex:1;min-width:0;}',
     '.vpa-opc-txt b{display:block;font-size:14.5px;font-weight:700;}',
     '.vpa-opc-txt small{display:block;margin-top:2px;font-size:12.5px;font-weight:500;color:var(--ink-soft);}',
-    '.vpa-pie{display:flex;justify-content:center;gap:8px;margin-top:10px;color:var(--ink-faint,#A3AAB5);font-size:12.5px;}',
+    '.vpa-pie{display:flex;justify-content:center;gap:8px;margin-top:10px;color:var(--ink-faint,#9CA3AF);font-size:12.5px;}',
     '.vpa-lnk{padding:0;border:0;background:none;font:inherit;font-size:12.5px;font-weight:500;color:var(--ink-soft);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2.5px;cursor:pointer;}',
     /* vincular productos */
-    '.vpa-cuenta{padding:14px 16px;border-radius:16px;background:var(--surface,#fff);border:1px solid var(--border,#EEF1F5);margin-bottom:10px;font-size:14px;font-weight:500;color:var(--ink-soft);}',
+    '.vpa-cuenta{padding:14px 16px;border-radius:12px;background:var(--surface,#fff);border:1px solid var(--border,#F1F3F5);margin-bottom:10px;font-size:14px;font-weight:500;color:var(--ink-soft);}',
     '.vpa-cuenta b{color:var(--ink);font-weight:800;font-size:16px;}',
-    '.vpa-barra-p{height:6px;border-radius:99px;background:var(--surface-alt,#EEF1F5);margin-top:9px;overflow:hidden;}',
+    '.vpa-barra-p{height:6px;border-radius:99px;background:var(--surface-alt,#F1F3F5);margin-top:9px;overflow:hidden;}',
     '.vpa-barra-p i{display:block;height:100%;border-radius:99px;transition:width .3s ease;}',
     '.vpa-filas{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px;}',
-    '.vpa-row{border:1px solid var(--border,#EEF1F5);border-radius:16px;background:var(--surface,#fff);overflow:hidden;}',
-    '.vpa-row.abierta{border-color:#C9CEDD;box-shadow:0 8px 24px -18px rgba(16,22,42,.35);}',
+    '.vpa-row{border:1px solid var(--border,#F1F3F5);border-radius:12px;background:var(--surface,#fff);overflow:hidden;}',
+    '.vpa-row.abierta{border-color:#C4C8CF;box-shadow:0 8px 24px -18px rgba(17,24,39,.35);}',
     '.vpa-row-top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:11px 10px 11px 12px;}',
     '.vpa-plat,.vpa-vp{min-width:0;}',
     '.vpa-plat b,.vpa-vp b{display:block;font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
     '.vpa-plat small,.vpa-vp small{display:block;margin-top:2px;font-size:11.5px;font-weight:500;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
-    '.vpa-vp.none b{color:var(--ink-faint,#A3AAB5);font-weight:600;}',
-    '.vpa-row.ok .vpa-vp b{color:#0E7A3D;}',
-    '.vpa-flecha{color:var(--ink-faint,#A3AAB5);font-weight:700;}',
-    '.vpa-elegir{flex:none;min-height:34px;padding:0 12px;border:1px solid var(--border,#E3E7EE);border-radius:10px;background:var(--surface,#fff);font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);cursor:pointer;}',
-    '.vpa-row.abierta .vpa-elegir{background:var(--surface-alt,#F1F3F7);}',
-    '.vpa-sel{padding:0 12px 12px;border-top:1px solid var(--border,#EEF1F5);}',
+    '.vpa-vp.none b{color:var(--ink-faint,#9CA3AF);font-weight:600;}',
+    '.vpa-row.ok .vpa-vp b{color:#24603F;}',
+    '.vpa-flecha{color:var(--ink-faint,#9CA3AF);font-weight:700;}',
+    '.vpa-elegir{flex:none;min-height:34px;padding:0 12px;border:1px solid var(--border,#E2E5E9);border-radius:10px;background:var(--surface,#fff);font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);cursor:pointer;}',
+    '.vpa-row.abierta .vpa-elegir{background:var(--surface-alt,#F1F3F5);}',
+    '.vpa-sel{padding:0 12px 12px;border-top:1px solid var(--border,#F1F3F5);}',
     '.vpa-sel .stf-buscar{margin-top:12px;}',
-    '.vpa-opts{max-height:260px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin-top:8px;border:1px solid var(--border,#EEF1F5);border-radius:12px;}',
-    '.vpa-opt{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border:0;border-bottom:1px solid var(--border,#EEF1F5);background:none;font:inherit;text-align:left;color:var(--ink);cursor:pointer;}',
+    '.vpa-opts{max-height:260px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin-top:8px;border:1px solid var(--border,#F1F3F5);border-radius:12px;}',
+    '.vpa-opt{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border:0;border-bottom:1px solid var(--border,#F1F3F5);background:none;font:inherit;text-align:left;color:var(--ink);cursor:pointer;}',
     '.vpa-opt:last-child{border-bottom:0;}',
     '.vpa-opt.on{background:color-mix(in srgb, var(--app) 8%, #fff);}',
-    '.vpa-radio{width:18px;height:18px;flex:none;border-radius:50%;border:2px solid #C9CEDD;}',
+    '.vpa-radio{width:18px;height:18px;flex:none;border-radius:50%;border:2px solid #C4C8CF;}',
     '.vpa-opt.on .vpa-radio{border:5px solid var(--app-b);}',
     '.vpa-opt-n{flex:1;min-width:0;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
     '.vpa-opt-p{flex:none;font-size:12.5px;font-weight:600;color:var(--ink-soft);}',
     '.vpa-vacio{margin:18px 4px;text-align:center;font-size:13.5px;font-weight:600;color:var(--ink-soft);line-height:1.45;}',
     '.vpa-vacio.sm{margin:14px 4px;font-size:12.5px;}',
-    '.vpa-mas-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:12px;border:1.5px dashed #D5DAE3;border-radius:14px;background:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--ink-soft);cursor:pointer;}',
+    '.vpa-mas-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:12px;border:1.5px dashed #E2E5E9;border-radius:10px;background:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--ink-soft);cursor:pointer;}',
     '.vpa-mas-btn svg{width:16px;height:16px;}',
-    '.vpa-guardar{position:absolute;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top, var(--bg,#F4F6FB) 70%, rgba(244,246,251,0));zoom:var(--z,1);}',
+    '.vpa-guardar{position:absolute;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top, var(--bg,#F8F9FB) 70%, rgba(244,246,251,0));zoom:var(--z,1);}',
     '.vpa-guardar .btn{max-width:588px;margin:0 auto;min-height:50px;}',
     '@media (max-width:380px){.vpa-row-top{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);}.vpa-elegir{grid-column:1 / -1;width:100%;}}',
     '@media (min-width:900px){.vpa-in{padding-top:24px;}}'

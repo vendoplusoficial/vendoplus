@@ -1,5 +1,5 @@
 /* =========================================================================
-   NVO Plus · AJUSTES DE LA APP DE ANDROID (vendo-app.js)
+   VendoPlus · AJUSTES DE LA APP DE ANDROID (vendo-app.js)
    -------------------------------------------------------------------------
    Se carga al final de index.html, justo antes del ARRANQUE, y solo actúa
    dentro de la app de Android. Cambia lo mínimo para que la app nativa:
@@ -41,8 +41,8 @@
     var st = document.createElement('style');
     st.textContent =
       'html.vp-android img{ -webkit-touch-callout:none; }' +
-      'html.vp-android .vp-version{ text-align:center; color:var(--ink-soft,#8A93AC); font-size:12px; margin:22px 0 4px; }' +
-      'html.vp-android .vp-legal{ margin:16px 0 0; font-size:12px; line-height:1.45; color:var(--ink-soft,#8A93AC); }';
+      'html.vp-android .vp-version{ text-align:center; color:var(--ink-soft,#9CA3AF); font-size:12px; margin:22px 0 4px; }' +
+      'html.vp-android .vp-legal{ margin:16px 0 0; font-size:12px; line-height:1.45; color:var(--ink-soft,#9CA3AF); }';
     document.head.appendChild(st);
   });
 
@@ -467,7 +467,7 @@
       if(e) return e;
       var fromPlay = !!(VA.info && VA.info.fromPlayStore);
       var err = new Error(fromPlay ? 'La membresía todavía no está disponible en Google Play. Intenta en unos minutos.'
-                                   : 'Para pagar, instala NVO Plus desde la Play Store.');
+                                   : 'Para pagar, instala VendoPlus desde la Play Store.');
       err.code = fromPlay ? 'not_found' : 'not_from_play';
       return err;
     },
@@ -476,10 +476,10 @@
       var t = 'No se pudo completar el pago', s = (e && e.message) || 'Intenta de nuevo en un momento';
       if(code === 'other_account'){
         t = 'Esa membresía es de otra cuenta';
-        s = 'Esta cuenta de Google ya paga NVO Plus para otro correo. Entra con ese correo, o usa otra cuenta de Google para pagar esta.';
+        s = 'Esta cuenta de Google ya paga VendoPlus para otro correo. Entra con ese correo, o usa otra cuenta de Google para pagar esta.';
       }else if(code === 'not_from_play' || code === 'developer_error'){
         t = 'La app todavía no está lista en Google Play';
-        s = 'Instala NVO Plus desde la Play Store para poder pagar.';
+        s = 'Instala VendoPlus desde la Play Store para poder pagar.';
       }else if(code === 'not_found'){
         t = 'La membresía todavía no está disponible';
       }else if(code === 'network'){
@@ -528,7 +528,7 @@
       return s;
     };
 
-    /* Ya no hay pantalla de "cuenta pausada": NVO Plus es gratis y lo que
+    /* Ya no hay pantalla de "cuenta pausada": VendoPlus es gratis y lo que
        se vende es Premium (ver vendo-premium.js). Esto solo limpia una
        pantalla vieja si quedó de una versión anterior. */
     Cloud.gate = function(){
@@ -663,15 +663,15 @@
       '.vp-upd{position:fixed;left:12px;right:12px;z-index:9400;' +
         'bottom:calc(12px + env(safe-area-inset-bottom,0px));' +
         'display:flex;flex-direction:column;gap:10px;' +
-        'background:var(--surface,#fff);color:var(--ink,#16213E);' +
-        'border:1px solid var(--border,#E4E9EE);border-radius:16px;' +
-        'padding:14px 15px;box-shadow:0 10px 30px -10px rgba(22,33,62,.35);' +
+        'background:var(--surface,#fff);color:var(--ink,#111827);' +
+        'border:1px solid var(--border,#E2E5E9);border-radius:12px;' +
+        'padding:14px 15px;box-shadow:0 10px 30px -10px rgba(17,24,39,.35);' +
         'font-family:inherit;max-width:520px;margin:0 auto;' +
         'transform:translateY(130%);opacity:0;transition:transform .32s cubic-bezier(.22,1,.36,1),opacity .32s ease;}' +
       '.vp-upd.is-on{transform:none;opacity:1;}' +
       '.vp-upd-top{display:flex;align-items:flex-start;gap:11px;}' +
       '.vp-upd-ico{flex:none;width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;' +
-        'background:var(--vp-pr-suave,#E8F9EF);color:var(--vp-green,#16C15B);}' +
+        'background:var(--vp-pr-suave,#F1F3F5);color:var(--vp-green,#272B33);}' +
       '.vp-upd-ico svg{width:19px;height:19px;}' +
       '.vp-upd-txt{min-width:0;flex:1;}' +
       '.vp-upd-txt b{display:block;font-size:14.5px;font-weight:800;line-height:1.25;}' +
@@ -679,13 +679,13 @@
       '.vp-upd-x{flex:none;border:0;background:none;cursor:pointer;padding:4px;margin:-4px -4px 0 0;' +
         'color:var(--ink-soft,#6B7280);-webkit-tap-highlight-color:transparent;}' +
       '.vp-upd-x svg{width:17px;height:17px;display:block;}' +
-      '.vp-upd-btn{width:100%;border:0;border-radius:13px;cursor:pointer;font-family:inherit;' +
-        'padding:13px 14px;font-size:15px;font-weight:800;color:#fff;background:var(--vp-green,#16C15B);' +
+      '.vp-upd-btn{width:100%;border:0;border-radius:10px;cursor:pointer;font-family:inherit;' +
+        'padding:13px 14px;font-size:15px;font-weight:800;color:#fff;background:var(--vp-green,#272B33);' +
         '-webkit-tap-highlight-color:transparent;transition:transform .12s ease,opacity .15s ease;}' +
       '.vp-upd-btn:active{transform:scale(.985);}' +
       '.vp-upd-btn[disabled]{opacity:.6;}' +
-      '.vp-upd-bar{height:5px;border-radius:999px;background:var(--surface-alt,#F1F4F7);overflow:hidden;}' +
-      '.vp-upd-bar i{display:block;height:100%;width:0;border-radius:999px;background:var(--vp-green,#16C15B);transition:width .3s ease;}' +
+      '.vp-upd-bar{height:5px;border-radius:999px;background:var(--surface-alt,#F1F3F5);overflow:hidden;}' +
+      '.vp-upd-bar i{display:block;height:100%;width:0;border-radius:999px;background:var(--vp-green,#272B33);transition:width .3s ease;}' +
       '@media (prefers-reduced-motion: reduce){.vp-upd{transition:none;}.vp-upd-bar i{transition:none;}}';
     document.head.appendChild(st);
   });
@@ -818,32 +818,32 @@
       '#vpNfcPay.on{ display:flex; }' +
       '#vpNfcPay .nfc-top{ display:flex; align-items:center; min-height:40px; }' +
       '#vpNfcPay .nfc-back{ width:40px; height:40px; border:0; background:none; padding:0; cursor:pointer;' +
-        ' color:var(--ink,#16213E); display:inline-flex; align-items:center; justify-content:center;' +
+        ' color:var(--ink,#111827); display:inline-flex; align-items:center; justify-content:center;' +
         ' -webkit-tap-highlight-color:transparent; }' +
       '#vpNfcPay .nfc-back:active{ transform:scale(.92); }' +
       '#vpNfcPay .nfc-back svg{ width:24px; height:24px; }' +
       '#vpNfcPay .nfc-cuerpo{ flex:1; display:flex; flex-direction:column; align-items:center;' +
         ' justify-content:center; gap:20px; min-height:0; text-align:center; }' +
-      '#vpNfcPay h2{ margin:0; font-size:21px; font-weight:800; color:var(--ink,#16213E); letter-spacing:-.2px; }' +
-      '#vpNfcPay .nfc-monto{ margin:0; font-size:clamp(32px,9vw,42px); font-weight:800; color:var(--ink,#16213E);' +
+      '#vpNfcPay h2{ margin:0; font-size:21px; font-weight:800; color:var(--ink,#111827); letter-spacing:-.2px; }' +
+      '#vpNfcPay .nfc-monto{ margin:0; font-size:clamp(32px,9vw,42px); font-weight:800; color:var(--ink,#111827);' +
         ' letter-spacing:-1px; line-height:1.1; }' +
       '#vpNfcPay .nfc-circulo{ width:clamp(150px,44vw,190px); height:clamp(150px,44vw,190px); border-radius:50%;' +
-        ' background:#E8EBFA; display:flex; align-items:center; justify-content:center; color:#16213E;' +
+        ' background:#E8EBFA; display:flex; align-items:center; justify-content:center; color:#111827;' +
         ' transition:background .25s ease, color .25s ease; }' +
       '#vpNfcPay .nfc-circulo svg{ width:46%; height:46%; }' +
       '#vpNfcPay.espera .nfc-circulo{ animation:nfcLatido 1.6s ease-in-out infinite; }' +
-      '#vpNfcPay.ok .nfc-circulo{ background:#E7F7EF; color:#1A8A54; animation:none; }' +
+      '#vpNfcPay.ok .nfc-circulo{ background:#EEF5F1; color:#2F7A55; animation:none; }' +
       '#vpNfcPay.mal .nfc-circulo{ background:#FDECEA; color:#C0392B; animation:none; }' +
       '@keyframes nfcLatido{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.045); } }' +
       '@media (prefers-reduced-motion:reduce){ #vpNfcPay.espera .nfc-circulo{ animation:none; } }' +
-      '#vpNfcPay .nfc-pie{ margin:0; font-size:15px; font-weight:600; color:var(--ink-soft,#6B7592);' +
+      '#vpNfcPay .nfc-pie{ margin:0; font-size:15px; font-weight:600; color:var(--ink-soft,#6B7280);' +
         ' max-width:30ch; line-height:1.45; }' +
       '#vpNfcPay .nfc-acciones{ display:flex; flex-direction:column; gap:10px; }' +
-      '#vpNfcPay .nfc-btn{ width:100%; height:54px; border-radius:999px; border:1.5px solid var(--border,#E6E9F2);' +
-        ' background:var(--surface,#fff); color:var(--ink,#16213E); font:800 16.5px var(--sans, inherit);' +
+      '#vpNfcPay .nfc-btn{ width:100%; height:54px; border-radius:var(--radius-btn); border:1.5px solid var(--border,#E2E5E9);' +
+        ' background:var(--surface,#fff); color:var(--ink,#111827); font:800 16.5px var(--sans, inherit);' +
         ' cursor:pointer; -webkit-tap-highlight-color:transparent; }' +
       '#vpNfcPay .nfc-btn:active{ transform:scale(.985); }' +
-      '#vpNfcPay .nfc-btn.primary{ border-color:transparent; background:var(--ink,#16213E); color:#fff; }';
+      '#vpNfcPay .nfc-btn.primary{ border-color:transparent; background:var(--ink,#111827); color:#fff; }';
     document.head.appendChild(st);
   });
 

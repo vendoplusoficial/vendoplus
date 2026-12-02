@@ -1,5 +1,5 @@
 /* =========================================================================
-   NVO Plus · PUENTE CON ANDROID (vendo-bridge.js)
+   VendoPlus · PUENTE CON ANDROID (vendo-bridge.js)
    -------------------------------------------------------------------------
    Se carga en <head>, ANTES que el resto de index.html. Solo hace algo
    dentro de la app de Android (cuando existe window.VendoNative); en un
@@ -182,7 +182,7 @@
   window.print = function(){
     try{ window.dispatchEvent(new Event('beforeprint')); }catch(e){}
     var html = printSnapshot();
-    call('print.html', { html:html, title:(document.title || 'NVO Plus').split('·')[0].trim() || 'NVO Plus' })
+    call('print.html', { html:html, title:(document.title || 'VendoPlus').split('·')[0].trim() || 'VendoPlus' })
       .catch(function(e){ console.error('print', e); call('toast', { text:'No se pudo abrir la impresión' }); })
       .then(function(){ try{ window.dispatchEvent(new Event('afterprint')); }catch(e){} });
   };
@@ -261,7 +261,7 @@
     if(!document.body) return;
     var w = window.innerWidth, h = window.innerHeight;
     var bodyBg = getComputedStyle(document.body).backgroundColor;
-    var top = colorAt(w / 2, 1, bodyBg) || '#F3F4FA';
+    var top = colorAt(w / 2, 1, bodyBg) || '#F8F9FB';
     var bottom = colorAt(w / 2, h - 2, bodyBg) || '#FFFFFF';
     var key = top + bottom;
     if(key === lastBars) return;

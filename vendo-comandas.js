@@ -282,49 +282,49 @@ window.VPComandas = (() => {
   /* ---------- Ilustraciones de las 3 áreas ---------- */
   const ART = {
     caja: `<svg viewBox="0 0 200 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <circle cx="100" cy="72" r="60" fill="#E9F8EF"/>
-      <path d="M70 104c0-17 13-29 30-29s30 12 30 29z" fill="#16213E"/>
+      <circle cx="100" cy="72" r="60" fill="#F1F3F5"/>
+      <path d="M70 104c0-17 13-29 30-29s30 12 30 29z" fill="#111827"/>
       <circle cx="100" cy="52" r="15" fill="#F2C9A0"/>
-      <path d="M85 50c0-10 7-16 15-16s15 6 15 16c-4-5-9-7-15-7s-11 2-15 7z" fill="#16213E"/>
-      <rect x="84" y="62" width="34" height="24" rx="4" fill="#fff" stroke="#16213E" stroke-width="3"/>
-      <path d="M90 70h22M90 77h14" stroke="#19C15F" stroke-width="3" stroke-linecap="round"/>
-      <rect x="97" y="86" width="8" height="8" fill="#16213E"/>
-      <rect x="54" y="92" width="92" height="36" rx="8" fill="#16213E"/>
-      <rect x="64" y="99" width="10" height="7" rx="2" fill="#19C15F"/><rect x="78" y="99" width="10" height="7" rx="2" fill="#fff"/><rect x="92" y="99" width="10" height="7" rx="2" fill="#fff"/>
-      <rect x="64" y="110" width="10" height="7" rx="2" fill="#fff"/><rect x="78" y="110" width="10" height="7" rx="2" fill="#fff"/><rect x="92" y="110" width="10" height="7" rx="2" fill="#19C15F"/>
-      <rect x="110" y="99" width="27" height="18" rx="3" fill="#2B3A5E"/>
-      <path d="M118 108h11" stroke="#19C15F" stroke-width="3" stroke-linecap="round"/>
-      <path d="M40 128h120" stroke="#16213E" stroke-width="3" stroke-linecap="round"/>
+      <path d="M85 50c0-10 7-16 15-16s15 6 15 16c-4-5-9-7-15-7s-11 2-15 7z" fill="#111827"/>
+      <rect x="84" y="62" width="34" height="24" rx="4" fill="#fff" stroke="#111827" stroke-width="3"/>
+      <path d="M90 70h22M90 77h14" stroke="#272B33" stroke-width="3" stroke-linecap="round"/>
+      <rect x="97" y="86" width="8" height="8" fill="#111827"/>
+      <rect x="54" y="92" width="92" height="36" rx="8" fill="#111827"/>
+      <rect x="64" y="99" width="10" height="7" rx="2" fill="#272B33"/><rect x="78" y="99" width="10" height="7" rx="2" fill="#fff"/><rect x="92" y="99" width="10" height="7" rx="2" fill="#fff"/>
+      <rect x="64" y="110" width="10" height="7" rx="2" fill="#fff"/><rect x="78" y="110" width="10" height="7" rx="2" fill="#fff"/><rect x="92" y="110" width="10" height="7" rx="2" fill="#272B33"/>
+      <rect x="110" y="99" width="27" height="18" rx="3" fill="#272B33"/>
+      <path d="M118 108h11" stroke="#272B33" stroke-width="3" stroke-linecap="round"/>
+      <path d="M40 128h120" stroke="#111827" stroke-width="3" stroke-linecap="round"/>
     </svg>`,
     mesero: `<svg viewBox="0 0 200 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <circle cx="100" cy="72" r="60" fill="#E9F8EF"/>
-      <path d="M64 132c0-24 15-41 34-41s34 17 34 41z" fill="#16213E"/>
+      <circle cx="100" cy="72" r="60" fill="#F1F3F5"/>
+      <path d="M64 132c0-24 15-41 34-41s34 17 34 41z" fill="#111827"/>
       <path d="M88 92l10 24 10-24z" fill="#fff"/>
-      <path d="M91 94l7 4-7 4zM105 94l-7 4 7 4z" fill="#19C15F"/>
-      <path d="M126 106l20-34" stroke="#16213E" stroke-width="11" stroke-linecap="round"/>
+      <path d="M91 94l7 4-7 4zM105 94l-7 4 7 4z" fill="#272B33"/>
+      <path d="M126 106l20-34" stroke="#111827" stroke-width="11" stroke-linecap="round"/>
       <circle cx="148" cy="68" r="7" fill="#F2C9A0"/>
-      <ellipse cx="148" cy="61" rx="32" ry="5" fill="#C9CFDB"/>
-      <path d="M126 59a22 22 0 0 1 44 0z" fill="#EEF1F6" stroke="#16213E" stroke-width="3" stroke-linejoin="round"/>
-      <circle cx="148" cy="35" r="3.5" fill="#16213E"/>
+      <ellipse cx="148" cy="61" rx="32" ry="5" fill="#C4C8CF"/>
+      <path d="M126 59a22 22 0 0 1 44 0z" fill="#F1F3F5" stroke="#111827" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="148" cy="35" r="3.5" fill="#111827"/>
       <circle cx="98" cy="68" r="16" fill="#F2C9A0"/>
-      <path d="M82 66c0-11 7-18 16-18s16 7 16 18c-4-6-9-8-16-8s-12 2-16 8z" fill="#16213E"/>
-      <path d="M93 76c3 2 7 2 10 0" stroke="#16213E" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M82 66c0-11 7-18 16-18s16 7 16 18c-4-6-9-8-16-8s-12 2-16 8z" fill="#111827"/>
+      <path d="M93 76c3 2 7 2 10 0" stroke="#111827" stroke-width="2.4" stroke-linecap="round"/>
     </svg>`,
     cocina: `<svg viewBox="0 0 200 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <circle cx="100" cy="72" r="60" fill="#E9F8EF"/>
-      <path d="M66 132c0-24 15-41 34-41s34 17 34 41z" fill="#fff" stroke="#D5DAE5" stroke-width="2.5"/>
-      <path d="M92 92l8 12 8-12z" fill="#19C15F"/>
-      <circle cx="100" cy="114" r="2.6" fill="#16213E"/><circle cx="100" cy="124" r="2.6" fill="#16213E"/>
+      <circle cx="100" cy="72" r="60" fill="#F1F3F5"/>
+      <path d="M66 132c0-24 15-41 34-41s34 17 34 41z" fill="#fff" stroke="#E2E5E9" stroke-width="2.5"/>
+      <path d="M92 92l8 12 8-12z" fill="#272B33"/>
+      <circle cx="100" cy="114" r="2.6" fill="#111827"/><circle cx="100" cy="124" r="2.6" fill="#111827"/>
       <circle cx="100" cy="72" r="16" fill="#F2C9A0"/>
-      <path d="M95 80c3 2 7 2 10 0" stroke="#16213E" stroke-width="2.4" stroke-linecap="round"/>
-      <circle cx="87" cy="40" r="12" fill="#fff" stroke="#D5DAE5" stroke-width="2.5"/>
-      <circle cx="113" cy="40" r="12" fill="#fff" stroke="#D5DAE5" stroke-width="2.5"/>
-      <circle cx="100" cy="33" r="14" fill="#fff" stroke="#D5DAE5" stroke-width="2.5"/>
-      <rect x="85" y="44" width="30" height="13" rx="3" fill="#fff" stroke="#D5DAE5" stroke-width="2.5"/>
+      <path d="M95 80c3 2 7 2 10 0" stroke="#111827" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="87" cy="40" r="12" fill="#fff" stroke="#E2E5E9" stroke-width="2.5"/>
+      <circle cx="113" cy="40" r="12" fill="#fff" stroke="#E2E5E9" stroke-width="2.5"/>
+      <circle cx="100" cy="33" r="14" fill="#fff" stroke="#E2E5E9" stroke-width="2.5"/>
+      <rect x="85" y="44" width="30" height="13" rx="3" fill="#fff" stroke="#E2E5E9" stroke-width="2.5"/>
       <path d="M86 46h28" stroke="#fff" stroke-width="4"/>
-      <ellipse cx="50" cy="104" rx="22" ry="7" fill="#16213E"/>
-      <path d="M70 102l18-6" stroke="#16213E" stroke-width="5" stroke-linecap="round"/>
-      <path d="M42 90c-4-5 4-8 0-14M51 88c-4-5 4-8 0-14M60 90c-4-5 4-8 0-14" stroke="#19C15F" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="50" cy="104" rx="22" ry="7" fill="#111827"/>
+      <path d="M70 102l18-6" stroke="#111827" stroke-width="5" stroke-linecap="round"/>
+      <path d="M42 90c-4-5 4-8 0-14M51 88c-4-5 4-8 0-14M60 90c-4-5 4-8 0-14" stroke="#272B33" stroke-width="3" stroke-linecap="round"/>
     </svg>`
   };
 
@@ -340,7 +340,7 @@ window.VPComandas = (() => {
   }
 
   /* Fotos de cada área: recorte horizontal en celular, vertical en tablet/PC */
-  const ALT_AREA = { caja:'Cajero cobrando en NVO Plus', mesero:'Mesera tomando pedidos en NVO Plus', cocina:'Cocinero viendo las comandas en NVO Plus' };
+  const ALT_AREA = { caja:'Cajero cobrando en VendoPlus', mesero:'Mesera tomando pedidos en VendoPlus', cocina:'Cocinero viendo las comandas en VendoPlus' };
   function fotoArea(id) {
     return `<picture>
       <source media="(max-width:699px)" srcset="img/comandas-${id}-cel.webp?v=2">
@@ -351,13 +351,13 @@ window.VPComandas = (() => {
   /* Portadas de funciones Premium (misma pantalla para todas) */
   const PORTADAS = {
     comandas: { nombre:'Comandas', abrir:'comandas', h:'img/promo-comandas-h.webp?v=1', v:'img/promo-comandas-v.webp?v=1',
-      alt:'NVO Plus Premium: coordina caja, mesas y cocina desde el celular',
+      alt:'VendoPlus Premium: coordina caja, mesas y cocina desde el celular',
       titulo:'Comandas viene incluido en Premium', sub:'Mesero, cocina y caja conectados en tiempo real.' },
     menu: { nombre:'Tienda digital', abrir:'menu', h:'img/promo-menu-h.webp?v=2', v:'img/promo-menu-v.webp?v=2',
-      alt:'NVO Plus Premium: tu menú en internet, recibe pedidos desde ahí',
+      alt:'VendoPlus Premium: tu menú en internet, recibe pedidos desde ahí',
       titulo:'La Tienda digital viene incluido en Premium', sub:'Tus clientes ven tu menú y te mandan su pedido.' },
     stripe: { nombre:'Stripe', abrir:null, h:'img/promo-stripe-h.webp?v=2', v:'img/promo-stripe-v.webp?v=2',
-      alt:'NVO Plus Premium: cobra sin contacto con NFC y deja que tus clientes paguen con tarjeta en el menú digital',
+      alt:'VendoPlus Premium: cobra sin contacto con NFC y deja que tus clientes paguen con tarjeta en el menú digital',
       titulo:'Los cobros con Stripe vienen en Premium', sub:'Cobra con NFC y recibe pagos con tarjeta en tu menú digital.' }
   };
   function promoHTML(o) {
@@ -496,7 +496,7 @@ window.VPComandas = (() => {
       'Toca <b>Caja</b>, <b>Mesero</b> o <b>Cocinero</b> y luego <b>Agregar</b> para sumar a cada persona de tu equipo.',
       'Escribe su nombre y, si quieres, un <b>NIP de 4 dígitos</b> para que solo esa persona pueda entrar con su nombre.',
       'La primera vez que agregues a alguien, crea también <b>tu NIP de Dueño</b>: así nadie más entra a tu cuenta.',
-      'Cada quien abre NVO Plus en su propio celular o tablet con <b>tu misma cuenta</b>, elige su nombre y escribe su NIP.',
+      'Cada quien abre VendoPlus en su propio celular o tablet con <b>tu misma cuenta</b>, elige su nombre y escribe su NIP.',
       'Cada persona ve solo su pantalla: el mesero ve las mesas, el cocinero la cocina y el cajero la caja.'
     ]},
     { t:'Mesero', q:'Toma los pedidos y los lleva a la mesa', ico:'users', pasos:[
@@ -2440,7 +2440,7 @@ window.VPComandas = (() => {
         await pull();
         if (dirty.size) await push();
       } catch (e) {
-        console.warn('NVO Plus · comandas en vivo', e);
+        console.warn('VendoPlus · comandas en vivo', e);
         soon(8000);
       } finally {
         busy = false;

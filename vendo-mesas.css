@@ -36,8 +36,8 @@
   height: clamp(274px, 52svh, 390px);
   margin: 0 0 12px;
   border: 1px solid var(--border);
-  border-radius: 20px;
-  background: var(--bg, #f4f6fa);
+  border-radius:16px;
+  background: var(--bg, #F8F9FB);
 }
 .vp-floor-table {
   position: absolute;

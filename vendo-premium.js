@@ -1,5 +1,5 @@
 /* =========================================================================
-   NVO PLUS · PREMIUM  (vendo-premium.js)
+   VENDOPLUS · PREMIUM  (vendo-premium.js)
    -------------------------------------------------------------------------
    Este archivo cambia por completo la forma de cobrar:
 
@@ -105,7 +105,7 @@
   var FUNCIONES = {
     menu: {
       titulo: 'Tienda digital y pedidos',
-      texto: 'Tus clientes ven tu menú y hacen su pedido desde el celular. Tú lo recibes en NVO Plus.',
+      texto: 'Tus clientes ven tu menú y hacen su pedido desde el celular. Tú lo recibes en VendoPlus.',
       ico: 'tienda'
     },
     chat: {
@@ -148,9 +148,9 @@
     st.id = 'vp-premium-css';
     st.textContent = [
       ':root{',
-      '  --vp-pr-verde:#16A34A; --vp-pr-verde-claro:#25D366;',
-      '  --vp-pr-suave:#E8F9EF; --vp-pr-borde:#E4E8EF;',
-      '  --vp-pr-tinta:#15181C; --vp-pr-gris:#6C7480;',
+      '  --vp-pr-verde:#272B33; --vp-pr-verde-claro:#272B33;',
+      '  --vp-pr-suave:#F1F3F5; --vp-pr-borde:#E2E5E9;',
+      '  --vp-pr-tinta:#111827; --vp-pr-gris:#6B7280;',
       '}',
 
       /* ------------------------------------------------------------------
@@ -161,7 +161,7 @@
          clamp() atado al ALTO de la pantalla (vh), así que el mismo diseño
          cabe igual en un celular chiquito que en una tablet.
       ------------------------------------------------------------------ */
-      /* CELULAR (menos de 700 px de ancho): NVO Plus pone la hoja a
+      /* CELULAR (menos de 700 px de ancho): VendoPlus pone la hoja a
          pantalla completa, así que aquí sí se convierte en una columna que
          llena el alto y NO se desliza. */
       '@media (max-width:699px){',
@@ -174,9 +174,9 @@
       /* ---- cerrar ---- */
       '.vp-pr-x{flex:none;display:flex;justify-content:flex-end;margin-bottom:clamp(-6px,-.6vh,0px);}',
       '.vp-pr-x button{width:clamp(32px,4.4vh,40px);height:clamp(32px,4.4vh,40px);border:none;border-radius:50%;',
-      'background:#F1F3F7;color:var(--vp-pr-gris);display:flex;align-items:center;justify-content:center;',
+      'background:#F1F3F5;color:var(--vp-pr-gris);display:flex;align-items:center;justify-content:center;',
       'cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s ease;}',
-      '.vp-pr-x button:active{background:#E4E8EF;}',
+      '.vp-pr-x button:active{background:#E2E5E9;}',
       '.vp-pr-x button svg{width:clamp(15px,2.1vh,19px);height:clamp(15px,2.1vh,19px);}',
 
       /* ---- corona ---- */
@@ -201,7 +201,7 @@
       'display:flex;gap:clamp(9px,1.4vh,13px);align-items:center;',
       'border:1px solid var(--vp-pr-borde);border-radius:clamp(12px,1.8vh,17px);background:#fff;',
       'padding:clamp(8px,1.35vh,15px) clamp(11px,1.6vh,16px);}',
-      '.vp-pr-card2.is-focus{border-color:#BFE9D0;background:#FBFFFC;}',
+      '.vp-pr-card2.is-focus{border-color:#E2E5E9;background:#F1F3F5;}',
       '.vp-pr-ico{flex:none;width:clamp(30px,4.3vh,42px);height:clamp(30px,4.3vh,42px);',
       'border-radius:clamp(9px,1.4vh,13px);display:flex;align-items:center;justify-content:center;',
       'background:var(--vp-pr-suave);color:var(--vp-pr-verde);}',
@@ -236,7 +236,7 @@
       'text-transform:uppercase;color:var(--vp-pr-verde);line-height:1.2;}',
       '.vp-pr-precio b{display:block;font-size:clamp(24px,3.9vh,38px);font-weight:800;letter-spacing:-1px;',
       'line-height:1.04;color:var(--vp-pr-verde);margin-top:clamp(1px,.3vh,4px);}',
-      '.vp-pr-precio span{display:block;font-size:clamp(11.5px,1.5vh,14px);font-weight:600;color:#3F8A5E;',
+      '.vp-pr-precio span{display:block;font-size:clamp(11.5px,1.5vh,14px);font-weight:600;color:#272B33;',
       'margin-top:clamp(1px,.3vh,4px);}',
 
       /* ---- botón ---- */
@@ -244,9 +244,9 @@
       'border:none;cursor:pointer;border-radius:clamp(12px,1.8vh,16px);',
       'padding:clamp(12px,2.05vh,19px) 18px;font-family:inherit;',
       'font-size:clamp(14.5px,1.95vh,17.5px);font-weight:800;color:#fff;',
-      'background:var(--vp-pr-verde-claro);box-shadow:0 6px 18px rgba(37,211,102,.3);',
+      'background:var(--vp-pr-verde-claro);box-shadow:var(--elev-1);',
       '-webkit-tap-highlight-color:transparent;transition:transform .12s ease, background .15s ease;}',
-      '.vp-pr-cta:active{transform:scale(.985);background:#1FBE5B;}',
+      '.vp-pr-cta:active{transform:scale(.985);background:#272B33;}',
       '.vp-pr-cta[disabled]{opacity:.6;box-shadow:none;}',
       '.vp-pr-cta svg{width:clamp(14px,1.9vh,17px);height:clamp(14px,1.9vh,17px);}',
       '.vp-pr-link{flex:none;display:block;width:100%;margin-top:clamp(4px,.8vh,10px);border:none;background:none;',
@@ -255,10 +255,10 @@
       '.vp-pr-pie{flex:none;margin:clamp(7px,1.2vh,14px) 2px 0;text-align:center;',
       'font-size:clamp(11px,1.45vh,13px);font-weight:600;color:var(--vp-pr-gris);line-height:1.35;}',
       '.vp-pr-legal{flex:none;margin:clamp(4px,.7vh,10px) 2px 0;text-align:center;',
-      'font-size:clamp(9.5px,1.2vh,11.5px);font-weight:600;line-height:1.4;color:#98A0AC;}',
+      'font-size:clamp(9.5px,1.2vh,11.5px);font-weight:600;line-height:1.4;color:#9CA3AF;}',
 
       /* ---- aviso (solo el Dueño puede pagar / tus productos no se borran) ---- */
-      '.vp-pr-nota{flex:none;display:flex;gap:9px;align-items:flex-start;background:#F6F8FB;',
+      '.vp-pr-nota{flex:none;display:flex;gap:9px;align-items:flex-start;background:#F8F9FB;',
       'border-radius:clamp(10px,1.5vh,14px);padding:clamp(9px,1.4vh,14px);margin-bottom:clamp(7px,1.2vh,14px);}',
       '.vp-pr-nota svg{width:clamp(14px,1.9vh,17px);height:clamp(14px,1.9vh,17px);flex:none;margin-top:1px;',
       'color:var(--vp-pr-gris);}',
@@ -274,7 +274,7 @@
       '@media (max-height:470px){ .vp-pr-art{display:none;} }',
       /* ------------------------------------------------------------------
          TABLET Y COMPUTADORA (700 px o más de ancho).
-         Aquí NVO Plus NO pone la hoja a pantalla completa: la deja como
+         Aquí VendoPlus NO pone la hoja a pantalla completa: la deja como
          una ventana centrada y angosta (max-width 440). Con el diseño del
          celular metido a la fuerza ahí, todo se amontonaba y el último
          bloque quedaba tapado por el precio.
@@ -283,7 +283,7 @@
       ------------------------------------------------------------------ */
       '@media (min-width:700px){',
       '  .modal-sheet:has(.vp-pr){max-width:min(860px,94vw) !important;width:min(860px,94vw);',
-      '  max-height:94dvh;overflow-y:auto;padding:22px 26px 26px !important;border-radius:22px !important;}',
+      '  max-height:94dvh;overflow-y:auto;padding:22px 26px 26px !important;border-radius:16px !important;}',
       '  .vp-pr{max-width:none;}',
       '  .vp-pr-x{margin-bottom:-4px;}',
       '  .vp-pr-x button{width:38px;height:38px;}',
@@ -294,7 +294,7 @@
       '  .vp-pr-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;}',
       '  .vp-pr-card2{flex:0 0 auto;max-height:none;align-items:flex-start;padding:15px 16px;}',
       '  .vp-pr-v2 .vp-pr-card2:last-child{grid-column:1 / -1;}',
-      '  .vp-pr-ico{width:40px;height:40px;border-radius:13px;}',
+      '  .vp-pr-ico{width:40px;height:40px;border-radius:12px;}',
       '  .vp-pr-ico svg{width:20px;height:20px;}',
       '  .vp-pr-txt b{font-size:15.5px;}',
       '  .vp-pr-txt span{font-size:13.5px;-webkit-line-clamp:3;}',
@@ -373,12 +373,12 @@
       '.vp-pr-cuenta-txt b{display:block;font-size:15px;font-weight:800;color:var(--ink);}',
       '.vp-pr-cuenta-txt span{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-top:2px;line-height:1.4;}',
       '.vp-pr-cuenta-btn{flex:none;display:inline-flex;align-items:center;gap:4px;border:none;cursor:pointer;',
-      'border-radius:999px;padding:9px 14px;font-family:inherit;white-space:nowrap;',
+      'border-radius:var(--radius-btn);padding:9px 14px;font-family:inherit;white-space:nowrap;',
       'font-size:13.5px;font-weight:800;color:var(--vp-pr-verde);background:var(--vp-pr-suave);',
       '-webkit-tap-highlight-color:transparent;transition:background .15s ease;}',
-      '.vp-pr-cuenta-btn:active{background:#D5F3E2;}',
+      '.vp-pr-cuenta-btn:active{background:#E2E5E9;}',
       '.vp-pr-cuenta-btn svg{width:14px;height:14px;}',
-      '.vp-pr-cuenta-ico{flex:none;width:38px;height:38px;border-radius:13px;display:flex;align-items:center;justify-content:center;',
+      '.vp-pr-cuenta-ico{flex:none;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;',
       'background:var(--vp-pr-suave);color:var(--vp-pr-verde);}',
       '.vp-pr-cuenta-ico svg{width:19px;height:19px;}',
 
@@ -498,39 +498,39 @@
     st.id = 'vp-planes-css';
     st.textContent = [
       '.vp-pl-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 0 6px;}',
-      '.vp-pl-h1{margin:4px 0 6px;text-align:center;font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.4px;color:var(--ink,#15181C);}',
-      '.vp-pl-lead{margin:0 auto 18px;max-width:380px;text-align:center;font-size:14px;line-height:1.45;font-weight:400;color:var(--ink-soft,#6C7480);}',
+      '.vp-pl-h1{margin:4px 0 6px;text-align:center;font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.4px;color:var(--ink,#111827);}',
+      '.vp-pl-lead{margin:0 auto 18px;max-width:380px;text-align:center;font-size:14px;line-height:1.45;font-weight:400;color:var(--ink-soft,#6B7280);}',
       '.vp-pl{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch;}',
-      '.vp-pl-col{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid #E4E8EF;border-radius:18px;padding:16px 12px 14px;min-width:0;}',
-      '.vp-pl-col.pro{border:1.5px solid var(--vp-pr-verde-claro,#25D366);box-shadow:0 10px 26px rgba(22,163,74,.10);}',
-      '.vp-pl-tag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--vp-pr-verde-claro,#25D366);color:#fff;font-size:10.5px;font-weight:600;letter-spacing:.3px;padding:3px 10px;border-radius:99px;}',
-      '.vp-pl-cab{text-align:center;padding-bottom:12px;margin-bottom:10px;border-bottom:1px solid #EEF1F5;}',
-      '.vp-pl-cab h2{margin:0;font-size:17px;font-weight:600;color:var(--ink,#15181C);letter-spacing:-.2px;}',
-      '.vp-pl-col.pro .vp-pl-cab h2{color:var(--vp-pr-verde,#16A34A);}',
-      '.vp-pl-cab p{margin:3px 0 0;font-size:11.5px;line-height:1.3;font-weight:400;color:var(--ink-soft,#6C7480);}',
+      '.vp-pl-col{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid #E2E5E9;border-radius:12px;padding:16px 12px 14px;min-width:0;}',
+      '.vp-pl-col.pro{border:1.5px solid var(--vp-pr-verde-claro,#272B33);box-shadow:0 10px 26px rgba(17,24,39,0.05);}',
+      '.vp-pl-tag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--vp-pr-verde-claro,#272B33);color:#fff;font-size:10.5px;font-weight:600;letter-spacing:.3px;padding:3px 10px;border-radius:99px;}',
+      '.vp-pl-cab{text-align:center;padding-bottom:12px;margin-bottom:10px;border-bottom:1px solid #F1F3F5;}',
+      '.vp-pl-cab h2{margin:0;font-size:17px;font-weight:600;color:var(--ink,#111827);letter-spacing:-.2px;}',
+      '.vp-pl-col.pro .vp-pl-cab h2{color:var(--vp-pr-verde,#272B33);}',
+      '.vp-pl-cab p{margin:3px 0 0;font-size:11.5px;line-height:1.3;font-weight:400;color:var(--ink-soft,#6B7280);}',
       '.vp-pl-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;flex:1 1 auto;}',
-      '.vp-pl-fila{display:flex;align-items:flex-start;gap:7px;font-size:12.5px;line-height:1.3;font-weight:400;color:var(--ink,#15181C);}',
-      '.vp-pl-fila.no{color:#A3AAB5;}',
-      '.vp-pl-ico{flex:none;width:16px;height:16px;margin-top:0;color:var(--vp-pr-verde,#16A34A);}',
-      '.vp-pl-fila.no .vp-pl-ico{color:#C3C8D1;}',
+      '.vp-pl-fila{display:flex;align-items:flex-start;gap:7px;font-size:12.5px;line-height:1.3;font-weight:400;color:var(--ink,#111827);}',
+      '.vp-pl-fila.no{color:#9CA3AF;}',
+      '.vp-pl-ico{flex:none;width:16px;height:16px;margin-top:0;color:var(--vp-pr-verde,#272B33);}',
+      '.vp-pl-fila.no .vp-pl-ico{color:#C4C8CF;}',
       '.vp-pl-ico svg{width:16px;height:16px;display:block;}',
       '.vp-pl-txt{min-width:0;}',
-      '.vp-pl-txt small{display:block;font-size:11px;font-weight:400;color:var(--ink-soft,#6C7480);margin-top:1px;}',
-      '.vp-pl-fila.no .vp-pl-txt small{color:var(--ink-soft,#6C7480);}',
-      '.vp-pl-pie{margin-top:14px;padding-top:12px;border-top:1px solid #EEF1F5;text-align:center;}',
+      '.vp-pl-txt small{display:block;font-size:11px;font-weight:400;color:var(--ink-soft,#6B7280);margin-top:1px;}',
+      '.vp-pl-fila.no .vp-pl-txt small{color:var(--ink-soft,#6B7280);}',
+      '.vp-pl-pie{margin-top:14px;padding-top:12px;border-top:1px solid #F1F3F5;text-align:center;}',
       '.vp-pl-precio{display:flex;align-items:baseline;justify-content:center;gap:4px;margin-bottom:10px;}',
-      '.vp-pl-precio b{font-size:24px;font-weight:600;letter-spacing:-.6px;color:var(--ink,#15181C);}',
-      '.vp-pl-col.pro .vp-pl-precio b{color:var(--vp-pr-verde,#16A34A);}',
-      '.vp-pl-precio span{font-size:12px;font-weight:400;color:var(--ink-soft,#6C7480);}',
+      '.vp-pl-precio b{font-size:24px;font-weight:600;letter-spacing:-.6px;color:var(--ink,#111827);}',
+      '.vp-pl-col.pro .vp-pl-precio b{color:var(--vp-pr-verde,#272B33);}',
+      '.vp-pl-precio span{font-size:12px;font-weight:400;color:var(--ink-soft,#6B7280);}',
       '.vp-pl-btn{width:100%;border:none;border-radius:12px;padding:11px 8px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;',
-      'background:var(--vp-pr-verde-claro,#25D366);color:#fff;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,opacity .15s ease;}',
+      'background:var(--vp-pr-verde-claro,#272B33);color:#fff;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,opacity .15s ease;}',
       '.vp-pl-btn:active:not(:disabled){transform:scale(.97);}',
-      '.vp-pl-btn.sec{background:#F1F3F7;color:var(--ink-soft,#6C7480);cursor:default;}',
+      '.vp-pl-btn.sec{background:#F1F3F5;color:var(--ink-soft,#6B7280);cursor:default;}',
       '.vp-pl-btn:disabled:not(.sec){opacity:.6;cursor:default;}',
-      '.vp-pl-nota{margin:14px 4px 0;text-align:center;font-size:12.5px;line-height:1.45;font-weight:400;color:var(--ink-soft,#6C7480);}',
+      '.vp-pl-nota{margin:14px 4px 0;text-align:center;font-size:12.5px;line-height:1.45;font-weight:400;color:var(--ink-soft,#6B7280);}',
       '.vp-pl-scroll .vp-pr-link{display:block;margin:12px auto 0;}',
       '.vp-pl-mas{display:flex;align-items:center;justify-content:center;gap:2px;width:100%;border:none;background:none;cursor:pointer;',
-      'font-family:inherit;font-size:13.5px;font-weight:500;color:var(--vp-pr-verde,#16A34A);padding:14px 8px 4px;-webkit-tap-highlight-color:transparent;}',
+      'font-family:inherit;font-size:13.5px;font-weight:500;color:var(--vp-pr-verde,#272B33);padding:14px 8px 4px;-webkit-tap-highlight-color:transparent;}',
       '.vp-pl-mas svg{width:15px;height:15px;}',
       /* ---- Entrada: todo entra junto con las tarjetas (la letra no se anima aparte) ---- */
       '@keyframes vp-pl-sube{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}',
@@ -589,7 +589,7 @@
     }
     return '<div class="vp-pr-pago">' +
              '<div class="vp-pr-precio" data-vp-price>' +
-               '<small>Membresía NVO Plus</small>' +
+               '<small>Membresía VendoPlus</small>' +
                '<b>' + esc(precio) + '</b>' +
                '<span>por mes · Cancela cuando quieras</span>' +
              '</div>' +
@@ -600,7 +600,7 @@
            (window.PlayPay
              ? '<button type="button" class="vp-pr-link" id="restoreBtn" onclick="PlayPay.restore()">Ya pagué · Restaurar compra</button>'
              : '') +
-           '<p class="vp-pr-pie">' + esc(pie || 'Lo demás de NVO Plus sigue siendo tuyo, gratis.') + '</p>';
+           '<p class="vp-pr-pie">' + esc(pie || 'Lo demás de VendoPlus sigue siendo tuyo, gratis.') + '</p>';
   }
 
   /**
@@ -687,7 +687,7 @@
   function pintarPrecio() {
     var p = precioTxt();
     var c = document.querySelector('[data-vp-price]');
-    if (c) c.innerHTML = '<small>Membresía NVO Plus</small><b>' + esc(p) + '</b><span>por mes · Cancela cuando quieras</span>';
+    if (c) c.innerHTML = '<small>Membresía VendoPlus</small><b>' + esc(p) + '</b><span>por mes · Cancela cuando quieras</span>';
     var m = document.querySelector('[data-vp-monto]');
     if (m) m.textContent = String(p).replace(/\s*MXN\s*$/i, '');
   }
@@ -737,10 +737,10 @@
     var c = window.Cloud;
     if (!c) return;
 
-    /* La cuenta ya nunca se pausa: NVO Plus es gratis. */
+    /* La cuenta ya nunca se pausa: VendoPlus es gratis. */
     c.hasAccess = function () { return true; };
 
-    /* gate() lo llama NVO Plus cada vez que cambia la membresía, así que
+    /* gate() lo llama VendoPlus cada vez que cambia la membresía, así que
        aquí es el mejor lugar para repintar lo que se desbloquea. */
     var eraPremium = activo();
     c.gate = function () {
@@ -855,13 +855,13 @@
   function datosPortada(clave) {
     var im = window.VP_PROMOS_IMG || {};
     var P = {
-    menu: { h: im['menu-h'], v: im['menu-v'], alt: 'NVO Plus Premium: tu menú en internet, recibe pedidos desde ahí',
+    menu: { h: im['menu-h'], v: im['menu-v'], alt: 'VendoPlus Premium: tu menú en internet, recibe pedidos desde ahí',
             titulo: 'La Tienda digital viene incluido en Premium', sub: 'Tus clientes ven tu menú y te mandan su pedido.' },
     chat: { h: im['asistente-h'], v: im['asistente-v'], soloX: true,
-            alt: 'NVO Plus Premium: tus ventas, en una pregunta, con el Asistente',
+            alt: 'VendoPlus Premium: tus ventas, en una pregunta, con el Asistente',
             titulo: 'El Asistente viene incluido en Premium', sub: 'Pregúntale cuánto vendiste, cuánto ganaste o qué se está agotando.' },
     stripe: { h: im['stripe-h'], v: im['stripe-v'], abrirCon: null,
-            alt: 'NVO Plus Premium: cobra sin contacto con NFC y deja que tus clientes paguen con tarjeta en el menú digital',
+            alt: 'VendoPlus Premium: cobra sin contacto con NFC y deja que tus clientes paguen con tarjeta en el menú digital',
             titulo: 'Cobros con tarjeta con Stripe vienen en Premium', sub: 'Cobra con NFC y recibe pagos con tarjeta en tu menú digital.' }
     };
     return P[clave] || null;
@@ -872,26 +872,26 @@
     st.id = 'vp-portada-css';
     st.textContent = [
       '.vp-pt{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px;',
-      'background:rgba(13,20,40,.62);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);animation:vp-pt-in .2s ease both;}',
-      '.vp-pt-card{position:relative;width:min(100%, 1400px);background:#fff;border-radius:22px;overflow:hidden;',
-      'box-shadow:0 24px 60px rgba(10,16,34,.35);animation:vp-pt-up .28s cubic-bezier(.22,1,.36,1) both;}',
-      '.vp-pt-img{display:block;width:100%;padding:0;border:0;background:#F3F5F9;cursor:pointer;line-height:0;}',
+      'background:rgba(17,24,39,.62);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);animation:vp-pt-in .2s ease both;}',
+      '.vp-pt-card{position:relative;width:min(100%, 1400px);background:#fff;border-radius:16px;overflow:hidden;',
+      'box-shadow:0 24px 60px rgba(17,24,39,.35);animation:vp-pt-up .28s cubic-bezier(.22,1,.36,1) both;}',
+      '.vp-pt-img{display:block;width:100%;padding:0;border:0;background:#F1F3F5;cursor:pointer;line-height:0;}',
       '.vp-pt-img img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;-webkit-user-select:none;user-select:none;}',
       '.vp-pt-foot{display:flex;align-items:center;gap:16px;padding:14px 18px;min-height:50px;}',
       '.vp-pt-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}',
-      '.vp-pt-txt b{font-size:16px;font-weight:800;color:var(--ink,#16213E);}',
-      '.vp-pt-txt small{font-size:13px;font-weight:600;color:var(--ink-soft,#6B7592);line-height:1.4;}',
-      '.vp-pt-btn{flex:none;height:46px;padding:0 24px;border:0;border-radius:999px;background:var(--vp-green,#16C15B);color:#fff;',
+      '.vp-pt-txt b{font-size:16px;font-weight:800;color:var(--ink,#111827);}',
+      '.vp-pt-txt small{font-size:13px;font-weight:600;color:var(--ink-soft,#6B7280);line-height:1.4;}',
+      '.vp-pt-btn{flex:none;height:46px;padding:0 24px;border:0;border-radius:var(--radius-btn);background:var(--vp-green,#272B33);color:#fff;',
       'font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap;}',
       '.vp-pt-btn:active{transform:scale(.97);}',
       '.vp-pt-x{position:absolute;top:10px;right:10px;z-index:2;width:38px;height:38px;border:0;border-radius:50%;cursor:pointer;',
-      'background:rgba(255,255,255,.92);color:#16213E;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.18);}',
+      'background:rgba(255,255,255,.92);color:#111827;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.18);}',
       '.vp-pt-x svg{width:17px;height:17px;}',
       '@media (max-width:699px){',
       '.vp-pt{padding:12px;}',
-      '.vp-pt-card{background:transparent;box-shadow:none;border-radius:20px;overflow:visible;}',
+      '.vp-pt-card{background:transparent;box-shadow:none;border-radius:16px;overflow:visible;}',
       '.vp-pt-x{top:10px;right:10px;}',
-      '.vp-pt-img{border-radius:20px;overflow:hidden;}',
+      '.vp-pt-img{border-radius:16px;overflow:hidden;}',
       '.vp-pt-img img{aspect-ratio:2/3;}',
       '.vp-pt-txt{display:none;}',
       '.vp-pt-foot{padding:12px 0 0;}',
@@ -1068,14 +1068,14 @@
     var st = document.createElement('style');
     st.id = 'vp-premium-mascota-css';
     st.textContent = [
-      '#vp-mascota.vp-inactiva{filter:grayscale(.85) brightness(.99) drop-shadow(0 4px 12px rgba(30,36,44,.14));opacity:.88;}',
+      '#vp-mascota.vp-inactiva{filter:grayscale(.85) brightness(.99) drop-shadow(0 4px 12px rgba(17,24,39,.14));opacity:.88;}',
       '#vp-mascota.vp-inactiva .vp-m-flota{animation:none !important;}',
       '#vp-mascota.vp-inactiva .vp-brote{opacity:.45;}',
-      '#vp-mascota.vp-inactiva .vp-ojos{fill:#949BA7 !important;stroke:#949BA7 !important;transform:scaleY(.38);opacity:.9;}',
+      '#vp-mascota.vp-inactiva .vp-ojos{fill:#9CA3AF !important;stroke:#9CA3AF !important;transform:scaleY(.38);opacity:.9;}',
       '#vp-mascota.vp-inactiva .vp-puntos{display:none;}',
       /* un punto verde chiquito que respira: "estoy aquí, pero apagado" */
       '#vp-mascota .vp-pr-punto{position:absolute;right:1px;bottom:7px;width:9px;height:9px;border-radius:50%;',
-      'background:#25D366;border:2px solid #fff;display:none;box-shadow:0 1px 3px rgba(30,36,44,.28);}',
+      'background:#272B33;border:2px solid #fff;display:none;box-shadow:0 1px 3px rgba(17,24,39,.28);}',
       '#vp-mascota.vp-inactiva .vp-pr-punto{display:block;animation:vp-pr-late 2.6s ease-in-out infinite;}',
       '#vp-mascota.vp-izquierda .vp-pr-punto{right:auto;left:1px;}',
       '@keyframes vp-pr-late{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.22);opacity:1}}',
@@ -1107,7 +1107,7 @@
       n.setAttribute('aria-label', 'Chat con IA · se activa con Premium');
       n.title = 'Chat con IA · se activa con Premium';
     } else {
-      n.setAttribute('aria-label', 'Asistente de NVO Plus');
+      n.setAttribute('aria-label', 'Asistente de VendoPlus');
       n.removeAttribute('title');
     }
   }
@@ -1127,7 +1127,7 @@
       var envuelto = function () {
         var html = rs.apply(this, arguments);
         if (activo() || typeof html !== 'string') return html;
-        return "<h1 class=\"page-title\">Estadísticas</h1><p class=\"page-sub\">Conoce cómo va tu negocio</p><style>.vp-stats-lock{max-width:740px;margin:20px auto;background:var(--surface,#fff);border:1px solid var(--border,#e4e9ee);border-radius:var(--radius-card,20px);overflow:hidden;font-family:inherit;color:var(--ink)}.vp-stats-lock-art{height:132px;padding:24px 26px 0;background:var(--surface-alt,#f6f8fa);border-bottom:1px solid var(--border,#e4e9ee);position:relative;overflow:hidden}.vp-stats-lock-badge{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.vp-stats-lock-badge>span{width:54px;height:54px;background:var(--surface,#fff);border:1px solid var(--border,#e4e9ee);border-radius:17px;display:flex;align-items:center;justify-content:center;color:var(--whatsapp,#16c15b);box-shadow:0 4px 16px #142b1d09}.vp-stats-lock-badge svg{width:25px;height:25px}.vp-stats-lock-copy{padding:26px;text-align:center}.vp-stats-lock-tag{display:inline-block;color:var(--vp-pr-verde,#16A34A);background:var(--vp-pr-suave,#E8F9EF);padding:5px 10px;border-radius:8px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}.vp-stats-lock-copy h2{font-size:20px;font-weight:800;line-height:1.3;margin:12px 0 8px;color:var(--ink)}.vp-stats-lock-copy p{font-size:14px;line-height:1.6;color:var(--ink-soft);max-width:400px;margin:0 auto 20px}.vp-stats-lock-copy .btn{font-family:inherit;min-height:44px;padding-left:24px;padding-right:24px}.vp-stats-lock-note{display:block;font-size:12px;color:var(--ink-soft);margin-top:13px}@media(max-width:480px){.vp-stats-lock{margin:14px 0}.vp-stats-lock-copy{padding:22px 18px}.vp-stats-lock-art{height:112px}.vp-stats-lock-copy .btn{width:100%}}</style><section class=\"vp-stats-lock\" aria-labelledby=\"vpStatsLockTitle\"><div class=\"vp-stats-lock-art\" aria-hidden=\"true\"><div class=\"vp-stats-lock-badge\"><span><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3M12 14v3\"/></svg></span></div></div><div class=\"vp-stats-lock-copy\"><span class=\"vp-stats-lock-tag\">Función Premium</span><h2 id=\"vpStatsLockTitle\">Tu negocio, en números</h2><p>Consulta tus ventas, ganancias y gráficas.<br>Todas las estadísticas están incluidas en Premium.</p><button type=\"button\" class=\"btn primary\" onclick=\"VPPremium.abrir('stats')\">Contratar Premium</button><span class=\"vp-stats-lock-note\">Despliega el detalle cuando lo necesites.</span></div></section>";
+        return "<h1 class=\"page-title\">Estadísticas</h1><p class=\"page-sub\">Conoce cómo va tu negocio</p><style>.vp-stats-lock{max-width:740px;margin:20px auto;background:var(--surface,#fff);border:1px solid var(--border,#E2E5E9);border-radius:var(--radius-card,20px);overflow:hidden;font-family:inherit;color:var(--ink)}.vp-stats-lock-art{height:132px;padding:24px 26px 0;background:var(--surface-alt,#F8F9FB);border-bottom:1px solid var(--border,#E2E5E9);position:relative;overflow:hidden}.vp-stats-lock-badge{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.vp-stats-lock-badge>span{width:54px;height:54px;background:var(--surface,#fff);border:1px solid var(--border,#E2E5E9);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--whatsapp,#272B33);box-shadow:0 4px 16px #142b1d09}.vp-stats-lock-badge svg{width:25px;height:25px}.vp-stats-lock-copy{padding:26px;text-align:center}.vp-stats-lock-tag{display:inline-block;color:var(--vp-pr-verde,#272B33);background:var(--vp-pr-suave,#F1F3F5);padding:5px 10px;border-radius:8px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}.vp-stats-lock-copy h2{font-size:20px;font-weight:800;line-height:1.3;margin:12px 0 8px;color:var(--ink)}.vp-stats-lock-copy p{font-size:14px;line-height:1.6;color:var(--ink-soft);max-width:400px;margin:0 auto 20px}.vp-stats-lock-copy .btn{font-family:inherit;min-height:44px;padding-left:24px;padding-right:24px}.vp-stats-lock-note{display:block;font-size:12px;color:var(--ink-soft);margin-top:13px}@media(max-width:480px){.vp-stats-lock{margin:14px 0}.vp-stats-lock-copy{padding:22px 18px}.vp-stats-lock-art{height:112px}.vp-stats-lock-copy .btn{width:100%}}</style><section class=\"vp-stats-lock\" aria-labelledby=\"vpStatsLockTitle\"><div class=\"vp-stats-lock-art\" aria-hidden=\"true\"><div class=\"vp-stats-lock-badge\"><span><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3M12 14v3\"/></svg></span></div></div><div class=\"vp-stats-lock-copy\"><span class=\"vp-stats-lock-tag\">Función Premium</span><h2 id=\"vpStatsLockTitle\">Tu negocio, en números</h2><p>Consulta tus ventas, ganancias y gráficas.<br>Todas las estadísticas están incluidas en Premium.</p><button type=\"button\" class=\"btn primary\" onclick=\"VPPremium.abrir('stats')\">Contratar Premium</button><span class=\"vp-stats-lock-note\">Despliega el detalle cuando lo necesites.</span></div></section>";
       };
       envuelto.__vpPr = true;
       try { window.renderStats = envuelto; } catch (e) {}
@@ -1294,48 +1294,48 @@
       'h1.page-title.vp-lim-h1{position:relative;}',
       '.vp-lim{position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:60;}',   /* no ocupa lugar: cero movimiento */
       '.vp-lim-pill{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px 0 9px;border-radius:99px;',
-      'border:1px solid var(--border,#E4E8EF);background:#fff;color:var(--ink-soft,#6C7480);font-family:inherit;font-size:12px;font-weight:500;letter-spacing:0;',
-      'box-shadow:0 1px 2px rgba(16,22,42,.04);',
+      'border:1px solid var(--border,#E2E5E9);background:#fff;color:var(--ink-soft,#6B7280);font-family:inherit;font-size:12px;font-weight:500;letter-spacing:0;',
+      'box-shadow:0 1px 2px rgba(17,24,39,.04);',
       'white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease;',
       'animation:vp-lim-in .35s cubic-bezier(.22,1,.36,1) both;}',
       '.vp-lim-pill:active{transform:scale(.96);}',
       /* Todo en blanco y gris: discreto, sin colores de alarma */
-      '.vp-lim-pill i{width:6px;height:6px;border-radius:50%;background:#C3C8D1;flex:none;}',
+      '.vp-lim-pill i{width:6px;height:6px;border-radius:50%;background:#C4C8CF;flex:none;}',
       '.vp-lim-pill svg{width:12px;height:12px;flex:none;opacity:.8;}',
       '@keyframes vp-lim-in{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}',
       /* Tarjetita con el detalle (se abre al tocar la pastilla) */
       '.vp-lim-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:40;width:min(300px,calc(100vw - 32px));',
-      'background:#fff;border:1px solid var(--border,#E4E8EF);border-radius:16px;box-shadow:0 14px 34px rgba(16,22,42,.14);',
+      'background:#fff;border:1px solid var(--border,#E2E5E9);border-radius:12px;box-shadow:0 14px 34px rgba(17,24,39,.14);',
       'padding:14px 14px 12px;text-align:left;font-family:inherit;letter-spacing:0;',
       'opacity:0;visibility:hidden;transform:translateY(-4px) scale(.98);transform-origin:top right;',
       'transition:opacity .16s ease,transform .18s cubic-bezier(.22,1,.36,1),visibility 0s linear .18s;}',
       '.vp-lim.abierto .vp-lim-pop{opacity:1;visibility:visible;transform:none;transition:opacity .16s ease,transform .18s cubic-bezier(.22,1,.36,1);}',
       '.vp-lim-pop-top{display:flex;align-items:flex-start;gap:8px;}',
-      '.vp-lim-pop-top b{flex:1;font-size:14px;font-weight:600;line-height:1.3;color:var(--ink,#15181C);}',
-      '.vp-lim-x{flex:none;width:26px;height:26px;margin:-4px -4px 0 0;border:none;border-radius:8px;background:none;color:var(--ink-soft,#6C7480);',
+      '.vp-lim-pop-top b{flex:1;font-size:14px;font-weight:600;line-height:1.3;color:var(--ink,#111827);}',
+      '.vp-lim-x{flex:none;width:26px;height:26px;margin:-4px -4px 0 0;border:none;border-radius:8px;background:none;color:var(--ink-soft,#6B7280);',
       'display:flex;align-items:center;justify-content:center;cursor:pointer;}',
-      '.vp-lim-x:active{background:var(--surface-alt,#F1F3F7);}',
+      '.vp-lim-x:active{background:var(--surface-alt,#F1F3F5);}',
       '.vp-lim-x svg{width:14px;height:14px;}',
-      '.vp-lim-barra{height:6px;border-radius:99px;background:#EEF1F5;overflow:hidden;margin:10px 0 6px;}',
-      '.vp-lim-barra span{display:block;height:100%;border-radius:99px;background:#9AA3B2;}',
-      '.vp-lim-cuenta{display:flex;justify-content:space-between;font-size:11.5px;font-weight:500;color:var(--ink-soft,#6C7480);}',
+      '.vp-lim-barra{height:6px;border-radius:99px;background:#F1F3F5;overflow:hidden;margin:10px 0 6px;}',
+      '.vp-lim-barra span{display:block;height:100%;border-radius:99px;background:#9CA3AF;}',
+      '.vp-lim-cuenta{display:flex;justify-content:space-between;font-size:11.5px;font-weight:500;color:var(--ink-soft,#6B7280);}',
       /* Va dentro del h1: se le quitan el interlineado y el peso del título */
       '.vp-lim-pop,.vp-lim-pop *{line-height:1.4;white-space:normal;letter-spacing:0;}',
       '.vp-lim-pop > span{display:block;}',
       '.vp-lim-pop .vp-lim-pop-top{display:flex;}',
       '.vp-lim-pop .vp-lim-cuenta{display:flex;}',
-      '.vp-lim-txt{margin:10px 0 12px;font-size:13px;line-height:1.45 !important;font-weight:400;color:var(--ink-soft,#6C7480);}',
+      '.vp-lim-txt{margin:10px 0 12px;font-size:13px;line-height:1.45 !important;font-weight:400;color:var(--ink-soft,#6B7280);}',
       '.vp-lim-ver{width:100%;border:none;border-radius:11px;padding:10px;font-family:inherit;font-size:13.5px;font-weight:600;',
-      'background:var(--vp-pr-verde-claro,#25D366);color:#fff;cursor:pointer;}',
+      'background:var(--vp-pr-verde-claro,#272B33);color:#fff;cursor:pointer;}',
       '.vp-lim-ver:active{transform:scale(.98);}',
       /* Hoja que sale al intentar cobrar ya bloqueado */
       '.vp-lim-hoja{text-align:center;padding:6px 4px 2px;}',
-      '.vp-lim-ico{width:52px;height:52px;margin:4px auto 14px;border-radius:16px;background:#F1F3F7;color:var(--ink-soft,#6C7480);display:flex;align-items:center;justify-content:center;}',
+      '.vp-lim-ico{width:52px;height:52px;margin:4px auto 14px;border-radius:12px;background:#F1F3F5;color:var(--ink-soft,#6B7280);display:flex;align-items:center;justify-content:center;}',
       '.vp-lim-ico svg{width:24px;height:24px;}',
-      '.vp-lim-hoja h2{margin:0 0 8px;font-size:20px;font-weight:700;letter-spacing:-.3px;color:var(--ink,#15181C);}',
-      '.vp-lim-hoja p{margin:0 auto 18px;max-width:340px;font-size:14px;line-height:1.5;font-weight:400;color:var(--ink-soft,#6C7480);}',
+      '.vp-lim-hoja h2{margin:0 0 8px;font-size:20px;font-weight:700;letter-spacing:-.3px;color:var(--ink,#111827);}',
+      '.vp-lim-hoja p{margin:0 auto 18px;max-width:340px;font-size:14px;line-height:1.5;font-weight:400;color:var(--ink-soft,#6B7280);}',
       '.vp-lim-hoja .vp-pl-btn{margin-bottom:8px;}',
-      '.vp-lim-hoja .vp-lim-no{width:100%;border:none;background:none;padding:10px;font-family:inherit;font-size:14px;font-weight:500;color:var(--ink-soft,#6C7480);cursor:pointer;}',
+      '.vp-lim-hoja .vp-lim-no{width:100%;border:none;background:none;padding:10px;font-family:inherit;font-size:14px;font-weight:500;color:var(--ink-soft,#6B7280);cursor:pointer;}',
       '@media (max-width:359px){.vp-lim-pill{height:27px;padding:0 9px 0 8px;font-size:11px;}.vp-lim-pill svg{display:none;}}',
       '@media (prefers-reduced-motion: reduce){.vp-lim-pill,.vp-lim-pop{animation:none;transition:none;}}'
     ].join('\n');
@@ -1480,7 +1480,7 @@
 
   /* =======================================================================
      10c. ANUNCIO DIARIO DE PREMIUM (solo plan Básico)
-     · Sale CADA VEZ que se entra a NVO Plus (abrir la app o la pestaña).
+     · Sale CADA VEZ que se entra a VendoPlus (abrir la app o la pestaña).
        NO sale al recargar la página: solo al salir y volver a entrar.
      · Nunca a Premium, nunca el día del registro (empieza al día siguiente).
      · Los anuncios se van turnando: uno y uno (nunca el mismo dos veces seguidas).
@@ -1576,7 +1576,7 @@
          así nunca queda fuera de la vista en ningún tamaño. */
       '.vp-promo-caja{position:relative;display:block;line-height:0;background:#fff;border-radius:0;overflow:hidden;',
       'min-width:min(240px,100%);min-height:160px;',
-      'max-width:100%;max-height:100%;box-shadow:0 18px 50px rgba(16,22,42,.28),0 0 0 1px rgba(16,22,42,.06);',
+      'max-width:100%;max-height:100%;box-shadow:0 18px 50px rgba(17,24,39,.28),0 0 0 1px rgba(17,24,39,.06);',
       'animation:vp-promo-entra .42s cubic-bezier(.22,1,.36,1) both;}',
       '.vp-promo-img{display:block;border-radius:0;cursor:pointer;object-fit:contain;',
       'max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);width:auto;height:auto;}',
@@ -1585,13 +1585,13 @@
       '.vp-promo.h .vp-promo-img{max-width:min(1100px,88vw);max-height:min(82dvh,calc(100dvh - 32px));}',
       /* Vista previa sin imagen: recuadro con la medida que toca */
       '.vp-promo-vacio{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;',
-      'background:linear-gradient(160deg,#0A2368,#01164F);color:#fff;font-family:inherit;line-height:1.4;cursor:pointer;}',
+      'background:linear-gradient(160deg,#0A2368,#111827);color:#fff;font-family:inherit;line-height:1.4;cursor:pointer;}',
       '.vp-promo.v .vp-promo-vacio{width:min(440px,calc(100vw - 32px),calc((100dvh - 32px) * 2 / 3));aspect-ratio:2/3;}',
       '.vp-promo.h .vp-promo-vacio{width:min(1100px,88vw,calc((100dvh - 32px) * 16 / 9));aspect-ratio:16/9;}',
       '.vp-promo-vacio b{font-size:22px;font-weight:700;letter-spacing:-.3px;}',
       '.vp-promo-vacio span{font-size:13px;font-weight:400;opacity:.75;max-width:280px;}',
       '.vp-promo-x{position:absolute;top:10px;right:10px;z-index:2;width:38px;height:38px;border:none;border-radius:50%;',
-      'background:rgba(255,255,255,.94);color:#15181C;display:flex;align-items:center;justify-content:center;cursor:pointer;',
+      'background:rgba(255,255,255,.94);color:#111827;display:flex;align-items:center;justify-content:center;cursor:pointer;',
       'box-shadow:0 2px 10px rgba(0,0,0,.22);-webkit-tap-highlight-color:transparent;touch-action:manipulation;}',
       '.vp-promo-x:active{transform:scale(.92);}',
       '.vp-promo-x svg{width:17px;height:17px;}',
@@ -1658,11 +1658,11 @@
     cont.className = 'vp-promo ' + (horizontal ? 'h' : 'v');
     cont.setAttribute('role', 'dialog');
     cont.setAttribute('aria-modal', 'true');
-    cont.setAttribute('aria-label', 'NVO Plus Premium');
+    cont.setAttribute('aria-label', 'VendoPlus Premium');
     cont.innerHTML = '<div class="vp-promo-caja">' +
         (src
-          ? '<img class="vp-promo-img" src="' + esc(src) + '" alt="NVO Plus Premium" decoding="async">'
-          : '<div class="vp-promo-vacio"><b>Aquí va tu imagen</b><span>Imagen promocional de NVO Plus Premium · ' +
+          ? '<img class="vp-promo-img" src="' + esc(src) + '" alt="VendoPlus Premium" decoding="async">'
+          : '<div class="vp-promo-vacio"><b>Aquí va tu imagen</b><span>Imagen promocional de VendoPlus Premium · ' +
             (horizontal ? 'horizontal 1920 × 1080 px' : 'vertical 1080 × 1620 px') + '</span></div>') +
         '<button type="button" class="vp-promo-x" aria-label="Cerrar anuncio">' + ico('close') + '</button>' +
       '</div>';
@@ -1877,7 +1877,7 @@
     }
   })();
   var DESC_CORTA = {
-    menu: 'Tus clientes ven tu menú y hacen su pedido desde el celular. Tú lo recibes en NVO Plus.',
+    menu: 'Tus clientes ven tu menú y hacen su pedido desde el celular. Tú lo recibes en VendoPlus.',
     chat: 'Pregúntale a la IA cuánto vendiste, cuánto ganaste o qué productos se están agotando.',
     escaner: 'Toma una foto de tu carta y la IA carga los productos y precios por ti.',
     stats: 'Consulta cuánto vendes, cuánto ganas y cuáles son tus productos más vendidos.',
@@ -1912,21 +1912,21 @@
       '.vp-prf-banner-txt b{display:block;font-size:14.5px;font-weight:800;color:var(--ink);}',
       '.vp-prf-banner-txt span{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-top:2px;line-height:1.35;}',
       '.vp-prf-banner button{flex:none;border:none;cursor:pointer;border-radius:10px;padding:9px 13px;font-family:inherit;font-size:13px;font-weight:800;',
-      'color:#fff;background:var(--vp-green,#16C15B);-webkit-tap-highlight-color:transparent;white-space:nowrap;}',
+      'color:#fff;background:var(--vp-green,#272B33);-webkit-tap-highlight-color:transparent;white-space:nowrap;}',
       '.vp-prf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}',
       '@media (min-width:700px){.vp-prf-grid{gap:16px;}}',
       '.vp-prf-card{display:flex;flex-direction:column;text-align:left;width:100%;padding:0;overflow:hidden;cursor:pointer;font-family:inherit;color:inherit;',
       'background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-card);',
       '-webkit-tap-highlight-color:transparent;transition:transform .15s ease,box-shadow .15s ease;}',
       '.vp-prf-card:active{transform:scale(.98);}',
-      '@media (hover:hover){.vp-prf-card:hover{box-shadow:0 8px 22px rgba(22,33,62,.12);transform:translateY(-1px);}}',
+      '@media (hover:hover){.vp-prf-card:hover{box-shadow:0 8px 22px rgba(17,24,39,.12);transform:translateY(-1px);}}',
       /* La caja de la foto SIEMPRE guarda 16:10, que es justo la medida de
          las fotos: así nunca se estiran ni se recortan, en el celular, en la
          tablet o en la computadora. */
-      '.vp-prf-img{display:block;width:100%;aspect-ratio:16/10;background:#E0FAF0;line-height:0;overflow:hidden;}',
+      '.vp-prf-img{display:block;width:100%;aspect-ratio:16/10;background:#F1F3F5;line-height:0;overflow:hidden;}',
       '.vp-prf-img svg{display:block;width:100%;height:100%;}',
       '.vp-prf-img img.vp-prf-foto{display:block;width:100%;height:100%;object-fit:cover;object-position:center;',
-      'background:#E0FAF0;-webkit-user-select:none;user-select:none;pointer-events:none;}',
+      'background:#F1F3F5;-webkit-user-select:none;user-select:none;pointer-events:none;}',
       '.vp-prf-body{display:flex;flex-direction:column;gap:4px;padding:11px 12px 14px;}',
       '.vp-prf-body b{font-size:14.5px;font-weight:800;color:var(--ink);line-height:1.2;}',
       '.vp-prf-body span{font-size:12.5px;font-weight:500;color:var(--ink-soft);line-height:1.4;}',
@@ -2026,8 +2026,8 @@
     var st = document.createElement('style');
     st.id = 'vp-pr-nuevo-css';
     st.textContent = [
-      '@keyframes vp-pr-nuevo{0%{background:rgba(37,211,102,.20)}100%{background:transparent}}',
-      '.prod-row.vp-nuevo{animation:vp-pr-nuevo 2.4s ease-out 1;border-radius:14px;}',
+      '@keyframes vp-pr-nuevo{0%{background:rgba(17,24,39,0.1)}100%{background:transparent}}',
+      '.prod-row.vp-nuevo{animation:vp-pr-nuevo 2.4s ease-out 1;border-radius:12px;}',
       '@media (prefers-reduced-motion: reduce){.prod-row.vp-nuevo{animation:none;}}'
     ].join('');
     document.head.appendChild(st);
@@ -2168,11 +2168,11 @@
   /* =======================================================================
      12b. PANTALLA DE PAGO PROPIA (web)
      Antes "Contratar" mandaba a la página de Stripe Checkout. Ahora el cobro
-     se hace AQUÍ, dentro de NVO Plus, con el diseño de la app:
+     se hace AQUÍ, dentro de VendoPlus, con el diseño de la app:
        · vp-suscripcion (función de Supabase) crea la suscripción y da el
          client_secret.
        · El campo de tarjeta es Stripe Payment Element: la tarjeta va directo
-         y cifrada de la app a Stripe; ni NVO Plus ni Supabase la ven.
+         y cifrada de la app a Stripe; ni VendoPlus ni Supabase la ven.
        · Al pagar, vp-suscripcion "confirmar" activa paid_until al instante
          (el webhook invoice.paid también lo hace, como respaldo).
      Si falta la llave pública de Stripe, se usa el cobro anterior (Stripe
@@ -2233,9 +2233,9 @@
       '<div class="vp-pg">' +
        '<div class="vp-pg-info"><div class="vp-pg-in">' +
         '<h1 class="vp-pg-h1">Completa tu pago</h1>' +
-        '<p class="vp-pg-lead">Activa Premium en tu cuenta de NVO Plus.</p>' +
+        '<p class="vp-pg-lead">Activa Premium en tu cuenta de VendoPlus.</p>' +
         '<div class="vp-pg-resumen">' +
-          '<div class="vp-pg-fila"><span><b>NVO Plus Premium</b><small>Plan mensual · se renueva cada mes</small></span><span data-vp-pg-monto>' + total + '</span></div>' +
+          '<div class="vp-pg-fila"><span><b>VendoPlus Premium</b><small>Plan mensual · se renueva cada mes</small></span><span data-vp-pg-monto>' + total + '</span></div>' +
           '<div class="vp-pg-linea"></div>' +
           '<div class="vp-pg-fila total"><span>Total hoy</span><span><b data-vp-pg-monto>' + total + '</b> <small>MXN</small></span></div>' +
         '</div>' +
@@ -2255,7 +2255,7 @@
           '<span class="vp-pg-btn-txt">Pagar ' + total + ' MXN</span><span class="vp-pg-spin" aria-hidden="true"></span>' +
         '</button>' +
         '<p class="vp-pg-nota">Cancela cuando quieras desde Mi cuenta. Al pagar aceptas que se cobre ' + total + ' MXN cada mes hasta que canceles.</p>' +
-        '<div class="vp-pg-seguro">' + SVG_CANDADO + '<span>Pago seguro y cifrado. Tus datos de tarjeta no se guardan en NVO Plus; los procesa Stripe.</span></div>' +
+        '<div class="vp-pg-seguro">' + SVG_CANDADO + '<span>Pago seguro y cifrado. Tus datos de tarjeta no se guardan en VendoPlus; los procesa Stripe.</span></div>' +
        '</div></div>' +
       '</div>';
   }
@@ -2278,36 +2278,36 @@
       '.vp-pg{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:2px 0 8px;width:100%;max-width:440px;margin:0 auto;',
       'animation:vp-pl-sube .45s cubic-bezier(.22,1,.36,1) both;}',
       '@keyframes vp-pl-sube{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}',
-      '.vp-pg-h1{margin:6px 0 6px;font-size:25px;line-height:1.15;font-weight:700;letter-spacing:-.4px;color:var(--ink,#15181C);text-align:center;}',
-      '.vp-pg-lead{margin:0 auto 20px;max-width:340px;text-align:center;font-size:14px;line-height:1.45;font-weight:400;color:var(--ink-soft,#6C7480);}',
-      '.vp-pg-resumen{background:#F7F8FA;border:1px solid #EEF1F5;border-radius:16px;padding:14px 16px;margin-bottom:20px;}',
-      '.vp-pg-fila{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;font-size:14px;font-weight:400;color:var(--ink,#15181C);}',
+      '.vp-pg-h1{margin:6px 0 6px;font-size:25px;line-height:1.15;font-weight:700;letter-spacing:-.4px;color:var(--ink,#111827);text-align:center;}',
+      '.vp-pg-lead{margin:0 auto 20px;max-width:340px;text-align:center;font-size:14px;line-height:1.45;font-weight:400;color:var(--ink-soft,#6B7280);}',
+      '.vp-pg-resumen{background:#F8F9FB;border:1px solid #F1F3F5;border-radius:12px;padding:14px 16px;margin-bottom:20px;}',
+      '.vp-pg-fila{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;font-size:14px;font-weight:400;color:var(--ink,#111827);}',
       '.vp-pg-fila b{font-weight:600;}',
-      '.vp-pg-fila small{display:block;font-size:12px;color:var(--ink-soft,#6C7480);margin-top:2px;}',
+      '.vp-pg-fila small{display:block;font-size:12px;color:var(--ink-soft,#6B7280);margin-top:2px;}',
       '.vp-pg-fila.total{align-items:baseline;}',
       '.vp-pg-fila.total > span:first-child{font-weight:500;}',
       '.vp-pg-fila.total b{font-size:20px;font-weight:600;letter-spacing:-.4px;}',
       '.vp-pg-fila.total small{display:inline;margin:0;}',
-      '.vp-pg-linea{height:1px;background:#E6E9EF;margin:12px 0;}',
-      '.vp-pg-lbl{font-size:13px;font-weight:500;color:var(--ink-soft,#6C7480);margin:0 2px 8px;}',
+      '.vp-pg-linea{height:1px;background:#E2E5E9;margin:12px 0;}',
+      '.vp-pg-lbl{font-size:13px;font-weight:500;color:var(--ink-soft,#6B7280);margin:0 2px 8px;}',
       '.vp-pg-tarjeta{position:relative;min-height:150px;width:100%;min-width:0;overflow:hidden;}',
       '#vpPgEl{width:100%;min-width:0;}',
       '#vpPgEl iframe{max-width:100% !important;}',
       '.vp-pg-info,.vp-pg-form,.vp-pg-in{min-width:0;}',
       '.vp-pg-incluye{display:none;}',
       '.vp-pg-incluye ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px;}',
-      '.vp-pg-incluye li{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:400;color:var(--ink,#15181C);}',
-      '.vp-pg-incluye svg{flex:none;width:17px;height:17px;color:var(--vp-pr-verde,#16A34A);}',
+      '.vp-pg-incluye li{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:400;color:var(--ink,#111827);}',
+      '.vp-pg-incluye svg{flex:none;width:17px;height:17px;color:var(--vp-pr-verde,#272B33);}',
       '.vp-pg-esq{display:flex;flex-direction:column;gap:12px;}',
-      '.vp-pg-esq i{display:block;height:46px;border-radius:12px;background:linear-gradient(90deg,#F1F3F7 25%,#F8F9FB 50%,#F1F3F7 75%);background-size:200% 100%;animation:vp-pg-brillo 1.2s linear infinite;}',
+      '.vp-pg-esq i{display:block;height:46px;border-radius:12px;background:linear-gradient(90deg,#F1F3F5 25%,#F8F9FB 50%,#F1F3F5 75%);background-size:200% 100%;animation:vp-pg-brillo 1.2s linear infinite;}',
       '.vp-pg-esq i.dos{display:flex;gap:12px;background:none;animation:none;}',
-      '.vp-pg-esq i.dos em{flex:1;border-radius:12px;background:linear-gradient(90deg,#F1F3F7 25%,#F8F9FB 50%,#F1F3F7 75%);background-size:200% 100%;animation:vp-pg-brillo 1.2s linear infinite;}',
+      '.vp-pg-esq i.dos em{flex:1;border-radius:12px;background:linear-gradient(90deg,#F1F3F5 25%,#F8F9FB 50%,#F1F3F5 75%);background-size:200% 100%;animation:vp-pg-brillo 1.2s linear infinite;}',
       '@keyframes vp-pg-brillo{to{background-position:-200% 0}}',
       '.vp-pg-tarjeta.lista .vp-pg-esq{display:none;}',
       '.vp-pg-error{margin:14px 0 0;padding:11px 13px;border-radius:12px;background:#FEF2F2;color:#B42318;font-size:13px;line-height:1.4;font-weight:500;}',
-      '.vp-pg-btn{position:relative;width:100%;margin-top:18px;border:none;border-radius:14px;padding:15px 16px;font-family:inherit;font-size:15.5px;font-weight:600;',
-      'background:var(--vp-pr-verde-claro,#25D366);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,opacity .2s ease;',
-      'box-shadow:0 8px 20px rgba(37,211,102,.25);}',
+      '.vp-pg-btn{position:relative;width:100%;margin-top:18px;border:none;border-radius:10px;padding:15px 16px;font-family:inherit;font-size:15.5px;font-weight:600;',
+      'background:var(--vp-pr-verde-claro,#272B33);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,opacity .2s ease;',
+      'box-shadow:var(--elev-1);}',
       '.vp-pg-btn:active:not(:disabled){transform:scale(.98);}',
       '.vp-pg-btn:disabled{opacity:.55;cursor:default;box-shadow:none;}',
       '.vp-pg-spin{display:none;position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2.2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:vp-pg-gira .7s linear infinite;}',
@@ -2315,13 +2315,13 @@
       '.vp-pg-btn.cargando .vp-pg-spin{display:block;}',
       '.vp-pg-btn.cargando:disabled{opacity:1;}',
       '@keyframes vp-pg-gira{to{transform:rotate(360deg)}}',
-      '.vp-pg-nota{margin:12px 4px 0;text-align:center;font-size:12px;line-height:1.45;font-weight:400;color:var(--ink-soft,#6C7480);}',
-      '.vp-pg-seguro{display:flex;align-items:flex-start;justify-content:center;gap:7px;margin:14px auto 0;max-width:340px;font-size:11.5px;line-height:1.45;font-weight:400;color:#8A93A0;}',
+      '.vp-pg-nota{margin:12px 4px 0;text-align:center;font-size:12px;line-height:1.45;font-weight:400;color:var(--ink-soft,#6B7280);}',
+      '.vp-pg-seguro{display:flex;align-items:flex-start;justify-content:center;gap:7px;margin:14px auto 0;max-width:340px;font-size:11.5px;line-height:1.45;font-weight:400;color:#9CA3AF;}',
       '.vp-pg-seguro svg{flex:none;width:15px;height:15px;margin-top:1px;}',
       '.vp-pg-ok{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}',
       '.vp-pg-ok .vp-pg-btn{max-width:320px;}',
       '.vp-pg-check{width:84px;height:84px;margin:6px auto 18px;}',
-      '.vp-pg-check svg{width:100%;height:100%;fill:none;stroke:var(--vp-pr-verde-claro,#25D366);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}',
+      '.vp-pg-check svg{width:100%;height:100%;fill:none;stroke:var(--vp-pr-verde-claro,#272B33);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}',
       '.vp-pg-check circle{stroke-dasharray:151;stroke-dashoffset:151;animation:vp-pg-traza .6s cubic-bezier(.65,0,.45,1) .1s forwards;}',
       '.vp-pg-check path{stroke-dasharray:36;stroke-dashoffset:36;animation:vp-pg-traza .35s cubic-bezier(.65,0,.45,1) .6s forwards;}',
       '@keyframes vp-pg-traza{to{stroke-dashoffset:0}}',
@@ -2360,10 +2360,10 @@
       '  .vp-pl-precio{margin-bottom:clamp(8px,1.6vh,16px);}',
       '  .vp-pl-precio b{font-size:clamp(24px,4vh,36px);}',
       '  .vp-pl-precio span{font-size:clamp(12px,1.6vh,14px);}',
-      '  .vp-pl-btn{padding:clamp(10px,1.6vh,15px) 10px;font-size:clamp(14px,1.8vh,15.5px);border-radius:14px;}',
+      '  .vp-pl-btn{padding:clamp(10px,1.6vh,15px) 10px;font-size:clamp(14px,1.8vh,15.5px);border-radius:10px;}',
       /* pago */
       '  .vp-pg{max-width:none;height:100%;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:hidden;}',
-      '  .vp-pg-info{background:#F7F8FA;border-right:1px solid #EEF1F5;overflow-y:auto;display:flex;justify-content:flex-end;',
+      '  .vp-pg-info{background:#F8F9FB;border-right:1px solid #F1F3F5;overflow-y:auto;display:flex;justify-content:flex-end;',
       '    padding:clamp(72px,10vh,96px) clamp(28px,5vw,72px) clamp(28px,5vh,56px);}',
       '  .vp-pg-form{overflow-y:auto;display:flex;justify-content:flex-start;',
       '    padding:clamp(72px,10vh,96px) clamp(28px,5vw,72px) clamp(28px,5vh,56px);}',
@@ -2500,18 +2500,18 @@
           appearance: {
             theme: 'stripe',
             variables: {
-              colorPrimary: '#16A34A', colorText: '#15181C', colorTextSecondary: '#6C7480',
-              colorTextPlaceholder: '#A3AAB5', colorDanger: '#B42318', colorBackground: '#FFFFFF',
+              colorPrimary: '#272B33', colorText: '#111827', colorTextSecondary: '#6B7280',
+              colorTextPlaceholder: '#9CA3AF', colorDanger: '#B42318', colorBackground: '#FFFFFF',
               fontFamily: 'Inter, system-ui, -apple-system, sans-serif', fontSizeBase: '15px',
               fontWeightNormal: '400', borderRadius: '12px', spacingUnit: '4px'
             },
             rules: {
-              '.Input': { border: '1.5px solid #E4E8EF', boxShadow: 'none', padding: '13px 14px' },
-              '.Input:focus': { border: '1.5px solid #25D366', boxShadow: '0 0 0 3px rgba(37,211,102,.14)' },
+              '.Input': { border: '1.5px solid #E2E5E9', boxShadow: 'none', padding: '13px 14px' },
+              '.Input:focus': { border: '1.5px solid #272B33', boxShadow: '0 0 0 3px rgba(17,24,39,0.07)' },
               '.Input--invalid': { border: '1.5px solid #F1B4AE', boxShadow: 'none' },
-              '.Label': { fontWeight: '500', fontSize: '13px', color: '#6C7480' },
-              '.Tab': { border: '1.5px solid #E4E8EF', boxShadow: 'none' },
-              '.Tab--selected': { border: '1.5px solid #25D366', boxShadow: 'none' }
+              '.Label': { fontWeight: '500', fontSize: '13px', color: '#6B7280' },
+              '.Tab': { border: '1.5px solid #E2E5E9', boxShadow: 'none' },
+              '.Tab--selected': { border: '1.5px solid #272B33', boxShadow: 'none' }
             }
           }
         });
@@ -2606,7 +2606,7 @@
   }
 
   /* =======================================================================
-     13. LO QUE QUEDA DISPONIBLE PARA EL RESTO DE NVO Plus
+     13. LO QUE QUEDA DISPONIBLE PARA EL RESTO DE VendoPlus
   ======================================================================= */
   window.VPPremium = {
     activo: activo,

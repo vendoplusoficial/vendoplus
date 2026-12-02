@@ -5,27 +5,51 @@ El usuario pidió que **todo cambio se publique de inmediato** sin esperar a que
 al terminar, sube los cambios a `main` (es lo que se publica en vendoplusoficial.com)
 y avísale. No hace falta pedir permiso ni abrir pull request.
 
-## Nombre y logo: ahora es "NVO Plus" (30 nov 2026)
-El usuario cambió la marca de VendoPlus a **NVO Plus** (solo lo que se ve). Logo nuevo:
-las letras "nvo" a mano en azul marino **#01164F** sobre blanco (ya no es la "V").
-- Todo texto visible dice "NVO Plus" (`APP_NAME`, título, manifest, splash, avisos de
-  pago, asistente, páginas de privacidad / eliminar cuenta / 404). La mascota lleva una
-  "N" en el pecho.
-- Lo que NO se cambió a propósito (no es visible o rompería cosas): el dominio
-  `vendoplusoficial.com`, el correo `soporte.vendoplus@gmail.com`, nombres de archivos
-  (`vendo-*.js`), `VENDO_CONFIG`, metadata `vendoplus_app` / `vendoplus_menu`, el
-  `PRODUCT_ID` de Play, claves `mesa_*` / `vp_*` y la carpeta Descargas/Vendo+ (la pone
-  la app de Android).
-- El vector del logo está en `marca/nvo-logo-solo.svg` (viewBox 772×333); el mismo path
-  va incrustado en index.html (splash y `ICONS.logo`), 404, privacidad y eliminar-cuenta.
-  Iconos en `marca/` e `icon*.png`, `favicon*`, `og-image.png`.
-- La app de Android (nombre, mipmaps, splash) NO está en este repositorio: falta cambiarla.
-- El letrero de arriba a la izquierda (`.vp-wordmark`) dice "NVO Plus" en **negro**, con la
-  letra normal de la app (800, 30px). Se probó con la letra del logo (Pacifico) y **el usuario
-  pidió regresarla**: no le pongas la letra del logo. La pantalla de entrada dice "NVO Plus"
-  (`.auth-brand`, `APP_NAME`).
-- Stripe: el producto de la membresía se llama "NVO Plus Premium". El nombre público, el
-  estado de cuenta y el logo de la cuenta solo se cambian en el Dashboard (no hay API).
+## Nombre y logo: otra vez "VendoPlus" (2 dic 2026)
+El 30 nov la marca visible pasó a "NVO Plus" y **el usuario pidió regresarla a "VendoPlus"**
+(así, junto). Se regresó todo lo visible (`APP_NAME`, título, manifest, splash, avisos,
+asistente, privacidad / eliminar cuenta / 404) y el logo de la **"V" con "Plus"**, ahora en
+**#111827** (el negro azulado del sistema visual). La mascota lleva otra vez la "V" en el pecho.
+- Vector en `marca/vendoplus-logo-solo.svg` (viewBox 653×518); el mismo path va incrustado en
+  index.html (splash y `ICONS.logo`), 404, privacidad y eliminar-cuenta. Iconos (`icon*.png`,
+  `favicon*`, `apple-touch-icon.png`, `og-image.png`, `marca/`) se regeneraron con ese color.
+- El letrero de arriba (`.vp-wordmark`) dice "VendoPlus" con la letra normal de la app
+  (800, 30px), color `--c-ink`. No le pongas la letra del logo (Pacifico): el usuario la quitó.
+- NO se tocó: Supabase (funciones `stripe-negocio` / `vp-suscripcion` todavía dicen "NVO Plus"
+  en textos que ve Stripe; el usuario pidió no tocar Supabase), el producto de Stripe
+  ("NVO Plus Premium", se cambia en el Dashboard) ni la app de Android (no está aquí).
+
+## SISTEMA VISUAL (2 dic 2026) — manda sobre las notas viejas que dicen "verde"
+El usuario pidió un rediseño "premium tipo macOS", **sin verde de identidad**, en PC y celular.
+Todo sale de los tokens del primer `:root` de index.html:
+- **Paleta:** `--c-white #FFFFFF` (tarjetas/ventanas), `--c-snow #F8F9FB` (fondo general),
+  `--c-pearl #F1F3F5` (superficies secundarias), `--c-silver #E2E5E9` (bordes), `--c-steel
+  #9CA3AF` (iconos secundarios), `--c-slate #6B7280` (texto secundario), `--c-graphite #272B33`
+  (botones principales y lo seleccionado), `--c-ink #111827` (títulos, texto, logo).
+- **Dónde las notas viejas dicen "verde"** (botón principal, seleccionado, Cerrar caja, Agregar,
+  menú lateral…) **ahora es grafito**; "verde clarito" ahora es **gris perla**. Las variables
+  `--brand`, `--vp-green`, `--vp-green-d`, `--vp-soft`, `--sec-*` siguen existiendo por
+  compatibilidad, pero apuntan a los tokens grises. No vuelvas a poner verde.
+- **Verde solo semántico y apagado:** `--success #2F7A55` / `--success-bg #EEF5F1` para "salió
+  bien" (pagado, caja cuadró, listo). Ámbar apagado (`--warning`, `--accent*`) para "atención"
+  (poco stock, fiado, pedido nuevo) y `--danger` para errores. WhatsApp ya NO va en verde.
+- **Profundidad:** `--elev-1` tarjetas, `--elev-2` hover, `--elev-3` menús/avisos, `--elev-4`
+  ventanas; `--lit` es el brillo de arriba en botones oscuros; `--scrim` el fondo de las hojas.
+- **Radios:** `--r-xs..xl` (6/8/10/12/16). Botones `--radius-btn` 10px (nada de pastillas en
+  botones), tarjetas 12px, hojas 16px. Las pastillas 999px se quedan solo en etiquetas de estado.
+- **Movimiento:** `--dur-fast 120ms`, `--dur-base 180ms`, `--dur-slow 240ms`, `--ease-std`.
+  Sin rebotes (se quitaron todas las `cubic-bezier(.34,1.56,…)`) y sin confeti al vender.
+- **Cristal (`backdrop-filter`) SOLO en tablet/PC** (barra de arriba en PC, menús flotantes,
+  avisos), en el bloque `vp-sistema` antes de `</head>`. **En celular NO**: la app va con zoom y
+  el desenfoque le daría capa propia (el brinquito de iPhone) y costaría cuadros en Android
+  económicos; allí la barra de abajo usa `--glass-solid` sin desenfoque.
+- En PC el fondo general es `--c-snow` y el menú lateral, el panel de venta y las tarjetas van
+  en blanco encima (así se nota la profundidad). En celular el fondo sigue blanco.
+- **Letra: NO se cambió** (Inter/VPInter, mismos tamaños y pesos; al usuario le gusta así).
+  Solo se agregó `font-variant-numeric:tabular-nums` a precios y totales.
+- Los interruptores (`.switch`) y `accent-color` van en grafito.
+- Se quitaron las franjas de color de las tarjetas de Historial y de los renglones de
+  Inventarios (`border-top/left:3px`).
 
 ## HECHO: el logo de la app de Android ya es el nuevo (26 nov 2026)
 Se cambió el logo viejo (cuadro verde con la bolsita) por el nuevo (fondo blanco +
@@ -36,8 +60,7 @@ la "V" azul marino **#01164F**) en toda la app: los 10 mipmaps, el icono adaptat
 se ve de lejos), el icono 512 de Play Store y el gráfico destacado 1024×500.
 `colors.xml` ganó `vp_navy`.
 
-OJO: el verde **#25D366 / #1DAF5A** que sigue en el index y en los .js **no es el
-logo viejo**: es el verde de WhatsApp (la variable `brand`). No lo quites.
+(El verde #25D366 de `brand` ya no existe en la web: ver "SISTEMA VISUAL".)
 
 ## Apps de delivery (Rappi, DiDi Food, Uber Eats): APAGADO por ahora
 El usuario pidió ocultarlas "como si no existieran" hasta que contacte a esas empresas.
@@ -397,7 +420,7 @@ rectángulo): **todo eso quedó descartado** por esta última petición. Solo PC
   no lo vuelvas a poner". No lo uses en el menú en ninguna pantalla.
 - **TODO CUADRA ENTRE PANTALLAS** (lo pidió el usuario): en PC todas las pantallas llevan
   el diseño de Nueva venta: **fondo blanco** (también el encabezado), el encabezado con
-  "NVO Plus" y el usuario **en la misma fila** en todas, y los buscadores **gris clarito
+  "VendoPlus" y el usuario **en la misma fila** en todas, y los buscadores **gris clarito
   sin borde** (`#F4F5F7`). **Sin la barra de scroll de la página** a la derecha (ni al
   deslizar): el usuario la pidió quitar; se desliza igual con ruedita/touchpad/teclado. El panel de la derecha de Nueva venta tiene su título en la misma fila que el usuario y la rayita del encabezado a la
   altura de la de arriba (`padding-top:32px` en `.sale-panel .sp-card, .inv-panel .sp-card`;

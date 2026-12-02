@@ -1,5 +1,5 @@
 /* =========================================================================
-   NVO PLUS · MASCOTA Y CHAT  (vendo-mascota.js)
+   VENDOPLUS · MASCOTA Y CHAT  (vendo-mascota.js)
    -------------------------------------------------------------------------
    El cuerpo del asistente: el personaje, sus gestos y la ventana de chat.
    El que PIENSA es vendo-cerebro.js (se carga antes que este archivo).
@@ -34,9 +34,9 @@
     return false;
   }
 
-  var VERDE = '#25D366';        /* el verde de NVO Plus */
-  var VERDE_CLARO = '#4ADE80';  /* el de los ojos, sobre la pantalla oscura */
-  var OSCURO = '#17181C';       /* la "pantalla" de la cara */
+  var VERDE = '#272B33';        /* el verde de VendoPlus */
+  var VERDE_CLARO = '#272B33';  /* el de los ojos, sobre la pantalla oscura */
+  var OSCURO = '#111827';       /* la "pantalla" de la cara */
 
   /* =======================================================================
      1.  EL PERSONAJE  (SVG por partes)
@@ -46,10 +46,10 @@
 '<svg class="vp-m-svg" viewBox="0 0 128 144" width="100%" height="100%" aria-hidden="true" focusable="false">' +
   '<defs>' +
     '<linearGradient id="vpBlanco" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E9ECF3"/>' +
+      '<stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E2E5E9"/>' +
     '</linearGradient>' +
     '<linearGradient id="vpVerde" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#4FE593"/><stop offset="1" stop-color="' + VERDE + '"/>' +
+      '<stop offset="0" stop-color="#272B33"/><stop offset="1" stop-color="' + VERDE + '"/>' +
     '</linearGradient>' +
   '</defs>' +
 
@@ -77,8 +77,8 @@
   /* ---- cuerpo ---- */
   '<g class="vp-cuerpo">' +
     '<path d="M64 97c-16 0-26 8-26 21s10 20 26 20 26-7 26-20-10-21-26-21z" fill="url(#vpBlanco)"/>' +
-    /* la "N" de NVO Plus en el pecho */
-    '<path d="M56 124v-11l16 11v-11" fill="none" stroke="' + VERDE + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' +
+    /* la "V" de VendoPlus en el pecho */
+    '<path d="M55 113l9 11 9-11" fill="none" stroke="' + VERDE + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' +
     '<g id="vp-slot-cuerpo"></g>' +           /* ← ranura: playeras, mandiles, peto */
   '</g>' +
 
@@ -171,11 +171,11 @@
   touch-action:none; -webkit-user-select:none; user-select:none; cursor:grab;
   will-change:transform; contain:layout style;
   transition:opacity .22s ease, transform .26s cubic-bezier(.34,1.3,.64,1);
-  filter:drop-shadow(0 6px 14px rgba(22,33,62,.18));
+  filter:drop-shadow(0 6px 14px rgba(17,24,39,.18));
 }
-#vp-mascota.vp-arrastrando{ cursor:grabbing; transition:none; filter:drop-shadow(0 14px 22px rgba(22,33,62,.26)); }
+#vp-mascota.vp-arrastrando{ cursor:grabbing; transition:none; filter:drop-shadow(0 14px 22px rgba(17,24,39,.26)); }
 #vp-mascota.vp-oculta{ opacity:0; transform:translateY(16px) scale(.72); pointer-events:none; }
-#vp-mascota.vp-dormida{ filter:drop-shadow(0 4px 10px rgba(22,33,62,.12)); opacity:.72; }
+#vp-mascota.vp-dormida{ filter:drop-shadow(0 4px 10px rgba(17,24,39,.12)); opacity:.72; }
 
 .vp-m-flota{ width:100%; height:100%; animation:vp-flotar 3.6s ease-in-out infinite; }
 #vp-mascota.vp-quieta .vp-m-flota,
@@ -223,10 +223,10 @@
 /* ---- globito de aviso ---- */
 .vp-m-burbuja{
   position:absolute; bottom:calc(100% + 4px); right:0; max-width:168px;
-  background:var(--surface,#fff); color:var(--ink,#16213E);
-  border:1px solid var(--border,#E8EBF2); border-radius:14px;
+  background:var(--surface,#fff); color:var(--ink,#111827);
+  border:1px solid var(--border,#E2E5E9); border-radius:12px;
   padding:8px 11px; font-size:12.5px; font-weight:600; line-height:1.35;
-  box-shadow:var(--shadow-pop,0 10px 26px rgba(22,33,62,.14));
+  box-shadow:var(--shadow-pop,0 10px 26px rgba(17,24,39,.14));
   opacity:0; transform:translateY(6px) scale(.94); pointer-events:none;
   transition:opacity .2s ease, transform .2s cubic-bezier(.34,1.3,.64,1);
   white-space:normal;
@@ -277,8 +277,8 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
   .vp-ch-caja{
     top:auto; left:auto; right:18px; bottom:18px;
     width:400px; height:min(640px, calc(100% - 36px));
-    border-radius:20px; box-shadow:var(--shadow-pop,0 10px 26px rgba(22,33,62,.18));
-    border:1px solid var(--border,#E8EBF2);
+    border-radius:16px; box-shadow:var(--shadow-pop,0 10px 26px rgba(17,24,39,.18));
+    border:1px solid var(--border,#E2E5E9);
   }
 }
 
@@ -286,18 +286,18 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
 .vp-ch-top{
   display:flex; align-items:center; gap:10px;
   padding:13px 14px; padding-top:calc(13px + env(safe-area-inset-top));
-  border-bottom:1px solid var(--border,#E8EBF2);
+  border-bottom:1px solid var(--border,#E2E5E9);
   flex:0 0 auto; background:var(--surface,#fff); position:relative; z-index:2;
 }
 @media (min-width:700px){ .vp-ch-top{ padding-top:13px; } }
 .vp-ch-cara{ width:40px; height:34px; flex-shrink:0; }
 .vp-ch-cara svg{ width:100%; height:100%; }
 .vp-ch-tit{ flex:1; min-width:0; }
-.vp-ch-tit b{ display:block; font-size:15px; font-weight:800; color:var(--ink,#16213E); }
-.vp-ch-tit span{ display:block; font-size:11.5px; font-weight:600; color:var(--ink-soft,#8A93AC); margin-top:1px; }
+.vp-ch-tit b{ display:block; font-size:15px; font-weight:800; color:var(--ink,#111827); }
+.vp-ch-tit span{ display:block; font-size:11.5px; font-weight:600; color:var(--ink-soft,#9CA3AF); margin-top:1px; }
 .vp-ch-btn{
-  width:38px; height:38px; border:0; background:var(--surface-alt,#F0F2F8);
-  border-radius:12px; color:var(--ink,#16213E); display:flex;
+  width:38px; height:38px; border:0; background:var(--surface-alt,#F1F3F5);
+  border-radius:12px; color:var(--ink,#111827); display:flex;
   align-items:center; justify-content:center; flex-shrink:0; padding:0;
 }
 .vp-ch-btn:active{ transform:scale(.92); }
@@ -326,54 +326,54 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
   overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:none;
   padding:14px; display:flex; flex-direction:column; gap:10px;
 }
-.vp-msg{ max-width:88%; padding:10px 13px; border-radius:15px; font-size:14px; line-height:1.45; white-space:pre-wrap; word-wrap:break-word; animation:vp-entra .22s ease; }
+.vp-msg{ max-width:88%; padding:10px 13px; border-radius:12px; font-size:14px; line-height:1.45; white-space:pre-wrap; word-wrap:break-word; animation:vp-entra .22s ease; }
 @keyframes vp-entra{ from{ opacity:0; transform:translateY(7px) } to{ opacity:1; transform:none } }
 .vp-msg.vp-yo{ align-self:flex-end; background:${VERDE}; color:#fff; border-bottom-right-radius:5px; font-weight:600; }
-.vp-msg.vp-el{ align-self:flex-start; background:var(--surface-alt,#F0F2F8); color:var(--ink,#16213E); border-bottom-left-radius:5px; }
+.vp-msg.vp-el{ align-self:flex-start; background:var(--surface-alt,#F1F3F5); color:var(--ink,#111827); border-bottom-left-radius:5px; }
 
-.vp-tabla{ margin-top:9px; border-top:1px solid rgba(22,33,62,.09); padding-top:7px; display:flex; flex-direction:column; gap:3px; }
+.vp-tabla{ margin-top:9px; border-top:1px solid rgba(17,24,39,.09); padding-top:7px; display:flex; flex-direction:column; gap:3px; }
 .vp-fila{ display:flex; justify-content:space-between; gap:12px; font-size:13px; }
-.vp-fila span{ color:var(--ink-soft,#8A93AC); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.vp-fila span{ color:var(--ink-soft,#9CA3AF); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .vp-fila b{ font-weight:800; flex-shrink:0; }
 
-.vp-pensando{ align-self:flex-start; display:flex; gap:4px; padding:12px 14px; background:var(--surface-alt,#F0F2F8); border-radius:15px; border-bottom-left-radius:5px; }
-.vp-pensando i{ width:6px; height:6px; border-radius:50%; background:var(--ink-faint,#C9CEDD); animation:vp-punto 1.1s ease-in-out infinite; }
+.vp-pensando{ align-self:flex-start; display:flex; gap:4px; padding:12px 14px; background:var(--surface-alt,#F1F3F5); border-radius:12px; border-bottom-left-radius:5px; }
+.vp-pensando i{ width:6px; height:6px; border-radius:50%; background:var(--ink-faint,#C4C8CF); animation:vp-punto 1.1s ease-in-out infinite; }
 .vp-pensando i:nth-child(2){ animation-delay:.16s } .vp-pensando i:nth-child(3){ animation-delay:.32s }
 
 .vp-chips{ display:flex; flex-wrap:wrap; gap:7px; padding:0 14px 10px; flex:0 0 auto; }
 .vp-chip{
-  border:1px solid var(--border,#E8EBF2); background:var(--surface,#fff);
-  color:var(--ink,#16213E); border-radius:999px; padding:7px 13px;
+  border:1px solid var(--border,#E2E5E9); background:var(--surface,#fff);
+  color:var(--ink,#111827); border-radius:999px; padding:7px 13px;
   font-size:12.5px; font-weight:700; font-family:inherit; line-height:1.2;
 }
-.vp-chip:active{ transform:scale(.95); background:var(--surface-alt,#F0F2F8); }
+.vp-chip:active{ transform:scale(.95); background:var(--surface-alt,#F1F3F5); }
 
 .vp-ch-abajo{
   display:flex; gap:8px; padding:10px 14px calc(12px + env(safe-area-inset-bottom));
-  border-top:1px solid var(--border,#E8EBF2); flex:0 0 auto; align-items:flex-end;
+  border-top:1px solid var(--border,#E2E5E9); flex:0 0 auto; align-items:flex-end;
   background:var(--surface,#fff);
 }
 @media (min-width:700px){ .vp-ch-abajo{ padding-bottom:12px; } }
 .vp-ch-abajo input{
-  flex:1; min-width:0; border:1px solid var(--border,#E8EBF2); background:var(--surface-alt,#F0F2F8);
-  border-radius:12px; padding:11px 13px; font-size:16px; color:var(--ink,#16213E); font-family:inherit;
+  flex:1; min-width:0; border:1px solid var(--border,#E2E5E9); background:var(--surface-alt,#F1F3F5);
+  border-radius:12px; padding:11px 13px; font-size:16px; color:var(--ink,#111827); font-family:inherit;
 }
 .vp-ch-abajo input:focus{ outline:none; border-color:${VERDE}; background:var(--surface,#fff); }
 .vp-enviar{
   width:42px; height:42px; flex-shrink:0; border:0; border-radius:12px;
   background:${VERDE}; color:#fff; display:flex; align-items:center; justify-content:center; padding:0;
 }
-.vp-enviar:disabled{ background:var(--ink-faint,#C9CEDD); }
+.vp-enviar:disabled{ background:var(--ink-faint,#C4C8CF); }
 .vp-enviar:active:not(:disabled){ transform:scale(.93); }
 .vp-enviar svg{ width:19px; height:19px; }
 
 /* panel de costos */
-.vp-costos{ padding:14px; font-size:13.5px; color:var(--ink,#16213E); }
+.vp-costos{ padding:14px; font-size:13.5px; color:var(--ink,#111827); }
 .vp-costos h4{ margin:0 0 10px; font-size:14px; font-weight:800; }
-.vp-costos .vp-fila{ padding:5px 0; border-bottom:1px solid var(--border,#E8EBF2); font-size:13.5px; }
-.vp-barra{ height:9px; border-radius:99px; background:var(--surface-alt,#F0F2F8); overflow:hidden; margin:10px 0 4px; }
+.vp-costos .vp-fila{ padding:5px 0; border-bottom:1px solid var(--border,#E2E5E9); font-size:13.5px; }
+.vp-barra{ height:9px; border-radius:99px; background:var(--surface-alt,#F1F3F5); overflow:hidden; margin:10px 0 4px; }
 .vp-barra i{ display:block; height:100%; background:${VERDE}; border-radius:99px; transition:width .4s ease; }
-.vp-nota{ font-size:11.5px; color:var(--ink-soft,#8A93AC); line-height:1.5; margin-top:10px; }
+.vp-nota{ font-size:11.5px; color:var(--ink-soft,#9CA3AF); line-height:1.5; margin-top:10px; }
 
 @media (prefers-reduced-motion:reduce){
   .vp-m-flota,#vp-mascota.vp-saluda .vp-brazo-der,#vp-mascota.vp-llega .vp-brote,
@@ -433,7 +433,7 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
     nodo.id = 'vp-mascota';
     nodo.setAttribute('role', 'button');
     nodo.setAttribute('tabindex', '0');
-    nodo.setAttribute('aria-label', 'Asistente de NVO Plus');
+    nodo.setAttribute('aria-label', 'Asistente de VendoPlus');
     nodo.dataset.gesto = 'normal';
     nodo.innerHTML = '<div class="vp-m-burbuja"></div><div class="vp-m-flota">' + svgMascota() + '</div>';
     document.body.appendChild(nodo);
@@ -614,7 +614,7 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
   }
 
   /**
-   * Razones de AFUERA para quitarse: algo de NVO Plus se puso encima, o
+   * Razones de AFUERA para quitarse: algo de VendoPlus se puso encima, o
    * el negocio apagó el asistente. Estas valen tanto para el personaje
    * como para el chat, y son las únicas que cierran el chat.
    */
@@ -707,9 +707,9 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
       '<path d="M64 34V17" stroke="' + VERDE + '" stroke-width="5" stroke-linecap="round" fill="none"/>' +
       '<path d="M64 20c-1.5-8-8-10.5-14.5-9-1 7 5 13 14.5 9z" fill="' + VERDE + '"/>' +
       '<path d="M64 15c1.5-8 8-11 14.5-9.5 1 7-5 13.5-14.5 9.5z" fill="' + VERDE + '"/>' +
-      '<circle cx="15" cy="68" r="11" fill="#E9ECF3"/><circle cx="15" cy="68" r="5.8" fill="' + VERDE + '"/>' +
-      '<circle cx="113" cy="68" r="11" fill="#E9ECF3"/><circle cx="113" cy="68" r="5.8" fill="' + VERDE + '"/>' +
-      '<rect x="14" y="33" width="100" height="70" rx="33" fill="#fff" stroke="#E8EBF2" stroke-width="2"/>' +
+      '<circle cx="15" cy="68" r="11" fill="#E2E5E9"/><circle cx="15" cy="68" r="5.8" fill="' + VERDE + '"/>' +
+      '<circle cx="113" cy="68" r="11" fill="#E2E5E9"/><circle cx="113" cy="68" r="5.8" fill="' + VERDE + '"/>' +
+      '<rect x="14" y="33" width="100" height="70" rx="33" fill="#fff" stroke="#E2E5E9" stroke-width="2"/>' +
       '<rect x="24" y="44" width="80" height="48" rx="22" fill="' + OSCURO + '"/>' +
       '<rect x="47.8" y="57" width="8.4" height="21" rx="4.2" fill="' + VERDE_CLARO + '"/>' +
       '<rect x="71.8" y="57" width="8.4" height="21" rx="4.2" fill="' + VERDE_CLARO + '"/>' +
@@ -721,7 +721,7 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
     chat = document.createElement('div');
     chat.id = 'vp-chat';
     chat.innerHTML =
-      '<div class="vp-ch-caja" role="dialog" aria-label="Asistente de NVO Plus">' +
+      '<div class="vp-ch-caja" role="dialog" aria-label="Asistente de VendoPlus">' +
         '<div class="vp-ch-top">' +
           '<div class="vp-ch-cara">' + caraChica() + '</div>' +
           '<div class="vp-ch-tit"><b>Asistente</b><span id="vp-ch-sub">Pregúntame de tu negocio</span></div>' +
@@ -947,7 +947,7 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
     abierto = false;
     chat.classList.remove('vp-abierto');
     /* Se destraba la página y se regresa justo a donde iba.
-       Si esto no se hace, NVO Plus se queda sin poder deslizarse. */
+       Si esto no se hace, VendoPlus se queda sin poder deslizarse. */
     trabarFondo(false);
     vigilar(false);
     ultimoAcomodo = '';
@@ -1103,7 +1103,7 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
   }
 
   /* La hoja de ajustes usa el MISMO openModal y las mismas clases que el
-     resto de NVO Plus, para que no se note que viene de otro archivo. */
+     resto de VendoPlus, para que no se note que viene de otro archivo. */
   function ajustes() {
     var abrirModal = window.openModal, cerrar = window.closeModal;
     if (typeof abrirModal !== 'function') return;
@@ -1164,7 +1164,7 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
   }
 
   /**
-   * Se engancha a renderAccount() de NVO Plus, igual que el propio
+   * Se engancha a renderAccount() de VendoPlus, igual que el propio
    * index.html hace con removeLine y changeLineQty al final del archivo.
    * Las funciones declaradas con "function" sí viven en window, así que se
    * pueden envolver sin tocar el index.html.
@@ -1216,7 +1216,7 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
     repintarEstado: function () {
       try { if (window.VPPremium && typeof VPPremium.pintarMascota === 'function') VPPremium.pintarMascota(); } catch (e) {}
     },
-    /** Preguntar desde cualquier parte de NVO Plus: VPMascota.preguntar('cuánto vendí hoy') */
+    /** Preguntar desde cualquier parte de VendoPlus: VPMascota.preguntar('cuánto vendí hoy') */
     preguntar: function (texto) {
       abrirChat();
       setTimeout(function () { entrada.value = texto; enviar(); }, 240);
@@ -1245,7 +1245,7 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
 
   /* =======================================================================
      7.  ENCENDER
-     Espera a que NVO Plus ya esté pintado y con sesión abierta.
+     Espera a que VendoPlus ya esté pintado y con sesión abierta.
   ======================================================================= */
   function sesionLista() {
     try {
