@@ -1095,7 +1095,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     /* ---- Modales: diálogo centrado en vez de hoja inferior ---- */
     .modal-overlay{ align-items:center; }
     .modal-sheet{
-      max-height:86vh;
+      max-height:calc(86vh / var(--z,1));
     }
     .modal-sheet.modal-card{ margin:0; }
     .sheet-grip{ display:none; }
@@ -1548,7 +1548,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     }
     .auth-screen > .auth-top{ align-self:start; background:none; }
     .auth-screen > .auth-body{
-      align-self:center; overflow-y:auto; max-height:100dvh;
+      align-self:center; overflow-y:auto; max-height:calc(100dvh / var(--z,1));
       padding-top:24px; padding-bottom:24px;
     }
     /* La pantalla de bienvenida no necesita la ilustración duplicada */
@@ -1824,7 +1824,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     .vz-banner .vz-line-mini .vz-lt{ font-size:12.5px; }
     .vz-fs-grid{ flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 860px) minmax(380px, 1fr); gap:44px; }
     .vz-fs-main{ min-width:0; }
-    .vz-fs-main .vz-fs-chart{ --vzh:min(60vh, 520px); border-radius:12px; border-color:#E2E5E9; }
+    .vz-fs-main .vz-fs-chart{ --vzh:min(calc(60vh / var(--z,1)), 640px); border-radius:12px; border-color:#E2E5E9; }
     .vz-fs-side{ display:flex; flex-direction:column; min-height:0; overflow-y:auto; border-left:1px solid #F1F3F5; padding-left:36px; scrollbar-width:thin; }
     .vz-fs-side-h{ display:flex; flex-direction:column; gap:3px; margin-bottom:14px; }
     .vz-fs-side-h b{ font-size:16px; font-weight:600; color:var(--ink); }
@@ -2945,28 +2945,6 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
      una: se reduce el bloque completo con "zoom" y se compensa el
      alto para que no quede una franja vacía abajo.
   ========================================================= */
-  .app{ min-height:calc(100dvh / 0.9); }
-  .dm{ min-height:calc(100dvh / 0.9); }
-
-  @media (min-width:700px){
-    .app, #modal-layer, .auth-layer, .toast,
-    .dm, .dm-cartbar, #dmLayer, .dm-toast{
-      zoom:0.84;
-    }
-    .app{ min-height:calc(100dvh / 0.84); }
-    .dm{ min-height:calc(100dvh / 0.84); }
-    .bottomnav{ height:calc(100dvh / 0.84); }
-  }
-  @media (min-width:1100px){
-    .app, #modal-layer, .auth-layer, .toast,
-    .dm, .dm-cartbar, #dmLayer, .dm-toast{
-      zoom:0.78;
-    }
-    .app{ min-height:calc(100dvh / 0.78); }
-    .dm{ min-height:calc(100dvh / 0.78); }
-    .bottomnav{ height:calc(100dvh / 0.78); }
-  }
-
   /* =========================================================
      MENÚ DIGITAL — DISEÑO MÁS PROFESIONAL
      Mismo contenido y mismas clases (nada se rompe): solo se ve
@@ -3079,9 +3057,9 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     --ease-out:cubic-bezier(.22,1,.36,1);     /* arranca rápido y frena suave */
     --ease-sheet:cubic-bezier(.32,.72,0,1);   /* hojas que suben desde abajo */
   }
-  /* En tablet y PC ya no se encoge TODO con zoom: el diseño compacto de
-     PC ya es más chico por sí mismo, y juntos dejaban letras de 8 px. */
-  @media (min-width:700px){ :root{ --z:1; } }
+  /* Tablet: 84 % (lo pidió el usuario: que se vea como el navegador al 67 % en vez de 80 %).
+     En PC el tamaño va más abajo, en "PC: todo un poco más chico" (--z:.74). */
+  @media (min-width:700px){ :root{ --z:.84; } }
 
   .app, #modal-layer, #modal-ghost, #md-under, .auth-layer, .toast,
   .dm, .dm-cartbar, #dmLayer, #dmGhost, .dm-toast{ zoom:var(--z); }
@@ -4462,7 +4440,7 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 @media (min-width:700px){
   .modal-overlay:has(.vp-pf){ align-items:center; padding-left:104px; }
   body.auth-open .modal-overlay:has(.vp-pf){ padding-left:0; }
-  .modal-sheet.vp-pf{ height:auto; max-height:92vh; border-radius:16px; padding:28px 32px 32px; }
+  .modal-sheet.vp-pf{ height:auto; max-height:calc(92vh / var(--z,1)); border-radius:16px; padding:28px 32px 32px; }
 }
 
 /* ---- Ajuste de tamaños (más compacto, como el diseño de referencia) ---- */
@@ -4590,7 +4568,7 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 @media (min-width:700px){
   .modal-overlay:has(.vp-done-sheet){ align-items:center; padding-left:104px; }
   body.auth-open .modal-overlay:has(.vp-done-sheet){ padding-left:0; }
-  .modal-sheet.vp-done-sheet{ max-width:480px; height:auto; min-height:620px; max-height:92vh; border-radius:16px; }
+  .modal-sheet.vp-done-sheet{ max-width:480px; height:auto; min-height:620px; max-height:calc(92vh / var(--z,1)); border-radius:16px; }
 }
 @media print{
   .vp-done-sheet #ticket-print{ display:block !important; margin:0; }
@@ -4688,7 +4666,7 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 /* PC: dos columnas. Izquierda quieta (lo que debe haber, Hacer corte parcial, Entrada,
    Salida, Gasto); derecha con su propio scroll (resumen, movimientos y cortes anteriores). */
 @media (min-width:1100px){
-  .modal-sheet:has(.ccs.ccs-two){ max-width:960px !important; width:calc(100% - 48px); height:min(720px, 86vh); max-height:86vh;
+  .modal-sheet:has(.ccs.ccs-two){ max-width:960px !important; width:calc(100% - 48px); height:min(860px, calc(86vh / var(--z,1))); max-height:calc(86vh / var(--z,1));
     display:flex; flex-direction:column; overflow:hidden; padding-bottom:0; }
   .modal-sheet:has(.ccs.ccs-two) > .sheet-header{ flex:none; }
   .ccs.ccs-two{ flex:1; min-height:0; display:grid; grid-template-columns:300px minmax(0,1fr); gap:28px; margin:0 -24px; padding:0 24px; border-top:1px solid #F1F3F5; }
@@ -4703,7 +4681,7 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
   .ccs-two .ccs-right > .mdi-today:first-child{ margin-top:0 !important; }
   .modal-sheet:has(.ccs.ccs-two) .ccs-listo{ display:none; }
   /* Historial de cortes (el reloj) */
-  .modal-sheet.cch-sheet{ max-width:560px !important; max-height:80vh; }
+  .modal-sheet.cch-sheet{ max-width:560px !important; max-height:calc(80vh / var(--z,1)); }
 }
 /* PC: una sola tarjeta. A la izquierda el icono, "Caja abierta", el monto y desde cuándo;
    a la derecha el historial, Corte y Cerrar caja (o Abrir caja) a tamaño normal.
@@ -4763,7 +4741,7 @@ body{ overflow-x:clip; overscroll-behavior-x:none; }
 .mdi-week{ margin-top:2px; }
 .hist-more{ text-align:center; padding:18px 0 8px; font-size:13px; font-weight:700; color:var(--ink-soft,#6B7280); }
 .btn.ud-ok{ height:54px; font-size:16px; border-radius:var(--radius-btn); margin-top:8px; }
-@media (min-width:700px){ .modal-sheet:has(.ud-done){ min-height:min(620px, 88vh); } }
+@media (min-width:700px){ .modal-sheet:has(.ud-done){ min-height:min(620px, calc(88vh / var(--z,1))); } }
 
 /* ===== Carrito: los productos tienen su propio espacio y lo de abajo queda fijo ===== */
 .modal-sheet:has(.cart-marker){ display:flex; flex-direction:column; overflow:hidden; }
@@ -4902,7 +4880,7 @@ body, button, input, select, textarea{ font-family:var(--sans); }
 .mdn-full p{ font-size:16px; max-width:330px; margin:0 auto; }
 .mdn-full-actions{ display:flex; flex-direction:column; gap:10px; padding-top:12px; }
 .mdn-full-actions .btn{ height:54px; font-size:16px; border-radius:var(--radius-btn); }
-@media (min-width:700px){ .modal-sheet:has(.mdn-full){ min-height:min(560px, 86vh); } }
+@media (min-width:700px){ .modal-sheet:has(.mdn-full){ min-height:min(560px, calc(86vh / var(--z,1))); } }
 
 /* ===== Tienda digital sencilla ===== */
 .mdi-todos-btn{ margin-left:auto; display:inline-flex; align-items:center; gap:7px; background:none; border:0; border-radius:8px; padding:6px 8px; margin-right:-8px;
@@ -5328,7 +5306,7 @@ body[data-section="account"] #view .acc-ico svg{ color:#6B7280 !important; }
 
 /* ===== PC: todo un poco más chico para que quepa bien en la pantalla ===== */
 @media (min-width:1100px){
-  :root{ --z:.88; }
+  :root{ --z:.74; }   /* antes .88; el usuario pidió todo ~16 % más chico (como el navegador al 67 %) */
   .dm, .dm-cartbar, #dmLayer, #dmGhost, .dm-toast{ zoom:1 !important; }
   .dm{ min-height:100dvh; }
   body.sale-panel-on .app{ padding-right:380px; }
@@ -5713,7 +5691,7 @@ div.stf-row{ cursor:default; }
 .vp-err-bar span{ flex:1; }
 .vp-err-bar button{ border:none; border-radius:10px; padding:8px 12px; background:#272B33; color:#fff; font:800 13px system-ui, sans-serif; }
 </style>
-<script src="vendo-comandas.js?v=76"></script>
+<script src="vendo-comandas.js?v=77"></script>
 <style>
 /* ===== LOGO NUEVO DE VendoPlus (V azul marino sobre blanco) =====
    El cuadrito del logo ahora es blanco y la V va en azul marino #111827.
@@ -5826,11 +5804,12 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 /* Selección de texto discreta */
 ::selection{ background:rgba(39,43,51,.14); }
 
-/* ---- Cristal esmerilado: SOLO en tablet y PC ----
-   Ahí la app no lleva zoom (--z:1), así que el desenfoque no provoca el
-   brinquito de iPhone, y son superficies chicas (barra de arriba, menús
-   flotantes, avisos). En celular se queda la versión sólida, más barata. */
-@media (min-width:700px){
+/* ---- Cristal esmerilado: SOLO en PC y tablet con mouse ----
+   La app va con zoom (--z) también en tablet y PC; en pantallas táctiles
+   (iPad) el desenfoque le daría capa propia y el brinquito, así que solo
+   se usa con mouse (hover:hover + pointer:fine). Son superficies chicas
+   (barra de arriba, menús flotantes, avisos). Lo demás va sólido. */
+@media (min-width:700px) and (hover:hover) and (pointer:fine){
   @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
     .uf-menu, .toast{
       background:var(--glass-bg) !important;
@@ -5840,7 +5819,7 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
     }
   }
 }
-@media (min-width:1100px){
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){
   @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
     .app > .topbar{ background:rgba(248,249,251,.78) !important; -webkit-backdrop-filter:var(--glass-filter); backdrop-filter:var(--glass-filter); }
   }

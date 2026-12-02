@@ -51,6 +51,20 @@ Todo sale de los tokens del primer `:root` de index.html:
 - Se quitaron las franjas de color de las tarjetas de Historial y de los renglones de
   Inventarios (`border-top/left:3px`).
 
+## Tamaño en PC y tablet: como el navegador al 67 % (2 dic 2026)
+El usuario tiene el navegador de su PC al 80 % y pidió que todo se viera como si estuviera al
+67 % (≈16 % más chico), en PC y tablet, con el mismo diseño. Se hizo con el zoom de la app:
+- `--z` en tablet (700–1099 px) pasó de 1 a **.84** (en `pulido-css`) y en PC (≥1100) de .88
+  a **.74** (bloque "PC: todo un poco más chico"). Celular sigue en .9.
+- Dentro de algo con `zoom`, `vh`/`vw` también se encogen: en reglas de tablet/PC divide entre
+  el zoom (`calc(86vh / var(--z,1))`), como ya se hacía con `.app` y `.bottomnav`. Se arreglaron
+  las hojas (`max-height`), el corte de dos columnas, el formulario de producto y la pantalla de
+  acceso. Comandas en PC sube su tope a `data-max` 1400 para llegar hasta abajo.
+- Se borró el bloque viejo `tamano-y-menu-css` de zoom 0.84 / 0.78 (ya no aplicaba).
+- El cristal (`backdrop-filter`) ahora solo va con mouse (`hover:hover` + `pointer:fine`): en
+  iPad, con la app en zoom, daría el brinquito.
+- Si el usuario pide más grande o más chico, cambia solo esos dos `--z`.
+
 ## HECHO: el logo de la app de Android ya es el nuevo (26 nov 2026)
 Se cambió el logo viejo (cuadro verde con la bolsita) por el nuevo (fondo blanco +
 la "V" azul marino **#01164F**) en toda la app: los 10 mipmaps, el icono adaptativo
