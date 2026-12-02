@@ -459,14 +459,10 @@ rectángulo): **todo eso quedó descartado** por esta última petición. Solo PC
   el encabezado mide igual con o sin botoncitos). Si cambias márgenes, revisa que cuadre.
 - **Buscador de Nueva venta** gris clarito a todo lo ancho, sin borde; los botones de
   escanear y venta libre (y la mesita) van al lado, del mismo gris.
-- **"Productos"** (`salePcHeadHTML`) con los botones **lista / cuadros** (`saleSetVista`,
-  `localStorage vp_sale_vista`, clase `body.sale-lista`); el botón elegido va en
-  **verde clarito** con icono verde (era negro y al usuario "se veía feo"). En lista los productos son
-  la foto a la izquierda. **Cuadros y lista usan la MISMA tarjeta del MISMO tamaño y en el
-  mismo lugar** (4 por fila, `aspect-ratio:4/3`, la tarjeta es un grid): el usuario pidió
-  que al cambiar de vista nada cambie de tamaño. Solo cambia dónde va la foto (arriba /
-  izquierda). En lista la foto ocupa **todo el alto** a la izquierda (42% del ancho):
-  se probó en cuadrado chico centrado y el usuario pidió regresarla "como estaba antes". **Cambiar de vista NO redibuja la pantalla**: solo cambia la clase.
+- **"Productos"** (`salePcHeadHTML`): **los productos van SIEMPRE en lista** (2 dic 2026: el usuario
+  quitó "Ver en cuadros" y con eso los dos botones; `saleVista`/`saleSetVista` ya no existen). La
+  clase `body.sale-lista` se pone siempre porque de ella cuelga el diseño de la lista: la foto a la
+  izquierda ocupando todo el alto.
 - **Categorías**: tarjetas de color **chicas** (50px de alto, `--cat` mezclado con blanco),
   **4 por fila**, con el nombre y "N productos" **en la misma fila** (lo pidió así después);
   debajo una rayita y luego los productos. **"Sin categoría"** (`data-cat="_none"`) va en
@@ -784,6 +780,8 @@ El usuario pidió "todos los scroll y todas las pantallas fluidas". Se midió co
   el personaje lleva `.vp-quieta` (pausa todas sus animaciones; 200 ms después de soltar
   siguen). En Inventarios con PC pasó de ~25 a ~55 cuadros por segundo. No le pongas
   animaciones infinitas que corran escondidas.
+- **Ojos del robot blancos** (`VERDE_CLARO = '#FFFFFF'` en `vendo-mascota.js`): el barrido de
+  colores los dejó grafito sobre la pantalla oscura y no se veían. No los vuelvas a oscurecer.
 - **Fotos chicas** (`vpThumb` / `vpBlobUrl`): las de menos de 40 000 caracteres ya no van
   como `data:` dentro del HTML, sino como dirección corta `blob:` (guardada en `vpThumbs`).
   Nueva venta se abre ~30 % más rápido. `vpThumb` es solo para `<img src>` en pantalla.
@@ -796,6 +794,14 @@ El usuario pidió "todos los scroll y todas las pantallas fluidas". Se midió co
   fotos: el HTML de Nueva venta bajó de ~1 MB a ~22 KB y cambiar de sección ~40 % más rápido.
   Se hacen con `createImageBitmap` (fuera del hilo principal) y varias por turno libre. Se borran
   en `vpResetCuenta()` (no se heredan entre cuentas).
+- **Fotos de la nube también (2 dic 2026, después):** en otros aparatos el producto trae la
+  dirección https de Supabase Storage (`Cloud.up`, bucket `fotos`), no la foto. `vpThumb` también
+  les hace miniatura (`vpEsFotoNube`, llave `u:<url>`) y la guarda en `vp-miniaturas`. Además `sw.js`
+  guarda esas fotos en su propia caja `vp-fotos-v1` (copia primero, con CORS): se ven sin internet
+  en celular, tablet y PC. Al cerrar sesión se borra esa caja.
+- **Android "las fotos aparecían cargando" al cambiar de sección:** las miniaturas que ya están en
+  memoria (`blob:`) se pintan con la pantalla (`vpImgA` → `loading="eager" decoding="sync"`), y en
+  Nueva venta las primeras 10 en celular/tablet (16 en PC).
 - **Precarga de imágenes:** en celular ya no se bajan de antemano las `-pc` ni las `-h`; en
   PC/tablet, las `-cel`. Se piden solas si llegan a hacer falta.
 - **Cambio de sección en PC:** fundido de 170 ms (solo opacidad, `vpViewFade` en `goTo`), solo

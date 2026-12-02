@@ -81,6 +81,13 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || req.headers.has('range')) return;
   let url;
   try { url = new URL(req.url); } catch (x) { return; }
+  /* Fotos de productos en la nube (Supabase Storage, bucket "fotos"): su nombre es la
+     huella de la foto, nunca cambian. Se guardan en el aparato y se sirven de la copia,
+     así se ven aunque no haya internet (celular, tablet y PC). */
+  if (/\/storage\/v1\/object\/public\/fotos\//.test(url.pathname) && /supabase\.co$/.test(url.hostname)) {
+    e.respondWith(fotoNube(req));
+    return;
+  }
   if (url.origin !== self.location.origin) return;
   if (req.mode === 'navigate') { e.respondWith(pagina(e, req)); return; }
   /* Fotos, librería fija y el código publicado en app/<huella>.js: nunca cambian
@@ -146,4 +153,20 @@ async function primeroCopia(req) {
   const r = await fetch(req);
   if (sirve(r)) cache.put(req, r.clone()).catch(() => {});
   return r;
+}
+
+/* Fotos de la nube: copia primero; si no está, se baja (con CORS, para que no quede
+   "opaca" y no ocupe de más) y se guarda en su propia caja "vp-fotos-v1". */
+const FOTOS = 'vp-fotos-v1';
+async function fotoNube(req) {
+  const cache = await caches.open(FOTOS);
+  const copia = await cache.match(req.url);
+  if (copia) return copia;
+  try {
+    const r = await fetch(req.url, { mode: 'cors', credentials: 'omit' });
+    if (r && r.ok) cache.put(req.url, r.clone()).catch(() => {});
+    return r;
+  } catch (err) {
+    return fetch(req);
+  }
 }

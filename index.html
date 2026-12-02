@@ -6120,14 +6120,9 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
   body[data-section="sale"] .sale-search input{ font-size:15px; background:none; }
   body[data-section="sale"] .sale-tools .tool-btn{ width:46px; height:46px; border:0; border-radius:10px; background:#F1F3F5; box-shadow:none; color:#272B33; }
   body[data-section="sale"] .sale-tools .tool-btn:hover{ background:#E2E5E9; }
-  /* "Productos" y los botones de lista / cuadros */
+  /* "Productos" (los productos van siempre en lista) */
   .sale-pc-head{ display:flex; align-items:center; justify-content:space-between; margin:22px 0 16px; }
   .sale-pc-head h2{ margin:0; font-size:20px; font-weight:700; color:var(--ink); letter-spacing:0; }
-  .sale-vista{ display:flex; gap:6px; }
-  .sale-vista button{ width:38px; height:38px; border-radius:8px; border:0; background:#F1F3F5; color:#272B33; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
-  /* El elegido en verde clarito (como lo seleccionado en el menú), no negro */
-  .sale-vista button.on{ background:var(--vp-soft); color:var(--vp-green-d); }
-  .sale-vista svg{ width:18px; height:18px; }
   /* Categorías: tarjetas de color chicas, 4 por fila, con el nombre y cuántos productos en una sola fila */
   #view .chip-row.sticky-index{ display:grid !important; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; overflow:visible !important;
     margin:0 0 24px !important; padding:0 0 24px !important; background:none !important; box-shadow:none !important; border-bottom:1px solid #F1F3F5; position:static !important; }
@@ -6886,14 +6881,26 @@ const vpThumbs = new Map();       /* foto (texto) → dirección corta (blob:) *
 const vpThumbByKey = window.VP_THUMB_PRE || new Map();   /* huella → dirección corta (lo guardado en el aparato; se empieza a leer en el <head>) */
 const vpThumbQ = [];
 let vpThumbBusy = false;
+/* Fotos que ya viven en la nube (Supabase Storage): en los otros aparatos el producto
+   trae la dirección https y no la foto. También se les hace miniatura y se guarda. */
+function vpEsFotoNube(src){ return /^https:\/\/[^/]+\/storage\/v1\/object\/public\/fotos\//.test(src); }
 function vpThumbKey(src){
+  if(src.charCodeAt(0) === 104) return 'u:' + src;   /* "h" de https: la dirección ya es única */
   const n = src.length, m = n >> 1;
   return n + ':' + src.slice(40, 88) + src.slice(m, m + 48) + src.slice(n - 48);
 }
 function vpThumb(src){
-  if(!src || typeof src !== 'string' || src.indexOf('data:image') !== 0) return src;
+  if(!src || typeof src !== 'string') return src;
+  const nube = src.indexOf('data:image') !== 0;
+  if(nube && !vpEsFotoNube(src)) return src;
   const t = vpThumbs.get(src);
   if(t) return t;
+  if(nube){
+    const g = vpThumbByKey.get(vpThumbKey(src));
+    if(g){ vpThumbs.set(src, g); return g; }
+    if(t === undefined){ vpThumbs.set(src, null); vpThumbQ.push(src); vpThumbNext(); }
+    return src;
+  }
   /* Fotos chicas: no hace falta achicarlas, pero se cambian por una dirección
      corta (blob:). Así el HTML de cada pantalla no lleva cientos de KB de
      texto de fotos y Nueva venta / Inventarios se abren y redibujan más rápido. */
@@ -6903,6 +6910,10 @@ function vpThumb(src){
   if(t === undefined){ vpThumbs.set(src, null); vpThumbQ.push(src); vpThumbNext(); }
   return src;
 }
+/* Atributos de carga de una foto de producto: si ya es una miniatura en memoria (blob:),
+   se pinta junto con la pantalla (en Android "aparecían cargando" al cambiar de sección);
+   si todavía no, se deja que el navegador la cargue cuando haga falta. */
+function vpImgA(u){ return (u && u.indexOf('blob:') === 0) ? 'loading="eager" decoding="sync"' : 'loading="lazy" decoding="async"'; }
 function vpBlobUrl(src){
   try{
     const i = src.indexOf(','), head = src.slice(5, i);
@@ -6927,7 +6938,8 @@ function vpThumbNext(){
 }
 /* Cambia en pantalla la foto grande por su miniatura */
 function vpThumbSwap(src, url){
-  document.querySelectorAll('img[src^="data:image"]').forEach(el => { if(el.getAttribute('src') === src) el.setAttribute('src', url); });
+  const sel = src.indexOf('data:image') === 0 ? 'img[src^="data:image"]' : 'img[src^="https:"]';
+  document.querySelectorAll(sel).forEach(el => { if(el.getAttribute('src') === src) el.setAttribute('src', url); });
 }
 async function vpThumbMake(src){
   if(!src || vpThumbs.get(src)) return;
@@ -6935,8 +6947,17 @@ async function vpThumbMake(src){
   const g = vpThumbByKey.get(key);
   if(g){ vpThumbs.set(src, g); vpThumbSwap(src, g); return; }
   /* Se decodifica fuera del hilo principal cuando se puede (createImageBitmap) */
-  let bmp = null, w = 0, h = 0;
-  try{
+  let bmp = null, w = 0, h = 0, orig = null;
+  if(src.indexOf('data:image') !== 0){
+    /* Foto de la nube: se baja una vez (sin internet, se intenta en la próxima carga) */
+    try{
+      const r = await fetch(src, { mode:'cors', credentials:'omit' });
+      if(!r.ok) throw new Error('foto ' + r.status);
+      orig = await r.blob();
+      bmp = await createImageBitmap(orig);
+      w = bmp.width; h = bmp.height;
+    }catch(e){ vpThumbs.delete(src); return; }
+  }else try{
     const blob = await (await fetch(src)).blob();
     bmp = await createImageBitmap(blob);
     w = bmp.width; h = bmp.height;
@@ -6947,7 +6968,13 @@ async function vpThumbMake(src){
   }
   if(!w || !h) return;
   const k = Math.min(1, VP_THUMB_PX / Math.max(w, h));
-  if(k >= 1){ if(bmp.close) bmp.close(); const u = vpBlobUrl(src); vpThumbs.set(src, u); vpThumbSwap(src, u); return; }
+  if(k >= 1){
+    if(bmp.close) bmp.close();
+    const u = orig ? URL.createObjectURL(orig) : vpBlobUrl(src);
+    vpThumbs.set(src, u); vpThumbSwap(src, u);
+    if(orig){ vpThumbByKey.set(key, u); VPThumbDB.put(key, orig); }
+    return;
+  }
   const c = document.createElement('canvas');
   c.width = Math.round(w * k); c.height = Math.round(h * k);
   const x = c.getContext('2d');
@@ -7016,9 +7043,9 @@ const VPThumbDB = (function(){
    guardadas, se cambian en cuanto están listas. */
 VPThumbDB.cargar().then(() => {
   if(!vpThumbByKey.size) return;
-  document.querySelectorAll('img[src^="data:image"]').forEach(el => {
+  document.querySelectorAll('img[src^="data:image"], img[src^="https:"]').forEach(el => {
     const src = el.getAttribute('src');
-    if(!src || src.length < 40000) return;
+    if(!src || (src.charCodeAt(0) === 100 && src.length < 40000)) return;
     const u = vpThumbByKey.get(vpThumbKey(src));
     if(u){ vpThumbs.set(src, u); el.setAttribute('src', u); }
   });
@@ -8538,36 +8565,22 @@ function saleSectionHTML(cat, items){
   </section>`;
 }
 /* El "+" chiquito sobre la foto (solo PC) */
-/* PC: los productos en cuadros o en lista (se recuerda en este aparato) */
-function saleVista(){ try{ return localStorage.getItem('vp_sale_vista') === 'lista' ? 'lista' : 'cuadros'; }catch(e){ return 'cuadros'; } }
-function saleSetVista(v){
-  if(v === saleVista() && document.body.classList.contains('sale-lista') === (v === 'lista')) return;
-  try{ localStorage.setItem('vp_sale_vista', v); }catch(e){}
-  /* Solo cambia la forma de las tarjetas: no se redibuja la pantalla y el
-     producto que tenías arriba se queda en el mismo lugar. */
-  const cards = Array.from(document.querySelectorAll('#view .product-card'));
-  const ancla = cards.find(c => c.getBoundingClientRect().bottom > 80);
-  const antes = ancla ? ancla.getBoundingClientRect().top : 0;
-  document.body.classList.toggle('sale-lista', v === 'lista');
-  document.querySelectorAll('.sale-vista button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  if(ancla && window.scrollY > 0){ window.scrollBy(0, ancla.getBoundingClientRect().top - antes); }
-}
-document.body.classList.toggle('sale-lista', saleVista() === 'lista');
+/* PC: los productos van SIEMPRE en lista (el usuario quitó "Ver en cuadros" y el botón de lista,
+   2 dic 2026). La clase sale-lista se queda porque de ella cuelga el diseño de la lista. */
+document.body.classList.add('sale-lista');
+try{ localStorage.removeItem('vp_sale_vista'); }catch(e){}
 function salePcHeadHTML(){
-  const v = saleVista();
   return `<div class="sale-pc-head no-print">
     <h2>Productos</h2>
-    <div class="sale-vista">
-      <button data-v="lista" class="${v === 'lista' ? 'on' : ''}" onclick="saleSetVista('lista')" title="Ver en lista" aria-label="Ver en lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
-      <button data-v="cuadros" class="${v === 'cuadros' ? 'on' : ''}" onclick="saleSetVista('cuadros')" title="Ver en cuadros" aria-label="Ver en cuadros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></button>
-    </div>
   </div>`;
 }
 /** Tarjeta de un producto en Nueva venta (la misma de siempre). */
 function saleCardHTML(p){
   /* PC: las primeras fotos se pintan junto con la pantalla (sin aparecer después).
      En celular y tablet se queda como siempre (lazy). */
-  const pronto = saleCardHTML.pc && (saleCardHTML.n = (saleCardHTML.n || 0) + 1) <= 16;
+  /* Las primeras fotos se pintan junto con la pantalla (sin "aparecer" después): en PC 16,
+     en celular/tablet 10. Con las miniaturas guardadas ya no hay que bajar nada. */
+  const pronto = (saleCardHTML.n = (saleCardHTML.n || 0) + 1) <= (saleCardHTML.pc ? 16 : 10);
   const cat = categoryOf(p.category);
   const sized = hasSizes(p);
   const frac = isFracProduct(p);
@@ -8585,7 +8598,7 @@ function saleCardHTML(p){
     <div class="pc-tap" onclick="${tapAction}">
       <div class="pc-top" style="background:${cat.color}"></div>
       <div class="pc-photo ${p.image ? '' : 'is-placeholder'}">
-        ${p.image ? `<img src="${vpThumb(p.image)}" alt="${escapeHtml(p.name)}" loading="${pronto ? 'eager' : 'lazy'}" decoding="${pronto ? 'sync' : 'async'}">` : icon('plateSet')}
+        ${p.image ? `<img src="${vpThumb(p.image)}" alt="${escapeHtml(p.name)}" ${pronto ? 'loading="eager" decoding="sync"' : vpImgA(vpThumb(p.image))}>` : icon('plateSet')}
       </div>
       <div class="pc-inner">
         <div class="pc-name">${escapeHtml(p.name)}</div>
@@ -12691,7 +12704,7 @@ function renderStats(){
     <div class="section-title">Productos más vendidos</div>
     <div class="card top-prods">
       ${prods.slice(0, 5).map(p => `<div class="tp-row">
-        <span class="tp-photo">${p.image ? `<img src="${vpThumb(p.image)}" alt="" loading="lazy" decoding="async">` : icon('plate')}</span>
+        <span class="tp-photo">${p.image ? `<img src="${vpThumb(p.image)}" alt="" ${vpImgA(vpThumb(p.image))}>` : icon('plate')}</span>
         <span class="tp-name">${escapeHtml(p.name)}${p.sizeLabel ? ' · ' + escapeHtml(p.sizeLabel) : ''}</span>
         <b class="tp-qty">${escapeHtml(p.unit && !p.sizeLabel && !unitOf(p.unit).plain ? fmtQty(p.qty, p.unit) : fmtNum(p.qty))}</b>
       </div>`).join('')}
@@ -13208,6 +13221,7 @@ function vpResetCuenta(){
   ['vendo_last_cat', 'vendo_ia_cache', 'cm_sync_state2', 'vp_vz_tipo'].forEach(k => { try{ localStorage.removeItem(k); }catch(e){} });
   /* Miniaturas de las fotos de productos guardadas en el aparato */
   try{ VPThumbDB.borrar(); }catch(e){}
+  try{ if(window.caches) caches.delete('vp-fotos-v1'); }catch(e){}
 }
 
 /* ---------- Gráfica en pantalla completa ----------
@@ -13537,7 +13551,7 @@ function renderProdRow(p, cat){
   return `
     <div class="prod-row" data-pid="${p.id}">
       <div class="pr-photo">
-        ${p.image ? `<img src="${vpThumb(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async">` : `<span style="color:${cat.color}">${icon('plate')}</span>`}
+        ${p.image ? `<img src="${vpThumb(p.image)}" alt="${escapeHtml(p.name)}" ${vpImgA(vpThumb(p.image))}>` : `<span style="color:${cat.color}">${icon('plate')}</span>`}
       </div>
       <div class="pr-info">
         <div class="pr-name">${escapeHtml(p.name)}</div>
@@ -25526,7 +25540,7 @@ function inventoryTabHTML(){
       ${list.length ? list.map(p => {
         const st = stockInfo(p);
         return `<div class="prod-row inv-row" onclick="openKardex('${p.id}')">
-          <div class="pr-photo">${p.image ? `<img src="${vpThumb(p.image)}" alt="" loading="lazy" decoding="async">` : icon('plate')}</div>
+          <div class="pr-photo">${p.image ? `<img src="${vpThumb(p.image)}" alt="" ${vpImgA(vpThumb(p.image))}>` : icon('plate')}</div>
           <div class="pr-info">
             <div class="pr-name">${escapeHtml(p.name)}</div>
             <div class="pr-price">Avisa al quedar ${fmtStock(p, st.min)}${p.cost != null && can('verGanancias') ? ' · costo ' + formatMoney(p.cost) : ''}</div>
@@ -31337,7 +31351,7 @@ function cartSanitize(){
 
 <!-- ===== ASISTENTE VendoPlus (mascota + cerebro) ===== -->
 <script src="vendo-cerebro.js?v=20261202b"></script>
-<script src="vendo-mascota.js?v=20261202b"></script>
+<script src="vendo-mascota.js?v=20261202c"></script>
 
 <!-- ===== Formulario de usuario (Nuevo usuario y Nuevo cajero/mesero/cocinero) ===== -->
 <script id="uf-js">

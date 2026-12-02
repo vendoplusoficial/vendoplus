@@ -35,7 +35,7 @@
   }
 
   var VERDE = '#272B33';        /* el verde de VendoPlus */
-  var VERDE_CLARO = '#272B33';  /* el de los ojos, sobre la pantalla oscura */
+  var VERDE_CLARO = '#FFFFFF';  /* los ojos: blancos sobre la pantalla oscura (el usuario los pidió blancos) */
   var OSCURO = '#111827';       /* la "pantalla" de la cara */
 
   /* =======================================================================
