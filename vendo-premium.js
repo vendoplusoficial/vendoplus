@@ -1534,12 +1534,14 @@
   function promoListo() {
     var b = document.body;
     if (!b || b.classList.contains('auth-open') || b.classList.contains('dm-mode')) return false;
-    if (document.querySelector('#modal-layer .modal-overlay, #confirm-layer > *, #scan-layer > *, .vp-promo')) return false;
     var v = document.getElementById('view');
     if (!v || !v.dataset.v) return false;
     var c = nube();
+    if (c && !c.uid) return false;
+    /* La búsqueda en toda la página va al final: se repite cada 100 ms y
+       con muchos productos en pantalla costaba (se sentía al deslizar). */
+    if (document.querySelector('#modal-layer .modal-overlay, #confirm-layer > *, #scan-layer > *, .vp-promo')) return false;
     if (c) {
-      if (!c.uid) return false;
       /* Mientras llega el estado de la membresía se usa el último conocido
          de esta cuenta (guardado en el aparato): así el anuncio sale al
          instante. Si al llegar resulta que sí es Premium, se quita solo. */

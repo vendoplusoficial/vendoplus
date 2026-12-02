@@ -719,3 +719,18 @@ del de 900px). En celular y tablet NADA cambia.
 - **Los renglones de Pagos / Historial se acomodan en columnas**
   (`repeat(auto-fill, minmax(380px,1fr))`): 3 a lo ancho en 1920 y 2 en 1440, para que no se
   estiren de lado a lado. `.stf-vacio` va `grid-column:1 / -1`.
+
+## Deslizar y cambiar de pantalla más fluido (2 dic 2026, PC y celular)
+El usuario pidió "todos los scroll y todas las pantallas fluidas". Se midió con Chrome (CPU
+4× más lenta, 120 productos) y se quitó lo que trababa, sin cambiar nada de cómo se ve:
+- **La mascota** (`vendo-mascota.js`): los puntitos de "pensando" (`.vp-puntos circle`)
+  se animaban SIEMPRE aunque estuvieran escondidos, y cada cuadro obligaba a recalcular la
+  página. Ahora solo se animan con `data-gesto="pensando"`. Además, mientras algo se desliza
+  el personaje lleva `.vp-quieta` (pausa todas sus animaciones; 200 ms después de soltar
+  siguen). En Inventarios con PC pasó de ~25 a ~55 cuadros por segundo. No le pongas
+  animaciones infinitas que corran escondidas.
+- **Fotos chicas** (`vpThumb` / `vpBlobUrl`): las de menos de 40 000 caracteres ya no van
+  como `data:` dentro del HTML, sino como dirección corta `blob:` (guardada en `vpThumbs`).
+  Nueva venta se abre ~30 % más rápido. `vpThumb` es solo para `<img src>` en pantalla.
+- **Anuncio de Premium** (`promoListo` en `vendo-premium.js`): la búsqueda en toda la página
+  (`querySelector`, cada 100 ms) va al final, después de las revisiones baratas.

@@ -6697,11 +6697,24 @@ const vpThumbs = new Map();
 const vpThumbQ = [];
 let vpThumbBusy = false;
 function vpThumb(src){
-  if(!src || typeof src !== 'string' || src.length < 40000 || src.indexOf('data:image') !== 0) return src;
+  if(!src || typeof src !== 'string' || src.indexOf('data:image') !== 0) return src;
   const t = vpThumbs.get(src);
   if(t) return t;
+  /* Fotos chicas: no hace falta achicarlas, pero se cambian por una dirección
+     corta (blob:). Así el HTML de cada pantalla no lleva cientos de KB de
+     texto de fotos y Nueva venta / Inventarios se abren y redibujan más rápido. */
+  if(src.length < 40000){ const u = vpBlobUrl(src); vpThumbs.set(src, u); return u; }
   if(t === undefined){ vpThumbs.set(src, null); vpThumbQ.push(src); vpThumbNext(); }
   return src;
+}
+function vpBlobUrl(src){
+  try{
+    const i = src.indexOf(','), head = src.slice(5, i);
+    if(i < 0 || !/;base64$/.test(head)) return src;
+    const bin = atob(src.slice(i + 1)), n = bin.length, a = new Uint8Array(n);
+    for(let k = 0; k < n; k++) a[k] = bin.charCodeAt(k);
+    return URL.createObjectURL(new Blob([a], { type:head.replace(/;base64$/, '') }));
+  }catch(e){ return src; }
 }
 function vpThumbNext(){
   if(vpThumbBusy || !vpThumbQ.length) return;
@@ -31023,7 +31036,7 @@ function cartSanitize(){
 
 <!-- ===== ASISTENTE NVO Plus (mascota + cerebro) ===== -->
 <script src="vendo-cerebro.js?v=20261130b"></script>
-<script src="vendo-mascota.js?v=20261130ba"></script>
+<script src="vendo-mascota.js?v=20261202a"></script>
 
 <!-- ===== Formulario de usuario (Nuevo usuario y Nuevo cajero/mesero/cocinero) ===== -->
 <script id="uf-js">
@@ -31354,7 +31367,7 @@ window.VP_PROMOS_IMG = {
   'comandas-h': 'img/promo-comandas-h.webp?v=1'
 };
 </script>
-<script src="vendo-premium.js?v=20261130bb"></script>
+<script src="vendo-premium.js?v=20261202a"></script>
 <script src="vendo-apps.js?v=20261130b"></script>
 
 </body>

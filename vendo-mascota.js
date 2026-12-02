@@ -178,6 +178,7 @@
 #vp-mascota.vp-dormida{ filter:drop-shadow(0 4px 10px rgba(22,33,62,.12)); opacity:.72; }
 
 .vp-m-flota{ width:100%; height:100%; animation:vp-flotar 3.6s ease-in-out infinite; }
+#vp-mascota.vp-quieta .vp-m-flota,
 #vp-mascota.vp-arrastrando .vp-m-flota,
 #vp-mascota.vp-oculta .vp-m-flota{ animation-play-state:paused; }
 @keyframes vp-flotar{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-6px) } }
@@ -209,7 +210,13 @@
 @keyframes vp-brote{ 0%{ transform:scale(.4) rotate(-14deg) } 60%{ transform:scale(1.12) rotate(6deg) } 100%{ transform:scale(1) } }
 
 /* ---- puntos de "pensando" ---- */
-.vp-puntos circle{ animation:vp-punto 1.1s ease-in-out infinite; }
+/* Mientras la pantalla se desliza, todo lo que se mueve del personaje se pausa
+   (al soltar sigue donde iba): cada cuadro de animación obligaba a recalcular
+   la página y con muchos productos el deslizamiento se trababa. */
+#vp-mascota.vp-quieta *{ animation-play-state:paused !important; }
+/* Solo se animan mientras se ven (gesto "pensando"). Escondidos seguían corriendo
+   y en cada cuadro obligaban a redibujar la página: al deslizar se trababa. */
+#vp-mascota[data-gesto="pensando"] .vp-puntos circle{ animation:vp-punto 1.1s ease-in-out infinite; }
 .vp-puntos .vp-p2{ animation-delay:.16s } .vp-puntos .vp-p3{ animation-delay:.32s }
 @keyframes vp-punto{ 0%,100%{ opacity:.25; transform:translateY(0) } 50%{ opacity:1; transform:translateY(-2.5px) } }
 
@@ -404,6 +411,20 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
     return '<svg viewBox="0 0 24 24" fill="none">' + (m[n] || '') + '</svg>';
   }
 
+  /* Al deslizar cualquier cosa (la página o una lista) se pausa; 200 ms después
+     de soltar, sigue. Se escucha una sola vez aunque se vuelva a crear. */
+  var quietoListo = false, tQuieto = 0;
+  function quietoAlDeslizar() {
+    if (quietoListo) return;
+    quietoListo = true;
+    document.addEventListener('scroll', function () {
+      if (!nodo) return;
+      if (!tQuieto) nodo.classList.add('vp-quieta');
+      clearTimeout(tQuieto);
+      tQuieto = setTimeout(function () { tQuieto = 0; if (nodo) nodo.classList.remove('vp-quieta'); }, 200);
+    }, { passive: true, capture: true });
+  }
+
   function crear() {
     if (document.getElementById('vp-mascota')) return;   /* nunca duplicar */
     estilos();
@@ -421,6 +442,7 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
     burbuja = nodo.querySelector('.vp-m-burbuja');
 
     colocar(leerPos());
+    quietoAlDeslizar();
     arrastre();
     crearChat();
     observar();
