@@ -84,8 +84,42 @@ window.VP_IMGS = [
     if(/promo-/.test(src) && (horiz ? /-h\.webp/ : /-v\.webp/).test(src)) pide(src, true);
   });
   window.addEventListener('load', function(){
-    var ir = function(){ window.VP_IMGS.forEach(function(src){ pide(src, false); }); };
+    /* En celular no se bajan de antemano las versiones de PC ni las horizontales (y en PC/tablet, las de celular):
+       ahorra datos y deja la red libre. Si alguna llega a hacer falta, se pide en ese momento. */
+    var cel = (window.innerWidth || 0) < 700;
+    var ir = function(){ window.VP_IMGS.forEach(function(src){ if(cel ? /-pc\.webp|-h\.webp/.test(src) : /-cel\.webp/.test(src)) return; pide(src, false); }); };
     if('requestIdleCallback' in window) requestIdleCallback(ir, { timeout:800 }); else setTimeout(ir, 300);
+  });
+})();
+</script>
+<script>
+/* Miniaturas de fotos de productos guardadas en el aparato: se empiezan a leer
+   desde aquí (antes de que baje el resto de la app) para que la primera pantalla
+   ya salga con ellas y no con las fotos grandes. Ver VPThumbDB. */
+(function(){
+  var m = window.VP_THUMB_PRE = new Map();
+  window.VP_THUMB_PRE_P = new Promise(function(ok){
+    try{
+      var r = indexedDB.open('vp-miniaturas', 1);
+      r.onupgradeneeded = function(){ r.result.createObjectStore('t'); };
+      r.onerror = function(){ ok(null); };
+      r.onsuccess = function(){
+        var db = r.result;
+        try{
+          /* getAll + getAllKeys: dos lecturas en vez de una por foto (más rápido) */
+          var st = db.transaction('t', 'readonly').objectStore('t'), ks = null, vs = null;
+          var listo = function(){
+            if(!ks || !vs) return;
+            for(var i = 0; i < ks.length; i++) if(vs[i] && vs[i].b) m.set(ks[i], URL.createObjectURL(vs[i].b));
+            ok(db);
+          };
+          var a = st.getAllKeys(), b = st.getAll();
+          a.onsuccess = function(){ ks = a.result; listo(); };
+          b.onsuccess = function(){ vs = b.result; listo(); };
+          a.onerror = b.onerror = function(){ ok(db); };
+        }catch(e){ ok(db); }
+      };
+    }catch(e){ ok(null); }
   });
 })();
 </script>
@@ -5691,7 +5725,7 @@ div.stf-row{ cursor:default; }
 .vp-err-bar span{ flex:1; }
 .vp-err-bar button{ border:none; border-radius:10px; padding:8px 12px; background:#272B33; color:#fff; font:800 13px system-ui, sans-serif; }
 </style>
-<script src="vendo-comandas.js?v=78"></script>
+<script src="vendo-comandas.js?v=79"></script>
 <style>
 /* ===== LOGO NUEVO DE VendoPlus (V azul marino sobre blanco) =====
    El cuadrito del logo ahora es blanco y la V va en azul marino #111827.
@@ -6831,12 +6865,21 @@ function vpAzar(n){
 /* ---------- Miniaturas de las fotos de productos ----------
    Las fotos se guardan grandes (1200 px) para la Tienda digital. En las
    pantallas de la app se ven chiquitas, así que se dibuja una copia
-   pequeña (solo en memoria, la foto guardada no cambia). Así el celular
-   no tiene que cargar decenas de fotos enormes y todo corre más ligero. */
+   pequeña (la foto guardada no cambia). Así el aparato no tiene que cargar
+   decenas de fotos enormes y todo corre más ligero.
+   Las miniaturas se GUARDAN en el aparato (IndexedDB "vp-miniaturas"): al
+   volver a abrir la app ya están listas y las pantallas no llevan las fotos
+   grandes ni un instante. La llave es una huella de la foto (vpThumbKey),
+   así que si la foto cambia, se hace otra. Se borran al cerrar sesión. */
 const VP_THUMB_PX = 360;
-const vpThumbs = new Map();
+const vpThumbs = new Map();       /* foto (texto) → dirección corta (blob:) */
+const vpThumbByKey = window.VP_THUMB_PRE || new Map();   /* huella → dirección corta (lo guardado en el aparato; se empieza a leer en el <head>) */
 const vpThumbQ = [];
 let vpThumbBusy = false;
+function vpThumbKey(src){
+  const n = src.length, m = n >> 1;
+  return n + ':' + src.slice(40, 88) + src.slice(m, m + 48) + src.slice(n - 48);
+}
 function vpThumb(src){
   if(!src || typeof src !== 'string' || src.indexOf('data:image') !== 0) return src;
   const t = vpThumbs.get(src);
@@ -6845,6 +6888,8 @@ function vpThumb(src){
      corta (blob:). Así el HTML de cada pantalla no lleva cientos de KB de
      texto de fotos y Nueva venta / Inventarios se abren y redibujan más rápido. */
   if(src.length < 40000){ const u = vpBlobUrl(src); vpThumbs.set(src, u); return u; }
+  const g = vpThumbByKey.get(vpThumbKey(src));
+  if(g){ vpThumbs.set(src, g); return g; }
   if(t === undefined){ vpThumbs.set(src, null); vpThumbQ.push(src); vpThumbNext(); }
   return src;
 }
@@ -6857,33 +6902,117 @@ function vpBlobUrl(src){
     return URL.createObjectURL(new Blob([a], { type:head.replace(/;base64$/, '') }));
   }catch(e){ return src; }
 }
+/* Varias por turno mientras el aparato esté libre (antes era una sola por turno) */
 function vpThumbNext(){
   if(vpThumbBusy || !vpThumbQ.length) return;
   vpThumbBusy = true;
-  const go = () => vpThumbMake(vpThumbQ.shift()).catch(() => {}).then(() => { vpThumbBusy = false; vpThumbNext(); });
-  if('requestIdleCallback' in window) requestIdleCallback(go, { timeout:600 }); else setTimeout(go, 30);
+  const go = async (dl) => {
+    do{
+      const src = vpThumbQ.shift();
+      try{ await vpThumbMake(src); }catch(e){}
+    }while(vpThumbQ.length && dl && dl.timeRemaining && dl.timeRemaining() > 12);
+    vpThumbBusy = false; vpThumbNext();
+  };
+  if('requestIdleCallback' in window) requestIdleCallback(go, { timeout:400 }); else setTimeout(go, 30);
+}
+/* Cambia en pantalla la foto grande por su miniatura */
+function vpThumbSwap(src, url){
+  document.querySelectorAll('img[src^="data:image"]').forEach(el => { if(el.getAttribute('src') === src) el.setAttribute('src', url); });
 }
 async function vpThumbMake(src){
-  const img = new Image();
-  img.decoding = 'async';
-  img.src = src;
-  try{ await img.decode(); }catch(e){ await new Promise((ok, no) => { img.onload = ok; img.onerror = no; }); }
-  const w = img.naturalWidth, h = img.naturalHeight;
+  if(!src || vpThumbs.get(src)) return;
+  const key = vpThumbKey(src);
+  const g = vpThumbByKey.get(key);
+  if(g){ vpThumbs.set(src, g); vpThumbSwap(src, g); return; }
+  /* Se decodifica fuera del hilo principal cuando se puede (createImageBitmap) */
+  let bmp = null, w = 0, h = 0;
+  try{
+    const blob = await (await fetch(src)).blob();
+    bmp = await createImageBitmap(blob);
+    w = bmp.width; h = bmp.height;
+  }catch(e){
+    bmp = new Image(); bmp.decoding = 'async'; bmp.src = src;
+    try{ await bmp.decode(); }catch(err){ await new Promise((ok, no) => { bmp.onload = ok; bmp.onerror = no; }); }
+    w = bmp.naturalWidth; h = bmp.naturalHeight;
+  }
   if(!w || !h) return;
   const k = Math.min(1, VP_THUMB_PX / Math.max(w, h));
-  if(k >= 1){ vpThumbs.set(src, src); return; }
+  if(k >= 1){ if(bmp.close) bmp.close(); const u = vpBlobUrl(src); vpThumbs.set(src, u); vpThumbSwap(src, u); return; }
   const c = document.createElement('canvas');
   c.width = Math.round(w * k); c.height = Math.round(h * k);
-  const g = c.getContext('2d');
-  g.imageSmoothingQuality = 'high';
-  g.drawImage(img, 0, 0, c.width, c.height);
+  const x = c.getContext('2d');
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.drawImage(bmp, 0, 0, c.width, c.height);
+  if(bmp.close) bmp.close();
   const blob = await new Promise(ok => { try{ c.toBlob(ok, 'image/webp', 0.86); }catch(e){ ok(null); } });
   if(!blob) return;
   const url = URL.createObjectURL(blob);
-  vpThumbs.set(src, url);
-  /* Las fotos que ya están en pantalla se cambian por la miniatura */
-  document.querySelectorAll('img').forEach(el => { if(el.getAttribute('src') === src) el.setAttribute('src', url); });
+  vpThumbs.set(src, url); vpThumbByKey.set(key, url);
+  vpThumbSwap(src, url);
+  VPThumbDB.put(key, blob);
 }
+/* Guardado de miniaturas en el aparato. Si IndexedDB no está (modo privado,
+   etc.) todo sigue funcionando como antes: solo en memoria. */
+const VPThumbDB = (function(){
+  let dbp = null;
+  const abrir = () => dbp || (dbp = (window.VP_THUMB_PRE_P || Promise.resolve(null)).then(db => db || new Promise((ok, no) => {
+    try{
+      const r = indexedDB.open('vp-miniaturas', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('t');
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => no(r.error);
+    }catch(e){ no(e); }
+  })));
+  const MAX = 800;
+  return {
+    /* Al arrancar: todas las miniaturas guardadas quedan listas en memoria */
+    cargar(){
+      if(window.VP_THUMB_PRE_P) return window.VP_THUMB_PRE_P.then(() => {});
+      return abrir().then(db => new Promise(ok => {
+        const st = db.transaction('t', 'readonly').objectStore('t');
+        const r = st.openCursor();
+        r.onsuccess = () => {
+          const c = r.result;
+          if(!c){ ok(); return; }
+          const v = c.value;
+          if(v && v.b && !vpThumbByKey.has(c.key)) vpThumbByKey.set(c.key, URL.createObjectURL(v.b));
+          c.continue();
+        };
+        r.onerror = () => ok();
+      })).catch(() => {});
+    },
+    put(key, blob){
+      abrir().then(db => {
+        const st = db.transaction('t', 'readwrite').objectStore('t');
+        st.put({ b:blob, t:Date.now() }, key);
+        if(vpThumbByKey.size > MAX){
+          /* Demasiadas: se borran las más viejas */
+          const viejas = [];
+          st.openCursor().onsuccess = e => {
+            const c = e.target.result;
+            if(c){ viejas.push([c.value.t || 0, c.key]); c.continue(); return; }
+            viejas.sort((a, b) => a[0] - b[0]).slice(0, viejas.length - MAX).forEach(([, k]) => st.delete(k));
+          };
+        }
+      }).catch(() => {});
+    },
+    borrar(){
+      vpThumbByKey.clear(); vpThumbs.clear(); vpThumbQ.length = 0;
+      try{ abrir().then(db => db.transaction('t', 'readwrite').objectStore('t').clear()).catch(() => {}); }catch(e){}
+    }
+  };
+})();
+/* Si la pantalla ya se dibujó con fotos grandes antes de terminar de leer las
+   guardadas, se cambian en cuanto están listas. */
+VPThumbDB.cargar().then(() => {
+  if(!vpThumbByKey.size) return;
+  document.querySelectorAll('img[src^="data:image"]').forEach(el => {
+    const src = el.getAttribute('src');
+    if(!src || src.length < 40000) return;
+    const u = vpThumbByKey.get(vpThumbKey(src));
+    if(u){ vpThumbs.set(src, u); el.setAttribute('src', u); }
+  });
+});
 
 const Store = {
   _cache: new Map(),
@@ -7885,14 +8014,32 @@ function goTo(view){
   if(view === 'home') view = 'sale';              /* Inicio ya no existe: se abre Nueva venta */
   if(view === 'reports') view = 'stats';          /* Reportes ahora vive dentro de Ventas */
   if(view === 'premium'){ if(window.VPPremium){ if(VPPremium.funciones) VPPremium.funciones(); else VPPremium.abrir(); } return; }  /* Funciones premium = pantalla "Todo lo que incluye Premium" */
+  const antes = currentView;
   currentView = view;
   render.fresh = true;
   render();
   const el = document.getElementById('view');
   el.scrollTop = 0;
+  if(antes !== view) vpViewFade(el);
   /* La página completa es la que se desliza: al cambiar de sección se
      regresa arriba (antes te quedabas a media pantalla de la anterior). */
   window.scrollTo(0, 0);
+}
+
+/* Cambio de sección en PC: la nueva aparece con un fundido corto (solo opacidad,
+   170 ms). Solo con mouse y fuera de Safari: en iPhone/iPad/Mac Safari, animar algo
+   dentro del zoom de la app le da capa propia y provoca el brinquito. */
+const VP_VIEW_FADE = (function(){
+  try{
+    const ua = navigator.userAgent || '';
+    const safari = /^((?!chrome|chromium|crios|fxios|edg|android).)*safari/i.test(ua);
+    return !safari && !!(window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches);
+  }catch(e){ return false; }
+})();
+function vpViewFade(el){
+  if(!VP_VIEW_FADE || !el || !el.animate) return;
+  try{ if(prefersLessMotion()) return; }catch(e){}
+  try{ el.animate([{ opacity:.25 }, { opacity:1 }], { duration:170, easing:'cubic-bezier(.2,0,0,1)' }); }catch(e){}
 }
 
 function render(){
@@ -13049,6 +13196,8 @@ function vpResetCuenta(){
   try{ if(window.VPComandas && VPComandas.reset) VPComandas.reset(); }catch(e){}
   /* Claves del aparato que guardan algo de la cuenta (no empiezan con "mesa_") */
   ['vendo_last_cat', 'vendo_ia_cache', 'cm_sync_state2', 'vp_vz_tipo'].forEach(k => { try{ localStorage.removeItem(k); }catch(e){} });
+  /* Miniaturas de las fotos de productos guardadas en el aparato */
+  try{ VPThumbDB.borrar(); }catch(e){}
 }
 
 /* ---------- Gráfica en pantalla completa ----------

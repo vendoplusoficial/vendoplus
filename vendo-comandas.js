@@ -109,7 +109,10 @@ window.VPComandas = (() => {
      El plano se estira para llenar justo lo que queda de pantalla en cada
      celular (debajo de las pestañas y arriba de la leyenda). En Avisos sí hay scroll. */
   function ajustarPlano() {
-    const fijo = currentView === 'comandas' && (esMesero() || esCocina());
+    /* El "resize" puede llegar antes de que exista currentView (aún cargando) */
+    let vista = '';
+    try { vista = currentView; } catch (e) { return; }
+    const fijo = vista === 'comandas' && (esMesero() || esCocina());
     document.documentElement.classList.toggle('cm-fija', fijo);
     if (!fijo) return;
     if (window.scrollY) window.scrollTo(0, 0);

@@ -779,3 +779,14 @@ El usuario pidió "todos los scroll y todas las pantallas fluidas". Se midió co
   Nueva venta se abre ~30 % más rápido. `vpThumb` es solo para `<img src>` en pantalla.
 - **Anuncio de Premium** (`promoListo` en `vendo-premium.js`): la búsqueda en toda la página
   (`querySelector`, cada 100 ms) va al final, después de las revisiones baratas.
+- **Miniaturas guardadas en el aparato (2 dic 2026, después):** las miniaturas de las fotos de
+  productos ya no se rehacen en cada carga: se guardan en IndexedDB (`vp-miniaturas`, `VPThumbDB`,
+  llave `vpThumbKey` = huella de la foto, máximo 800) y se empiezan a leer en un script chiquito del
+  `<head>` (`VP_THUMB_PRE`, con `getAll`), así la primera pantalla ya sale con ellas. Medido con 20
+  fotos: el HTML de Nueva venta bajó de ~1 MB a ~22 KB y cambiar de sección ~40 % más rápido.
+  Se hacen con `createImageBitmap` (fuera del hilo principal) y varias por turno libre. Se borran
+  en `vpResetCuenta()` (no se heredan entre cuentas).
+- **Precarga de imágenes:** en celular ya no se bajan de antemano las `-pc` ni las `-h`; en
+  PC/tablet, las `-cel`. Se piden solas si llegan a hacer falta.
+- **Cambio de sección en PC:** fundido de 170 ms (solo opacidad, `vpViewFade` en `goTo`), solo
+  con mouse y **nunca en Safari** (el brinquito). En celular las secciones siguen sin animación.
