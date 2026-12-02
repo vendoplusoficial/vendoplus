@@ -509,6 +509,12 @@ rectángulo): **todo eso quedó descartado** por esta última petición. Solo PC
   de este diseño va dentro de `@media (min-width:1100px)` o detrás de `matchMedia` de PC.
   No cambies nada que se vea o se comporte distinto en celular sin que lo pida.
 
+## PC: TODAS las pantallas a todo lo ancho (2 dic 2026)
+El usuario vio que Inventarios llenaba la pantalla y las demás no (topadas en 1500 px y centradas).
+Ahora en PC `#view.view` y la `.topbar` van con `max-width:none` en todas las secciones (bloque PC
+junto a `.bottomnav{ background:var(--c-white)…}`). No regreses el ancho máximo.
+- El logo de Stripe del menú lateral va en su **morado** (`#533AFD`), no en gris: el usuario lo pidió.
+
 ## Inventarios en PC: tabla a todo lo ancho, SIN panel de detalle (1 dic 2026)
 Solo PC (`min-width:1100px`); en celular nada cambia (las columnas `.pr-col` / `.inv-thead`
 van ocultas).

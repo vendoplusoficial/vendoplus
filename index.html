@@ -4419,9 +4419,10 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
      se sigue deslizando con la ruedita, el touchpad o el teclado */
   html, body{ scrollbar-width:none; }
   html::-webkit-scrollbar, body::-webkit-scrollbar{ display:none; width:0; height:0; }
-  /* El encabezado con el mismo ancho que el contenido: "VendoPlus" y el usuario quedan
-     en el mismo lugar en todas las pantallas (antes en Historial salían recorridos) */
-  .app > .topbar, body.nav-hidden .app > .topbar{ max-width:1500px !important; }
+  /* TODAS las pantallas a todo lo ancho, como Inventarios (lo pidió el usuario, 2 dic 2026):
+     el contenido y el encabezado sin ancho máximo, así "VendoPlus" y el usuario quedan
+     en el mismo lugar en todas. */
+  .app > .topbar, body.nav-hidden .app > .topbar, #view.view{ max-width:none !important; }
   .bottomnav{ background:var(--c-white) !important; box-shadow:1px 0 0 var(--c-silver) !important; }
   .navbtn{ border-radius:10px !important; color:#6B7280 !important; }
   .navbtn .navicon svg{ stroke-width:1.7; }
@@ -5288,7 +5289,6 @@ body[data-section="account"] #view .acc-ico svg{ color:#6B7280 !important; }
    ocupa toda la pantalla. */
 .inv-thead, .prod-row .pr-col{ display:none; }
 @media (min-width:1100px), (min-width:900px) and (pointer:fine){
-  body[data-section="products"] #view, body[data-section="products"] .app > .topbar{ max-width:none !important; }
   .inv-thead{ display:grid; grid-template-columns:44px minmax(0,1fr) minmax(112px,.55fr) minmax(70px,.3fr) minmax(84px,.3fr) minmax(88px,.32fr) minmax(96px,.32fr) 44px 108px; gap:14px; align-items:center;
     padding:0 14px 8px 17px; margin:18px 0 0; border-bottom:1px solid #E2E5E9; font-size:12px; font-weight:600; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.3px; }
   .inv-thead span:first-child{ grid-column:span 2; }
@@ -5504,8 +5504,7 @@ body.st-fin-lock .st-nav-lock{ display:inline-flex; }
    lista, debajo de Clientes y crédito (mismo número de orden: en el HTML
    viene después, así que queda justo debajo y antes de Premium). */
 .navbtn.st-nav{ display:none !important; }
-/* En el menú, el logo de Stripe va en el mismo gris que los demás iconos */
-.navbtn .ico-stripe rect{ fill:currentColor; }
+/* En el menú, el logo de Stripe va en su morado (lo pidió el usuario), no en gris */
 @media (min-width:700px){
   body.st-fin-on .navbtn.st-nav{ display:flex !important; }
   .bottomnav .navbtn[data-view="stripefin"], .bottomnav .navbtn[data-view="apps"]{ order:7 !important; }
