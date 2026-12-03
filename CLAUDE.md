@@ -466,8 +466,7 @@ rectángulo): **todo eso quedó descartado** por esta última petición. Solo PC
 - **Categorías**: tarjetas **BLANCAS** con borde gris fino (3 dic 2026: el usuario pidió quitarles
   los colores; "Sin categoría" ya no tiene gris aparte). **Chicas** (50px de alto),
   **4 por fila**, con el nombre y "N productos" **en la misma fila** (lo pidió así después);
-  debajo una rayita y luego los productos. **"Sin categoría"** (`data-cat="_none"`) va en
-  gris clarito `#F1F2F5` (lo pidió el usuario).
+  debajo una rayita y luego los productos.
 - **Productos**: TODOS, por categoría, con el nombre de la categoría como título grande
   (como "Favoritos de los clientes"). Tarjeta con la **foto arriba** (2.2:1), **SIN nada en la
   esquina** (el usuario quitó el "+" y luego el numerito verde de la cantidad, 2 dic 2026;
