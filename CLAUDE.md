@@ -733,6 +733,10 @@ tarjeta gris clarito, y el aviso del pedido de la Tienda digital), `.p2-r` (dere
 recibido, método de pago, lo de tarjeta/fiado/mixto, tipo de servicio y propina) y `.p2-l2`
 (izquierda abajo: totales, mesa y **Cobrar** con **Volver** debajo). La hoja mide 1000px.
 La animación de `vp-pay-fx` ahora busca `[data-fx]` dentro de esas cajas (antes `:scope >`).
+- **El cuadro "Total a cobrar" llena todo el alto libre de la izquierda** con el número en medio
+  (3 dic 2026: filas `1fr auto`, `.p2-due` con `flex:1`).
+- "Si lo dejas vacío, se cobra el monto exacto" / "Cambio: …" (`#cashHint`, `.pay2 .field-hint.ok`)
+  va en **negro**, no en verde, en PC, tablet y celular (lo pidió el usuario).
 - **Fotos de las áreas (PC) mejoradas (1 dic 2026):** `img/comandas-{caja,mesero,cocina}-pc.webp`
   eran 480×810 muy comprimidas y al verse grandes salían "pixeleadas, con cositas blancas". Se
   procesaron (quitar ruido de compresión mezclado con la original, al doble 960×1620, nitidez

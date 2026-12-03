@@ -4825,12 +4825,13 @@ body{ overflow-x:clip; overscroll-behavior-x:none; }
    método de pago, tipo de servicio y propina. */
 @media (min-width:1100px), (min-width:900px) and (pointer:fine){
   .modal-sheet:has(.pay2){ max-width:1000px !important; width:calc(100% - 48px); }
-  .pay2{ display:grid; grid-template-columns:320px minmax(0,1fr); grid-template-rows:auto 1fr; column-gap:28px; row-gap:0; }
+  .pay2{ display:grid; grid-template-columns:320px minmax(0,1fr); grid-template-rows:1fr auto; column-gap:28px; row-gap:0; }
   .p2-l1, .p2-r, .p2-l2{ display:flex; flex-direction:column; gap:12px; min-width:0; }
   .p2-l1{ grid-column:1; grid-row:1; }
   .p2-r{ grid-column:2; grid-row:1 / span 2; }
   .p2-l2{ grid-column:1; grid-row:2; justify-content:flex-end; padding-top:12px; }
-  .pay2 .p2-l1 .p2-due{ background:#F8F9FB; border:1px solid #E2E5E9; border-radius:12px; padding:28px 20px; text-align:center; }
+  /* El total a cobrar llena todo el alto libre de la izquierda, con el número en medio (3 dic 2026) */
+  .pay2 .p2-l1 .p2-due{ flex:1 1 auto; justify-content:center; background:#F8F9FB; border:1px solid #E2E5E9; border-radius:12px; padding:28px 20px; text-align:center; }
   .p2-l2 .p2-actions{ flex-direction:column-reverse; gap:8px; margin-top:0; }
   .p2-l2 .p2-actions .btn{ width:100%; }
 }
@@ -4838,6 +4839,8 @@ body{ overflow-x:clip; overscroll-behavior-x:none; }
 .pay2 .p2-due span{ font-size:13px; font-weight:700; color:var(--p2-mute); }
 .pay2 .p2-due b{ font-size:40px; line-height:1.1; font-weight:800; letter-spacing:-1px; color:var(--ink); }
 .pay2 .p2-due small{ font-size:12.5px; font-weight:600; color:var(--p2-mute); }
+/* "Si lo dejas vacío, se cobra el monto exacto" / "Cambio": en negro, no en verde (PC, tablet y celular) */
+.pay2 .field-hint.ok{ color:var(--ink); }
 .pay2 .p2-card{ background:#fff; border:1px solid var(--p2-line); border-radius:12px; padding:14px; }
 .pay2 .p2-card > .field{ margin:0; }
 .pay2 .p2-h, .pay2 .field > label{ display:block; font-size:13px; font-weight:700; color:var(--ink); margin:0 0 10px; }
