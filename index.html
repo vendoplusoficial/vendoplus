@@ -453,6 +453,11 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .btn.primary:not(:disabled):active, .btn.whatsapp:not(:disabled):active{ background:var(--c-graphite-press) !important; }
   .btn:focus-visible{ outline:none; box-shadow:var(--focus-ring); }
   .btn svg{ width:16px; height:16px; }
+  /* Botones de COBRAR (Continuar del carrito, "Cobrar $…" del panel de PC y de Cobrar pedido):
+     VERDES, el mismo verde de la palomita de "Venta realizada" (lo pidió el usuario, 3 dic 2026) */
+  .btn.cobrar, .btn.cobrar:disabled{ background:#16C15B !important; color:#fff !important; border-color:transparent !important; }
+  @media (hover:hover) and (pointer:fine){ .btn.cobrar:not(:disabled):hover{ background:#13B053 !important; } }
+  .btn.cobrar:not(:disabled):active{ background:#0FA84C !important; }
 
   .cta-home{
     display:flex; align-items:center; justify-content:space-between;
@@ -9346,11 +9351,11 @@ function cartSheetHTML(step){
       ${window.VPComandas && VPComandas.cobroDividido && VPComandas.cobroDividido() ? `
       <div class="p2-actions cm-p2-split" data-fx="actions">
         ${VPComandas.botonCocinaHTML()}
-        <button class="btn whatsapp block" id="btnCobrar" onclick="confirmarCobro()">${icon('check')} Cobrar ${formatMoney(toPay)}</button>
+        <button class="btn whatsapp cobrar block" id="btnCobrar" onclick="confirmarCobro()">${icon('check')} Cobrar ${formatMoney(toPay)}</button>
       </div>` : `
       <div class="p2-actions" data-fx="actions">
         <button class="btn ghost" onclick="openCartSheet('cart')">Volver</button>
-        <button class="btn whatsapp block" id="btnCobrar" onclick="confirmarCobro()">${icon('check')} Cobrar ${formatMoney(toPay)}</button>
+        <button class="btn whatsapp cobrar block" id="btnCobrar" onclick="confirmarCobro()">${icon('check')} Cobrar ${formatMoney(toPay)}</button>
       </div>`}
       </div>
       </div>
@@ -9434,7 +9439,7 @@ function cartSheetHTML(step){
           : (window.VPComandas && VPComandas.esPedidoCocina && VPComandas.esPedidoCocina())
             ? VPComandas.botonRegresarCocina()
             : `<button class="btn ghost" onclick="parkCurrentSale()" title="Guardar para cobrar después">${icon('pause')} En espera</button>`}
-        <button class="btn primary block" onclick="openCartSheet('checkout')">Continuar · ${formatMoney(totals.total)}</button>
+        <button class="btn primary cobrar block" onclick="openCartSheet('checkout')">Continuar · ${formatMoney(totals.total)}</button>
       </div>`}
       ${!checkout.floorOrderId ? '<button class="link-danger" onclick="clearCart()">Vaciar carrito</button>' : ''}
       </div>
@@ -30910,7 +30915,7 @@ function cartSanitize(){
       '</div>' +
       '<div class="sp-empty-foot">' +
         '<div class="sp-empty-tot"><span>Total</span><b>' + formatMoney(0) + '</b></div>' +
-        '<button class="btn primary block" disabled>Cobrar ' + formatMoney(0) + '</button>' +
+        '<button class="btn primary cobrar block" disabled>Cobrar ' + formatMoney(0) + '</button>' +
       '</div>';
   }
   function pintar(){
