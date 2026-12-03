@@ -463,7 +463,8 @@ rectángulo): **todo eso quedó descartado** por esta última petición. Solo PC
   quitó "Ver en cuadros" y con eso los dos botones; `saleVista`/`saleSetVista` ya no existen). La
   clase `body.sale-lista` se pone siempre porque de ella cuelga el diseño de la lista: la foto a la
   izquierda ocupando todo el alto.
-- **Categorías**: tarjetas de color **chicas** (50px de alto, `--cat` mezclado con blanco),
+- **Categorías**: tarjetas **BLANCAS** con borde gris fino (3 dic 2026: el usuario pidió quitarles
+  los colores; "Sin categoría" ya no tiene gris aparte). **Chicas** (50px de alto),
   **4 por fila**, con el nombre y "N productos" **en la misma fila** (lo pidió así después);
   debajo una rayita y luego los productos. **"Sin categoría"** (`data-cat="_none"`) va en
   gris clarito `#F1F2F5` (lo pidió el usuario).
