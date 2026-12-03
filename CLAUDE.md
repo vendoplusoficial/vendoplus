@@ -42,9 +42,9 @@ Todo sale de los tokens del primer `:root` de index.html:
 - **Excepción: "Venta realizada" (`vpDoneHTML`) va VERDE y con CONFETI** (el usuario lo pidió de
   regreso): círculo `#16C15B`, "Cobrado $…" en `#0FA84C` y el confeti `.vp-confetti`. Todas las
   ventas (caja, mesas, Tienda digital) pasan por esa pantalla. No lo quites ni lo pases a gris.
-- **Botones de COBRAR verdes** (3 dic 2026, lo pidió el usuario): clase `.btn.cobrar`, el mismo
-  `#16C15B` de la palomita de "Venta realizada". La llevan "Continuar · $…" del carrito, "Cobrar $… »"
-  del panel de PC (incluso apagado en $0) y "Cobrar $…" de Cobrar pedido (`#btnCobrar`). Celular y PC.
+- **"Cobrar $…" de Cobrar pedido (`#btnCobrar`) va VERDE** (3 dic 2026): clase `.btn.cobrar`, el
+  mismo `#16C15B` de la palomita de "Venta realizada". **"Continuar · $…" del carrito (celular) y
+  "Cobrar $… »" del panel de PC van NEGROS**: se probaron verdes y el usuario los pidió en negro.
 - La foto de la tarjeta de Tienda digital (`img/premium-menu.webp?v=2`) ya no trae verde: fondo
   gris y los iconos en `#111827`.
 - El círculo de "Tu Tienda digital" (link, `mdOpenLinkSheet`) y de "¡Felicidades!" (`mdOpenDone`)
