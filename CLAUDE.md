@@ -1,5 +1,57 @@
 # Notas para Claude (VendoPlus)
 
+## REDISEÑO DE PC SEGÚN LA CAPTURA DEL USUARIO (3 dic 2026) — MANDA SOBRE TODO LO DE ABAJO
+El usuario mandó una captura de un POS y pidió **"igualito, cada detalle"**: tamaños de
+botones, bordes, sombritas suaves (no todo lleva sombra) y el mismo acomodo, en PC, en
+tablet y en Android. Donde una nota vieja diga otra cosa, **gana esta**.
+
+**Lo que quedó (PC, `min-width:1100px` o `min-width:900px` + `pointer:fine`):**
+- **Encabezado a lo ancho, arriba de todo**: `grid-template-areas:"topbar topbar" "nav view"`.
+  Dice **VendoPlus**, una rayita fina (`.vp-topsep`) y el **nombre de la sección**
+  (`.vp-topname`, lo pone `vpTopName()` con el mapa `VP_TOPNAMES`, se llama al final de
+  `render()`). A la derecha, **solo el monito**: se escondieron el reloj y el acceso de
+  premium del encabezado (el usuario dijo "quita la campanita"), y el `.user-chip` va
+  **sin contorno, sin fondo y sin sombra**, con el circulito gris `#E8EAEE`.
+  Premium sigue a la mano desde Ajustes ("Ver Premium", `vendo-premium.js`).
+- **Dentro de la pantalla ya NO se repite el título** (`#view > h1.page-title` y
+  `#view > p.page-sub` van ocultos en PC): el nombre ya está en el encabezado.
+- **Barra lateral SIEMPRE abierta en PC** (260px), con nombre e icono. El rielito de
+  iconos con las 3 rayitas se quedó **solo para tablet** (`acomodar()` en el script de la
+  barra); en PC `.nav-collapse`, `.nav-open-btn` y `.nav-burger` van ocultos.
+  Nombres y orden, como la captura: **Ventas, Inventario, Tienda digital, Caja, Historial,
+  Graficas, Clientes, Comandas, Stripe, (Apps de delivery) y Ajustes hasta abajo**
+  (`data-view` NO cambió: sale, products, menu, cash, history, stats, customers, comandas,
+  stripefin, apps, account). El icono de **Ventas es el CARRITO en PC** y el "+" en celular;
+  **Ajustes** lleva la ruedita (`gear`). Lo elegido: fondo **gris perla** con la letra en
+  negro y en negritas (nada de verde ni de relleno fuerte).
+- **Nueva venta**: buscador en **una sola barra blanca** con borde fino y sombrita, la lupa
+  a la izquierda y el código de barras / venta libre **dentro**, a la derecha. Las
+  **categorías son pastillas** en un renglón (sin "N productos") y **FILTRAN**: en PC
+  `saleJumpTo` cambia `saleActiveCat` y vuelve a pintar; `renderSale` deja solo ese grupo y
+  los encabezados de categoría van ocultos. En celular y tablet se siguen viendo todas y la
+  pastilla desliza hasta su apartado, como siempre.
+- **Productos**: tarjeta blanca con borde fino, esquinas 14px y sombrita; **foto arriba**
+  (1 : .76), nombre 17/700 y precio debajo. **4 por fila en PC y 3 en tablet.** Se quitó la
+  vista de lista de PC (la foto a la izquierda al 50 %) que pedía la nota del 1 dic.
+- **El pedido de la derecha es una TARJETA**, no una columna: empieza **debajo del
+  encabezado** (relleno de arriba `var(--topbar-h)`), con borde fino, esquinas 16px y
+  sombrita, y deja aire a la derecha y abajo. Dice **"Pedido (N)"** con el botecito de
+  basura (y el de pausa solo si hay ventas en espera); cada renglón con foto, nombre y su
+  importe arriba y la cajita [− 1 +] debajo; luego **Subtotal** (lo agrega `spPiezas` si no
+  venía) y **Total**, y el botón **NEGRO "Cobrar $…"** (sin la flechita). Ancho 410px:
+  el que se recorre es `#view` (`padding-right`), NO `.app`, para que el monito del
+  encabezado se quede hasta la derecha.
+
+**Tokens que cambiaron (PC, tablet y Android):** `--c-graphite` ahora es **#111827** (el
+negro de la captura), `--c-silver` **#E5E7EB**, `--radius-btn` 12px, `--radius-card` 14px,
+`--radius-chip` 999px (las pastillas de categoría y de filtro son redonditas) y las sombras
+`--elev-1/2` más suaves. Buscadores y botoncitos (`.search-box`, `.sale-search`, `.tool-btn`)
+van **blancos con borde de 1px y sombrita**, también en celular. El encabezado de PC con
+cristal va en blanco (`rgba(255,255,255,.82)`).
+
+**En Android solo se rearmaron los botones** (colores, bordes, esquinas y sombras): la
+estructura, el menú de abajo y las pantallas no se movieron, como pidió el usuario.
+
 ## Publicar al instante
 El usuario pidió que **todo cambio se publique de inmediato** sin esperar a que lo pida:
 al terminar, sube los cambios a `main` (es lo que se publica en vendoplusoficial.com)
