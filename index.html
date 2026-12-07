@@ -6051,7 +6051,13 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 
 /* ---- Inventario en PC: categorías | productos (invMenuHTML) ---- */
 @media (min-width:1100px), (min-width:900px) and (pointer:fine){
-  .invm{ background:#fff; border:1px solid #EEF0F3; border-radius:18px; box-shadow:0 4px 16px rgba(17,24,39,.05); overflow:hidden; }
+  /* Sin overflow:hidden: recortar con esquinas redondas una tarjeta tan alta obligaba a
+     repintarla entera al deslizar. Los renglones llevan "contain" para que un cambio en
+     uno no recalcule toda la lista. */
+  .invm{ background:#fff; border:1px solid #EEF0F3; border-radius:18px; box-shadow:0 4px 16px rgba(17,24,39,.05); }
+  .invm-prod, .invm-cat{ contain:layout style; }
+  /* Mientras se desliza, el mouse no "toca" los renglones (sin recalcular :hover en cada cuadro) */
+  .invm.vp-deslizando{ pointer-events:none; }
   .invm-head{ display:flex; align-items:center; gap:20px; padding:20px 24px; border-bottom:1px solid #EEF0F3; }
   .invm-tit{ font-size:19px; font-weight:700; color:var(--c-ink); letter-spacing:-.3px; }
   .invm-tit span{ font-size:14px; font-weight:500; color:#6B7280; margin-left:8px; letter-spacing:0; }
@@ -13831,6 +13837,27 @@ function invMenuPC(){
   try{ return !!(window.matchMedia && matchMedia('(min-width:1100px), (min-width:900px) and (pointer:fine)').matches); }catch(e){ return false; }
 }
 function invCatPick(id){ invCatSel = id; productsSearch = ''; render(); try{ document.getElementById('view').scrollTop = 0; }catch(e){} }
+/* Lleva la vista al renglón del producto y lo ilumina un momento (Inventario de PC). */
+function invLocalizar(pid){
+  requestAnimationFrame(() => {
+    const el = document.querySelector('.invm-prod[data-pid="' + pid + '"]');
+    if(!el) return;
+    const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    try{ el.scrollIntoView({ block:'center', behavior: quieto ? 'auto' : 'smooth' }); }catch(e){ el.scrollIntoView(); }
+    try{ el.animate([{ backgroundColor:'rgba(26,115,232,.12)' }, { backgroundColor:'rgba(26,115,232,0)' }], { duration:1600, easing:'ease-out', delay:250 }); }catch(e){}
+  });
+}
+/* Deslizar Inventario (PC): mientras se mueve, la lista no responde al mouse; 150 ms después
+   de parar, vuelve. Escucha pasiva y solo toca la clase al empezar y al terminar. */
+(function(){
+  let t = 0, el = null;
+  document.addEventListener('scroll', () => {
+    if(typeof currentView === 'undefined' || currentView !== 'products') return;
+    if(!t){ el = document.querySelector('.invm'); if(el) el.classList.add('vp-deslizando'); }
+    clearTimeout(t);
+    t = setTimeout(() => { t = 0; if(el) el.classList.remove('vp-deslizando'); el = null; }, 150);
+  }, { passive:true, capture:true });
+})();
 function invAddProduct(){
   if(invCatSel && invCatSel !== UNCATEGORIZED.id) rememberProductCategory(invCatSel);
   openProductForm();
@@ -13851,7 +13878,7 @@ function invMenuHTML(products, categories, shown, q, puedeEditar){
         <span class="invm-cname">${escapeHtml(c.name)}</span>
         <span class="invm-ccount">${cuantos(c)}</span>
       </button>
-      ${(puedeEditar && c.id !== UNCATEGORIZED.id) ? `<button type="button" class="invm-ico" title="Editar categoría" aria-label="Editar categoría" onclick="openCategoryForm('${c.id}')">${icon('edit')}</button>` : ''}
+      ${(puedeEditar && c.id !== UNCATEGORIZED.id) ? `<button type="button" class="invm-ico" title="Editar categoría" aria-label="Editar categoría" onclick="openCategoryForm('${c.id}', true)">${icon('edit')}</button>` : ''}
     </div>`;
 
   const prodRow = p => {
@@ -13898,7 +13925,7 @@ function invMenuHTML(products, categories, shown, q, puedeEditar){
       <div class="invm-body">
         <div class="invm-cats">
           ${cats.map(catRow).join('')}
-          ${puedeEditar ? `<button type="button" class="invm-add" onclick="openCategoryForm()">${icon('plus')} Agregar categoría</button>` : ''}
+          ${puedeEditar ? `<button type="button" class="invm-add" onclick="openCategoryForm('', true)">${icon('plus')} Agregar categoría</button>` : ''}
         </div>
         <div class="invm-prods">
           <div class="invm-ptit">${q ? `Resultados de “${escapeHtml(q)}”` : escapeHtml(sel.name)}</div>
@@ -14091,6 +14118,7 @@ function deleteProduct(productId){
    GESTIÓN DE CATEGORÍAS
 ========================================================= */
 function openCategoryManager(){
+  catFormDesdeInv = false;
   if(!requirePerm('gestionarProductos', 'No tienes permiso para administrar productos')) return;
   const categories = DB.getCategories();
   const products = DB.getProducts();
@@ -14234,14 +14262,22 @@ function catmgrSaveOrder(list){
   DB.saveCategories(sorted);
   vibrate(8);
 }
-function openCategoryForm(categoryId){
+/* Desde el Inventario de PC (categorías | productos) la hoja se abre sola, sin el
+   administrador de categorías: al cerrar, guardar o eliminar, regresa a Inventario. */
+let catFormDesdeInv = false;
+function catFormSalir(){
+  if(catFormDesdeInv){ catFormDesdeInv = false; closeModal(); render(); }
+  else openCategoryManager();
+}
+function openCategoryForm(categoryId, desdeInv){
   if(!requirePerm('gestionarProductos', 'No tienes permiso para administrar productos')) return;
+  catFormDesdeInv = !!desdeInv;
   const categories = DB.getCategories();
   const editing = categoryId ? categories.find(c => c.id === categoryId) : null;
   const html = `
     <div class="sheet-header">
       <h2>${editing ? 'Editar categoría' : 'Nueva categoría'}</h2>
-      <button class="sheet-close" onclick="openCategoryManager()">${icon('close')}</button>
+      <button class="sheet-close" onclick="catFormSalir()">${icon('close')}</button>
     </div>
     <div class="field">
       <label>Nombre</label>
@@ -14253,6 +14289,7 @@ function openCategoryForm(categoryId){
       <div class="field-hint" style="color:var(--ink-soft);">Identifica la categoría en tus ventas y en tu catálogo.</div>
     </div>
     <button class="btn ${editing ? 'white' : 'primary'} block" onclick="saveCategoryForm('${editing ? editing.id : ''}')">${editing ? 'Guardar cambios' : 'Crear categoría'}</button>
+    ${editing ? `<button class="btn danger block cf-del" style="margin-top:10px;" onclick="deleteCategory('${editing.id}')">${icon('trash')} Eliminar categoría</button>` : ''}
   `;
   openModal(html, { dismissible:true, sheetClass:'vp-media' });
 }
@@ -14282,7 +14319,8 @@ function saveCategoryForm(categoryId){
   }
   DB.saveCategories(categories);
   toast(categoryId ? 'Categoría actualizada' : 'Categoría creada');
-  openCategoryManager();
+  if(catFormDesdeInv && !categoryId) invCatSel = categories[categories.length - 1].id;   /* la nueva queda elegida */
+  catFormSalir();
   renderBackgroundIfProducts();
 }
 
@@ -14303,8 +14341,9 @@ function deleteCategory(categoryId){
       DB.saveProducts(products);
     }
     if(saleCategoryFilter === categoryId) saleCategoryFilter = 'todos';
+    if(invCatSel === categoryId) invCatSel = '';
     toast('Categoría eliminada');
-    openCategoryManager();
+    catFormSalir();
     renderBackgroundIfProducts();
   });
 }
@@ -14927,7 +14966,11 @@ function saveProductForm(productId){
   productFormImage = null;
   closeModal();
   toast(productId ? 'Producto actualizado' : 'Producto agregado');
+  const guardado = productId ? products.find(x => x.id === productId) : products[products.length - 1];
+  const enInv = currentView === 'products' && invMenuPC() && guardado;
+  if(enInv){ invCatSel = guardado.category || UNCATEGORIZED.id; productsSearch = ''; }
   render();
+  if(enInv) invLocalizar(guardado.id);
 }
 
 /* =========================================================

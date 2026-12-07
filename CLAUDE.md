@@ -63,6 +63,15 @@ El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no
   pastillas (`engancharRueda`). No vuelvas a poner escuchas `wheel`/`touchmove` no pasivos en
   `document`. **Agregar/editar producto en PC entra suave** (`vpPfIn` + `vpPfUp`: aparece y la
   foto y los campos suben uno tras otro; al salir se desvanece en .2s).
+- **Después (7 dic, otra vez):** **Editar categoría lleva "Eliminar categoría"** (rojo, debajo de
+  Guardar; en PC y celular). Desde Inventario de PC la hoja de categoría se abre sola
+  (`openCategoryForm(id, true)` → `catFormDesdeInv`): al cerrar, guardar o eliminar regresa a
+  Inventario (`catFormSalir`), no al administrador de categorías; una categoría nueva queda elegida.
+  **Al guardar un producto en Inventario de PC** se elige su categoría y la vista baja hasta él y
+  lo ilumina en azul un momento (`invLocalizar`). **Deslizar más fluido:** `.invm` ya NO lleva
+  `overflow:hidden` (recortar la tarjeta alta con esquinas obligaba a repintarla), renglones con
+  `contain:layout style`, y mientras se desliza `.invm.vp-deslizando` quita `pointer-events`
+  (escucha `scroll` pasiva). No regreses el `overflow:hidden`.
 
 ## BOTONES AZULES Y VERDE VENDOPLUS (7 dic 2026) — manda sobre todo lo de abajo
 El usuario pidió: **todos los botones negros → AZUL de link**, la **letra de los botones más
