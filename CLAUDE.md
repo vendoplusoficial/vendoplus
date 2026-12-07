@@ -18,6 +18,13 @@ El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no
   las mueve), **5 productos por fila**, títulos de categoría 22/800 con "Todos", y el Cobrar del
   pedido vacío va verde lleno (sin transparencia). La `.sale-panel` deja pasar los clics fuera
   de su tarjeta (`pointer-events`): si no, tapaba la campana y al usuario.
+- **Después (mismo día):** el nombre de la sección (`.vp-topname`) va **más chico que VendoPlus**
+  (24/700 vs 31/800). El usuario va en **CÍRCULO** con su foto o el monito (`.av-ico`), **nunca la
+  letra** en PC (en celular sigue la letra). **"<" para regresar** (`#vpBack`, junto al nombre
+  de la sección, en todas): lleva una pila de secciones (`verVista` / `vpRegresar`, usa el mismo
+  `.navbtn` para que Comandas y Stripe abran bien); en Nueva venta sin historial no sale.
+  **Los cuadritos abren una PANTALLA COMPLETA** (`#vpAppsPop`): "VendoPlus | Secciones", la X, y
+  los cuadros centrados de 150px (3 por fila si son 9 o menos). **Ajustes** va centrado a ~920px.
 
 ## BOTONES AZULES Y VERDE VENDOPLUS (7 dic 2026) — manda sobre todo lo de abajo
 El usuario pidió: **todos los botones negros → AZUL de link**, la **letra de los botones más

@@ -4436,7 +4436,7 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
   .topbar .brand{ display:flex; align-items:center; gap:0; min-width:0; }
   .vp-wordmark{ flex:none; font-size:31px; font-weight:800; letter-spacing:-1.3px; color:var(--c-ink); }
   .vp-topsep{ display:block; flex:none; width:1px; height:34px; margin:0 36px; background:var(--c-silver); }
-  .vp-topname{ display:block; min-width:0; font-size:31px; font-weight:800; letter-spacing:-1.1px; color:var(--c-ink);
+  .vp-topname{ display:block; min-width:0; font-size:24px; font-weight:700; letter-spacing:-.6px; color:var(--c-ink);
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   /* Fuera el reloj y el acceso de premium del encabezado (el usuario no quiere
      campanita ni nada al lado del monito): solo queda el usuario. */
@@ -4444,9 +4444,12 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
   /* El monito: simple, sin contorno ni fondo de tarjeta */
   .user-chip, .user-chip.active{ background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; }
   .user-chip .chip-name{ display:none !important; }
-  /* El usuario: cuadrito gris con esquinas redondas (como la captura) */
-  .user-chip .avatar-btn, .topbar .avatar-btn{ width:58px; height:58px; border-radius:16px; background:#F1F3F5; color:#1F2937; }
-  .user-chip .avatar-btn svg{ width:30px; height:30px; }
+  /* El usuario: CÍRCULO gris con su foto, o el monito si no tiene (nunca la letra) */
+  .user-chip .avatar-btn, .topbar .avatar-btn{ width:54px; height:54px; border-radius:50%; background:#F1F3F5; color:#1F2937; }
+  .user-chip .avatar-btn svg{ width:28px; height:28px; }
+  .user-chip .avatar-btn img{ width:100%; height:100%; object-fit:cover; }
+  .topbar .avatar-btn .ini{ display:none; }
+  .topbar .avatar-btn .av-ico{ display:flex; }
   .topbar-right{ gap:18px; }
 
   /* El nombre de la sección ya va en el encabezado de arriba: dentro de la
@@ -5949,7 +5952,7 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 <style id="vp-dock-css">
 /* ===== PC sin barra lateral (7 dic 2026): campana, cuadritos y ruedita =====
    Solo PC. En celular y tablet nada de esto se ve. */
-.vp-bell, .vp-dock-btn, .vp-pop{ display:none; }
+.vp-bell, .vp-dock-btn, .vp-pop, .vp-back, .av-ico{ display:none; }
 /* Venta libre: en celular y tablet solo el lápiz; el texto es de PC */
 .tb-cel{ display:flex; } .tb-libre .tb-pc{ display:none; }
 @media (min-width:1100px), (min-width:900px) and (pointer:fine){
@@ -5979,18 +5982,41 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
   .vp-pop[hidden]{ display:none; }
   @keyframes vpPopIn{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
 
-  /* Secciones: cuadros con icono y nombre */
-  .vp-apps-pop{ left:calc(var(--pc-side) - 14px); bottom:94px; width:452px; padding:16px; }
-  .vp-apps-tit{ font-size:15px; font-weight:700; color:var(--c-ink); margin:2px 6px 12px; }
-  .vp-apps-grid{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; }
-  .vp-app{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; min-height:104px; padding:12px 6px;
+  /* "<" para regresar: junto al nombre de la sección, en todas las pantallas */
+  .topbar .vp-back{ display:flex; flex:none; width:42px; height:42px; margin:0 12px 0 -6px; align-items:center; justify-content:center;
+    border:1px solid #EEF0F3; border-radius:50%; background:#fff; color:#1F2937; cursor:pointer; padding:0; box-shadow:0 1px 3px rgba(17,24,39,.05); }
+  .topbar .vp-back:hover{ background:#F8F9FB; }
+  .topbar .vp-back[hidden]{ display:none; }
+  .topbar .vp-back svg{ width:20px; height:20px; }
+
+  /* Secciones: PANTALLA COMPLETA con los cuadros centrados (no muy grandes) */
+  .vp-apps-pop{ inset:0; border:0; border-radius:0; box-shadow:none; z-index:70; overflow-y:auto; scrollbar-width:none;
+    display:flex; flex-direction:column; padding:26px var(--pc-side) 40px; animation:vpFade var(--dur-base) var(--ease-std); }
+  .vp-apps-pop[hidden]{ display:none; }
+  @keyframes vpFade{ from{ opacity:0; } to{ opacity:1; } }
+  .vp-apps-top{ display:flex; align-items:center; gap:14px; min-height:58px; }
+  .vp-apps-top .vp-wm{ font-size:31px; font-weight:800; letter-spacing:-1.3px; color:var(--c-ink); }
+  .vp-apps-top .vp-sep{ width:1px; height:34px; margin:0 22px; background:var(--c-silver); }
+  .vp-apps-top .vp-nm{ font-size:24px; font-weight:700; letter-spacing:-.6px; color:var(--c-ink); }
+  .vp-apps-x{ margin-left:auto; width:48px; height:48px; border:1px solid #EEF0F3; border-radius:50%; background:#fff; color:#1F2937;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+  .vp-apps-x:hover{ background:#F8F9FB; } .vp-apps-x svg{ width:20px; height:20px; }
+  .vp-apps-mid{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px 0; }
+  .vp-apps-tit{ font-size:15px; font-weight:500; color:#6B7280; margin:0 0 18px; }
+  .vp-apps-grid{ display:grid; grid-template-columns:repeat(4, 150px); gap:16px; justify-content:center; }
+  .vp-app{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:11px; min-height:128px; padding:14px 8px; box-shadow:0 2px 10px rgba(17,24,39,.04);
     border:1px solid #EEF0F3; border-radius:16px; background:#fff; color:var(--c-ink); cursor:pointer; font:500 14px var(--sans, inherit); text-align:center;
     transition:background-color var(--dur-fast) var(--ease-std), border-color var(--dur-fast) var(--ease-std); }
   .vp-app:hover{ background:#F8F9FB; border-color:#E5E7EB; }
   .vp-app.is-on{ background:#F1F3F5; border-color:#E5E7EB; font-weight:700; }
-  .vp-app-ico{ width:44px; height:44px; border-radius:12px; background:#F1F3F5; display:flex; align-items:center; justify-content:center; }
+  .vp-app-ico{ width:50px; height:50px; border-radius:14px; background:#F1F3F5; display:flex; align-items:center; justify-content:center; }
   .vp-app.is-on .vp-app-ico{ background:#fff; }
-  .vp-app-ico svg{ width:24px; height:24px; }
+  .vp-app-ico svg{ width:25px; height:25px; }
+  .vp-app{ font-size:15px; }
+
+  /* Ajustes y el perfil: centrados y a un ancho cómodo (no estirados a toda la pantalla) */
+  body[data-section="account"] #view.view{ padding-left:max(var(--pc-side), calc(50% - 460px)) !important;
+    padding-right:max(var(--pc-side), calc(50% - 460px)) !important; }
 
   /* Notificaciones */
   .vp-notif-pop{ top:calc(var(--topbar-h, 96px) - 8px); right:var(--pc-side); width:400px; max-height:calc(70dvh / var(--z,1)); overflow-y:auto; scrollbar-width:none; padding:8px; }
@@ -14774,8 +14800,9 @@ function paintChrome(){
   const mu = (typeof multiUser === 'function' && multiUser()) ? activeUser() : null;
   if(av){
     const foto = mu ? userPhoto(mu) : (u && u.photo);
+    /* En PC se ve el monito (.av-ico) en lugar de la letra; en celular, la letra */
     av.innerHTML = foto ? `<img src="${foto}" alt="">`
-                        : `<span class="ini">${mu ? userInitials(mu) : initials()}</span>`;
+                        : `<span class="ini">${mu ? userInitials(mu) : initials()}</span><span class="av-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.2" r="3.8"/><path d="M4.8 20.2c.9-3.6 3.8-5.6 7.2-5.6s6.3 2 7.2 5.6"/></svg></span>`;
   }
   const chip = document.getElementById('chipName');
   if(chip){
@@ -31113,12 +31140,14 @@ printTicket = function(venta){
   function appsHTML(){
     apps = navBtns();
     var cur = (typeof currentView !== 'undefined') ? currentView : '';
-    return '<div class="vp-apps-tit">Secciones</div><div class="vp-apps-grid">' + apps.map(function(b, i){
+    return '<div class="vp-apps-top"><span class="vp-wm">VendoPlus</span><span class="vp-sep"></span><span class="vp-nm">Secciones</span>' +
+      '<button type="button" class="vp-apps-x" aria-label="Cerrar" title="Cerrar">' + ico('close') + '</button></div>' +
+      '<div class="vp-apps-mid"><div class="vp-apps-tit">¿A dónde quieres ir?</div><div class="vp-apps-grid" style="grid-template-columns:repeat(' + (apps.length <= 9 ? 3 : 4) + ', 150px)">' + apps.map(function(b, i){
       var on = b.dataset.view === cur || b.classList.contains('active');
       var ic = b.querySelector('.navicon'), lb = b.querySelector('span:last-child');
       return '<button type="button" class="vp-app' + (on ? ' is-on' : '') + '" data-i="' + i + '">' +
         '<span class="vp-app-ico">' + (ic ? ic.innerHTML : '') + '</span><span>' + esc(lb ? lb.textContent : '') + '</span></button>';
-    }).join('') + '</div>';
+    }).join('') + '</div></div>';
   }
   window.vpAppsToggle = function(ev){
     if(ev) ev.stopPropagation();
@@ -31188,6 +31217,7 @@ printTicket = function(venta){
 
   document.addEventListener('click', function(e){
     var t = e.target;
+    if(t.closest && t.closest('#vpAppsPop .vp-apps-x')){ vpPopsClose(); return; }
     var app = t.closest && t.closest('#vpAppsPop .vp-app');
     if(app){ var b = apps[+app.dataset.i]; vpPopsClose(); if(b) b.click(); return; }
     var nt = t.closest && t.closest('#vpNotifPop .vp-nt');
@@ -31196,11 +31226,46 @@ printTicket = function(venta){
   });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape') vpPopsClose(); });
 
-  /* El puntito se revisa al redibujar y cada pocos segundos (pedidos que llegan solos) */
+  /* ---- "<" para regresar a la sección anterior (en todas las pantallas de PC) ----
+     Se apunta cada cambio de sección; al regresar se usa el mismo botón de la sección
+     (así Comandas y Stripe abren como siempre). Sin historial regresa a Nueva venta. */
+  var pila = [], vista = null, regresando = false;
+  function verVista(){
+    var v = (typeof currentView !== 'undefined') ? currentView : null;
+    if(v && v !== vista){
+      if(vista && !regresando){ pila.push(vista); if(pila.length > 30) pila.shift(); }
+      vista = v;
+    }
+    regresando = false;
+    var bk = $('vpBack');
+    if(!bk){
+      var nm = document.querySelector('.topbar .vp-topname');
+      if(nm){
+        bk = document.createElement('button');
+        bk.type = 'button'; bk.id = 'vpBack'; bk.className = 'vp-back no-print';
+        bk.setAttribute('aria-label', 'Regresar'); bk.title = 'Regresar';
+        bk.innerHTML = ico('chevronLeft');
+        bk.onclick = vpRegresar;
+        nm.parentNode.insertBefore(bk, nm);
+      }
+    }
+    if(bk) bk.hidden = (vista === 'sale' && !pila.length);
+  }
+  window.vpRegresar = function(){
+    vpPopsClose();
+    var prev = pila.pop() || 'sale';
+    if(prev === vista) prev = 'sale';
+    regresando = true;
+    var btn = document.querySelector('.bottomnav .navbtn[data-view="' + prev + '"]');
+    try{ if(btn) btn.click(); else goTo(prev); }catch(e){ try{ goTo('sale'); }catch(e2){} }
+  };
+
+  /* El puntito y el "<" se revisan al redibujar; el puntito también cada pocos segundos */
   if(typeof window.render === 'function'){
     var r0 = window.render;
-    window.render = function(){ var x = r0.apply(this, arguments); try{ puntito(); }catch(e){} return x; };
+    window.render = function(){ var x = r0.apply(this, arguments); try{ puntito(); }catch(e){} try{ verVista(); }catch(e){} return x; };
   }
+  setTimeout(function(){ try{ verVista(); }catch(e){} }, 900);
   setInterval(function(){ try{ puntito(); }catch(e){} }, 6000);
   setTimeout(function(){ try{ puntito(); }catch(e){} }, 800);
 
