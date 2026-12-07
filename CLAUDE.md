@@ -41,6 +41,18 @@ El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no
   `cubic-bezier(.2,.8,.2,1)` 280ms, SIN rebote. **Cambio de sección más fluido**: `vpViewFade`
   ahora es 380ms (aparece, sube 14px y crece de .985), y Secciones abre con los cuadros
   apareciendo uno tras otro (`vpAppsToggle`). Sigue sin animación en Safari y en celular.
+- **Con el mouse los botones YA NO se ponen grises ni más oscuros** (el usuario no lo quiere): se
+  borraron los `:hover`/`:active` que cambiaban el fondo (`.btn.*`, `.tool-btn`, `.icon-btn`,
+  campana, cuadritos, `.vp-app`, pastillas, `.acc-row`). La única respuesta al mouse es crecer.
+  No vuelvas a poner fondos de hover.
+- **Inventario en PC = categorías | productos** (como el gestor de menú de Rappi, con el diseño
+  de VendoPlus; `invMenuHTML`, `invCatPick`, `invAddProduct`, estilos `.invm-*` en `vp-dock-css`).
+  Tarjeta "Tu catálogo" con buscador; a la izquierda las categorías (rayita azul en la elegida,
+  numerito, lápiz para editar, "+ Agregar categoría" al final) y a la derecha los productos de la
+  elegida (foto, nombre, precio, interruptor, existencias, editar, borrar y "+ Agregar producto",
+  que ya abre el formulario con esa categoría). Sin productos ni categorías sale **"Sin categoría"**
+  elegida. Al buscar, la derecha muestra los resultados de todas. Reemplaza en PC la tabla del
+  1 dic (que sigue para tablet). En celular nada cambió.
 
 ## BOTONES AZULES Y VERDE VENDOPLUS (7 dic 2026) — manda sobre todo lo de abajo
 El usuario pidió: **todos los botones negros → AZUL de link**, la **letra de los botones más

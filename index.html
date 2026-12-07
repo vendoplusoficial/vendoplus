@@ -441,16 +441,8 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .btn.white{ background:var(--c-white); color:var(--ink); border:1px solid var(--c-silver); box-shadow:var(--elev-1); }
   .btn.primary{ box-shadow:var(--lit), var(--elev-1); }
   .btn:disabled{ opacity:.45; cursor:default; }
-  /* Hover solo con ratón (en pantallas táctiles se quedaría "pegado") */
-  @media (hover:hover) and (pointer:fine){
-    .btn[class="btn"]:not(:disabled):hover, .btn.block[class="btn block"]:not(:disabled):hover{ background-color:#E9ECEF; }
-    .btn.primary:not(:disabled):hover, .btn.whatsapp:not(:disabled):hover{ background:var(--c-graphite-hover) !important; }
-    .btn.dark:not(:disabled):hover{ background:var(--c-graphite-hover); }
-    .btn.white:not(:disabled):hover{ background:var(--c-snow); border-color:var(--hover-border); }
-    .btn.ghost:not(:disabled):hover{ background:var(--hover-bg); }
-    .btn.danger:not(:disabled):hover{ background:#F8E2DD; }
-  }
-  .btn.primary:not(:disabled):active, .btn.whatsapp:not(:disabled):active{ background:var(--c-graphite-press) !important; }
+  /* Con mouse los botones NO cambian de color (ni gris ni más oscuro): lo pidió el usuario.
+     La respuesta al mouse es que crecen suave (vp-hover-css). */
   .btn:focus-visible{ outline:none; box-shadow:var(--focus-ring); }
   .btn svg{ width:16px; height:16px; }
   /* Botón "Cobrar $…" de Cobrar pedido (#btnCobrar): VERDE, el mismo de la palomita de
@@ -3138,10 +3130,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
 
   /* Con mouse: el cursor avisa qué se puede tocar */
   @media (hover:hover) and (pointer:fine){
-    .btn:not(:disabled):hover{ filter:brightness(1.05); }
-    .btn.ghost:not(:disabled):hover, .btn.outline:not(:disabled):hover{ filter:none; background:var(--surface-alt); }
     .navbtn:not(.active):hover{ background:var(--surface-alt); color:var(--ink); }
-    .acc-row:hover, .country-item:hover{ background:var(--surface-alt); }
     .sale-row:hover, .prod-row:hover, .mdi-card:hover, .alert-card:hover, .mdi-home-card:hover,
     .filters-trigger-btn:hover, .user-chip:hover, .catmgr-row:hover{
       border-color:var(--hover-border);
@@ -3155,7 +3144,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     }
     .seg button:not(.active):hover{ color:var(--ink); }
     .cta-home:hover{ transform:translateY(-1px); box-shadow:0 18px 34px rgba(var(--brand-rgb),.38); }
-    .icon-btn:hover, .sheet-close:hover, .sheet-back:hover, .auth-back:hover, .md-hide-btn:hover{ background:#E2E5E9; color:var(--ink); }
+    .icon-btn:hover, .sheet-close:hover, .sheet-back:hover, .auth-back:hover, .md-hide-btn:hover{ color:var(--ink); }
     .qty-btn:not(:disabled):hover{ box-shadow:0 2px 6px rgba(17,24,39,.18); }
     .todo-del:hover{ color:var(--accent-2); }
   }
@@ -4338,7 +4327,6 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .sale-search input{ font-weight:600; font-size:15px; }
 .tool-btn{ width:50px; height:50px; border-radius:14px; border:1px solid var(--c-silver); background:var(--c-white); color:var(--c-ink); box-shadow:var(--elev-1); display:flex; align-items:center; justify-content:center;
   transition:background-color var(--dur-fast) var(--ease-std), transform var(--dur-fast) var(--ease-std); }
-@media (hover:hover) and (pointer:fine){ .tool-btn:hover{ background:#E9ECEF; } }
 .tool-btn:active{ background:var(--c-silver); transform:scale(.97); }
 .chip{ border-radius:999px; font-weight:700; padding:12px 22px; border:1px solid var(--c-silver); background:var(--c-white); color:var(--c-ink);
   transition:background-color var(--dur-fast) var(--ease-std), border-color var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std); }
@@ -5979,7 +5967,6 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
   /* Campana de notificaciones, al lado del usuario, con su puntito rojo */
   .topbar .vp-bell{ display:flex; position:relative; width:52px; height:52px; align-items:center; justify-content:center;
     border:0; border-radius:14px; background:none; color:#1F2937; cursor:pointer; padding:0; }
-  .topbar .vp-bell:hover, .topbar .vp-bell.is-open{ background:#F1F3F5; }
   .topbar .vp-bell svg{ width:30px; height:30px; }
   .vp-bell-dot{ position:absolute; top:10px; right:11px; width:11px; height:11px; border-radius:50%; background:#EF4444; box-shadow:0 0 0 2px #fff; }
   .vp-bell-dot[hidden]{ display:none; }
@@ -5990,7 +5977,6 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
   .vp-dock-btn{ display:flex; position:fixed; bottom:18px; z-index:40; width:64px; height:64px; align-items:center; justify-content:center;
     border:1px solid #EEF0F3; border-radius:18px; background:#fff; color:#1F2937; cursor:pointer; padding:0;
     box-shadow:0 4px 16px rgba(17,24,39,.08); transition:background-color var(--dur-fast) var(--ease-std), transform var(--dur-fast) var(--ease-std); }
-  .vp-dock-btn:hover, .vp-dock-btn.is-open{ background:#F8F9FB; }
   .vp-dock-btn:active{ transform:scale(.96); }
   .vp-dock-btn svg{ width:30px; height:30px; }
   .vp-dock-apps{ left:calc(var(--pc-side) - 14px); }
@@ -6007,7 +5993,6 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
   /* "<" para regresar: junto al nombre de la sección, en todas las pantallas */
   .topbar .vp-back{ display:flex; flex:none; width:42px; height:42px; margin:0 12px 0 -6px; align-items:center; justify-content:center;
     border:1px solid #EEF0F3; border-radius:50%; background:#fff; color:#1F2937; cursor:pointer; padding:0; box-shadow:0 1px 3px rgba(17,24,39,.05); }
-  .topbar .vp-back:hover{ background:#F8F9FB; }
   .topbar .vp-back[hidden]{ display:none; }
   .topbar .vp-back svg{ width:20px; height:20px; }
 
@@ -6018,13 +6003,12 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
   @keyframes vpFade{ from{ opacity:0; } to{ opacity:1; } }
   .vp-apps-x{ position:absolute; top:30px; right:var(--pc-side); width:48px; height:48px; border:1px solid #EEF0F3; border-radius:50%; background:#fff; color:#1F2937;
     display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
-  .vp-apps-x:hover{ background:#F8F9FB; } .vp-apps-x svg{ width:20px; height:20px; }
+  .vp-apps-x svg{ width:20px; height:20px; }
   .vp-apps-mid{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px 0; }
   .vp-apps-grid{ display:grid; grid-template-columns:repeat(4, 150px); gap:16px; justify-content:center; }
   .vp-app{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:11px; min-height:128px; padding:14px 8px; box-shadow:0 2px 10px rgba(17,24,39,.04);
     border:1px solid #EEF0F3; border-radius:16px; background:#fff; color:var(--c-ink); cursor:pointer; font:500 14px var(--sans, inherit); text-align:center;
     transition:background-color var(--dur-fast) var(--ease-std), border-color var(--dur-fast) var(--ease-std); }
-  .vp-app:hover{ background:#F8F9FB; border-color:#E5E7EB; }
   .vp-app-ico{ width:50px; height:50px; border-radius:14px; background:#F1F3F5; display:flex; align-items:center; justify-content:center; }
   .vp-app-ico svg{ width:25px; height:25px; }
   .vp-app{ font-size:15px; }
@@ -6054,6 +6038,47 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
   .vp-nt-empty .vp-nt-ico{ width:52px; height:52px; border-radius:50%; }
   .vp-nt-empty b{ font-size:16px; font-weight:600; color:var(--c-ink); }
   .vp-nt-empty small{ font-size:13.5px; color:#6B7280; }
+}
+
+/* ---- Inventario en PC: categorías | productos (invMenuHTML) ---- */
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
+  .invm{ background:#fff; border:1px solid #EEF0F3; border-radius:18px; box-shadow:0 4px 16px rgba(17,24,39,.05); overflow:hidden; }
+  .invm-head{ display:flex; align-items:center; gap:20px; padding:20px 24px; border-bottom:1px solid #EEF0F3; }
+  .invm-tit{ font-size:19px; font-weight:700; color:var(--c-ink); letter-spacing:-.3px; }
+  .invm-tit span{ font-size:14px; font-weight:500; color:#6B7280; margin-left:8px; letter-spacing:0; }
+  #view .search-box.invm-search{ margin:0 0 0 auto !important; width:min(380px, 40%); height:46px; }
+  .invm-body{ display:grid; grid-template-columns:minmax(260px, 30%) minmax(0,1fr); min-height:calc(56vh / var(--z,1)); }
+  .invm-cats{ border-right:1px solid #EEF0F3; padding:8px 0 16px; }
+  .invm-cat{ position:relative; display:flex; align-items:center; border-bottom:1px solid #F3F4F6; }
+  .invm-cat::before{ content:""; position:absolute; left:0; top:8px; bottom:8px; width:3px; border-radius:0 3px 3px 0; background:transparent; transition:background-color 180ms ease; }
+  .invm-cat.is-on::before{ background:var(--brand); }
+  .invm-cat-btn{ flex:1; min-width:0; display:flex; align-items:center; gap:12px; height:60px; padding:0 8px 0 22px;
+    border:0; background:none; font:500 15.5px var(--sans, inherit); color:#374151; cursor:pointer; text-align:left; }
+  .invm-cat.is-on .invm-cat-btn{ color:var(--c-ink); font-weight:700; }
+  .invm-chev{ display:flex; color:#9CA3AF; transition:transform 220ms cubic-bezier(.2,.8,.2,1), color 180ms ease; }
+  .invm-chev svg{ width:16px; height:16px; }
+  .invm-cat.is-on .invm-chev{ color:var(--brand); transform:translateX(2px); }
+  .invm-cname{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .invm-ccount{ font-size:13px; font-weight:600; color:#6B7280; min-width:26px; height:24px; padding:0 8px; border-radius:999px; border:1px solid #EEF0F3; display:inline-flex; align-items:center; justify-content:center; }
+  .invm-ico{ flex:none; width:38px; height:38px; margin-right:10px; border:0; background:none; border-radius:10px; color:#6B7280; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .invm-ico svg{ width:19px; height:19px; }
+  .invm-ico:hover{ color:var(--c-ink); }
+  .invm-add{ display:inline-flex; align-items:center; gap:8px; margin:14px 22px 0; padding:8px 0; border:0; background:none;
+    font:600 15px var(--sans, inherit); color:var(--brand); cursor:pointer; }
+  .invm-add svg{ width:17px; height:17px; }
+  .invm-prods{ padding:8px 0 16px; min-width:0; }
+  .invm-ptit{ padding:16px 24px 12px; font-size:13px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; color:#6B7280; }
+  .invm-prod{ display:flex; align-items:center; gap:16px; padding:12px 16px 12px 24px; border-bottom:1px solid #F3F4F6; }
+  .invm-prod.is-off .invm-ph, .invm-prod.is-off .invm-pinfo{ opacity:.5; }
+  .invm-ph{ flex:none; width:56px; height:56px; border-radius:12px; overflow:hidden; background:#F3F4F6; display:flex; align-items:center; justify-content:center; }
+  .invm-ph img{ width:100%; height:100%; object-fit:cover; }
+  .invm-ph svg{ width:24px; height:24px; }
+  .invm-pinfo{ flex:1; min-width:0; }
+  .invm-pname{ font-size:16px; font-weight:600; color:var(--c-ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .invm-pmeta{ margin-top:3px; font-size:14px; font-weight:500; color:#6B7280; font-variant-numeric:tabular-nums; }
+  .invm-st.low{ color:#B7791F; } .invm-st.out{ color:#DC2626; }
+  .invm-prod .switch{ margin:0 8px; }
+  .invm-empty{ padding:22px 24px 4px; font-size:15px; color:#6B7280; }
 }
 </style>
 <style id="nav-rail-css">
@@ -6281,7 +6306,6 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
   body[data-section="sale"] .sale-tools .tool-btn{ flex:none; width:60px; height:60px; border:1px solid var(--c-silver); border-radius:14px;
     background:var(--c-white); box-shadow:var(--elev-1); color:#3F4654; }
   body[data-section="sale"] .sale-tools .tool-btn svg{ width:24px; height:24px; }
-  body[data-section="sale"] .sale-tools .tool-btn:hover{ background:#F8F9FB; }
   body[data-section="sale"] .sale-tools .vp-floor-placeholder{ visibility:hidden; }
   body[data-section="sale"] .sale-tools .tb-libre{ width:auto; padding:0 22px; gap:10px;
     font:600 15.5px var(--sans, inherit); color:var(--c-ink); }
@@ -6303,7 +6327,6 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
     color:#1F2937 !important; font-size:15.5px; font-weight:500; text-align:center; cursor:pointer;
   }
   #view .chip-row.sticky-index::-webkit-scrollbar{ display:none; }
-  #view .chip-row.sticky-index .chip:hover{ background:var(--c-snow) !important; }
   #view .chip-row.sticky-index .chip.active{ color:var(--c-ink) !important; font-weight:700;
     border-color:#D7DBE1 !important; background:var(--c-white) !important; }
   #view .chip-row.sticky-index .chip .chip-n{ display:none !important; }
@@ -13691,6 +13714,8 @@ function renderProducts(){
 
   const q = productsSearch.trim();
   const shown = q ? products.filter(p => saleMatches(p, q)) : products;
+  /* PC: categorías a la izquierda y los productos de la elegida a la derecha (lo pidió el usuario) */
+  if(invMenuPC()) return head + invMenuHTML(products, categories, shown, q, puedeEditar);
 
   return `
     ${head}
@@ -13768,6 +13793,98 @@ function renderProducts(){
       `;
     })()}
   `;
+}
+
+/* ---------- Inventario en PC: categorías | productos ----------
+   Como el gestor de menú de las apps de delivery, con el diseño de VendoPlus:
+   a la izquierda la lista de categorías ("+ Agregar categoría" al final) y a la
+   derecha los productos de la elegida ("+ Agregar producto" al final). Sin
+   productos ni categorías sale "Sin categoría" elegida. Solo PC. */
+let invCatSel = '';
+function invMenuPC(){
+  try{ return !!(window.matchMedia && matchMedia('(min-width:1100px), (min-width:900px) and (pointer:fine)').matches); }catch(e){ return false; }
+}
+function invCatPick(id){ invCatSel = id; productsSearch = ''; render(); try{ document.getElementById('view').scrollTop = 0; }catch(e){} }
+function invAddProduct(){
+  if(invCatSel && invCatSel !== UNCATEGORIZED.id) rememberProductCategory(invCatSel);
+  openProductForm();
+}
+function invMenuHTML(products, categories, shown, q, puedeEditar){
+  const huerfanos = products.filter(p => !categories.some(c => c.id === p.category));
+  const cats = categories.slice();
+  if(huerfanos.length || !cats.length) cats.push(UNCATEGORIZED);
+  if(!cats.some(c => c.id === invCatSel)) invCatSel = cats[0].id;
+  const cuantos = c => (c.id === UNCATEGORIZED.id ? huerfanos : products.filter(p => p.category === c.id)).length;
+  const sel = cats.find(c => c.id === invCatSel);
+  const lista = q ? shown : (sel.id === UNCATEGORIZED.id ? huerfanos : products.filter(p => p.category === sel.id));
+
+  const catRow = c => `
+    <div class="invm-cat ${!q && c.id === invCatSel ? 'is-on' : ''}">
+      <button type="button" class="invm-cat-btn" onclick="invCatPick('${c.id}')">
+        <span class="invm-chev">${icon('chevronRight')}</span>
+        <span class="invm-cname">${escapeHtml(c.name)}</span>
+        <span class="invm-ccount">${cuantos(c)}</span>
+      </button>
+      ${(puedeEditar && c.id !== UNCATEGORIZED.id) ? `<button type="button" class="invm-ico" title="Editar categoría" aria-label="Editar categoría" onclick="openCategoryForm('${c.id}')">${icon('edit')}</button>` : ''}
+    </div>`;
+
+  const prodRow = p => {
+    const cat = categories.find(c => c.id === p.category) || UNCATEGORIZED;
+    const st = stockInfo(p);
+    const precio = hasSizes(p) ? 'Desde ' + formatMoney(Math.min.apply(null, p.sizes.map(z => z.price))) : formatMoney(p.price);
+    return `
+    <div class="invm-prod ${p.active ? '' : 'is-off'}" data-pid="${p.id}">
+      <div class="invm-ph">${p.image ? `<img src="${vpThumb(p.image)}" alt="" ${vpImgA(vpThumb(p.image))}>` : `<span style="color:${cat.color}">${icon('plate')}</span>`}</div>
+      <div class="invm-pinfo">
+        <div class="invm-pname">${escapeHtml(p.name)}</div>
+        <div class="invm-pmeta">${precio}${q ? ' · ' + escapeHtml(cat.name) : ''}${st.control ? ` · <span class="invm-st ${st.level}">${fmtStock(p, st.stock)} en stock</span>` : ''}</div>
+      </div>
+      ${puedeEditar ? `
+        <label class="switch" title="${p.active ? 'Activo' : 'Inactivo'}">
+          <input type="checkbox" ${p.active ? 'checked' : ''} onchange="toggleProductActive('${p.id}', this.checked)">
+          <span class="track"></span>
+        </label>
+        ${st.control ? `<button type="button" class="invm-ico" title="Existencias" onclick="openStockForm('${p.id}')">${icon('boxes')}</button>` : '<span class="invm-ico" aria-hidden="true"></span>'}
+        <button type="button" class="invm-ico" title="Editar" onclick="openProductForm('${p.id}')">${icon('edit')}</button>
+        <button type="button" class="invm-ico" title="Eliminar" onclick="deleteProduct('${p.id}')">${icon('trash')}</button>
+      ` : (p.active ? '' : '<span class="tag cancel">Inactivo</span>')}
+    </div>`;
+  };
+
+  return `
+    ${puedeEditar ? `
+      <div class="fab-row" style="gap:8px; margin-top:4px;">
+        <button class="btn ghost" onclick="openCategoryManager()">${icon('tag')} Categorías</button>
+        <button class="btn primary" onclick="invAddProduct()">${icon('plus')} Nuevo producto</button>
+      </div>` : `
+      <div class="alert-card" style="margin:4px 0 16px;">
+        <span class="alert-ico">${icon('key')}</span>
+        <span class="alert-txt">
+          <span class="alert-title">Solo puedes consultar</span>
+          <span class="alert-sub">Los productos y las existencias los administran el Dueño y el Administrador.</span>
+        </span>
+      </div>`}
+    <div class="invm">
+      <div class="invm-head">
+        <div class="invm-tit">Tu catálogo <span>${products.length} producto${products.length === 1 ? '' : 's'}</span></div>
+        <div class="search-box invm-search">
+          <span>${icon('search')}</span>
+          <input type="text" id="productsSearch" placeholder="Buscar producto" value="${escapeHtml(productsSearch)}" oninput="onProductsSearch(this.value)">
+        </div>
+      </div>
+      <div class="invm-body">
+        <div class="invm-cats">
+          ${cats.map(catRow).join('')}
+          ${puedeEditar ? `<button type="button" class="invm-add" onclick="openCategoryForm()">${icon('plus')} Agregar categoría</button>` : ''}
+        </div>
+        <div class="invm-prods">
+          <div class="invm-ptit">${q ? `Resultados de “${escapeHtml(q)}”` : escapeHtml(sel.name)}</div>
+          ${lista.map(prodRow).join('')}
+          ${(!lista.length) ? `<div class="invm-empty">${q ? 'No hay productos que coincidan.' : 'Todavía no hay productos en esta categoría.'}</div>` : ''}
+          ${(puedeEditar && !q) ? `<button type="button" class="invm-add" onclick="invAddProduct()">${icon('plus')} Agregar producto</button>` : ''}
+        </div>
+      </div>
+    </div>`;
 }
 
 function renderProdRow(p, cat){
