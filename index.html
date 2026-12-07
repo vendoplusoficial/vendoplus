@@ -14323,7 +14323,7 @@ function openCategoryForm(categoryId, desdeInv){
       <div class="field-hint" style="color:var(--ink-soft);">Identifica la categoría en tus ventas y en tu catálogo.</div>
     </div>
     <button class="btn ${editing ? 'white' : 'primary'} block" onclick="saveCategoryForm('${editing ? editing.id : ''}')">${editing ? 'Guardar cambios' : 'Crear categoría'}</button>
-    ${editing ? `<button class="btn block cf-del" style="margin-top:10px; background:#DC2626; color:#fff; border-color:#DC2626;" onclick="deleteCategory('${editing.id}')">${icon('trash')} Eliminar categoría</button>` : ''}
+    ${editing ? `<button class="btn white block cf-del" style="margin-top:10px;" onclick="deleteCategory('${editing.id}')"><span style="display:inline-flex; color:#DC2626;">${icon('trash')}</span> Eliminar categoría</button>` : ''}
   `;
   openModal(html, { dismissible:true, sheetClass:'vp-media' });
 }

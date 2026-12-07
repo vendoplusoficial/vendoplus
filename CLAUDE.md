@@ -76,7 +76,8 @@ El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no
   llega hasta abajo y **categorías y productos tienen cada uno su propio scroll** (como Nueva
   venta: `.app` a la altura de la pantalla con `:has(.invm)`). Al redibujar se conserva dónde iba
   cada columna; al elegir otra categoría los productos empiezan arriba (`invProdsArriba`).
-  **"Eliminar categoría" va ROJO LLENO `#DC2626` con letra blanca** (`.cf-del`).
+  **"Eliminar categoría" va BLANCO como "Guardar cambios"** (`.btn.white.cf-del`), solo el botecito
+  en rojo. Se probó rojo lleno y al usuario le pareció feo; tampoco quiere las letras en rojo.
 
 ## BOTONES AZULES Y VERDE VENDOPLUS (7 dic 2026) — manda sobre todo lo de abajo
 El usuario pidió: **todos los botones negros → AZUL de link**, la **letra de los botones más
