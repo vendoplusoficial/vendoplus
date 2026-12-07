@@ -5994,23 +5994,16 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
     display:flex; flex-direction:column; padding:26px var(--pc-side) 40px; animation:vpFade var(--dur-base) var(--ease-std); }
   .vp-apps-pop[hidden]{ display:none; }
   @keyframes vpFade{ from{ opacity:0; } to{ opacity:1; } }
-  .vp-apps-top{ display:flex; align-items:center; gap:14px; min-height:58px; }
-  .vp-apps-top .vp-wm{ font-size:31px; font-weight:800; letter-spacing:-1.3px; color:var(--c-ink); }
-  .vp-apps-top .vp-sep{ width:1px; height:34px; margin:0 22px; background:var(--c-silver); }
-  .vp-apps-top .vp-nm{ font-size:24px; font-weight:700; letter-spacing:-.6px; color:var(--c-ink); }
-  .vp-apps-x{ margin-left:auto; width:48px; height:48px; border:1px solid #EEF0F3; border-radius:50%; background:#fff; color:#1F2937;
+  .vp-apps-x{ position:absolute; top:30px; right:var(--pc-side); width:48px; height:48px; border:1px solid #EEF0F3; border-radius:50%; background:#fff; color:#1F2937;
     display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
   .vp-apps-x:hover{ background:#F8F9FB; } .vp-apps-x svg{ width:20px; height:20px; }
   .vp-apps-mid{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px 0; }
-  .vp-apps-tit{ font-size:15px; font-weight:500; color:#6B7280; margin:0 0 18px; }
   .vp-apps-grid{ display:grid; grid-template-columns:repeat(4, 150px); gap:16px; justify-content:center; }
   .vp-app{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:11px; min-height:128px; padding:14px 8px; box-shadow:0 2px 10px rgba(17,24,39,.04);
     border:1px solid #EEF0F3; border-radius:16px; background:#fff; color:var(--c-ink); cursor:pointer; font:500 14px var(--sans, inherit); text-align:center;
     transition:background-color var(--dur-fast) var(--ease-std), border-color var(--dur-fast) var(--ease-std); }
   .vp-app:hover{ background:#F8F9FB; border-color:#E5E7EB; }
-  .vp-app.is-on{ background:#F1F3F5; border-color:#E5E7EB; font-weight:700; }
   .vp-app-ico{ width:50px; height:50px; border-radius:14px; background:#F1F3F5; display:flex; align-items:center; justify-content:center; }
-  .vp-app.is-on .vp-app-ico{ background:#fff; }
   .vp-app-ico svg{ width:25px; height:25px; }
   .vp-app{ font-size:15px; }
 
@@ -31139,13 +31132,10 @@ printTicket = function(venta){
   }
   function appsHTML(){
     apps = navBtns();
-    var cur = (typeof currentView !== 'undefined') ? currentView : '';
-    return '<div class="vp-apps-top"><span class="vp-wm">VendoPlus</span><span class="vp-sep"></span><span class="vp-nm">Secciones</span>' +
-      '<button type="button" class="vp-apps-x" aria-label="Cerrar" title="Cerrar">' + ico('close') + '</button></div>' +
-      '<div class="vp-apps-mid"><div class="vp-apps-tit">¿A dónde quieres ir?</div><div class="vp-apps-grid" style="grid-template-columns:repeat(' + (apps.length <= 9 ? 3 : 4) + ', 150px)">' + apps.map(function(b, i){
-      var on = b.dataset.view === cur || b.classList.contains('active');
+    return '<button type="button" class="vp-apps-x" aria-label="Cerrar" title="Cerrar">' + ico('close') + '</button>' +
+      '<div class="vp-apps-mid"><div class="vp-apps-grid" style="grid-template-columns:repeat(' + (apps.length <= 9 ? 3 : 4) + ', 150px)">' + apps.map(function(b, i){
       var ic = b.querySelector('.navicon'), lb = b.querySelector('span:last-child');
-      return '<button type="button" class="vp-app' + (on ? ' is-on' : '') + '" data-i="' + i + '">' +
+      return '<button type="button" class="vp-app" data-i="' + i + '">' +
         '<span class="vp-app-ico">' + (ic ? ic.innerHTML : '') + '</span><span>' + esc(lb ? lb.textContent : '') + '</span></button>';
     }).join('') + '</div></div>';
   }
@@ -31226,17 +31216,10 @@ printTicket = function(venta){
   });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape') vpPopsClose(); });
 
-  /* ---- "<" para regresar a la sección anterior (en todas las pantallas de PC) ----
-     Se apunta cada cambio de sección; al regresar se usa el mismo botón de la sección
-     (así Comandas y Stripe abren como siempre). Sin historial regresa a Nueva venta. */
-  var pila = [], vista = null, regresando = false;
+  /* ---- "<" para regresar: SIEMPRE a Nueva venta (lo pidió el usuario), desde cualquier
+     sección. En Nueva venta no se ve. ---- */
   function verVista(){
-    var v = (typeof currentView !== 'undefined') ? currentView : null;
-    if(v && v !== vista){
-      if(vista && !regresando){ pila.push(vista); if(pila.length > 30) pila.shift(); }
-      vista = v;
-    }
-    regresando = false;
+    var vista = (typeof currentView !== 'undefined') ? currentView : null;
     var bk = $('vpBack');
     if(!bk){
       var nm = document.querySelector('.topbar .vp-topname');
@@ -31249,15 +31232,12 @@ printTicket = function(venta){
         nm.parentNode.insertBefore(bk, nm);
       }
     }
-    if(bk) bk.hidden = (vista === 'sale' && !pila.length);
+    if(bk) bk.hidden = (vista === 'sale');
   }
   window.vpRegresar = function(){
     vpPopsClose();
-    var prev = pila.pop() || 'sale';
-    if(prev === vista) prev = 'sale';
-    regresando = true;
-    var btn = document.querySelector('.bottomnav .navbtn[data-view="' + prev + '"]');
-    try{ if(btn) btn.click(); else goTo(prev); }catch(e){ try{ goTo('sale'); }catch(e2){} }
+    var btn = document.querySelector('.bottomnav .navbtn[data-view="sale"]');
+    try{ if(btn) btn.click(); else goTo('sale'); }catch(e){ try{ goTo('sale'); }catch(e2){} }
   };
 
   /* El puntito y el "<" se revisan al redibujar; el puntito también cada pocos segundos */

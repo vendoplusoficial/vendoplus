@@ -25,6 +25,10 @@ El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no
   `.navbtn` para que Comandas y Stripe abran bien); en Nueva venta sin historial no sale.
   **Los cuadritos abren una PANTALLA COMPLETA** (`#vpAppsPop`): "VendoPlus | Secciones", la X, y
   los cuadros centrados de 150px (3 por fila si son 9 o menos). **Ajustes** va centrado a ~920px.
+- **Después (mismo día, otra vez):** el **"<" SIEMPRE regresa a Nueva venta**, esté donde esté
+  (ya no hay pila de secciones; en Nueva venta no sale). La pantalla de **Secciones** ya NO lleva
+  "VendoPlus | Secciones" ni "¿A dónde quieres ir?": solo la X arriba a la derecha y los cuadros,
+  y **ninguno se marca en gris** (se quitó `.vp-app.is-on`).
 
 ## BOTONES AZULES Y VERDE VENDOPLUS (7 dic 2026) — manda sobre todo lo de abajo
 El usuario pidió: **todos los botones negros → AZUL de link**, la **letra de los botones más
