@@ -85,13 +85,14 @@ El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no
   a la pastilla. **Stripe en PC (ya enlazado) abre DIRECTO las finanzas** (`stAbrir` →
   `stOpenFinanzas`), sin la portada de las dos tarjetas; en celular sigue la portada.
 - **Pagos de Stripe en PC (7 dic):** UNA sola columna; cada pago es un renglón a todo lo ancho
-  (pedido, fecha y hora, tarjeta, estado, monto, flechita) y al tocarlo **se despliega** con el
-  detalle (día completo, hora, cobrado, devuelto, queda para ti, tarjeta, estado, pedido, número de
-  pago en Stripe) y el botón blanco "Devolver pago" (`stFinPagoPC`, `stFinAbrirPago`,
-  `stFin.abierto`, clases `.stp-pc*`). En celular los renglones siguen igual (tocar = devolver).
-  **El detalle FLOTA ENCIMA** de los pagos de abajo (tarjeta blanca con sombra, `position:absolute`),
-  NO los empuja: el usuario no quiere que se despliegue. Si no cabe abajo se abre hacia arriba
-  (`.arriba`); se cierra tocando fuera, con Esc o al deslizar la lista.
+  (pedido, fecha y hora, tarjeta, estado, monto, flechita). **Al tocarlo se abre a PANTALLA
+  COMPLETA** (`stFinPagoFull` / `stFinPagoCerrar`, `#stpFull`, clases `.stpf*`): "<" arriba a la
+  izquierda, a la izquierda el monto grande con fecha y tarjeta, a la derecha tarjetas de Pago,
+  Fecha, **Pedido de la Tienda digital** (cliente, teléfono, servicio y productos, si el pedido
+  con ese código está en `MDI`) y Stripe; **"Devolver pago" (blanco) abajo a la derecha**. Se
+  probó desplegarlo abajo y flotando encima, y el usuario pidió pantalla completa. Atrás del
+  navegador y Esc la cierran sin cerrar Stripe (el popstate de finanzas revisa `history.state.stf`).
+  En celular los renglones siguen igual (tocar = devolver).
 
 ## BOTONES AZULES Y VERDE VENDOPLUS (7 dic 2026) — manda sobre todo lo de abajo
 El usuario pidió: **todos los botones negros → AZUL de link**, la **letra de los botones más

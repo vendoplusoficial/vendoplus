@@ -5630,8 +5630,7 @@ body.stf-abierta{ overflow:hidden; }
   /* Pagos en PC (7 dic 2026): UNA sola columna; cada pago es un renglón a todo lo ancho con
      su información repartida hacia la derecha, y al tocarlo se despliega con el detalle. */
   .stf-col-b .stf-lista{ display:flex; flex-direction:column; }
-  .stp-pc{ position:relative; border-bottom:1px solid #F1F3F5; }
-  .stp-pc.is-open{ z-index:6; }
+  .stp-pc{ border-bottom:1px solid #F1F3F5; }
   .stp-pc:last-child{ border-bottom:0; }
   .stp-pc-row{ display:grid; grid-template-columns:36px minmax(160px,1.4fr) minmax(150px,1fr) minmax(130px,.9fr) minmax(110px,.8fr) minmax(100px,.7fr) 24px;
     align-items:center; gap:16px; width:100%; padding:14px 8px; border:0; background:none; font:inherit; text-align:left; color:inherit; cursor:pointer; border-radius:10px; }
@@ -5642,23 +5641,39 @@ body.stf-abierta{ overflow:hidden; }
   .stp-pc-c > span:not(.stf-pill){ font-size:14px; font-weight:500; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .stp-pc-monto{ text-align:right; align-items:flex-end; }
   .stp-pc-monto b{ font-size:16px; font-weight:700; font-variant-numeric:tabular-nums; }
-  .stp-pc-chev{ display:flex; color:#9CA3AF; transition:transform 240ms cubic-bezier(.2,.8,.2,1); }
+  .stp-pc-chev{ display:flex; color:#9CA3AF; }
   .stp-pc-chev svg{ width:16px; height:16px; }
-  .stp-pc.is-open .stp-pc-chev{ color:var(--ink); }
-  /* El detalle flota ENCIMA de los pagos de abajo (no los empuja); si no cabe abajo, se abre
-     hacia arriba (.arriba). Se cierra tocando fuera o con Esc. */
-  .stp-pc-det{ position:absolute; left:52px; right:8px; top:calc(100% - 6px); visibility:hidden; opacity:0; transform:translateY(-6px);
-    transition:opacity 200ms ease, transform 240ms cubic-bezier(.2,.8,.2,1), visibility 0s linear 240ms; }
-  .stp-pc.arriba .stp-pc-det{ top:auto; bottom:calc(100% - 6px); transform:translateY(6px); }
-  .stp-pc.is-open .stp-pc-det{ visibility:visible; opacity:1; transform:none; transition:opacity 200ms ease, transform 240ms cubic-bezier(.2,.8,.2,1); }
-  .stp-pc-in{ margin:0; padding:16px 18px; border:1px solid #EEF0F3; border-radius:12px; background:#fff;
-    box-shadow:0 4px 14px rgba(17,24,39,.06), 0 24px 60px -16px rgba(17,24,39,.22);
-    display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:14px 20px; }
-  .stp-pc-in div small{ display:block; font-size:11.5px; font-weight:600; letter-spacing:.2px; color:var(--ink-soft); }
-  .stp-pc-in div b{ display:block; margin-top:4px; font-size:14px; font-weight:600; color:var(--ink); word-break:break-word; font-variant-numeric:tabular-nums; }
-  .stp-pc-acts{ grid-column:1 / -1; display:flex; justify-content:flex-end; gap:10px; padding-top:4px; }
-  .stp-pc-acts .btn{ min-height:40px; padding:0 18px; }
-  @media (prefers-reduced-motion:reduce){ .stp-pc-det, .stp-pc-chev{ transition:none; } }
+  /* Detalle del pago a PANTALLA COMPLETA (lo pidió el usuario): "<" arriba a la izquierda y
+     "Devolver pago" abajo a la derecha. */
+  .stpf{ position:fixed; inset:0; z-index:460; display:flex; flex-direction:column; background:#F8F9FB;
+    opacity:0; transform:translateY(10px); transition:opacity .22s ease, transform .28s cubic-bezier(.2,.8,.2,1); }
+  .stpf.on{ opacity:1; transform:none; }
+  .stpf-top{ flex:none; zoom:var(--z,1); background:#fff; border-bottom:1px solid #F1F3F5; padding:14px var(--pc-side, 28px); display:flex; align-items:center; gap:12px; }
+  .stpf-top h1{ margin:0; font-size:20px; font-weight:800; letter-spacing:-.2px; color:var(--ink); }
+  .stpf-scroll{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+  .stpf-body{ zoom:var(--z,1); padding:28px var(--pc-side, 28px) 120px; display:grid; grid-template-columns:minmax(300px, 380px) minmax(0,1fr); gap:22px; align-items:start; }
+  .stpf-card{ background:#fff; border:1px solid #EEF0F3; border-radius:16px; padding:22px 24px; }
+  .stpf-card + .stpf-card{ margin-top:18px; }
+  .stpf-hero small{ display:block; font-size:13px; font-weight:600; color:var(--ink-soft); }
+  .stpf-hero b{ display:block; margin:6px 0 10px; font-size:40px; font-weight:800; letter-spacing:-1px; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .stpf-hero p{ margin:12px 0 0; font-size:14px; line-height:1.5; color:var(--ink-soft); }
+  .stpf-hero .stpf-card-ico{ display:flex; align-items:center; gap:12px; margin-top:18px; padding-top:16px; border-top:1px solid #F1F3F5; font-size:14.5px; font-weight:600; color:var(--ink); }
+  .stpf-hero .stpf-card-ico .stf-ico{ margin:0; }
+  .stpf-h{ margin:0 0 14px; font-size:13px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; color:var(--ink-soft); }
+  .stpf-g{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:18px 22px; }
+  .stpf-g div small{ display:block; font-size:12px; font-weight:600; color:var(--ink-soft); }
+  .stpf-g div b{ display:block; margin-top:4px; font-size:15px; font-weight:600; color:var(--ink); word-break:break-word; font-variant-numeric:tabular-nums; }
+  .stpf-lines{ display:flex; flex-direction:column; }
+  .stpf-line{ display:flex; align-items:baseline; gap:12px; padding:10px 0; border-bottom:1px solid #F3F4F6; font-size:14.5px; color:var(--ink); }
+  .stpf-line:last-child{ border-bottom:0; }
+  .stpf-line i{ font-style:normal; font-weight:700; min-width:34px; color:var(--ink-soft); }
+  .stpf-line span{ flex:1; min-width:0; }
+  .stpf-line b{ font-weight:600; font-variant-numeric:tabular-nums; }
+  .stpf-line.tot{ border-top:1px solid #E5E7EB; border-bottom:0; margin-top:4px; padding-top:12px; font-weight:700; }
+  .stpf-nota{ margin:0; font-size:14px; color:var(--ink-soft); }
+  .stpf-foot{ position:fixed; right:var(--pc-side, 28px); bottom:24px; zoom:var(--z,1); display:flex; gap:10px; }
+  .stpf-foot .btn{ min-height:48px; padding:0 22px; box-shadow:0 4px 16px rgba(17,24,39,.08); }
+  @media (prefers-reduced-motion:reduce){ .stpf{ transition:none; transform:none; } }
 }
 .stf{ transition:opacity .2s ease; }
 .stf.cargando{ opacity:.55; pointer-events:none; }
@@ -22545,7 +22560,7 @@ function stOpenFinanzas(){
   try{ history.pushState({ stf:1 }, ''); }catch(e){}
   if(!stOpenFinanzas.on){
     stOpenFinanzas.on = true;
-    window.addEventListener('popstate', () => { if(document.getElementById('stfPage')) stCerrarFinanzas(true); });
+    window.addEventListener('popstate', () => { if(document.getElementById('stfPage') && !(history.state && history.state.stf)) stCerrarFinanzas(true); });
     document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.getElementById('stfPage') && !document.querySelector('#confirm-layer .modal-overlay')) stCerrarFinanzas(); });
   }
   if(stFinEstado() === 'ok') stFinCargar();
@@ -22662,23 +22677,15 @@ function stFinListaHTML(d){
           }).join('') : `<p class="stf-vacio">Aún no hay movimientos.</p>`;
         })();
 }
-/* PC: un pago = un renglón ancho (pedido, fecha, tarjeta, estado, monto) que al tocarlo
-   se despliega con su detalle y, si se puede, el botón para devolverlo. */
+/* PC: un pago = un renglón ancho (pedido, fecha, tarjeta, estado, monto); al tocarlo se abre
+   su detalle a PANTALLA COMPLETA (stFinPagoFull). */
 function stFinPagoPC(c){
-  const puede = c.status === 'succeeded' && !c.refunded && !c.disputed && (c.amount - c.refunded_amount) > 0.004;
-  const abierto = stFin.abierto === c.id;
   const nombre = c.code ? 'Pedido ' + c.code : (c.description || 'Pago con tarjeta');
   const marca = c.card ? String(c.card.brand || '').replace(/^./, x => x.toUpperCase()) : '';
-  const d = new Date(c.created * 1000);
-  let dia = '', hora = '';
-  try{
-    dia = d.toLocaleDateString('es-MX', { weekday:'long', day:'numeric', month:'long', year:'numeric' }).replace(/^./, x => x.toUpperCase());
-    hora = d.toLocaleTimeString('es-MX', { hour:'numeric', minute:'2-digit' });
-  }catch(e){}
-  const estado = stFinPill(c).replace(/<[^>]+>/g, '');
-  const dato = (t, v) => `<div><small>${t}</small><b>${v}</b></div>`;
-  return `<div class="stp-pc ${abierto ? 'is-open' : ''}" data-id="${c.id}">
-    <button type="button" class="stp-pc-row" onclick="stFinAbrirPago('${c.id}')" aria-expanded="${abierto}">
+  let hora = '';
+  try{ hora = new Date(c.created * 1000).toLocaleTimeString('es-MX', { hour:'numeric', minute:'2-digit' }); }catch(e){}
+  return `<div class="stp-pc">
+    <button type="button" class="stp-pc-row" onclick="stFinPagoFull('${c.id}')">
       <span class="stf-ico">${icon('card')}</span>
       <span class="stp-pc-c"><b>${escapeHtml(nombre)}</b><small>Pago con tarjeta</small></span>
       <span class="stp-pc-c"><span>${stFinFecha(c.created)}</span><small>${escapeHtml(hora)}</small></span>
@@ -22687,43 +22694,117 @@ function stFinPagoPC(c){
       <span class="stp-pc-c stp-pc-monto"><b>${formatMoney(c.amount)}</b>${c.refunded_amount > 0 ? `<small>Devuelto ${formatMoney(c.refunded_amount)}</small>` : ''}</span>
       <span class="stp-pc-chev">${icon('chevronRight')}</span>
     </button>
-    <div class="stp-pc-det"><div><div class="stp-pc-in">
-      ${dato('Día de la transacción', escapeHtml(dia))}
-      ${dato('Hora', escapeHtml(hora))}
-      ${dato('Monto cobrado', formatMoney(c.amount))}
-      ${dato('Devuelto al cliente', formatMoney(c.refunded_amount || 0))}
-      ${dato('Queda para ti', formatMoney(Math.max(0, c.amount - (c.refunded_amount || 0))))}
-      ${dato('Tarjeta', c.card ? escapeHtml(marca) + ' terminación ' + escapeHtml(c.card.last4 || '') : '—')}
-      ${dato('Estado', escapeHtml(estado))}
-      ${dato('Pedido', escapeHtml(c.code || '—'))}
-      ${c.description ? dato('Descripción', escapeHtml(c.description)) : ''}
-      ${dato('Número de pago en Stripe', escapeHtml(c.id))}
-      ${puede ? `<div class="stp-pc-acts"><button type="button" class="btn white" onclick="stFinDevolver('${c.id}')">${icon('undo')} Devolver pago</button></div>` : ''}
-    </div></div></div>
   </div>`;
 }
-function stFinAbrirPago(id){
-  stFin.abierto = stFin.abierto === id ? '' : id;
-  const lista = document.querySelector('#stfPage .stf-lista');
-  document.querySelectorAll('#stfPage .stp-pc').forEach(el => {
-    const on = el.dataset.id === stFin.abierto;
-    if(on && lista){
-      /* ¿Cabe abajo? Si no, se abre hacia arriba */
-      const det = el.querySelector('.stp-pc-det');
-      const r = el.getBoundingClientRect(), l = lista.getBoundingClientRect();
-      const alto = det ? det.getBoundingClientRect().height : 0;
-      el.classList.toggle('arriba', r.bottom + alto > l.bottom && r.top - alto > l.top);
-    }
-    el.classList.toggle('is-open', on);
-    const b = el.querySelector('.stp-pc-row'); if(b) b.setAttribute('aria-expanded', on);
-  });
-  if(!stFinAbrirPago.on){
-    stFinAbrirPago.on = true;
-    const cerrar = () => { if(stFin.abierto) stFinAbrirPago(stFin.abierto); };
-    document.addEventListener('pointerdown', e => { if(stFin.abierto && !(e.target.closest && e.target.closest('.stp-pc.is-open, #confirm-layer'))) cerrar(); }, true);
-    document.addEventListener('keydown', e => { if(e.key === 'Escape' && stFin.abierto && !document.querySelector('#confirm-layer .modal-overlay')){ e.stopPropagation(); cerrar(); } }, true);
-    document.addEventListener('scroll', e => { if(stFin.abierto && e.target && e.target.classList && e.target.classList.contains('stf-lista')) cerrar(); }, { passive:true, capture:true });
+function stFinPagoFullHTML(c){
+  const puede = c.status === 'succeeded' && !c.refunded && !c.disputed && (c.amount - c.refunded_amount) > 0.004;
+  const nombre = c.code ? 'Pedido ' + c.code : (c.description || 'Pago con tarjeta');
+  const marca = c.card ? String(c.card.brand || '').replace(/^./, x => x.toUpperCase()) : '';
+  const d = new Date(c.created * 1000);
+  let dia = '', hora = '';
+  try{
+    dia = d.toLocaleDateString('es-MX', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+    hora = d.toLocaleTimeString('es-MX', { hour:'numeric', minute:'2-digit' });
+  }catch(e){}
+  const dias = Math.floor((Date.now() - d.getTime()) / 86400000);
+  const hace = dias <= 0 ? 'Hoy' : dias === 1 ? 'Ayer' : 'Hace ' + dias + ' días';
+  const estado = stFinPill(c).replace(/<[^>]+>/g, '');
+  const dato = (t, v) => `<div><small>${t}</small><b>${v}</b></div>`;
+  /* El pedido de la Tienda digital con ese número (si está en este aparato): cliente y productos */
+  let o = null;
+  try{ if(c.code && typeof MDI !== 'undefined') o = MDI.all().find(x => x.code === c.code) || null; }catch(e){}
+  const cl = (o && o.customer) || {};
+  const svc = cl.service && typeof MD_SERVICES !== 'undefined' && MD_SERVICES[cl.service] ? MD_SERVICES[cl.service].label : '';
+  const lineas = (o && o.lines) || [];
+  const pedidoHTML = o ? `
+      <div class="stpf-card">
+        <h3 class="stpf-h">Pedido de la Tienda digital</h3>
+        <div class="stpf-g" style="margin-bottom:16px;">
+          ${dato('Cliente', escapeHtml(cl.name || 'Sin nombre'))}
+          ${cl.phone ? dato('Teléfono', escapeHtml(cl.phone)) : ''}
+          ${svc ? dato('Tipo de servicio', escapeHtml(svc)) : ''}
+        </div>
+        ${lineas.length ? `<div class="stpf-lines">
+          ${lineas.map(l => `<div class="stpf-line"><i>${fmtNum(l.qty)}×</i><span>${escapeHtml(String(l.name || '').replace(/\s*\(EJEMPLO[^)]*\)/, ''))}</span><b>${formatMoney(round2((l.price || 0) * (l.qty || 0)))}</b></div>`).join('')}
+          <div class="stpf-line tot"><span>Total del pedido</span><b>${formatMoney(mdiOrderTotal(o))}</b></div>
+        </div>` : ''}
+      </div>` : (c.code ? `<div class="stpf-card"><h3 class="stpf-h">Pedido de la Tienda digital</h3><p class="stpf-nota">El pedido ${escapeHtml(c.code)} no está guardado en este aparato, por eso no vemos sus productos.</p></div>` : '');
+  return `
+    <div class="stpf-top">
+      <button type="button" class="stf-atras" onclick="stFinPagoCerrar()" aria-label="Regresar">${icon('chevronLeft')}</button>
+      <h1>${escapeHtml(nombre)}</h1>${stFinPill(c)}
+    </div>
+    <div class="stpf-scroll"><div class="stpf-body">
+      <div class="stpf-card stpf-hero">
+        <small>Monto cobrado</small>
+        <b>${formatMoney(c.amount)}</b>
+        ${stFinPill(c)}
+        <p>${escapeHtml(dia.replace(/^./, x => x.toUpperCase()))} a las ${escapeHtml(hora)}</p>
+        ${c.card ? `<div class="stpf-card-ico"><span class="stf-ico">${icon('card')}</span>${escapeHtml(marca)} terminación ${escapeHtml(c.card.last4 || '')}</div>` : ''}
+      </div>
+      <div>
+        <div class="stpf-card">
+          <h3 class="stpf-h">Pago</h3>
+          <div class="stpf-g">
+            ${dato('Monto cobrado', formatMoney(c.amount))}
+            ${dato('Devuelto al cliente', formatMoney(c.refunded_amount || 0))}
+            ${dato('Queda para ti', formatMoney(Math.max(0, c.amount - (c.refunded_amount || 0))))}
+            ${dato('Estado', escapeHtml(estado))}
+            ${dato('Método de pago', c.card ? 'Tarjeta ' + escapeHtml(marca) : 'Tarjeta')}
+            ${dato('Moneda', 'Pesos mexicanos (MXN)')}
+          </div>
+        </div>
+        <div class="stpf-card">
+          <h3 class="stpf-h">Fecha</h3>
+          <div class="stpf-g">
+            ${dato('Día de la transacción', escapeHtml(dia.replace(/^./, x => x.toUpperCase())))}
+            ${dato('Hora', escapeHtml(hora))}
+            ${dato('Hace cuánto', hace)}
+          </div>
+        </div>
+        ${pedidoHTML}
+        <div class="stpf-card">
+          <h3 class="stpf-h">Stripe</h3>
+          <div class="stpf-g">
+            ${dato('Número de pago', escapeHtml(c.id))}
+            ${dato('Pedido', escapeHtml(c.code || '—'))}
+            ${dato('Origen', 'Tienda digital')}
+          </div>
+        </div>
+      </div>
+    </div></div>
+    ${puede ? `<div class="stpf-foot"><button type="button" class="btn white" onclick="stFinDevolver('${c.id}')">${icon('undo')} Devolver pago</button></div>` : ''}`;
+}
+function stFinPagoFull(id){
+  const c = ((stFin.data && stFin.data.charges) || []).find(x => x.id === id); if(!c) return;
+  stFin.abierto = id;
+  let pg = document.getElementById('stpFull');
+  const nueva = !pg;
+  if(nueva){
+    pg = document.createElement('div'); pg.id = 'stpFull'; pg.className = 'stpf';
+    pg.setAttribute('role', 'dialog'); pg.setAttribute('aria-modal', 'true');
+    document.body.appendChild(pg);
   }
+  pg.setAttribute('aria-label', c.code ? 'Pedido ' + c.code : 'Pago con tarjeta');
+  pg.innerHTML = stFinPagoFullHTML(c);
+  if(nueva){
+    requestAnimationFrame(() => pg.classList.add('on'));
+    try{ history.pushState({ stp:1 }, ''); }catch(e){}
+  }
+  if(!stFinPagoFull.on){
+    stFinPagoFull.on = true;
+    window.addEventListener('popstate', () => { if(document.getElementById('stpFull')) stFinPagoCerrar(true); });
+    document.addEventListener('keydown', e => {
+      if(e.key === 'Escape' && document.getElementById('stpFull') && !document.querySelector('#confirm-layer .modal-overlay')){ e.stopImmediatePropagation(); stFinPagoCerrar(); }
+    }, true);
+  }
+}
+function stFinPagoCerrar(desdeAtras){
+  const pg = document.getElementById('stpFull'); if(!pg) return;
+  stFin.abierto = '';
+  pg.classList.remove('on');
+  setTimeout(() => pg.remove(), 220);
+  if(!desdeAtras){ try{ if(history.state && history.state.stp) history.back(); }catch(e){} }
 }
 function stFinBuscarToggle(){
   stFin.buscar = !stFin.buscar;
@@ -22818,6 +22899,7 @@ function stFinPaint(primera){
   const pg = document.getElementById('stfPage'); if(!pg) return;   /* ya la cerró */
   const clase = 'stf ' + (stFin.cargando && d ? 'cargando' : '');
   const body = pg.querySelector('.stf');
+  try{ if(stFin.abierto && document.getElementById('stpFull') && d) stFinPagoFull(stFin.abierto); }catch(e){}
   if(!primera && body){ body.className = clase; body.innerHTML = cuerpo; return; }
   pg.innerHTML = `
     <div class="stf-top"><div class="stf-top-in">
