@@ -1,5 +1,24 @@
 # Notas para Claude (VendoPlus)
 
+## PC SIN BARRA LATERAL (7 dic 2026, captura del usuario) — manda sobre todo lo de abajo
+El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no cambian):
+- **Ya no hay barra lateral en PC** (`.bottomnav{display:none}`, `.app` de una columna:
+  `"topbar" "view"`). Las secciones se abren con el **botón de cuadritos abajo a la izquierda**
+  (`#vpDockApps` → `#vpAppsPop`, cuadros de 3 en 3 armados con los MISMOS `.navbtn` de la barra,
+  respetando los escondidos y su orden) y **Ajustes con la ruedita abajo a la derecha**
+  (`#vpDockGear`). Script `vp-dock`, estilos `vp-dock-css`.
+- **Aire a los lados**: `--pc-side` (5vw / zoom) en encabezado, pantalla, pedido y botones de abajo.
+  `--pc-dock` (96px) es el espacio que se les deja libre abajo.
+- **Campana de notificaciones** (`#vpBell`, junto al usuario, puntito rojo) → `#vpNotifPop`:
+  pedidos nuevos de la Tienda digital (`mdiCounts`), corte de caja pendiente (`cashIsStale`),
+  productos agotados y con poco stock (`stockInfo`). El puntito se revisa al redibujar y cada 6 s.
+- El usuario va en **cuadrito gris de esquinas redondas** (58px, `#F1F3F5`).
+- **Nueva venta**: "Venta libre" con etiqueta y texto dentro del buscador (`.tb-libre`; en celular
+  sigue el lápiz solo), **pastillas en UN renglón que se desliza de lado** (la ruedita del mouse
+  las mueve), **5 productos por fila**, títulos de categoría 22/800 con "Todos", y el Cobrar del
+  pedido vacío va verde lleno (sin transparencia). La `.sale-panel` deja pasar los clics fuera
+  de su tarjeta (`pointer-events`): si no, tapaba la campana y al usuario.
+
 ## BOTONES AZULES Y VERDE VENDOPLUS (7 dic 2026) — manda sobre todo lo de abajo
 El usuario pidió: **todos los botones negros → AZUL de link**, la **letra de los botones más
 delgada** y **los verdes oscuros → los verdes de antes de VendoPlus**. PC, tablet y Android.

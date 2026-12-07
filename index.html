@@ -4403,16 +4403,14 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 
 /* ===================== PC (>=1100px): menú lateral ancho ===================== */
 @media (min-width:1100px), (min-width:900px) and (pointer:fine){
-  /* El encabezado va arriba de TODO (a lo ancho) y el menú lateral empieza
-     debajo de él: "VendoPlus | Nueva venta" y el monito en la misma fila. */
-  .app{ grid-template-columns:260px 1fr; grid-template-areas:"topbar topbar" "nav view"; }
-  .bottomnav{ padding:4px 14px 22px; gap:4px; }
-  .navbtn{ flex-direction:row !important; justify-content:flex-start; gap:15px; padding:12px 14px !important; }
-  .navbtn .navicon{ margin:0 !important; }
-  .navbtn span:last-child{ font-size:15px !important; font-weight:500; white-space:nowrap; text-align:left; }
-  .navbtn[data-view="sale"]{ justify-content:flex-start; padding:12px 14px !important; }
-  .navbtn[data-view="sale"] span:last-child{ font-size:15px !important; }
-  .topbar{ padding:24px 34px 20px; } .view{ padding:2px 34px 60px; }
+  /* PC SIN BARRA LATERAL (7 dic 2026, captura del usuario): el encabezado arriba y la
+     pantalla debajo, con AIRE A LOS LADOS (--pc-side). Las secciones se abren con el botón
+     de cuadritos de abajo a la izquierda (.vp-dock-apps) y Ajustes con la ruedita de abajo
+     a la derecha. --pc-dock es el alto que se le deja libre a esos dos botones. */
+  :root{ --pc-side:calc(5vw / var(--z,1)); --pc-dock:96px; }
+  .app{ grid-template-columns:minmax(0,1fr); grid-template-areas:"topbar" "view"; }
+  .bottomnav{ display:none !important; }
+  .topbar{ padding:26px var(--pc-side) 18px; } .view{ padding:2px var(--pc-side) calc(var(--pc-dock) + 24px); }
   h1.page-title{ font-size:30px; }
   .sale-tools{ max-width:none; }
 }
@@ -4436,8 +4434,8 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
   /* ---- Encabezado: VendoPlus | Sección ............ monito ---- */
   .topbar{ align-items:center; }
   .topbar .brand{ display:flex; align-items:center; gap:0; min-width:0; }
-  .vp-wordmark{ flex:none; width:226px; font-size:31px; font-weight:800; letter-spacing:-1.3px; color:var(--c-ink); }
-  .vp-topsep{ display:block; flex:none; width:1px; height:34px; margin:0 22px 0 0; background:var(--c-silver); }
+  .vp-wordmark{ flex:none; font-size:31px; font-weight:800; letter-spacing:-1.3px; color:var(--c-ink); }
+  .vp-topsep{ display:block; flex:none; width:1px; height:34px; margin:0 36px; background:var(--c-silver); }
   .vp-topname{ display:block; min-width:0; font-size:31px; font-weight:800; letter-spacing:-1.1px; color:var(--c-ink);
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   /* Fuera el reloj y el acceso de premium del encabezado (el usuario no quiere
@@ -4446,22 +4444,11 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
   /* El monito: simple, sin contorno ni fondo de tarjeta */
   .user-chip, .user-chip.active{ background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; }
   .user-chip .chip-name{ display:none !important; }
-  .user-chip .avatar-btn, .topbar .avatar-btn{ width:46px; height:46px; background:#E8EAEE; color:#8E939C; }
+  /* El usuario: cuadrito gris con esquinas redondas (como la captura) */
+  .user-chip .avatar-btn, .topbar .avatar-btn{ width:58px; height:58px; border-radius:16px; background:#F1F3F5; color:#1F2937; }
   .user-chip .avatar-btn svg{ width:30px; height:30px; }
+  .topbar-right{ gap:18px; }
 
-  /* ---- Menú lateral: blanco, sin raya divisoria, lo elegido en gris perla ---- */
-  .bottomnav{ background:var(--c-white) !important; box-shadow:none !important;
-    top:var(--topbar-h, 88px); height:calc((100dvh / var(--z,1)) - var(--topbar-h, 88px)); }
-  .navbtn{ border-radius:12px !important; color:var(--c-ink) !important; }
-  .navbtn .navicon{ width:24px; height:24px; }
-  .navbtn .navicon svg{ width:23px; height:23px; stroke-width:1.7; }
-  .navbtn span:last-child{ font-weight:500; }
-  .navbtn:hover{ background:#F6F7F9 !important; }
-  .navbtn[data-view="sale"]:not(.active){ background:none !important; color:var(--c-ink) !important; box-shadow:none !important; }
-  .navbtn.active, .navbtn.active:hover,
-  .navbtn[data-view="sale"].active, .navbtn[data-view="sale"].active:hover{ background:var(--c-pearl) !important; color:var(--c-ink) !important; box-shadow:none !important; }
-  .navbtn.active span:last-child{ font-weight:700; }
-  .navbtn.active .navicon svg{ stroke-width:2; }
   /* El nombre de la sección ya va en el encabezado de arriba: dentro de la
      pantalla ya no se repite (como en la referencia del usuario). */
   #view > h1.page-title, #view > p.page-sub{ display:none !important; }
@@ -5268,7 +5255,9 @@ body[data-section="account"] #view .acc-ico svg{ color:#6B7280 !important; }
   /* El relleno de arriba lo deja empezar debajo del encabezado (no es una
      columna que suba hasta el borde de la pantalla). */
   body.sale-panel-on .sale-panel{ display:block; position:fixed; top:0; right:0; bottom:0; z-index:30;
-    padding:calc(var(--topbar-h, 88px) - 6px) 22px 22px 0; }
+    padding:calc(var(--topbar-h, 88px) - 6px) var(--pc-side) var(--pc-dock) 0; pointer-events:none; }
+  /* Solo la tarjeta recibe clics: el relleno de arriba no debe tapar la campana ni al usuario */
+  body.sale-panel-on .sale-panel > *{ pointer-events:auto; }
   .sp-card{ height:100%; background:var(--c-white); border:1px solid var(--c-silver); border-radius:16px;
     box-shadow:var(--elev-1); padding:20px 20px 20px; display:flex; flex-direction:column; overflow:hidden; }
   .sale-panel .sp-card{ padding:20px; }
@@ -5326,7 +5315,7 @@ body[data-section="account"] #view .acc-ico svg{ color:#6B7280 !important; }
   .sp-empty-tot b{ font-weight:800; }
   .sp-empty-foot .btn.primary{ height:60px; border-radius:14px !important; font-size:18.5px; font-weight:600;
     background:#16C15B; color:#fff; box-shadow:none; }
-  .sp-empty-foot .btn.primary:disabled{ opacity:.35; cursor:default; }
+  .sp-empty-foot .btn.primary:disabled{ opacity:1; cursor:default; }
   /* En PC las pastillas FILTRAN: la copia de las categorías que se pegaba arriba al bajar
      salía como una franja blanca vacía con una raya. En PC no va. */
   body.sale-panel-on .topbar-index{ display:none !important; }
@@ -5403,8 +5392,8 @@ body[data-section="account"] #view .acc-ico svg{ color:#6B7280 !important; }
   .dm, .dm-cartbar, #dmLayer, #dmGhost, .dm-toast{ zoom:1 !important; }
   .dm{ min-height:100dvh; }
   body.sale-panel-on .app{ padding-right:0; }
-  body.sale-panel-on .sale-panel{ width:410px; }
-  body.sale-panel-on #view.view{ padding-right:434px; }
+  body.sale-panel-on .sale-panel{ width:calc(410px + var(--pc-side)); }
+  body.sale-panel-on #view.view{ padding-right:calc(434px + var(--pc-side)); }
 }
 /* ===== Barra lateral: "Mi cuenta" hasta abajo, arriba del botón para cerrar ===== */
 @media (min-width:700px){
@@ -5957,6 +5946,75 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 <!-- Estilos de la app: van TODOS al principio para que la primera imagen ya salga
      con el diseño final (antes estaban al final y por un instante se veía el diseño
      anterior). Si agregas estilos, ponlos aquí o en el <head>, nunca al final. -->
+<style id="vp-dock-css">
+/* ===== PC sin barra lateral (7 dic 2026): campana, cuadritos y ruedita =====
+   Solo PC. En celular y tablet nada de esto se ve. */
+.vp-bell, .vp-dock-btn, .vp-pop{ display:none; }
+/* Venta libre: en celular y tablet solo el lápiz; el texto es de PC */
+.tb-cel{ display:flex; } .tb-libre .tb-pc{ display:none; }
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
+  /* Campana de notificaciones, al lado del usuario, con su puntito rojo */
+  .topbar .vp-bell{ display:flex; position:relative; width:52px; height:52px; align-items:center; justify-content:center;
+    border:0; border-radius:14px; background:none; color:#1F2937; cursor:pointer; padding:0; }
+  .topbar .vp-bell:hover, .topbar .vp-bell.is-open{ background:#F1F3F5; }
+  .topbar .vp-bell svg{ width:30px; height:30px; }
+  .vp-bell-dot{ position:absolute; top:10px; right:11px; width:11px; height:11px; border-radius:50%; background:#EF4444; box-shadow:0 0 0 2px #fff; }
+  .vp-bell-dot[hidden]{ display:none; }
+
+  /* Los dos botones de abajo: cuadrito blanco con sombrita */
+  .vp-dock-btn{ display:flex; position:fixed; bottom:18px; z-index:40; width:64px; height:64px; align-items:center; justify-content:center;
+    border:1px solid #EEF0F3; border-radius:18px; background:#fff; color:#1F2937; cursor:pointer; padding:0;
+    box-shadow:0 4px 16px rgba(17,24,39,.08); transition:background-color var(--dur-fast) var(--ease-std), transform var(--dur-fast) var(--ease-std); }
+  .vp-dock-btn:hover, .vp-dock-btn.is-open{ background:#F8F9FB; }
+  .vp-dock-btn:active{ transform:scale(.96); }
+  .vp-dock-btn svg{ width:30px; height:30px; }
+  .vp-dock-apps{ left:calc(var(--pc-side) - 14px); }
+  .vp-dock-gear{ right:calc(var(--pc-side) - 14px); }
+  body.dm-mode .vp-dock-btn, body:has(.vp-pf) .vp-dock-btn, body:has(.fs-marker) .vp-dock-btn, body.auth-open .vp-dock-btn,
+  body.auth-open .topbar .vp-bell{ display:none !important; }
+
+  /* Ventanitas que salen de los botones */
+  .vp-pop{ display:block; position:fixed; z-index:62; background:#fff; border:1px solid #EEF0F3; border-radius:20px;
+    box-shadow:0 4px 14px rgba(17,24,39,.06), 0 24px 60px -16px rgba(17,24,39,.22); animation:vpPopIn var(--dur-base) var(--ease-std); }
+  .vp-pop[hidden]{ display:none; }
+  @keyframes vpPopIn{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
+
+  /* Secciones: cuadros con icono y nombre */
+  .vp-apps-pop{ left:calc(var(--pc-side) - 14px); bottom:94px; width:452px; padding:16px; }
+  .vp-apps-tit{ font-size:15px; font-weight:700; color:var(--c-ink); margin:2px 6px 12px; }
+  .vp-apps-grid{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; }
+  .vp-app{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; min-height:104px; padding:12px 6px;
+    border:1px solid #EEF0F3; border-radius:16px; background:#fff; color:var(--c-ink); cursor:pointer; font:500 14px var(--sans, inherit); text-align:center;
+    transition:background-color var(--dur-fast) var(--ease-std), border-color var(--dur-fast) var(--ease-std); }
+  .vp-app:hover{ background:#F8F9FB; border-color:#E5E7EB; }
+  .vp-app.is-on{ background:#F1F3F5; border-color:#E5E7EB; font-weight:700; }
+  .vp-app-ico{ width:44px; height:44px; border-radius:12px; background:#F1F3F5; display:flex; align-items:center; justify-content:center; }
+  .vp-app.is-on .vp-app-ico{ background:#fff; }
+  .vp-app-ico svg{ width:24px; height:24px; }
+
+  /* Notificaciones */
+  .vp-notif-pop{ top:calc(var(--topbar-h, 96px) - 8px); right:var(--pc-side); width:400px; max-height:calc(70dvh / var(--z,1)); overflow-y:auto; scrollbar-width:none; padding:8px; }
+  .vp-notif-pop::-webkit-scrollbar{ display:none; }
+  .vp-nt-head{ display:flex; align-items:center; justify-content:space-between; padding:10px 12px 8px; }
+  .vp-nt-head b{ font-size:17px; font-weight:800; color:var(--c-ink); }
+  .vp-nt-head span{ font-size:13px; font-weight:500; color:#6B7280; }
+  .vp-nt{ display:flex; align-items:center; gap:12px; width:100%; padding:12px; border:0; border-radius:14px; background:none; cursor:pointer; text-align:left; font:inherit; color:inherit; }
+  .vp-nt:hover{ background:#F8F9FB; }
+  .vp-nt-ico{ flex:none; width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; background:#F1F3F5; color:#1F2937; }
+  .vp-nt-ico svg{ width:21px; height:21px; }
+  .vp-nt-ico.warn{ background:var(--warning-bg); color:var(--warning); }
+  .vp-nt-ico.bad{ background:var(--danger-bg); color:var(--danger); }
+  .vp-nt-ico.blue{ background:#E8F0FE; color:#1A73E8; }
+  .vp-nt-txt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .vp-nt-txt b{ font-size:15px; font-weight:600; color:var(--c-ink); }
+  .vp-nt-txt small{ font-size:13px; font-weight:400; color:#6B7280; line-height:1.35; }
+  .vp-nt-chev{ flex:none; color:#9CA3AF; } .vp-nt-chev svg{ width:16px; height:16px; }
+  .vp-nt-empty{ display:flex; flex-direction:column; align-items:center; gap:8px; padding:30px 16px 34px; text-align:center; }
+  .vp-nt-empty .vp-nt-ico{ width:52px; height:52px; border-radius:50%; }
+  .vp-nt-empty b{ font-size:16px; font-weight:600; color:var(--c-ink); }
+  .vp-nt-empty small{ font-size:13.5px; color:#6B7280; }
+}
+</style>
 <style id="nav-rail-css">
 /* Barra lateral mínima (solo iconos). Al abrir las 3 rayitas se ensancha con suavidad y los iconos no se mueven. */
 .nav-burger{ display:none; }
@@ -6185,19 +6243,28 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
     background:none; box-shadow:none; color:#3F4654; }
   body[data-section="sale"] .sale-tools .tool-btn svg{ width:23px; height:23px; }
   body[data-section="sale"] .sale-tools .tool-btn:hover{ background:var(--c-pearl); }
+  /* "Venta libre" con su etiqueta y una rayita que la separa del código de barras */
+  body[data-section="sale"] .sale-tools .tb-libre{ width:auto; height:44px; padding:0 18px; gap:10px; margin-left:12px;
+    border:1px solid var(--c-silver); border-radius:999px; font:600 15.5px var(--sans, inherit); color:var(--c-ink); position:relative; }
+  body[data-section="sale"] .sale-tools .tb-libre::before{ content:""; position:absolute; left:-13px; top:9px; bottom:9px; width:1px; background:var(--c-silver); }
+  body[data-section="sale"] .sale-tools .tb-libre svg{ width:20px; height:20px; }
+  body[data-section="sale"] .sale-tools .tb-libre .tb-pc{ display:inline-flex; align-items:center; gap:10px; }
+  body[data-section="sale"] .sale-tools .tb-libre .tb-cel{ display:none; }
 
   /* ---- Categorías: pastillas en un renglón (la elegida, en negritas) ---- */
-  #view .chip-row.sticky-index{ display:flex !important; flex-wrap:wrap; gap:12px; overflow:visible !important;
+  #view .chip-row.sticky-index{ display:flex !important; flex-wrap:nowrap !important; gap:14px; overflow-x:auto !important; overflow-y:hidden !important;
+    scrollbar-width:none; overscroll-behavior-x:contain;
     margin:0 0 24px !important; padding:0 !important; background:none !important; box-shadow:none !important;
     border:0 !important; position:static !important; }
   #view .chip-row.sticky-index .chip,
   #view .chip-row.sticky-index .chip:hover, #view .chip-row.sticky-index .chip:focus,
   #view .chip-row.sticky-index .chip:active, #view .chip-row.sticky-index .chip.active{
-    min-width:0; height:50px; padding:0 26px; border-radius:999px !important;
+    flex:none; min-width:0; height:52px; padding:0 24px; border-radius:999px !important;
     flex-direction:row; align-items:center; justify-content:center; gap:0; white-space:nowrap;
     background:var(--c-white) !important; border:1px solid var(--c-silver) !important; box-shadow:none !important;
-    color:#6B7280 !important; font-size:16px; font-weight:500; text-align:center; cursor:pointer;
+    color:#1F2937 !important; font-size:15.5px; font-weight:500; text-align:center; cursor:pointer;
   }
+  #view .chip-row.sticky-index::-webkit-scrollbar{ display:none; }
   #view .chip-row.sticky-index .chip:hover{ background:var(--c-snow) !important; }
   #view .chip-row.sticky-index .chip.active{ color:var(--c-ink) !important; font-weight:700;
     border-color:#D7DBE1 !important; background:var(--c-white) !important; }
@@ -6211,25 +6278,25 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
   body[data-section="sale"] .sale-sec.is-todos{ margin:0 0 26px; }
   body[data-section="sale"] .sale-sec.is-todos .sale-sec-head{ display:flex !important; align-items:center; gap:8px; margin:0 0 14px; }
   body[data-section="sale"] .sale-sec.is-todos .sale-sec-ico{ display:none; }
-  body[data-section="sale"] .sale-sec.is-todos .sale-sec-name{ font-size:19px; font-weight:700; color:var(--c-ink); margin:0; }
-  body[data-section="sale"] .sale-sec.is-todos .sale-sec-count{ font-size:13px; font-weight:500; color:#6B7280; background:var(--c-pearl); border-radius:999px; padding:2px 9px; }
+  body[data-section="sale"] .sale-sec.is-todos .sale-sec-name{ font-size:22px; font-weight:800; letter-spacing:-.3px; color:var(--c-ink); margin:0; }
+  body[data-section="sale"] .sale-sec.is-todos .sale-sec-count{ font-size:13px; font-weight:700; color:var(--c-ink); background:var(--c-pearl); border-radius:999px; padding:2px 9px; }
 
   /* ---- Solo se deslizan los PRODUCTOS (7 dic 2026): la página no se mueve; el
      encabezado, el menú y el pedido se quedan quietos, y el buscador y las
      categorías se quedan pegados arriba mientras los productos pasan debajo. ---- */
   body[data-section="sale"] .app{ height:calc(100dvh / var(--z,1)); min-height:0 !important; overflow:hidden;
-    grid-template-rows:auto minmax(0,1fr); }
+    grid-template-rows:auto minmax(0,1fr); padding-bottom:var(--pc-dock); }
   body[data-section="sale"] #view.view{ min-height:0; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain;
-    scrollbar-width:none; padding-bottom:28px; }
+    scrollbar-width:none; padding-bottom:4px; }
   body[data-section="sale"] #view.view::-webkit-scrollbar{ display:none; }
   body[data-section="sale"] .sale-tools{ position:sticky; top:0; z-index:4; box-shadow:var(--elev-1), 0 -12px 0 12px #fff; }
   body[data-section="sale"] #view .chip-row.sticky-index{ position:sticky !important; top:82px !important; z-index:3;
     background:#fff !important; margin:0 0 4px !important; padding:0 0 20px !important; box-shadow:0 -20px 0 #fff !important; }
 
   /* ---- Productos: 4 por fila, foto arriba, nombre y precio debajo ---- */
-  body[data-section="sale"] .product-grid{ grid-template-columns:repeat(4, minmax(0,1fr)) !important; gap:16px !important; padding-bottom:24px; }
-  body[data-section="sale"] .product-card{ background:var(--c-white); border:1px solid var(--c-silver) !important;
-    border-radius:14px !important; box-shadow:var(--elev-1) !important; overflow:hidden;
+  body[data-section="sale"] .product-grid{ grid-template-columns:repeat(5, minmax(0,1fr)) !important; gap:18px !important; padding-bottom:6px; }
+  body[data-section="sale"] .product-card{ background:var(--c-white); border:1px solid #EEF0F3 !important;
+    border-radius:18px !important; box-shadow:0 2px 10px rgba(17,24,39,.05) !important; overflow:hidden;
     display:grid !important; box-sizing:border-box; aspect-ratio:auto;
     grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto auto; }
   body[data-section="sale"] .product-card:hover{ transform:none; box-shadow:var(--elev-2) !important; }
@@ -6826,6 +6893,7 @@ html{ -webkit-text-size-adjust:100%; }
     <div class="topbar-right">
       <button type="button" class="vp-top-prem" id="topPremium" data-view="premium" onclick="goTo('premium')" aria-label="Funciones premium" title="Funciones premium"><span class="vp-top-prem-ico"></span></button>
       <div class="topbar-clock" id="clock"></div>
+      <button type="button" class="vp-bell" id="vpBell" onclick="vpNotifToggle(event)" aria-label="Notificaciones" title="Notificaciones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a6 6 0 1 1 12 0c0 3.2.8 5 1.6 6H4.4C5.2 15 6 13.2 6 10Z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg><i class="vp-bell-dot" hidden></i></button>
       <button class="user-chip" id="userChip" onclick="vpChipClick()" aria-label="Mi cuenta">
         <span class="avatar-btn" id="avatarBtn"></span>
         <span class="chip-name" id="chipName"></span>
@@ -6848,6 +6916,12 @@ html{ -webkit-text-size-adjust:100%; }
     <button class="navbtn nav-pc nav-2l st-nav" data-view="apps" data-icon="truck" onclick="if(window.VPApps) VPApps.abrir()"><span class="navicon"></span><span>Apps de delivery</span></button>
     <button class="navbtn" data-view="account" data-icon="gear" onclick="goTo('account')"><span class="navicon"></span><span>Ajustes</span></button>
   </nav>
+
+  <!-- PC: botón de las secciones (cuadritos) abajo a la izquierda y Ajustes abajo a la derecha -->
+  <button type="button" class="vp-dock-btn vp-dock-apps no-print" id="vpDockApps" onclick="vpAppsToggle(event)" aria-label="Secciones" title="Secciones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></button>
+  <button type="button" class="vp-dock-btn vp-dock-gear no-print" id="vpDockGear" onclick="vpPopsClose(); goTo('account')" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  <div class="vp-pop vp-apps-pop no-print" id="vpAppsPop" hidden></div>
+  <div class="vp-pop vp-notif-pop no-print" id="vpNotifPop" hidden></div>
 </div>
 
 <div id="modal-layer"></div>
@@ -8628,7 +8702,7 @@ function renderSale(){
         ${q ? `<button class="search-clear" onclick="clearSaleSearch()" aria-label="Borrar búsqueda">${icon('close')}</button>` : ''}
       </div>
       <button class="tool-btn" onclick="openScanner()" title="Escanear con la cámara" aria-label="Escanear con la cámara">${icon('barcode')}</button>
-      <button class="tool-btn" onclick="openCustomItem()" title="Venta libre (F8)" aria-label="Venta libre">${icon('pen')}</button>
+      <button class="tool-btn tb-libre" onclick="openCustomItem()" title="Venta libre (F8)" aria-label="Venta libre"><span class="tb-cel">${icon('pen')}</span><span class="tb-pc">${icon('tag')}Venta libre</span></button>
       ${window.VPMesas?.quickButton() || ''}
     </div>
     ${typeof parkedBarHTML === 'function' ? parkedBarHTML() : ''}
@@ -31000,6 +31074,145 @@ printTicket = function(venta){
   function acomodar(){ poner(!mqPC.matches, false); }
   acomodar();
   try{ mqPC.addEventListener('change', acomodar); }catch(e){ try{ mqPC.addListener(acomodar); }catch(e2){} }
+})();
+</script>
+<script id="vp-dock">
+/* =========================================================
+   PC SIN BARRA LATERAL (7 dic 2026, captura del usuario)
+   - Cuadritos (abajo a la izquierda): abre las secciones en cuadros. Se arman
+     con los mismos botones de la barra (.bottomnav), así respetan lo que esté
+     escondido (Comandas, Stripe, Apps de delivery…) y su orden.
+   - Ruedita (abajo a la derecha): Ajustes.
+   - Campana (arriba, junto al usuario): notificaciones con su puntito rojo.
+   - Las categorías de Nueva venta van en un renglón: la ruedita del mouse las
+     desliza de lado.
+========================================================= */
+(function(){
+  var mqPC = window.matchMedia('(min-width:1100px), (min-width:900px) and (pointer:fine)');
+  function $(id){ return document.getElementById(id); }
+  function ico(n){ try{ return icon(n); }catch(e){ return ''; } }
+  function esc(t){ try{ return escapeHtml(String(t)); }catch(e){ return String(t); } }
+
+  window.vpPopsClose = function(){
+    ['vpAppsPop', 'vpNotifPop'].forEach(function(id){ var e = $(id); if(e) e.hidden = true; });
+    var a = $('vpDockApps'); if(a) a.classList.remove('is-open');
+    var b = $('vpBell'); if(b) b.classList.remove('is-open');
+  };
+
+  /* ---- Secciones ---- */
+  var apps = [];
+  function navBtns(){
+    var all = [].slice.call(document.querySelectorAll('.bottomnav .navbtn[data-view]'));
+    all = all.filter(function(b){
+      return b.dataset.view !== 'account' && !b.classList.contains('vp-more') && !b.classList.contains('vp-fb')
+        && getComputedStyle(b).display !== 'none';
+    });
+    all.sort(function(x, y){ return (parseInt(getComputedStyle(x).order, 10) || 0) - (parseInt(getComputedStyle(y).order, 10) || 0); });
+    return all;
+  }
+  function appsHTML(){
+    apps = navBtns();
+    var cur = (typeof currentView !== 'undefined') ? currentView : '';
+    return '<div class="vp-apps-tit">Secciones</div><div class="vp-apps-grid">' + apps.map(function(b, i){
+      var on = b.dataset.view === cur || b.classList.contains('active');
+      var ic = b.querySelector('.navicon'), lb = b.querySelector('span:last-child');
+      return '<button type="button" class="vp-app' + (on ? ' is-on' : '') + '" data-i="' + i + '">' +
+        '<span class="vp-app-ico">' + (ic ? ic.innerHTML : '') + '</span><span>' + esc(lb ? lb.textContent : '') + '</span></button>';
+    }).join('') + '</div>';
+  }
+  window.vpAppsToggle = function(ev){
+    if(ev) ev.stopPropagation();
+    var pop = $('vpAppsPop'); if(!pop) return;
+    var abrir = pop.hidden;
+    vpPopsClose();
+    if(!abrir) return;
+    pop.innerHTML = appsHTML();
+    pop.hidden = false;
+    $('vpDockApps').classList.add('is-open');
+  };
+
+  /* ---- Notificaciones ---- */
+  var avisos = [];
+  function plural(n, uno, varios){ return n === 1 ? '1 ' + uno : n + ' ' + varios; }
+  function lista(){
+    var out = [];
+    try{
+      var c = mdiCounts();
+      if(c.nuevo) out.push({ ico:'tienda', cls:'blue', t:plural(c.nuevo, 'pedido nuevo', 'pedidos nuevos'),
+        s:'En tu Tienda digital, por aceptar', ir:function(){ goTo('menu'); } });
+    }catch(e){}
+    try{
+      var cs = cashCurrent();
+      if(cs && cashIsStale(cs)) out.push({ ico:'cashbox', cls:'warn', t:'Corte de caja pendiente',
+        s:'Haz el corte para poder vender hoy', ir:function(){ goTo('cash'); } });
+    }catch(e){}
+    try{
+      var agot = 0, poco = 0;
+      DB.getProducts().forEach(function(p){
+        if(!p || !p.active) return;
+        var st = stockInfo(p);
+        if(st.level === 'out') agot++; else if(st.level === 'low') poco++;
+      });
+      if(agot) out.push({ ico:'box', cls:'bad', t:plural(agot, 'producto agotado', 'productos agotados'),
+        s:'Revisa tus existencias en Inventario', ir:function(){ goTo('products'); } });
+      if(poco) out.push({ ico:'box', cls:'warn', t:plural(poco, 'producto con poco stock', 'productos con poco stock'),
+        s:'Te quedan pocas piezas', ir:function(){ goTo('products'); } });
+    }catch(e){}
+    return out;
+  }
+  function notifHTML(){
+    avisos = lista();
+    var head = '<div class="vp-nt-head"><b>Notificaciones</b>' + (avisos.length ? '<span>' + avisos.length + '</span>' : '') + '</div>';
+    if(!avisos.length) return head + '<div class="vp-nt-empty"><span class="vp-nt-ico">' + ico('bell') + '</span><b>Todo al día</b><small>Aquí verás pedidos nuevos, poco stock y la caja.</small></div>';
+    return head + avisos.map(function(a, i){
+      return '<button type="button" class="vp-nt" data-i="' + i + '"><span class="vp-nt-ico ' + a.cls + '">' + ico(a.ico) + '</span>' +
+        '<span class="vp-nt-txt"><b>' + esc(a.t) + '</b><small>' + esc(a.s) + '</small></span><span class="vp-nt-chev">' + ico('chevronRight') + '</span></button>';
+    }).join('');
+  }
+  function puntito(){
+    var d = document.querySelector('#vpBell .vp-bell-dot');
+    if(!d || !mqPC.matches) return;
+    var hay = lista().length > 0;
+    if(d.hidden === hay) d.hidden = !hay;
+  }
+  window.vpNotifToggle = function(ev){
+    if(ev) ev.stopPropagation();
+    var pop = $('vpNotifPop'); if(!pop) return;
+    var abrir = pop.hidden;
+    vpPopsClose();
+    if(!abrir) return;
+    pop.innerHTML = notifHTML();
+    pop.hidden = false;
+    $('vpBell').classList.add('is-open');
+  };
+
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    var app = t.closest && t.closest('#vpAppsPop .vp-app');
+    if(app){ var b = apps[+app.dataset.i]; vpPopsClose(); if(b) b.click(); return; }
+    var nt = t.closest && t.closest('#vpNotifPop .vp-nt');
+    if(nt){ var a = avisos[+nt.dataset.i]; vpPopsClose(); if(a) try{ a.ir(); }catch(err){} return; }
+    if(!(t.closest && t.closest('.vp-pop, #vpBell, #vpDockApps'))) vpPopsClose();
+  });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') vpPopsClose(); });
+
+  /* El puntito se revisa al redibujar y cada pocos segundos (pedidos que llegan solos) */
+  if(typeof window.render === 'function'){
+    var r0 = window.render;
+    window.render = function(){ var x = r0.apply(this, arguments); try{ puntito(); }catch(e){} return x; };
+  }
+  setInterval(function(){ try{ puntito(); }catch(e){} }, 6000);
+  setTimeout(function(){ try{ puntito(); }catch(e){} }, 800);
+
+  /* Categorías de Nueva venta: la ruedita del mouse las desliza de lado */
+  document.addEventListener('wheel', function(e){
+    if(!mqPC.matches) return;
+    var row = e.target.closest && e.target.closest('#view .chip-row.sticky-index');
+    if(!row || row.scrollWidth <= row.clientWidth + 1) return;
+    if(Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    row.scrollLeft += e.deltaY;
+    e.preventDefault();
+  }, { passive:false });
 })();
 </script>
 <script id="vp-cart-clean">
