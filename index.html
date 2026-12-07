@@ -4527,6 +4527,15 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 /* ---- Agregar / editar producto en PC: pantalla completa en dos columnas (pfPcLayout) ---- */
 @media (min-width:1100px), (min-width:900px) and (pointer:fine){
   .modal-overlay:has(.vp-pf-pc){ padding:0 !important; align-items:stretch !important; background:#fff !important; }
+  /* Entrada suave (el usuario la sentía tosca): la pantalla aparece y sube un poco; la foto y
+     los campos llegan uno tras otro. Al salir, se desvanece rápido. */
+  .modal-overlay:not(.is-swap):not(.is-closing):has(.vp-pf-pc){ animation:vpPfIn .42s cubic-bezier(.22,1,.36,1) both; }
+  .modal-overlay:not(.is-swap):not(.is-closing) .vp-pf-pc .pfpc-left{ animation:vpPfUp .55s cubic-bezier(.22,1,.36,1) .04s both; }
+  .modal-overlay:not(.is-swap):not(.is-closing) .vp-pf-pc .pfpc-right{ animation:vpPfUp .55s cubic-bezier(.22,1,.36,1) .1s both; }
+  .modal-overlay.is-closing:has(.vp-pf-pc){ animation:vpPfOut .2s ease-in both; }
+  @keyframes vpPfIn{ from{ opacity:0; } to{ opacity:1; } }
+  @keyframes vpPfUp{ from{ opacity:0; transform:translateY(18px); } to{ opacity:1; transform:none; } }
+  @keyframes vpPfOut{ from{ opacity:1; } to{ opacity:0; } }
   .modal-sheet.vp-pf.vp-pf-pc{ max-width:none !important; width:100%; height:calc(100dvh / var(--z,1)) !important; max-height:calc(100dvh / var(--z,1)) !important;
     border-radius:0 !important; box-shadow:none; padding:28px 48px 0 !important; display:flex; flex-direction:column; overflow:hidden; animation:none; }
   .vp-pf-pc .sheet-header{ flex:none; flex-direction:row !important; align-items:center !important; justify-content:flex-start !important; gap:16px !important; width:100%; max-width:none; margin:0 0 22px !important; }
@@ -6047,6 +6056,8 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
   .invm-tit{ font-size:19px; font-weight:700; color:var(--c-ink); letter-spacing:-.3px; }
   .invm-tit span{ font-size:14px; font-weight:500; color:#6B7280; margin-left:8px; letter-spacing:0; }
   #view .search-box.invm-search{ margin:0 0 0 auto !important; width:min(380px, 40%); height:46px; }
+  .invm-scan{ flex:none; height:46px; padding:0 18px; gap:8px; border-radius:12px; }
+  .invm-scan svg{ width:19px; height:19px; }
   .invm-body{ display:grid; grid-template-columns:minmax(260px, 30%) minmax(0,1fr); min-height:calc(56vh / var(--z,1)); }
   .invm-cats{ border-right:1px solid #EEF0F3; padding:8px 0 16px; }
   .invm-cat{ position:relative; display:flex; align-items:center; border-bottom:1px solid #F3F4F6; }
@@ -7894,6 +7905,19 @@ function demoHintVisible(){
   if(localStorage.getItem('mesa_demo_hint_off') !== null) return false;
   return DB.getProducts().some(p => p.demo);
 }
+/* El usuario pidió quitar los productos de ejemplo: los que siguen marcados `demo`
+   (nunca los editó) se borran, y las categorías de ejemplo que se queden vacías también.
+   Se revisa al dibujar Inventario y Nueva venta (así también limpia lo que baje de la nube). */
+function vpQuitarEjemplos(){
+  try{
+    const ps = DB.getProducts();
+    const quedan = ps.filter(p => !p.demo);
+    if(quedan.length !== ps.length) DB.saveProducts(quedan);
+    const cs = DB.getCategories();
+    const csQ = cs.filter(c => !(c.demo && !quedan.some(p => p.category === c.id)));
+    if(csQ.length !== cs.length) DB.saveCategories(csQ);
+  }catch(e){}
+}
 function dismissDemoHint(){
   try{ localStorage.setItem('mesa_demo_hint_off', '1'); }catch(e){}
 }
@@ -8681,6 +8705,7 @@ function isFracProduct(p){ return !!p && !hasSizes(p) && !!productUnit(p).frac; 
 function cartUnitsCount(){ return cart.reduce((a, c) => a + (Number.isInteger(c.qty) ? c.qty : 1), 0); }
 
 function renderSale(){
+  vpQuitarEjemplos();
   saleCardHTML.n = 0;
   saleCardHTML.pc = !!(window.matchMedia && matchMedia('(min-width:1100px), (min-width:900px) and (pointer:fine)').matches);
   const categories = DB.getCategories();
@@ -13699,6 +13724,7 @@ function setProductsTab(t){ productsTab = t; vibrate(8); render(); }
 function onProductsSearch(v){ productsSearch = v; render(); }
 
 function renderProducts(){
+  vpQuitarEjemplos();
   productsTab = 'catalogo';
   const products = DB.getProducts();
   const categories = DB.getCategories();
@@ -13852,11 +13878,7 @@ function invMenuHTML(products, categories, shown, q, puedeEditar){
   };
 
   return `
-    ${puedeEditar ? `
-      <div class="fab-row" style="gap:8px; margin-top:4px;">
-        <button class="btn ghost" onclick="openCategoryManager()">${icon('tag')} Categorías</button>
-        <button class="btn primary" onclick="invAddProduct()">${icon('plus')} Nuevo producto</button>
-      </div>` : `
+    ${puedeEditar ? '' : `
       <div class="alert-card" style="margin:4px 0 16px;">
         <span class="alert-ico">${icon('key')}</span>
         <span class="alert-txt">
@@ -13871,6 +13893,7 @@ function invMenuHTML(products, categories, shown, q, puedeEditar){
           <span>${icon('search')}</span>
           <input type="text" id="productsSearch" placeholder="Buscar producto" value="${escapeHtml(productsSearch)}" oninput="onProductsSearch(this.value)">
         </div>
+        ${(puedeEditar && typeof vpIaAbrir === 'function') ? `<button type="button" class="btn white invm-scan" onclick="vpIaAbrir()">${icon('camera')} Escanear</button>` : ''}
       </div>
       <div class="invm-body">
         <div class="invm-cats">
@@ -31389,21 +31412,26 @@ printTicket = function(venta){
   /* El puntito y el "<" se revisan al redibujar; el puntito también cada pocos segundos */
   if(typeof window.render === 'function'){
     var r0 = window.render;
-    window.render = function(){ var x = r0.apply(this, arguments); try{ puntito(); }catch(e){} try{ verVista(); }catch(e){} return x; };
+    window.render = function(){ var x = r0.apply(this, arguments); try{ puntito(); }catch(e){} try{ verVista(); }catch(e){} try{ engancharRueda(); }catch(e){} return x; };
   }
   setTimeout(function(){ try{ verVista(); }catch(e){} }, 900);
   setInterval(function(){ try{ puntito(); }catch(e){} }, 6000);
   setTimeout(function(){ try{ puntito(); }catch(e){} }, 800);
 
-  /* Categorías de Nueva venta: la ruedita del mouse las desliza de lado */
-  document.addEventListener('wheel', function(e){
-    if(!mqPC.matches) return;
-    var row = e.target.closest && e.target.closest('#view .chip-row.sticky-index');
-    if(!row || row.scrollWidth <= row.clientWidth + 1) return;
+  /* Categorías de Nueva venta: la ruedita del mouse las desliza de lado.
+     OJO: el escucha va SOLO en la fila de pastillas. Puesto en todo el documento
+     (y sin "passive") hacía que TODO el deslizamiento de la app se trabara. */
+  function ruedaPastillas(e){
+    var row = e.currentTarget;
+    if(!mqPC.matches || row.scrollWidth <= row.clientWidth + 1) return;
     if(Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
     row.scrollLeft += e.deltaY;
     e.preventDefault();
-  }, { passive:false });
+  }
+  function engancharRueda(){
+    var row = document.querySelector('#view .chip-row.sticky-index');
+    if(row && !row._vpRueda){ row._vpRueda = true; row.addEventListener('wheel', ruedaPastillas, { passive:false }); }
+  }
 })();
 </script>
 <script id="vp-cart-clean">

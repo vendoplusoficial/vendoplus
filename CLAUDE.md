@@ -53,6 +53,16 @@ El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no
   que ya abre el formulario con esa categoría). Sin productos ni categorías sale **"Sin categoría"**
   elegida. Al buscar, la derecha muestra los resultados de todas. Reemplaza en PC la tabla del
   1 dic (que sigue para tablet). En celular nada cambió.
+- **Después (mismo día):** en Inventario de PC ya NO van los botones "Categorías" ni "Agregar";
+  **solo "Escanear"**, junto al buscador de la tarjeta (`.invm-scan`, abre `vpIaAbrir`).
+  "Sin categoría" sale solo si algún producto no tiene categoría (hasta abajo) o si no hay
+  ninguna categoría. **Productos de ejemplo borrados**: `vpQuitarEjemplos()` (al dibujar
+  Inventario y Nueva venta) quita los productos con `demo` (los que nunca se editaron) y las
+  categorías de ejemplo que se queden vacías. **El deslizamiento trabado** era el escucha de
+  `wheel` en TODO el documento sin `passive` (para las pastillas): ahora va solo en la fila de
+  pastillas (`engancharRueda`). No vuelvas a poner escuchas `wheel`/`touchmove` no pasivos en
+  `document`. **Agregar/editar producto en PC entra suave** (`vpPfIn` + `vpPfUp`: aparece y la
+  foto y los campos suben uno tras otro; al salir se desvanece en .2s).
 
 ## BOTONES AZULES Y VERDE VENDOPLUS (7 dic 2026) — manda sobre todo lo de abajo
 El usuario pidió: **todos los botones negros → AZUL de link**, la **letra de los botones más
