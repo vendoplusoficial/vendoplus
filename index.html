@@ -5630,7 +5630,8 @@ body.stf-abierta{ overflow:hidden; }
   /* Pagos en PC (7 dic 2026): UNA sola columna; cada pago es un renglón a todo lo ancho con
      su información repartida hacia la derecha, y al tocarlo se despliega con el detalle. */
   .stf-col-b .stf-lista{ display:flex; flex-direction:column; }
-  .stp-pc{ border-bottom:1px solid #F1F3F5; }
+  .stp-pc{ position:relative; border-bottom:1px solid #F1F3F5; }
+  .stp-pc.is-open{ z-index:6; }
   .stp-pc:last-child{ border-bottom:0; }
   .stp-pc-row{ display:grid; grid-template-columns:36px minmax(160px,1.4fr) minmax(150px,1fr) minmax(130px,.9fr) minmax(110px,.8fr) minmax(100px,.7fr) 24px;
     align-items:center; gap:16px; width:100%; padding:14px 8px; border:0; background:none; font:inherit; text-align:left; color:inherit; cursor:pointer; border-radius:10px; }
@@ -5643,11 +5644,15 @@ body.stf-abierta{ overflow:hidden; }
   .stp-pc-monto b{ font-size:16px; font-weight:700; font-variant-numeric:tabular-nums; }
   .stp-pc-chev{ display:flex; color:#9CA3AF; transition:transform 240ms cubic-bezier(.2,.8,.2,1); }
   .stp-pc-chev svg{ width:16px; height:16px; }
-  .stp-pc.is-open .stp-pc-chev{ transform:rotate(90deg); color:var(--ink); }
-  .stp-pc-det{ display:grid; grid-template-rows:0fr; transition:grid-template-rows 260ms cubic-bezier(.2,.8,.2,1); }
-  .stp-pc.is-open .stp-pc-det{ grid-template-rows:1fr; }
-  .stp-pc-det > div{ overflow:hidden; }
-  .stp-pc-in{ margin:0 8px 16px 60px; padding:16px 18px; border:1px solid #EEF0F3; border-radius:12px; background:#FAFBFC;
+  .stp-pc.is-open .stp-pc-chev{ color:var(--ink); }
+  /* El detalle flota ENCIMA de los pagos de abajo (no los empuja); si no cabe abajo, se abre
+     hacia arriba (.arriba). Se cierra tocando fuera o con Esc. */
+  .stp-pc-det{ position:absolute; left:52px; right:8px; top:calc(100% - 6px); visibility:hidden; opacity:0; transform:translateY(-6px);
+    transition:opacity 200ms ease, transform 240ms cubic-bezier(.2,.8,.2,1), visibility 0s linear 240ms; }
+  .stp-pc.arriba .stp-pc-det{ top:auto; bottom:calc(100% - 6px); transform:translateY(6px); }
+  .stp-pc.is-open .stp-pc-det{ visibility:visible; opacity:1; transform:none; transition:opacity 200ms ease, transform 240ms cubic-bezier(.2,.8,.2,1); }
+  .stp-pc-in{ margin:0; padding:16px 18px; border:1px solid #EEF0F3; border-radius:12px; background:#fff;
+    box-shadow:0 4px 14px rgba(17,24,39,.06), 0 24px 60px -16px rgba(17,24,39,.22);
     display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:14px 20px; }
   .stp-pc-in div small{ display:block; font-size:11.5px; font-weight:600; letter-spacing:.2px; color:var(--ink-soft); }
   .stp-pc-in div b{ display:block; margin-top:4px; font-size:14px; font-weight:600; color:var(--ink); word-break:break-word; font-variant-numeric:tabular-nums; }
@@ -22699,11 +22704,26 @@ function stFinPagoPC(c){
 }
 function stFinAbrirPago(id){
   stFin.abierto = stFin.abierto === id ? '' : id;
+  const lista = document.querySelector('#stfPage .stf-lista');
   document.querySelectorAll('#stfPage .stp-pc').forEach(el => {
     const on = el.dataset.id === stFin.abierto;
+    if(on && lista){
+      /* ¿Cabe abajo? Si no, se abre hacia arriba */
+      const det = el.querySelector('.stp-pc-det');
+      const r = el.getBoundingClientRect(), l = lista.getBoundingClientRect();
+      const alto = det ? det.getBoundingClientRect().height : 0;
+      el.classList.toggle('arriba', r.bottom + alto > l.bottom && r.top - alto > l.top);
+    }
     el.classList.toggle('is-open', on);
     const b = el.querySelector('.stp-pc-row'); if(b) b.setAttribute('aria-expanded', on);
   });
+  if(!stFinAbrirPago.on){
+    stFinAbrirPago.on = true;
+    const cerrar = () => { if(stFin.abierto) stFinAbrirPago(stFin.abierto); };
+    document.addEventListener('pointerdown', e => { if(stFin.abierto && !(e.target.closest && e.target.closest('.stp-pc.is-open, #confirm-layer'))) cerrar(); }, true);
+    document.addEventListener('keydown', e => { if(e.key === 'Escape' && stFin.abierto && !document.querySelector('#confirm-layer .modal-overlay')){ e.stopPropagation(); cerrar(); } }, true);
+    document.addEventListener('scroll', e => { if(stFin.abierto && e.target && e.target.classList && e.target.classList.contains('stf-lista')) cerrar(); }, { passive:true, capture:true });
+  }
 }
 function stFinBuscarToggle(){
   stFin.buscar = !stFin.buscar;

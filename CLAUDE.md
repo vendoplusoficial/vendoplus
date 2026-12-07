@@ -89,6 +89,9 @@ El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no
   detalle (día completo, hora, cobrado, devuelto, queda para ti, tarjeta, estado, pedido, número de
   pago en Stripe) y el botón blanco "Devolver pago" (`stFinPagoPC`, `stFinAbrirPago`,
   `stFin.abierto`, clases `.stp-pc*`). En celular los renglones siguen igual (tocar = devolver).
+  **El detalle FLOTA ENCIMA** de los pagos de abajo (tarjeta blanca con sombra, `position:absolute`),
+  NO los empuja: el usuario no quiere que se despliegue. Si no cabe abajo se abre hacia arriba
+  (`.arriba`); se cierra tocando fuera, con Esc o al deslizar la lista.
 
 ## BOTONES AZULES Y VERDE VENDOPLUS (7 dic 2026) — manda sobre todo lo de abajo
 El usuario pidió: **todos los botones negros → AZUL de link**, la **letra de los botones más
