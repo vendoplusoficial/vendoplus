@@ -93,6 +93,8 @@ El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no
   probó desplegarlo abajo y flotando encima, y el usuario pidió pantalla completa. Atrás del
   navegador y Esc la cierran sin cerrar Stripe (el popstate de finanzas revisa `history.state.stf`).
   En celular los renglones siguen igual (tocar = devolver).
+- **Stripe SIN ROJO (7 dic):** en Historial los montos negativos, su iconito (`.stf-ico.out`) y las
+  pastillas `.stf-pill.bad` van en negro/gris como lo demás. El usuario no quiere rojo ahí.
 
 ## BOTONES AZULES Y VERDE VENDOPLUS (7 dic 2026) — manda sobre todo lo de abajo
 El usuario pidió: **todos los botones negros → AZUL de link**, la **letra de los botones más
