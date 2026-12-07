@@ -6207,6 +6207,24 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
      salen justo debajo, como en la referencia ---- */
   body[data-section="sale"] .sale-sec{ margin:0 0 10px; }
   body[data-section="sale"] .sale-sec-head{ display:none !important; }
+  /* Con "Todos" sí va el nombre de cada categoría arriba de sus productos */
+  body[data-section="sale"] .sale-sec.is-todos{ margin:0 0 26px; }
+  body[data-section="sale"] .sale-sec.is-todos .sale-sec-head{ display:flex !important; align-items:center; gap:8px; margin:0 0 14px; }
+  body[data-section="sale"] .sale-sec.is-todos .sale-sec-ico{ display:none; }
+  body[data-section="sale"] .sale-sec.is-todos .sale-sec-name{ font-size:19px; font-weight:700; color:var(--c-ink); margin:0; }
+  body[data-section="sale"] .sale-sec.is-todos .sale-sec-count{ font-size:13px; font-weight:500; color:#6B7280; background:var(--c-pearl); border-radius:999px; padding:2px 9px; }
+
+  /* ---- Solo se deslizan los PRODUCTOS (7 dic 2026): la página no se mueve; el
+     encabezado, el menú y el pedido se quedan quietos, y el buscador y las
+     categorías se quedan pegados arriba mientras los productos pasan debajo. ---- */
+  body[data-section="sale"] .app{ height:calc(100dvh / var(--z,1)); min-height:0 !important; overflow:hidden;
+    grid-template-rows:auto minmax(0,1fr); }
+  body[data-section="sale"] #view.view{ min-height:0; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain;
+    scrollbar-width:none; padding-bottom:28px; }
+  body[data-section="sale"] #view.view::-webkit-scrollbar{ display:none; }
+  body[data-section="sale"] .sale-tools{ position:sticky; top:0; z-index:4; box-shadow:var(--elev-1), 0 -12px 0 12px #fff; }
+  body[data-section="sale"] #view .chip-row.sticky-index{ position:sticky !important; top:82px !important; z-index:3;
+    background:#fff !important; margin:0 0 4px !important; padding:0 0 20px !important; box-shadow:0 -20px 0 #fff !important; }
 
   /* ---- Productos: 4 por fila, foto arriba, nombre y precio debajo ---- */
   body[data-section="sale"] .product-grid{ grid-template-columns:repeat(4, minmax(0,1fr)) !important; gap:16px !important; padding-bottom:24px; }
@@ -8541,8 +8559,13 @@ function renderSale(){
       <button onclick="clearSaleSearch()">Ver todo</button>
     </div>` : (() => {
       const gruposIdx = saleGroups(products, categories);
-      if(!gruposIdx.some(g => g.cat.id === saleActiveCat)) saleActiveCat = gruposIdx.length ? gruposIdx[0].cat.id : null;
+      /* PC: la primera pastilla es "Todos" (sale elegida al entrar) y muestra todo el catálogo */
+      const pcTodos = saleCardHTML.pc && gruposIdx.length > 1;
+      if(!(pcTodos && saleActiveCat === '__todos') && !gruposIdx.some(g => g.cat.id === saleActiveCat)){
+        saleActiveCat = pcTodos ? '__todos' : (gruposIdx.length ? gruposIdx[0].cat.id : null);
+      }
       return `<div class="chip-row sticky-index">
+      ${pcTodos ? `<button class="chip ${saleActiveCat==='__todos'?'active':''}" data-cat="__todos" onclick="saleJumpTo(this.dataset.cat)"><span>Todos</span></button>` : ''}
       ${gruposIdx.map(g => `
         <button class="chip ${saleActiveCat===g.cat.id?'active':''}" data-cat="${escapeHtml(String(g.cat.id))}" style="--cat:${escapeHtml(g.cat.color || '#E2E5E9')}" onclick="saleJumpTo(this.dataset.cat)"><span>${escapeHtml(g.cat.name)}</span><small class="chip-n">${g.items.length} producto${g.items.length === 1 ? '' : 's'}</small></button>
       `).join('')}
@@ -8570,11 +8593,12 @@ function renderSale(){
       /* PC: las pastillas de categoría FILTRAN (en la referencia solo se ven
          los productos de la categoría elegida, sin encabezados). En celular y
          tablet se siguen viendo todas las categorías, una debajo de otra. */
-      if(saleCardHTML.pc && !q && saleActiveCat != null){
+      const todosPC = saleCardHTML.pc && !q && saleActiveCat === '__todos';
+      if(saleCardHTML.pc && !q && saleActiveCat != null && !todosPC){
         const uno = grupos.filter(g => g.cat.id === saleActiveCat);
         if(uno.length) grupos = uno;
       }
-      return grupos.map(g => saleSectionHTML(g.cat, g.items)).join('');
+      return grupos.map(g => saleSectionHTML(g.cat, g.items, todosPC)).join('');
     })();
 
   const cartCount = cartUnitsCount();
@@ -8642,8 +8666,8 @@ function saleGroups(list, categories){
   if(sueltos.length) groups.push({ cat:UNCATEGORIZED, items:sueltos });
   return groups.filter(g => g.items.length);
 }
-function saleSectionHTML(cat, items){
-  return `<section class="sale-sec" data-cat="${escapeHtml(String(cat.id))}">
+function saleSectionHTML(cat, items, conTitulo){
+  return `<section class="sale-sec${conTitulo ? ' is-todos' : ''}" data-cat="${escapeHtml(String(cat.id))}">
     <div class="sale-sec-head">
       <span class="sale-sec-ico" style="--cat:${cat.color || '#9CA3AF'}"></span>
       <h2 class="sale-sec-name">${escapeHtml(cat.name)}</h2>
@@ -31465,6 +31489,7 @@ function cartSanitize(){
       saleActiveCat = id;
       try{ render(); }catch(e){}
       window.scrollTo(0, 0);
+      var vw = viewEl(); if(vw) vw.scrollTop = 0;   // en PC lo que se desliza es #view
       return;
     }
     var secs = sections(), sec = null;

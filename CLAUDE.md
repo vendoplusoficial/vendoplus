@@ -16,6 +16,12 @@ delgada** y **los verdes oscuros → los verdes de antes de VendoPlus**. PC, tab
   oculta en PC (salía como franja blanca vacía con raya); el encabezado de PC es blanco sólido
   (sin cristal: se transparentaban las fotos); fotos de producto 16:10, 24px de aire abajo y
   `#view` con `padding-right:434px` para que los productos no se peguen al pedido.
+- **Nueva venta en PC: solo se deslizan los productos (7 dic).** En `data-section="sale"` la `.app`
+  mide la pantalla (`100dvh / --z`, sin scroll de página) y lo que se desliza es `#view`; el
+  buscador (`.sale-tools`) y las pastillas van `sticky` arriba. `saleJumpTo` regresa `#view` a 0.
+- **Pastilla "Todos" (solo PC, la primera y elegida al entrar, `saleActiveCat = '__todos'`):**
+  muestra todo el catálogo con el nombre de cada categoría (`.sale-sec.is-todos`). Las demás
+  pastillas siguen filtrando. El usuario no veía sus otros productos porque solo salía una categoría.
 - **Verdes**: `--success` #2F7A55 → **#16C15B**, el texto verde #24603F → **#0FA84C** y el fondo
   `--success-bg` #EEF5F1 → **#E5FAEC** (los de la marca vieja). No regreses el verde oscuro.
 
