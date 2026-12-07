@@ -641,7 +641,7 @@
     '.vpa-plat b,.vpa-vp b{display:block;font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
     '.vpa-plat small,.vpa-vp small{display:block;margin-top:2px;font-size:11.5px;font-weight:500;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
     '.vpa-vp.none b{color:var(--ink-faint,#9CA3AF);font-weight:600;}',
-    '.vpa-row.ok .vpa-vp b{color:#24603F;}',
+    '.vpa-row.ok .vpa-vp b{color:#0FA84C;}',
     '.vpa-flecha{color:var(--ink-faint,#9CA3AF);font-weight:700;}',
     '.vpa-elegir{flex:none;min-height:34px;padding:0 12px;border:1px solid var(--border,#E2E5E9);border-radius:10px;background:var(--surface,#fff);font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);cursor:pointer;}',
     '.vpa-row.abierta .vpa-elegir{background:var(--surface-alt,#F1F3F5);}',

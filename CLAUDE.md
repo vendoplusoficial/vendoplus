@@ -1,5 +1,19 @@
 # Notas para Claude (VendoPlus)
 
+## BOTONES AZULES Y VERDE VENDOPLUS (7 dic 2026) — manda sobre todo lo de abajo
+El usuario pidió: **todos los botones negros → AZUL de link**, la **letra de los botones más
+delgada** y **los verdes oscuros → los verdes de antes de VendoPlus**. PC, tablet y Android.
+- `--c-graphite` ahora es **#1A73E8** (hover `#1967D2`, press `#185ABC`, `--brand-rgb` 26,115,232).
+  Como `--brand`, `--vp-green`, `--sec-*` apuntan a él, todo lo "principal" quedó azul (botones,
+  pastillas elegidas, interruptores). `.btn.dark`, la barrita del carrito y los botones que tenían
+  `#272B33`/`--c-ink` de fondo también van azules. Donde una nota diga "negro"/"grafito" en un
+  botón, ahora es azul.
+- **Los botones de COBRAR van VERDES** `#16C15B` (`.btn.cobrar`): Cobrar pedido, "Continuar · $…"
+  del carrito y "Cobrar $…" del pedido de PC (también el apagado de $0.00).
+- **Letra de botones**: `.btn` en 600 (antes 700) y los botones con 700/800 bajaron a 600.
+- **Verdes**: `--success` #2F7A55 → **#16C15B**, el texto verde #24603F → **#0FA84C** y el fondo
+  `--success-bg` #EEF5F1 → **#E5FAEC** (los de la marca vieja). No regreses el verde oscuro.
+
 ## REDISEÑO DE PC SEGÚN LA CAPTURA DEL USUARIO (3 dic 2026) — MANDA SOBRE TODO LO DE ABAJO
 El usuario mandó una captura de un POS y pidió **"igualito, cada detalle"**: tamaños de
 botones, bordes, sombritas suaves (no todo lleva sombra) y el mismo acomodo, en PC, en

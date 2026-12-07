@@ -172,14 +172,14 @@ body.cm-mesero .cm-legend i.cm-bill{ background:#E2E5E9; border-color:#6B7280; }
 .cm-step i{ display:inline-flex; width:38px; height:38px; align-items:center; justify-content:center; border-radius:50%; background:var(--surface, #fff); border:2px solid currentColor; }
 .cm-step i svg{ width:19px; height:19px; }
 .cm-step small{ font-size:11.5px; font-weight:800; }
-.cm-step.done{ color:var(--success, #2F7A55); }
-.cm-step.done i{ background:var(--success, #2F7A55); border-color:var(--success, #2F7A55); color:#fff; }
+.cm-step.done{ color:var(--success, #16C15B); }
+.cm-step.done i{ background:var(--success, #16C15B); border-color:var(--success, #16C15B); color:#fff; }
 .cm-step.now{ color:var(--ink); }
 .cm-step.now i{ background:var(--ink); border-color:var(--ink); color:#fff; transform:scale(1.08); }
 .cm-step-bar{ position:relative; overflow:hidden; flex:1; height:4px; margin:0 6px 18px; border-radius:4px; background:var(--border); }
-.cm-step-bar.done{ background:var(--success, #2F7A55); }
+.cm-step-bar.done{ background:var(--success, #16C15B); }
 /* Se va llenando mientras el cocinero mantiene presionado (dura lo mismo que el botón) */
-.cm-step-bar::after{ content:""; position:absolute; inset:0; border-radius:inherit; background:var(--success, #2F7A55); transform:scaleX(0); transform-origin:left; transition:transform .18s ease; }
+.cm-step-bar::after{ content:""; position:absolute; inset:0; border-radius:inherit; background:var(--success, #16C15B); transform:scaleX(0); transform-origin:left; transition:transform .18s ease; }
 .cm-step-bar.llenando::after{ transform:scaleX(1); transition:transform .7s linear; }
 .cm-steps.cm-anim .cm-step.now i, .cm-steps.cm-anim .cm-step.done:last-child i{ animation:cm-paso .45s cubic-bezier(.2,0,0,1) both; }
 @keyframes cm-paso{ from{ transform:scale(.6); } to{ transform:scale(1.08); } }
@@ -187,11 +187,11 @@ body.cm-mesero .cm-legend i.cm-bill{ background:#E2E5E9; border-color:#6B7280; }
 @keyframes cm-paso-fin{ from{ transform:scale(.6); } to{ transform:scale(1); } }
 .cm-notes-flag{ display:inline-flex; align-items:center; gap:6px; margin:0 0 6px; padding:5px 11px; border-radius:999px; background:var(--accent-soft); color:#8A6000; font-size:13px; font-weight:800; }
 .cm-notes-flag svg{ width:15px; height:15px; }
-.cm-go{ display:flex; align-items:center; justify-content:center; gap:10px; font-size:19px !important; font-weight:800; padding:19px 20px !important; border-radius:12px !important; color:#fff; }
+.cm-go{ display:flex; align-items:center; justify-content:center; gap:10px; font-size:19px !important; font-weight:600; padding:19px 20px !important; border-radius:12px !important; color:#fff; }
 .cm-go svg{ width:24px !important; height:24px !important; }
 .cm-go-prep{ background:#2456C8; box-shadow:var(--elev-1); }
 .cm-go-ok{ background:var(--success, #272B33); box-shadow:var(--elev-1); }
-.cm-wait{ display:flex; align-items:center; justify-content:center; gap:8px; padding:16px; border-radius:12px; background:var(--success-bg, #EEF5F1); color:#24603F; font-size:16px; font-weight:800; }
+.cm-wait{ display:flex; align-items:center; justify-content:center; gap:8px; padding:16px; border-radius:12px; background:var(--success-bg, #E5FAEC); color:#0FA84C; font-size:16px; font-weight:800; }
 .cm-wait svg{ width:20px; height:20px; }
 .cm-undo{ align-self:center; border:none; background:none; color:var(--ink-soft); font:inherit; font-size:13px; font-weight:700; text-decoration:underline; cursor:pointer; padding:4px 8px; }
 
@@ -208,7 +208,7 @@ body.cm-mesero .cm-legend i.cm-bill{ background:#E2E5E9; border-color:#6B7280; }
 .cm-hold.cm-hold-nudge .cm-hold-tip{ opacity:1; text-decoration:underline; }
 @keyframes cm-nudge{ 20%,60%{ transform:translateX(-5px); } 40%,80%{ transform:translateX(5px); } }
 @media (prefers-reduced-motion:reduce){ .cm-hold.cm-hold-nudge{ animation:none; } }
-.cm-go-bill{ background:#E2E5E9; color:#111827; font-size:17px !important; font-weight:800; padding:15px 18px !important; border-radius:12px !important; }
+.cm-go-bill{ background:#E2E5E9; color:#111827; font-size:17px !important; font-weight:600; padding:15px 18px !important; border-radius:12px !important; }
 .cm-go-bill .cm-hold-fill{ background:rgb(22 33 62 / 10%); }
 .cm-go-bill svg{ width:20px; height:20px; }
 
@@ -248,7 +248,7 @@ body.cm-mesero .cm-legend i.cm-bill{ background:#E2E5E9; border-color:#6B7280; }
 .cm-pick-txt small{ font-size:12.5px; color:var(--ink-soft); font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .cm-pick-time{ display:inline-flex; align-items:center; gap:4px; }
 .cm-pick-time svg{ width:12px; height:12px; }
-.cm-pick-go{ flex:none; display:inline-flex; align-items:center; gap:2px; font-size:13.5px; font-weight:800; color:var(--brand-ink, #272B33); }
+.cm-pick-go{ flex:none; display:inline-flex; align-items:center; gap:2px; font-size:13.5px; font-weight:600; color:var(--brand-ink, #272B33); }
 .cm-pick-go svg{ width:16px; height:16px; }
 
 /* Mesas de otro mesero */
@@ -259,7 +259,7 @@ body.cm-mesero .cm-legend i.cm-bill{ background:#E2E5E9; border-color:#6B7280; }
 .cm-other-av{ display:inline-grid; place-items:center; width:52px; height:52px; border-radius:50%; background:var(--ink); color:#fff; font-size:18px; font-weight:800; }
 .cm-other-box b{ font-size:16px; font-weight:800; color:var(--ink); }
 .cm-other-box small{ font-size:13px; font-weight:600; color:var(--ink-soft); }
-.cm-go-take{ background:var(--ink); color:#fff; font-size:17px !important; font-weight:800; padding:15px 18px !important; border-radius:12px !important; }
+.cm-go-take{ background:var(--c-graphite); color:#fff; font-size:17px !important; font-weight:600; padding:15px 18px !important; border-radius:12px !important; }
 .cm-go-take svg{ width:20px; height:20px; }
 
 /* ===== "No hay" ===== */
@@ -314,7 +314,7 @@ body.cm-mesero .cm-legend i.cm-bill{ background:#E2E5E9; border-color:#6B7280; }
 .cm-legend i.cm-alert{ background:#D9473C; border-color:#D9473C; }
 
 /* "No hay": discreto (texto gris subrayado, sin rojo) */
-.cm-nohay-btn{ display:inline-block; margin-top:6px; padding:2px 0; border:none; background:none; color:var(--ink-soft); font:inherit; font-size:12px; font-weight:700; text-decoration:underline; text-decoration-color:var(--border); text-underline-offset:3px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.cm-nohay-btn{ display:inline-block; margin-top:6px; padding:2px 0; border:none; background:none; color:var(--ink-soft); font:inherit; font-size:12px; font-weight:600; text-decoration:underline; text-decoration-color:var(--border); text-underline-offset:3px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .cm-nohay-btn:active{ color:#B4332A; }
 /* "¿No hay?" encima de la hoja de la mesa */
 .cm-capa-card{ text-align:left; }
@@ -587,7 +587,7 @@ button.cmf-row:hover{ background:#F8F9FB; }
 
 /* Cocina: "¡Pedido terminado!" y "Esperando al mesero" (la hoja ya no se cierra) */
 .cm-done{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:4px; padding:6px 0 4px; }
-.cm-done-ico{ width:76px; height:76px; margin-bottom:6px; color:var(--success, #2F7A55); }
+.cm-done-ico{ width:76px; height:76px; margin-bottom:6px; color:var(--success, #16C15B); }
 .cm-done-ico svg{ width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
 .cm-done b{ font-size:21px; font-weight:800; color:var(--ink); letter-spacing:-.2px; }
 .cm-done small{ font-size:14px; font-weight:600; color:var(--ink-soft); }

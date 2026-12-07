@@ -246,7 +246,7 @@
       'font-size:clamp(14.5px,1.95vh,17.5px);font-weight:800;color:#fff;',
       'background:var(--vp-pr-verde-claro);box-shadow:var(--elev-1);',
       '-webkit-tap-highlight-color:transparent;transition:transform .12s ease, background .15s ease;}',
-      '.vp-pr-cta:active{transform:scale(.985);background:#272B33;}',
+      '.vp-pr-cta:active{transform:scale(.985);background:#185ABC;}',
       '.vp-pr-cta[disabled]{opacity:.6;box-shadow:none;}',
       '.vp-pr-cta svg{width:clamp(14px,1.9vh,17px);height:clamp(14px,1.9vh,17px);}',
       '.vp-pr-link{flex:none;display:block;width:100%;margin-top:clamp(4px,.8vh,10px);border:none;background:none;',

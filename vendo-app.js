@@ -832,7 +832,7 @@
         ' transition:background .25s ease, color .25s ease; }' +
       '#vpNfcPay .nfc-circulo svg{ width:46%; height:46%; }' +
       '#vpNfcPay.espera .nfc-circulo{ animation:nfcLatido 1.6s ease-in-out infinite; }' +
-      '#vpNfcPay.ok .nfc-circulo{ background:#EEF5F1; color:#2F7A55; animation:none; }' +
+      '#vpNfcPay.ok .nfc-circulo{ background:#E5FAEC; color:#16C15B; animation:none; }' +
       '#vpNfcPay.mal .nfc-circulo{ background:#FDECEA; color:#C0392B; animation:none; }' +
       '@keyframes nfcLatido{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.045); } }' +
       '@media (prefers-reduced-motion:reduce){ #vpNfcPay.espera .nfc-circulo{ animation:none; } }' +
