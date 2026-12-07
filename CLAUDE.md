@@ -78,6 +78,12 @@ El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no
   cada columna; al elegir otra categoría los productos empiezan arriba (`invProdsArriba`).
   **"Eliminar categoría" va BLANCO como "Guardar cambios"** (`.btn.white.cf-del`), solo el botecito
   en rojo. Se probó rojo lleno y al usuario le pareció feo; tampoco quiere las letras en rojo.
+- **Después (7 dic):** el **cuadro de color** de la categoría va sin contorno negro (`#cfColor`,
+  PC y celular). **"Cerrar" del Detalle de venta va BLANCO** (`.btn.white`). **Comandas en PC
+  más chica**: fotos de máx. 440px de alto (`data-max` 440, antes 1400), sin el título
+  "Comandas" repetido (`.sth-tit` oculto en PC) y el **apagador dentro de "Tu equipo"**, junto
+  a la pastilla. **Stripe en PC (ya enlazado) abre DIRECTO las finanzas** (`stAbrir` →
+  `stOpenFinanzas`), sin la portada de las dos tarjetas; en celular sigue la portada.
 
 ## BOTONES AZULES Y VERDE VENDOPLUS (7 dic 2026) — manda sobre todo lo de abajo
 El usuario pidió: **todos los botones negros → AZUL de link**, la **letra de los botones más

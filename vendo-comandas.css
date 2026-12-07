@@ -411,7 +411,12 @@ html.cm-fija .cm-legend{ margin-bottom:0; }
   body:has(#view .cm-head) #view, body:has(#view .cm-head) .app > .topbar{ max-width:none !important; }
   /* Izquierda: las áreas con el ancho que les da su foto (--cm-h, como siempre); derecha: el panel
      toma lo que sobra. Si no cabe, las áreas se encogen antes que el panel baje de 320px. */
-  .cm-home-grid{ display:flex; gap:32px; align-items:stretch; margin-top:18px; }
+  .cm-home-grid{ display:flex; gap:32px; align-items:stretch; margin-top:8px; }
+  /* Sin "Comandas" repetido (ya está en el encabezado): el renglón del título se quita y el
+     apagador vive en "Tu equipo", junto a "Comandas activas" (7 dic 2026) */
+  #view .sth-tit:has(~ .cm-home-grid){ display:none; }
+  .cm-side-h-r{ display:flex; align-items:center; gap:12px; }
+  .cm-side-h .switch{ margin:0; }
   /* Sin el espacio vacío de abajo de la página (140px): así fitCm deja las fotos llegar casi
      hasta el borde de la pantalla (el usuario pidió "bajarlo un poco más") */
   body:has(#view .cm-home-grid) #view{ padding-bottom:18px !important; }

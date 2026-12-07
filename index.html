@@ -5769,7 +5769,7 @@ div.stf-row{ cursor:default; }
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=15">
 <script src="vendo-mesas.js?v=16"></script>
-<link rel="stylesheet" href="vendo-comandas.css?v=63">
+<link rel="stylesheet" href="vendo-comandas.css?v=64">
 <style>
 .vp-err-card{ max-width:420px; margin:40px auto; padding:22px 20px; border:1px solid var(--border,#E2E5E9); border-radius:12px; background:#fff; display:flex; flex-direction:column; gap:10px; text-align:center; }
 .vp-err-card b{ font-size:17px; color:var(--ink,#111827); }
@@ -5779,7 +5779,7 @@ div.stf-row{ cursor:default; }
 .vp-err-bar span{ flex:1; }
 .vp-err-bar button{ border:none; border-radius:10px; padding:8px 12px; background:var(--c-graphite); color:#fff; font:600 13px system-ui, sans-serif; }
 </style>
-<script src="vendo-comandas.js?v=79"></script>
+<script src="vendo-comandas.js?v=80"></script>
 <style>
 /* ===== LOGO NUEVO DE VendoPlus (V azul marino sobre blanco) =====
    El cuadrito del logo ahora es blanco y la V va en azul marino #111827.
@@ -12774,7 +12774,7 @@ function openSaleDetail(saleId){
       ${puedeDevolver ? `<button class="btn ghost block" onclick="openReturnForm('${sale.id}')">${icon('undo')} Devolución</button>` : ''}
       ${(!ret && !sale.cancelled && can('cancelarVentas') && !tieneDev) ? `<button class="btn danger block" onclick="cancelSale('${sale.id}')">Cancelar venta</button>` : ''}
       ${(sale.cancelled && isOwner()) ? `<button class="btn danger block" onclick="deleteSale('${sale.id}')">${icon('trash')} Eliminar del historial</button>` : ''}
-      <button class="btn dark block" onclick="closeModal()">Cerrar</button>
+      <button class="btn white block" onclick="closeModal()">Cerrar</button>
     </div>
   `;
   openModal(html, { dismissible:true });
@@ -32177,6 +32177,9 @@ function stMenuOn(){ return stLinked() && mdCfg().payments.card === true; }
 function stAbrir(){
   if(!isOwner()){ toast('Solo el Dueño puede ver Stripe', { icon:icon('alert'), variant:'toast-danger' }); return; }
   try{ closeModal(); }catch(e){}
+  /* PC con Stripe ya enlazado: directo a finanzas (saldo, pagos, historial), sin la
+     portada de las dos tarjetas (lo pidió el usuario). En celular sigue la portada. */
+  if(stLinked() && stFinEstado() !== 'bloqueado' && typeof invMenuPC === 'function' && invMenuPC()){ stOpenFinanzas(); return; }
   stHub.screen = 'home';
   goTo('stripefin');
 }

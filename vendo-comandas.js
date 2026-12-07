@@ -582,7 +582,7 @@ window.VPComandas = (() => {
       </div>
       <p class="page-sub">Elige un área para ver y agregar a tu equipo</p>
       <div class="cm-home-grid"><div class="cm-home-main">
-      <div class="cm-areas cm-fit ${activas() ? '' : 'cm-apagadas'}" data-pc="1" data-max="${matchMedia('(min-width:1100px), (min-width:900px) and (pointer:fine)').matches ? 1400 : 620}" data-min="200">
+      <div class="cm-areas cm-fit ${activas() ? '' : 'cm-apagadas'}" data-pc="1" data-max="${matchMedia('(min-width:1100px), (min-width:900px) and (pointer:fine)').matches ? 440 : 620}" data-min="200">
         ${ORDER.map(id => {
           const n = gente(id).length;
           return `<button type="button" class="cm-area" onclick="VPComandas.area('${id}')">
@@ -605,7 +605,7 @@ window.VPComandas = (() => {
     const total = ORDER.reduce((a, id) => a + gente(id).length, 0);
     return `<aside class="cm-side">
       <section class="cm-side-card">
-        <div class="cm-side-h"><b>Tu equipo</b><span class="cm-side-pill ${activas() ? 'on' : ''}">${activas() ? 'Comandas activas' : 'Comandas desactivadas'}</span></div>
+        <div class="cm-side-h"><b>Tu equipo</b><span class="cm-side-h-r"><span class="cm-side-pill ${activas() ? 'on' : ''}">${activas() ? 'Comandas activas' : 'Comandas desactivadas'}</span><label class="switch" aria-label="${activas() ? 'Desactivar' : 'Activar'} comandas"><input type="checkbox" ${activas() ? 'checked' : ''} onchange="VPComandas.activar(this.checked)"><span class="track"></span></label></span></div>
         <p class="cm-side-sub">${total ? plural(total, 'persona', 'personas') + ' en total' : 'Todavía no agregas a nadie'}</p>
         ${ORDER.map(id => {
           const g = gente(id), t = g.filter(enTurno).length;
