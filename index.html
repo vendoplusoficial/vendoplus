@@ -1673,6 +1673,17 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     display:flex; align-items:center; justify-content:center; font-size:19px; font-weight:800;
   }
   .up-avatar svg{ width:24px; height:24px; }
+  .up-avatar .up-ico{ display:none; }
+  @media (min-width:1100px), (min-width:900px) and (pointer:fine){
+    /* PC: monito gris, nada de círculo negro con letra */
+    .up-avatar{ background:#F1F3F5; color:#6B7280; }
+    .up-avatar .up-ini{ display:none; }
+    .up-avatar .up-ico{ display:flex; }
+    .up-avatar .up-ico svg{ width:28px; height:28px; }
+    /* "<" en la esquina de arriba a la izquierda */
+    .auth-screen.auth-plain > .auth-top{ position:absolute; top:0; left:0; width:auto; max-width:none; margin:0;
+      padding:28px 0 0 32px; min-height:0; z-index:5; }
+  }
   .up-avatar img{ width:100%; height:100%; border-radius:50%; object-fit:cover; }
   .acc-ico.has-photo{ overflow:hidden; padding:0; }
   .acc-ico img{ width:100%; height:100%; object-fit:cover; border-radius:12px; }
@@ -5293,12 +5304,12 @@ body[data-section="account"] #view .acc-ico svg{ color:#6B7280 !important; }
   .sp-card .cart-item-subtotal{ grid-area:sub; align-self:end; font-size:16px; font-weight:600; color:var(--ink); text-align:right; }
   .sp-card .cart-foot{ flex:1 0 auto; display:flex; flex-direction:column; background:#fff; box-shadow:none; border:0; padding:0; margin:0; position:static; }
   .sp-card .cart-foot .cart-opts, .sp-card .cart-foot .link-danger{ display:none; }
-  .sp-card .totals{ padding:16px 0 4px; margin:0; background:none; border:0; border-top:1px solid var(--c-silver); border-radius:0; }
+  .sp-card .totals{ padding:16px 0 4px; margin:auto 0 0; background:none; border:0; border-top:1px solid var(--c-silver); border-radius:0; }
   .sp-card .totals-row{ font-size:15.5px; color:#6B7280; padding:5px 0; }
   .sp-card .totals-row .v{ font-weight:600; color:var(--ink); }
   .sp-card .totals-row.grand{ font-size:20px; font-weight:800; color:var(--ink); padding-top:10px; }
   .sp-card .totals-row.grand .v{ font-weight:800; }
-  .sp-card .cart-actions{ margin-top:auto; display:flex; flex-direction:column; gap:10px; padding-top:12px; }
+  .sp-card .cart-actions{ margin-top:0; display:flex; flex-direction:column; gap:10px; padding-top:12px; }
   .sp-more{ display:grid; grid-template-columns:1fr 1fr; margin:0 -20px; border-top:1px solid var(--c-silver); }
   .sp-more button{ height:52px; border:0; background:none; font:600 14.5px var(--sans); color:var(--ink); cursor:pointer; padding:0 6px; display:flex; align-items:center; justify-content:center; gap:6px; }
   .sp-more button + button{ border-left:1px solid var(--c-silver); }
@@ -6811,6 +6822,8 @@ button.cm-back:active, button.page-back:active{ transform:scale(.94); }
 .auth-screen[key="userpin"] .role-chip.dueno{ background:#FFF0C2; color:#8A6A18; }
 /* Los 4 puntitos del NIP, verdes */
 .auth-screen[key="userpin"] .pin-dot.on{ background:#272B33; border-color:#272B33; }
+/* PC: los puntitos del NIP en gris, no en negro */
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){ .auth-screen[key="userpin"] .pin-dot.on{ background:#9CA3AF; border-color:#9CA3AF; } }
 /* El usuario que eliges o tocas: contorno verde (ya no amarillo) */
 .auth-screen[key="users"] .user-pick:active,
 .auth-screen[key="users"] .user-pick:focus-visible,
@@ -7661,8 +7674,8 @@ const ILLUSTRATIONS = {
     <ellipse cx="80" cy="134" rx="40" ry="6" fill="#F1F3F5"/>
     <path d="M54 62h52l4 64a4 4 0 0 1-4 4H54a4 4 0 0 1-4-4l4-64Z" fill="#fff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
     <path d="M66 62v-8a14 14 0 0 1 28 0v8" stroke="#111827" stroke-width="2.4" stroke-linecap="round"/>
-    <circle cx="112" cy="48" r="17" fill="#272B33"/>
-    <path d="M112 40v16M104 48h16" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="112" cy="48" r="17" fill="#fff" stroke="#111827" stroke-width="2.4"/>
+    <path d="M112 40v16M104 48h16" stroke="#111827" stroke-width="3" stroke-linecap="round"/>
     <g stroke="#272B33" stroke-width="2.2" stroke-linecap="round"><path d="M34 60l7 4M28 76l9 1M32 92l8-3M126 60l-7 4M132 76l-9 1M128 92l-8-3"/></g>
   </svg>`,
   boxOpen: `
@@ -7672,8 +7685,8 @@ const ILLUSTRATIONS = {
     <path d="M48 86l32 14v36L48 120V86Z" fill="#fff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
     <path d="M80 100l32-14v34l-32 16v-36Z" fill="#fff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
     <path d="M48 86l32-14 32 14" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
-    <circle cx="118" cy="46" r="16" fill="#272B33"/>
-    <path d="M118 38v16M110 46h16" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="118" cy="46" r="16" fill="#fff" stroke="#111827" stroke-width="2.4"/>
+    <path d="M118 38v16M110 46h16" stroke="#111827" stroke-width="3" stroke-linecap="round"/>
     <g stroke="#272B33" stroke-width="2.2" stroke-linecap="round"><path d="M34 60l7 4M28 76l9 1M32 92l8-3M126 60l-7 4M132 76l-9 1M128 92l-8-3"/></g>
   </svg>`,
 
@@ -17074,6 +17087,12 @@ function userAvatar(u){
   const ph = userPhoto(u);
   return ph ? `<img src="${ph}" alt="">` : userInitials(u);
 }
+/* Elegir usuario / NIP: en PC el monito gris en lugar de la letra en negro */
+function userPickAvatar(u){
+  const ph = userPhoto(u);
+  return ph ? `<img src="${ph}" alt="">`
+    : `<span class="up-ini">${userInitials(u)}</span><span class="up-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.2" r="3.8"/><path d="M4.8 20.2c.9-3.6 3.8-5.6 7.2-5.6s6.3 2 7.2 5.6"/></svg></span>`;
+}
 function syncOwnerName(){
   const list = DB.getUsers();
   const o = list.find(u => u.role === 'dueno');
@@ -17200,7 +17219,7 @@ function authUsersHTML(){
       <div class="user-pick-grid">
         ${list.map(u => `
           <button class="user-pick" onclick="pickUser('${u.id}')">
-            <span class="up-avatar">${userAvatar(u)}</span>
+            <span class="up-avatar">${userPickAvatar(u)}</span>
             <span class="up-name">${escapeHtml(u.name)}</span>
             <span class="role-chip ${u.role}">${roleOf(u.role).name}</span>
           </button>
@@ -17233,7 +17252,7 @@ function authUserPinHTML(){
     </div>
     <div class="auth-body">
       <div style="text-align:center; margin-top:10px;">
-        <span class="up-avatar" style="margin:0 auto;">${userAvatar(u)}</span>
+        <span class="up-avatar" style="margin:0 auto;">${userPickAvatar(u)}</span>
       </div>
       <h1 class="auth-title" style="text-align:center; margin-top:16px;">Hola, ${escapeHtml(userFirstName(u) || u.name)}</h1>
       <p class="auth-sub" style="text-align:center;">Escribe tu NIP de 4 dígitos para entrar.</p>
@@ -31719,7 +31738,9 @@ function cartSanitize(){
   app.appendChild(panel);
   /* Sin productos en el catálogo no hay carrito que mostrar */
   function hayProductos(){ try{ return DB.getProducts().some(function(p){ return p && p.active; }); }catch(e){ return true; } }
-  function activo(){ return mq.matches && currentView === 'sale' && !document.body.classList.contains('dm-mode') && hayProductos(); }
+  /* Con la caja pendiente de corte (o cerrada) solo se ve el aviso para hacer la caja: sin pedido */
+  function cajaBloquea(){ return !!document.querySelector('#view .cc-empty'); }
+  function activo(){ return mq.matches && currentView === 'sale' && !document.body.classList.contains('dm-mode') && hayProductos() && !cajaBloquea(); }
   window.salePanelOn = activo;
   /* Venta vacía: un icono chico y sobrio, y abajo el total en $0.00 con Cobrar
      apagado (el panel tiene la misma forma con y sin productos).

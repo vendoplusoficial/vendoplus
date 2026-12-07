@@ -95,6 +95,16 @@ El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no
   En celular los renglones siguen igual (tocar = devolver).
 - **Stripe SIN ROJO (7 dic):** en Historial los montos negativos, su iconito (`.stf-ico.out`) y las
   pastillas `.stf-pill.bad` van en negro/gris como lo demás. El usuario no quiere rojo ahí.
+- **Menos negro (7 dic):** al usuario no le gusta que domine el negro.
+  · **Elegir usuario y NIP (PC):** el usuario va con el **monito gris** (`userPickAvatar`,
+    `.up-avatar` gris `#F1F3F5`), no el círculo negro con la letra (en celular sigue la letra);
+    los **puntitos del NIP en gris** `#9CA3AF` y el **"<" en la esquina de arriba a la izquierda**
+    (`.auth-plain > .auth-top` absoluto en PC).
+  · **Caja pendiente o cerrada en Nueva venta (PC):** NO sale el Pedido de la derecha, solo el
+    aviso para hacer la caja (`cajaBloquea()` mira si `#view` trae `.cc-empty`).
+  · **Pedido de PC:** Subtotal y Total van **pegados arriba de "Más opciones"** (`.totals` con
+    `margin-top:auto`), no debajo de los productos.
+  · Dibujos `boxEmpty` / `boxOpen` ("Sin productos aquí"): el **"+" va blanco con la cruz negra**.
 
 ## BOTONES AZULES Y VERDE VENDOPLUS (7 dic 2026) — manda sobre todo lo de abajo
 El usuario pidió: **todos los botones negros → AZUL de link**, la **letra de los botones más
