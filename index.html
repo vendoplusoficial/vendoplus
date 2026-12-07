@@ -4468,7 +4468,7 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
   /* La barra no se esconde en PC: fuera las 3 rayitas y el botón de cerrarla */
   .nav-collapse, .nav-open-btn, .nav-burger{ display:none !important; }
   /* Buscadores de las demás secciones: blancos con borde fino y su sombrita */
-  #view .search-box{ background:var(--c-white) !important; border:1px solid var(--c-silver) !important;
+  #view .search-box:not(.sale-search){ background:var(--c-white) !important; border:1px solid var(--c-silver) !important;
     box-shadow:var(--elev-1) !important; border-radius:14px !important; }
   /* Tarjetas, avisos y listas: borde fino + sombrita (nunca marcada) */
   #view .card, #view .stat-card, #view .alert-card{ border:1px solid var(--c-silver); box-shadow:var(--elev-1); border-radius:14px; }
@@ -5327,7 +5327,9 @@ body[data-section="account"] #view .acc-ico svg{ color:#6B7280 !important; }
   .sp-empty-foot .btn.primary{ height:60px; border-radius:14px !important; font-size:18.5px; font-weight:600;
     background:#16C15B; color:#fff; box-shadow:none; }
   .sp-empty-foot .btn.primary:disabled{ opacity:.35; cursor:default; }
-  body.sale-panel-on .topbar-index{ right:0; }
+  /* En PC las pastillas FILTRAN: la copia de las categorías que se pegaba arriba al bajar
+     salía como una franja blanca vacía con una raya. En PC no va. */
+  body.sale-panel-on .topbar-index{ display:none !important; }
 }
 
 /* ===== Inventarios en PC: tabla con columnas a todo lo ancho =====
@@ -5402,7 +5404,7 @@ body[data-section="account"] #view .acc-ico svg{ color:#6B7280 !important; }
   .dm{ min-height:100dvh; }
   body.sale-panel-on .app{ padding-right:0; }
   body.sale-panel-on .sale-panel{ width:410px; }
-  body.sale-panel-on #view.view{ padding-right:410px; }
+  body.sale-panel-on #view.view{ padding-right:434px; }
 }
 /* ===== Barra lateral: "Mi cuenta" hasta abajo, arriba del botón para cerrar ===== */
 @media (min-width:700px){
@@ -5939,7 +5941,8 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 }
 @media (min-width:900px) and (hover:hover) and (pointer:fine){
   @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
-    .app > .topbar{ background:rgba(255,255,255,.82) !important; -webkit-backdrop-filter:var(--glass-filter); backdrop-filter:var(--glass-filter); }
+    /* Encabezado de PC blanco y sólido: con el cristal se transparentaban las fotos al bajar */
+    .app > .topbar{ background:#fff !important; }
   }
 }
 @media (prefers-reduced-transparency:reduce){
@@ -6206,7 +6209,7 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
   body[data-section="sale"] .sale-sec-head{ display:none !important; }
 
   /* ---- Productos: 4 por fila, foto arriba, nombre y precio debajo ---- */
-  body[data-section="sale"] .product-grid{ grid-template-columns:repeat(4, minmax(0,1fr)) !important; gap:18px !important; }
+  body[data-section="sale"] .product-grid{ grid-template-columns:repeat(4, minmax(0,1fr)) !important; gap:16px !important; padding-bottom:24px; }
   body[data-section="sale"] .product-card{ background:var(--c-white); border:1px solid var(--c-silver) !important;
     border-radius:14px !important; box-shadow:var(--elev-1) !important; overflow:hidden;
     display:grid !important; box-sizing:border-box; aspect-ratio:auto;
@@ -6214,7 +6217,7 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
   body[data-section="sale"] .product-card:hover{ transform:none; box-shadow:var(--elev-2) !important; }
   body[data-section="sale"] .product-card .pc-tap{ display:contents; }
   body[data-section="sale"] .product-card .pc-photo{ grid-column:1; grid-row:1; height:auto;
-    aspect-ratio:1 / .76 !important; position:relative; background:var(--c-white) !important; border-radius:0; cursor:pointer; }
+    aspect-ratio:16 / 10 !important; position:relative; background:var(--c-white) !important; border-radius:0; cursor:pointer; }
   body[data-section="sale"] .product-card .pc-photo img{ width:100% !important; height:100% !important;
     aspect-ratio:auto !important; object-fit:cover !important; }
   body[data-section="sale"] .product-card .pc-inner{ grid-column:1; grid-row:2; padding:2px 16px 0; min-height:0; overflow:hidden; cursor:pointer; }

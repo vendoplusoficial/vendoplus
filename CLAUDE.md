@@ -11,6 +11,11 @@ delgada** y **los verdes oscuros → los verdes de antes de VendoPlus**. PC, tab
 - **Los botones de COBRAR van VERDES** `#16C15B` (`.btn.cobrar`): Cobrar pedido, "Continuar · $…"
   del carrito y "Cobrar $…" del pedido de PC (también el apagado de $0.00).
 - **Letra de botones**: `.btn` en 600 (antes 700) y los botones con 700/800 bajaron a 600.
+- **Nueva venta en PC, arreglos (7 dic):** el buscador ya no lleva doble raya (`#view .search-box`
+  ahora es `:not(.sale-search)`); la copia de categorías pegada arriba (`.topbar-index`) va
+  oculta en PC (salía como franja blanca vacía con raya); el encabezado de PC es blanco sólido
+  (sin cristal: se transparentaban las fotos); fotos de producto 16:10, 24px de aire abajo y
+  `#view` con `padding-right:434px` para que los productos no se peguen al pedido.
 - **Verdes**: `--success` #2F7A55 → **#16C15B**, el texto verde #24603F → **#0FA84C** y el fondo
   `--success-bg` #EEF5F1 → **#E5FAEC** (los de la marca vieja). No regreses el verde oscuro.
 
