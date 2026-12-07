@@ -72,6 +72,11 @@ El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no
   `overflow:hidden` (recortar la tarjeta alta con esquinas obligaba a repintarla), renglones con
   `contain:layout style`, y mientras se desliza `.invm.vp-deslizando` quita `pointer-events`
   (escucha `scroll` pasiva). No regreses el `overflow:hidden`.
+- **Después (7 dic, otra más):** en Inventario de PC **la página ya no se desliza**: la tarjeta
+  llega hasta abajo y **categorías y productos tienen cada uno su propio scroll** (como Nueva
+  venta: `.app` a la altura de la pantalla con `:has(.invm)`). Al redibujar se conserva dónde iba
+  cada columna; al elegir otra categoría los productos empiezan arriba (`invProdsArriba`).
+  **"Eliminar categoría" va ROJO LLENO `#DC2626` con letra blanca** (`.cf-del`).
 
 ## BOTONES AZULES Y VERDE VENDOPLUS (7 dic 2026) — manda sobre todo lo de abajo
 El usuario pidió: **todos los botones negros → AZUL de link**, la **letra de los botones más

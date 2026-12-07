@@ -6056,6 +6056,18 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
      uno no recalcule toda la lista. */
   .invm{ background:#fff; border:1px solid #EEF0F3; border-radius:18px; box-shadow:0 4px 16px rgba(17,24,39,.05); }
   .invm-prod, .invm-cat{ contain:layout style; }
+  /* Cada lado con SU scroll (lo pidió el usuario): la página no se mueve; la tarjeta llega
+     hasta abajo y las categorías y los productos se deslizan cada uno por su cuenta. */
+  body[data-section="products"]:has(.invm) .app{ height:calc(100dvh / var(--z,1)); min-height:0 !important; overflow:hidden;
+    grid-template-rows:auto minmax(0,1fr); padding-bottom:var(--pc-dock); }
+  body[data-section="products"] #view.view:has(> .invm){ min-height:0; display:flex; flex-direction:column; overflow:hidden; padding-bottom:4px; }
+  #view > .invm{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+  #view > .invm > .invm-head{ flex:none; }
+  #view > .invm > .invm-body{ flex:1 1 auto; min-height:0; grid-template-rows:minmax(0,1fr); }
+  #view > .invm .invm-cats, #view > .invm .invm-prods{ min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain;
+    scrollbar-width:thin; scrollbar-color:#D7DBE0 transparent; }
+  #view > .invm .invm-cats{ border-bottom-left-radius:17px; }
+  #view > .invm .invm-prods{ border-bottom-right-radius:17px; }
   /* Mientras se desliza, el mouse no "toca" los renglones (sin recalcular :hover en cada cuadro) */
   .invm.vp-deslizando{ pointer-events:none; }
   .invm-head{ display:flex; align-items:center; gap:20px; padding:20px 24px; border-bottom:1px solid #EEF0F3; }
@@ -13836,7 +13848,29 @@ let invCatSel = '';
 function invMenuPC(){
   try{ return !!(window.matchMedia && matchMedia('(min-width:1100px), (min-width:900px) and (pointer:fine)').matches); }catch(e){ return false; }
 }
-function invCatPick(id){ invCatSel = id; productsSearch = ''; render(); try{ document.getElementById('view').scrollTop = 0; }catch(e){} }
+function invCatPick(id){ invCatSel = id; productsSearch = ''; invProdsArriba = true; render(); }
+/* Cada columna tiene su scroll: al redibujar se conserva donde iba cada una
+   (al elegir otra categoría, los productos empiezan desde arriba). */
+let invProdsArriba = false;
+(function(){
+  const r0 = window.render;
+  if(typeof r0 !== 'function') return;
+  window.render = function(){
+    let c = null, p = null;
+    if(typeof currentView !== 'undefined' && currentView === 'products'){
+      c = document.querySelector('#view .invm-cats'); p = document.querySelector('#view .invm-prods');
+    }
+    const yc = c ? c.scrollTop : 0, yp = p ? p.scrollTop : 0;
+    const x = r0.apply(this, arguments);
+    try{
+      const c2 = document.querySelector('#view .invm-cats'), p2 = document.querySelector('#view .invm-prods');
+      if(c && c2) c2.scrollTop = yc;
+      if(p2) p2.scrollTop = invProdsArriba ? 0 : (p ? yp : 0);
+    }catch(e){}
+    invProdsArriba = false;
+    return x;
+  };
+})();
 /* Lleva la vista al renglón del producto y lo ilumina un momento (Inventario de PC). */
 function invLocalizar(pid){
   requestAnimationFrame(() => {
@@ -14289,7 +14323,7 @@ function openCategoryForm(categoryId, desdeInv){
       <div class="field-hint" style="color:var(--ink-soft);">Identifica la categoría en tus ventas y en tu catálogo.</div>
     </div>
     <button class="btn ${editing ? 'white' : 'primary'} block" onclick="saveCategoryForm('${editing ? editing.id : ''}')">${editing ? 'Guardar cambios' : 'Crear categoría'}</button>
-    ${editing ? `<button class="btn danger block cf-del" style="margin-top:10px;" onclick="deleteCategory('${editing.id}')">${icon('trash')} Eliminar categoría</button>` : ''}
+    ${editing ? `<button class="btn block cf-del" style="margin-top:10px; background:#DC2626; color:#fff; border-color:#DC2626;" onclick="deleteCategory('${editing.id}')">${icon('trash')} Eliminar categoría</button>` : ''}
   `;
   openModal(html, { dismissible:true, sheetClass:'vp-media' });
 }
