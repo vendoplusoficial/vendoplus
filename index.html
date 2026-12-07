@@ -1208,8 +1208,9 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     .auth-screen.auth-plain > .auth-body{
       align-self:center; max-height:none; padding-top:10px; padding-bottom:40px;
     }
-    /* En PC caben más por fila, pero igual quedan centradas */
+    /* En PC caben 3 por fila (más ancho que el resto de la pantalla), centradas */
     .auth-screen.auth-plain .user-pick{ flex:0 1 150px; }
+    .auth-screen.auth-plain[key="users"] > .auth-body{ max-width:560px; }
   }
   @keyframes authEnter{
     from{ opacity:0; transform:translateY(12px); }
@@ -1680,6 +1681,8 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     .up-avatar .up-ini{ display:none; }
     .up-avatar .up-ico{ display:flex; }
     .up-avatar .up-ico svg{ width:28px; height:28px; }
+    /* Sin la etiqueta Dueño / Empleado */
+    .auth-screen[key="users"] .user-pick .role-chip{ display:none; }
     /* "<" en la esquina de arriba a la izquierda */
     .auth-screen.auth-plain > .auth-top{ position:absolute; top:0; left:0; width:auto; max-width:none; margin:0;
       padding:28px 0 0 32px; min-height:0; z-index:5; }
@@ -7674,7 +7677,6 @@ const ILLUSTRATIONS = {
     <ellipse cx="80" cy="134" rx="40" ry="6" fill="#F1F3F5"/>
     <path d="M54 62h52l4 64a4 4 0 0 1-4 4H54a4 4 0 0 1-4-4l4-64Z" fill="#fff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
     <path d="M66 62v-8a14 14 0 0 1 28 0v8" stroke="#111827" stroke-width="2.4" stroke-linecap="round"/>
-    <circle cx="112" cy="48" r="17" fill="#fff" stroke="#111827" stroke-width="2.4"/>
     <path d="M112 40v16M104 48h16" stroke="#111827" stroke-width="3" stroke-linecap="round"/>
     <g stroke="#272B33" stroke-width="2.2" stroke-linecap="round"><path d="M34 60l7 4M28 76l9 1M32 92l8-3M126 60l-7 4M132 76l-9 1M128 92l-8-3"/></g>
   </svg>`,
@@ -7685,7 +7687,6 @@ const ILLUSTRATIONS = {
     <path d="M48 86l32 14v36L48 120V86Z" fill="#fff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
     <path d="M80 100l32-14v34l-32 16v-36Z" fill="#fff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
     <path d="M48 86l32-14 32 14" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
-    <circle cx="118" cy="46" r="16" fill="#fff" stroke="#111827" stroke-width="2.4"/>
     <path d="M118 38v16M110 46h16" stroke="#111827" stroke-width="3" stroke-linecap="round"/>
     <g stroke="#272B33" stroke-width="2.2" stroke-linecap="round"><path d="M34 60l7 4M28 76l9 1M32 92l8-3M126 60l-7 4M132 76l-9 1M128 92l-8-3"/></g>
   </svg>`,

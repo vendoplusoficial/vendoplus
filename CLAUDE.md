@@ -104,7 +104,9 @@ El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no
     aviso para hacer la caja (`cajaBloquea()` mira si `#view` trae `.cc-empty`).
   · **Pedido de PC:** Subtotal y Total van **pegados arriba de "Más opciones"** (`.totals` con
     `margin-top:auto`), no debajo de los productos.
-  · Dibujos `boxEmpty` / `boxOpen` ("Sin productos aquí"): el **"+" va blanco con la cruz negra**.
+  · Dibujos `boxEmpty` / `boxOpen` ("Sin productos aquí"): **solo la cruz "+" negra, SIN círculo**.
+  · **Elegir usuario (PC):** sin la etiqueta Dueño / Empleado (`.role-chip` oculto) y **3 por fila**
+    (`.auth-body` de 560px en `key="users"`).
 
 ## BOTONES AZULES Y VERDE VENDOPLUS (7 dic 2026) — manda sobre todo lo de abajo
 El usuario pidió: **todos los botones negros → AZUL de link**, la **letra de los botones más
