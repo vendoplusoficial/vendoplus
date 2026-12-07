@@ -2031,6 +2031,9 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .md-custom-color input[type=color]{ width:40px; height:40px; border:none; border-radius:10px; padding:0; background:none; cursor:pointer; flex-shrink:0; }
   .md-custom-color input[type=color]::-webkit-color-swatch-wrapper{ padding:0; }
   .md-custom-color input[type=color]::-webkit-color-swatch{ border:none; border-radius:10px; }
+  /* Color de la categoría: sin el contorno negro del cuadrito de color (PC y celular) */
+  #cfColor::-webkit-color-swatch{ border:none; border-radius:8px; }
+  #cfColor::-moz-color-swatch{ border:none; border-radius:8px; }
   .md-custom-color .t{ flex:1; min-width:0; }
   .md-custom-color .t b{ display:block; font-size:14px; }
   .md-custom-color .t span{ display:block; font-size:12px; font-weight:600; color:var(--ink-soft); font-family:var(--mono); margin-top:2px; }
