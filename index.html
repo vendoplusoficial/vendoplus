@@ -5627,9 +5627,33 @@ body.stf-abierta{ overflow:hidden; }
   .stf-rz-c b{ display:block; margin-top:6px; font-size:19px; font-weight:800; letter-spacing:-.3px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .stf-rz-c i{ display:block; margin-top:3px; font-style:normal; font-size:11.5px; font-weight:500; color:var(--ink-soft); }
   .stf-rz-pie{ margin:10px 2px 0; font-size:11.5px; font-weight:500; color:var(--ink-faint, #9CA3AF); }
-  /* Los renglones en columnas: en pantalla ancha caben dos o tres a lo largo */
-  .stf-col-b .stf-lista{ display:grid; grid-template-columns:repeat(auto-fill, minmax(380px,1fr)); gap:0 20px; align-content:start; }
-  .stf-col-b .stf-vacio{ grid-column:1 / -1; }
+  /* Pagos en PC (7 dic 2026): UNA sola columna; cada pago es un renglón a todo lo ancho con
+     su información repartida hacia la derecha, y al tocarlo se despliega con el detalle. */
+  .stf-col-b .stf-lista{ display:flex; flex-direction:column; }
+  .stp-pc{ border-bottom:1px solid #F1F3F5; }
+  .stp-pc:last-child{ border-bottom:0; }
+  .stp-pc-row{ display:grid; grid-template-columns:36px minmax(160px,1.4fr) minmax(150px,1fr) minmax(130px,.9fr) minmax(110px,.8fr) minmax(100px,.7fr) 24px;
+    align-items:center; gap:16px; width:100%; padding:14px 8px; border:0; background:none; font:inherit; text-align:left; color:inherit; cursor:pointer; border-radius:10px; }
+  .stp-pc-row .stf-ico{ margin:0; }
+  .stp-pc-c{ min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:2px; }
+  .stp-pc-c b{ font-size:15px; font-weight:600; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stp-pc-c small{ font-size:12px; font-weight:500; color:var(--ink-soft); }
+  .stp-pc-c > span:not(.stf-pill){ font-size:14px; font-weight:500; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stp-pc-monto{ text-align:right; align-items:flex-end; }
+  .stp-pc-monto b{ font-size:16px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .stp-pc-chev{ display:flex; color:#9CA3AF; transition:transform 240ms cubic-bezier(.2,.8,.2,1); }
+  .stp-pc-chev svg{ width:16px; height:16px; }
+  .stp-pc.is-open .stp-pc-chev{ transform:rotate(90deg); color:var(--ink); }
+  .stp-pc-det{ display:grid; grid-template-rows:0fr; transition:grid-template-rows 260ms cubic-bezier(.2,.8,.2,1); }
+  .stp-pc.is-open .stp-pc-det{ grid-template-rows:1fr; }
+  .stp-pc-det > div{ overflow:hidden; }
+  .stp-pc-in{ margin:0 8px 16px 60px; padding:16px 18px; border:1px solid #EEF0F3; border-radius:12px; background:#FAFBFC;
+    display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:14px 20px; }
+  .stp-pc-in div small{ display:block; font-size:11.5px; font-weight:600; letter-spacing:.2px; color:var(--ink-soft); }
+  .stp-pc-in div b{ display:block; margin-top:4px; font-size:14px; font-weight:600; color:var(--ink); word-break:break-word; font-variant-numeric:tabular-nums; }
+  .stp-pc-acts{ grid-column:1 / -1; display:flex; justify-content:flex-end; gap:10px; padding-top:4px; }
+  .stp-pc-acts .btn{ min-height:40px; padding:0 18px; }
+  @media (prefers-reduced-motion:reduce){ .stp-pc-det, .stp-pc-chev{ transition:none; } }
 }
 .stf{ transition:opacity .2s ease; }
 .stf.cargando{ opacity:.55; pointer-events:none; }
@@ -22610,6 +22634,7 @@ function stFinListaHTML(d){
     formatMoney(c.amount), c.amount, stFinFecha(c.created, true), stFinPill(c).replace(/<[^>]+>/g, '')));
   const movs = (d.movements || []).filter(m => hay(stFinMovNombre(m), formatMoney(Math.abs(m.net)), Math.abs(m.net), stFinFecha(m.created, true), m.status === 'pending' ? 'en camino' : ''));
   if(q && !(stFin.tab === 'pagos' ? pagos : movs).length) return `<p class="stf-vacio">No encontramos nada con “${escapeHtml(stFin.q.trim())}”.</p>`;
+  if(stFin.tab === 'pagos' && pagos.length && typeof invMenuPC === 'function' && invMenuPC()) return pagos.map(stFinPagoPC).join('');
   return stFin.tab === 'pagos'
       ? (pagos.length ? pagos.map(c => {
           const puede = c.status === 'succeeded' && !c.refunded && !c.disputed && (c.amount - c.refunded_amount) > 0.004;
@@ -22631,6 +22656,54 @@ function stFinListaHTML(d){
             </div>`;
           }).join('') : `<p class="stf-vacio">Aún no hay movimientos.</p>`;
         })();
+}
+/* PC: un pago = un renglón ancho (pedido, fecha, tarjeta, estado, monto) que al tocarlo
+   se despliega con su detalle y, si se puede, el botón para devolverlo. */
+function stFinPagoPC(c){
+  const puede = c.status === 'succeeded' && !c.refunded && !c.disputed && (c.amount - c.refunded_amount) > 0.004;
+  const abierto = stFin.abierto === c.id;
+  const nombre = c.code ? 'Pedido ' + c.code : (c.description || 'Pago con tarjeta');
+  const marca = c.card ? String(c.card.brand || '').replace(/^./, x => x.toUpperCase()) : '';
+  const d = new Date(c.created * 1000);
+  let dia = '', hora = '';
+  try{
+    dia = d.toLocaleDateString('es-MX', { weekday:'long', day:'numeric', month:'long', year:'numeric' }).replace(/^./, x => x.toUpperCase());
+    hora = d.toLocaleTimeString('es-MX', { hour:'numeric', minute:'2-digit' });
+  }catch(e){}
+  const estado = stFinPill(c).replace(/<[^>]+>/g, '');
+  const dato = (t, v) => `<div><small>${t}</small><b>${v}</b></div>`;
+  return `<div class="stp-pc ${abierto ? 'is-open' : ''}" data-id="${c.id}">
+    <button type="button" class="stp-pc-row" onclick="stFinAbrirPago('${c.id}')" aria-expanded="${abierto}">
+      <span class="stf-ico">${icon('card')}</span>
+      <span class="stp-pc-c"><b>${escapeHtml(nombre)}</b><small>Pago con tarjeta</small></span>
+      <span class="stp-pc-c"><span>${stFinFecha(c.created)}</span><small>${escapeHtml(hora)}</small></span>
+      <span class="stp-pc-c"><span>${c.card ? escapeHtml(marca) + ' ····' + escapeHtml(c.card.last4 || '') : '—'}</span><small>Tarjeta</small></span>
+      <span class="stp-pc-c">${stFinPill(c)}</span>
+      <span class="stp-pc-c stp-pc-monto"><b>${formatMoney(c.amount)}</b>${c.refunded_amount > 0 ? `<small>Devuelto ${formatMoney(c.refunded_amount)}</small>` : ''}</span>
+      <span class="stp-pc-chev">${icon('chevronRight')}</span>
+    </button>
+    <div class="stp-pc-det"><div><div class="stp-pc-in">
+      ${dato('Día de la transacción', escapeHtml(dia))}
+      ${dato('Hora', escapeHtml(hora))}
+      ${dato('Monto cobrado', formatMoney(c.amount))}
+      ${dato('Devuelto al cliente', formatMoney(c.refunded_amount || 0))}
+      ${dato('Queda para ti', formatMoney(Math.max(0, c.amount - (c.refunded_amount || 0))))}
+      ${dato('Tarjeta', c.card ? escapeHtml(marca) + ' terminación ' + escapeHtml(c.card.last4 || '') : '—')}
+      ${dato('Estado', escapeHtml(estado))}
+      ${dato('Pedido', escapeHtml(c.code || '—'))}
+      ${c.description ? dato('Descripción', escapeHtml(c.description)) : ''}
+      ${dato('Número de pago en Stripe', escapeHtml(c.id))}
+      ${puede ? `<div class="stp-pc-acts"><button type="button" class="btn white" onclick="stFinDevolver('${c.id}')">${icon('undo')} Devolver pago</button></div>` : ''}
+    </div></div></div>
+  </div>`;
+}
+function stFinAbrirPago(id){
+  stFin.abierto = stFin.abierto === id ? '' : id;
+  document.querySelectorAll('#stfPage .stp-pc').forEach(el => {
+    const on = el.dataset.id === stFin.abierto;
+    el.classList.toggle('is-open', on);
+    const b = el.querySelector('.stp-pc-row'); if(b) b.setAttribute('aria-expanded', on);
+  });
 }
 function stFinBuscarToggle(){
   stFin.buscar = !stFin.buscar;
@@ -22717,7 +22790,7 @@ function stFinPaint(primera){
         <button type="button" class="stf-lupa ${stFin.buscar ? 'on' : ''}" onclick="stFinBuscarToggle()" aria-label="${stFin.buscar ? 'Cerrar búsqueda' : 'Buscar'}" aria-pressed="${stFin.buscar}">${icon(stFin.buscar ? 'close' : 'search')}</button>
       </div>
       ${stFin.buscar ? `<label class="stf-buscar">${icon('search')}<input id="stfQ" type="search" enterkeyhint="search" autocomplete="off" value="${escapeHtml(stFin.q)}" placeholder="${stFin.tab === 'pagos' ? 'Buscar pedido, tarjeta o monto' : 'Buscar retiro, cobro o monto'}" oninput="stFinBuscar(this.value)"></label>` : ''}
-      ${stFin.tab === 'pagos' && pagos.some(c => c.status === 'succeeded' && !c.refunded) ? '<p class="stf-tip">Toca un pago para devolverlo.</p>' : ''}
+      ${stFin.tab === 'pagos' && pagos.some(c => c.status === 'succeeded' && !c.refunded) ? (typeof invMenuPC === 'function' && invMenuPC() ? '<p class="stf-tip">Toca un pago para ver sus detalles.</p>' : '<p class="stf-tip">Toca un pago para devolverlo.</p>') : ''}
       <div class="stf-lista">${stFinListaHTML(d)}</div>
       ${d.livemode === false ? '<p class="stf-tip">Modo de prueba: nada de esto es dinero real.</p>' : ''}
       </div>`;

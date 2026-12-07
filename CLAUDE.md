@@ -84,6 +84,11 @@ El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no
   "Comandas" repetido (`.sth-tit` oculto en PC) y el **apagador dentro de "Tu equipo"**, junto
   a la pastilla. **Stripe en PC (ya enlazado) abre DIRECTO las finanzas** (`stAbrir` →
   `stOpenFinanzas`), sin la portada de las dos tarjetas; en celular sigue la portada.
+- **Pagos de Stripe en PC (7 dic):** UNA sola columna; cada pago es un renglón a todo lo ancho
+  (pedido, fecha y hora, tarjeta, estado, monto, flechita) y al tocarlo **se despliega** con el
+  detalle (día completo, hora, cobrado, devuelto, queda para ti, tarjeta, estado, pedido, número de
+  pago en Stripe) y el botón blanco "Devolver pago" (`stFinPagoPC`, `stFinAbrirPago`,
+  `stFin.abierto`, clases `.stp-pc*`). En celular los renglones siguen igual (tocar = devolver).
 
 ## BOTONES AZULES Y VERDE VENDOPLUS (7 dic 2026) — manda sobre todo lo de abajo
 El usuario pidió: **todos los botones negros → AZUL de link**, la **letra de los botones más
