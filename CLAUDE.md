@@ -32,6 +32,9 @@ El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no
 - **Tienda digital sin título doble** (`#view .mdx-head h1.page-title` oculto en PC; la ruedita se
   queda). **Franja blanca abajo** (`.app::after`, alto `--pc-dock`, z 39): lo que se desliza
   (Inventario…) pasa por debajo y no tapa el cuadrito ni la tuerca.
+- **Buscador de Nueva venta (PC) SOLO para buscar**: la barra blanca ya no envuelve los botones.
+  Escanear, Venta libre y el **lugar de Mesas** (`.vp-floor-placeholder`, vacío si no hay mesas
+  abiertas) van afuera, a la derecha, como botones blancos aparte de 60px.
 
 ## BOTONES AZULES Y VERDE VENDOPLUS (7 dic 2026) — manda sobre todo lo de abajo
 El usuario pidió: **todos los botones negros → AZUL de link**, la **letra de los botones más

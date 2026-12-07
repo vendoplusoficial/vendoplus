@@ -6248,26 +6248,23 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
   body[data-section="sale"] .kbd-hint, body[data-section="sale"] #view .parked-bar{ display:none; }
   .sale-pc-head{ display:none !important; }
 
-  /* ---- Buscador: UNA sola barra blanca con borde fino y sombrita.
-     La lupa a la izquierda y el código de barras (y venta libre) a la derecha,
-     DENTRO de la barra, igual que en la referencia del usuario. ---- */
-  body[data-section="sale"] .sale-tools{ max-width:none; margin:0 0 20px !important; gap:2px;
-    height:62px; padding:0 10px 0 6px; background:var(--c-white);
-    border:1px solid var(--c-silver); border-radius:14px; box-shadow:var(--elev-1); }
+  /* ---- Buscador: barra blanca SOLO para buscar (lupa a la izquierda). Escanear, Venta libre y
+     el lugar de Mesas van AFUERA, a la derecha, como botones blancos aparte (lo pidió el usuario).
+     Si no hay mesas abiertas, su lugar se queda guardado (vacío). ---- */
+  body[data-section="sale"] .sale-tools{ max-width:none; margin:0 0 20px !important; gap:12px; height:60px; }
   body[data-section="sale"] .sale-search,
-  body[data-section="sale"] .sale-search:focus-within{ flex:1; height:58px; padding-left:12px;
-    border:0 !important; border-radius:0 !important; background:none !important; box-shadow:none !important; }
+  body[data-section="sale"] .sale-search:focus-within{ flex:1; height:60px; padding-left:18px;
+    border:1px solid var(--c-silver) !important; border-radius:14px !important; background:var(--c-white) !important; box-shadow:var(--elev-1) !important; }
   body[data-section="sale"] .sale-search > svg{ width:23px; height:23px; color:#6B7280; }
   body[data-section="sale"] .sale-search input{ font-size:16.5px; font-weight:500; background:none; }
   body[data-section="sale"] .sale-search input::placeholder{ color:#A0A5AD; font-weight:500; }
-  body[data-section="sale"] .sale-tools .tool-btn{ width:44px; height:44px; border:0; border-radius:10px;
-    background:none; box-shadow:none; color:#3F4654; }
-  body[data-section="sale"] .sale-tools .tool-btn svg{ width:23px; height:23px; }
-  body[data-section="sale"] .sale-tools .tool-btn:hover{ background:var(--c-pearl); }
-  /* "Venta libre" con su etiqueta y una rayita que la separa del código de barras */
-  body[data-section="sale"] .sale-tools .tb-libre{ width:auto; height:44px; padding:0 18px; gap:10px; margin-left:12px;
-    border:1px solid var(--c-silver); border-radius:999px; font:600 15.5px var(--sans, inherit); color:var(--c-ink); position:relative; }
-  body[data-section="sale"] .sale-tools .tb-libre::before{ content:""; position:absolute; left:-13px; top:9px; bottom:9px; width:1px; background:var(--c-silver); }
+  body[data-section="sale"] .sale-tools .tool-btn{ flex:none; width:60px; height:60px; border:1px solid var(--c-silver); border-radius:14px;
+    background:var(--c-white); box-shadow:var(--elev-1); color:#3F4654; }
+  body[data-section="sale"] .sale-tools .tool-btn svg{ width:24px; height:24px; }
+  body[data-section="sale"] .sale-tools .tool-btn:hover{ background:#F8F9FB; }
+  body[data-section="sale"] .sale-tools .vp-floor-placeholder{ visibility:hidden; }
+  body[data-section="sale"] .sale-tools .tb-libre{ width:auto; padding:0 22px; gap:10px;
+    font:600 15.5px var(--sans, inherit); color:var(--c-ink); }
   body[data-section="sale"] .sale-tools .tb-libre svg{ width:20px; height:20px; }
   body[data-section="sale"] .sale-tools .tb-libre .tb-pc{ display:inline-flex; align-items:center; gap:10px; }
   body[data-section="sale"] .sale-tools .tb-libre .tb-cel{ display:none; }
@@ -6310,7 +6307,7 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
   body[data-section="sale"] #view.view{ min-height:0; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain;
     scrollbar-width:none; padding-bottom:4px; }
   body[data-section="sale"] #view.view::-webkit-scrollbar{ display:none; }
-  body[data-section="sale"] .sale-tools{ position:sticky; top:0; z-index:4; box-shadow:var(--elev-1), 0 -12px 0 12px #fff; }
+  body[data-section="sale"] .sale-tools{ position:sticky; top:0; z-index:4; background:#fff; box-shadow:0 -12px 0 12px #fff, 0 12px 0 0 #fff; }
   body[data-section="sale"] #view .chip-row.sticky-index{ position:sticky !important; top:82px !important; z-index:3;
     background:#fff !important; margin:0 0 4px !important; padding:0 0 20px !important; box-shadow:0 -20px 0 #fff !important; }
 
