@@ -29,6 +29,9 @@ El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no
   (ya no hay pila de secciones; en Nueva venta no sale). La pantalla de **Secciones** ya NO lleva
   "VendoPlus | Secciones" ni "¿A dónde quieres ir?": solo la X arriba a la derecha y los cuadros,
   y **ninguno se marca en gris** (se quitó `.vp-app.is-on`).
+- **Tienda digital sin título doble** (`#view .mdx-head h1.page-title` oculto en PC; la ruedita se
+  queda). **Franja blanca abajo** (`.app::after`, alto `--pc-dock`, z 39): lo que se desliza
+  (Inventario…) pasa por debajo y no tapa el cuadrito ni la tuerca.
 
 ## BOTONES AZULES Y VERDE VENDOPLUS (7 dic 2026) — manda sobre todo lo de abajo
 El usuario pidió: **todos los botones negros → AZUL de link**, la **letra de los botones más

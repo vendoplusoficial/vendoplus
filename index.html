@@ -4454,7 +4454,7 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 
   /* El nombre de la sección ya va en el encabezado de arriba: dentro de la
      pantalla ya no se repite (como en la referencia del usuario). */
-  #view > h1.page-title, #view > p.page-sub{ display:none !important; }
+  #view > h1.page-title, #view > p.page-sub, #view .mdx-head h1.page-title{ display:none !important; }
   /* La barra no se esconde en PC: fuera las 3 rayitas y el botón de cerrarla */
   .nav-collapse, .nav-open-btn, .nav-burger{ display:none !important; }
   /* Buscadores de las demás secciones: blancos con borde fino y su sombrita */
@@ -5965,6 +5965,8 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
   .vp-bell-dot[hidden]{ display:none; }
 
   /* Los dos botones de abajo: cuadrito blanco con sombrita */
+  /* Franja blanca de abajo: lo que se desliza (Inventario…) pasa por debajo y no tapa los botones */
+  .app::after{ content:''; position:fixed; left:0; right:0; bottom:0; height:var(--pc-dock); background:#fff; z-index:39; pointer-events:none; }
   .vp-dock-btn{ display:flex; position:fixed; bottom:18px; z-index:40; width:64px; height:64px; align-items:center; justify-content:center;
     border:1px solid #EEF0F3; border-radius:18px; background:#fff; color:#1F2937; cursor:pointer; padding:0;
     box-shadow:0 4px 16px rgba(17,24,39,.08); transition:background-color var(--dur-fast) var(--ease-std), transform var(--dur-fast) var(--ease-std); }
