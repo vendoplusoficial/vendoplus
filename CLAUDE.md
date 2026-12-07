@@ -35,6 +35,12 @@ El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no
 - **Buscador de Nueva venta (PC) SOLO para buscar**: la barra blanca ya no envuelve los botones.
   Escanear, Venta libre y el **lugar de Mesas** (`.vp-floor-placeholder`, vacío si no hay mesas
   abiertas) van afuera, a la derecha, como botones blancos aparte de 60px.
+- **Botones que crecen al pasar el mouse, como Mac** (`<style id="vp-hover-css">`, solo mouse +
+  ≥900px, respeta "menos movimiento"): `.btn`/pastillas 1.04, botoncitos de icono 1.1, cuadritos de
+  abajo 1.12, cuadros de Secciones 1.06, productos 1.03; al apretar .97. Curva suave
+  `cubic-bezier(.2,.8,.2,1)` 280ms, SIN rebote. **Cambio de sección más fluido**: `vpViewFade`
+  ahora es 380ms (aparece, sube 14px y crece de .985), y Secciones abre con los cuadros
+  apareciendo uno tras otro (`vpAppsToggle`). Sigue sin animación en Safari y en celular.
 
 ## BOTONES AZULES Y VERDE VENDOPLUS (7 dic 2026) — manda sobre todo lo de abajo
 El usuario pidió: **todos los botones negros → AZUL de link**, la **letra de los botones más

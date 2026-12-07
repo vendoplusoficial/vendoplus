@@ -5944,6 +5944,26 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
   .btn, .chip, .tool-btn, .sale-search, .user-chip{ transition:none !important; }
 }
 </style>
+<style id="vp-hover-css">
+/* PC con mouse: al pasar el mouse los botones CRECEN suave, como en Mac (lo pidió el usuario).
+   Curva suave sin rebote; al apretar se hunden un poquito. Solo PC, nunca en celular/tablet. */
+@media (hover:hover) and (pointer:fine) and (min-width:900px) and (prefers-reduced-motion:no-preference){
+  body .btn, body .tool-btn, body .chip, body .vp-dock-btn, body .vp-app, body .vp-bell, body .avatar-btn,
+  body .vp-back, body .vp-apps-x, body .mdx-gear, body .icon-btn, body .product-card, body .opt-card{
+    transition:transform 280ms cubic-bezier(.2,.8,.2,1), background-color 180ms ease, box-shadow 280ms cubic-bezier(.2,.8,.2,1), border-color 180ms ease, color 180ms ease, opacity 180ms ease;
+  }
+  body .btn:not(:disabled):hover, body .chip:hover, body .opt-card:hover{ transform:scale(1.04); }
+  body .tool-btn:hover, body .vp-bell:hover, body .avatar-btn:hover, body .vp-back:hover,
+  body .vp-apps-x:hover, body .mdx-gear:hover, body .icon-btn:hover{ transform:scale(1.1); }
+  body .tool-btn.tb-libre:hover{ transform:scale(1.04); }
+  body .vp-dock-btn:hover{ transform:scale(1.12); box-shadow:0 10px 28px rgba(17,24,39,.14); }
+  body .vp-app:hover{ transform:scale(1.06); box-shadow:0 12px 30px rgba(17,24,39,.10); }
+  body .product-card:not(.is-out):hover{ transform:scale(1.03); box-shadow:0 12px 28px rgba(17,24,39,.10); }
+  body .btn:not(:disabled):active, body .chip:active, body .tool-btn:active, body .vp-dock-btn:active,
+  body .vp-app:active, body .product-card:active, body .vp-bell:active, body .avatar-btn:active,
+  body .vp-back:active, body .icon-btn:active, body .opt-card:active{ transform:scale(.97); transition-duration:120ms; }
+}
+</style>
 </head>
 <body>
 <!-- Estilos de la app: van TODOS al principio para que la primera imagen ya salga
@@ -8247,7 +8267,9 @@ const VP_VIEW_FADE = (function(){
 function vpViewFade(el){
   if(!VP_VIEW_FADE || !el || !el.animate) return;
   try{ if(prefersLessMotion()) return; }catch(e){}
-  try{ el.animate([{ opacity:.25 }, { opacity:1 }], { duration:170, easing:'cubic-bezier(.2,0,0,1)' }); }catch(e){}
+  /* Entrada fluida (PC): aparece suave, sube 14px y crece apenas, sin rebote */
+  try{ el.animate([{ opacity:0, transform:'translateY(14px) scale(.985)' }, { opacity:1, transform:'none' }],
+    { duration:380, easing:'cubic-bezier(.22,1,.36,1)' }); }catch(e){}
 }
 
 function render(){
@@ -31146,6 +31168,14 @@ printTicket = function(venta){
     if(!abrir) return;
     pop.innerHTML = appsHTML();
     pop.hidden = false;
+    /* Abre fluido: el fondo aparece y los cuadros crecen suave, uno tras otro */
+    try{
+      pop.animate([{ opacity:0 }, { opacity:1 }], { duration:240, easing:'ease-out' });
+      pop.querySelectorAll('.vp-app').forEach(function(t, i){
+        t.animate([{ opacity:0, transform:'translateY(16px) scale(.92)' }, { opacity:1, transform:'none' }],
+          { duration:420, delay:40 + i * 28, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards' });
+      });
+    }catch(e){}
     $('vpDockApps').classList.add('is-open');
   };
 
