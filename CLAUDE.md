@@ -1,5 +1,16 @@
 # Notas para Claude (VendoPlus)
 
+## PORTADAS DE PREMIUM SIN SALTO NI RECORTE + BOTONES DE ACTIVAR AZULES (8 dic 2026)
+- **Sin salto:** `fitCm` (vendo-comandas.js) mide como si `#view` ya hubiera terminado su entrada
+  (`vpEntrada`): adelanta un instante la animación, mide (`fitCmYa`) y la regresa. Antes medía a
+  media subida, achicaba la foto y a los 450 ms la volvía a agrandar. El piso también cuenta los
+  botones de abajo del celular (`#vpDockApps`, `#vpDockGear`).
+- **Sin recorte en celular:** la foto vertical (2:3) va SIEMPRE completa (`object-fit:contain`);
+  se quitó `--cm-ar`, que la estiraba a lo alto en celulares altos y le cortaba los lados.
+- **Botones de activar en AZUL `#1A73E8`** (PC y celular): "Activar Premium" (`.cm-promo-btn`,
+  `.vp-pt-btn`), "Activar Tienda digital" (`.md-intro-go`, `.md-green`), "Contratar" de Premium
+  (`.vp-pl-btn`, banner `.vp-prf-banner`) y "Contratar Premium" de Estadísticas. Clase `.vp-azul`.
+
 ## PERFIL APARTE DE AJUSTES (8 dic 2026)
 - El **círculo del usuario de arriba** (`vpChipClick`) abre la nueva sección **Perfil**
   (`currentView = 'profile'`, `renderProfile`, registrada en `EXTRA_VIEWS.profile`, nombre "Perfil"

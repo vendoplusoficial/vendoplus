@@ -381,7 +381,7 @@ window.VPComandas = (() => {
           <b>${o.titulo}</b>
           <small>${o.sub}</small>
         </span>
-        <button type="button" class="btn primary cm-promo-btn" onclick="${go}">Activar Premium</button>
+        <button type="button" class="btn primary cm-promo-btn vp-azul" onclick="${go}">Activar Premium</button>
       </div>
     </section>`;
   }
@@ -409,7 +409,18 @@ window.VPComandas = (() => {
   /* Ajuste a la pantalla: se mide si la página quedó con scroll y se
      achican las fotos (variable --cm-h) hasta que todo quepa. Se mide lo que
      de verdad pasa en pantalla, así funciona igual en PC, Android y iPhone. */
+  /* Se mide como si la pantalla ya hubiera terminado de entrar: mientras
+     #view sube con su animación de entrada (vpEntrada) todo sale más abajo,
+     la foto se achicaba y al terminar se volvía a agrandar (el "salto"). */
   function fitCm() {
+    const v = document.getElementById('view');
+    const an = (v && v.getAnimations) ? v.getAnimations() : [];
+    const t = an.map(a => a.currentTime);
+    an.forEach(a => { try { a.currentTime = Math.max(0, a.effect.getComputedTiming().endTime - 0.001); } catch (e) {} });
+    try { fitCmYa(); }
+    finally { an.forEach((a, i) => { try { a.currentTime = t[i]; } catch (e) {} }); }
+  }
+  function fitCmYa() {
     const root = document.querySelector('#view .cm-fit');
     if (!root) return;
     if (root.dataset.pc && matchMedia('(max-width:699px)').matches) { root.style.removeProperty('--cm-h'); return; }
@@ -439,9 +450,10 @@ window.VPComandas = (() => {
      crece y se pone el tamaño exacto. */
   function fitPromo(root, ref, max, min) {
     const cel = matchMedia('(max-width:699px)').matches;
-    root.style.removeProperty('--cm-ar');
     let piso = window.innerHeight;
-    document.querySelectorAll('.bottomnav, .cartbar').forEach(b => {
+    /* El piso: lo que flota abajo (el menú viejo, la barra del carrito o los
+       botones de cuadritos y ruedita del celular) */
+    document.querySelectorAll('.bottomnav, .cartbar, #vpDockApps, #vpDockGear').forEach(b => {
       const br = b.getBoundingClientRect();
       if (br.height && br.height < piso / 2 && br.top > piso / 2) piso = Math.min(piso, br.top);
     });
@@ -462,20 +474,13 @@ window.VPComandas = (() => {
       if (Math.abs(b - meta) < 1.5) break;
     }
     for (let i = 0; i < 6 && abajo() > meta && h > min; i++) { h = Math.max(min, h - Math.max(2, (abajo() - meta) / (c > 0.01 ? c : 1))); set(h); }
-    /* Si ya llegó al ancho completo y sobra alto (celular alto), la foto crece a lo alto */
-    const sobra = meta - abajo();
-    if (cel && sobra > 4) {
-      const r = ref.getBoundingClientRect();
-      if (r.width && r.height) root.style.setProperty('--cm-ar', String(Math.max(0.6, r.width / (r.height + sobra))));
-    }
-    /* Seguro final: si algo quedó fuera de la pantalla, se achica lo que falte */
-    if (abajo() > meta + 1) root.style.removeProperty('--cm-ar');
+    /* La foto va SIEMPRE completa (2:3 en celular, 16:9 en PC): ya no se
+       estira a lo alto en celulares altos, porque eso le recortaba los lados. */
     /* Último seguro: si la página quedó con scroll (márgenes de la app), se achica eso */
     const se = document.scrollingElement || document.documentElement;
     for (let i = 0; i < 4; i++) {
       const over = se.scrollHeight - window.innerHeight;
       if (over <= 0 || h <= min) break;
-      if (root.style.getPropertyValue('--cm-ar')) { root.style.removeProperty('--cm-ar'); continue; }
       h = Math.max(min, h - over / (c > 0.01 ? c : 1) - 1); set(h);
     }
   }
