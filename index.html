@@ -5457,19 +5457,21 @@ body[data-section="account"] #view .acc-ico svg{ color:#6B7280 !important; }
 }
 /* ===== Barra lateral: "Mi cuenta" hasta abajo, arriba del botón para cerrar ===== */
 @media (min-width:700px){
+  /* Por prioridad (8 dic 2026, lo pidió el usuario): vender y caja primero; Comandas y Stripe al final.
+     El mismo orden lo usa la pantalla de Secciones (VP_SEC_ORDEN en el script vp-dock). */
   .bottomnav .navbtn[data-view="sale"]{ order:1 !important; }
-  .bottomnav .navbtn[data-view="products"]{ order:2 !important; }
-  .bottomnav .navbtn[data-view="menu"]{ order:3 !important; }
-  .bottomnav .navbtn[data-view="cash"]{ order:4 !important; }
-  .bottomnav .navbtn[data-view="history"]{ order:5 !important; }
-  .bottomnav .navbtn[data-view="stats"]{ order:6 !important; }
-  .bottomnav .navbtn[data-view="customers"]{ order:7 !important; }
-  .bottomnav .navbtn[data-view="comandas"]{ order:8 !important; }
-  .bottomnav .navbtn[data-view="stripefin"]{ order:9 !important; }
-  .bottomnav .navbtn[data-view="apps"]{ order:10 !important; }
-  .bottomnav .navbtn[data-view="promos"]{ order:11 !important; }
-  .bottomnav .navbtn[data-view="horario"]{ order:12 !important; }
-  .bottomnav .navbtn[data-view="usuarios"]{ order:13 !important; }
+  .bottomnav .navbtn[data-view="cash"]{ order:2 !important; }
+  .bottomnav .navbtn[data-view="products"]{ order:3 !important; }
+  .bottomnav .navbtn[data-view="history"]{ order:4 !important; }
+  .bottomnav .navbtn[data-view="menu"]{ order:5 !important; }
+  .bottomnav .navbtn[data-view="customers"]{ order:6 !important; }
+  .bottomnav .navbtn[data-view="promos"]{ order:7 !important; }
+  .bottomnav .navbtn[data-view="stats"]{ order:8 !important; }
+  .bottomnav .navbtn[data-view="usuarios"]{ order:9 !important; }
+  .bottomnav .navbtn[data-view="horario"]{ order:10 !important; }
+  .bottomnav .navbtn[data-view="apps"]{ order:11 !important; }
+  .bottomnav .navbtn[data-view="comandas"]{ order:12 !important; }
+  .bottomnav .navbtn[data-view="stripefin"]{ order:13 !important; }
   .bottomnav .navbtn.vp-fb{ order:97 !important; }
   .bottomnav .navbtn[data-view="account"]{ order:98; margin-top:0 !important; }
   .bottomnav .navbtn.vp-fb{ margin-top:auto !important; }
@@ -5612,7 +5614,6 @@ body.st-fin-lock .st-nav-lock{ display:inline-flex; }
 /* En el menú, el logo de Stripe va en su morado (lo pidió el usuario), no en gris */
 @media (min-width:700px){
   body.st-fin-on .navbtn.st-nav{ display:flex !important; }
-  .bottomnav .navbtn[data-view="stripefin"], .bottomnav .navbtn[data-view="apps"]{ order:7 !important; }
   html:not(.vp-apps-on) .navbtn[data-view="apps"]{ display:none !important; }
 }
 
@@ -6301,14 +6302,14 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
     background:#fff; color:#16213E; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
   .vp-apps-x svg{ width:19px; height:19px; }
   .vp-apps-mid{ flex:1; display:flex; flex-direction:column; justify-content:center; padding:64px 0 24px; }
-  /* 4 por fila y más chicos (8 dic 2026, lo pidió el usuario: 3 filas de 4) */
-  .vp-apps-grid{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)) !important; gap:8px; }
-  .vp-app{ display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:7px; min-height:88px; padding:11px 3px 9px;
-    border:1px solid #EEF0F3; border-radius:14px; background:#fff; color:#16213E; cursor:pointer; font:600 11.5px/1.2 var(--sans, inherit); text-align:center;
+  /* 3 por fila: 4 filas de 3 (8 dic 2026, lo pidió el usuario) */
+  .vp-apps-grid{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)) !important; gap:10px; }
+  .vp-app{ display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:8px; min-height:98px; padding:13px 4px 10px;
+    border:1px solid #EEF0F3; border-radius:14px; background:#fff; color:#16213E; cursor:pointer; font:600 12.5px/1.2 var(--sans, inherit); text-align:center;
     box-shadow:0 2px 10px rgba(17,24,39,.04); -webkit-tap-highlight-color:transparent; }
   .vp-app:active{ transform:scale(.96); }
-  .vp-app-ico{ width:38px; height:38px; border-radius:11px; background:#F1F3F5; display:flex; align-items:center; justify-content:center; color:#16213E; flex:none; }
-  .vp-app-ico svg{ width:20px; height:20px; }
+  .vp-app-ico{ width:42px; height:42px; border-radius:12px; background:#F1F3F5; display:flex; align-items:center; justify-content:center; color:#16213E; flex:none; }
+  .vp-app-ico svg{ width:22px; height:22px; }
 }
 
 /* ---- Inventario en PC: categorías | productos (invMenuHTML) ---- */
@@ -32876,8 +32877,10 @@ printTicket = function(venta){
       return b.dataset.view !== 'account' && !b.classList.contains('vp-more') && !b.classList.contains('vp-fb')
         && (cel ? enCel(b) : getComputedStyle(b).display !== 'none');
     });
-    if(cel) return all;
-    all.sort(function(x, y){ return (parseInt(getComputedStyle(x).order, 10) || 0) - (parseInt(getComputedStyle(y).order, 10) || 0); });
+    /* Mismo orden por prioridad en PC y celular (Comandas y Stripe al final) */
+    var ORDEN = ['sale','cash','products','history','menu','customers','promos','stats','usuarios','horario','apps','comandas','stripefin'];
+    function pos(b){ var i = ORDEN.indexOf(b.dataset.view); return i < 0 ? 50 : i; }
+    all.sort(function(x, y){ return pos(x) - pos(y); });
     return all;
   }
   function appsHTML(){

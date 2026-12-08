@@ -1,5 +1,13 @@
 # Notas para Claude (VendoPlus)
 
+## SECCIONES POR PRIORIDAD (8 dic 2026, lo último) — manda sobre el orden de abajo
+- Orden (PC y celular, `ORDEN` en `navBtns` del script `vp-dock` y los `order` de `.bottomnav`):
+  **Ventas, Caja, Inventario, Historial / Tienda digital, Clientes, Promociones, Graficas /
+  Usuarios, Horario del negocio, (Apps de delivery), Comandas, Stripe**. Comandas y Stripe
+  SIEMPRE al final (lo pidió el usuario).
+- **Celular: 4 filas de 3** (`repeat(3,…)`, cuadros de 98px, icono 42px, letra 12.5px).
+  PC sigue en 3 filas de 4.
+
 ## PROMOCIONES, HORARIO Y USUARIOS EN LOS CUADROS (8 dic 2026)
 - Secciones ahora son **12: 3 filas de 4** (PC y celular). Al final van **Promociones**
   (`data-view="promos"`), **Horario del negocio** (abre `openBusinessHours`) y **Usuarios**
