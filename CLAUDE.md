@@ -38,6 +38,9 @@
   `subViewBackHTML` y los estilos `.page-back`; ya basta el "<" del encabezado. Los `.cm-back` de
   subpantallas (Comandas, Stripe, usuarios) se quedan. El **"<" de Stripe (finanzas, `.stf-atras`)
   regresa a Nueva venta** (`stFinIrVenta`), y Atrás del navegador ahí también.
+- **Nueva venta en celular SIN sombra bajo el encabezado al deslizar** (la de `is-scrolled` en
+  `vp-cel-original` excluye `data-section="sale"`): al regresar arriba se veía una sombrita
+  encima de las pastillas. Lo pidió el usuario.
 - **Botones de abajo en celular más chicos:** 46px, esquinas 14px, icono 22px (lo pidió el usuario).
 
 ## CELULAR CON EL ACOMODO DE PC (8 dic 2026, lo último) — manda sobre el menú de abajo
