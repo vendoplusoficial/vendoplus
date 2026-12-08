@@ -34,9 +34,12 @@
     return false;
   }
 
-  var VERDE = '#272B33';        /* el verde de VendoPlus */
-  var VERDE_CLARO = '#FFFFFF';  /* los ojos: blancos sobre la pantalla oscura (el usuario los pidió blancos) */
-  var OSCURO = '#111827';       /* la "pantalla" de la cara */
+  /* En CELULAR va con los colores de antes (verde y ojos verdes, 8 dic 2026);
+     en PC y tablet, los de ahora (gris oscuro y ojos blancos). */
+  var CEL = !!(window.matchMedia && matchMedia('(max-width:699px)').matches);
+  var VERDE = CEL ? '#25D366' : '#272B33';        /* el verde de VendoPlus */
+  var VERDE_CLARO = CEL ? '#4ADE80' : '#FFFFFF';  /* los ojos (en PC blancos: el usuario los pidió así) */
+  var OSCURO = CEL ? '#17181C' : '#111827';       /* la "pantalla" de la cara */
 
   /* =======================================================================
      1.  EL PERSONAJE  (SVG por partes)
@@ -46,10 +49,10 @@
 '<svg class="vp-m-svg" viewBox="0 0 128 144" width="100%" height="100%" aria-hidden="true" focusable="false">' +
   '<defs>' +
     '<linearGradient id="vpBlanco" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E2E5E9"/>' +
+      '<stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="' + (CEL ? '#E9ECF3' : '#E2E5E9') + '"/>' +
     '</linearGradient>' +
     '<linearGradient id="vpVerde" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#272B33"/><stop offset="1" stop-color="' + VERDE + '"/>' +
+      '<stop offset="0" stop-color="' + (CEL ? '#4FE593' : '#272B33') + '"/><stop offset="1" stop-color="' + VERDE + '"/>' +
     '</linearGradient>' +
   '</defs>' +
 

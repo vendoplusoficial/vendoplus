@@ -1,5 +1,26 @@
 # Notas para Claude (VendoPlus)
 
+## CELULAR CON EL DISEÑO DE ANTES (8 dic 2026, más tarde) — manda sobre TODO lo de abajo en celular
+El usuario pidió: **en celular, todo como estaba al comienzo** (antes del rediseño gris/azul del 2 dic):
+colores (verde VendoPlus y azul marino `#16213E`), **botones de agregar verdes en pastilla** y los
+demás más cuadraditos, tarjetas de productos, contornos, sombras, encabezado con la letra del
+usuario, menú de abajo… **PC y tablet NO cambian nada** (ni colores). Se quedan COMO ESTÁN en
+celular: la **Tienda digital** (sección `menu` y la hoja de cada pedido `.mdi-sheet`) y las
+**gráficas** (`#statsCharts`, `#vzFs`, `#vzDet`, `#statsDetail`).
+- Todo vive en `<style id="vp-cel-original">` (al final de los estilos del principio del `<body>`,
+  justo antes de `<noscript>`), dentro de `@media (max-width:699px)`. Se generó comparando el CSS
+  del commit `ce63b61` (el último antes del rediseño) contra el de ahora, regla por regla, con el
+  valor viejo; usa `:where(body:not([data-section="menu"]))` para no subir la especificidad y
+  `:not(:where(.mdi-sheet …))` para no tocar Tienda digital ni gráficas. Los tokens viejos (`--ink`,
+  `--brand`, `--vp-green`, radios…) se ponen en `body:not([data-section="menu"])`, `.topbar` y
+  `.bottomnav`; los `--c-*` nuevos se llevan a su equivalente viejo.
+- Los dibujos SVG se recolorean con selectores de atributo (`svg [fill="#111827"]` → `#16213E`…).
+- Fuera del CSS: la mascota usa sus colores viejos en celular (`CEL` en `vendo-mascota.js`) y
+  "Cerrar" del detalle de venta va `.btn.dark` en celular (blanco en PC).
+- **Las notas de abajo que hablen de celular (grises, azul, monito gris, NIP gris, etc.) ya no
+  aplican al celular.** Si el usuario pide un cambio nuevo para celular, hazlo en ese bloque
+  (o donde corresponda dentro de `max-width:699px`) y no rompas PC.
+
 ## CELULAR COMO PC (8 dic 2026) — manda sobre las notas de abajo
 - **Elegir usuario y NIP**: el monito gris (`.up-avatar` `#F1F3F5`) y los puntitos del NIP en gris
   `#9CA3AF` también en celular. Nada de círculo negro con letra.
