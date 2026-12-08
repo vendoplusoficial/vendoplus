@@ -767,7 +767,7 @@
         if (!antes && activo()) {
           listoPremium();
           try { if (window.VPMascota && typeof VPMascota.revisar === 'function') VPMascota.revisar(); } catch (e) {}
-          avisar('Premium activo', { subtitle: 'Tienda digital, chat con IA, escaneos sin límite y estadísticas detalladas', variant: 'toast-success', icon: ico('check'), duration: 4600 });
+          /* Sin el aviso "Premium activo" (8 dic 2026, lo pidió el usuario) */
         }
         pintarMascota();
         return r;

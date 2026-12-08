@@ -16217,7 +16217,7 @@ function finishAuth(msg){
   hideAuth();
   paintChrome();
   goTo('home');
-  toast(msg, { subtitle:'Ya puedes registrar tus ventas', variant:'toast-success', icon:icon('check') });
+  /* Sin aviso de "¡Bienvenido de vuelta!" al entrar (8 dic 2026, lo pidió el usuario) */
 }
 
 /* ---------- Apple (aún sin conectar) ---------- */
@@ -17382,7 +17382,7 @@ function enterAsUser(u){
   render();
   window.scrollTo(0, 0);
   { const v = document.getElementById('view'); if(v) v.scrollTop = 0; }
-  toast('Bienvenido, ' + (userFirstName(u) || u.name), { variant:'toast-success', icon:icon('check'), subtitle:'Turno iniciado a las ' + shiftClock(new Date().toISOString()) });
+  /* Sin aviso de "Bienvenido, …" al entrar (8 dic 2026, lo pidió el usuario) */
 }
 
 /** Cierra el turno actual y vuelve a la selección de usuario. */
@@ -32630,7 +32630,7 @@ window.VP_PROMOS_IMG = {
   'comandas-h': 'img/promo-comandas-h.webp?v=1'
 };
 </script>
-<script src="vendo-premium.js?v=20261207a"></script>
+<script src="vendo-premium.js?v=20261208a"></script>
 <script src="vendo-apps.js?v=20261207a"></script>
 
 </body>

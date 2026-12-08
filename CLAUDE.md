@@ -35,6 +35,10 @@
   de `:focus-visible` en inputs y el brillo del autollenado. Excepciones: el NIP de cambiar de
   usuario (negro, lo pidió así) y la página del cliente (`dm`/`dmx`, color de su negocio).
   No vuelvas a poner `box-shadow` de foco en casillas.
+- **Sin avisos al entrar (8 dic 2026):** se quitaron los toasts "Bienvenido, … · Turno iniciado"
+  (`openShift`/entrar con NIP), "¡Bienvenido de vuelta!" (`finishAuth`) y "Premium activo" (al
+  activarse Premium, `vendo-premium.js`). No los regreses. Los textos de "Premium activo" dentro de
+  Ajustes y de la pantalla de Premium sí se quedan.
 
 ## PC SIN BARRA LATERAL (7 dic 2026, captura del usuario) — manda sobre todo lo de abajo
 El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no cambian):
