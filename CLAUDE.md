@@ -25,6 +25,10 @@ celular: la **Tienda digital** (sección `menu` y la hoja de cada pedido `.mdi-s
   (antes crema/verde). Devoluciones y cortes descuadrados siguen en rojo.
 - **Inventario en celular SIN la barrita verde** a la izquierda de cada producto (`.prod-row`): el
   usuario la quitó. `build` filtra esa regla vieja (`border-left:3px`); no la regreses.
+- **Existencias en GRIS en celular** (Inventario y Nueva venta): "30 disponibles", "Quedan 3",
+  "Agotado", "N en existencia" (`.stock-badge`, `.pc-flag`, `.pc-stock`) van gris `#F1F3F5` con
+  letra `#6B7280`, sin verde, amarillo ni rojo. Los puntitos grises de los dibujos (`fill="#9CA3AF"`)
+  ya NO se pintan verdes (se quitó ese recoloreo). Lo pidió el usuario.
 - **Las notas de abajo que hablen de celular (grises, azul, monito gris, NIP gris, etc.) ya no
   aplican al celular.** Si el usuario pide un cambio nuevo para celular, hazlo en ese bloque
   (o donde corresponda dentro de `max-width:699px`) y no rompas PC.

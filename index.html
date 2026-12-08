@@ -7763,6 +7763,12 @@ html{ -webkit-text-size-adjust:100%; }
   /* Iconitos de cada venta / corte (Historial): como en PC, cuadrito gris con el dibujo negro */
   :where(body:not([data-section="menu"])) .sale-row-badge:not(.cust-av):not(.ret):not(.cut-off), :where(body:not([data-section="menu"])) .sale-row-badge.md{ background:#F1F3F5; }
   :where(body:not([data-section="menu"])) .sale-row-badge:not(.ret):not(.cut-off) svg, :where(body:not([data-section="menu"])) .sale-row-badge.md svg, :where(body:not([data-section="menu"])) .sale-row-badge.cut-ok svg{ color:#111827; }
+  /* Existencias en gris (8 dic 2026): sin verde, amarillo ni rojo en "30 disponibles",
+     "Quedan 3", "Agotado", "N en existencia" (Inventario y Nueva venta) */
+  :where(body:not([data-section="menu"])) .stock-badge, :where(body:not([data-section="menu"])) .stock-badge.ok, :where(body:not([data-section="menu"])) .stock-badge.low, :where(body:not([data-section="menu"])) .stock-badge.out{ background:#F1F3F5 !important; color:#6B7280 !important; border-color:transparent !important; box-shadow:none !important; }
+  :where(body:not([data-section="menu"])) .stock-badge svg{ color:#6B7280 !important; }
+  :where(body:not([data-section="menu"])) .product-card .pc-flag, :where(body:not([data-section="menu"])) .product-card .pc-flag.low{ background:#F1F3F5 !important; color:#4B5563 !important; box-shadow:0 1px 3px rgba(22,33,62,.12) !important; }
+  :where(body:not([data-section="menu"])) .product-card .pc-stock, :where(body:not([data-section="menu"])) .product-card .pc-stock.low, :where(body:not([data-section="menu"])) .product-card .pc-stock.out, :where(body:not([data-section="menu"])) .product-card .pc-stock.ok{ color:#6B7280 !important; }
   .navbtn.active[data-view="history"] .navicon, .navbtn.active[data-view="history"] span:last-child{ color:#16213E !important; }
   html.vp-android :where(body:not([data-section="menu"])) .vp-version, html.vp-android :where(body:not([data-section="menu"])) .vp-legal{ color:var(--ink-soft,#8A93AC); }
 
@@ -7778,7 +7784,6 @@ html{ -webkit-text-size-adjust:100%; }
   :where(body:not([data-section="menu"])) svg [fill="#F8F9FB" i]:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ fill:#F4F6FB; }
   :where(body:not([data-section="menu"])) svg [fill="#C4C8CF" i]:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ fill:#C9D2E3; }
   :where(body:not([data-section="menu"])) svg [fill="#6B7280" i]:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ fill:#6B86AD; }
-  :where(body:not([data-section="menu"])) svg [fill="#9CA3AF" i]:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ fill:#7FDBA6; }
   :where(body:not([data-section="menu"])) svg [stroke="#9CA3AF" i]:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ stroke:#8A91A3; }
   :where(body:not([data-section="menu"])) svg [stop-color="#111827" i]:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ stop-color:#0B1220; }
   :where(body:not([data-section="menu"])) svg [stop-color="#272B33" i]:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ stop-color:#1F2B57; }
