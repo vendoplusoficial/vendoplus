@@ -28,6 +28,7 @@
   "Ya tengo una cuenta" va blanco con borde verde `#16C15B` y letra `#0FA84C` (como el primer
   diseño). Las casillas de correo/contraseña (`.email-input`) al tocarlas marcan el borde
   VERDE `#16C15B` (nunca azul, sin sombra).
+  La casilla del NIP (`#userPinInput`) al escribir marca el borde NEGRO `#111827`.
 
 ## PC SIN BARRA LATERAL (7 dic 2026, captura del usuario) — manda sobre todo lo de abajo
 El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no cambian):
