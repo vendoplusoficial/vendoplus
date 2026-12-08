@@ -9,8 +9,13 @@
 - **Atrás del celular**: en el navegador, al salir de Nueva venta se apunta `{vpSec:1}` en el
   historial y el `popstate` regresa a Nueva venta; en la app de Android `__vendoBack`
   (vendo-app.js) manda a Nueva venta desde cualquier sección (y cierra Secciones si está abierta).
-- La franja blanca de abajo (`.app::after`) baja 240px más allá del borde: en iPhone se veían los
-  productos debajo de la barra del navegador.
+  La entrada `{vpSec:1}` se apunta AL ENTRAR a Nueva venta (no al salir): así Atrás cae directo a
+  Nueva venta y la "foto" del navegador no muestra la pantalla de Secciones. No la cambies.
+- **Franja blanca de abajo (iPhone iOS 26):** Safari no dibuja nada fijo debajo de su barra flotante
+  salvo lo que mide TODA la pantalla. Por eso `.app::after` es `inset:0` con un degradado blanco
+  solo abajo, y `--vp-bar-extra` (`medirBarra` en `vp-dock`) suma lo que la pantalla sigue debajo
+  de los botones. No la regreses a una franja de alto fijo.
+- **Botones de abajo en celular más chicos:** 46px, esquinas 14px, icono 22px (lo pidió el usuario).
 
 ## CELULAR CON EL ACOMODO DE PC (8 dic 2026, lo último) — manda sobre el menú de abajo
 El usuario pidió en Android "el mismo diseño de PC": **ya no hay menú de abajo en celular**
