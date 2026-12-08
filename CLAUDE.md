@@ -25,6 +25,8 @@
   celular. En celular el **"+" de abajo va verde siempre** (elegido o no) y las **rayitas de los
   títulos y subtítulos** (`h1.page-title::before`, `.section-title::before`, formulario de
   producto) también verdes. En PC nada de eso cambia (ahí no hay rayitas ni "+").
+  "Ya tengo una cuenta" va blanco con borde verde `#16C15B` y letra `#0FA84C` (como el primer
+  diseño). Las casillas de correo/contraseña (`.email-input`) NO marcan contorno al tocarlas.
 
 ## PC SIN BARRA LATERAL (7 dic 2026, captura del usuario) — manda sobre todo lo de abajo
 El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no cambian):
