@@ -3458,9 +3458,6 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   @media (max-width:699px){ #confirm-layer .modal-overlay{ align-items:flex-end; } #confirm-layer .conf-card{ border-radius:var(--radius-sheet) var(--radius-sheet) 0 0; max-width:none; margin:0; } }
 
   /* ---------- Secciones que se abren desde Inicio ---------- */
-  .page-back{ display:inline-flex; align-items:center; gap:4px; border:none; background:none; color:var(--ink-soft); font-weight:700; font-size:13px; padding:2px 0 4px; margin:0 0 2px -4px; font-family:inherit; }
-  .page-back svg{ width:16px; height:16px; }
-  @media (min-width:700px){ .page-back{ display:none; } }
   .navbtn.nav-pc{ display:none; }
   @media (min-width:700px){ .navbtn.nav-pc{ display:flex; } }
   .navbtn.active[data-view="customers"], .navbtn.active[data-view="cash"], .navbtn.active[data-view="reports"]{ background:var(--brand-soft); color:var(--brand-ink); }
@@ -6807,11 +6804,10 @@ html.sth-sin-scroll .view{ padding-bottom:0 !important; }
 .sth-aviso svg{ flex:none; width:18px; height:18px; margin-top:1px; }
 .sth-aviso button{ border:0; background:none; padding:0; color:#635BFF; font:600 13px var(--sans, inherit); cursor:pointer; text-decoration:underline; }
 /* Botón de regresar: cuadrito con "<" (igual en Stripe, Comandas y demás pantallas) */
-button.cm-back, button.page-back{ display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; padding:0; margin:0 0 10px;
+button.cm-back{ display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; padding:0; margin:0 0 10px;
   border:0; border-radius:12px; background:var(--surface-alt,#F1F3F5); color:var(--ink,#111827); font-size:0; line-height:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-button.cm-back svg, button.page-back svg{ width:20px; height:20px; }
-button.cm-back:active, button.page-back:active{ transform:scale(.94); }
-@media (min-width:700px){ button.page-back{ display:none; } }
+button.cm-back svg{ width:20px; height:20px; }
+button.cm-back:active{ transform:scale(.94); }
 /* Cobrar pedido › Tarjeta: folio y "Pagar con NFC" (Stripe) lado a lado */
 .p2-nfc{ display:grid; grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr); gap:16px; align-items:center; padding:16px 18px; margin:0 0 14px;
   border:1px solid var(--border,#E2E5E9); border-radius:12px; background:var(--surface,#fff); }
@@ -7507,7 +7503,6 @@ html{ -webkit-text-size-adjust:100%; }
   :where(body:not([data-section="menu"])) .sth-aviso:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:14px; }
   :where(body:not([data-section="menu"])) .sth-aviso button:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ font:800 13px var(--sans, inherit); }
   :where(body:not([data-section="menu"])) button.cm-back:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:var(--surface-alt,#EEF1F6); color:var(--ink,#16213E); }
-  :where(body:not([data-section="menu"])) button.page-back:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:var(--surface-alt,#EEF1F6); color:var(--ink,#16213E); }
   :where(body:not([data-section="menu"])) .p2-nfc:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border:1px solid var(--border,#E6E9F2); border-radius:18px; }
   :where(body:not([data-section="menu"])) .p2-nfc-folio label:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:var(--ink,#16213E); }
   :where(body:not([data-section="menu"])) .p2-nfc-folio label span:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:var(--ink-soft,#6B7592); }
@@ -14005,7 +14000,7 @@ function renderStats(){
   }catch(e){ dormidos = []; }
 
   /* El "<" (solo celular) va hasta arriba, encima de la gráfica, como en las demás secciones */
-  return subViewBackHTML() + `<div id="statsCharts" class="vz-banner-wrap">${statsChartsHTML()}</div>` + head + `
+  return `<div id="statsCharts" class="vz-banner-wrap">${statsChartsHTML()}</div>` + head + `
     <div class="vz-ctrls">
       <button type="button" class="filters-trigger-btn period-btn" onclick="openSalesPeriod()"><span class="fti-icon">${icon('calendar')}</span><span>${reportState.period === 'custom' ? 'Otras fechas' : periodName(reportState.period)}</span><span class="pb-chev">${icon('chevronDown')}</span></button>
       <!--vz-origin-->
@@ -23552,7 +23547,7 @@ function stOpenFinanzas(){
   try{ history.pushState({ stf:1 }, ''); }catch(e){}
   if(!stOpenFinanzas.on){
     stOpenFinanzas.on = true;
-    window.addEventListener('popstate', () => { if(document.getElementById('stfPage') && !(history.state && history.state.stf)) stCerrarFinanzas(true); });
+    window.addEventListener('popstate', () => { if(document.getElementById('stfPage') && !(history.state && history.state.stf)){ stCerrarFinanzas(true); try{ vpRegresar(); }catch(e){} } });
     document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.getElementById('stfPage') && !document.querySelector('#confirm-layer .modal-overlay')) stCerrarFinanzas(); });
   }
   if(stFinEstado() === 'ok') stFinCargar();
@@ -23575,6 +23570,11 @@ function stFinFuncionesHTML(bloqueado){
     ${fila('mobile', 'Pago con NFC', 'Acercando la tarjeta a tu celular', bloqueado ? 'stFinDesbloquear()' : null,
         bloqueado ? `<span class="stf-fn-lock">${icon('lock')}</span>` : '<span class="stf-pill gris">Próximamente</span>')}
   </div>`;
+}
+/* El "<" de Stripe regresa a Nueva venta (lo pidió el usuario), no a la portada de Stripe */
+function stFinIrVenta(){
+  stCerrarFinanzas();
+  try{ vpRegresar(); }catch(e){ try{ goTo('sale'); }catch(e2){} }
 }
 function stFinIrMenu(){
   stCerrarFinanzas();
@@ -23894,7 +23894,7 @@ function stFinPaint(primera){
   if(!primera && body){ body.className = clase; body.innerHTML = cuerpo; return; }
   pg.innerHTML = `
     <div class="stf-top"><div class="stf-top-in">
-      <button type="button" class="stf-atras" onclick="stCerrarFinanzas()" aria-label="Regresar">${icon('chevronLeft')}</button>
+      <button type="button" class="stf-atras" onclick="stFinIrVenta()" aria-label="Regresar a Nueva venta">${icon('chevronLeft')}</button>
       <span class="stf-logo" aria-hidden="true">${icon('stripeLogo')}</span>
       <h1>Stripe</h1>
       ${estado === 'ok' ? `<button type="button" class="stf-actualizar" onclick="stFinCargar()" aria-label="Actualizar">${icon('refresh')}</button>` : ''}
@@ -25130,7 +25130,7 @@ Object.assign(ICONS, {
 
 /* Encabezado para las secciones que no están en el menú de abajo del
    celular: una flecha para volver a Inicio. */
-function subViewBackHTML(){ return `<button class="page-back no-print" onclick="goTo('sale')" aria-label="Regresar">${icon('chevronLeft')} Volver</button>`; }
+
 function meName(){ const me = (typeof multiUser === 'function' && multiUser()) ? activeUser() : null; return me ? me.name : (displayName ? displayName() : ''); }
 function meId(){ const me = (typeof multiUser === 'function' && multiUser()) ? activeUser() : null; return me ? me.id : ''; }
 function fmtTime(iso){ return new Date(iso).toLocaleTimeString('es-MX', { hour:'2-digit', minute:'2-digit' }); }
@@ -25228,7 +25228,6 @@ function renderCustomers(){
   const lastBuy = {}, totalBuy = {};
   sales.forEach(s => { if(!lastBuy[s.customerId] || s.date > lastBuy[s.customerId]) lastBuy[s.customerId] = s.date; totalBuy[s.customerId] = (totalBuy[s.customerId] || 0) + s.total; });
   return `
-    ${subViewBackHTML()}
     <h1 class="page-title">Clientes y crédito</h1>
     <p class="page-sub">Quién te compra, quién te debe y sus abonos</p>
 
@@ -25943,7 +25942,6 @@ function cashDocRows(sess, sum, kind){
 
 function renderCash(){
   const head = `
-    ${subViewBackHTML()}
     <h1 class="page-title">Caja y corte</h1>
     <p class="page-sub">El dinero de tu negocio: apertura, entradas, salidas, gastos y cortes</p>`;
   const sess = cashCurrent();

@@ -20,6 +20,10 @@
   body y su `scroll` se vuelve a mandar a `window` y `document`. Si agregas código de scroll, usa
   esas mismas (no `document.documentElement.scrollTop`). La franja blanca `.app::after` es fija de
   70px + safe-area.
+- **Sin el "<" en cuadrito dentro de las secciones** (Estadísticas, Clientes, Caja): se borró
+  `subViewBackHTML` y los estilos `.page-back`; ya basta el "<" del encabezado. Los `.cm-back` de
+  subpantallas (Comandas, Stripe, usuarios) se quedan. El **"<" de Stripe (finanzas, `.stf-atras`)
+  regresa a Nueva venta** (`stFinIrVenta`), y Atrás del navegador ahí también.
 - **Botones de abajo en celular más chicos:** 46px, esquinas 14px, icono 22px (lo pidió el usuario).
 
 ## CELULAR CON EL ACOMODO DE PC (8 dic 2026, lo último) — manda sobre el menú de abajo
