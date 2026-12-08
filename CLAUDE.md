@@ -11,10 +11,15 @@
   (vendo-app.js) manda a Nueva venta desde cualquier sección (y cierra Secciones si está abierta).
   La entrada `{vpSec:1}` se apunta AL ENTRAR a Nueva venta (no al salir): así Atrás cae directo a
   Nueva venta y la "foto" del navegador no muestra la pantalla de Secciones. No la cambies.
-- **Franja blanca de abajo (iPhone iOS 26):** Safari no dibuja nada fijo debajo de su barra flotante
-  salvo lo que mide TODA la pantalla. Por eso `.app::after` es `inset:0` con un degradado blanco
-  solo abajo, y `--vp-bar-extra` (`medirBarra` en `vp-dock`) suma lo que la pantalla sigue debajo
-  de los botones. No la regreses a una franja de alto fijo.
+- **iPhone (Safari, iOS 26): se desliza el BODY, no la página** (clase `vp-ios-scroll` en `<html>`,
+  script `vp-dock`; solo celular, fuera de la app nativa, de la PWA y de la página del cliente
+  `dm-mode`). Sus barras flotantes de arriba y abajo dejaban ver lo que se desliza y Safari NO deja
+  tapar esa zona con nada fijo (se probó franja con `bottom` negativo y con `inset:0`: no sirve).
+  Con el body como scroller, detrás de las barras solo queda el fondo blanco. Para no romper nada,
+  mientras está la clase `window.scrollTo/scroll/scrollBy`, `scrollY`/`pageYOffset` se redirigen al
+  body y su `scroll` se vuelve a mandar a `window` y `document`. Si agregas código de scroll, usa
+  esas mismas (no `document.documentElement.scrollTop`). La franja blanca `.app::after` es fija de
+  70px + safe-area.
 - **Botones de abajo en celular más chicos:** 46px, esquinas 14px, icono 22px (lo pidió el usuario).
 
 ## CELULAR CON EL ACOMODO DE PC (8 dic 2026, lo último) — manda sobre el menú de abajo

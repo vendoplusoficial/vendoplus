@@ -6169,12 +6169,14 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
   :root{ --cel-side:22px; }
   .bottomnav{ display:none !important; }
   /* Franja blanca de abajo: lo que se desliza pasa por debajo de los botones */
-  /* La franja es del TAMAÑO DE LA PANTALLA (inset:0) con el blanco solo abajo: en iPhone (iOS 26)
-     Safari no dibuja nada fijo debajo de su barra flotante, SALVO lo que mide toda la pantalla; así
-     el blanco llega hasta el borde y ya no se asoman los productos (lo vio el usuario).
-     --vp-bar-extra (script vp-dock) es lo que la pantalla sigue debajo de donde caen los botones. */
-  .app::after{ content:''; position:fixed; inset:0; z-index:39; pointer-events:none;
-    background:linear-gradient(to top, #fff calc(70px + env(safe-area-inset-bottom) + var(--vp-bar-extra, 0px)), transparent 0); }
+  /* Franja blanca de abajo: lo que se desliza pasa por debajo de los botones */
+  .app::after{ content:''; position:fixed; left:0; right:0; bottom:0; height:calc(70px + env(safe-area-inset-bottom)); background:#fff; z-index:39; pointer-events:none; }
+  /* iPhone (Safari, iOS 26): sus barras flotantes dejan ver lo que se desliza por debajo (arriba y
+     abajo) y no deja tapar esa zona con nada fijo. Por eso ahí NO se desliza la página: se desliza
+     el body (script vp-dock, clase vp-ios-scroll) y detrás de las barras solo queda el fondo blanco. */
+  html.vp-ios-scroll{ overflow:hidden !important; background:#fff; }
+  html.vp-ios-scroll body{ height:100%; overflow-x:hidden; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-y:none; }
+  html.vp-ios-scroll.modal-open body{ overflow:hidden; }
   /* Botones de abajo más chicos (lo pidió el usuario) */
   .vp-dock-btn{ display:flex; position:fixed; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:40; width:46px; height:46px; align-items:center; justify-content:center;
     border:1px solid #EEF0F3; border-radius:14px; background:#fff; color:#16213E; cursor:pointer; padding:0;
@@ -32702,22 +32704,54 @@ printTicket = function(venta){
     vpRegresar();
   });
 
-  /* iPhone: cuánto sigue la pantalla debajo de donde caen los botones (la barra flotante de
-     Safari). Se mide con dos cajitas fijas: una del tamaño de la pantalla y otra pegada abajo. */
-  function medirBarra(){
-    if(!window.matchMedia('(max-width:699px)').matches) return;
-    var a = document.createElement('div'), b = document.createElement('div');
-    a.style.cssText = 'position:fixed;inset:0;visibility:hidden;pointer-events:none;';
-    b.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;visibility:hidden;pointer-events:none;';
-    document.body.appendChild(a); document.body.appendChild(b);
-    var extra = Math.max(0, Math.round(a.getBoundingClientRect().bottom - b.getBoundingClientRect().bottom));
-    a.remove(); b.remove();
-    var z = parseFloat(getComputedStyle(document.querySelector('.app') || document.body).zoom) || 1;
-    document.documentElement.style.setProperty('--vp-bar-extra', Math.round(extra / z) + 'px');
-  }
-  setTimeout(medirBarra, 300);
-  window.addEventListener('resize', medirBarra);
-  if(window.visualViewport) window.visualViewport.addEventListener('resize', medirBarra);
+  /* iPhone (Safari, iOS 26): se desliza el body, no la página (ver vp-ios-scroll en vp-dock-css).
+     Para que todo lo que ya usa window.scrollTo / scrollY / el evento scroll siga igual, aquí se
+     redirige al body mientras la clase está puesta. Solo celular, fuera de la app y de la página
+     del cliente (dm-mode). */
+  (function(){
+    var ua = navigator.userAgent || '';
+    var ios = /iP(hone|od|ad)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if(!ios || natv || navigator.standalone) return;
+    var de = document.documentElement, mq = window.matchMedia('(max-width:699px)');
+    function on(){ return de.classList.contains('vp-ios-scroll'); }
+    function sync(){
+      var b = document.body; if(!b) return;
+      var quiero = mq.matches && !b.classList.contains('dm-mode');
+      if(quiero === on()) return;
+      var y = quiero ? (window.pageYOffset || de.scrollTop || 0) : b.scrollTop;
+      de.classList.toggle('vp-ios-scroll', quiero);
+      if(quiero){ b.scrollTop = y; } else { b.scrollTop = 0; oTo.call(window, 0, y); }
+    }
+    var oTo = window.scrollTo, oBy = window.scrollBy;
+    window.scrollTo = function(a, b){
+      if(!on()) return oTo.apply(window, arguments);
+      try{ if(typeof a === 'object' && a) document.body.scrollTo(a); else document.body.scrollTo(a || 0, b || 0); }catch(e){ document.body.scrollTop = (typeof a === 'object' && a ? a.top : b) || 0; }
+    };
+    window.scroll = window.scrollTo;
+    window.scrollBy = function(a, b){
+      if(!on()) return oBy.apply(window, arguments);
+      try{ document.body.scrollBy.apply(document.body, arguments); }catch(e){}
+    };
+    ['scrollY', 'pageYOffset'].forEach(function(k){
+      try{
+        var d = Object.getOwnPropertyDescriptor(window, k) || Object.getOwnPropertyDescriptor(Window.prototype, k);
+        if(!d || !d.get) return;
+        Object.defineProperty(window, k, { configurable:true, get:function(){ return on() ? document.body.scrollTop : d.get.call(window); } });
+      }catch(e){}
+    });
+    function avisar(){
+      if(!on()) return;
+      try{ window.dispatchEvent(new Event('scroll')); }catch(e){}
+      try{ document.dispatchEvent(new Event('scroll')); }catch(e){}
+    }
+    function arrancar(){
+      sync();
+      document.body.addEventListener('scroll', avisar, { passive:true });
+      try{ new MutationObserver(sync).observe(document.body, { attributes:true, attributeFilter:['class'] }); }catch(e){}
+      if(mq.addEventListener) mq.addEventListener('change', sync); else if(mq.addListener) mq.addListener(sync);
+    }
+    if(document.body) arrancar(); else document.addEventListener('DOMContentLoaded', arrancar);
+  })();
 
   var tq = null;
   function seDeslizaDeLado(el){
