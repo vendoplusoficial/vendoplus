@@ -2772,7 +2772,8 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .auth-brand-mark svg{ width:22px; height:22px; }
   .auth-brand b{ display:block; font-size:20px; font-weight:800; letter-spacing:-.3px; line-height:1.1; }
   .auth-brand small{ display:block; font-size:11.5px; font-weight:600; opacity:.72; margin-top:2px; }
-  .auth-actions .btn.dark.xl{ background:var(--brand); box-shadow:0 10px 22px rgba(var(--brand-rgb),.3); }
+  /* Entrar / Crear cuenta / Empezar (pantallas de acceso): VERDES, como antes (8 dic 2026) */
+  .auth-screen .btn.dark, .auth-actions .btn.dark.xl{ background:#16C15B; color:#fff; box-shadow:none; }
   .auth-actions .btn.outline{ border-color:var(--brand); color:var(--brand-ink); }
   @media (min-width:900px){ .auth-brand{ top:32px; left:36px; } }
 
@@ -4627,9 +4628,14 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
   .navbtn[data-view="sale"] .navicon,
   .navbtn[data-view="sale"].active .navicon,
   .navbtn[data-view="sale"]:hover .navicon,
-  .navbtn[data-view="sale"]:focus .navicon{ border:0 !important; outline:0 !important; background:var(--vp-green) !important; box-shadow:var(--elev-1) !important; width:56px; height:56px; }
+  .navbtn[data-view="sale"]:focus .navicon{ border:0 !important; outline:0 !important; background:#16C15B !important; box-shadow:var(--elev-1) !important; width:56px; height:56px; }
   .navbtn[data-view="sale"], .navbtn[data-view="sale"].active, .navbtn[data-view="sale"]:hover{ background:none !important; box-shadow:none !important; }
-  .navbtn[data-view="sale"].active .navicon{ background:var(--vp-green-d) !important; }
+  /* El + va VERDE siempre, elegido o no (8 dic 2026, lo pidió el usuario) */
+  .navbtn[data-view="sale"].active .navicon{ background:#16C15B !important; }
+  /* Las rayitas de al lado de los títulos y subtítulos, en verde (solo celular) */
+  h1.page-title::before, body[data-section] h1.page-title::before,
+  .section-title::before, body[data-section] #view .section-title::before,
+  .vp-pf .sheet-header h2::before{ background:#16C15B !important; }
 }
 
 

@@ -20,6 +20,11 @@
   el número (y cliente/etiquetas), luego Fecha y hora, Método de pago, Tipo de servicio, Productos
   (cuántos y cuáles) y Cobró, y el total a la derecha. Así la tarjeta no se ve vacía. En celular y
   tablet las columnas van ocultas y el renglón sigue igual.
+- **Verdes de regreso (8 dic 2026):** los botones de las pantallas de acceso (Empezar, Entrar,
+  Crear cuenta, Entrar a mi negocio… `.auth-screen .btn.dark`) van VERDES `#16C15B`, en PC y
+  celular. En celular el **"+" de abajo va verde siempre** (elegido o no) y las **rayitas de los
+  títulos y subtítulos** (`h1.page-title::before`, `.section-title::before`, formulario de
+  producto) también verdes. En PC nada de eso cambia (ahí no hay rayitas ni "+").
 
 ## PC SIN BARRA LATERAL (7 dic 2026, captura del usuario) — manda sobre todo lo de abajo
 El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no cambian):
