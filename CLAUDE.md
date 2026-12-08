@@ -1,5 +1,17 @@
 # Notas para Claude (VendoPlus)
 
+## REGRESAR A NUEVA VENTA EN CELULAR (8 dic 2026, después) — manda sobre "Sin '<'" de abajo
+- **Ya SÍ hay "<" en celular** (`#vpBack`, junto al nombre de la sección): siempre regresa a
+  Nueva venta; en Nueva venta no sale.
+- **Deslizar a la derecha** también regresa (script `vp-dock`, escuchas `touch*` PASIVOS): 110px
+  casi derecho (3× más de lado que de alto) en < 0.7 s; no cuenta en casillas, cosas que se
+  deslizan de lado, mapa, gráficas, robot ni con hojas/ventanas abiertas. No lo hagas más sensible.
+- **Atrás del celular**: en el navegador, al salir de Nueva venta se apunta `{vpSec:1}` en el
+  historial y el `popstate` regresa a Nueva venta; en la app de Android `__vendoBack`
+  (vendo-app.js) manda a Nueva venta desde cualquier sección (y cierra Secciones si está abierta).
+- La franja blanca de abajo (`.app::after`) baja 240px más allá del borde: en iPhone se veían los
+  productos debajo de la barra del navegador.
+
 ## CELULAR CON EL ACOMODO DE PC (8 dic 2026, lo último) — manda sobre el menú de abajo
 El usuario pidió en Android "el mismo diseño de PC": **ya no hay menú de abajo en celular**
 (`.bottomnav{display:none}`). Abajo a la izquierda los **cuadritos** (`#vpDockApps`) y a la

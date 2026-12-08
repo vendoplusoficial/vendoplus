@@ -126,6 +126,19 @@
       if(typeof saleSearch !== 'undefined' && saleSearch && typeof currentView !== 'undefined' && currentView === 'sale' && typeof clearSaleSearch === 'function'){
         clearSaleSearch(); return 'handled';
       }
+      /* Pantalla de Secciones (los cuadritos) abierta: Atrás la cierra */
+      var ap = document.getElementById('vpAppsPop');
+      if(ap && !ap.hidden && typeof vpPopsClose === 'function'){ vpPopsClose(); tick(8); return 'handled'; }
+      /* Desde cualquier sección, Atrás regresa a Nueva venta (lo pidió el usuario, 8 dic 2026).
+         En Nueva venta, "toca otra vez para salir". */
+      if(typeof currentView !== 'undefined' && currentView !== 'sale' && currentView !== 'home'
+         && !document.body.classList.contains('cm-solo')){
+        navStack = [];
+        safe(function(){ if(typeof vpPopsClose === 'function') vpPopsClose(); });
+        backNav = true;
+        try{ goTo('sale'); }finally{ backNav = false; }
+        tick(8); return 'handled';
+      }
       /* Sección anterior */
       if(navStack.length){
         var prev = navStack.pop();

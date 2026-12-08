@@ -6169,7 +6169,9 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
   :root{ --cel-side:22px; }
   .bottomnav{ display:none !important; }
   /* Franja blanca de abajo: lo que se desliza pasa por debajo de los botones */
-  .app::after{ content:''; position:fixed; left:0; right:0; bottom:0; height:calc(84px + env(safe-area-inset-bottom)); background:#fff; z-index:39; pointer-events:none; }
+  /* Baja 240px más allá del borde: en iPhone (Safari con la barra flotante) y Android la página se
+     ve por DEBAJO de la barra del navegador, y ahí se asomaban los productos (lo vio el usuario). */
+  .app::after{ content:''; position:fixed; left:0; right:0; bottom:-240px; height:calc(84px + 240px + env(safe-area-inset-bottom)); background:#fff; z-index:39; pointer-events:none; }
   .vp-dock-btn{ display:flex; position:fixed; bottom:calc(14px + env(safe-area-inset-bottom)); z-index:40; width:56px; height:56px; align-items:center; justify-content:center;
     border:1px solid #EEF0F3; border-radius:16px; background:#fff; color:#16213E; cursor:pointer; padding:0;
     box-shadow:0 4px 16px rgba(17,24,39,.08); -webkit-tap-highlight-color:transparent; transition:transform var(--dur-fast) var(--ease-std); }
@@ -6189,8 +6191,17 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .topbar .chip-name{ display:none !important; }
   .topbar .user-chip, .topbar .user-chip.active{ padding:0 !important; border:0 !important; background:none !important; box-shadow:none !important; }
-  /* Siempre "VendoPlus | Sección" (sin el "<": las secciones se cambian con los cuadritos) */
-  .topbar .vp-back{ display:none !important; }
+  /* "<" junto al nombre de la sección: SIEMPRE regresa a Nueva venta (en Nueva venta no sale).
+     También se regresa deslizando a la derecha y con el Atrás de Android (script vp-dock). */
+  .topbar .vp-back{ display:flex; flex:none; width:36px; height:36px; margin:0 8px 0 -4px; align-items:center; justify-content:center;
+    border:1px solid #EEF0F3; border-radius:50%; background:#fff; color:#16213E; cursor:pointer; padding:0;
+    box-shadow:0 1px 3px rgba(17,24,39,.05); -webkit-tap-highlight-color:transparent; }
+  .topbar .vp-back[hidden]{ display:none; }
+  .topbar .vp-back:active{ transform:scale(.92); }
+  .topbar .vp-back svg{ width:18px; height:18px; }
+  .topbar .vp-back + .vp-topname{ font-size:16px; }
+  .topbar:has(.vp-back:not([hidden])) .vp-wordmark{ font-size:22px; }
+  .topbar:has(.vp-back:not([hidden])) .vp-topsep{ margin:0 10px; }
   /* El robot no se encima en la pantalla de Secciones */
   body:has(#vpAppsPop:not([hidden])) #vp-mascota{ display:none !important; }
 
@@ -31842,7 +31853,7 @@ function mdSaveDesign(abrir){
 
 <script id="vp-native-loader-app">
 /* Dentro de la app de Android: Google Play, botón Atrás e impresora nativa. */
-if(window.VendoNative && window.VendoApp && !window.__vpAppLoaded){ document.write('<script src="vendo-app.js?v=20261207a"><\/script>'); }
+if(window.VendoNative && window.VendoApp && !window.__vpAppLoaded){ document.write('<script src="vendo-app.js?v=20261208a"><\/script>'); }
 </script>
 <script>
 /* =========================================================================
@@ -32649,10 +32660,82 @@ printTicket = function(venta){
     try{ if(btn) btn.click(); else goTo('sale'); }catch(e){ try{ goTo('sale'); }catch(e2){} }
   };
 
+  /* ---- Regresar a Nueva venta sin el "<" (8 dic 2026, lo pidió el usuario) ----
+     1) Atrás del navegador / del celular (Android con Chrome, iPhone): al salir de Nueva
+        venta se apunta una entrada en el historial ({vpSec:1}); al tocar Atrás se regresa
+        a Nueva venta en vez de salirse de la página. En la app de Android eso lo hace
+        __vendoBack (vendo-app.js), por eso ahí no se toca el historial.
+     2) Deslizar el dedo hacia la DERECHA (pantallas táctiles). No es sensible a propósito:
+        el dedo tiene que recorrer 110px casi derecho (3 veces más de lado que de alto) y
+        en menos de 0.7 s; no cuenta si empieza en una casilla, en algo que se desliza de
+        lado (pastillas, gráficas, mapa) o con una hoja/ventana abierta. */
+  var natv = !!window.VendoNative, ultVista = null, ignorarPop = false;
+  function puedeRegresar(){
+    var bd = document.body.classList;
+    if(typeof currentView === 'undefined' || currentView === 'sale') return false;
+    if(bd.contains('dm-mode') || bd.contains('auth-open') || bd.contains('cm-solo')) return false;
+    return true;
+  }
+  function historial(){
+    if(natv || typeof currentView === 'undefined') return;
+    var v = currentView, antes = ultVista; ultVista = v;
+    if(antes === null || antes === v) return;
+    var st = history.state || {};
+    try{
+      if(v !== 'sale' && antes === 'sale' && !st.vpSec && puedeRegresar()) history.pushState({ vpSec:1 }, '');
+      else if(v === 'sale' && st.vpSec && !st.stf && !st.stp){ ignorarPop = true; history.back(); }
+    }catch(e){}
+  }
+  window.addEventListener('popstate', function(){
+    if(natv) return;
+    if(ignorarPop){ ignorarPop = false; return; }
+    var st = history.state || {};
+    if(st.vpSec || st.stf || st.stp || !puedeRegresar()) return;
+    try{ if(document.querySelector('#modal-layer .modal-overlay')) closeModal(); }catch(e){}
+    try{ if(typeof vzFsOn !== 'undefined' && vzFsOn) vzFsClose(); }catch(e){}
+    try{ if(typeof vzDetOn !== 'undefined' && vzDetOn) closeStatsDetail(); }catch(e){}
+    vpRegresar();
+  });
+
+  var tq = null;
+  function seDeslizaDeLado(el){
+    for(var n = el; n && n !== document.body && n.nodeType === 1; n = n.parentElement){
+      if(n.matches('input, textarea, select, [contenteditable="true"], .md-map, canvas, .vz-fs, .vz-det, .stpf, .sheet-grab, #vp-mascota')) return true;
+      if(n.scrollWidth > n.clientWidth + 2){
+        var ox = getComputedStyle(n).overflowX;
+        if(ox === 'auto' || ox === 'scroll') return true;
+      }
+    }
+    return false;
+  }
+  function hayEncima(){
+    return !!document.querySelector('#modal-layer .modal-overlay, #confirm-layer .modal-overlay, #scan-layer .modal-overlay, #vzFs, #vzDet, #stpFull, #vpAppsPop:not([hidden]), .vp-pf');
+  }
+  document.addEventListener('touchstart', function(e){
+    tq = null;
+    if(e.touches.length !== 1 || !puedeRegresar() || hayEncima()) return;
+    var t = e.touches[0];
+    if(seDeslizaDeLado(e.target)) return;
+    tq = { x:t.clientX, y:t.clientY, t:Date.now() };
+  }, { passive:true });
+  document.addEventListener('touchmove', function(e){
+    if(tq && e.touches.length !== 1) tq = null;
+  }, { passive:true });
+  document.addEventListener('touchend', function(e){
+    var a = tq; tq = null;
+    if(!a || !e.changedTouches.length) return;
+    var t = e.changedTouches[0], dx = t.clientX - a.x, dy = Math.abs(t.clientY - a.y);
+    if(dx < 110 || dx < dy * 3 || Date.now() - a.t > 700) return;
+    if(!puedeRegresar() || hayEncima()) return;
+    try{ var sel = window.getSelection && getSelection(); if(sel && String(sel).length) return; }catch(err){}
+    vpRegresar();
+  }, { passive:true });
+  document.addEventListener('touchcancel', function(){ tq = null; }, { passive:true });
+
   /* El puntito y el "<" se revisan al redibujar; el puntito también cada pocos segundos */
   if(typeof window.render === 'function'){
     var r0 = window.render;
-    window.render = function(){ var x = r0.apply(this, arguments); try{ puntito(); }catch(e){} try{ verVista(); }catch(e){} try{ engancharRueda(); }catch(e){} return x; };
+    window.render = function(){ var x = r0.apply(this, arguments); try{ puntito(); }catch(e){} try{ verVista(); }catch(e){} try{ historial(); }catch(e){} try{ engancharRueda(); }catch(e){} return x; };
   }
   setTimeout(function(){ try{ verVista(); }catch(e){} }, 900);
   setInterval(function(){ try{ puntito(); }catch(e){} }, 6000);
