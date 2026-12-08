@@ -358,7 +358,7 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
   flex:1; min-width:0; border:1px solid var(--border,#E2E5E9); background:var(--surface-alt,#F1F3F5);
   border-radius:12px; padding:11px 13px; font-size:16px; color:var(--ink,#111827); font-family:inherit;
 }
-.vp-ch-abajo input:focus{ outline:none; border-color:${VERDE}; background:var(--surface,#fff); }
+.vp-ch-abajo input:focus{ outline:none; border-color:#16C15B; background:var(--surface,#fff); }
 .vp-enviar{
   width:42px; height:42px; flex-shrink:0; border:0; border-radius:12px;
   background:${VERDE}; color:#fff; display:flex; align-items:center; justify-content:center; padding:0;

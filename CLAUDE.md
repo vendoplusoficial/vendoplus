@@ -29,6 +29,12 @@
   diseño). Las casillas de correo/contraseña (`.email-input`) al tocarlas marcan el borde
   VERDE `#16C15B` (nunca azul, sin sombra).
   La casilla del NIP (`#userPinInput`) al escribir marca el borde NEGRO `#111827`.
+- **TODAS las casillas para escribir (8 dic 2026), en todas las secciones:** al tocarlas,
+  **borde VERDE `#16C15B` y SIN sombra/brillo alrededor** (campos `.field`, buscadores, dinero,
+  tamaños, horario, NIP de Comandas, código, escáner IA, mascota…). También se quitó la raya azul
+  de `:focus-visible` en inputs y el brillo del autollenado. Excepciones: el NIP de cambiar de
+  usuario (negro, lo pidió así) y la página del cliente (`dm`/`dmx`, color de su negocio).
+  No vuelvas a poner `box-shadow` de foco en casillas.
 
 ## PC SIN BARRA LATERAL (7 dic 2026, captura del usuario) — manda sobre todo lo de abajo
 El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no cambian):
