@@ -1,15 +1,14 @@
 # Notas para Claude (VendoPlus)
 
 ## ANIMACIÓN DE ENTRADA EN TODAS LAS SECCIONES (8 dic 2026, lo último) — manda sobre "sin animación"
-- Todas las secciones (Nueva venta a Stripe), la pantalla de Stripe (`stOpenFinanzas`) y agregar /
-  editar producto en celular (`openProductForm` envuelto en `vp-dock`) entran **en cascada de
-  arriba abajo**: `vpEntrada(root)` = `vpPiezas` (lo que se ve, máx. 22; las listas y rejillas se
-  abren en sus renglones/tarjetas, pero una tarjeta con fondo o borde entra completa) +
-  `vpCascada` (32 ms entre piezas, 420 ms, `cubic-bezier(.22,1,.36,1)`, sin rebote).
-  Se dispara desde el `render` de `vp-dock` al cambiar `currentView` (en el siguiente cuadro);
-  no en el primer 1.4 s (splash). Se borraron `vpViewFade` / `VP_VIEW_FADE`.
-- **Chrome/Android/PC:** opacidad + `translateY(-12px)`. **Safari (`VP_SAFARI`):** SOLO `clip-path`
-  (se destapa de arriba abajo), sin opacidad ni transform: dentro del zoom eso daba el brinquito.
+- Al cambiar de sección **TODA la pantalla (`#view`) entra junta DE ABAJO HACIA ARRIBA**, fluida y
+  medio rápida (`vpEntrada`, 340 ms, `cubic-bezier(.22,1,.36,1)`, sube 34px, sin rebote). Se probó
+  en cascada (piezas una por una, de arriba abajo) y **el usuario NO la quiere**: no la regreses.
+  Se dispara desde el `render` de `vp-dock` al cambiar `currentView` (siguiente cuadro), no en el
+  primer 1.4 s (splash). Stripe (`.stf-page`) también sube (antes entraba de lado). La hoja de
+  agregar producto ya trae su propia entrada.
+- **Chrome/Android/PC:** opacidad + `translateY`. **Safari (`VP_SAFARI`):** solo `top` con
+  `position:relative`, sin opacidad ni transform (dentro del zoom eso daba el brinquito).
 - Respeta "menos movimiento" (`prefersLessMotion`).
 - **iPhone, sin destello al recargar:** la clase `vp-ios-scroll` se pone en el `<head>`
   (`vp-ios-scroll-pre`), antes de pintar; si no, se veía un instante lo de atrás bajo las barras.
