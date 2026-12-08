@@ -5467,6 +5467,9 @@ body[data-section="account"] #view .acc-ico svg{ color:#6B7280 !important; }
   .bottomnav .navbtn[data-view="comandas"]{ order:8 !important; }
   .bottomnav .navbtn[data-view="stripefin"]{ order:9 !important; }
   .bottomnav .navbtn[data-view="apps"]{ order:10 !important; }
+  .bottomnav .navbtn[data-view="promos"]{ order:11 !important; }
+  .bottomnav .navbtn[data-view="horario"]{ order:12 !important; }
+  .bottomnav .navbtn[data-view="usuarios"]{ order:13 !important; }
   .bottomnav .navbtn.vp-fb{ order:97 !important; }
   .bottomnav .navbtn[data-view="account"]{ order:98; margin-top:0 !important; }
   .bottomnav .navbtn.vp-fb{ margin-top:auto !important; }
@@ -6088,6 +6091,67 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 <!-- Estilos de la app: van TODOS al principio para que la primera imagen ya salga
      con el diseño final (antes estaban al final y por un instante se veía el diseño
      anterior). Si agregas estilos, ponlos aquí o en el <head>, nunca al final. -->
+<style id="vp-promos-css">
+/* ---- Promociones (renderPromos): pestañas arriba y tarjetas para crear ---- */
+.prm{ background:#fff; border:1px solid #EEF0F3; border-radius:18px; box-shadow:0 2px 10px rgba(17,24,39,.04); margin-top:6px; }
+.prm-tabs{ display:flex; gap:4px; overflow-x:auto; border-bottom:1px solid #EEF0F3; padding:0 14px; scrollbar-width:none; }
+.prm-tabs::-webkit-scrollbar{ display:none; }
+.prm-tabs button{ flex:none; display:inline-flex; align-items:center; gap:7px; border:0; background:none; cursor:pointer; padding:18px 16px 16px;
+  font:500 15px var(--sans, inherit); color:#6B7280; border-bottom:2.5px solid transparent; margin-bottom:-1px; -webkit-tap-highlight-color:transparent; white-space:nowrap; }
+.prm-tabs button.on{ color:#111827; font-weight:700; border-bottom-color:#1A73E8; }
+.prm-tabs button span{ background:#F1F3F5; color:#111827; font-size:11.5px; font-weight:700; border-radius:999px; padding:1px 8px; }
+.prm-body{ padding:20px; }
+.prm-label{ font-size:11.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#6B7280; margin:2px 2px 14px; }
+.prm-grid{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; }
+.prm-card{ display:flex; flex-direction:column; border:1px solid #EEF0F3; border-radius:16px; padding:16px 16px 18px; background:#fff; }
+.prm-card-top{ display:flex; align-items:flex-start; justify-content:space-between; }
+.prm-art{ width:72px; height:72px; border-radius:50%; background:#EEF4FE; display:flex; align-items:center; justify-content:center; }
+.prm-art svg{ width:60px; height:60px; }
+.prm-badge{ background:#FFF3E0; color:#B45309; font-size:12px; font-weight:700; border-radius:999px; padding:4px 10px; }
+.prm-card h3{ margin:16px 0 6px; font-size:18px; font-weight:700; color:#111827; }
+.prm-card p{ margin:0 0 16px; font-size:14px; line-height:1.45; color:#4B5563; flex:1; }
+.btn.prm-go{ height:44px; border-radius:10px; font-size:14.5px; }
+.prm-list{ display:flex; flex-direction:column; gap:10px; }
+.prm-row{ display:flex; align-items:center; gap:14px; border:1px solid #EEF0F3; border-radius:14px; padding:12px 14px; }
+.prm-row-art{ flex:none; width:50px; height:50px; border-radius:50%; background:#EEF4FE; display:flex; align-items:center; justify-content:center; }
+.prm-row-art svg{ width:42px; height:42px; }
+.prm-row-txt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.prm-row-txt b{ font-size:15px; font-weight:700; color:#111827; }
+.prm-row-txt span{ font-size:13.5px; color:#4B5563; }
+.prm-row-txt small{ font-size:12.5px; color:#6B7280; }
+.prm-row-act{ flex:none; display:flex; align-items:center; gap:6px; }
+.prm-ico-btn{ width:38px; height:38px; }
+.prm-empty{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:6px; padding:48px 12px; }
+.prm-empty-ico{ width:56px; height:56px; border-radius:50%; background:#F1F3F5; display:flex; align-items:center; justify-content:center; color:#6B7280; margin-bottom:6px; }
+.prm-empty-ico svg{ width:26px; height:26px; }
+.prm-empty b{ font-size:16px; font-weight:600; color:#111827; }
+.prm-empty small{ font-size:13.5px; color:#6B7280; }
+/* Hoja de crear */
+.prm-seg{ display:flex; gap:8px; }
+.prm-seg button{ flex:1; height:44px; border:1px solid #E2E5E9; border-radius:10px; background:#fff; font:600 15px var(--sans, inherit); color:#111827; cursor:pointer; }
+.prm-seg button.on{ border-color:#1A73E8; background:#EEF4FE; color:#1A73E8; }
+.prm-prods{ max-height:240px; overflow-y:auto; border:1px solid #E2E5E9; border-radius:10px; }
+.prm-prod{ display:flex; align-items:center; gap:10px; padding:11px 12px; border-top:1px solid #F1F3F5; cursor:pointer; font-size:14.5px; }
+.prm-prod:first-child{ border-top:0; }
+.prm-prod input{ width:18px; height:18px; accent-color:#1A73E8; flex:none; }
+.prm-prod span{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.prm-prod small{ color:#6B7280; font-size:13px; }
+.prm-two{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+@media (max-width:699px){
+  .prm{ border:0; box-shadow:none; background:transparent; margin-top:0; }
+  .prm-tabs{ padding:0; margin:0 calc(-1 * var(--cel-side, 16px)); padding:0 var(--cel-side, 16px); }
+  .prm-tabs button{ padding:12px 10px; font-size:14px; }
+  .prm-body{ padding:16px 0 0; }
+  .prm-grid{ grid-template-columns:1fr; gap:12px; }
+  .prm-card{ padding:14px; }
+  .prm-art{ width:58px; height:58px; }
+  .prm-art svg{ width:50px; height:50px; }
+  .prm-card h3{ margin-top:12px; font-size:16.5px; }
+  .prm-card p{ font-size:13.5px; margin-bottom:14px; }
+  .prm-row{ gap:10px; padding:10px 12px; flex-wrap:wrap; }
+  .prm-row-act{ margin-left:60px; }
+}
+</style>
 <style id="vp-dock-css">
 /* ===== PC sin barra lateral (7 dic 2026): campana, cuadritos y ruedita =====
    Solo PC. En celular y tablet nada de esto se ve. */
@@ -6237,13 +6301,14 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
     background:#fff; color:#16213E; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
   .vp-apps-x svg{ width:19px; height:19px; }
   .vp-apps-mid{ flex:1; display:flex; flex-direction:column; justify-content:center; padding:64px 0 24px; }
-  .vp-apps-grid{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)) !important; gap:12px; }
-  .vp-app{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; min-height:112px; padding:12px 6px;
-    border:1px solid #EEF0F3; border-radius:16px; background:#fff; color:#16213E; cursor:pointer; font:600 13.5px var(--sans, inherit); text-align:center;
+  /* 4 por fila y más chicos (8 dic 2026, lo pidió el usuario: 3 filas de 4) */
+  .vp-apps-grid{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)) !important; gap:8px; }
+  .vp-app{ display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:7px; min-height:88px; padding:11px 3px 9px;
+    border:1px solid #EEF0F3; border-radius:14px; background:#fff; color:#16213E; cursor:pointer; font:600 11.5px/1.2 var(--sans, inherit); text-align:center;
     box-shadow:0 2px 10px rgba(17,24,39,.04); -webkit-tap-highlight-color:transparent; }
   .vp-app:active{ transform:scale(.96); }
-  .vp-app-ico{ width:46px; height:46px; border-radius:14px; background:#F1F3F5; display:flex; align-items:center; justify-content:center; color:#16213E; }
-  .vp-app-ico svg{ width:24px; height:24px; }
+  .vp-app-ico{ width:38px; height:38px; border-radius:11px; background:#F1F3F5; display:flex; align-items:center; justify-content:center; color:#16213E; flex:none; }
+  .vp-app-ico svg{ width:20px; height:20px; }
 }
 
 /* ---- Inventario en PC: categorías | productos (invMenuHTML) ---- */
@@ -8066,6 +8131,9 @@ html{ -webkit-text-size-adjust:100%; }
     <button class="navbtn nav-pc cm-nav" data-view="comandas" data-icon="comandas" onclick="VPComandas.abrir()"><span class="navicon"></span><span>Comandas</span></button>
     <button class="navbtn nav-pc st-nav" data-view="stripefin" data-icon="stripeLogo" onclick="stAbrir()"><span class="navicon"></span><span>Stripe</span></button>
     <button class="navbtn nav-pc nav-2l st-nav" data-view="apps" data-icon="truck" onclick="if(window.VPApps) VPApps.abrir()"><span class="navicon"></span><span>Apps de delivery</span></button>
+    <button class="navbtn nav-pc nav-dueno" data-view="promos" data-icon="tag" onclick="goTo('promos')"><span class="navicon"></span><span>Promociones</span></button>
+    <button class="navbtn nav-pc nav-dueno" data-view="horario" data-icon="clock" onclick="openBusinessHours()"><span class="navicon"></span><span>Horario del negocio</span></button>
+    <button class="navbtn nav-pc" data-view="usuarios" data-icon="users" onclick="openUsersSheet()"><span class="navicon"></span><span>Usuarios</span></button>
     <button class="navbtn" data-view="account" data-icon="gear" onclick="goTo('account')"><span class="navicon"></span><span>Ajustes</span></button>
   </nav>
 
@@ -9434,7 +9502,7 @@ function render(){
    coincidan; Nueva venta se llama así (el menú dice "Ventas"). */
 const VP_TOPNAMES = { sale:'Nueva venta', products:'Inventario', menu:'Tienda digital', cash:'Caja',
   history:'Historial', stats:'Graficas', customers:'Clientes', comandas:'Comandas',
-  stripefin:'Stripe', apps:'Apps de delivery', account:'Ajustes', profile:'Perfil' };
+  stripefin:'Stripe', apps:'Apps de delivery', account:'Ajustes', profile:'Perfil', promos:'Promociones' };
 function vpTopName(){
   const el = document.querySelector('.vp-topname'); if(!el) return;
   let t = VP_TOPNAMES[currentView];
@@ -17279,9 +17347,9 @@ function renderAccount(){
 
     ${soyDueno ? trialWidgetHTML(u) : ''}
 
-    <div class="section-title">${soyDueno ? 'Mi negocio' : 'El negocio'}</div>
+    ${soyDueno ? `
+    <div class="section-title">Mi negocio</div>
     <div class="acc-list">
-      ${soyDueno ? `
         <button class="acc-row" onclick="openBusinessForm()">
           <span class="acc-ico gold">${icon('store')}</span>
           <span class="acc-txt">
@@ -17290,23 +17358,7 @@ function renderAccount(){
           </span>
           <span class="acc-chev">${icon('chevronRight')}</span>
         </button>
-        <button class="acc-row" onclick="openBusinessHours()">
-          <span class="acc-ico blue">${icon('clock')}</span>
-          <span class="acc-txt">
-            <span class="acc-label">Horario del negocio</span>
-            <span class="acc-sub">${escapeHtml(bizHoursSub())}</span>
-          </span>
-          <span class="acc-chev">${icon('chevronRight')}</span>
-        </button>` : ''}
-      <button class="acc-row" onclick="openUsersSheet()">
-        <span class="acc-ico violet">${icon('users')}</span>
-        <span class="acc-txt">
-          <span class="acc-label">${(soyDueno || can('verTodasVentas')) ? 'Usuarios' : 'Mi usuario'}</span>
-          <span class="acc-sub">${usersSubtitle()}</span>
-        </span>
-        <span class="acc-chev">${icon('chevronRight')}</span>
-      </button>
-    </div>
+    </div>` : ''}
 
     <div class="section-title">Preferencias</div>
     <div class="acc-list">
@@ -17428,6 +17480,181 @@ function renderProfile(){
     </div>`;
 }
 EXTRA_VIEWS.profile = renderProfile;
+
+/* =========================================================
+   PROMOCIONES (8 dic 2026, lo pidió el usuario con una referencia)
+   Sección aparte que se abre desde los cuadros de Secciones (solo el dueño).
+   Arriba pestañas: Crear promociones · Activas · Por comenzar · Inactivas.
+   En "Crear" van cuatro tarjetas (2x1/3x2, descuento en dinero, en toda la
+   tienda y en productos) con "Elige esta promoción", que abre su hoja.
+   Se guardan en mesa_promos (se sube a la nube como lo demás).
+   Una promo está: Inactiva si está pausada o ya terminó; Por comenzar si su
+   fecha de inicio es después de hoy; si no, Activa.
+========================================================= */
+let promoTab = 'crear';
+let promoDraft = null;
+const PROMO_TIPOS = {
+  '2x1':     { t:'Promo 2x1 y 3x2', d:'Ofrece 2x1 o 3x2 en tus productos favoritos. La promo que más le gusta a los clientes.', nuevo:true },
+  valor:     { t:'Descuento en dinero', d:'Un descuento de un monto fijo, por ejemplo $50 menos en compras desde $300.' },
+  tienda:    { t:'Descuento en todo', d:'Un porcentaje de descuento en toda tu tienda. Ideal para atraer más clientes.' },
+  productos: { t:'Descuento en productos', d:'Un porcentaje de descuento solo en los productos que tú elijas.' }
+};
+function promosList(){ return Store.list('mesa_promos'); }
+function promosSave(list){ Store.set('mesa_promos', list); }
+function promoHoy(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function promoEstado(p){
+  const hoy = promoHoy();
+  if(p.paused || (p.end && p.end < hoy)) return 'inactivas';
+  if(p.start && p.start > hoy) return 'comenzar';
+  return 'activas';
+}
+function promoFecha(iso){
+  if(!iso) return '';
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('es-MX', { day:'numeric', month:'short' }).replace('.', '');
+}
+function promoFechasTxt(p){
+  if(p.start && p.end) return 'Del ' + promoFecha(p.start) + ' al ' + promoFecha(p.end);
+  if(p.start) return 'Desde el ' + promoFecha(p.start) + ', sin fecha de fin';
+  return 'Sin fecha de fin';
+}
+function promoProdNombres(ids){
+  const byId = {}; DB.getProducts().forEach(x => { byId[x.id] = x.name; });
+  const n = (ids || []).map(id => byId[id]).filter(Boolean);
+  if(!n.length) return 'Sin productos';
+  return n.length <= 2 ? n.join(' y ') : n.slice(0, 2).join(', ') + ' y ' + (n.length - 2) + ' más';
+}
+function promoDetalle(p){
+  const min = Number(p.min) > 0 ? ' · desde ' + formatMoney(p.min) : '';
+  if(p.type === '2x1') return (p.mode || '2x1') + ' en ' + promoProdNombres(p.productIds);
+  if(p.type === 'valor') return formatMoney(p.value) + ' de descuento' + min;
+  if(p.type === 'tienda') return p.value + '% en toda la tienda' + min;
+  return p.value + '% en ' + promoProdNombres(p.productIds);
+}
+/* Dibujos de las tarjetas: sencillos y en los colores de VendoPlus */
+function promoArt(type){
+  if(type === '2x1') return `<svg viewBox="0 0 64 64" fill="none"><rect x="10" y="16" width="44" height="32" rx="10" fill="#1A73E8"/><text x="32" y="38.5" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="17" font-weight="800" fill="#fff">2x1</text><circle cx="50" cy="16" r="6" fill="#16C15B"/><path d="M47.6 16h4.8M50 13.6v4.8" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+  if(type === 'valor') return `<svg viewBox="0 0 64 64" fill="none"><circle cx="25" cy="34" r="13" fill="#F5B83D"/><circle cx="25" cy="34" r="9" stroke="#fff" stroke-opacity=".7" stroke-width="1.6"/><circle cx="40" cy="28" r="13" fill="#FFCB57"/><circle cx="40" cy="28" r="9" stroke="#fff" stroke-opacity=".75" stroke-width="1.6"/><text x="40" y="33" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="800" fill="#B7791F">$</text></svg>`;
+  if(type === 'tienda') return `<svg viewBox="0 0 64 64" fill="none"><path d="M15 27h34v20a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3V27Z" fill="#fff" stroke="#111827" stroke-width="2"/><path d="M13 20.5 16.5 14h31l3.5 6.5a5.4 5.4 0 0 1-9.5 3.4 5.4 5.4 0 0 1-9.5 0 5.4 5.4 0 0 1-9.5 0A5.4 5.4 0 0 1 13 20.5Z" fill="#1A73E8"/><path d="M28.5 50v-8a3.5 3.5 0 0 1 7 0v8" stroke="#111827" stroke-width="2"/><circle cx="48" cy="44" r="9" fill="#16C15B"/><path d="M44.8 47.2l6.4-6.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="45.2" cy="41.2" r="1.4" fill="#fff"/><circle cx="50.8" cy="46.8" r="1.4" fill="#fff"/></svg>`;
+  return `<svg viewBox="0 0 64 64" fill="none"><path d="M17 24h30l-2.4 24a3 3 0 0 1-3 2.7H22.4a3 3 0 0 1-3-2.7L17 24Z" fill="#E8B887"/><path d="M25 24v-3a7 7 0 0 1 14 0v3" stroke="#8B5E34" stroke-width="2.2" stroke-linecap="round"/><path d="M38 33l11-4 6 6-4 11-11 2-6-6 4-9Z" fill="#1A73E8"/><circle cx="46" cy="35" r="2" fill="#fff"/><text x="44" y="46" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="9" font-weight="800" fill="#fff">%</text></svg>`;
+}
+
+function renderPromos(){
+  const list = promosList();
+  const cuenta = { activas:0, comenzar:0, inactivas:0 };
+  list.forEach(p => { cuenta[promoEstado(p)]++; });
+  const tabs = [['crear', 'Crear promociones'], ['activas', 'Activas'], ['comenzar', 'Por comenzar'], ['inactivas', 'Inactivas']];
+  let cuerpo;
+  if(promoTab === 'crear'){
+    cuerpo = `<div class="prm-label">Promociones</div>
+      <div class="prm-grid">${Object.keys(PROMO_TIPOS).map(k => {
+        const o = PROMO_TIPOS[k];
+        return `<div class="prm-card">
+          <div class="prm-card-top"><span class="prm-art">${promoArt(k)}</span>${o.nuevo ? '<span class="prm-badge">¡Nuevo!</span>' : ''}</div>
+          <h3>${o.t}</h3>
+          <p>${o.d}</p>
+          <button type="button" class="btn vp-azul block prm-go" onclick="openPromoForm('${k}')">Elige esta promoción</button>
+        </div>`;
+      }).join('')}</div>`;
+  } else {
+    const shown = list.filter(p => promoEstado(p) === promoTab).sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    const vacio = { activas:'No tienes promociones activas', comenzar:'No tienes promociones por comenzar', inactivas:'No tienes promociones inactivas' }[promoTab];
+    cuerpo = shown.length ? `<div class="prm-list">${shown.map(p => `
+      <div class="prm-row">
+        <span class="prm-row-art">${promoArt(p.type)}</span>
+        <span class="prm-row-txt">
+          <b>${escapeHtml(p.name || PROMO_TIPOS[p.type].t)}</b>
+          <span>${escapeHtml(promoDetalle(p))}</span>
+          <small>${escapeHtml(promoFechasTxt(p))}${p.paused ? ' · Pausada' : ''}</small>
+        </span>
+        <span class="prm-row-act">
+          ${(p.end && p.end < promoHoy()) ? '' : `<label class="switch" title="${p.paused ? 'Reanudar' : 'Pausar'}"><input type="checkbox" ${p.paused ? '' : 'checked'} onchange="promoPausar('${p.id}', !this.checked)"><span class="track"></span></label>`}
+          <button type="button" class="icon-btn prm-ico-btn" aria-label="Editar" onclick="openPromoForm('${p.type}', '${p.id}')">${icon('edit')}</button>
+          <button type="button" class="icon-btn prm-ico-btn" aria-label="Eliminar" onclick="promoBorrar('${p.id}')">${icon('trash')}</button>
+        </span>
+      </div>`).join('')}</div>` : `<div class="prm-empty"><span class="prm-empty-ico">${icon('tag')}</span><b>${vacio}</b><small>Crea una en la pestaña «Crear promociones».</small></div>`;
+  }
+  return `
+    <h1 class="page-title">Promociones</h1>
+    <div class="prm">
+      <div class="prm-tabs" role="tablist">${tabs.map(([k, t]) => `<button type="button" role="tab" class="${promoTab === k ? 'on' : ''}" onclick="promoTab='${k}'; render();">${t}${cuenta[k] ? `<span>${cuenta[k]}</span>` : ''}</button>`).join('')}</div>
+      <div class="prm-body">${cuerpo}</div>
+    </div>`;
+}
+EXTRA_VIEWS.promos = renderPromos;
+
+function openPromoForm(type, id){
+  const edit = id ? promosList().find(p => p.id === id) : null;
+  promoDraft = edit ? JSON.parse(JSON.stringify(edit)) :
+    { type, mode:'2x1', value:'', min:'', productIds:[], start:promoHoy(), end:'', paused:false };
+  promoFormPaint();
+}
+function promoFormPaint(){
+  const p = promoDraft, o = PROMO_TIPOS[p.type];
+  const conProd = p.type === '2x1' || p.type === 'productos';
+  const prods = DB.getProducts().filter(x => x && !x.demo);
+  openModal(`
+    <h3 class="sheet-title">${o.t}</h3>
+    <p class="sheet-text">${o.d}</p>
+    <div class="field"><label for="prmName">Nombre de la promoción</label>
+      <input id="prmName" type="text" maxlength="60" placeholder="${escapeHtml(o.t)}" value="${escapeHtml(p.name || '')}" oninput="promoDraft.name=this.value"></div>
+    ${p.type === '2x1' ? `<div class="field"><label>Tipo</label><div class="prm-seg">
+      ${['2x1', '3x2'].map(m => `<button type="button" class="${p.mode === m ? 'on' : ''}" onclick="promoDraft.mode='${m}'; promoFormPaint();">${m}</button>`).join('')}</div>
+      <small class="field-hint">${p.mode === '3x2' ? 'El cliente lleva 3 y paga 2.' : 'El cliente lleva 2 y paga 1.'}</small></div>` : ''}
+    ${p.type === 'valor' ? `<div class="field"><label for="prmVal">Descuento ($)</label><input id="prmVal" type="number" inputmode="decimal" min="1" placeholder="50" value="${escapeHtml(String(p.value))}" oninput="promoDraft.value=this.value"></div>` : ''}
+    ${(p.type === 'tienda' || p.type === 'productos') ? `<div class="field"><label for="prmVal">Descuento (%)</label><input id="prmVal" type="number" inputmode="numeric" min="1" max="100" placeholder="10" value="${escapeHtml(String(p.value))}" oninput="promoDraft.value=this.value"></div>` : ''}
+    ${(p.type === 'valor' || p.type === 'tienda') ? `<div class="field"><label for="prmMin">Compra mínima ($, opcional)</label><input id="prmMin" type="number" inputmode="decimal" min="0" placeholder="0" value="${escapeHtml(String(p.min || ''))}" oninput="promoDraft.min=this.value"></div>` : ''}
+    ${conProd ? `<div class="field"><label>Productos (${p.productIds.length} elegidos)</label>
+      ${prods.length ? `<div class="prm-prods">${prods.map(x => `<label class="prm-prod"><input type="checkbox" ${p.productIds.indexOf(x.id) >= 0 ? 'checked' : ''} onchange="promoProd('${x.id}', this.checked)"><span>${escapeHtml(x.name)}</span><small>${formatMoney(x.price)}</small></label>`).join('')}</div>`
+        : `<small class="field-hint">Todavía no tienes productos. Agrégalos en Inventario.</small>`}</div>` : ''}
+    <div class="prm-two">
+      <div class="field"><label for="prmIni">Empieza</label><input id="prmIni" type="date" value="${p.start || ''}" onchange="promoDraft.start=this.value"></div>
+      <div class="field"><label for="prmFin">Termina (opcional)</label><input id="prmFin" type="date" value="${p.end || ''}" onchange="promoDraft.end=this.value"></div>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn ghost block" onclick="closeModal()">Cancelar</button>
+      <button class="btn block ${p.id ? 'white' : 'vp-azul'}" onclick="promoGuardar()">${p.id ? 'Guardar cambios' : 'Crear promoción'}</button>
+    </div>
+  `, { dismissible:true });
+}
+function promoProd(id, on){
+  const a = promoDraft.productIds;
+  const i = a.indexOf(id);
+  if(on && i < 0) a.push(id); else if(!on && i >= 0) a.splice(i, 1);
+  const lb = document.querySelector('.prm-prods'); const f = lb && lb.closest('.field');
+  const t = f && f.querySelector('label'); if(t) t.textContent = 'Productos (' + a.length + ' elegidos)';
+}
+function promoGuardar(){
+  const p = promoDraft; if(!p) return;
+  const v = Number(p.value);
+  if(p.type !== '2x1' && !(v > 0)){ toast('Escribe el descuento'); return; }
+  if((p.type === 'tienda' || p.type === 'productos') && v > 100){ toast('El descuento no puede pasar de 100%'); return; }
+  if((p.type === '2x1' || p.type === 'productos') && !p.productIds.length){ toast('Elige al menos un producto'); return; }
+  if(!p.start){ toast('Elige cuándo empieza'); return; }
+  if(p.end && p.end < p.start){ toast('La fecha de fin es antes del inicio'); return; }
+  p.value = p.type === '2x1' ? '' : v;
+  p.min = Number(p.min) > 0 ? Number(p.min) : '';
+  p.name = String(p.name || '').trim();
+  const list = promosList();
+  const nueva = !p.id;
+  if(nueva){ p.id = uid('prm'); p.createdAt = new Date().toISOString(); list.push(p); }
+  else { const i = list.findIndex(x => x.id === p.id); if(i >= 0) list[i] = p; else list.push(p); }
+  promosSave(list);
+  promoDraft = null;
+  closeModal();
+  promoTab = promoEstado(p);
+  render();
+  toast(nueva ? 'Promoción creada' : 'Promoción guardada', { variant:'toast-success', icon:icon('check') });
+}
+function promoPausar(id, pausar){
+  const list = promosList(); const p = list.find(x => x.id === id); if(!p) return;
+  p.paused = !!pausar; promosSave(list); render();
+}
+function promoBorrar(id){
+  askConfirm({ title:'¿Eliminar la promoción?', text:'Ya no se podrá usar.', ok:'Eliminar', danger:true, icon:icon('trash') }, () => {
+    promosSave(promosList().filter(x => x.id !== id)); render();
+  });
+}
 
 function openEditProfile(){
   const u = currentUser() || newUser('MX','');
@@ -32643,7 +32870,9 @@ printTicket = function(venta){
       if(b.classList.contains('st-nav')) return bd.contains('st-fin-on');
       return true;
     }
+    var dueno = true; try{ dueno = isOwner(); }catch(e){}
     all = all.filter(function(b){
+      if(b.classList.contains('nav-dueno') && !dueno) return false;
       return b.dataset.view !== 'account' && !b.classList.contains('vp-more') && !b.classList.contains('vp-fb')
         && (cel ? enCel(b) : getComputedStyle(b).display !== 'none');
     });

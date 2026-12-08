@@ -1,5 +1,18 @@
 # Notas para Claude (VendoPlus)
 
+## PROMOCIONES, HORARIO Y USUARIOS EN LOS CUADROS (8 dic 2026)
+- Secciones ahora son **12: 3 filas de 4** (PC y celular). Al final van **Promociones**
+  (`data-view="promos"`), **Horario del negocio** (abre `openBusinessHours`) y **Usuarios**
+  (abre `openUsersSheet`), en `.bottomnav` con `order` 11–13. Promociones y Horario llevan
+  `.nav-dueno` (solo el dueño; lo filtra `navBtns`). **En Ajustes ya NO van** Horario ni Usuarios.
+- **Celular: cuadros más chicos**, 4 por fila (88px de alto, icono 38px, letra 11.5px).
+- **Promociones** (`renderPromos`, `EXTRA_VIEWS.promos`, estilos `vp-promos-css`), según la
+  referencia del usuario pero con el diseño de VendoPlus: pestañas Crear promociones / Activas /
+  Por comenzar / Inactivas (rayita azul `#1A73E8`), tarjetas (2x1 y 3x2, descuento en dinero, en
+  todo, en productos) con botón azul "Elige esta promoción" → hoja `openPromoForm`. Se guardan
+  en `mesa_promos`. Estado con `promoEstado` (pausada o terminada = inactiva; empieza después de
+  hoy = por comenzar). **Todavía NO se aplican solas al cobrar** (falta conectarlas a la venta).
+
 ## PORTADAS DE PREMIUM SIN SALTO NI RECORTE + BOTONES DE ACTIVAR AZULES (8 dic 2026)
 - **Sin salto:** `fitCm` (vendo-comandas.js) mide como si `#view` ya hubiera terminado su entrada
   (`vpEntrada`): adelanta un instante la animación, mide (`fitCmYa`) y la regresa. Antes medía a
