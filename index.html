@@ -758,6 +758,18 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     width:42px; height:42px; border-radius:12px; background:var(--surface-soft); display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0;
   }
   .sale-row-main{ flex:1; min-width:0; }
+  /* Columnas de PC (saleRowColsHTML): ocultas en celular y tablet */
+  .sale-row-cols{ display:none; }
+  @media (min-width:1100px), (min-width:900px) and (pointer:fine){
+    #view .sale-row-main{ flex:0 0 clamp(180px, 16%, 260px); }
+    #view .sale-row-main .sale-row-meta, #view .sale-row-main .sr-cobro{ display:none; }
+    #view .sale-row-cols{ flex:1; min-width:0; display:grid; gap:18px; align-items:center;
+      grid-template-columns:minmax(110px,1fr) minmax(110px,1fr) minmax(120px,1.1fr) minmax(150px,1.6fr) minmax(100px,.9fr); }
+    .sr-col{ min-width:0; display:flex; flex-direction:column; gap:2px; }
+    .sr-col span{ font-size:13.5px; font-weight:600; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .sr-col small{ font-size:12px; font-weight:500; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    #view .sale-row-right{ flex:0 0 auto; min-width:110px; }
+  }
   .sale-row-num{ font-size:13.5px; font-weight:800; color:var(--ink); }
   .sale-row-meta{ font-size:11.5px; color:var(--ink-soft); margin-top:2px; font-weight:600; }
   .sale-row-right{ text-align:right; }
@@ -12585,6 +12597,29 @@ function afterSaleClosed(saleId){
 /* =========================================================
    VISTA: HISTORIAL
 ========================================================= */
+/* PC: los datos de la venta repartidos en columnas a lo ancho del renglón (fecha y hora,
+   pago, servicio, productos y quién cobró), para que la tarjeta no se vea vacía.
+   En celular y tablet estas columnas van ocultas y se ve el renglón de siempre. */
+function saleRowColsHTML(sale, ret, service, payment){
+  const d = new Date(sale.date);
+  let dia = '', hora = '';
+  try{
+    dia = d.toLocaleDateString('es-MX', { day:'2-digit', month:'short', year:'numeric' });
+    hora = d.toLocaleTimeString('es-MX', { hour:'2-digit', minute:'2-digit' });
+  }catch(e){}
+  const items = (sale.items || []);
+  const piezas = items.reduce((a, it) => a + Math.abs(+it.qty || 0), 0);
+  const nombres = items.map(it => String(it.name || '').replace(/\s*\(EJEMPLO[^)]*\)/, '')).filter(Boolean).join(', ');
+  const serv = sale.origin === 'menu' ? 'Tienda digital' : sale.origin === 'app' ? saleAppLabel(sale) : service.name;
+  const col = (v, t) => `<span class="sr-col"><span>${v}</span><small>${t}</small></span>`;
+  return `<div class="sale-row-cols">
+    ${col(escapeHtml(dia), escapeHtml(hora))}
+    ${col(ret ? escapeHtml(refundMethodName(sale.paymentMethod)) : escapeHtml(payment.name), ret ? 'Devolución' : 'Método de pago')}
+    ${col(escapeHtml(serv) + (sale.table ? ' · ' + escapeHtml(tableTicketLabel(sale) + ' ' + sale.table) : ''), 'Tipo de servicio')}
+    ${col(fmtNum(piezas) + (piezas === 1 ? ' producto' : ' productos'), escapeHtml(nombres) || '—')}
+    ${col(saleWho(sale) ? escapeHtml(saleWho(sale)) : '—', ret ? 'Hizo' : 'Cobró')}
+  </div>`;
+}
 function renderSaleRow(sale){
   const ret = saleIsReturn(sale);
   const service = serviceOf(sale.serviceType);
@@ -12599,10 +12634,11 @@ function renderSaleRow(sale){
         ${ret && sale.refNumber ? `<div class="sale-row-who">De la venta ${orderNumberLabel(sale.refNumber)}</div>` : ''}
         ${sale.customerName ? `<div class="sale-row-who">Cliente: ${escapeHtml(sale.customerName)}</div>` : ''}
         <div class="sale-row-meta">${formatDateTime(sale.date)} · ${ret ? escapeHtml(refundMethodName(sale.paymentMethod)) : payment.name}${sale.table ? ' · ' + tableTicketLabel(sale) + ' ' + escapeHtml(sale.table) : ''}</div>
-        ${saleWho(sale) ? `<div class="sale-row-who">${ret ? 'Hizo' : 'Cobró'}: ${escapeHtml(saleWho(sale))}</div>` : ''}
+        ${saleWho(sale) ? `<div class="sale-row-who sr-cobro">${ret ? 'Hizo' : 'Cobró'}: ${escapeHtml(saleWho(sale))}</div>` : ''}
         ${sale.cancelled ? `<span class="tag cancel">Cancelada</span>` : ''}
         ${retTotal > 0 ? `<span class="tag ret">Devolución −${formatMoney(retTotal)}</span>` : ''}
       </div>
+      ${saleRowColsHTML(sale, ret, service, payment)}
       <div class="sale-row-right">
         <div class="sale-row-total ${ret ? 'neg' : ''}">${ret ? '−' + formatMoney(Math.abs(sale.total)) : formatMoney(sale.total)}</div>
       </div>

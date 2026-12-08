@@ -16,6 +16,10 @@
   de estado (`.md-status-ico.on`) y los círculos de "¡Felicidades!" y "Tu Tienda digital"
   (`.mdx-done-ico.md-ink`) van gris clarito `#F1F3F5` con el dibujo negro; la pastilla "Listo"
   de cada grupo, gris. No los vuelvas a poner negros llenos ni verdes.
+- **Historial en PC: renglones con columnas** (`saleRowColsHTML`, `.sale-row-cols`): a la izquierda
+  el número (y cliente/etiquetas), luego Fecha y hora, Método de pago, Tipo de servicio, Productos
+  (cuántos y cuáles) y Cobró, y el total a la derecha. Así la tarjeta no se ve vacía. En celular y
+  tablet las columnas van ocultas y el renglón sigue igual.
 
 ## PC SIN BARRA LATERAL (7 dic 2026, captura del usuario) — manda sobre todo lo de abajo
 El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no cambian):
