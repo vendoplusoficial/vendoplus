@@ -1,5 +1,17 @@
 # Notas para Claude (VendoPlus)
 
+## CELULAR COMO PC (8 dic 2026) — manda sobre las notas de abajo
+- **Elegir usuario y NIP**: el monito gris (`.up-avatar` `#F1F3F5`) y los puntitos del NIP en gris
+  `#9CA3AF` también en celular. Nada de círculo negro con letra.
+- **Usuario de arriba en celular**: círculo gris de 40px con el monito (`.av-ico`) o su foto, sin la
+  letra y sin el nombre al lado (`.chip-name` oculto en `.topbar`).
+- **Stripe ya enlazado abre DIRECTO las finanzas también en celular** (`stAbrir` → `stOpenFinanzas`).
+- **Pagos en celular: tocar un pago abre su detalle a PANTALLA COMPLETA** (`stFinPagoFull`, mismo
+  HTML que PC). Los estilos `.stpf*` ya no son solo de PC; en celular van en una columna, datos de
+  2 en 2 y "Devolver pago" a todo lo ancho pegado abajo. Ya no se devuelve al tocar el renglón.
+- **Configurar menú (Tienda digital)**: las palomitas (`.md-check`) van en GRIS, no verdes, y el
+  logo de WhatsApp de "Recibir pedidos" (`.md-wa-ico`) va en su verde `#25D366`. PC y celular.
+
 ## PC SIN BARRA LATERAL (7 dic 2026, captura del usuario) — manda sobre todo lo de abajo
 El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no cambian):
 - **Ya no hay barra lateral en PC** (`.bottomnav{display:none}`, `.app` de una columna:

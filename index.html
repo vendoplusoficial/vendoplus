@@ -1669,18 +1669,16 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     box-shadow:var(--shadow-card); color:var(--ink);
   }
   .user-pick:active{ transform:scale(.96); border-color:var(--accent-strong); }
+  /* Elegir usuario / NIP: el monito gris, nunca el círculo negro con la letra (PC y celular) */
   .up-avatar{
-    width:56px; height:56px; border-radius:50%; background:var(--ink); color:#fff;
+    width:56px; height:56px; border-radius:50%; background:#F1F3F5; color:#6B7280;
     display:flex; align-items:center; justify-content:center; font-size:19px; font-weight:800;
   }
   .up-avatar svg{ width:24px; height:24px; }
-  .up-avatar .up-ico{ display:none; }
+  .up-avatar .up-ini{ display:none; }
+  .up-avatar .up-ico{ display:flex; }
+  .up-avatar .up-ico svg{ width:28px; height:28px; }
   @media (min-width:1100px), (min-width:900px) and (pointer:fine){
-    /* PC: monito gris, nada de círculo negro con letra */
-    .up-avatar{ background:#F1F3F5; color:#6B7280; }
-    .up-avatar .up-ini{ display:none; }
-    .up-avatar .up-ico{ display:flex; }
-    .up-avatar .up-ico svg{ width:28px; height:28px; }
     /* Sin la etiqueta Dueño / Empleado */
     .auth-screen[key="users"] .user-pick .role-chip{ display:none; }
     /* "<" en la esquina de arriba a la izquierda */
@@ -1995,9 +1993,11 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .md-check{
     width:24px; height:24px; border-radius:50%; flex-shrink:0;
     display:flex; align-items:center; justify-content:center;
-    background:var(--success-bg); color:var(--success);
+    background:#F1F3F5; color:#6B7280; /* palomitas en gris, no en verde (lo pidió el usuario) */
   }
   .md-check svg{ width:13px; height:13px; }
+  /* El logo de WhatsApp de "Recibir pedidos" va en su verde (PC y celular) */
+  .acc-ico.md-wa-ico{ background:#E5FAEC; color:#25D366; }
   .md-check.miss{ background:var(--danger-bg); color:var(--accent-2); font-size:13px; font-weight:800; }
   .md-check.opt{ background:var(--surface-alt); color:var(--ink-soft); font-size:12px; font-weight:800; }
   .md-checklist .acc-sub{ white-space:normal; }
@@ -4328,7 +4328,11 @@ body{ background:#fff; }
   transition:background-color var(--dur-fast) var(--ease-std), border-color var(--dur-fast) var(--ease-std), box-shadow var(--dur-base) var(--ease-std);
 }
 .user-chip .avatar-btn,.avatar-btn{ width:36px; height:36px; border-radius:50%; background:var(--c-graphite); color:#fff; overflow:hidden; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; }
-.topbar .user-chip .avatar-btn{ background:#E8EAEE; color:#8E939C; }
+.topbar .user-chip .avatar-btn{ background:#F1F3F5; color:#1F2937; width:40px; height:40px; }
+.topbar .user-chip .avatar-btn svg{ width:22px; height:22px; }
+/* Solo el círculo, sin el nombre al lado (como en PC) */
+.topbar .user-chip .chip-name{ display:none; }
+.topbar .user-chip, .topbar .user-chip.active{ padding:0; background:none; border:0; box-shadow:none; }
 .user-chip .chip-name{ font-weight:800; font-size:15px; color:var(--vp-navy); }
 
 /* ---- Títulos ---- */
@@ -5657,37 +5661,55 @@ body.stf-abierta{ overflow:hidden; }
   .stp-pc-monto b{ font-size:16px; font-weight:700; font-variant-numeric:tabular-nums; }
   .stp-pc-chev{ display:flex; color:#9CA3AF; }
   .stp-pc-chev svg{ width:16px; height:16px; }
-  /* Detalle del pago a PANTALLA COMPLETA (lo pidió el usuario): "<" arriba a la izquierda y
-     "Devolver pago" abajo a la derecha. */
-  .stpf{ position:fixed; inset:0; z-index:460; display:flex; flex-direction:column; background:#F8F9FB;
-    opacity:0; transform:translateY(10px); transition:opacity .22s ease, transform .28s cubic-bezier(.2,.8,.2,1); }
-  .stpf.on{ opacity:1; transform:none; }
-  .stpf-top{ flex:none; zoom:var(--z,1); background:#fff; border-bottom:1px solid #F1F3F5; padding:14px var(--pc-side, 28px); display:flex; align-items:center; gap:12px; }
-  .stpf-top h1{ margin:0; font-size:20px; font-weight:800; letter-spacing:-.2px; color:var(--ink); }
-  .stpf-scroll{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
-  .stpf-body{ zoom:var(--z,1); padding:28px var(--pc-side, 28px) 120px; display:grid; grid-template-columns:minmax(300px, 380px) minmax(0,1fr); gap:22px; align-items:start; }
-  .stpf-card{ background:#fff; border:1px solid #EEF0F3; border-radius:16px; padding:22px 24px; }
-  .stpf-card + .stpf-card{ margin-top:18px; }
-  .stpf-hero small{ display:block; font-size:13px; font-weight:600; color:var(--ink-soft); }
-  .stpf-hero b{ display:block; margin:6px 0 10px; font-size:40px; font-weight:800; letter-spacing:-1px; color:var(--ink); font-variant-numeric:tabular-nums; }
-  .stpf-hero p{ margin:12px 0 0; font-size:14px; line-height:1.5; color:var(--ink-soft); }
-  .stpf-hero .stpf-card-ico{ display:flex; align-items:center; gap:12px; margin-top:18px; padding-top:16px; border-top:1px solid #F1F3F5; font-size:14.5px; font-weight:600; color:var(--ink); }
-  .stpf-hero .stpf-card-ico .stf-ico{ margin:0; }
-  .stpf-h{ margin:0 0 14px; font-size:13px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; color:var(--ink-soft); }
-  .stpf-g{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:18px 22px; }
-  .stpf-g div small{ display:block; font-size:12px; font-weight:600; color:var(--ink-soft); }
-  .stpf-g div b{ display:block; margin-top:4px; font-size:15px; font-weight:600; color:var(--ink); word-break:break-word; font-variant-numeric:tabular-nums; }
-  .stpf-lines{ display:flex; flex-direction:column; }
-  .stpf-line{ display:flex; align-items:baseline; gap:12px; padding:10px 0; border-bottom:1px solid #F3F4F6; font-size:14.5px; color:var(--ink); }
-  .stpf-line:last-child{ border-bottom:0; }
-  .stpf-line i{ font-style:normal; font-weight:700; min-width:34px; color:var(--ink-soft); }
-  .stpf-line span{ flex:1; min-width:0; }
-  .stpf-line b{ font-weight:600; font-variant-numeric:tabular-nums; }
-  .stpf-line.tot{ border-top:1px solid #E5E7EB; border-bottom:0; margin-top:4px; padding-top:12px; font-weight:700; }
-  .stpf-nota{ margin:0; font-size:14px; color:var(--ink-soft); }
-  .stpf-foot{ position:fixed; right:var(--pc-side, 28px); bottom:24px; zoom:var(--z,1); display:flex; gap:10px; }
-  .stpf-foot .btn{ min-height:48px; padding:0 22px; box-shadow:0 4px 16px rgba(17,24,39,.08); }
-  @media (prefers-reduced-motion:reduce){ .stpf{ transition:none; transform:none; } }
+}
+/* Detalle del pago a PANTALLA COMPLETA, en PC y en celular (lo pidió el usuario): "<" arriba a la izquierda y
+   "Devolver pago" abajo a la derecha. */
+.stpf{ position:fixed; inset:0; z-index:460; display:flex; flex-direction:column; background:#F8F9FB;
+  opacity:0; transform:translateY(10px); transition:opacity .22s ease, transform .28s cubic-bezier(.2,.8,.2,1); }
+.stpf.on{ opacity:1; transform:none; }
+.stpf-top{ flex:none; zoom:var(--z,1); background:#fff; border-bottom:1px solid #F1F3F5; padding:14px var(--pc-side, 28px); display:flex; align-items:center; gap:12px; }
+.stpf-top h1{ margin:0; font-size:20px; font-weight:800; letter-spacing:-.2px; color:var(--ink); }
+.stpf-scroll{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+.stpf-body{ zoom:var(--z,1); padding:28px var(--pc-side, 28px) 120px; display:grid; grid-template-columns:minmax(300px, 380px) minmax(0,1fr); gap:22px; align-items:start; }
+.stpf-card{ background:#fff; border:1px solid #EEF0F3; border-radius:16px; padding:22px 24px; }
+.stpf-card + .stpf-card{ margin-top:18px; }
+.stpf-hero small{ display:block; font-size:13px; font-weight:600; color:var(--ink-soft); }
+.stpf-hero b{ display:block; margin:6px 0 10px; font-size:40px; font-weight:800; letter-spacing:-1px; color:var(--ink); font-variant-numeric:tabular-nums; }
+.stpf-hero p{ margin:12px 0 0; font-size:14px; line-height:1.5; color:var(--ink-soft); }
+.stpf-hero .stpf-card-ico{ display:flex; align-items:center; gap:12px; margin-top:18px; padding-top:16px; border-top:1px solid #F1F3F5; font-size:14.5px; font-weight:600; color:var(--ink); }
+.stpf-hero .stpf-card-ico .stf-ico{ margin:0; }
+.stpf-h{ margin:0 0 14px; font-size:13px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; color:var(--ink-soft); }
+.stpf-g{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:18px 22px; }
+.stpf-g div small{ display:block; font-size:12px; font-weight:600; color:var(--ink-soft); }
+.stpf-g div b{ display:block; margin-top:4px; font-size:15px; font-weight:600; color:var(--ink); word-break:break-word; font-variant-numeric:tabular-nums; }
+.stpf-lines{ display:flex; flex-direction:column; }
+.stpf-line{ display:flex; align-items:baseline; gap:12px; padding:10px 0; border-bottom:1px solid #F3F4F6; font-size:14.5px; color:var(--ink); }
+.stpf-line:last-child{ border-bottom:0; }
+.stpf-line i{ font-style:normal; font-weight:700; min-width:34px; color:var(--ink-soft); }
+.stpf-line span{ flex:1; min-width:0; }
+.stpf-line b{ font-weight:600; font-variant-numeric:tabular-nums; }
+.stpf-line.tot{ border-top:1px solid #E5E7EB; border-bottom:0; margin-top:4px; padding-top:12px; font-weight:700; }
+.stpf-nota{ margin:0; font-size:14px; color:var(--ink-soft); }
+.stpf-foot{ position:fixed; right:var(--pc-side, 28px); bottom:24px; zoom:var(--z,1); display:flex; gap:10px; }
+.stpf-foot .btn{ min-height:48px; padding:0 22px; box-shadow:0 4px 16px rgba(17,24,39,.08); }
+@media (prefers-reduced-motion:reduce){ .stpf{ transition:none; transform:none; } }
+/* Celular / tablet: el mismo detalle acomodado en una sola columna, datos de 2 en 2
+   y "Devolver pago" a todo lo ancho pegado abajo */
+@media (max-width:899px), (max-width:1099px) and (pointer:coarse){
+  .stpf{ background:#fff; }
+  .stpf-top{ padding:calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; gap:10px; border-bottom:0; }
+  .stpf-top h1{ flex:1; min-width:0; font-size:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stpf-top .stf-pill{ display:none; }
+  .stpf-body{ display:block; padding:4px 16px 120px; }
+  .stpf-card{ border-radius:14px; padding:18px; }
+  .stpf-card + .stpf-card, .stpf-body > div + div{ margin-top:14px; }
+  .stpf-hero{ text-align:center; background:#F8F9FB; border-color:#F1F3F5; }
+  .stpf-hero b{ font-size:36px; }
+  .stpf-hero .stpf-card-ico{ justify-content:center; }
+  .stpf-g{ grid-template-columns:1fr 1fr; gap:16px 14px; }
+  .stpf-g div b{ font-size:14.5px; }
+  .stpf-foot{ left:0; right:0; bottom:0; padding:12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background:#fff; border-top:1px solid #F1F3F5; }
+  .stpf-foot .btn{ flex:1; box-shadow:none; }
 }
 .stf{ transition:opacity .2s ease; }
 .stf.cargando{ opacity:.55; pointer-events:none; }
@@ -6030,7 +6052,10 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 <style id="vp-dock-css">
 /* ===== PC sin barra lateral (7 dic 2026): campana, cuadritos y ruedita =====
    Solo PC. En celular y tablet nada de esto se ve. */
-.vp-bell, .vp-dock-btn, .vp-pop, .vp-back, .av-ico{ display:none; }
+.vp-bell, .vp-dock-btn, .vp-pop, .vp-back{ display:none; }
+/* El usuario de arriba: CÍRCULO gris con su foto o el monito, nunca la letra (PC y celular) */
+.topbar .avatar-btn .ini{ display:none; }
+.topbar .avatar-btn .av-ico{ display:flex; }
 /* Venta libre: en celular y tablet solo el lápiz; el texto es de PC */
 .tb-cel{ display:flex; } .tb-libre .tb-pc{ display:none; }
 @media (min-width:1100px), (min-width:900px) and (pointer:fine){
@@ -6823,10 +6848,8 @@ button.cm-back:active, button.page-back:active{ transform:scale(.94); }
 .auth-screen[key="users"], .auth-screen[key="userpin"]{ --accent:#272B33; --accent-strong:#272B33; --accent-soft:#F1F3F5; --accent-ink:#FFFFFF; }
 .auth-screen[key="users"] .role-chip.dueno,
 .auth-screen[key="userpin"] .role-chip.dueno{ background:#FFF0C2; color:#8A6A18; }
-/* Los 4 puntitos del NIP, verdes */
-.auth-screen[key="userpin"] .pin-dot.on{ background:#272B33; border-color:#272B33; }
-/* PC: los puntitos del NIP en gris, no en negro */
-@media (min-width:1100px), (min-width:900px) and (pointer:fine){ .auth-screen[key="userpin"] .pin-dot.on{ background:#9CA3AF; border-color:#9CA3AF; } }
+/* Los 4 puntitos del NIP: en gris, no en negro (PC y celular) */
+.auth-screen[key="userpin"] .pin-dot.on{ background:#9CA3AF; border-color:#9CA3AF; }
 /* El usuario que eliges o tocas: contorno verde (ya no amarillo) */
 .auth-screen[key="users"] .user-pick:active,
 .auth-screen[key="users"] .user-pick:focus-visible,
@@ -15092,7 +15115,7 @@ function paintChrome(){
   const mu = (typeof multiUser === 'function' && multiUser()) ? activeUser() : null;
   if(av){
     const foto = mu ? userPhoto(mu) : (u && u.photo);
-    /* En PC se ve el monito (.av-ico) en lugar de la letra; en celular, la letra */
+    /* Se ve el monito (.av-ico), nunca la letra (PC y celular) */
     av.innerHTML = foto ? `<img src="${foto}" alt="">`
                         : `<span class="ini">${mu ? userInitials(mu) : initials()}</span><span class="av-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.2" r="3.8"/><path d="M4.8 20.2c.9-3.6 3.8-5.6 7.2-5.6s6.3 2 7.2 5.6"/></svg></span>`;
   }
@@ -19429,7 +19452,7 @@ function mdConfigHTML(cfg){
   /* Las mismas opciones de siempre, ahora en bloques con sentido */
   const toggleRow = `
     <div class="acc-row md-ro">
-      <span class="acc-ico green">${icon('whatsapp')}</span>
+      <span class="acc-ico md-wa-ico">${icon('whatsapp')}</span>
       <span class="acc-txt">
         <span class="acc-label">Recibir pedidos</span>
         <span class="acc-sub">Apágalo para pausar los pedidos sin quitar tu menú.</span>
@@ -22677,8 +22700,7 @@ function stFinListaHTML(d){
   if(stFin.tab === 'pagos' && pagos.length && typeof invMenuPC === 'function' && invMenuPC()) return pagos.map(stFinPagoPC).join('');
   return stFin.tab === 'pagos'
       ? (pagos.length ? pagos.map(c => {
-          const puede = c.status === 'succeeded' && !c.refunded && !c.disputed && (c.amount - c.refunded_amount) > 0.004;
-          return `<button type="button" class="stf-row" ${puede ? `onclick="stFinDevolver('${c.id}')"` : 'disabled'}>
+          return `<button type="button" class="stf-row" onclick="stFinPagoFull('${c.id}')">
             <span class="stf-ico">${icon('card')}</span>
             <span class="stf-txt"><b>${escapeHtml(c.code ? 'Pedido ' + c.code : (c.description || 'Pago con tarjeta'))}</b>
               <small>${stFinFecha(c.created, true)}${c.card ? ' · ' + escapeHtml(String(c.card.brand || '').replace(/^./, x => x.toUpperCase())) + ' ····' + escapeHtml(c.card.last4 || '') : ''}</small></span>
@@ -32374,9 +32396,9 @@ function stMenuOn(){ return stLinked() && mdCfg().payments.card === true; }
 function stAbrir(){
   if(!isOwner()){ toast('Solo el Dueño puede ver Stripe', { icon:icon('alert'), variant:'toast-danger' }); return; }
   try{ closeModal(); }catch(e){}
-  /* PC con Stripe ya enlazado: directo a finanzas (saldo, pagos, historial), sin la
-     portada de las dos tarjetas (lo pidió el usuario). En celular sigue la portada. */
-  if(stLinked() && stFinEstado() !== 'bloqueado' && typeof invMenuPC === 'function' && invMenuPC()){ stOpenFinanzas(); return; }
+  /* Con Stripe ya enlazado: directo a finanzas (saldo, pagos, historial), sin la portada
+     de las dos tarjetas, en PC y en celular (lo pidió el usuario). */
+  if(stLinked() && stFinEstado() !== 'bloqueado'){ stOpenFinanzas(); return; }
   stHub.screen = 'home';
   goTo('stripefin');
 }
