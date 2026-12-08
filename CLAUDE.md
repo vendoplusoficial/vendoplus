@@ -1,5 +1,19 @@
 # Notas para Claude (VendoPlus)
 
+## ANIMACIÓN DE ENTRADA EN TODAS LAS SECCIONES (8 dic 2026, lo último) — manda sobre "sin animación"
+- Todas las secciones (Nueva venta a Stripe), la pantalla de Stripe (`stOpenFinanzas`) y agregar /
+  editar producto en celular (`openProductForm` envuelto en `vp-dock`) entran **en cascada de
+  arriba abajo**: `vpEntrada(root)` = `vpPiezas` (lo que se ve, máx. 22; las listas y rejillas se
+  abren en sus renglones/tarjetas, pero una tarjeta con fondo o borde entra completa) +
+  `vpCascada` (32 ms entre piezas, 420 ms, `cubic-bezier(.22,1,.36,1)`, sin rebote).
+  Se dispara desde el `render` de `vp-dock` al cambiar `currentView` (en el siguiente cuadro);
+  no en el primer 1.4 s (splash). Se borraron `vpViewFade` / `VP_VIEW_FADE`.
+- **Chrome/Android/PC:** opacidad + `translateY(-12px)`. **Safari (`VP_SAFARI`):** SOLO `clip-path`
+  (se destapa de arriba abajo), sin opacidad ni transform: dentro del zoom eso daba el brinquito.
+- Respeta "menos movimiento" (`prefersLessMotion`).
+- **iPhone, sin destello al recargar:** la clase `vp-ios-scroll` se pone en el `<head>`
+  (`vp-ios-scroll-pre`), antes de pintar; si no, se veía un instante lo de atrás bajo las barras.
+
 ## REGRESAR A NUEVA VENTA EN CELULAR (8 dic 2026, después) — manda sobre "Sin '<'" de abajo
 - **Ya SÍ hay "<" en celular** (`#vpBack`, junto al nombre de la sección): siempre regresa a
   Nueva venta; en Nueva venta no sale.
@@ -568,7 +582,7 @@ iPhone, a un elemento al que se le promete una **capa aparte** se le dibuja un i
 en el tamaño SIN zoom y luego salta al bueno: se veía chico y de repente grande, al
 entrar y salir de cada sección. Lo que lo provocaba y ya se quitó:
 - La animación de entrada de sección (`view-enter` / `viewIn` / `vpViewUp`, y la clase
-  que `goTo()` ponía y quitaba). **Las secciones ya no tienen animación de entrada.**
+  que `goTo()` ponía y quitaba). (Hoy sí hay entrada, `vpEntrada`, pero en Safari solo con `clip-path`.)
 - `will-change:transform; backface-visibility:hidden` en `.modal-sheet`, `.dm-sheet` y
   `.vp-sheet`. Eran solo pistas de rendimiento y costaban el brinco.
 - Los `translate3d` de `vpFsIn/Out`, `vpSheetIn/Out` y `navPeekIn`: ahora son

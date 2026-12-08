@@ -8,6 +8,19 @@
 if(window.VendoNative && !window.VendoApp){ document.write('<script src="vendo-bridge.js?v=20261202b"><\/script>'); }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<script id="vp-ios-scroll-pre">
+/* iPhone (Safari): el body es el que se desliza (ver vp-dock). Se pone desde aquí, antes de
+   pintar nada: si esperaba al script de abajo, al recargar se veía un instante lo de atrás
+   bajo las barras de Safari y luego lo cubría el blanco. */
+try{
+  (function(){
+    var ua = navigator.userAgent || '';
+    var ios = /iP(hone|od|ad)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if(ios && !window.VendoNative && !navigator.standalone && Math.min(screen.width, window.innerWidth || 9999) < 700 && !/^#menu\//.test(location.hash))
+      document.documentElement.classList.add('vp-ios-scroll');
+  })();
+}catch(e){}
+</script>
 <meta name="theme-color" content="#F8F9FB">
 <title>VendoPlus · Punto de venta (POS) para tu negocio</title>
 <meta name="description" content="VendoPlus es un punto de venta (POS) para celular y computadora: registra ventas, controla tu inventario, imprime tickets y lleva tu caja. Gratis, sin tarjeta.">
@@ -9317,28 +9330,74 @@ function goTo(view){
   render();
   const el = document.getElementById('view');
   el.scrollTop = 0;
-  if(antes !== view) vpViewFade(el);
   /* La página completa es la que se desliza: al cambiar de sección se
      regresa arriba (antes te quedabas a media pantalla de la anterior). */
   window.scrollTo(0, 0);
 }
 
-/* Cambio de sección en PC: la nueva aparece con un fundido corto (solo opacidad,
-   170 ms). Solo con mouse y fuera de Safari: en iPhone/iPad/Mac Safari, animar algo
-   dentro del zoom de la app le da capa propia y provoca el brinquito. */
-const VP_VIEW_FADE = (function(){
-  try{
-    const ua = navigator.userAgent || '';
-    const safari = /^((?!chrome|chromium|crios|fxios|edg|android).)*safari/i.test(ua);
-    return !safari && !!(window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches);
-  }catch(e){ return false; }
+/* =========================================================
+   ANIMACIÓN DE ENTRADA (8 dic 2026, lo pidió el usuario): todas las secciones,
+   Stripe y agregar/editar producto. Las piezas que se ven en pantalla aparecen
+   una tras otra, DE ARRIBA ABAJO (cascada de 32 ms, 420 ms, sin rebote).
+   - Chrome / Android / PC: opacidad + bajan 12px (translateY, nunca translate3d).
+   - Safari (iPhone, iPad, Mac): se "destapan" de arriba abajo con clip-path, SIN
+     opacidad ni transform: dentro del zoom de la app, lo que Safari pasa a una capa
+     aparte se dibuja un instante en otro tamaño (el brinquito). clip-path no la crea.
+   - Solo lo que está a la vista (máx. 22 piezas); respeta "menos movimiento".
+========================================================= */
+const VP_SAFARI = (function(){
+  try{ return /^((?!chrome|chromium|crios|fxios|edg|android).)*safari/i.test(navigator.userAgent || ''); }catch(e){ return false; }
 })();
-function vpViewFade(el){
-  if(!VP_VIEW_FADE || !el || !el.animate) return;
+function vpPiezas(root, max){
+  max = max || 22;
+  const out = [];
+  const lista = el => {
+    const k = el.children; if(k.length < 3) return false;
+    const d = getComputedStyle(el).display;
+    if(d === 'grid' || d === 'inline-grid') return true;
+    const c0 = k[0].classList[0], c2 = k[2].classList[0];
+    return !!c0 && c0 === c2 && k[1].classList[0] === c0;
+  };
+  const visible = el => {
+    if(!el.getClientRects().length) return false;
+    const cs = getComputedStyle(el);
+    return cs.position !== 'fixed' && cs.visibility !== 'hidden';
+  };
+  const meter = (el, nivel) => {
+    if(out.length >= max || !visible(el)) return;
+    const hijos = [...el.children];
+    /* Una tarjeta (con fondo o borde propio) entra completa: si no, se vería vacía un instante */
+    const cs = getComputedStyle(el);
+    const tarjeta = (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') || parseFloat(cs.borderTopWidth) > 0;
+    if(nivel < 3 && hijos.length && !tarjeta && (lista(el) || hijos.some(lista))){ hijos.forEach(h => meter(h, nivel + 1)); return; }
+    const r = el.getBoundingClientRect();
+    if(r.height < 2 || r.bottom < 0 || r.top > window.innerHeight) return;
+    out.push(el);
+  };
+  [...root.children].forEach(h => meter(h, 0));
+  return out;
+}
+function vpCascada(piezas, opts){
+  opts = opts || {};
   try{ if(prefersLessMotion()) return; }catch(e){}
-  /* Entrada fluida (PC): aparece suave, sube 14px y crece apenas, sin rebote */
-  try{ el.animate([{ opacity:0, transform:'translateY(14px) scale(.985)' }, { opacity:1, transform:'none' }],
-    { duration:380, easing:'cubic-bezier(.22,1,.36,1)' }); }catch(e){}
+  const paso = opts.paso || 32, dur = opts.dur || 420, ini = opts.delay || 0;
+  piezas.forEach((el, i) => {
+    if(!el.animate) return;
+    const delay = ini + Math.min(i, 14) * paso;
+    try{
+      if(VP_SAFARI){
+        el.animate([{ clipPath:'inset(0 0 100% 0)' }, { clipPath:'inset(0 0 0% 0)' }],
+          { duration:dur, delay, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards' });
+      }else{
+        el.animate([{ opacity:0, transform:'translateY(-12px)' }, { opacity:1, transform:'none' }],
+          { duration:dur, delay, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards' });
+      }
+    }catch(e){}
+  });
+}
+function vpEntrada(root, opts){
+  if(!root) return;
+  try{ vpCascada(vpPiezas(root, opts && opts.max), opts); }catch(e){}
 }
 
 function render(){
@@ -23542,7 +23601,7 @@ function stOpenFinanzas(){
     document.body.appendChild(pg);
   }
   stFinPaint(true);
-  requestAnimationFrame(() => pg.classList.add('on'));
+  requestAnimationFrame(() => { pg.classList.add('on'); try{ vpEntrada(pg.querySelector('.stf') || pg, { delay:60 }); }catch(e){} });
   document.body.classList.add('stf-abierta');
   try{ history.pushState({ stf:1 }, ''); }catch(e){}
   if(!stOpenFinanzas.on){
@@ -32789,7 +32848,31 @@ printTicket = function(venta){
   /* El puntito y el "<" se revisan al redibujar; el puntito también cada pocos segundos */
   if(typeof window.render === 'function'){
     var r0 = window.render;
-    window.render = function(){ var x = r0.apply(this, arguments); try{ puntito(); }catch(e){} try{ verVista(); }catch(e){} try{ historial(); }catch(e){} try{ engancharRueda(); }catch(e){} return x; };
+    var vistaAnim = null;
+    function entrada(){
+      var v = (typeof currentView !== 'undefined') ? currentView : null;
+      if(v === vistaAnim) return;
+      vistaAnim = v;
+      if(performance.now() < 1400) return;              /* al abrir la app la cubre el splash */
+      if(document.body.classList.contains('dm-mode')) return;
+      /* En el siguiente cuadro (antes de pintar): para entonces goTo ya regresó arriba y, si la
+         sección se volvió a dibujar enseguida, se animan las piezas que de verdad se quedan. */
+      requestAnimationFrame(function(){ try{ vpEntrada(document.getElementById('view')); }catch(e){} });
+    }
+    window.render = function(){ var x = r0.apply(this, arguments); try{ puntito(); }catch(e){} try{ verVista(); }catch(e){} try{ historial(); }catch(e){} try{ entrada(); }catch(e){} try{ engancharRueda(); }catch(e){} return x; };
+  }
+  /* Agregar / editar producto (celular y tablet): los campos entran en cascada. En PC ya
+     tiene la suya (vpPfIn / vpPfUp). */
+  if(typeof window.openProductForm === 'function'){
+    var opf = window.openProductForm;
+    window.openProductForm = function(){
+      var x = opf.apply(this, arguments);
+      requestAnimationFrame(function(){
+        var sh = document.querySelector('#modal-layer .modal-overlay:not(.is-closing) .modal-sheet.vp-pf:not(.vp-pf-pc)');
+        if(sh) try{ vpEntrada(sh, { delay:90 }); }catch(e){}
+      });
+      return x;
+    };
   }
   setTimeout(function(){ try{ verVista(); }catch(e){} }, 900);
   setInterval(function(){ try{ puntito(); }catch(e){} }, 6000);
