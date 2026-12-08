@@ -1,5 +1,15 @@
 # Notas para Claude (VendoPlus)
 
+## PERFIL APARTE DE AJUSTES (8 dic 2026)
+- El **círculo del usuario de arriba** (`vpChipClick`) abre la nueva sección **Perfil**
+  (`currentView = 'profile'`, `renderProfile`, registrada en `EXTRA_VIEWS.profile`, nombre "Perfil"
+  en `VP_TOPNAMES`). **Solo se entra con ese botón** (no está en los cuadritos). Ajustes (la ruedita,
+  `account`) se quedó igual, con su propio "Editar perfil".
+- Perfil: tarjeta con la foto/iniciales, nombre, correo, pastillas (puesto y Premium / Versión
+  gratis) y **"Editar perfil"** (abre directo `openEditProfile`); abajo "Tus datos" (nombre, correo,
+  teléfono, negocio, puesto, desde cuándo). Empleados: solo sus datos, sin botón, con la nota de
+  pedírselo al dueño. Estilos `.vpp-*` junto a `.profile-hero`; en PC dos columnas (foto | datos).
+
 ## ANIMACIÓN DE ENTRADA EN TODAS LAS SECCIONES (8 dic 2026, lo último) — manda sobre "sin animación"
 - Al cambiar de sección **TODA la pantalla (`#view`) entra junta DE ABAJO HACIA ARRIBA**, fluida y
   medio rápida (`vpEntrada`, 340 ms, `cubic-bezier(.22,1,.36,1)`, sube 34px, sin rebote). Se probó
