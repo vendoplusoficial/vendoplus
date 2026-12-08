@@ -23,6 +23,8 @@ celular: la **Tienda digital** (sección `menu` y la hoja de cada pedido `.mdi-s
   abajo, el icono y el nombre de "Historial" cuando está elegido (ya no verdes). Lo pidió el usuario.
   Y el **iconito de cada venta/corte va como en PC**: cuadrito gris `#F1F3F5` con el dibujo `#111827`
   (antes crema/verde). Devoluciones y cortes descuadrados siguen en rojo.
+- **Inventario en celular SIN la barrita verde** a la izquierda de cada producto (`.prod-row`): el
+  usuario la quitó. `build` filtra esa regla vieja (`border-left:3px`); no la regreses.
 - **Las notas de abajo que hablen de celular (grises, azul, monito gris, NIP gris, etc.) ya no
   aplican al celular.** Si el usuario pide un cambio nuevo para celular, hazlo en ese bloque
   (o donde corresponda dentro de `max-width:699px`) y no rompas PC.
