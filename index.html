@@ -7761,6 +7761,9 @@ html{ -webkit-text-size-adjust:100%; }
   .navbtn:not(.active):not([data-view="sale"]){ color:var(--vp-navy) !important; }
   /* Historial: iconos en negro (8 dic 2026, lo pidió el usuario) */
   body[data-section="history"] #view .search-box svg{ color:#16213E; }
+  /* Iconitos de cada venta / corte (Historial): como en PC, cuadrito gris con el dibujo negro */
+  :where(body:not([data-section="menu"])) .sale-row-badge:not(.cust-av):not(.ret):not(.cut-off), :where(body:not([data-section="menu"])) .sale-row-badge.md{ background:#F1F3F5; }
+  :where(body:not([data-section="menu"])) .sale-row-badge:not(.ret):not(.cut-off) svg, :where(body:not([data-section="menu"])) .sale-row-badge.md svg, :where(body:not([data-section="menu"])) .sale-row-badge.cut-ok svg{ color:#111827; }
   .navbtn.active[data-view="history"] .navicon, .navbtn.active[data-view="history"] span:last-child{ color:#16213E !important; }
   html.vp-android :where(body:not([data-section="menu"])) .vp-version, html.vp-android :where(body:not([data-section="menu"])) .vp-legal{ color:var(--ink-soft,#8A93AC); }
 

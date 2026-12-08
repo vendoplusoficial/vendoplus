@@ -21,6 +21,8 @@ celular: la **Tienda digital** (sección `menu` y la hoja de cada pedido `.mdi-s
 - "Cerrar" del detalle de venta va `.btn.dark` en celular (blanco en PC).
 - **Historial en celular: iconos en negro** (`#16213E`): la lupa del buscador y, en el menú de
   abajo, el icono y el nombre de "Historial" cuando está elegido (ya no verdes). Lo pidió el usuario.
+  Y el **iconito de cada venta/corte va como en PC**: cuadrito gris `#F1F3F5` con el dibujo `#111827`
+  (antes crema/verde). Devoluciones y cortes descuadrados siguen en rojo.
 - **Las notas de abajo que hablen de celular (grises, azul, monito gris, NIP gris, etc.) ya no
   aplican al celular.** Si el usuario pide un cambio nuevo para celular, hazlo en ese bloque
   (o donde corresponda dentro de `max-width:699px`) y no rompas PC.
