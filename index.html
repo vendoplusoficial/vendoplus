@@ -7759,6 +7759,9 @@ html{ -webkit-text-size-adjust:100%; }
   .topbar .avatar-btn .ini{ display:inline; }
   .topbar .avatar-btn .av-ico{ display:none; }
   .navbtn:not(.active):not([data-view="sale"]){ color:var(--vp-navy) !important; }
+  /* Historial: iconos en negro (8 dic 2026, lo pidió el usuario) */
+  body[data-section="history"] #view .search-box svg{ color:#16213E; }
+  .navbtn.active[data-view="history"] .navicon, .navbtn.active[data-view="history"] span:last-child{ color:#16213E !important; }
   html.vp-android :where(body:not([data-section="menu"])) .vp-version, html.vp-android :where(body:not([data-section="menu"])) .vp-legal{ color:var(--ink-soft,#8A93AC); }
 
   /* Dibujos (SVG) con sus colores de antes */
