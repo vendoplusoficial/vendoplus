@@ -1976,7 +1976,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     display:flex; align-items:center; justify-content:center;
   }
   .md-status-ico svg{ width:22px; height:22px; }
-  .md-status-ico.on{ color:#fff; }
+  .md-status-ico.on{ color:#111827; }
   .md-status-txt{ flex:1; min-width:0; }
   .md-status-title{ display:block; font-size:16px; font-weight:800; }
   .md-status-sub{ display:block; font-size:12.5px; font-weight:600; color:var(--ink-soft); margin-top:2px; }
@@ -2024,7 +2024,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .md-group-title{ font-size:14px; font-weight:800; color:var(--ink); }
   .md-group-sub{ font-size:12px; font-weight:600; color:var(--ink-soft); margin:0 4px 9px; line-height:1.4; }
   .md-group-chip{ margin-left:auto; font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; }
-  .md-group-chip.ok{ background:var(--success-bg); color:var(--success); }
+  .md-group-chip.ok{ background:#F1F3F5; color:#6B7280; } /* "Listo" en gris, como las palomitas */
   .md-group-chip.miss{ background:var(--danger-bg); color:var(--accent-2); }
   /* ---- Color del menú ---- */
   .md-swatch-dot{ width:24px; height:24px; border-radius:50%; flex-shrink:0; border:2px solid var(--surface); box-shadow:0 0 0 1.5px var(--border); }
@@ -2765,7 +2765,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   @media (min-width:900px){ .auth-brand{ top:32px; left:36px; } }
 
   /* ---------- Tienda digital en verde ---------- */
-  .md-status-ico.on{ background:linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow:0 6px 14px rgba(var(--brand-rgb),.3); }
+  .md-status-ico.on{ background:#F1F3F5; color:#111827; box-shadow:none; }
   .btn.md-green{ background:var(--brand); box-shadow:0 6px 16px rgba(var(--brand-rgb),.28); }
   .md-num{ background:var(--brand-soft); color:var(--brand-ink); }
 
@@ -4725,8 +4725,9 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .mdx-done{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:10px; padding:10px 4px 20px; min-height:0; }
 .mdx-done-ico{ width:92px; height:92px; border-radius:50%; background:var(--success); color:#fff; display:flex; align-items:center; justify-content:center; margin-bottom:8px; }
 .mdx-done-ico svg{ width:46px; height:46px; }
-/* Tienda digital (link y ¡Felicidades!): en el negro de la app, no en verde (lo pidió el usuario) */
-.mdx-done-ico.md-ink{ background:var(--c-ink,#111827); }
+/* Tienda digital (link y ¡Felicidades!): círculo gris clarito con el dibujo en negro, ni verde
+   ni negro lleno (8 dic 2026: el usuario la quiere más blanca que negra) */
+.mdx-done-ico.md-ink{ background:#F1F3F5; color:#111827; }
 .mdx-done h2{ margin:0; font-size:28px; font-weight:800; letter-spacing:-.6px; }
 .mdx-done-lead{ margin:0; font-size:16px; font-weight:700; color:var(--ink-soft,#6B7280); }
 .mdx-done-link{ width:100%; max-width:380px; margin-top:14px; }
@@ -6928,10 +6929,12 @@ html{ -webkit-text-size-adjust:100%; }
   .dm-overlay:not(.is-swap) .dm-sheet > *:nth-child(n+6){ animation-delay:.2s; }
 }
 .dm-overlay .dm-sheet > .dm-co-sec.need{ animation:dmNeed .5s ease !important; }
-/* ===== Opciones Sí / No de configuración del menú: verdes ===== */
-.md-yn-opt.active{ border-color:#272B33; background:#F1F3F5; }
-.md-yn-opt.active .md-yn-ico{ background:#272B33; color:#fff; }
-.md-yn-opt.active .md-yn-radio{ border-color:#272B33; background:radial-gradient(circle, #272B33 0 5px, #fff 6px); }
+/* ===== Opciones Sí / No al activar la Tienda digital: blanco y negro, casi todo blanco
+   (8 dic 2026: el usuario dijo que tenía más negro que blanco). La elegida va blanca con
+   borde negro fino, el icono en gris clarito con el dibujo negro y el puntito negro. ===== */
+.md-yn-opt.active{ border-color:#111827; background:#fff; }
+.md-yn-opt.active .md-yn-ico{ background:#F1F3F5; color:#111827; }
+.md-yn-opt.active .md-yn-radio{ border-color:#111827; background:radial-gradient(circle, #111827 0 5px, #fff 6px); }
 .md-pay-fields .field input:focus, .md-pay-fields .field select:focus{ border-color:#272B33; box-shadow:none; outline:none; }
 .md-pay-bank{ color:#111827; background:#F1F3F5; }
 .modal-sheet:has(.md-yn) .btn.primary:not(:disabled){ background:var(--c-graphite); color:#fff; }

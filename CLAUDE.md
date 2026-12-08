@@ -11,6 +11,11 @@
   2 en 2 y "Devolver pago" a todo lo ancho pegado abajo. Ya no se devuelve al tocar el renglón.
 - **Configurar menú (Tienda digital)**: las palomitas (`.md-check`) van en GRIS, no verdes, y el
   logo de WhatsApp de "Recibir pedidos" (`.md-wa-ico`) va en su verde `#25D366`. PC y celular.
+- **Tienda digital más blanca que negra** (PC y celular): al activarla, la opción Sí/No elegida va
+  blanca con borde negro fino e icono gris clarito (`.md-yn-opt.active`); el icono de la tarjeta
+  de estado (`.md-status-ico.on`) y los círculos de "¡Felicidades!" y "Tu Tienda digital"
+  (`.mdx-done-ico.md-ink`) van gris clarito `#F1F3F5` con el dibujo negro; la pastilla "Listo"
+  de cada grupo, gris. No los vuelvas a poner negros llenos ni verdes.
 
 ## PC SIN BARRA LATERAL (7 dic 2026, captura del usuario) — manda sobre todo lo de abajo
 El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no cambian):
