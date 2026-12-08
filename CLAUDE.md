@@ -35,6 +35,8 @@ celular: la **Tienda digital** (sección `menu` y la hoja de cada pedido `.mdi-s
   "· mayoreo" (`.pr-extra`). Nueva venta: sin "N en existencia" (`.pc-stock`; "Quedan N" /
   "Agotado" siguen en la foto). **Sin la rayita verde de los títulos** (`::before` con
   `content:none`, subtítulo sin sangría) y **"Más" (las 3 rayitas) nunca en verde**.
+- El **puntito de la lupa** (`illustration('searchEmpty')`, "Sin ventas / Sin resultados") va
+  **negro** en celular (`circle.se-dot`), no verde.
 - **Las notas de abajo que hablen de celular (grises, azul, monito gris, NIP gris, etc.) ya no
   aplican al celular.** Si el usuario pide un cambio nuevo para celular, hazlo en ese bloque
   (o donde corresponda dentro de `max-width:699px`) y no rompas PC.

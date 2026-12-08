@@ -7778,6 +7778,8 @@ html{ -webkit-text-size-adjust:100%; }
   h1.page-title::before, #view .section-title::before, .section-title::before,
   body[data-section] #view .section-title::before, .vp-pf .sheet-header h2::before{ content:none !important; display:none !important; }
   p.page-sub:not(.sth-head + p.page-sub){ margin-left:0; }
+  /* Puntito de la lupa de "Sin ventas en este periodo" / "Sin resultados": negro */
+  svg circle.se-dot{ fill:#16213E !important; }
   /* "Más" (las 3 rayitas) nunca se pone verde */
   .navbtn.vp-more, .navbtn.vp-more.active, .navbtn.vp-more .navicon, .navbtn.vp-more.active .navicon,
   .navbtn.vp-more span:last-child, .navbtn.vp-more.active span:last-child{ color:var(--vp-navy) !important; }
@@ -8608,7 +8610,7 @@ const ILLUSTRATIONS = {
     <circle cx="72" cy="70" r="34" fill="#FFFFFF" stroke="#111827" stroke-width="2.4"/>
     <circle cx="72" cy="70" r="22" fill="#F8F9FB"/>
     <path d="M96 94l24 24" stroke="#111827" stroke-width="4.4" stroke-linecap="round"/>
-    <circle cx="120" cy="118" r="7" fill="#272B33"/>
+    <circle class="se-dot" cx="120" cy="118" r="7" fill="#272B33"/>
     <path d="M64 70h16" stroke="#C4C8CF" stroke-width="3" stroke-linecap="round"/>
   </svg>`
 };
