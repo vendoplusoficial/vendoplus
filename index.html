@@ -7769,6 +7769,19 @@ html{ -webkit-text-size-adjust:100%; }
   :where(body:not([data-section="menu"])) .stock-badge svg{ color:#6B7280 !important; }
   :where(body:not([data-section="menu"])) .product-card .pc-flag, :where(body:not([data-section="menu"])) .product-card .pc-flag.low{ background:#F1F3F5 !important; color:#4B5563 !important; box-shadow:0 1px 3px rgba(22,33,62,.12) !important; }
   :where(body:not([data-section="menu"])) .product-card .pc-stock, :where(body:not([data-section="menu"])) .product-card .pc-stock.low, :where(body:not([data-section="menu"])) .product-card .pc-stock.out, :where(body:not([data-section="menu"])) .product-card .pc-stock.ok{ color:#6B7280 !important; }
+  /* Más minimalista (8 dic 2026): las tarjetas solo con lo esencial; lo demás se ve al tocarlas */
+  :where(body:not([data-section="menu"])) #view .sale-row .sr-mas, :where(body:not([data-section="menu"])) #view .sale-row .sale-row-who,
+  :where(body:not([data-section="menu"])) #view .sale-row .sale-row-num .tag, :where(body:not([data-section="menu"])) #view .sale-row .tag.ret{ display:none !important; }
+  :where(body:not([data-section="menu"])) #view .prod-row .pr-extra{ display:none; }
+  :where(body:not([data-section="menu"])) .product-card .pc-stock{ display:none !important; }
+  /* Sin la rayita verde al lado de los títulos */
+  h1.page-title::before, #view .section-title::before, .section-title::before,
+  body[data-section] #view .section-title::before, .vp-pf .sheet-header h2::before{ content:none !important; display:none !important; }
+  p.page-sub:not(.sth-head + p.page-sub){ margin-left:0; }
+  /* "Más" (las 3 rayitas) nunca se pone verde */
+  .navbtn.vp-more, .navbtn.vp-more.active, .navbtn.vp-more .navicon, .navbtn.vp-more.active .navicon,
+  .navbtn.vp-more span:last-child, .navbtn.vp-more.active span:last-child{ color:var(--vp-navy) !important; }
+  .navbtn.vp-more.active{ background:none !important; }
   .navbtn.active[data-view="history"] .navicon, .navbtn.active[data-view="history"] span:last-child{ color:#16213E !important; }
   html.vp-android :where(body:not([data-section="menu"])) .vp-version, html.vp-android :where(body:not([data-section="menu"])) .vp-legal{ color:var(--ink-soft,#8A93AC); }
 
@@ -13452,7 +13465,7 @@ function renderSaleRow(sale){
         <div class="sale-row-num">${ret ? 'Devolución ' + escapeHtml(sale.folio || '') : orderNumberLabel(sale.number)}${sale.origin === 'menu' ? ' <span class="tag md">Tienda digital' + (sale.menuCode ? ' · ' + escapeHtml(sale.menuCode) : '') + '</span>' : ''}${sale.origin === 'app' ? ' <span class="tag dlv" style="--app:' + ((VP_APPS[sale.app] || {}).c || '#6B7280') + '">' + ((VP_APPS[sale.app] || {}).img ? '<img src="' + VP_APPS[sale.app].img + '" alt="">' : '') + escapeHtml(saleAppLabel(sale)) + '</span>' : ''}${fiado ? ' <span class="tag credit">Fiado</span>' : ''}</div>
         ${ret && sale.refNumber ? `<div class="sale-row-who">De la venta ${orderNumberLabel(sale.refNumber)}</div>` : ''}
         ${sale.customerName ? `<div class="sale-row-who">Cliente: ${escapeHtml(sale.customerName)}</div>` : ''}
-        <div class="sale-row-meta">${formatDateTime(sale.date)} · ${ret ? escapeHtml(refundMethodName(sale.paymentMethod)) : payment.name}${sale.table ? ' · ' + tableTicketLabel(sale) + ' ' + escapeHtml(sale.table) : ''}</div>
+        <div class="sale-row-meta">${formatDateTime(sale.date)}<span class="sr-mas"> · ${ret ? escapeHtml(refundMethodName(sale.paymentMethod)) : payment.name}${sale.table ? ' · ' + tableTicketLabel(sale) + ' ' + escapeHtml(sale.table) : ''}</span></div>
         ${saleWho(sale) ? `<div class="sale-row-who sr-cobro">${ret ? 'Hizo' : 'Cobró'}: ${escapeHtml(saleWho(sale))}</div>` : ''}
         ${sale.cancelled ? `<span class="tag cancel">Cancelada</span>` : ''}
         ${retTotal > 0 ? `<span class="tag ret">Devolución −${formatMoney(retTotal)}</span>` : ''}
@@ -14924,7 +14937,7 @@ function renderProdRow(p, cat){
       </div>
       <div class="pr-info">
         <div class="pr-name">${escapeHtml(p.name)}</div>
-        <div class="pr-price">${(p.sizesOn && p.sizes && p.sizes.length) ? ('Desde ' + formatMoney(Math.min.apply(null, p.sizes.map(s => s.price))) + ' · ' + p.sizes.length + ' tamaño' + (p.sizes.length > 1 ? 's' : '')) : formatMoney(p.price) + (p.unit && p.unit !== 'pieza' ? ' por ' + unitOf(p.unit).short : '')}${(p.cost != null && can('verGanancias')) ? ' · producción ' + formatMoney(p.cost) : ''}${(wp > 0 && wm > 0) ? ' · mayoreo ' + formatMoney(wp) : ''}</div>
+        <div class="pr-price">${(p.sizesOn && p.sizes && p.sizes.length) ? ('Desde ' + formatMoney(Math.min.apply(null, p.sizes.map(s => s.price))) + ' · ' + p.sizes.length + ' tamaño' + (p.sizes.length > 1 ? 's' : '')) : formatMoney(p.price) + (p.unit && p.unit !== 'pieza' ? ' por ' + unitOf(p.unit).short : '')}<span class="pr-extra">${(p.cost != null && can('verGanancias')) ? ' · producción ' + formatMoney(p.cost) : ''}${(wp > 0 && wm > 0) ? ' · mayoreo ' + formatMoney(wp) : ''}</span></div>
         ${(st.control || p.sku) ? `<div class="pr-stock">${stockBadge(p)}${p.sku ? `<span class="stock-badge">${icon('barcode')}${escapeHtml(p.sku)}</span>` : ''}</div>` : ''}
       </div>
       <div class="pr-col pr-c-cat"><i style="background:${escapeHtml(cat.color || '#C4C8CF')}"></i>${escapeHtml(cat.name)}</div>

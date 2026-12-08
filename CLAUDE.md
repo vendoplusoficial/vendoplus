@@ -29,6 +29,12 @@ celular: la **Tienda digital** (sección `menu` y la hoja de cada pedido `.mdi-s
   "Agotado", "N en existencia" (`.stock-badge`, `.pc-flag`, `.pc-stock`) van gris `#F1F3F5` con
   letra `#6B7280`, sin verde, amarillo ni rojo. Los puntitos grises de los dibujos (`fill="#9CA3AF"`)
   ya NO se pintan verdes (se quitó ese recoloreo). Lo pidió el usuario.
+- **Celular más minimalista (8 dic 2026):** las tarjetas solo con lo esencial; lo demás se ve al
+  tocarlas. Historial: número, fecha y hora y total (se ocultan método de pago/mesa `.sr-mas`,
+  cliente y "Cobró" `.sale-row-who` y las etiquetas). Inventario: sin "· producción $" ni
+  "· mayoreo" (`.pr-extra`). Nueva venta: sin "N en existencia" (`.pc-stock`; "Quedan N" /
+  "Agotado" siguen en la foto). **Sin la rayita verde de los títulos** (`::before` con
+  `content:none`, subtítulo sin sangría) y **"Más" (las 3 rayitas) nunca en verde**.
 - **Las notas de abajo que hablen de celular (grises, azul, monito gris, NIP gris, etc.) ya no
   aplican al celular.** Si el usuario pide un cambio nuevo para celular, hazlo en ese bloque
   (o donde corresponda dentro de `max-width:699px`) y no rompas PC.
