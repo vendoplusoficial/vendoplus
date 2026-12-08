@@ -6162,6 +6162,61 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
   .vp-nt-empty small{ font-size:13.5px; color:#6B7280; }
 }
 
+/* ===== CELULAR COMO PC (8 dic 2026): sin menú de abajo; cuadritos a la izquierda,
+   ruedita (Ajustes) a la derecha, arriba "VendoPlus | Sección" y aire a los lados.
+   Los colores siguen siendo los del celular (vp-cel-original). ===== */
+@media (max-width:699px){
+  :root{ --cel-side:22px; }
+  .bottomnav{ display:none !important; }
+  /* Franja blanca de abajo: lo que se desliza pasa por debajo de los botones */
+  .app::after{ content:''; position:fixed; left:0; right:0; bottom:0; height:calc(84px + env(safe-area-inset-bottom)); background:#fff; z-index:39; pointer-events:none; }
+  .vp-dock-btn{ display:flex; position:fixed; bottom:calc(14px + env(safe-area-inset-bottom)); z-index:40; width:56px; height:56px; align-items:center; justify-content:center;
+    border:1px solid #EEF0F3; border-radius:16px; background:#fff; color:#16213E; cursor:pointer; padding:0;
+    box-shadow:0 4px 16px rgba(17,24,39,.08); -webkit-tap-highlight-color:transparent; transition:transform var(--dur-fast) var(--ease-std); }
+  .vp-dock-btn:active{ transform:scale(.94); }
+  .vp-dock-btn svg{ width:27px; height:27px; }
+  .vp-dock-apps{ left:var(--cel-side); }
+  .vp-dock-gear{ right:var(--cel-side); }
+  body.dm-mode .vp-dock-btn, body:has(.vp-pf) .vp-dock-btn, body:has(.fs-marker) .vp-dock-btn, body.auth-open .vp-dock-btn,
+  body.cm-solo .vp-dock-btn, body.dm-mode .app::after, body.auth-open .app::after, body.cm-solo .app::after{ display:none !important; }
+
+  /* Encabezado: VendoPlus | Sección ...... usuario (sin el nombre al lado) */
+  .topbar{ padding-left:var(--cel-side) !important; padding-right:var(--cel-side) !important; }
+  .topbar .brand{ display:flex; align-items:center; gap:0; min-width:0; flex:1 1 auto; }
+  .topbar .vp-wordmark{ flex:none; font-size:24px; letter-spacing:-1px; }
+  .topbar .vp-topsep{ display:block; flex:none; width:1px; height:24px; margin:0 12px; background:#E6EAF3; }
+  .topbar .vp-topname{ display:block; min-width:0; font-size:17px; font-weight:700; letter-spacing:-.3px; color:#16213E;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .topbar .chip-name{ display:none !important; }
+  .topbar .user-chip, .topbar .user-chip.active{ padding:0 !important; border:0 !important; background:none !important; box-shadow:none !important; }
+  /* Siempre "VendoPlus | Sección" (sin el "<": las secciones se cambian con los cuadritos) */
+  .topbar .vp-back{ display:none !important; }
+  /* El robot no se encima en la pantalla de Secciones */
+  body:has(#vpAppsPop:not([hidden])) #vp-mascota{ display:none !important; }
+
+  /* Dentro de la pantalla ya no se repite el título: ya está arriba */
+  #view > h1.page-title, #view > p.page-sub{ display:none !important; }
+  /* Aire a los lados y espacio abajo para los dos botones */
+  #view.view{ padding-left:var(--cel-side) !important; padding-right:var(--cel-side) !important;
+    padding-bottom:calc(110px + env(safe-area-inset-bottom)) !important; }
+
+  /* Secciones: PANTALLA COMPLETA con los cuadros */
+  .vp-apps-pop{ display:flex; flex-direction:column; position:fixed; inset:0; z-index:70; background:#fff; overflow-y:auto;
+    padding:calc(18px + env(safe-area-inset-top)) var(--cel-side) calc(30px + env(safe-area-inset-bottom)); }
+  .vp-apps-pop[hidden]{ display:none; }
+  .vp-apps-x{ position:absolute; top:calc(18px + env(safe-area-inset-top)); right:var(--cel-side); width:44px; height:44px; border:1px solid #EEF0F3; border-radius:50%;
+    background:#fff; color:#16213E; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+  .vp-apps-x svg{ width:19px; height:19px; }
+  .vp-apps-mid{ flex:1; display:flex; flex-direction:column; justify-content:center; padding:64px 0 24px; }
+  .vp-apps-grid{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)) !important; gap:12px; }
+  .vp-app{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; min-height:112px; padding:12px 6px;
+    border:1px solid #EEF0F3; border-radius:16px; background:#fff; color:#16213E; cursor:pointer; font:600 13.5px var(--sans, inherit); text-align:center;
+    box-shadow:0 2px 10px rgba(17,24,39,.04); -webkit-tap-highlight-color:transparent; }
+  .vp-app:active{ transform:scale(.96); }
+  .vp-app-ico{ width:46px; height:46px; border-radius:14px; background:#F1F3F5; display:flex; align-items:center; justify-content:center; color:#16213E; }
+  .vp-app-ico svg{ width:24px; height:24px; }
+}
+
 /* ---- Inventario en PC: categorías | productos (invMenuHTML) ---- */
 @media (min-width:1100px), (min-width:900px) and (pointer:fine){
   /* Sin overflow:hidden: recortar con esquinas redondas una tarjeta tan alta obligaba a
@@ -7977,7 +8032,9 @@ html{ -webkit-text-size-adjust:100%; }
     var nav = document.querySelector('.bottomnav');
     if(top && top.offsetHeight) poner('--topbar-h', top.offsetHeight + 'px');
     if(nav){
-      var abajo = window.matchMedia('(min-width:700px)').matches ? 0 : nav.offsetHeight;
+      /* En celular ya no hay menú de abajo: lo que se pega abajo respeta los dos botones */
+      var dk = document.getElementById('vpDockApps');
+      var abajo = window.matchMedia('(min-width:700px)').matches ? 0 : (nav.offsetHeight || (dk && dk.offsetHeight ? dk.offsetHeight + 24 : 0));
       poner('--nav-h', abajo + 'px');
     }
   }
@@ -32456,10 +32513,21 @@ printTicket = function(venta){
   var apps = [];
   function navBtns(){
     var all = [].slice.call(document.querySelectorAll('.bottomnav .navbtn[data-view]'));
+    /* En celular el menú de abajo esconde casi todas: se deciden aquí, igual que en PC */
+    var cel = window.matchMedia('(max-width:699px)').matches, bd = document.body.classList;
+    function enCel(b){
+      var v = b.dataset.view;
+      if(v === 'home' || v === 'premium' || v === 'more' || v === 'feedback') return false;
+      if(b.classList.contains('cm-nav')) return bd.contains('cm-admin') && !bd.contains('cm-solo');
+      if(v === 'apps') return bd.contains('st-fin-on') && document.documentElement.classList.contains('vp-apps-on');
+      if(b.classList.contains('st-nav')) return bd.contains('st-fin-on');
+      return true;
+    }
     all = all.filter(function(b){
       return b.dataset.view !== 'account' && !b.classList.contains('vp-more') && !b.classList.contains('vp-fb')
-        && getComputedStyle(b).display !== 'none';
+        && (cel ? enCel(b) : getComputedStyle(b).display !== 'none');
     });
+    if(cel) return all;
     all.sort(function(x, y){ return (parseInt(getComputedStyle(x).order, 10) || 0) - (parseInt(getComputedStyle(y).order, 10) || 0); });
     return all;
   }
@@ -32469,7 +32537,7 @@ printTicket = function(venta){
       '<div class="vp-apps-mid"><div class="vp-apps-grid" style="grid-template-columns:repeat(' + (apps.length <= 9 ? 3 : 4) + ', 150px)">' + apps.map(function(b, i){
       var ic = b.querySelector('.navicon'), lb = b.querySelector('span:last-child');
       return '<button type="button" class="vp-app" data-i="' + i + '">' +
-        '<span class="vp-app-ico">' + (ic ? ic.innerHTML : '') + '</span><span>' + esc(lb ? lb.textContent : '') + '</span></button>';
+        '<span class="vp-app-ico">' + (b.dataset.view === 'sale' ? ico('cart') : (ic ? ic.innerHTML : '')) + '</span><span>' + esc(lb ? lb.textContent : '') + '</span></button>';
     }).join('') + '</div></div>';
   }
   window.vpAppsToggle = function(ev){

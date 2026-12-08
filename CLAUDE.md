@@ -1,5 +1,19 @@
 # Notas para Claude (VendoPlus)
 
+## CELULAR CON EL ACOMODO DE PC (8 dic 2026, lo último) — manda sobre el menú de abajo
+El usuario pidió en Android "el mismo diseño de PC": **ya no hay menú de abajo en celular**
+(`.bottomnav{display:none}`). Abajo a la izquierda los **cuadritos** (`#vpDockApps`) y a la
+derecha la **ruedita** (`#vpDockGear`, Ajustes); arriba **"VendoPlus | Sección"** (`.vp-topname`,
+sin el nombre del usuario al lado, solo su círculo). Sin "<" en el encabezado (se cambia de
+sección con los cuadritos). **Secciones a pantalla completa** en cuadros de 3 por fila. **Aire a
+los lados** `--cel-side` (22px) en encabezado y pantalla; el título de cada pantalla ya no se
+repite adentro. Estilos en `vp-dock-css` (`@media (max-width:699px)`); los colores siguen siendo
+los de `vp-cel-original`. En `navBtns()` (script `vp-dock`) el celular decide qué secciones van
+(`enCel`: Comandas con `cm-admin`, Stripe con `st-fin-on`, Apps con `vp-apps-on`), en el orden del
+HTML; Ventas lleva el carrito en los cuadros. `--nav-h` en celular = alto de los botones + 24
+(así el carrito "Ver carrito" y los avisos quedan arriba de ellos). El robot se esconde mientras
+está abierta la pantalla de Secciones. PC y tablet no cambiaron.
+
 ## CELULAR CON EL DISEÑO DE ANTES (8 dic 2026, más tarde) — manda sobre TODO lo de abajo en celular
 El usuario pidió: **en celular, todo como estaba al comienzo** (antes del rediseño gris/azul del 2 dic):
 colores (verde VendoPlus y azul marino `#16213E`), **botones de agregar verdes en pastilla** y los
