@@ -15,8 +15,10 @@ celular: la **Tienda digital** (sección `menu` y la hoja de cada pedido `.mdi-s
   `--brand`, `--vp-green`, radios…) se ponen en `body:not([data-section="menu"])`, `.topbar` y
   `.bottomnav`; los `--c-*` nuevos se llevan a su equivalente viejo.
 - Los dibujos SVG se recolorean con selectores de atributo (`svg [fill="#111827"]` → `#16213E`…).
-- Fuera del CSS: la mascota usa sus colores viejos en celular (`CEL` en `vendo-mascota.js`) y
-  "Cerrar" del detalle de venta va `.btn.dark` en celular (blanco en PC).
+- **El robot (mascota) va IGUAL que en PC también en celular** (gris oscuro, ojos blancos): el
+  usuario lo pidió así. `#vp-mascota` y todo lo de adentro está en el `:not(:where(…))` del bloque,
+  para que ni los colores de antes ni el recoloreo de SVG lo toquen.
+- "Cerrar" del detalle de venta va `.btn.dark` en celular (blanco en PC).
 - **Las notas de abajo que hablen de celular (grises, azul, monito gris, NIP gris, etc.) ya no
   aplican al celular.** Si el usuario pide un cambio nuevo para celular, hazlo en ese bloque
   (o donde corresponda dentro de `max-width:699px`) y no rompas PC.
