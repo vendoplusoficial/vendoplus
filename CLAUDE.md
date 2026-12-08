@@ -35,6 +35,9 @@ celular: la **Tienda digital** (sección `menu` y la hoja de cada pedido `.mdi-s
   "· mayoreo" (`.pr-extra`). Nueva venta: sin "N en existencia" (`.pc-stock`; "Quedan N" /
   "Agotado" siguen en la foto). **Sin la rayita verde de los títulos** (`::before` con
   `content:none`, subtítulo sin sangría) y **"Más" (las 3 rayitas) nunca en verde**.
+- **Menú de abajo en celular SIN verde al elegir**: la sección elegida (Historial, Inventario,
+  Tienda digital…) va con icono y nombre en negro `#16213E` y el icono un poquito más grande
+  (`scale(1.06)`). Solo el "+" de Nueva venta sigue verde.
 - El **puntito de la lupa** (`illustration('searchEmpty')`, "Sin ventas / Sin resultados") va
   **negro** en celular (`circle.se-dot`), no verde.
 - **Las notas de abajo que hablen de celular (grises, azul, monito gris, NIP gris, etc.) ya no

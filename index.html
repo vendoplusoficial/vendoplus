@@ -7784,7 +7784,9 @@ html{ -webkit-text-size-adjust:100%; }
   .navbtn.vp-more, .navbtn.vp-more.active, .navbtn.vp-more .navicon, .navbtn.vp-more.active .navicon,
   .navbtn.vp-more span:last-child, .navbtn.vp-more.active span:last-child{ color:var(--vp-navy) !important; }
   .navbtn.vp-more.active{ background:none !important; }
-  .navbtn.active[data-view="history"] .navicon, .navbtn.active[data-view="history"] span:last-child{ color:#16213E !important; }
+  /* Menú de abajo: la sección elegida va en negro (no verde) y su icono un poco más grande, como Historial */
+  .navbtn.active:not([data-view="sale"]) .navicon, .navbtn.active:not([data-view="sale"]) span:last-child{ color:#16213E !important; }
+  .navbtn.active:not([data-view="sale"]) .navicon svg{ transform:translateY(-1px) scale(1.06); }
   html.vp-android :where(body:not([data-section="menu"])) .vp-version, html.vp-android :where(body:not([data-section="menu"])) .vp-legal{ color:var(--ink-soft,#8A93AC); }
 
   /* Dibujos (SVG) con sus colores de antes */
