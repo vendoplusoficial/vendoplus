@@ -28,12 +28,12 @@
   "Ya tengo una cuenta" va blanco con borde verde `#16C15B` y letra `#0FA84C` (como el primer
   diseño). Las casillas de correo/contraseña (`.email-input`) al tocarlas marcan el borde
   VERDE `#16C15B` (nunca azul, sin sombra).
-  La casilla del NIP (`#userPinInput`) al escribir marca el borde NEGRO `#111827`.
+  La casilla del NIP (`#userPinInput`) al escribir NO marca ningún contorno (se queda gris).
 - **TODAS las casillas para escribir (8 dic 2026), en todas las secciones:** al tocarlas,
   **borde VERDE `#16C15B` y SIN sombra/brillo alrededor** (campos `.field`, buscadores, dinero,
   tamaños, horario, NIP de Comandas, código, escáner IA, mascota…). También se quitó la raya azul
   de `:focus-visible` en inputs y el brillo del autollenado. Excepciones: el NIP de cambiar de
-  usuario (negro, lo pidió así) y la página del cliente (`dm`/`dmx`, color de su negocio).
+  usuario (sin ningún contorno, lo pidió así) y la página del cliente (`dm`/`dmx`, color de su negocio).
   No vuelvas a poner `box-shadow` de foco en casillas.
 - **Sin avisos al entrar (8 dic 2026):** se quitaron los toasts "Bienvenido, … · Turno iniciado"
   (`openShift`/entrar con NIP), "¡Bienvenido de vuelta!" (`finishAuth`) y "Premium activo" (al

@@ -1302,8 +1302,9 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     color:var(--ink); background:var(--surface); width:100%;
   }
   .phone-input:focus{ border-color:#16C15B; outline:none; }
-  /* Casilla del NIP (cambiar de usuario): al escribir, borde NEGRO, nada de azul ni sombra (8 dic 2026) */
-  #userPinInput:focus, #userPinInput:focus-visible{ border-color:#111827; outline:none; box-shadow:none; }
+  /* Casilla del NIP (cambiar de usuario): al escribir NO se marca ningún contorno; se queda con su
+     borde gris de siempre, sin azul, negro ni sombra (8 dic 2026, lo pidió el usuario) */
+  #userPinInput:focus, #userPinInput:focus-visible{ border-color:var(--border); outline:none; box-shadow:none; }
   .phone-input::placeholder{ color:var(--ink-faint); font-weight:600; letter-spacing:.4px; }
   /* Correo y contraseña del acceso: mismo estilo que el número, sin espaciado
      entre letras y a 16 px para que el iPhone no haga zoom al tocarlos. */
