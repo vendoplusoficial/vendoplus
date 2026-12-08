@@ -9339,27 +9339,18 @@ function goTo(view){
    ANIMACIÓN DE ENTRADA (8 dic 2026, lo pidió el usuario): al cambiar de sección
    TODA la pantalla entra junta DE ABAJO HACIA ARRIBA, fluida y medio rápida
    (340 ms, sin rebote). Nada de piezas una por una.
-   - Chrome / Android / PC: opacidad + sube 34px (translateY, nunca translate3d).
-   - Safari (iPhone, iPad, Mac): sube con "top" (position:relative), SIN opacidad ni
-     transform: dentro del zoom de la app, lo que Safari pasa a una capa aparte se
-     dibuja un instante en otro tamaño (el brinquito). "top" no crea capa.
-   - Respeta "menos movimiento".
+   La MISMA en PC, celular e iPhone: opacidad + sube 34px con translateY (corre en la
+   tarjeta gráfica, no se traba). En iPhone se probó con "top" y se trababa: el usuario
+   pidió la de PC. Nunca translate3d / will-change (dentro del zoom dan el brinquito).
+   Respeta "menos movimiento".
 ========================================================= */
-const VP_SAFARI = (function(){
-  try{ return /^((?!chrome|chromium|crios|fxios|edg|android).)*safari/i.test(navigator.userAgent || ''); }catch(e){ return false; }
-})();
 function vpEntrada(el){
   if(!el || !el.animate) return;
   try{ if(prefersLessMotion()) return; }catch(e){}
   try{
     if(el._vpEnt) el._vpEnt.cancel();
-    const op = { duration:340, easing:'cubic-bezier(.22,1,.36,1)' };
-    if(VP_SAFARI){
-      if(getComputedStyle(el).position === 'static') el.style.position = 'relative';
-      el._vpEnt = el.animate([{ top:'34px' }, { top:'0px' }], op);
-    }else{
-      el._vpEnt = el.animate([{ opacity:0, transform:'translateY(34px)' }, { opacity:1, transform:'none' }], op);
-    }
+    el._vpEnt = el.animate([{ opacity:0, transform:'translateY(34px)' }, { opacity:1, transform:'none' }],
+      { duration:340, easing:'cubic-bezier(.22,1,.36,1)' });
   }catch(e){}
 }
 

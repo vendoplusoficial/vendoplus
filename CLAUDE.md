@@ -7,8 +7,9 @@
   Se dispara desde el `render` de `vp-dock` al cambiar `currentView` (siguiente cuadro), no en el
   primer 1.4 s (splash). Stripe (`.stf-page`) también sube (antes entraba de lado). La hoja de
   agregar producto ya trae su propia entrada.
-- **Chrome/Android/PC:** opacidad + `translateY`. **Safari (`VP_SAFARI`):** solo `top` con
-  `position:relative`, sin opacidad ni transform (dentro del zoom eso daba el brinquito).
+- **La misma en PC, celular e iPhone:** opacidad + `translateY`. En iPhone se probó con `top`
+  (para evitar el brinquito) y **se trababa**: el usuario pidió la de PC. Si regresa el brinquito
+  en iPhone, avísale antes de cambiarla.
 - Respeta "menos movimiento" (`prefersLessMotion`).
 - **iPhone, sin destello al recargar:** la clase `vp-ios-scroll` se pone en el `<head>`
   (`vp-ios-scroll-pre`), antes de pintar; si no, se veía un instante lo de atrás bajo las barras.
