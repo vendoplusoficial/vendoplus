@@ -33166,8 +33166,9 @@ if(window.VendoNative && window.VendoApp && !window.__vpAppLoaded){ document.wri
     list.forEach(function(x){ adv.appendChild(x); });
     /* Al desplegar: el título de arriba NO cambia (no dice "Opciones avanzadas") y el "<"
        siempre regresa a Inventario, no al formulario (lo pidió el usuario). */
-    function setAdv(o){ sh.classList.toggle('vp-adv-mode',o); adv.hidden=!o; tg.style.display=o?'none':''; }
-    sh.vpSetAdv=setAdv; setAdv(false); tg.onclick=function(){ setAdv(true); };
+    /* El botón se queda a la vista y sirve para abrir Y recoger (flechita gira) */
+    function setAdv(o){ sh.classList.toggle('vp-adv-mode',o); adv.hidden=!o; tg.classList.toggle('open',o); tg.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+    sh.vpSetAdv=setAdv; setAdv(false); tg.onclick=function(){ setAdv(adv.hidden); };
     if(cl){ cl.removeAttribute('onclick'); cl.onclick=function(e){ e.preventDefault(); closeModal(); }; }
     var nm=document.getElementById('pfName'); if(nm) nm.placeholder='Ej. Hamburguesa Clásica';
     save.className='vp-save';
@@ -33217,9 +33218,9 @@ if(window.VendoNative && window.VendoApp && !window.__vpAppLoaded){ document.wri
     /* Opciones avanzadas: se despliegan ahí mismo, debajo */
     var adv=document.getElementById('vpAdv'), tg=q('.vp-adv-toggle',sh);
     if(adv && tg){
-      /* Al desplegarse, el botón "Opciones avanzadas" ya no se queda arriba */
-      var set=function(o){ adv.hidden=!o; tg.setAttribute('aria-expanded', o ? 'true' : 'false'); tg.style.display=o?'none':''; };
-      sh.vpSetAdv=set; tg.onclick=function(){ set(true); }; set(false);
+      /* El botón se queda a la vista: abre y recoge las opciones (flechita gira) */
+      var set=function(o){ adv.hidden=!o; tg.classList.toggle('open',o); tg.setAttribute('aria-expanded', o ? 'true' : 'false'); };
+      sh.vpSetAdv=set; tg.onclick=function(){ set(adv.hidden); }; set(false);
     }
     var cl=q('.sheet-header .sheet-close',sh); if(cl) cl.onclick=function(e){ e.preventDefault(); closeModal(); };
     /* Precio de venta y de producción lado a lado */

@@ -45,7 +45,8 @@
   se desliza a la nueva y el contenido entra desde el lado hacia donde vas (300 ms). Respeta
   "menos movimiento".
 - **Opciones avanzadas del formulario de producto:** al desplegarlas el título de arriba ya NO cambia
-  a "Opciones avanzadas" (celular) y en PC el botón "Opciones avanzadas" desaparece. **El "<" siempre
+  a "Opciones avanzadas" (celular). El botón "Opciones avanzadas" SE QUEDA a la vista en PC y celular
+  y sirve para abrir y **recoger** (flechita gira, `.vp-adv-toggle.open`; lo pidió el usuario). **El "<" siempre
   cierra el formulario y regresa a Inventario** (antes en celular regresaba al formulario).
 
 ## ARRIBA Y ABAJO SIEMPRE BLANCOS EN CELULAR (9 dic 2026)
