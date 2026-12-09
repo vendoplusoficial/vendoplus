@@ -2407,7 +2407,6 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .hrs-times span{ font-size:12.5px; font-weight:700; color:var(--ink-soft); }
   .hrs-closed{ font-size:13px; font-weight:700; color:var(--ink-faint); order:-0; }
   .hrs-row.off .hrs-day{ color:var(--ink-soft); }
-  .hrs-copy{ margin:2px 0 12px; }
   .hrs-mode{ display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-bottom:14px; }
   .hrs-now{ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:800; padding:5px 10px; border-radius:99px; background:var(--surface-alt); color:var(--ink-soft); margin-bottom:12px; }
   .hrs-now::before{ content:''; width:7px; height:7px; border-radius:50%; background:currentColor; }
@@ -18486,8 +18485,7 @@ function hrsStatus(days){
 /* ---------- Editor de horario (se usa en el negocio y en el menú) ---------- */
 let hrsDraft = null;
 function hrsEditorHTML(){
-  return hrsListHTML() + `
-    <button class="btn ghost block hrs-copy" onclick="hrsCopyMonday()">${icon('copy')} Copiar el horario del lunes a todos los días abiertos</button>`;
+  return hrsListHTML();
 }
 function hrsListHTML(){
   return `
@@ -18508,12 +18506,6 @@ function hrsListHTML(){
 function hrsRepaint(){ const el = document.getElementById('hrsList'); if(el) el.outerHTML = hrsListHTML(); }
 function hrsToggleDay(d, on){ hrsDraft[d].open = !!on; vibrate(8); hrsRepaint(); }
 function hrsSetTime(d, k, v){ if(hrsValidTime(v)) hrsDraft[d][k] = v; }
-function hrsCopyMonday(){
-  const l = hrsDraft[1];
-  hrsDraft.forEach((x, i) => { if(i !== 1 && x.open){ x.from = l.from; x.to = l.to; } });
-  vibrate(8); hrsRepaint();
-  toast('Horario del lunes copiado');
-}
 
 /* ---------- Horario del negocio ---------- */
 function bizHours(){ return hrsClean((((currentUser() || {}).business) || {}).hours); }
@@ -18725,8 +18717,7 @@ function saveBusinessHours(){
   bizGuardar({ hours: days });
   bizHrsDraft = null;
   hrsCelOn = false;
-  render();
-  toast('Horario del negocio guardado', { subtitle: hrsSummary(days), variant:'toast-success', icon:icon('check') });
+  goTo('sale');   /* se guarda y regresa a Nueva venta, sin aviso (lo pidió el usuario) */
 }
 function clearBusinessHours(){
   const u = currentUser() || newUser('MX','');
