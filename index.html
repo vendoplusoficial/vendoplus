@@ -6179,7 +6179,6 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 .pme-pick-search svg{ width:17px; height:17px; flex:none; }
 .pme-pick-search input{ flex:1; min-width:0; border:0; outline:none; font:inherit; font-size:15px; color:#111827; background:transparent; box-shadow:none; }
 .pme-pick-list{ max-height:280px; overflow:auto; }
-.pme-pick-ok{ height:40px; border-radius:10px; box-shadow:none; }
 .pme-note{ background:#FAFBFC; }
 @media (max-width:899px){
   .pmf-grid{ grid-template-columns:minmax(0,1fr); padding:16px var(--cel-side,16px); gap:14px; }
@@ -6201,6 +6200,26 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 .pme-fill .pme-pick-list{ flex:1; min-height:0; max-height:none; overflow:auto; }
 .pme-fill-list{ flex:1; min-height:0; overflow:auto; }
 .pme-vacio{ font-size:14px; color:#9CA3AF; text-align:center; padding:40px 10px; }
+.pmf-grid.is-combo{ grid-template-columns:minmax(300px,360px) minmax(0,500px) minmax(0,500px); }
+.pme-tabs{ display:flex; gap:4px; background:#F1F3F5; border-radius:10px; padding:3px; }
+.pme-tabs button{ flex:1; height:36px; border:0; border-radius:8px; background:transparent; font:inherit; font-size:14px; font-weight:600; color:#6B7280; cursor:pointer; }
+.pme-tabs button.on{ background:#fff; color:#111827; box-shadow:0 1px 2px rgba(17,24,39,.08); }
+.pme-lbl{ font-size:13px; font-weight:600; color:#374151; margin:2px 0 -4px; }
+.pme-opc-add{ height:44px; border-radius:10px; box-shadow:none; display:flex; align-items:center; justify-content:center; gap:6px; }
+.pme-opc-add svg{ width:16px; height:16px; }
+.pme-in.pme-err{ border-color:#DC2626; }
+.pme-card > .pme-in{ flex:none; }
+.pme-lado-sec{ display:flex; flex-direction:column; gap:6px; margin-bottom:14px; }
+.pme-lado-sec h5{ margin:4px 0 0; font-size:12.5px; font-weight:700; color:#6B7280; text-transform:uppercase; letter-spacing:.04em; }
+.pme-opc .pme-in{ height:40px; }
+.pmv-rs{ display:flex; flex-direction:column; gap:8px; padding-bottom:6px; }
+.pmv-r{ display:flex; align-items:center; gap:10px; min-height:46px; padding:0 14px; border:1.5px solid #E5E7EB; border-radius:12px; background:#fff; font:inherit; text-align:left; cursor:pointer; }
+.pmv-r.on{ border-color:#111827; }
+.pmv-r-dot{ width:18px; height:18px; border-radius:50%; border:1.5px solid #C4C9D1; flex:none; box-sizing:border-box; }
+.pmv-r.on .pmv-r-dot{ border:5px solid #111827; }
+.pmv-r-n{ flex:1; min-width:0; font-size:14.5px; font-weight:500; color:#111827; }
+.pmv-r-p{ font-size:13.5px; color:#6B7280; font-variant-numeric:tabular-nums; flex:none; }
+.pmf-grid.is-combo .pmv-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); }
 @media (max-width:899px){
   .pmf-grid.is-combo{ grid-template-columns:minmax(0,1fr); overflow:auto; }
   .pmf-mid, .pmf-grid.is-combo .pmf-right{ min-height:auto; overflow:visible; }
@@ -15818,7 +15837,7 @@ function pmActivar(tipo, on){
 }
 /* ---------- Pantalla aparte ---------- */
 function pmOpen(tipo){
-  pmTipo = tipo; pmPick = ''; pmPickQ = ''; pmSel = { g:{}, x:{}, r:{}, c:{} };
+  pmTipo = tipo; pmModsTab = 'opc'; pmPick = ''; pmPickQ = ''; pmSel = { g:{}, x:{}, r:{}, c:{} };
   let pg = document.getElementById('pmFull');
   if(!pg){
     pg = document.createElement('div'); pg.id = 'pmFull'; pg.className = 'pmf';
@@ -15853,10 +15872,10 @@ function pmPaint(){
       <button type="button" class="pmf-back" aria-label="Regresar" onclick="pmCerrar()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
       <div><h2>${combo ? 'Arma tu combo' : 'Extras y recomendaciones'}</h2>${nombre ? `<p>${escapeHtml(nombre)}</p>` : ''}</div>
     </div>
-    <div class="pmf-grid${combo ? ' is-combo' : ''}">
+    <div class="pmf-grid is-combo">
       <div class="pmf-left"><div class="pmv" id="pmPrev">${pmPrevHTML()}</div><p class="pfpc-note">Así lo verá tu cliente al tocar el producto en tu Tienda digital.</p></div>
       ${combo ? `<div class="pmf-mid">${pmComboAgregarHTML()}</div><div class="pmf-right" id="pmComboLado">${pmComboEdHTML()}</div>`
-              : `<div class="pmf-right">${pmModsEdHTML()}</div>`}
+              : `<div class="pmf-mid" id="pmMid">${pmModsAgregarHTML()}</div><div class="pmf-right" id="pmModsLado">${pmModsLadoHTML()}</div>`}
     </div>
     <div class="pmf-foot"><button type="button" class="btn vp-azul" onclick="pmCerrar()">Listo</button></div>`;
   const sc2 = pg.querySelector('.pmf-right'); if(sc2 && y) sc2.scrollTop = y;
@@ -15911,10 +15930,10 @@ function pmPrevHTML(){
   } else {
     pfMods.groups.forEach(g => {
       const sel = pmSel.g[g.id];
-      const tiles = g.opts.map(o => { const p = pmProd(o.pid); if(!p) return '';
-        if(sel === o.id) total += Number(o.price) || 0;
-        return pmTileHTML(p, pmMas(o.price), sel === o.id, `pmSel.g['${g.id}']='${o.id}'; pmPrevPaint();`, sel === o.id ? chk : ''); }).join('');
-      secs += pmSecHTML(g.name || 'Elige una opción', 'Elige 1', tiles);
+      const opts = g.opts.filter(o => String(o.name || '').trim());
+      const rects = opts.map(o => { if(sel === o.id) total += Number(o.price) || 0;
+        return `<button type="button" class="pmv-r ${sel === o.id ? 'on' : ''}" onclick="pmSel.g['${g.id}']='${o.id}'; pmPrevPaint();"><span class="pmv-r-dot"></span><span class="pmv-r-n">${escapeHtml(o.name)}</span><span class="pmv-r-p">${Number(o.price) > 0 ? '+' + formatMoney(Number(o.price)) : ''}</span></button>`; }).join('');
+      secs += `<div class="pmv-sec"><div class="pmv-sec-h"><b>${escapeHtml(g.name || 'Elige una opción')}</b><small>Elige 1</small></div>${rects ? `<div class="pmv-rs">${rects}</div>` : '<div class="pmv-empty">Escribe las opciones</div>'}</div>`;
     });
     if(pfMods.extras.length){
       const tiles = pfMods.extras.map(x => { const p = pmProd(x.pid); if(!p) return '';
@@ -15958,7 +15977,7 @@ function pmToggle(clave, pid){
   }
   const btn = document.querySelector(`#pmFull .pme-pick[data-k="${clave}"] .prm-pick-row[data-id="${pid}"]`);
   if(btn) btn.classList.toggle('on', pmTiene(clave, pid));
-  if(clave === 'c'){ const lado = document.getElementById('pmComboLado'); if(lado) lado.innerHTML = pmComboEdHTML(); }
+  pmLadoPaint();
   pmPrevPaint();
 }
 function pmAbrirLista(clave){ pmPick = clave; pmPickQ = ''; pmPaint(); const i = document.querySelector('#pmFull .pme-pick input'); if(i){ try{ i.focus({ preventScroll:true }); }catch(e){} } }
@@ -15969,47 +15988,70 @@ function pmPickerHTML(clave){
     <div class="pme-pick-search">${icon('search')}<input type="search" placeholder="Buscar en tu catálogo" oninput="pmPickFiltra(this)"></div>
     <div class="pme-pick-list">${lista.length ? lista.map(p => `<button type="button" class="prm-pick-row ${pmTiene(clave, p.id) ? 'on' : ''}" data-id="${p.id}" data-q="${escapeHtml(String(p.name || '').toLowerCase())}" onclick="pmToggle('${clave}', '${p.id}')">
       ${pmThumb(p.image, 'prm-pick-img')}<span class="prm-pick-name">${escapeHtml(p.name)}</span><span class="prm-pick-price">${formatMoney(p.price)}</span><span class="prm-pick-chk">${icon('check')}</span></button>`).join('') : '<div class="prm-pick-none">Todavía no tienes productos en tu catálogo</div>'}</div>
-    ${clave === 'c' ? '' : `<button type="button" class="btn white pme-pick-ok" onclick="pmPick=''; pmPaint();">Listo</button>`}
   </div>`;
 }
 function pmPickFiltra(inp){
   const q = inp.value.trim().toLowerCase();
   inp.closest('.pme-pick').querySelectorAll('.prm-pick-row').forEach(r => { r.hidden = !!q && r.dataset.q.indexOf(q) < 0; });
 }
-/* Renglón de un producto ya elegido: foto, nombre, cuánto se suma y quitar */
-function pmElegidosHTML(clave, conPrecio){
-  const l = pmLista(clave);
-  return l.map((o, i) => { const pid = clave === 'r' ? o : o.pid; const p = pmProd(pid); if(!p) return '';
-    return `<div class="pme-prod">${pmThumb(p.image, 'prm-pick-img')}<span class="prm-pick-name">${escapeHtml(p.name)}</span>
-      ${conPrecio ? pmMoneyIn(o.price, `pmLista('${clave}')[${i}].price=this.value`) : `<span class="prm-pick-price">${formatMoney(p.price)}</span>`}
-      <button type="button" class="pme-del" aria-label="Quitar" onclick="pmLista('${clave}').splice(${i},1); pmPaint();">${icon('close')}</button></div>`; }).join('');
+/* Repinta solo la columna de la derecha (lo que ya se agregó) */
+function pmLadoPaint(){
+  const c = document.getElementById('pmComboLado'); if(c) c.innerHTML = pmComboEdHTML();
+  const m = document.getElementById('pmModsLado'); if(m){ const y = m.scrollTop; m.innerHTML = pmModsLadoHTML(); m.scrollTop = y; }
 }
-function pmAgregarHTML(clave, texto, chico){
-  return pmPick === clave ? pmPickerHTML(clave)
-    : `<button type="button" class="${chico ? 'pme-add-sm' : 'pme-add'}" onclick="pmAbrirLista('${clave}')">${icon('plus')} ${texto}</button>`;
+/* ----- Extras y recomendaciones en 3 columnas: vista previa | agregar | lo que ya agregaste -----
+   En medio, pestañas: Opciones (se ESCRIBEN: nombre + precio), Extras y Recomendaciones (del catálogo). */
+let pmModsTab = 'opc';
+function pmModsTabIr(t){ pmModsTab = t; const m = document.getElementById('pmMid'); if(m) m.innerHTML = pmModsAgregarHTML(); const i = m && m.querySelector(t === 'opc' ? '#pmOpcN' : '.pme-pick input'); if(i){ try{ i.focus({ preventScroll:true }); }catch(e){} } }
+function pmModsAgregarHTML(){
+  const tabs = [['opc', 'Opciones'], ['x', 'Extras'], ['r', 'Recomendaciones']];
+  const ult = pfMods.groups.length ? pfMods.groups[pfMods.groups.length - 1].name : '';
+  const cuerpo = pmModsTab === 'opc' ? `
+      <div class="pme-h"><span class="pme-badge">${icon('list')}</span><div><h4>Opciones para elegir</h4><p>El cliente escoge UNA. Escribe la opción y, si cuesta más, cuánto se suma.</p></div></div>
+      <label class="pme-lbl" for="pmGrp">Nombre del grupo</label>
+      <input id="pmGrp" class="pme-in pme-in-strong" type="text" maxlength="40" placeholder="Ej. Elige tu salsa" value="${escapeHtml(ult || '')}">
+      <label class="pme-lbl" for="pmOpcN">Opción</label>
+      <div class="pme-row"><input id="pmOpcN" class="pme-in" type="text" maxlength="40" placeholder="Ej. Roja" onkeydown="if(event.key==='Enter'){ event.preventDefault(); pmOpcAgregar(); }">
+        <label class="pme-money"><span>+$</span><input id="pmOpcP" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0" onkeydown="if(event.key==='Enter'){ event.preventDefault(); pmOpcAgregar(); }"></label></div>
+      <button type="button" class="btn white pme-opc-add" onclick="pmOpcAgregar()">${icon('plus')} Agregar opción</button>`
+    : `
+      <div class="pme-h"><span class="pme-badge">${icon(pmModsTab === 'x' ? 'plus' : 'sparkle')}</span><div><h4>${pmModsTab === 'x' ? 'Extras' : 'Recomendaciones'}</h4><p>${pmModsTab === 'x' ? 'Toca los productos de tu catálogo que se pueden agregar como extra. Se suman al precio.' : 'Toca los productos que le sugieres para acompañar. Se cobran a su precio normal.'}</p></div></div>
+      ${pmPickerHTML(pmModsTab)}`;
+  return `<section class="pme-card pme-fill">
+      <div class="pme-tabs">${tabs.map(([k, t]) => `<button type="button" class="${pmModsTab === k ? 'on' : ''}" onclick="pmModsTabIr('${k}')">${t}</button>`).join('')}</div>
+      ${cuerpo}
+    </section>`;
 }
-function pmModsEdHTML(){
+function pmOpcAgregar(){
+  const g = document.getElementById('pmGrp'), n = document.getElementById('pmOpcN'), pr = document.getElementById('pmOpcP');
+  const nom = (n && n.value || '').trim();
+  if(!nom){ if(n){ n.classList.add('pme-err'); n.focus(); setTimeout(() => n.classList.remove('pme-err'), 900); } return; }
+  const gn = (g && g.value || '').trim() || 'Elige una opción';
+  let grp = pfMods.groups.find(x => String(x.name || '').trim().toLowerCase() === gn.toLowerCase());
+  if(!grp){ grp = { id:pmNuevoId(), name:gn, opts:[] }; pfMods.groups.push(grp); }
+  grp.opts.push({ id:pmNuevoId(), name:nom, price:pr && Number(pr.value) > 0 ? pr.value : '' });
+  n.value = ''; if(pr) pr.value = ''; n.focus();
+  pmLadoPaint(); pmPrevPaint();
+}
+function pmModsLadoHTML(){
   const m = pfMods;
-  return `
-    <section class="pme-card">
-      <div class="pme-h"><span class="pme-badge">${icon('list')}</span><div><h4>Opciones para elegir</h4><p>El cliente escoge UNA. Por ejemplo "Elige tu salsa": roja, blanca, morada. Si alguna cuesta más, ponle cuánto se suma.</p></div></div>
-      ${m.groups.map((g, gi) => `<div class="pme-group">
-        <div class="pme-row"><input class="pme-in pme-in-strong" type="text" maxlength="40" placeholder="Nombre, ej. Elige tu salsa" value="${escapeHtml(g.name || '')}" oninput="pfMods.groups[${gi}].name=this.value; pmPrevPaint();">
-          <button type="button" class="pme-del" aria-label="Quitar grupo" onclick="pfMods.groups.splice(${gi},1); pmPaint();">${icon('trash')}</button></div>
-        ${pmElegidosHTML('g' + gi, true)}
-        ${pmAgregarHTML('g' + gi, 'Agregar opción de tu catálogo', true)}
-      </div>`).join('')}
-      <button type="button" class="pme-add" onclick="pfMods.groups.push({ id:pmNuevoId(), name:'', opts:[] }); pmPick='g' + (pfMods.groups.length - 1); pmPaint(); pmFoco();">${icon('plus')} Agregar opciones para elegir</button>
-    </section>
-    <section class="pme-card">
-      <div class="pme-h"><span class="pme-badge">${icon('plus')}</span><div><h4>Extras</h4><p>Se suman al precio y el cliente puede poner varios. Por ejemplo "Extra queso +$15".</p></div></div>
-      ${pmElegidosHTML('x', true)}
-      ${pmAgregarHTML('x', 'Agregar extra')}
-    </section>
-    <section class="pme-card">
-      <div class="pme-h"><span class="pme-badge">${icon('sparkle')}</span><div><h4>Recomendaciones</h4><p>Productos que le sugieres para acompañar. Se cobran a su precio normal.</p></div></div>
-      ${pmElegidosHTML('r', false)}
-      ${pmAgregarHTML('r', 'Agregar recomendación')}
+  const n = m.groups.reduce((a, g) => a + g.opts.length, 0) + m.extras.length + m.recos.length;
+  const prodRow = (p, extra, quitar) => `<div class="pme-prod">${pmThumb(p.image, 'prm-pick-img')}<span class="prm-pick-name">${escapeHtml(p.name)}</span>${extra}
+      <button type="button" class="pme-del" aria-label="Quitar" onclick="${quitar}">${icon('close')}</button></div>`;
+  const grupos = m.groups.map((g, gi) => `<div class="pme-group">
+      <div class="pme-row"><input class="pme-in pme-in-strong" type="text" maxlength="40" value="${escapeHtml(g.name || '')}" placeholder="Nombre del grupo" oninput="pfMods.groups[${gi}].name=this.value; pmPrevPaint();">
+        <button type="button" class="pme-del" aria-label="Quitar grupo" onclick="pfMods.groups.splice(${gi},1); pmLadoPaint(); pmPrevPaint();">${icon('trash')}</button></div>
+      ${g.opts.map((o, oi) => `<div class="pme-row pme-opc"><input class="pme-in" type="text" maxlength="40" value="${escapeHtml(o.name || '')}" oninput="pfMods.groups[${gi}].opts[${oi}].name=this.value; pmPrevPaint();">
+        ${pmMoneyIn(o.price, `pfMods.groups[${gi}].opts[${oi}].price=this.value`)}
+        <button type="button" class="pme-del" aria-label="Quitar opción" onclick="pfMods.groups[${gi}].opts.splice(${oi},1); if(!pfMods.groups[${gi}].opts.length) pfMods.groups.splice(${gi},1); pmLadoPaint(); pmPrevPaint();">${icon('close')}</button></div>`).join('')}
+    </div>`).join('');
+  const extras = m.extras.map((x, i) => { const p = pmProd(x.pid); return p ? prodRow(p, pmMoneyIn(x.price, `pfMods.extras[${i}].price=this.value`), `pmToggle('x', '${p.id}')`) : ''; }).join('');
+  const recos = m.recos.map(pmProd).filter(Boolean).map(p => prodRow(p, `<span class="prm-pick-price">${formatMoney(p.price)}</span>`, `pmToggle('r', '${p.id}')`)).join('');
+  const sec = (t, html) => html ? `<div class="pme-lado-sec"><h5>${t}</h5>${html}</div>` : '';
+  return `<section class="pme-card pme-fill">
+      <div class="pme-h"><span class="pme-badge">${icon('check')}</span><div><h4>Lo que ya agregaste</h4><p>${n ? n + ' en total' : 'Todavía no agregas nada'}</p></div></div>
+      <div class="pme-fill-list">${n ? sec('Opciones para elegir', grupos) + sec('Extras', extras) + sec('Recomendaciones', recos)
+        : '<div class="pme-vacio">Lo que agregues en medio aparecerá aquí.</div>'}</div>
     </section>`;
 }
 /* Combo en 3 columnas: vista previa | agregar productos (catálogo siempre abierto) | los que ya tiene */
@@ -16039,7 +16081,7 @@ function pmLimpio(){
   const num = v => { v = Number(v); return v > 0 ? round2(v) : 0; };
   const vivo = pid => !!pmProd(pid);
   const groups = pfMods.groups.map(g => ({ id:g.id, name:String(g.name || '').trim() || 'Elige una opción',
-    opts:g.opts.filter(o => vivo(o.pid)).map(o => ({ id:o.id, pid:o.pid, price:num(o.price) })) })).filter(g => g.opts.length);
+    opts:g.opts.filter(o => String(o.name || '').trim()).map(o => ({ id:o.id, name:String(o.name).trim(), price:num(o.price) })) })).filter(g => g.opts.length);
   const extras = pfMods.extras.filter(x => vivo(x.pid)).map(x => ({ id:x.id, pid:x.pid, price:num(x.price) }));
   const recos = pfMods.recos.filter(vivo);
   const items = pfCombo.items.filter(it => vivo(it.pid)).map(it => ({ pid:it.pid }));

@@ -19,9 +19,15 @@
   **Arma tu combo en PC = 3 columnas** (`.pmf-grid.is-combo`): vista previa | "Agregar productos" (catálogo
   siempre abierto, `pmComboAgregarHTML`) | "Productos del combo" (los que ya tiene, `#pmComboLado`). En celular
   van uno debajo del otro.
+  **Extras y recomendaciones en PC = también 3 columnas** (9 dic): vista previa angosta (300–360px) |
+  en medio "Agregar" con pestañas Opciones / Extras / Recomendaciones (`pmModsTab`, `pmModsAgregarHTML`) |
+  derecha "Lo que ya agregaste" (`#pmModsLado`, `pmModsLadoHTML`, se repinta con `pmLadoPaint`).
+  **Las OPCIONES PARA ELEGIR se ESCRIBEN** (nombre del grupo + opción + "+$", `pmOpcAgregar`; mismo grupo
+  si se repite el nombre) y en la vista previa salen como **rectángulos** con bolita y el precio a la
+  derecha (`.pmv-r`). **Extras y recomendaciones SÍ se eligen del catálogo** y salen en cuadritos.
   **Sin "Obligatorio", sin azul** (iconos en gris `#F1F3F5`), **fondo blanco** y foto grande (cuadrada) a
   la izquierda. El botón "Agregar · $" de la vista previa usa el color de la Tienda digital (`pmColor`).
-- Se guarda en el producto: `p.mods = {on, groups:[{id,name,opts:[{id,pid,price}]}], extras:[{id,pid,price}], recos:[pid]}` y `p.combo = {on, items:[{pid}]}`
+- Se guarda en el producto: `p.mods = {on, groups:[{id,name,opts:[{id,name,price}]}], extras:[{id,pid,price}], recos:[pid]}` y `p.combo = {on, items:[{pid}]}`
   (`pmLimpio` al guardar quita lo vacío). Los 4 iconos del formulario (Es un combo, Arma tu combo, Personalizar,
   Agregar extras) llevan el de los 3 cuadritos `boxes`, igual que Existencias (lo pidió el usuario). Borradores en `pfMods` / `pfCombo`.
 - **Todavía NO salen en la Tienda digital ni en Nueva venta** (falta conectarlos).
