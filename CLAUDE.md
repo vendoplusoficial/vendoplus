@@ -5,6 +5,8 @@
   (392px) y las otras dos columnas ("Agregar" | "Lo que ya agregaste") repartiéndose TODO el ancho
   que sobra (`.pmf-grid.is-combo{ grid-template-columns:392px minmax(0,1fr) minmax(0,1fr) }`). No la
   vuelvas a centrar ni a quitar.
+- **Al entrar a Extras el fondo blanco (`.pmf`) aparece de una vez** y solo suben `.pmf-top`, `.pmf-grid` y
+  `.pmf-foot` (en celular el pie no se mueve). Si `.pmf` se desvanece se ve la pantalla de atrás (pasó en PC).
 - **Barritas de scroll delgadas** en las listas de Extras (`.pme-pick-list`, `.pme-fill-list`): `scrollbar-width:thin`
   y color `#D7DBE0`, igual que Inventario de PC (lo pidió el usuario).
 - **Al agregar una opción, extra o recomendación, la vista previa se desliza sola hasta lo nuevo**

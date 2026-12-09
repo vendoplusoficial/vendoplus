@@ -6147,7 +6147,9 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 .pm-open-chev svg{ width:18px; height:18px; }
 /* Mientras está abierta, el formulario de atrás se esconde: en iPhone se asomaba su "Guardar cambios" */
 body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
-.pmf{ position:fixed; inset:0; z-index:470; background:#fff; display:flex; flex-direction:column; animation:vpEntraPant .34s cubic-bezier(.22,1,.36,1) both; }
+.pmf{ position:fixed; inset:0; z-index:470; background:#fff; display:flex; flex-direction:column; }
+/* El fondo blanco aparece de una vez (si se desvanecía se veía la pantalla de atrás) y solo sube el contenido. */
+.pmf > .pmf-top, .pmf > .pmf-grid, .pmf > .pmf-foot{ animation:vpEntraPant .34s cubic-bezier(.22,1,.36,1) both; }
 .pmf > *{ zoom:var(--z,1); }
 .pmf-top{ display:flex; align-items:center; gap:14px; padding:18px 28px 14px; background:#fff; border-bottom:1px solid #EEF0F3; flex:none; }
 .pmf-top h2{ margin:0; font-size:22px; font-weight:700; color:#111827; }
@@ -6272,15 +6274,14 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 .dmo-t-n{ font-size:12.5px; font-weight:600; color:#111827; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
 .dmo-t-p{ font-size:12px; color:#6B7280; font-variant-numeric:tabular-nums; }
 @media (max-width:380px){ .dmo-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
-@media (prefers-reduced-motion:reduce){ .pmf, .pmf > .pmf-top, .pmf > .pmf-grid{ animation:none !important; } }
+@media (prefers-reduced-motion:reduce){ .pmf > .pmf-top, .pmf > .pmf-grid, .pmf > .pmf-foot{ animation:none !important; } }
 @media (max-width:699px){
   .pmf-top{ padding:calc(env(safe-area-inset-top,0px) + 14px) var(--cel-side,18px) 12px; }
   .pmf-top h2{ font-size:21px; }
   .pmf-foot{ padding:10px var(--cel-side,18px) calc(env(safe-area-inset-bottom,0px) + 24px); }
   /* La pantalla NO se mueve: solo sube su contenido. Así el pie ("Listo" azul) y el cuadro blanco
      están en su lugar desde el primer instante y Safari no alcanza a pintar su barra de azul. */
-  .pmf{ animation:none; }
-  .pmf > .pmf-top, .pmf > .pmf-grid{ animation:vpEntraPant .34s cubic-bezier(.22,1,.36,1) both; }
+  .pmf > .pmf-foot{ animation:none; }
   /* iPhone (Safari 26) pintaba su barra de abajo AZUL con el botón "Listo" pegado al borde:
      un cuadro blanco fijo hasta abajo (dentro del espacio blanco del pie, no tapa el botón). */
   .pmf-piso{ display:block; position:fixed; left:0; right:0; bottom:0; height:calc(env(safe-area-inset-bottom,0px) + 20px); background:#fff; z-index:2; }
