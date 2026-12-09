@@ -6336,7 +6336,8 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 .prm-row-act{ flex:none; display:flex; align-items:center; gap:6px; }
 .prm-ico-btn{ width:38px; height:38px; }
 /* Horario del negocio (sección con pestañas): PC = contenido | explicación a la derecha */
-.hrs-cel-sw{ margin-bottom:10px; }
+.hrs-cel-sw{ display:flex; align-items:center; gap:12px; width:max-content; margin:4px 0 14px; font-size:15px; font-weight:600; color:var(--ink); cursor:pointer; }
+.pm-combo-chk.hrs-chk:checked{ background-color:#16C15B; border-color:#16C15B; }
 .hrs-wrap{ display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:28px; align-items:start; }
 .hrs-side{ border:1px solid #EEF0F3; border-radius:14px; padding:16px 18px; background:#FAFBFC; }
 .hrs-side b{ display:block; font-size:15px; font-weight:700; color:#111827; margin:0 0 6px; }
@@ -18615,12 +18616,11 @@ function renderHorario(){
     const on = !!bizHours() || hrsCelOn;
     const st = bizHours() ? hrsStatus(bizHours()) : null;
     return `<div class="hrs-cel">
-      <div class="toggle-row hrs-cel-sw">
-        <span class="acc-txt"><span class="acc-label">Usar horario</span>
-          <span class="acc-sub">${on ? (st ? st.txt : 'Elige tus días y horas') : 'Sin horario'}</span></span>
-        <label class="switch"><input type="checkbox" ${on ? 'checked' : ''} onchange="hrsCelSw(this.checked)"><span class="track"></span></label>
-      </div>
-      ${on ? `${hrsEditorHTML()}
+      <label class="hrs-cel-sw">
+        <span>Usar horario</span>
+        <input class="pm-combo-chk hrs-chk" type="checkbox" ${on ? 'checked' : ''} onchange="hrsCelSw(this.checked)">
+      </label>
+      ${on ? `${st ? `<span class="hrs-now ${st.on ? 'on' : 'off'}">${st.txt}</span>` : ''}${hrsEditorHTML()}
       <div class="sheet-actions"><button class="btn white block" onclick="saveBusinessHours()">Guardar horario</button></div>` : ''}
     </div>`;
   }

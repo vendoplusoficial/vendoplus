@@ -34,7 +34,7 @@
 
 ## HORARIO DEL NEGOCIO = SECCIÓN CON PESTAÑAS + SIN AVISO AL AGREGAR (9 dic 2026, lo último)
 - **En CELULAR el Horario es sencillo** (lo pidió el usuario): sin pestañas; **empieza SIN horario** con un
-  apagador "Usar horario" (`hrsCelSw`, `hrsCelOn`): al prenderlo sale el editor semanal + "Guardar horario"; al
+  CASILLA VERDE "Usar horario" (`.hrs-cel-sw` + `.hrs-chk` `#16C15B`, pegada al lado del texto, no fila completa ni interruptor; `hrsCelSw`, `hrsCelOn`): al prenderlo sale el editor semanal + "Guardar horario"; al
   apagarlo se quita el horario. Rama `max-width:699px` de `renderHorario` (`.hrs-cel`). SIGUE siendo sección con
   el "<" de arriba. Festivos y cierres solo se editan en PC (siguen funcionando).
 - **"Guardar horario" guarda y manda a Nueva venta, SIN el aviso "Horario guardado"** (PC y celular).
