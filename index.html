@@ -5960,7 +5960,7 @@ div.stf-row{ cursor:default; }
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
 <script src="vendo-mesas.js?v=16"></script>
-<link rel="stylesheet" href="vendo-comandas.css?v=65">
+<link rel="stylesheet" href="vendo-comandas.css?v=66">
 <style>
 .vp-err-card{ max-width:420px; margin:40px auto; padding:22px 20px; border:1px solid var(--border,#E2E5E9); border-radius:12px; background:#fff; display:flex; flex-direction:column; gap:10px; text-align:center; }
 .vp-err-card b{ font-size:17px; color:var(--ink,#111827); }
@@ -35011,12 +35011,16 @@ function ufMenuAbrir(id){
       <svg class="uf-opt-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
     </button>`).join('');
   document.body.appendChild(m);
+  /* Si el botón va dentro de algo con zoom (pantallas de usuario en PC), el menú lleva el mismo zoom
+     y sus medidas se pasan a ese tamaño (getBoundingClientRect da lo que se ve) */
+  const z = Number(btn.currentCSSZoom) > 0 ? Number(btn.currentCSSZoom) : 1;
+  if(z !== 1) m.style.zoom = z;
   const r = btn.getBoundingClientRect();
-  const vh = window.innerHeight, alto = m.offsetHeight;
-  m.style.width = r.width + 'px';
-  m.style.left = Math.max(8, Math.min(r.left, window.innerWidth - r.width - 8)) + 'px';
-  if(r.bottom + 6 + alto > vh - 8 && r.top - 6 - alto > 8){ m.style.top = (r.top - 6 - alto) + 'px'; m.classList.add('arriba'); }
-  else m.style.top = (r.bottom + 6) + 'px';
+  m.style.width = (r.width / z) + 'px';
+  const vh = window.innerHeight, alto = m.getBoundingClientRect().height;
+  m.style.left = (Math.max(8, Math.min(r.left, window.innerWidth - r.width - 8)) / z) + 'px';
+  if(r.bottom + 6 + alto > vh - 8 && r.top - 6 - alto > 8){ m.style.top = ((r.top - 6 - alto) / z) + 'px'; m.classList.add('arriba'); }
+  else m.style.top = ((r.bottom + 6) / z) + 'px';
   btn.setAttribute('aria-expanded', 'true');
   m.addEventListener('click', e => {
     const b = e.target.closest('.uf-opt'); if(!b) return;

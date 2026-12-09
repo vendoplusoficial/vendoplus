@@ -620,3 +620,21 @@ button.cmf-row:hover{ background:#F8F9FB; }
 .btn.cm-go-blanco{ background:var(--surface, #fff); color:var(--ink, #111827); border:1.5px solid var(--border, #E2E5E9); box-shadow:0 2px 8px rgb(22 33 62 / 6%); }
 .btn.cm-go-blanco .cm-hold-fill{ background:rgb(22 33 62 / 10%); }
 .btn.cm-go-blanco .cm-hold-tip{ color:var(--ink-soft); opacity:1; }
+
+/* PC (9 dic 2026, lo pidió el usuario): las pantallas de usuario (Nuevo usuario, Nuevo mesero / cocinero /
+   cajero de Comandas, Editar usuario, Usuario, Permisos) al MISMO tamaño que el resto de la app (zoom como
+   lo demás: antes salían sin zoom y todo enorme). El formulario va en dos columnas:
+   Datos a la izquierda | Acceso y Permisos a la derecha; los botones de abajo a la derecha. */
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
+  .cmf-top-in, .cmf-in, .cmf-foot-in{ zoom:var(--z,1); }
+  .cmf-top{ padding-top:14px; padding-bottom:14px; }
+  .cmf:has(.usd-form) .cmf-top-in, .cmf:has(.usd-form) .cmf-in, .cmf:has(.usd-form) .cmf-foot-in{ max-width:1040px; }
+  .cmf .usd-form{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:28px; align-items:start; }
+  .cmf .usd-form > *{ grid-column:2; min-width:0; }
+  .cmf .usd-form > :nth-child(1){ grid-column:1; grid-row:1; }
+  .cmf .usd-form > :nth-child(2){ grid-column:1; grid-row:2 / span 4; }
+  .cmf .usd-form > :nth-child(3){ grid-row:1; margin-top:2px; }
+  .cmf-foot-in{ justify-content:flex-end; }
+  .cmf-foot-in .btn, .cmf-foot-in .btn.primary{ flex:0 0 auto; min-width:150px; padding:0 22px; height:46px; border-radius:10px; box-shadow:none; }
+  .cmf-foot-in .btn.primary{ min-width:200px; }
+}

@@ -1,5 +1,12 @@
 # Notas para Claude (VendoPlus)
 
+## PANTALLAS DE USUARIO EN PC (9 dic 2026, lo último)
+- Nuevo usuario, Nuevo mesero/cocinero/cajero (Comandas), Editar usuario, Usuario y Permisos (`.cmf`, van
+  en el body, FUERA del zoom de la app) salían enormes en PC. Ahora en PC `.cmf-top-in`, `.cmf-in` y
+  `.cmf-foot-in` llevan `zoom:var(--z)` (final de `vendo-comandas.css`); el formulario (`.usd-form`) va en
+  dos columnas: Datos | Acceso y Permisos (1040px), y los botones de abajo a la derecha, tamaño normal.
+- El menú de Área / Cargo (`ufMenuAbrir`) toma el zoom del botón (`currentCSSZoom`) y divide sus medidas.
+
 ## COBRAR PEDIDO: CONTORNO VERDE AL ELEGIR (9 dic 2026, lo último)
 - **Fiado sin el aviso "Se anota en la cuenta de…"** (PC y celular, lo quitó el usuario). Si no hay cliente
   sigue el de "Elige a quién le fías".
