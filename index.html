@@ -4538,7 +4538,7 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
    animación en el fondo (.modal-overlay) la barra se ponía verde. No la muevas. */
 @keyframes vpEntraHoja{ from{ opacity:0; transform:translateY(34px); } to{ opacity:1; transform:translateY(0); } }
 .modal-overlay:has(.vp-pf){ animation:none !important; }
-.modal-overlay:has(.vp-pf)::before{ animation:none !important; }
+.modal-overlay:has(.vp-pf)::before{ display:none !important; }   /* sin el fondo oscuro detrás: en iPhone teñía la barra de abajo de GRIS */
 .modal-overlay:has(.vp-pf) .modal-sheet.vp-pf{ animation:vpEntraHoja .34s cubic-bezier(.22,1,.36,1) both !important; }
 .modal-overlay.is-swap:has(.vp-pf) .modal-sheet.vp-pf{ animation:none !important; transform:translateY(0); }
 .modal-overlay.is-closing:has(.vp-pf){ display:none !important; }
@@ -15895,7 +15895,9 @@ function pmCerrar(desdeAtras){
   /* Sin animación de salida (lo pidió el usuario): se quita al instante */
   document.body.classList.remove('pmf-on');
   pg.remove();
-  if(!desdeAtras){ try{ if(history.state && history.state.pmf) history.back(); }catch(e){} }
+  /* Este "Atrás" es nuestro: el regreso de secciones (vp-dock) lo ignora. Si no, cuando en el
+     historial no estaba {vpSec:1} cerraba el formulario y mandaba a Nueva venta. */
+  if(!desdeAtras){ try{ if(history.state && history.state.pmf){ window.__vpPopPropio = true; setTimeout(() => { window.__vpPopPropio = false; }, 1500); history.back(); } }catch(e){} }
   const s = document.getElementById('pmSum_mods'); if(s) s.textContent = pmCuenta('mods');
 }
 function pmPaint(){
@@ -33803,6 +33805,10 @@ printTicket = function(venta){
   }
   window.addEventListener('popstate', function(){
     if(natv) return;
+    /* Atrás que dio la propia app (cerrar Extras) o con Extras abierta: lo maneja esa pantalla
+       y te deja en el formulario del producto, NO en Nueva venta. */
+    if(window.__vpPopPropio){ window.__vpPopPropio = false; return; }
+    if(document.getElementById('pmFull')) return;
     var st = history.state || {};
     if(st.vpSec || st.stf || st.stp || !puedeRegresar()) return;
     try{ if(document.querySelector('#modal-layer .modal-overlay')) closeModal(); }catch(e){}

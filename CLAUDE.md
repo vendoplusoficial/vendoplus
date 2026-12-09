@@ -17,6 +17,11 @@
   `.modal-sheet.vp-pf` y termina en `translateY(0)` (nunca `none`), y en `is-swap` también lleva
   `translateY(0)`. Si la animación va en el `.modal-overlay` o termina en `none`, Safari pinta su
   barra con el botón verde de guardar (pasó el 9 dic). No la cambies.
+- **iPhone, barra GRIS en agregar/editar producto:** era el fondo oscuro (`::before` de `.modal-overlay`)
+  detrás del formulario blanco. Con `.vp-pf` va `display:none`. No lo regreses.
+- **Atrás desde Extras regresa al FORMULARIO, nunca a Nueva venta:** `pmCerrar` marca
+  `window.__vpPopPropio` antes de su `history.back()`, y el `popstate` de `vp-dock` lo ignora (y también
+  si `#pmFull` está abierto). Antes, si en el historial no estaba `{vpSec:1}`, cerraba todo y mandaba a Nueva venta.
 - **iPhone, barra de abajo azul en Extras:** el botón "Listo" pegado al borde la pintaba. En celular el
   pie (`.pmf-foot`) deja 24px + safe-area abajo y encima va un cuadro blanco fijo `.pmf-piso`
   (20px + safe-area, dentro del blanco del pie, no tapa el botón). El usuario lo pidió así.
