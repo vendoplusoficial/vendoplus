@@ -1,5 +1,20 @@
 # Notas para Claude (VendoPlus)
 
+## TIENDA DIGITAL DEL CLIENTE: BANNER ARRIBA, ÍNDICE PEGADO Y BUSCADOR APARTE (9 dic 2026)
+- `cgRender`: **banner hasta arriba**, luego "CATÁLOGO" (los dos en `#cgHead`, se van con el scroll: así
+  "se oculta hacia arriba" sin trabarse) y **debajo el índice** de categorías (`#dmTop.cg-top`, lo ÚNICO
+  pegado arriba; `cgStuck` le pone `.is-stuck`: sombrita y en celular deja espacio a la lupa).
+  Antes TODO el encabezado (índice + banner + título) iba pegado y tapaba media pantalla.
+- **La lupa** (`.cg-srch-btn`) flota fija arriba a la derecha, encima del banner. Abre una **pantalla
+  aparte** (`cgSearchOpen` / `cgSearchClose`, `#cgSearchFs`, clases `.cgs-*`): "<", buscador y
+  resultados en FILAS (foto, nombre, descripción, precio y "+", o el número en verde si ya está en el
+  pedido). Sin escribir muestra todos. La canasta se ve encima. Ya no existe la barra de búsqueda
+  dentro del encabezado (`cgToggleSearch` se borró).
+- Animaciones: buscador entra subiendo (opacidad + 18px, 340 ms) y sus filas una tras otra (25 ms);
+  la hoja del producto a pantalla completa sube 26px (`dmFullIn`, 340 ms); al agregar, la tarjeta late
+  y la canasta da un saltito (`dmAddedFx`); al cambiar de categoría las tarjetas suben rápido (30 ms
+  entre cada una, antes esperaban medio segundo). Todo respeta "menos movimiento".
+
 ## EXTRAS, RECOMENDACIONES Y COMBOS DEL PRODUCTO (9 dic 2026)
 - En el formulario de producto (dentro de Opciones avanzadas), **arriba de Existencias**:
   "Combo" (apagador "Es un combo" → botón "Arma tu combo") y "Extras y recomendaciones"
