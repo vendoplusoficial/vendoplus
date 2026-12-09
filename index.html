@@ -6336,7 +6336,7 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 .prm-row-act{ flex:none; display:flex; align-items:center; gap:6px; }
 .prm-ico-btn{ width:38px; height:38px; }
 /* Horario del negocio (sección con pestañas): PC = contenido | explicación a la derecha */
-.hrs-cel-sw{ display:flex; align-items:center; gap:12px; width:max-content; margin:4px 0 14px; font-size:15px; font-weight:600; color:var(--ink); cursor:pointer; }
+.hrs-cel-sw{ display:flex; align-items:center; gap:12px; width:max-content; margin:4px 0 14px auto; font-size:15px; font-weight:600; color:var(--ink); cursor:pointer; }
 .pm-combo-chk.hrs-chk:checked{ background-color:#16C15B; border-color:#16C15B; }
 .hrs-wrap{ display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:28px; align-items:start; }
 .hrs-side{ border:1px solid #EEF0F3; border-radius:14px; padding:16px 18px; background:#FAFBFC; }
@@ -18614,13 +18614,12 @@ function renderHorario(){
      sigue siendo sección con el "<" de arriba. Festivos y cierres solo en PC. */
   if(window.matchMedia && matchMedia('(max-width:699px)').matches){
     const on = !!bizHours() || hrsCelOn;
-    const st = bizHours() ? hrsStatus(bizHours()) : null;
     return `<div class="hrs-cel">
       <label class="hrs-cel-sw">
         <span>Usar horario</span>
         <input class="pm-combo-chk hrs-chk" type="checkbox" ${on ? 'checked' : ''} onchange="hrsCelSw(this.checked)">
       </label>
-      ${on ? `${st ? `<span class="hrs-now ${st.on ? 'on' : 'off'}">${st.txt}</span>` : ''}${hrsEditorHTML()}
+      ${on ? `${hrsEditorHTML()}
       <div class="sheet-actions"><button class="btn white block" onclick="saveBusinessHours()">Guardar horario</button></div>` : ''}
     </div>`;
   }
@@ -18717,7 +18716,8 @@ function saveBusinessHours(){
   bizGuardar({ hours: days });
   bizHrsDraft = null;
   hrsCelOn = false;
-  goTo('sale');   /* se guarda y regresa a Nueva venta, sin aviso (lo pidió el usuario) */
+  goTo('sale');   /* se guarda y regresa a Nueva venta (lo pidió el usuario) */
+  toast('Horario del negocio guardado', { subtitle: hrsSummary(days), variant:'toast-success', icon:icon('check') });
 }
 function clearBusinessHours(){
   const u = currentUser() || newUser('MX','');
