@@ -3,14 +3,11 @@
 ## ARRIBA Y ABAJO SIEMPRE BLANCOS EN CELULAR (9 dic 2026)
 - El usuario NO quiere verde ni colores en las barras del navegador (arriba ni abajo), en ninguna
   sección ni celular. `theme-color` SIEMPRE `#FFFFFF` (meta, `setThemeColor`, `dmApplyColor`, manifest).
-- iPhone (Safari 26) pinta su barra de abajo con lo que "toca" en el borde de abajo de una pantalla
-  fija (el botón verde "Guardar cambios" de Editar producto la ponía verde). Se probó: franjita ::after
-  de 2px, franja ::after fija encima de todo (tapaba los cuadritos y la ruedita) y solo dejar relleno
-  blanco (quedaba mucho espacio y seguía verde). Ahora (solo Safari de iPhone, clase `vp-ios-safari`
-  del `<head>`): `#vpIosPiso`, un div REAL (no ::after, sin pointer-events:none) blanco, fijo abajo,
-  del alto de la barra (`--ios-bar` = 58px + safe-area), que SOLO sale con `.pmf`, `.cgs` o
-  `.dm-overlay.is-full` abiertas (`:has`); esas pantallas dejan ese mismo espacio para que su botón
-  quede justo encima. **En Agregar / Editar producto NO va** (el usuario dijo que se veía feo). Pendiente de confirmar en un iPhone real.
+- iPhone (Safari 26) pinta su barra de abajo con lo que "toca" en el borde de abajo (el botón verde
+  "Guardar cambios" la ponía verde). Se probaron franjas ::after, una franja fija encima de todo (tapaba
+  los cuadritos y la ruedita), relleno blanco abajo y un piso blanco real (`#vpIosPiso`): **el usuario
+  pidió quitar TODAS las franjas y espacios blancos de abajo** (se veían feos). No las regreses. Queda
+  `theme-color` blanco; la clase `vp-ios-safari` del `<head>` sigue puesta pero ya no se usa.
 
 ## TIENDA DIGITAL DEL CLIENTE: BANNER ARRIBA, ÍNDICE PEGADO Y BUSCADOR APARTE (9 dic 2026)
 - `cgRender`: **banner hasta arriba**, luego "CATÁLOGO" (los dos en `#cgHead`, se van con el scroll: así

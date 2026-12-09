@@ -5129,21 +5129,6 @@ body.dm-cat .dm{ background:#fff; box-shadow:none; }
 /* Solo el índice se queda pegado arriba (el banner y "Catálogo" se van con el scroll) */
 .cg-top{ position:sticky; top:env(safe-area-inset-top, 0px); z-index:20; padding:14px 0 10px; transition:box-shadow .25s ease; }
 .cg-top.is-stuck{ box-shadow:0 6px 16px -10px rgba(17,24,39,.22); }
-/* iPhone (Safari 26): la barra de abajo toma el color de lo que Safari "toca" en el borde de abajo
-   de las pantallas fijas (el botón verde "Guardar cambios" la ponía verde). Solo en Safari de iPhone:
-   mientras está abierta Arma tu combo / Extras, el buscador o un producto de la Tienda digital, #vpIosPiso (un elemento REAL, blanco y que sí
-   se puede tocar: Safari ignora los ::after y lo que lleva pointer-events:none) cubre la zona de su
-   barra, y esas pantallas dejan ese mismo espacio abajo para que el botón quede justo encima.
-   En Agregar / Editar producto NO va (el usuario dijo que se veía feo). OJO: el piso solo sale ahí; si saliera siempre taparía los cuadritos y la ruedita. */
-@media (max-width:699px){
-  html.vp-ios-safari{ --ios-bar:calc(58px + env(safe-area-inset-bottom, 0px)); }
-  html.vp-ios-safari .dm-overlay.is-full .dm-pd-foot, html.vp-ios-safari .pmf-foot, html.vp-ios-safari .cgs{ padding-bottom:var(--ios-bar) !important; }
-  html.vp-ios-safari .pmf-foot{ padding-top:8px !important; }
-  #vpIosPiso{ display:none; }
-  html.vp-ios-safari body:is(:has(.pmf), :has(.cgs), :has(.dm-overlay.is-full)) #vpIosPiso{
-    display:block; position:fixed; left:0; right:0; bottom:0; height:var(--ios-bar); background:#fff; z-index:100000;
-  }
-}
 /* Franja blanca fija en la zona de la hora (iPhone): el índice se pega debajo de ella y
    NUNCA cambia de alto al pegarse (cambiar su relleno lo hacía temblar al deslizar). */
 .cg-safe{ position:fixed; top:0; left:0; right:0; height:env(safe-area-inset-top, 0px); background:#fff; z-index:26; pointer-events:none; }
@@ -34880,6 +34865,5 @@ window.VP_PROMOS_IMG = {
 <script src="vendo-premium.js?v=20261208b"></script>
 <script src="vendo-apps.js?v=20261207a"></script>
 
-<div id="vpIosPiso" aria-hidden="true"></div>
 </body>
 </html>
