@@ -1,5 +1,15 @@
 # Notas para Claude (VendoPlus)
 
+## FIADO / ABONOS (9 dic 2026, lo último)
+- **Sin barra gris abajo en iPhone en TODAS las hojas a pantalla completa del celular**: el fondo oscuro
+  (`::before` de `.modal-overlay`) va `display:none` si la hoja no es `.modal-card` ni `.vp-media`.
+- **Comprobante del abono** (`openPaymentDetail`): Imprimir, WhatsApp y Listo van PEGADOS abajo
+  (`.ticket-actions.cut-actions`, sticky como el corte de caja).
+- **"Debe" del abono SIN la tarjeta azul marino**: solo el número grande (`.pay-due.ab-plain`).
+- **Los abonos salen en el Historial** (`histAbonos`, `histAbonoMatch`, `renderAbonoRow`): renglón "Abono",
+  cliente, fecha, método y monto; al tocarlo abre el comprobante (`openPaymentDetail(id, false, true)`,
+  la X y Listo solo cierran). Respetan periodo, búsqueda (cliente) y el filtro de método de pago.
+
 ## OPCIONES AVANZADAS DEL PRODUCTO, LIMPIAS (9 dic 2026, lo último) — manda sobre las notas de combo/extras de abajo
 - **Sin explicaciones** (lo pidió el usuario): se quitaron los textos de ayuda de Descripción, mayoreo, código,
   existencias y tamaños, y las subtítulos de cada renglón (`pfStockSub`, `pfSizesSub` ya no existen).

@@ -647,6 +647,8 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
        subsección tapa toda la pantalla: se asomaba por arriba y se alcanzaba
        a leer su texto encima del encabezado. */
     #md-under{ display:none !important; }
+    /* Hojas a pantalla completa: sin el fondo oscuro detrás (en iPhone teñía de GRIS la barra de abajo) */
+    .modal-overlay:has(> .modal-sheet:not(.modal-card):not(.vp-media))::before{ display:none !important; }
   }
 
 
@@ -5461,6 +5463,11 @@ body[data-section="account"] #view .acc-ico svg{ color:#6B7280 !important; }
 /* ===== Cerrar caja: tarjeta blanca (PC y celular) =====
    "Debe haber en efectivo" en tarjeta blanca con borde (el botón Cerrar caja sigue azul marino). */
 .pay-due.cc-due{ background:#fff; color:var(--ink); border:1px solid #E2E5E9; }
+/* Abono: solo el número, sin la tarjeta azul marino (como el total de Nueva venta; lo pidió el usuario) */
+.pay-due.ab-plain{ background:none !important; border:0 !important; box-shadow:none !important; padding:2px 0 8px !important; color:var(--ink); }
+.pay-due.ab-plain span{ color:var(--ink-soft); font-weight:600; }
+.pay-due.ab-plain b{ color:var(--ink); font-size:34px; }
+.pay-due.ab-plain small{ color:var(--ink-soft); font-weight:500; }
 .pay-due.cc-due span{ color:var(--ink-soft); font-weight:600; }
 .pay-due.cc-due b{ color:var(--ink); }
 .pay-due.cc-due small{ color:var(--ink-soft); font-weight:500; }
@@ -13933,7 +13940,54 @@ function saleRowColsHTML(sale, ret, service, payment){
     ${col(saleWho(sale) ? escapeHtml(saleWho(sale)) : '—', ret ? 'Hizo' : 'Cobró')}
   </div>`;
 }
+/* Abonos de clientes en el Historial (lo pidió el usuario): renglón propio que abre el comprobante */
+function histAbonos(){
+  const me = typeof meId === 'function' ? meId() : null;
+  return (DB.getPayments() || []).filter(p => can('verTodasVentas') || !p.byId || p.byId === me)
+    .map(p => ({ __abono:p, id:p.id, date:p.at }));
+}
+function histAbonoMatch(x){
+  const p = x.__abono, f = historyFilters;
+  const r = f.period === 'all' ? null : periodRangeFor(f.period, f.from, f.to);
+  const d = new Date(p.at);
+  if(r && !(d >= r[0] && d < r[1])) return false;
+  if(f.status !== 'all' && !(f.status === 'fiado' || (f.status === 'cancelada' && p.cancelled))) return false;
+  if(f.status === 'fiado' && p.cancelled) return false;
+  if(f.service !== 'all') return false;
+  if(f.payment !== 'all' && p.method !== f.payment) return false;
+  if(f.search){
+    const hay = saleNorm(['abono', p.customerName, p.note, p.by].join(' '));
+    if(!saleNorm(f.search).split(/\s+/).every(w => hay.indexOf(w) >= 0)) return false;
+  }
+  return true;
+}
+function renderAbonoRow(p){
+  const pay = paymentOf(p.method);
+  let dia = '', hora = '';
+  try{ const d = new Date(p.at); dia = d.toLocaleDateString('es-MX', { day:'2-digit', month:'short', year:'numeric' }); hora = d.toLocaleTimeString('es-MX', { hour:'2-digit', minute:'2-digit' }); }catch(e){}
+  const col = (v, t) => `<span class="sr-col"><span>${v}</span><small>${t}</small></span>`;
+  return `
+    <button class="sale-row ${p.cancelled ? 'cancelled' : ''}" onclick="openPaymentDetail('${p.id}', false, true)">
+      <div class="sale-row-badge">${icon('card')}</div>
+      <div class="sale-row-main">
+        <div class="sale-row-num">Abono</div>
+        <div class="sale-row-who">Cliente: ${escapeHtml(p.customerName || '')}</div>
+        <div class="sale-row-meta">${formatDateTime(p.at)}<span class="sr-mas"> · ${escapeHtml(pay.name)}</span></div>
+        ${p.by ? `<div class="sale-row-who sr-cobro">Recibió: ${escapeHtml(p.by)}</div>` : ''}
+        ${p.cancelled ? `<span class="tag cancel">Cancelado</span>` : ''}
+      </div>
+      <div class="sale-row-cols">
+        ${col(escapeHtml(dia), escapeHtml(hora))}
+        ${col(escapeHtml(pay.name), 'Método de pago')}
+        ${col('Abono de fiado', 'Tipo')}
+        ${col(escapeHtml(p.customerName || ''), 'Cliente')}
+        ${col(escapeHtml(p.by || '—'), 'Recibió')}
+      </div>
+      <div class="sale-row-right"><div class="sale-row-total">${formatMoney(p.amount)}</div></div>
+    </button>`;
+}
 function renderSaleRow(sale){
+  if(sale && sale.__abono) return renderAbonoRow(sale.__abono);
   const ret = saleIsReturn(sale);
   const service = serviceOf(sale.serviceType);
   const payment = paymentOf(sale.paymentMethod);
@@ -14121,8 +14175,10 @@ function matchesHistoryFilters(sale){
 function renderHistoryList(){
   const container = document.getElementById('historyList');
   if(!container) return;
-  const allSales = visibleSales();
-  const sales = allSales.slice().sort((a,b)=> new Date(b.date)-new Date(a.date)).filter(matchesHistoryFilters);
+  const abonos = histAbonos();
+  const allSales = visibleSales().concat(abonos);
+  const sales = visibleSales().filter(matchesHistoryFilters).concat(abonos.filter(histAbonoMatch))
+    .sort((a,b)=> new Date(b.date)-new Date(a.date));
   container.innerHTML = sales.length === 0 ? (
     allSales.length === 0 ? `
       <div class="empty-state">
@@ -26809,7 +26865,7 @@ function openPaymentForm(customerId){
       </div>
       <button class="sheet-close" onclick="closeModal()">${icon('close')}</button>
     </div>
-    <div class="pay-due"><span>Debe</span><b>${formatMoney(b)}</b><small>${escapeHtml(c.name)}</small></div>
+    <div class="pay-due ab-plain"><span>Debe</span><b>${formatMoney(b)}</b><small>${escapeHtml(c.name)}</small></div>
     <div class="field">
       <label for="pfAmount">¿Cuánto abona?</label>
       <input id="pfAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="${b.toFixed(2)}" oninput="payFormHint(${b})">
@@ -26879,20 +26935,21 @@ function paymentReceiptRows(p){
     p.cancelled ? { t:'center', a:'*** ABONO CANCELADO ***' } : null,
   ].filter(Boolean);
 }
-function openPaymentDetail(id, justDone){
+function openPaymentDetail(id, justDone, desdeHist){
   const p = DB.getPayments().find(x => x.id === id); if(!p) return;
+  const salir = desdeHist ? 'closeModal()' : `openCustomer('${p.customerId}')`;
   openModal(`
     <div class="sheet-header">
       <h2>${justDone ? 'Abono registrado' : 'Abono'}</h2>
-      <button class="sheet-close" onclick="openCustomer('${p.customerId}')">${icon('close')}</button>
+      <button class="sheet-close" onclick="${salir}">${icon('close')}</button>
     </div>
     ${justDone ? `<div class="done-box"><span class="done-ico">${icon('check')}</span><span class="done-txt"><b>${formatMoney(p.amount)} de ${escapeHtml(p.customerName)}</b><span>${p.balanceAfter > 0.004 ? 'Ahora debe ' + formatMoney(p.balanceAfter) : 'Quedó al corriente'}</span></span></div>` : ''}
     <div class="ticket">${linesDocScreenHTML(paymentReceiptRows(p))}</div>
-    <div class="ticket-actions">
+    <div class="ticket-actions cut-actions">
       <button class="btn ghost" onclick="printLinesDoc(paymentReceiptRows(DB.getPayments().find(x => x.id === '${p.id}')), 'Abono')">${icon('print')} Imprimir</button>
       <button class="btn ghost" onclick="sendPaymentWhatsApp('${p.id}')">${icon('whatsapp')} WhatsApp</button>
       ${!p.cancelled && isOwner() && !justDone ? `<button class="btn danger block" onclick="cancelPayment('${p.id}')">Cancelar abono</button>` : ''}
-      <button class="btn ghost block" onclick="openCustomer('${p.customerId}')">Listo</button>
+      <button class="btn ghost block" onclick="${salir}">Listo</button>
     </div>
   `, { dismissible:true });
 }
