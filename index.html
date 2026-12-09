@@ -4985,6 +4985,11 @@ body{ overflow-x:clip; overscroll-behavior-x:none; }
 /* Lo elegido (método de pago y tipo de servicio): contorno VERDE delgado con su fondo verde clarito (PC y celular) */
 .pay2 .opt-card.active, .pay2 .opt-card.active:hover{ border-color:#16C15B !important; box-shadow:none !important; background:#E5FAEC !important; color:#0FA84C !important; outline:0 !important; }
 .pay2 .opt-card.active .opt-emoji{ color:inherit !important; }
+/* PC: lo elegido SIN fondo verde, con un puntito verde arriba a la derecha (lo pidió el usuario) */
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
+  .pay2 .opt-card.active, .pay2 .opt-card.active:hover{ background:#fff !important; }
+  .pay2 .opt-card.active::after{ content:""; position:absolute; top:8px; right:8px; width:8px; height:8px; border-radius:50%; background:#16C15B; }
+}
 .pay2 .co-extra{ display:grid !important; grid-template-columns:1fr 1fr; gap:10px; align-items:end; }
 .pay2 .co-extra .field{ margin:0 !important; min-width:0; display:flex; flex-direction:column; justify-content:flex-end; }
 .pay2 .co-extra .field > label{ font-size:11.5px; margin-bottom:6px; line-height:1.2; }
