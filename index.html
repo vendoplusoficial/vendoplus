@@ -6144,10 +6144,11 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 </style>
 <style id="vp-mods-css">
 /* Extras, recomendaciones y combos del producto (pmOpen) */
-.pm-open-wrap{ margin:0 0 6px; }
-/* El acceso es igual que el renglón de Existencias (toggle-row + acc-ico), con flechita en vez de apagador */
-.pm-open{ width:100%; background:transparent; border:0; border-radius:0; text-align:left; font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-.pm-open .acc-txt{ flex:1; min-width:0; }
+.pm-open-wrap{ margin:0 0 14px; }
+/* "Agregar extras y recomendaciones" se ve como una casilla del formulario */
+.pm-open{ width:100%; display:flex; align-items:center; gap:10px; min-height:46px; padding:12px 14px; background:var(--surface,#fff); border:1px solid var(--c-silver,#E5E7EB); border-radius:var(--r-md,10px); text-align:left; font:inherit; font-size:14px; color:var(--ink); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.pm-open-txt{ flex:1; min-width:0; font-weight:400; }
+.pm-open-cta{ flex:none; font-size:12.5px; font-weight:400; color:#9CA3AF; }
 .pm-open-chev{ flex:none; display:grid; place-items:center; color:#9CA3AF; }
 .pm-open-chev svg{ width:18px; height:18px; }
 /* Mientras está abierta, el formulario de atrás se esconde: en iPhone se asomaba su "Guardar cambios" */
@@ -6255,8 +6256,11 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 .dm-pd-combo{ margin:0 0 6px; }
 .vp-combo-tag[hidden]{ display:none; }
 /* Casilla de "¿Tu producto es un combo?": se marca o se desmarca (no apagador) */
-.pm-combo-row{ cursor:pointer; }
-.pm-combo-chk{ -webkit-appearance:none; appearance:none; flex:none; width:24px; height:24px; margin:0 2px 0 auto; border:1.5px solid #C4C9D2; border-radius:7px; background:#fff no-repeat center / 15px 15px; cursor:pointer; transition:background-color .15s ease, border-color .15s ease; }
+.pf-chk-row{ display:flex; align-items:center; gap:12px; margin:4px 0 16px; cursor:pointer; }
+/* Misma letra que los títulos de las casillas, sin negritas */
+.pf-opt-lbl{ font-size:13.5px; font-weight:500; color:var(--ink-soft); }
+.pf-opt-row{ padding:12px 0 !important; }
+.pm-combo-chk{ -webkit-appearance:none; appearance:none; flex:none; width:24px; height:24px; margin:0; border:1.5px solid #C4C9D2; border-radius:7px; background:#fff no-repeat center / 15px 15px; cursor:pointer; transition:background-color .15s ease, border-color .15s ease; }
 .pm-combo-chk:checked{ background-color:#1A73E8; border-color:#1A73E8; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4.2 4.2L18.5 7.8'/%3E%3C/svg%3E"); }
 .pm-combo-chk:focus, .pm-combo-chk:focus-visible{ outline:none; box-shadow:none; }
 .dm-pd-tags .dm-unit.dm-pd-cat{ background:#F1F3F5 !important; color:#6B7280 !important; box-shadow:none !important; font-weight:600; }
@@ -15875,12 +15879,8 @@ function updateStockFieldLabels(){
   const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
   const l1 = document.getElementById('pfStockLabel');
   const l2 = document.getElementById('pfMinStockLabel');
-  const sub = document.getElementById('pfStockSub');
   if(l1) l1.textContent = su.name ? cap(su.name) + ' que tienes' : 'Cantidad que tienes';
   if(l2) l2.textContent = 'Avisar cuando queden' + (su.short ? ' (' + su.short + ')' : '');
-  if(sub) sub.textContent = su.name
-    ? 'Descuenta los ' + su.name + ' vendidos, avisa cuando queden pocos y bloquea el producto al llegar a 0.'
-    : 'Descuenta lo que vendes, avisa cuando quede poco y bloquea el producto al llegar a 0.';
   ['pfStock','pfMinStock'].forEach(id => { const el = document.getElementById(id); if(el){ el.step = su.frac ? 'any' : '1'; el.inputMode = su.frac ? 'decimal' : 'numeric'; } });
 }
 
@@ -15905,34 +15905,25 @@ function pmCuenta(tipo){
   if(pfMods.groups.length) p.push(pfMods.groups.length + ' opci' + (pfMods.groups.length === 1 ? 'ón' : 'ones'));
   if(pfMods.extras.length) p.push(pfMods.extras.length + ' extra' + (pfMods.extras.length === 1 ? '' : 's'));
   if(pfMods.recos.length) p.push(pfMods.recos.length + ' recomendaci' + (pfMods.recos.length === 1 ? 'ón' : 'ones'));
-  return p.length ? p.join(' · ') : 'Todavía no agregas nada';
+  return p.length ? p.join(' · ') : '';
 }
 /* Combo: apagador "¿Tu producto es un combo?" (solo pone la etiqueta "Combo", no se arma nada).
    Extras: botón siempre a la vista; se activa solo en cuanto tiene algo adentro (pmLimpio). */
 function pmFormRowsHTML(){
-  const row = (tipo, btn) => `
-    <div class="pm-open-wrap" id="pmBox_${tipo}">
-      <button type="button" class="toggle-row pm-open" style="padding-top:0;" onclick="pmOpen('${tipo}')">
-        <span class="acc-ico green">${icon('boxes')}</span>
-        <span class="acc-txt">
-          <span class="acc-label">${btn}</span>
-          <span class="acc-sub" id="pmSum_${tipo}">${pmCuenta(tipo)}</span>
-        </span>
+  /* Sin títulos, iconos ni explicaciones (lo pidió el usuario): la pregunta directa con su casilla
+     al lado, y "Agregar extras y recomendaciones" como una casilla más del formulario. */
+  return `
+    <label class="pf-chk-row">
+      <span class="pf-opt-lbl">¿Tu producto es un combo?</span>
+      <input id="pfComboOn" class="pm-combo-chk" type="checkbox" ${pfCombo && pfCombo.on ? 'checked' : ''} onchange="pfCombo.on=this.checked">
+    </label>
+    <div class="pm-open-wrap" id="pmBox_mods">
+      <button type="button" class="pm-open" onclick="pmOpen('mods')">
+        <span class="pm-open-txt">Agregar extras y recomendaciones</span>
+        <span class="pm-open-cta" id="pmSum_mods">${pmCuenta('mods')}</span>
         <span class="pm-open-chev">${icon('chevronRight')}</span>
       </button>
     </div>`;
-  return `
-    <div class="section-title">Combo</div>
-    <label class="toggle-row pm-combo-row" style="padding-top:0;">
-      <span class="acc-ico green">${icon('boxes')}</span>
-      <span class="acc-txt">
-        <span class="acc-label">¿Tu producto es un combo?</span>
-        <span class="acc-sub">Se verá la etiqueta "Combo" arriba del nombre.</span>
-      </span>
-      <input id="pfComboOn" class="pm-combo-chk" type="checkbox" ${pfCombo && pfCombo.on ? 'checked' : ''} onchange="pfCombo.on=this.checked">
-    </label>
-    <div class="section-title">Extras y recomendaciones</div>
-    ${row('mods', 'Agregar extras y recomendaciones')}`;
 }
 /* ---------- Pantalla aparte ---------- */
 function pmOpen(tipo){
@@ -16235,7 +16226,6 @@ function openProductForm(productId){
           <input id="pfWholeMin" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="${editing && Number(editing.wholesaleMin) > 0 ? editing.wholesaleMin : ''}">
         </div>
       </div>
-      <div class="field-hint" style="color:var(--ink-soft); margin:0 2px 16px;">Si alguien lleva esa cantidad o más, se cobra solo el precio de mayoreo.</div>
     </div>
     <div class="field">
       <label>Categoría</label>
@@ -16253,17 +16243,11 @@ function openProductForm(productId){
         <input id="pfSku" type="text" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" value="${editing && editing.sku ? escapeHtml(editing.sku) : ''}" onkeydown="if(event.key==='Enter'){ event.preventDefault(); }">
         <button type="button" class="icon-btn" onclick="scanIntoField('pfSku')" title="Escanear con la cámara" aria-label="Escanear con la cámara">${icon('barcode')}</button>
       </div>
-      <div class="field-hint" style="color:var(--ink-soft);">Con esto lo encuentras al escanear o buscar en Nueva venta.</div>
     </div>
 
     ${pmFormRowsHTML()}
-    <div class="section-title">Existencias</div>
-    <div class="toggle-row" style="padding-top:0;">
-      <span class="acc-ico green">${icon('boxes')}</span>
-      <span class="acc-txt">
-        <span class="acc-label">Llevar el conteo</span>
-        <span class="acc-sub" id="pfStockSub">Descuenta lo que vendes, avisa cuando quede poco y bloquea el producto al llegar a 0.</span>
-      </span>
+    <div class="toggle-row pf-opt-row">
+      <span class="acc-txt"><span class="pf-opt-lbl">Llevar el conteo de existencias</span></span>
       <label class="switch">
         <input id="pfStockOn" type="checkbox" ${stockOn ? 'checked' : ''} onchange="toggleStockFields(this.checked)">
         <span class="track"></span>
@@ -16280,16 +16264,10 @@ function openProductForm(productId){
           <input id="pfMinStock" type="number" inputmode="numeric" min="0" step="1" placeholder="2" value="${stockOn ? (editing.minStock == null ? 2 : editing.minStock) : 2}">
         </div>
       </div>
-      <div class="field-hint">Si lo dejas apagado, el producto se vende sin límite (por ejemplo un servicio o algo que preparas al momento).</div>
     </div>
 
-    <div class="section-title">Tamaños / presentaciones</div>
-    <div class="toggle-row" style="padding-top:0;">
-      <span class="acc-ico green">${icon('boxes')}</span>
-      <span class="acc-txt">
-        <span class="acc-label">Vender por tamaño</span>
-        <span class="acc-sub" id="pfSizesSub">Por ejemplo ${su.ex}. Cada tamaño con su propio precio.</span>
-      </span>
+    <div class="toggle-row pf-opt-row">
+      <span class="acc-txt"><span class="pf-opt-lbl">Vender por tamaño</span></span>
       <label class="switch">
         <input id="pfSizesOn" type="checkbox" ${sizesOn ? 'checked' : ''} onchange="toggleSizeFields(this.checked)">
         <span class="track"></span>
@@ -16313,7 +16291,6 @@ function openProductForm(productId){
         </div>
         <button type="button" class="btn ghost block" style="margin-top:2px;" onclick="addSizeRow()">${icon('plus')} Agregar tamaño</button>
       </div>
-      <div class="field-hint" id="pfSizesHint">Cada tamaño tiene su propio precio: ${su.hint}, tú decides cuánto vale cada uno.</div>
     </div>
 
     <button class="btn ${editing ? 'white' : 'primary'} block" style="margin-top:18px;" onclick="saveProductForm('${editing ? editing.id : ''}')">${editing ? 'Guardar cambios' : 'Agregar producto'}</button>
@@ -16439,8 +16416,6 @@ function setSizeUnit(unit){
     if(b) b.classList.toggle('active', k === u);
   });
   /* Todo el apartado cambia a la unidad elegida */
-  const sub = document.getElementById('pfSizesSub');
-  if(sub) sub.textContent = 'Por ejemplo ' + su.ex + '. Cada tamaño con su propio precio.';
   const lbl = document.getElementById('pfSizesLabel');
   if(lbl) lbl.textContent = 'Tamaños y precios (en ' + su.many + ')';
   const hint = document.getElementById('pfSizesHint');
@@ -21979,7 +21954,6 @@ openProductForm = function(productId){
     <div class="field" id="pfDescField">
       <label for="pfDesc">Descripción breve del producto (opcional)</label>
       <textarea id="pfDesc" class="md-textarea" maxlength="200" rows="2">${escapeHtml((p && p.description) || '')}</textarea>
-      <div class="field-hint" style="color:var(--ink-soft);">Se muestra en tu Tienda digital, debajo del nombre.</div>
     </div>`);
 };
 const _mdToggleSizeFields = toggleSizeFields;

@@ -1,5 +1,16 @@
 # Notas para Claude (VendoPlus)
 
+## OPCIONES AVANZADAS DEL PRODUCTO, LIMPIAS (9 dic 2026, lo último) — manda sobre las notas de combo/extras de abajo
+- **Sin explicaciones** (lo pidió el usuario): se quitaron los textos de ayuda de Descripción, mayoreo, código,
+  existencias y tamaños, y las subtítulos de cada renglón (`pfStockSub`, `pfSizesSub` ya no existen).
+- **Sin iconos de 3 cuadritos ni títulos en negritas** ("Combo", "Extras y recomendaciones", "Existencias",
+  "Tamaños / presentaciones" se borraron). Pregunta directa con letra `.pf-opt-lbl` (13.5/500 gris, como
+  los títulos de las casillas).
+- **"¿Tu producto es un combo?" con la casilla JUSTO AL LADO** de la pregunta (`.pf-chk-row`).
+- **"Agregar extras y recomendaciones" se ve como una casilla** (borde y esquinas de los inputs, `.pm-open`),
+  con lo que ya tiene en gris a la derecha ("1 opción · 4 extras", vacío si nada) y la flechita.
+- "Llevar el conteo de existencias" y "Vender por tamaño" siguen largos con su apagador (`.pf-opt-row`).
+
 ## SIN EJEMPLOS EN LAS CASILLAS (9 dic 2026, lo último)
 - El usuario pidió quitar TODOS los ejemplos de las casillas en toda la app (PC, celular, Tienda digital,
   Comandas, Apps, escáner IA, robot): nada de "Ej. …", nombres, teléfonos, correos, direcciones, RFC,
