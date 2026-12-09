@@ -1,5 +1,10 @@
 # Notas para Claude (VendoPlus)
 
+## CAMPANA DE NOTIFICACIONES TAMBIÉN EN CELULAR (9 dic 2026, lo último)
+- `#vpBell` se ve en celular junto al usuario (40px, puntito rojo) y abre `#vpNotifPop` como ventanita
+  a lo ancho justo debajo de la campana (`vpNotifToggle` pone su `top`). Los renglones `.vp-nt*` ya no son
+  solo de PC. `puntito()` corre en PC y celular. Lo pidió el usuario.
+
 ## CLIENTES E HISTORIAL EN PC: SIN CONTORNO, CRECEN CON EL MOUSE (9 dic 2026, lo último)
 - Con mouse (`vp-hover-css`): los renglones (`#view .sale-row`, también los de Clientes) y los filtros
   `.mdi-tabs` van SIN contorno gris; al pasar el mouse crecen (renglón 1.015 + sombrita, filtro 1.06),

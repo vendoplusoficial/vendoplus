@@ -6538,11 +6538,14 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
   /* Notificaciones */
   .vp-notif-pop{ top:calc(var(--topbar-h, 96px) - 8px); right:var(--pc-side); width:400px; max-height:calc(70dvh / var(--z,1)); overflow-y:auto; scrollbar-width:none; padding:8px; }
   .vp-notif-pop::-webkit-scrollbar{ display:none; }
+}
+
+/* Avisos de la campana: mismos renglones en PC y celular */
   .vp-nt-head{ display:flex; align-items:center; justify-content:space-between; padding:10px 12px 8px; }
   .vp-nt-head b{ font-size:17px; font-weight:800; color:var(--c-ink); }
   .vp-nt-head span{ font-size:13px; font-weight:500; color:#6B7280; }
   .vp-nt{ display:flex; align-items:center; gap:12px; width:100%; padding:12px; border:0; border-radius:14px; background:none; cursor:pointer; text-align:left; font:inherit; color:inherit; }
-  .vp-nt:hover{ background:#F8F9FB; }
+@media (hover:hover){ .vp-nt:hover{ background:#F8F9FB; } }
   .vp-nt-ico{ flex:none; width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; background:#F1F3F5; color:#1F2937; }
   .vp-nt-ico svg{ width:21px; height:21px; }
   .vp-nt-ico.warn{ background:var(--warning-bg); color:var(--warning); }
@@ -6556,7 +6559,6 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
   .vp-nt-empty .vp-nt-ico{ width:52px; height:52px; border-radius:50%; }
   .vp-nt-empty b{ font-size:16px; font-weight:600; color:var(--c-ink); }
   .vp-nt-empty small{ font-size:13.5px; color:#6B7280; }
-}
 
 /* ===== CELULAR COMO PC (8 dic 2026): sin menú de abajo; cuadritos a la izquierda,
    ruedita (Ajustes) a la derecha, arriba "VendoPlus | Sección" y aire a los lados.
@@ -6617,6 +6619,19 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
   .vp-apps-pop{ display:flex; flex-direction:column; position:fixed; inset:0; z-index:70; background:#fff; overflow-y:auto;
     padding:calc(18px + env(safe-area-inset-top)) var(--cel-side) calc(30px + env(safe-area-inset-bottom)); }
   .vp-apps-pop[hidden]{ display:none; }
+  /* Campana de notificaciones también en celular (lo pidió el usuario), junto al usuario */
+  .topbar .vp-bell{ display:flex; flex:none; position:relative; width:40px; height:40px; margin-right:6px; align-items:center; justify-content:center;
+    border:0; border-radius:12px; background:none; color:#16213E; cursor:pointer; padding:0; -webkit-tap-highlight-color:transparent; }
+  .topbar .vp-bell:active{ transform:scale(.92); }
+  .topbar .vp-bell svg{ width:25px; height:25px; }
+  .vp-bell-dot{ position:absolute; top:7px; right:8px; width:9px; height:9px; border-radius:50%; background:#EF4444; box-shadow:0 0 0 2px #fff; }
+  .vp-bell-dot[hidden]{ display:none; }
+  body.auth-open .topbar .vp-bell, body.dm-mode .topbar .vp-bell{ display:none !important; }
+  .vp-notif-pop{ display:block; position:fixed; z-index:62; left:14px; right:14px; top:calc(64px + env(safe-area-inset-top));
+    max-height:70dvh; overflow-y:auto; scrollbar-width:none; padding:6px; background:#fff; border:1px solid #EEF0F3; border-radius:18px;
+    box-shadow:0 4px 14px rgba(17,24,39,.06), 0 24px 60px -16px rgba(17,24,39,.22); }
+  .vp-notif-pop[hidden]{ display:none; }
+  .vp-notif-pop::-webkit-scrollbar{ display:none; }
   .vp-apps-x{ position:absolute; top:calc(18px + env(safe-area-inset-top)); right:var(--cel-side); width:44px; height:44px; border:1px solid #EEF0F3; border-radius:50%;
     background:#fff; color:#16213E; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
   .vp-apps-x svg{ width:19px; height:19px; }
@@ -34225,7 +34240,7 @@ printTicket = function(venta){
   }
   function puntito(){
     var d = document.querySelector('#vpBell .vp-bell-dot');
-    if(!d || !mqPC.matches) return;
+    if(!d || !(mqPC.matches || window.matchMedia('(max-width:699px)').matches)) return;
     var hay = lista().length > 0;
     if(d.hidden === hay) d.hidden = !hay;
   }
@@ -34236,6 +34251,9 @@ printTicket = function(venta){
     vpPopsClose();
     if(!abrir) return;
     pop.innerHTML = notifHTML();
+    /* Celular: la ventanita sale justo debajo de la campana */
+    if(!mqPC.matches){ try{ var rb = $('vpBell').getBoundingClientRect(); pop.style.top = Math.round(rb.bottom + 8) + 'px'; }catch(e){} }
+    else pop.style.top = '';
     pop.hidden = false;
     $('vpBell').classList.add('is-open');
   };
