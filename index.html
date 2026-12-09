@@ -2599,8 +2599,9 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     padding:8px 11px; font-size:12.5px; font-weight:700; color:var(--ink-soft); display:inline-flex; gap:5px; align-items:center;
   }
   .mdi-tabs button span{ background:var(--surface-alt); color:var(--ink); font-size:11px; font-weight:800; border-radius:var(--radius-btn); padding:1px 7px; }
-  .mdi-tabs button.active, .mdi-tabs button.active:hover{ background:#E5FAEC !important; color:#0FA84C !important; border-color:#16C15B !important; box-shadow:none !important; }
-  .mdi-tabs button.active span{ background:#16C15B !important; color:#fff !important; }
+  /* Lo elegido SIN color (lo pidió el usuario): solo se ve más grande */
+  .mdi-tabs button.active, .mdi-tabs button.active:hover{ background:var(--surface) !important; color:var(--ink) !important; border-color:var(--border) !important; box-shadow:none !important; font-size:14.5px !important; padding:9px 14px !important; }
+  .mdi-tabs button.active span{ background:var(--surface-alt) !important; color:var(--ink) !important; font-size:12px; }
   .mdi-tabs button span.alert{ min-width:19px; text-align:center; font-size:11px; padding:1px 6px; box-shadow:0 0 0 2px rgba(225,89,76,.18); }
   .mdi-tabs button span.alert.red{ background:var(--accent-2); color:#fff; }
   .mdi-tabs button.active span.alert.red{ background:var(--accent-2); color:#fff; }
@@ -2989,6 +2990,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     .mdi-today b{ font-size:15px; }
     .mdi-tabs{ margin:0 0 10px; padding:2px 0; }
     .mdi-tabs button{ padding:6px 11px; font-size:12px; }
+    .mdi-tabs{ align-items:center; }
     .mdi-list{ grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:10px; }
     .mdi-card{ padding:14px 16px; gap:5px; }
     .mdi-empty{ padding:110px 20px; }

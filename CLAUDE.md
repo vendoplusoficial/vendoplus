@@ -1,9 +1,9 @@
 # Notas para Claude (VendoPlus)
 
-## FILTROS "Todos / Con deuda" EN VERDE (9 dic 2026, lo último)
-- Las pastillas `.mdi-tabs` (Clientes: Todos / Con deuda; Existencias: Todos / Por surtir) elegidas van
-  verde clarito `#E5FAEC`, contorno `#16C15B` y letra `#0FA84C`, numerito verde con letra blanca. PC y
-  celular. Nada de azul marino ni azul (lo pidió el usuario).
+## FILTROS "Todos / Con deuda" SIN COLOR (9 dic 2026, lo último)
+- Las pastillas `.mdi-tabs` (Clientes: Todos / Con deuda; Existencias: Todos / Por surtir): la elegida
+  NO lleva color (ni azul marino, ni azul, ni verde): mismo fondo blanco y borde gris, letra `--ink` y
+  solo se ve MÁS GRANDE (14.5px, más relleno). PC y celular. Lo pidió el usuario.
 
 ## HORARIO: SOLO SEMANAL Y FESTIVOS (9 dic 2026, lo último) — manda sobre la nota de las 3 pestañas
 - Se quitó la pestaña **"Cerrar por fechas"** (y `bizCierreAgregar` / `bizCierreBorrar`; `HRS_TABS` = semana,
