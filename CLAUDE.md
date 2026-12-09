@@ -12,7 +12,7 @@
   sigue el de "Elige a quién le fías".
 - "Total a cobrar" (PC) SIN fondo gris ni contorno (`.pay2 .p2-l1 .p2-due`).
 - Método de pago y Tipo de servicio: lo elegido lleva el **contorno VERDE `#16C15B` delgado (1px)** (antes azul), fondo
-  blanco; los billetes rápidos de Efectivo recibido (Exacto, $…) NO se marcan (`.quick-cash .filter-chip.active`) (`.pay2 .opt-card.active`). Se probó la bolita verde y el usuario pidió regresar al contorno. PC y celular.
+  verde clarito `#E5FAEC` y letra `#0FA84C` (lo pidió el usuario); los billetes rápidos de Efectivo recibido (Exacto, $…) NO se marcan (`.quick-cash .filter-chip.active`) (`.pay2 .opt-card.active`). Se probó la bolita verde y el usuario pidió regresar al contorno. PC y celular.
 - Tipo de servicio del mismo tamaño que Método de pago: 4 por fila en ≥700px (`vendo-mesas.css`).
 
 ## "VENTA REALIZADA": TARJETA COMO SIEMPRE, NUEVA VENTA VERDE, SIN MENSAJITO (9 dic 2026, lo último)
