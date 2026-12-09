@@ -1,5 +1,10 @@
 # Notas para Claude (VendoPlus)
 
+## CLIENTES E HISTORIAL EN PC: SIN CONTORNO, CRECEN CON EL MOUSE (9 dic 2026, lo último)
+- Con mouse (`vp-hover-css`): los renglones (`#view .sale-row`, también los de Clientes) y los filtros
+  `.mdi-tabs` van SIN contorno gris; al pasar el mouse crecen (renglón 1.015 + sombrita, filtro 1.06),
+  como los cuadros de Secciones. Lo pidió el usuario. En celular no cambia.
+
 ## GANANCIA NEGATIVA CON PROMOCIONES (9 dic 2026, lo último)
 - `computeProfit` restaba TODO el `orderDiscount` (descuento + promoción) aunque los productos no tuvieran
   precio de producción: con un 2x1 de papas sin costo salía la ganancia en negativo ("perdí ganancia").

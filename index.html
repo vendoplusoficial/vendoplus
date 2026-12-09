@@ -2592,7 +2592,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .mdi-today b{ display:block; font-size:17px; font-weight:800; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .mdi-today b.warn{ color:var(--accent-2); }
   .mdi-today small{ display:block; font-size:10.5px; color:var(--ink-soft); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .mdi-tabs{ display:flex; gap:6px; overflow-x:auto; margin:0 -18px 12px; padding:2px 18px; }
+  .mdi-tabs{ display:flex; gap:6px; overflow-x:auto; margin:0 -18px 12px; padding:4px 18px; }
   .mdi-tabs::-webkit-scrollbar{ display:none; }
   .mdi-tabs button{
     flex:0 0 auto; border:1.5px solid var(--border); background:var(--surface); border-radius:var(--radius-btn);
@@ -6156,6 +6156,11 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
   body .vp-dock-btn:hover{ transform:scale(1.12); box-shadow:0 10px 28px rgba(17,24,39,.14); }
   body .vp-app:hover{ transform:scale(1.06); box-shadow:0 12px 30px rgba(17,24,39,.10); }
   body .product-card:not(.is-out):hover{ transform:scale(1.03); box-shadow:0 12px 28px rgba(17,24,39,.10); }
+  /* Clientes e Historial (lo pidió el usuario): renglones y filtros SIN contorno gris; al pasar el mouse crecen */
+  body #view .sale-row, body #view .mdi-tabs button{ border-color:transparent !important; transition:transform 280ms cubic-bezier(.2,.8,.2,1), box-shadow 280ms cubic-bezier(.2,.8,.2,1); }
+  body #view .sale-row:hover{ transform:scale(1.015); box-shadow:0 12px 30px rgba(17,24,39,.10); }
+  body #view .mdi-tabs button:hover{ transform:scale(1.06); }
+  body #view .sale-row:active, body #view .mdi-tabs button:active{ transform:scale(.99); transition-duration:120ms; }
   body .btn:not(:disabled):active, body .chip:active, body .tool-btn:active, body .vp-dock-btn:active,
   body .vp-app:active, body .product-card:active, body .vp-bell:active, body .avatar-btn:active,
   body .vp-back:active, body .icon-btn:active, body .opt-card:active{ transform:scale(.97); transition-duration:120ms; }
