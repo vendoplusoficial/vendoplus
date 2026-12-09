@@ -4700,8 +4700,6 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .vp-done-actions{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:18px; }
 .vp-done-actions .btn{ height:48px; border-radius:12px; font-size:15px; padding:0; }
 .vp-done-actions .btn.primary{ grid-column:1 / -1; border-radius:var(--radius-btn); box-shadow:var(--elev-1); }
-/* "Nueva venta" va VERDE (como la palomita), no azul */
-.vp-done-actions .btn.primary, .vp-done-actions .btn.primary:hover, .vp-done-actions .btn.primary:active{ background:#16C15B; border-color:#16C15B; color:#fff; }
 @keyframes vpPop{ from{ transform:scale(.4); opacity:0; } to{ transform:scale(1); opacity:1; } }
 /* Confeti de "Venta realizada" (lo pidió el usuario de regreso, 2 dic 2026).
    Va con translate() normal, sin will-change ni translate3d (el brinquito de iPhone). */
@@ -13653,8 +13651,8 @@ function showTicket(sale, opts){
       <button class="btn ghost" onclick="sendTicketWhatsApp('${sale.id}')">${icon('whatsapp')} WhatsApp</button>
       ${opts.fromCheckout
         ? (saleFromMenu(sale)
-            ? `<button class="btn primary block" onclick="closeModal(); afterSaleMenu();">${icon('mobile')} Regresar a la Tienda digital</button>`
-            : `<button class="btn primary block" onclick="closeModal(); afterSaleNew();">${icon('plus')} Nueva venta</button>`)
+            ? `<button class="btn primary cobrar block" onclick="closeModal(); afterSaleMenu();">${icon('mobile')} Regresar a la Tienda digital</button>`
+            : `<button class="btn primary cobrar block" onclick="closeModal(); afterSaleNew();">${icon('plus')} Nueva venta</button>`)
         : `<button class="btn dark block" onclick="closeModal(); render();">Cerrar</button>`}
     </div>
   `;
@@ -33735,8 +33733,8 @@ if(window.VendoNative && window.VendoApp && !window.__vpAppLoaded){ document.wri
         '<button class="btn ghost" onclick="printTicket(\''+sale.id+'\')">'+icon('print')+' Imprimir</button>'+
         '<button class="btn ghost" onclick="sendTicketWhatsApp(\''+sale.id+'\')">'+icon('whatsapp')+' WhatsApp</button>'+
         (saleFromMenu(sale)
-          ? '<button class="btn primary block" onclick="closeModal(); afterSaleMenu();">'+icon('mobile')+' Regresar a la Tienda digital</button>'
-          : '<button class="btn primary block" onclick="closeModal(); afterSaleNew();">'+icon('plus')+' Nueva venta</button>')+
+          ? '<button class="btn primary cobrar block" onclick="closeModal(); afterSaleMenu();">'+icon('mobile')+' Regresar a la Tienda digital</button>'
+          : '<button class="btn primary cobrar block" onclick="closeModal(); afterSaleNew();">'+icon('plus')+' Nueva venta</button>')+
       '</div>';
   };
   var MORE=[['stats','chart','Estadísticas'],['customers','users','Clientes y crédito'],['cash','cashbox','Caja y corte'],['account','person','Mi cuenta']];

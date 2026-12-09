@@ -2,7 +2,7 @@
 
 ## "VENTA REALIZADA": TARJETA COMO SIEMPRE, NUEVA VENTA VERDE, SIN MENSAJITO (9 dic 2026, lo último)
 - Se probó a pantalla completa en PC y **el usuario pidió regresarla** a la tarjeta de siempre. No la cambies.
-- **"Nueva venta" VERDE `#16C15B`** (`.vp-done-actions .btn.primary`), no azul.
+- **"Nueva venta" VERDE `#16C15B`**: el botón lleva la clase `.cobrar` (verde con `!important`), no azul.
 - **Sin el aviso "Venta N cobrada"** al cobrar (`confirmarCobro`); "Pedido … cobrado" solo sale cuando el cobro
   fue automático (sin pantalla, `soloAviso`).
 
