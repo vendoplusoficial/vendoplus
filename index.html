@@ -15966,18 +15966,18 @@ function pmPrevHTML(){
       const sel = pmSel.g[g.id];
       const opts = g.opts.filter(o => String(o.name || '').trim());
       if(!opts.length) return;
-      secs += `<div class="dmo-sec"><div class="dmo-h"><b>Elige una opción</b><small>Elige 1</small></div><div class="dmo-rs">${opts.map(o => {
+      secs += `<div class="dmo-sec" data-k="g"><div class="dmo-h"><b>Elige una opción</b><small>Elige 1</small></div><div class="dmo-rs">${opts.map(o => {
         const on = sel === o.id; if(on) extra += Number(o.price) || 0;
         return `<button type="button" class="dmo-r ${on ? 'on' : ''}" onclick="pmSel.g['${g.id}']=${on ? 'null' : `'${o.id}'`}; pmPrevPaint();"><span class="dmo-r-dot"></span><span class="dmo-r-n">${escapeHtml(o.name)}</span><span class="dmo-r-p">${Number(o.price) > 0 ? '+' + formatMoney(Number(o.price)) : ''}</span></button>`;
       }).join('')}</div></div>`;
     });
     const ex = pfMods.extras.map(x => ({ x, p:pmProd(x.pid) })).filter(e => e.p);
-    if(ex.length) secs += `<div class="dmo-sec"><div class="dmo-h"><b>Extras</b><small>Agrega los que quieras</small></div><div class="dmo-grid">${ex.map(({ x, p }) => {
+    if(ex.length) secs += `<div class="dmo-sec" data-k="x"><div class="dmo-h"><b>Extras</b><small>Agrega los que quieras</small></div><div class="dmo-grid">${ex.map(({ x, p }) => {
       const n = Number(pmSel.x[x.id]) || 0; extra += n * (Number(x.price) || 0);
       return pmTileHTML(p.image, p.name, '+' + formatMoney(Number(x.price) || 0), n, 'x', x.id);
     }).join('')}</div></div>`;
     const rs = pfMods.recos.map(pmProd).filter(Boolean);
-    if(rs.length) secs += `<div class="dmo-sec"><div class="dmo-h"><b>Te recomendamos</b><small>Para acompañar</small></div><div class="dmo-grid">${rs.map(p => {
+    if(rs.length) secs += `<div class="dmo-sec" data-k="r"><div class="dmo-h"><b>Te recomendamos</b><small>Para acompañar</small></div><div class="dmo-grid">${rs.map(p => {
       const n = Number(pmSel.r[p.id]) || 0; recos += n * (Number(p.price) || 0);
       return pmTileHTML(p.image, p.name, formatMoney(p.price), n, 'r', p.id);
     }).join('')}</div></div>`;
@@ -16015,9 +16015,18 @@ function pmToggle(clave, pid){
     else { const p = pmProd(pid); l.push({ id:pmNuevoId(), pid, price:clave === 'x' && p ? (Number(p.price) || '') : '' }); }
   }
   const btn = document.querySelector(`#pmFull .pme-pick[data-k="${clave}"] .prm-pick-row[data-id="${pid}"]`);
-  if(btn) btn.classList.toggle('on', pmTiene(clave, pid));
+  const puesto = pmTiene(clave, pid);
+  if(btn) btn.classList.toggle('on', puesto);
   pmLadoPaint();
   pmPrevPaint();
+  if(puesto) pmPrevVer(clave);
+}
+/* Al agregar algo, la vista previa se desliza sola hasta lo nuevo (lo pidió el usuario) */
+function pmPrevVer(k){
+  const sec = document.querySelector(`#pmPrev .dmo-sec[data-k="${k}"]`); if(!sec) return;
+  const items = sec.querySelectorAll('.dmo-r, .dmo-t'), el = items[items.length - 1] || sec;
+  let suave = true; try{ suave = !prefersLessMotion(); }catch(e){}
+  requestAnimationFrame(() => { try{ el.scrollIntoView({ block:'center', inline:'nearest', behavior:suave ? 'smooth' : 'auto' }); }catch(e){} });
 }
 function pmAbrirLista(clave){ pmPick = clave; pmPickQ = ''; pmPaint(); const i = document.querySelector('#pmFull .pme-pick input'); if(i){ try{ i.focus({ preventScroll:true }); }catch(e){} } }
 function pmPickerHTML(clave){
@@ -16084,7 +16093,7 @@ function pmOpcAgregar(){
   if(!grp){ grp = { id:pmNuevoId(), name:'Elige una opción', opts:[] }; pfMods.groups.push(grp); }
   grp.opts.push({ id:pmNuevoId(), name:nom, price:pr && Number(pr.value) > 0 ? pr.value : '' });
   n.value = ''; if(pr) pr.value = ''; n.focus();
-  pmLadoPaint(); pmPrevPaint();
+  pmLadoPaint(); pmPrevPaint(); pmPrevVer('g');
 }
 function pmModsLadoHTML(){
   const m = pfMods;
