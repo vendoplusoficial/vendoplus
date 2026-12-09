@@ -5,6 +5,8 @@
   festivos). Los `closures` que ya existían siguen contando hasta que pasan (`bizCierreEn`).
 - **Sin cuadros a la derecha**: ni "Tu horario" / "Abierto ahora" (semanal) ni "¿Cómo funciona?" (festivos);
   `.hrs-side` se borró y `.hrs-wrap` es de una columna.
+- **Al cambiar de pestaña en Horario** todo el contenido se desliza JUNTO de lado (48px, 340 ms); sin los
+  renglones entrando uno por uno (eso sigue solo en Promociones). En `promoInk` (`hrs`).
 
 ## PANTALLAS DE USUARIO EN PC (9 dic 2026, lo último)
 - Nuevo usuario, Nuevo mesero/cocinero/cajero (Comandas), Editar usuario, Usuario y Permisos (`.cmf`, van
