@@ -24,17 +24,18 @@
   `promoArt`: etiqueta azul 2x1, dos monedas doradas, tiendita con toldo azul y bolsa café, las
   dos últimas con el sello verde de % (`promoPct`) y rayitas verdes (`promoChispa`). Van SIN el
   círculo azul de fondo (76px en PC, 58px en celular, 50px en las listas).
-- **Crear / editar promoción = PANTALLA COMPLETA** (9 dic 2026, `promoFormPaint`, `sheetClass:'prm-fs'`).
-  El usuario dijo que la primera versión se veía "chafona"; quedó así:
-  · **PC:** fondo gris claro, contenido CENTRADO (máx. 1160px). Izquierda: tarjetas blancas
-    **Datos de la promoción**, **Vigencia** (fechas lado a lado) y **Productos** (buscador
-    `promoBuscar` + lista con rayitas). Derecha: tarjeta pegajosa **Vista previa** ("Así la verán tus
-    clientes en tu Tienda digital", `promoPrevHTML`/`promoPrevPaint`): aviso de la promo con el
-    color de su tienda (`mdPalette`) y hasta 4 productos en 2 columnas con la pastilla 2x1 / -N% y el
-    precio tachado, más "y N productos más". **Sin dibujo de celular** (no lo quiere). Sin barra de scroll.
-  · **Celular:** sin vista previa; las secciones van sin tarjeta, separadas por una rayita.
-  · **Al elegir un producto SOLO se llena la bolita azul** (`.prm-pick-chk`): el renglón NO cambia
-    de contorno ni de fondo (PC y celular). Cancelar y Crear abajo a la derecha.
+- **Crear / editar promoción = MISMO DISEÑO QUE AGREGAR / EDITAR PRODUCTO** (9 dic 2026, lo
+  último; el usuario rechazó dos diseños propios por "chafones"). `promoFormPaint` arma la hoja con
+  las mismas clases del formulario de producto: `vp-pf` (celular: "←" en cuadrito, título grande,
+  campos y el botón verde en pastilla "+ | Crear promoción") y en PC además `vp-pf-pc` con
+  `.pfpc-left` / `.pfpc-right` / `.pfpc-foot` / `.pfpc-two` (izquierda la tarjeta `.pfpc-card`,
+  derecha los campos, abajo Cancelar + "Crear promoción"). La tarjeta de la izquierda
+  (`promoPrevHTML`, solo PC) lleva el dibujo de la promo sobre el color de la Tienda digital
+  (`mdPalette`), pastilla, nombre, descuento, vigencia y hasta 4 productos con el precio tachado;
+  abajo "Así la verán tus clientes en tu Tienda digital." **En celular no hay vista previa.**
+  Si cambias el formulario de producto, esto lo sigue solo (comparten CSS).
+  Productos: buscador (`promoBuscar`) y lista con rayitas; **al elegir SOLO se llena la bolita
+  azul** (`.prm-pick-chk`), el renglón no cambia de contorno ni de fondo.
 
 ## PORTADAS DE PREMIUM SIN SALTO NI RECORTE + BOTONES DE ACTIVAR AZULES (8 dic 2026)
 - **Sin salto:** `fitCm` (vendo-comandas.js) mide como si `#view` ya hubiera terminado su entrada
