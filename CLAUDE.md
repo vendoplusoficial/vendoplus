@@ -1,5 +1,12 @@
 # Notas para Claude (VendoPlus)
 
+## EXTRAS, EXISTENCIAS Y TAMAÑO CON SU DISEÑO ORIGINAL (9 dic 2026, lo último)
+- "Agregar extras y recomendaciones", "Llevar el conteo de existencias" y "Vender por tamaño" regresaron
+  a su renglón ORIGINAL (lo pidió el usuario): `toggle-row` + `acc-ico green` (icono `boxes`) +
+  `acc-label` + `acc-sub` (extras: lo que tiene o "Todavía no agregas nada"; existencias: "Descuenta lo
+  que vendes…"; tamaño: "Cada tamaño con su propio precio.", sin el "Por ejemplo"). A todo lo ancho.
+  Manda sobre la nota de "Opciones avanzadas limpias" SOLO para esos 3 (el combo sigue igual).
+
 ## LAS PROMOCIONES YA SE COBRAN (9 dic 2026, lo último) — manda sobre "todavía NO se cobra/aplica"
 - Motor único `promoCalc(lines, ymd, list)` (junto a `promosList`): por producto la MEJOR de sus promos
   (2x1/3x2 = de cada 2 o 3 piezas enteras la más barata gratis; o % en productos) y luego, sobre lo que
@@ -11,9 +18,11 @@
 - **Tienda digital**: se publican en `promos` (`promosPublicas`, `mesa_promos` entra en `DMR_KEYS`);
   `mdTotals(lines, o)` las aplica en el carrito, el resumen, el WhatsApp y del lado del negocio (con la
   fecha del pedido). Al cobrar el pedido en la caja pasa por `computeTotals`: mismo descuento.
-- **Excepción: pago con tarjeta EN LÍNEA al mandar el pedido** (`stripeCheckout`): el servidor
-  (`submit_menu_order`, Supabase, no se tocó) cobra sin promociones, así que ahí no se aplican
-  (`mdSinPromo`, `checkout.sinPromo`). Para que también ahí cuente hay que cambiar esa función.
+- **Con tarjeta en línea TAMBIÉN** (el usuario pidió tocar Supabase para esto, 9 dic): la función
+  `vendo_promo_desc(promos, lines, día)` (mismas reglas que `promoCalc`, día de America/Mexico_City)
+  y `submit_menu_order` resta `v_promo` al cobro (`v_charge`), guarda `promoDisc` en el pedido y lo
+  regresa como `promo`. Si cambias `promoCalc`, cambia también `vendo_promo_desc`. Solo los pedidos
+  pagados en línea de antes (sin `promoDisc`) van sin promoción (`mdSinPromo`, `checkout.sinPromo`).
 
 ## PROMOCIONES Y CLIENTES (9 dic 2026)
 - **Sin "¡Nuevo!"** en la tarjeta de Promo 2x1 y 3x2 (se borró `nuevo` y `.prm-badge`).

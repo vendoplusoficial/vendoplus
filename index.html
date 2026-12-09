@@ -6154,11 +6154,10 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 </style>
 <style id="vp-mods-css">
 /* Extras, recomendaciones y combos del producto (pmOpen) */
-.pm-open-wrap{ margin:0 0 14px; max-width:440px; }
-/* "Agregar extras y recomendaciones" se ve como una casilla del formulario */
-.pm-open{ width:100%; display:flex; align-items:center; gap:10px; min-height:46px; padding:12px 14px; background:var(--surface,#fff); border:1px solid var(--c-silver,#E5E7EB); border-radius:var(--r-md,10px); text-align:left; font:inherit; font-size:14px; color:var(--ink); cursor:pointer; -webkit-tap-highlight-color:transparent; }
-.pm-open-txt{ flex:1; min-width:0; font-weight:600; color:var(--ink); }
-.pm-open-cta{ flex:none; font-size:12.5px; font-weight:400; color:#9CA3AF; }
+.pm-open-wrap{ margin:0 0 6px; }
+/* El acceso es igual que el renglón de Existencias (toggle-row + acc-ico), con flechita en vez de apagador */
+.pm-open{ width:100%; background:transparent; border:0; border-radius:0; text-align:left; font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.pm-open .acc-txt{ flex:1; min-width:0; }
 .pm-open-chev{ flex:none; display:grid; place-items:center; color:#9CA3AF; }
 .pm-open-chev svg{ width:18px; height:18px; }
 /* Mientras está abierta, el formulario de atrás se esconde: en iPhone se asomaba su "Guardar cambios" */
@@ -6269,7 +6268,6 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 .pf-chk-row{ display:flex; align-items:center; gap:12px; margin:4px 0 16px; cursor:pointer; }
 /* Negrita suave (600), no tan pronunciada; renglones de máx. 440px (lo pidió el usuario) */
 .pf-opt-lbl{ font-size:14px; font-weight:600; color:var(--ink); }
-.pf-opt-row{ padding:12px 0 !important; max-width:440px; }
 .pm-combo-chk{ -webkit-appearance:none; appearance:none; flex:none; width:24px; height:24px; margin:0; border:1.5px solid #C4C9D2; border-radius:7px; background:#fff no-repeat center / 15px 15px; cursor:pointer; transition:background-color .15s ease, border-color .15s ease; }
 .pm-combo-chk:checked{ background-color:#1A73E8; border-color:#1A73E8; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4.2 4.2L18.5 7.8'/%3E%3C/svg%3E"); }
 .pm-combo-chk:focus, .pm-combo-chk:focus-visible{ outline:none; box-shadow:none; }
@@ -15982,7 +15980,7 @@ function pmCuenta(tipo){
   if(pfMods.groups.length) p.push(pfMods.groups.length + ' opci' + (pfMods.groups.length === 1 ? 'ón' : 'ones'));
   if(pfMods.extras.length) p.push(pfMods.extras.length + ' extra' + (pfMods.extras.length === 1 ? '' : 's'));
   if(pfMods.recos.length) p.push(pfMods.recos.length + ' recomendaci' + (pfMods.recos.length === 1 ? 'ón' : 'ones'));
-  return p.length ? p.join(' · ') : '';
+  return p.length ? p.join(' · ') : 'Todavía no agregas nada';
 }
 /* Combo: apagador "¿Tu producto es un combo?" (solo pone la etiqueta "Combo", no se arma nada).
    Extras: botón siempre a la vista; se activa solo en cuanto tiene algo adentro (pmLimpio). */
@@ -15995,9 +15993,12 @@ function pmFormRowsHTML(){
       <input id="pfComboOn" class="pm-combo-chk" type="checkbox" ${pfCombo && pfCombo.on ? 'checked' : ''} onchange="pfCombo.on=this.checked">
     </label>
     <div class="pm-open-wrap" id="pmBox_mods">
-      <button type="button" class="pm-open" onclick="pmOpen('mods')">
-        <span class="pm-open-txt">Agregar extras y recomendaciones</span>
-        <span class="pm-open-cta" id="pmSum_mods">${pmCuenta('mods')}</span>
+      <button type="button" class="toggle-row pm-open" onclick="pmOpen('mods')">
+        <span class="acc-ico green">${icon('boxes')}</span>
+        <span class="acc-txt">
+          <span class="acc-label">Agregar extras y recomendaciones</span>
+          <span class="acc-sub" id="pmSum_mods">${pmCuenta('mods')}</span>
+        </span>
         <span class="pm-open-chev">${icon('chevronRight')}</span>
       </button>
     </div>`;
@@ -16323,8 +16324,12 @@ function openProductForm(productId){
     </div>
 
     ${pmFormRowsHTML()}
-    <div class="toggle-row pf-opt-row">
-      <span class="acc-txt"><span class="pf-opt-lbl">Llevar el conteo de existencias</span></span>
+    <div class="toggle-row">
+      <span class="acc-ico green">${icon('boxes')}</span>
+      <span class="acc-txt">
+        <span class="acc-label">Llevar el conteo de existencias</span>
+        <span class="acc-sub" id="pfStockSub">Descuenta lo que vendes, avisa cuando quede poco y bloquea el producto al llegar a 0.</span>
+      </span>
       <label class="switch">
         <input id="pfStockOn" type="checkbox" ${stockOn ? 'checked' : ''} onchange="toggleStockFields(this.checked)">
         <span class="track"></span>
@@ -16343,8 +16348,12 @@ function openProductForm(productId){
       </div>
     </div>
 
-    <div class="toggle-row pf-opt-row">
-      <span class="acc-txt"><span class="pf-opt-lbl">Vender por tamaño</span></span>
+    <div class="toggle-row">
+      <span class="acc-ico green">${icon('boxes')}</span>
+      <span class="acc-txt">
+        <span class="acc-label">Vender por tamaño</span>
+        <span class="acc-sub">Cada tamaño con su propio precio.</span>
+      </span>
       <label class="switch">
         <input id="pfSizesOn" type="checkbox" ${sizesOn ? 'checked' : ''} onchange="toggleSizeFields(this.checked)">
         <span class="track"></span>
@@ -21588,11 +21597,10 @@ function mdWhatsappLabel(){
 
 /* Totales de un pedido de la Tienda digital, CON las promociones vigentes.
    o = el pedido (para usar su fecha); sin o es el carrito del cliente.
-   Lo que se paga en línea al mandar el pedido (stripeCheckout) lo cobra el servidor sin
-   promociones, así que ahí no se aplican (si no, no cuadraría con lo cobrado). */
+   Con tarjeta en línea el servidor (submit_menu_order → vendo_promo_desc) también resta las
+   promociones. Solo los pedidos pagados en línea de ANTES de eso (sin promoDisc) van sin promoción. */
 function mdSinPromo(o){
-  if(o) return !!(o.stripeCheckout || o.mpCheckout);
-  try{ return !!(document.body && document.body.classList.contains('dm-mode') && dmCoState().pay && dmPaysOnline()); }catch(e){ return false; }
+  return !!(o && (o.stripeCheckout || o.mpCheckout) && typeof o.promoDisc !== 'number');
 }
 function mdTotals(lines, o){
   lines = lines || [];
@@ -31490,7 +31498,8 @@ function mdiFromCloud(row){
       lines: lines.map(l => Object.assign({}, l)),
       status:'nuevo', service:customer.service || 'llevar', payment:customer.payment || 'efectivo', online:true,
       autoDelivery:d.autoDelivery === true, deliveryFee:d.autoDelivery === true ? d.deliveryFee : undefined,
-      stripeCheckout:d.stripeCheckout === true     /* el cliente paga con tarjeta desde el menú */
+      stripeCheckout:d.stripeCheckout === true,    /* el cliente paga con tarjeta desde el menú */
+      promoDisc:typeof d.promoDisc === 'number' ? d.promoDisc : undefined,   /* lo que el servidor descontó de promociones */
     };
   }catch(e){ return null; }
 }
