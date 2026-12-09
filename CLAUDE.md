@@ -20,6 +20,10 @@
   todo, en productos) con botón azul "Elige esta promoción" → hoja `openPromoForm`. Se guardan
   en `mesa_promos`. Estado con `promoEstado` (pausada o terminada = inactiva; empieza después de
   hoy = por comenzar). **Todavía NO se aplican solas al cobrar** (falta conectarlas a la venta).
+- **Iconos de las tarjetas = los que mandó el usuario** (9 dic 2026), redibujados en vector en
+  `promoArt`: etiqueta azul 2x1, dos monedas doradas, tiendita con toldo azul y bolsa café, las
+  dos últimas con el sello verde de % (`promoPct`) y rayitas verdes (`promoChispa`). Van SIN el
+  círculo azul de fondo (76px en PC, 58px en celular, 50px en las listas).
 
 ## PORTADAS DE PREMIUM SIN SALTO NI RECORTE + BOTONES DE ACTIVAR AZULES (8 dic 2026)
 - **Sin salto:** `fitCm` (vendo-comandas.js) mide como si `#view` ya hubiera terminado su entrada
