@@ -3,13 +3,14 @@
 ## ARRIBA Y ABAJO SIEMPRE BLANCOS EN CELULAR (9 dic 2026)
 - El usuario NO quiere verde ni colores en las barras del navegador (arriba ni abajo), en ninguna
   sección ni celular. `theme-color` SIEMPRE `#FFFFFF` (meta, `setThemeColor`, `dmApplyColor`, manifest).
-- iPhone (Safari 26) pinta su barra de abajo con lo que toca el BORDE de abajo de una pantalla fija
-  (el botón verde "Guardar cambios" de Editar producto la ponía verde). Se probó una franjita de 2px y
-  luego una franja blanca fija encima de todo: NO sirvieron y la franja **tapaba los cuadritos y la
-  ruedita** de abajo. No la regreses. Ahora (solo Safari de iPhone, clase `vp-ios-safari` puesta en el
-  `<head>`): las hojas de pantalla completa, `.pmf-foot`, `.dm-pd-foot` y `.cgs` llevan abajo un
-  relleno blanco del alto de la barra (`--ios-bar` = 76px + safe-area), así el botón queda arriba de
-  ella y lo que toca el borde es el fondo blanco. Pendiente de confirmar en un iPhone real.
+- iPhone (Safari 26) pinta su barra de abajo con lo que "toca" en el borde de abajo de una pantalla
+  fija (el botón verde "Guardar cambios" de Editar producto la ponía verde). Se probó: franjita ::after
+  de 2px, franja ::after fija encima de todo (tapaba los cuadritos y la ruedita) y solo dejar relleno
+  blanco (quedaba mucho espacio y seguía verde). Ahora (solo Safari de iPhone, clase `vp-ios-safari`
+  del `<head>`): `#vpIosPiso`, un div REAL (no ::after, sin pointer-events:none) blanco, fijo abajo,
+  del alto de la barra (`--ios-bar` = 58px + safe-area), que SOLO sale con una hoja de pantalla
+  completa, `.pmf`, `.cgs` o `.dm-overlay.is-full` abiertas (`:has`); esas pantallas dejan ese mismo
+  espacio para que su botón quede justo encima. Pendiente de confirmar en un iPhone real.
 
 ## TIENDA DIGITAL DEL CLIENTE: BANNER ARRIBA, ÍNDICE PEGADO Y BUSCADOR APARTE (9 dic 2026)
 - `cgRender`: **banner hasta arriba**, luego "CATÁLOGO" (los dos en `#cgHead`, se van con el scroll: así
