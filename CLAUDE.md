@@ -7,10 +7,14 @@
   una **pantalla aparte** (`pmOpen('combo'|'mods')`, `#pmFull`, clases `.pmf*`, estilos `vp-mods-css`):
   en PC a la izquierda la vista previa de cómo lo ve el cliente al tocar el producto (tipo Rappi,
   `pmPrevHTML`, se puede tocar) y a la derecha lo que se agrega; en celular sin vista previa.
-- Se ven distintos a propósito: **opciones para elegir = cuadritos** (elige 1, "Obligatorio", con +$),
-  **extras = renglón con "+"** (varios, se suman), **recomendaciones = tarjetas grandes con foto**,
-  **combo = pasos** con productos del catálogo (+$ opcional por producto).
-- Se guarda en el producto: `p.mods = {on, groups, extras, recos}` y `p.combo = {on, steps}`
+- **Todo sale del CATÁLOGO** (9 dic, lo pidió el usuario): opciones, extras, recomendaciones y pasos
+  del combo se eligen con el buscador de productos (`pmAbrirLista` / `pmPickerHTML` / `pmToggle`, claves
+  `g<i>`, `x`, `r`, `c<i>`); a cada uno se le pone cuánto se suma (+$; el extra empieza con el precio
+  del producto). **En la vista previa TODO va en cuadritos chicos iguales** (4 por fila, `.pmv-t`): foto
+  cuadrada, abajo nombre y precio. Elegido = borde negro y palomita; los extras llevan "+" o el número.
+  **Sin "Obligatorio", sin azul** (iconos en gris `#F1F3F5`), **fondo blanco** y foto grande (cuadrada) a
+  la izquierda. El botón "Agregar · $" de la vista previa usa el color de la Tienda digital (`pmColor`).
+- Se guarda en el producto: `p.mods = {on, groups:[{id,name,opts:[{id,pid,price}]}], extras:[{id,pid,price}], recos:[pid]}` y `p.combo = {on, steps}`
   (`pmLimpio` al guardar quita lo vacío). Borradores en `pfMods` / `pfCombo`.
 - **Todavía NO salen en la Tienda digital ni en Nueva venta** (falta conectarlos).
 
