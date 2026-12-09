@@ -5129,19 +5129,15 @@ body.dm-cat .dm{ background:#fff; box-shadow:none; }
 /* Solo el índice se queda pegado arriba (el banner y "Catálogo" se van con el scroll) */
 .cg-top{ position:sticky; top:env(safe-area-inset-top, 0px); z-index:20; padding:14px 0 10px; transition:box-shadow .25s ease; }
 .cg-top.is-stuck{ box-shadow:0 6px 16px -10px rgba(17,24,39,.22); }
-/* iPhone (Safari 26): la barra de abajo se pinta del color de lo que queda DEBAJO de ella
-   (el botón verde de Guardar la ponía verde). Una franjita de 2px no alcanzó: Safari mira a la
-   altura de la barra. Como ya hace .app::after en las secciones, va una franja blanca fija del
-   alto de la barra (70px + la zona de abajo del iPhone) y las pantallas completas (hojas, acceso,
-   Tienda digital, buscador, combo/extras) TERMINAN arriba de ella: nada de color queda debajo. */
+/* iPhone (Safari 26): la barra de abajo toma el color de lo que toca el BORDE de abajo de las
+   pantallas fijas (hojas, Tienda digital, combo/extras): el botón verde "Guardar cambios" la ponía
+   verde. Solo en Safari de iPhone, esas pantallas dejan libre (en blanco) la zona de su barra:
+   el botón queda arriba de ella y lo que toca el borde es el fondo blanco de la hoja.
+   OJO: nada de franjas fijas encima de todo: tapaban los cuadritos y la ruedita de abajo. */
 @media (max-width:699px){
-  html.vp-ios-safari{ --ios-bar:calc(70px + env(safe-area-inset-bottom, 0px)); }
-  html.vp-ios-safari::after{ content:''; position:fixed; left:0; right:0; bottom:0; height:var(--ios-bar); background:#fff; z-index:38; pointer-events:none; }
-  html.vp-ios-safari #modal-layer .modal-overlay, html.vp-ios-safari #confirm-layer .modal-overlay,
-  html.vp-ios-safari .auth-layer{ bottom:calc(var(--ios-bar) / var(--z, 1)) !important; height:auto !important; min-height:0 !important; }
-  html.vp-ios-safari #modal-layer .modal-sheet:not(.modal-card):not(.vp-media){ height:100% !important; max-height:100% !important; padding-bottom:20px !important; }
-  html.vp-ios-safari .dm-overlay, html.vp-ios-safari .cgs, html.vp-ios-safari .pmf{ bottom:var(--ios-bar) !important; height:auto !important; }
-  html.vp-ios-safari .dm-overlay.is-full .dm-pd-foot, html.vp-ios-safari .pmf-foot{ padding-bottom:12px !important; }
+  html.vp-ios-safari{ --ios-bar:calc(76px + env(safe-area-inset-bottom, 0px)); }
+  html.vp-ios-safari #modal-layer .modal-sheet:not(.modal-card):not(.vp-media){ padding-bottom:calc(var(--ios-bar) / var(--z, 1)) !important; }
+  html.vp-ios-safari .dm-overlay.is-full .dm-pd-foot, html.vp-ios-safari .pmf-foot, html.vp-ios-safari .cgs{ padding-bottom:var(--ios-bar) !important; }
 }
 /* Franja blanca fija en la zona de la hora (iPhone): el índice se pega debajo de ella y
    NUNCA cambia de alto al pegarse (cambiar su relleno lo hacía temblar al deslizar). */
