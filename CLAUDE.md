@@ -20,6 +20,10 @@
   todo, en productos) con botón azul "Elige esta promoción" → hoja `openPromoForm`. Se guardan
   en `mesa_promos`. Estado con `promoEstado` (pausada o terminada = inactiva; empieza después de
   hoy = por comenzar). **Todavía NO se aplican solas al cobrar** (falta conectarlas a la venta).
+- **Pestañas con animación** (9 dic 2026, `promoTabIr` / `promoInk`): la rayita azul es un
+  elemento aparte (`.prm-ink`) que se desliza a la pestaña nueva (320 ms), el contenido entra
+  desde el lado hacia donde vas (22px + opacidad, 300 ms) y las tarjetas/renglones suben uno tras
+  otro (35 ms entre cada uno). Sin rebote; respeta `prefersLessMotion`.
 - **Iconos de las tarjetas = los que mandó el usuario** (9 dic 2026), redibujados en vector en
   `promoArt`: etiqueta azul 2x1, dos monedas doradas, tiendita con toldo azul y bolsa café, las
   dos últimas con el sello verde de % (`promoPct`) y rayitas verdes (`promoChispa`). Van SIN el

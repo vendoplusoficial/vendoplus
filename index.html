@@ -6095,11 +6095,13 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 <style id="vp-promos-css">
 /* ---- Promociones (renderPromos): pestañas arriba y tarjetas para crear ---- */
 .prm{ background:#fff; border:1px solid #EEF0F3; border-radius:18px; box-shadow:0 2px 10px rgba(17,24,39,.04); margin-top:6px; }
-.prm-tabs{ display:flex; gap:4px; overflow-x:auto; border-bottom:1px solid #EEF0F3; padding:0 14px; scrollbar-width:none; }
+.prm-tabs{ position:relative; display:flex; gap:4px; overflow-x:auto; border-bottom:1px solid #EEF0F3; padding:0 14px; scrollbar-width:none; }
 .prm-tabs::-webkit-scrollbar{ display:none; }
 .prm-tabs button{ flex:none; display:inline-flex; align-items:center; gap:7px; border:0; background:none; cursor:pointer; padding:18px 16px 16px;
   font:500 15px var(--sans, inherit); color:#6B7280; border-bottom:2.5px solid transparent; margin-bottom:-1px; -webkit-tap-highlight-color:transparent; white-space:nowrap; }
-.prm-tabs button.on{ color:#111827; font-weight:700; border-bottom-color:#1A73E8; }
+.prm-tabs button.on{ color:#111827; font-weight:700; }
+.prm-tabs button{ transition:color .2s; }
+.prm-ink{ position:absolute; bottom:-1px; left:0; width:0; height:2.5px; border-radius:2px; background:#1A73E8; pointer-events:none; }
 .prm-tabs button span{ background:#F1F3F5; color:#111827; font-size:11.5px; font-weight:700; border-radius:999px; padding:1px 8px; }
 .prm-body{ padding:20px; }
 .prm-label{ font-size:11.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#6B7280; margin:2px 2px 14px; }
@@ -17605,14 +17607,43 @@ function renderPromos(){
         </span>
       </div>`).join('')}</div>` : `<div class="prm-empty"><span class="prm-empty-ico">${icon('tag')}</span><b>${vacio}</b><small>Crea una en la pestaña «Crear promociones».</small></div>`;
   }
+  requestAnimationFrame(() => promoInk(false));
   return `
     <h1 class="page-title">Promociones</h1>
     <div class="prm">
-      <div class="prm-tabs" role="tablist">${tabs.map(([k, t]) => `<button type="button" role="tab" class="${promoTab === k ? 'on' : ''}" onclick="promoTab='${k}'; render();">${t}${cuenta[k] ? `<span>${cuenta[k]}</span>` : ''}</button>`).join('')}</div>
+      <div class="prm-tabs" role="tablist">${tabs.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}" class="${promoTab === k ? 'on' : ''}" onclick="promoTabIr('${k}')">${t}${cuenta[k] ? `<span>${cuenta[k]}</span>` : ''}</button>`).join('')}<span class="prm-ink" aria-hidden="true"></span></div>
       <div class="prm-body">${cuerpo}</div>
     </div>`;
 }
 EXTRA_VIEWS.promos = renderPromos;
+/* Cambiar de pestaña con animación: la rayita azul se desliza hasta la pestaña nueva y el
+   contenido entra desde el lado hacia donde vas (derecha → izquierda o al revés), suave y sin rebote. */
+const PROMO_TABS = ['crear', 'activas', 'comenzar', 'inactivas'];
+let promoInkAntes = null;
+function promoTabIr(k){
+  if(k === promoTab) return;
+  const ink = document.querySelector('.prm-ink');
+  promoInkAntes = ink ? { x:ink.offsetLeft, w:ink.offsetWidth } : null;
+  const dir = PROMO_TABS.indexOf(k) > PROMO_TABS.indexOf(promoTab) ? 1 : -1;
+  promoTab = k;
+  render();
+  promoInk(true, dir);
+}
+function promoInk(animar, dir){
+  const tabs = document.querySelector('.prm-tabs'), ink = tabs && tabs.querySelector('.prm-ink');
+  const on = tabs && tabs.querySelector('button.on');
+  if(!ink || !on) return;
+  ink.style.left = on.offsetLeft + 'px'; ink.style.width = on.offsetWidth + 'px';
+  const menos = (() => { try{ return prefersLessMotion(); }catch(e){ return false; } })();
+  if(on.scrollIntoView && tabs.scrollWidth > tabs.clientWidth){ try{ on.scrollIntoView({ block:'nearest', inline:'nearest', behavior:menos ? 'auto' : 'smooth' }); }catch(e){} }
+  if(!animar || menos || !ink.animate) return;
+  const a = promoInkAntes; promoInkAntes = null;
+  if(a) ink.animate([{ left:a.x + 'px', width:a.w + 'px' }, { left:on.offsetLeft + 'px', width:on.offsetWidth + 'px' }], { duration:320, easing:'cubic-bezier(.22,1,.36,1)' });
+  const body = document.querySelector('.prm-body');
+  if(body) body.animate([{ opacity:0, transform:'translateX(' + (dir * 22) + 'px)' }, { opacity:1, transform:'none' }], { duration:300, easing:'cubic-bezier(.22,1,.36,1)' });
+  const piezas = document.querySelectorAll('.prm-body .prm-card, .prm-body .prm-row');
+  piezas.forEach((el, i) => { if(i < 8) el.animate([{ opacity:0, transform:'translateY(8px)' }, { opacity:1, transform:'none' }], { duration:280, delay:40 + i * 35, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards' }); });
+}
 
 function openPromoForm(type, id){
   const edit = id ? promosList().find(p => p.id === id) : null;
