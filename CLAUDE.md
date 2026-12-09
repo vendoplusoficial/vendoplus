@@ -5,7 +5,8 @@
   bloque `vp-cel-original`, Tienda digital del cliente, escáner IA, mascota, Apps): al enfocar, el
   borde va gris neutro **`#D1D5DB`** y sin brillo (`box-shadow`). Manda sobre la nota vieja de
   "borde VERDE `#16C15B`". El autollenado conserva su fondo blanco (`inset`) pero sin el anillo verde.
-- **Combo = un apagador** "¿Tu producto es un combo?" (`#pfComboOn`, en `pmFormRowsHTML`). Ya NO
+- **Combo = una CASILLA** (se marca o desmarca, NO apagador; lo pidió el usuario) "¿Tu producto es un combo?"
+  (`#pfComboOn.pm-combo-chk`, cuadrito azul `#1A73E8` con palomita al marcarla; todo el renglón es `<label>`, en `pmFormRowsHTML`). Ya NO
   existe "Arma tu combo" ni su pantalla (se borraron `pmComboAgregarHTML`, `pmComboEdHTML`,
   `pmComboDesc`, `pmComboSig`). Prendido = `p.combo = { on:true }` y sale la etiqueta **"Combo"**
   arribita del nombre (`vpComboTag` / `vpEsCombo`, clase `.vp-combo-tag`): Nueva venta, tarjetas y

@@ -6245,6 +6245,11 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 .vp-combo-tag{ display:inline-block; align-self:flex-start; width:max-content; font:700 10.5px/1 var(--sans, inherit); letter-spacing:.05em; text-transform:uppercase; color:#374151; background:#F1F3F5; border-radius:6px; padding:4px 7px; margin:0 0 5px; }
 .dm-pd-combo{ margin:0 0 6px; }
 .vp-combo-tag[hidden]{ display:none; }
+/* Casilla de "¿Tu producto es un combo?": se marca o se desmarca (no apagador) */
+.pm-combo-row{ cursor:pointer; }
+.pm-combo-chk{ -webkit-appearance:none; appearance:none; flex:none; width:24px; height:24px; margin:0 2px 0 auto; border:1.5px solid #C4C9D2; border-radius:7px; background:#fff no-repeat center / 15px 15px; cursor:pointer; transition:background-color .15s ease, border-color .15s ease; }
+.pm-combo-chk:checked{ background-color:#1A73E8; border-color:#1A73E8; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4.2 4.2L18.5 7.8'/%3E%3C/svg%3E"); }
+.pm-combo-chk:focus, .pm-combo-chk:focus-visible{ outline:none; box-shadow:none; }
 .dm-pd-tags .dm-unit.dm-pd-cat{ background:#F1F3F5 !important; color:#6B7280 !important; box-shadow:none !important; font-weight:600; }
 /* Producto de la Tienda digital a pantalla completa */
 .dm-overlay.is-full{ align-items:stretch !important; justify-content:stretch; }
@@ -15869,17 +15874,14 @@ function pmFormRowsHTML(){
     </div>`;
   return `
     <div class="section-title">Combo</div>
-    <div class="toggle-row" style="padding-top:0;">
+    <label class="toggle-row pm-combo-row" style="padding-top:0;">
       <span class="acc-ico green">${icon('boxes')}</span>
       <span class="acc-txt">
         <span class="acc-label">¿Tu producto es un combo?</span>
         <span class="acc-sub">Se verá la etiqueta "Combo" arriba del nombre.</span>
       </span>
-      <label class="switch">
-        <input id="pfComboOn" type="checkbox" ${pfCombo && pfCombo.on ? 'checked' : ''} onchange="pfCombo.on=this.checked">
-        <span class="track"></span>
-      </label>
-    </div>
+      <input id="pfComboOn" class="pm-combo-chk" type="checkbox" ${pfCombo && pfCombo.on ? 'checked' : ''} onchange="pfCombo.on=this.checked">
+    </label>
     <div class="section-title">Extras y recomendaciones</div>
     ${row('mods', 'Agregar extras y recomendaciones')}`;
 }
