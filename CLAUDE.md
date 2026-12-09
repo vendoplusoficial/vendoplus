@@ -1,5 +1,10 @@
 # Notas para Claude (VendoPlus)
 
+## FILTROS "Todos / Con deuda" EN VERDE (9 dic 2026, lo último)
+- Las pastillas `.mdi-tabs` (Clientes: Todos / Con deuda; Existencias: Todos / Por surtir) elegidas van
+  verde clarito `#E5FAEC`, contorno `#16C15B` y letra `#0FA84C`, numerito verde con letra blanca. PC y
+  celular. Nada de azul marino ni azul (lo pidió el usuario).
+
 ## HORARIO: SOLO SEMANAL Y FESTIVOS (9 dic 2026, lo último) — manda sobre la nota de las 3 pestañas
 - Se quitó la pestaña **"Cerrar por fechas"** (y `bizCierreAgregar` / `bizCierreBorrar`; `HRS_TABS` = semana,
   festivos). Los `closures` que ya existían siguen contando hasta que pasan (`bizCierreEn`).
