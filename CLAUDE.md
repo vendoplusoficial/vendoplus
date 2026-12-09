@@ -1,5 +1,10 @@
 # Notas para Claude (VendoPlus)
 
+## HORARIO: SOLO SEMANAL Y FESTIVOS (9 dic 2026, lo último) — manda sobre la nota de las 3 pestañas
+- Se quitó la pestaña **"Cerrar por fechas"** (y `bizCierreAgregar` / `bizCierreBorrar`; `HRS_TABS` = semana,
+  festivos). Los `closures` que ya existían siguen contando hasta que pasan (`bizCierreEn`).
+- **Horario semanal sin el cuadro "Tu horario" / "Abierto ahora"** de la derecha (`.hrs-wrap.hrs-solo`, una columna).
+
 ## PANTALLAS DE USUARIO EN PC (9 dic 2026, lo último)
 - Nuevo usuario, Nuevo mesero/cocinero/cajero (Comandas), Editar usuario, Usuario y Permisos (`.cmf`, van
   en el body, FUERA del zoom de la app) salían enormes en PC. Ahora en PC `.cmf-top-in`, `.cmf-in` y

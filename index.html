@@ -6350,6 +6350,7 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 .hrs-cel-sw{ display:flex; align-items:center; gap:12px; width:max-content; margin:4px 0 14px auto; font-size:15px; font-weight:600; color:var(--ink); cursor:pointer; }
 .pm-combo-chk.hrs-chk:checked{ background-color:#16C15B; border-color:#16C15B; }
 .hrs-wrap{ display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:28px; align-items:start; }
+.hrs-wrap.hrs-solo{ grid-template-columns:minmax(0,1fr); }   /* Horario semanal: sin el cuadro "Tu horario" de la derecha */
 .hrs-side{ border:1px solid #EEF0F3; border-radius:14px; padding:16px 18px; background:#FAFBFC; }
 .hrs-side b{ display:block; font-size:15px; font-weight:700; color:#111827; margin:0 0 6px; }
 .hrs-side p{ margin:0 0 8px; font-size:13.5px; line-height:1.5; color:#4B5563; }
@@ -18672,7 +18673,7 @@ function bizHoursSub(){
    Los días cerrados cierran también la Tienda digital (mdClosedNow / hrsStatus).
 ========================================================= */
 let hrsTab = 'semana';
-const HRS_TABS = ['semana', 'festivos', 'cierres'];
+const HRS_TABS = ['semana', 'festivos'];
 let bizHrsDraft = null;
 function hrsYmd(y, m, d){ return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'); }
 function hrsYmdDe(dt){ return hrsYmd(dt.getFullYear(), dt.getMonth() + 1, dt.getDate()); }
@@ -18771,10 +18772,10 @@ function renderHorario(){
       <div class="sheet-actions"><button class="btn white block" onclick="saveBusinessHours()">Guardar horario</button></div>` : ''}
     </div>`;
   }
-  const hoy = hrsYmdDe(new Date());
-  const fest = bizFestivos(), cierres = bizCierres().filter(c => (c.to || c.from) >= hoy);
-  const cuenta = { semana:0, festivos:fest.length, cierres:cierres.length };
-  const tabs = [['semana', 'Horario semanal'], ['festivos', 'Días festivos'], ['cierres', 'Cerrar por fechas']];
+  const fest = bizFestivos();
+  const cuenta = { semana:0, festivos:fest.length };
+  /* Solo Horario semanal y Días festivos (el usuario quitó "Cerrar por fechas") */
+  const tabs = [['semana', 'Horario semanal'], ['festivos', 'Días festivos']];
   let cuerpo;
   if(hrsTab === 'festivos'){
     const lista = bizFestivosLista().map(h => ({ h, prox:hrsFestivoProx(h) })).sort((x, y) => x.prox.localeCompare(y.prox));
@@ -18801,32 +18802,9 @@ function renderHorario(){
       </div>
       <aside class="hrs-side"><b>¿Cómo funciona?</b><p>Prende los días festivos en los que tu negocio no abre. Esos días tu Tienda digital no recibe pedidos y les avisa a tus clientes que estás cerrado.</p><p>Puedes agregar los tuyos (se repiten cada año) y quitar los que no te sirvan con el botecito.</p></aside>
     </div>`;
-  } else if(hrsTab === 'cierres'){
-    const lista = cierres.slice().sort((a, b) => a.from.localeCompare(b.from));
-    cuerpo = `<div class="hrs-wrap">
-      <div class="hrs-col">
-        <div class="prm-label">Agregar un cierre</div>
-        <div class="hrs-form">
-          <div class="prm-two">
-            <div class="field"><label for="hrsDe">Desde</label><input id="hrsDe" type="date" min="${hoy}" value="${hoy}"></div>
-            <div class="field"><label for="hrsA">Hasta <span class="hrs-opc">(opcional)</span></label><input id="hrsA" type="date" min="${hoy}"></div>
-          </div>
-          <div class="field"><label for="hrsPor">Motivo <span class="hrs-opc">(opcional)</span></label><input id="hrsPor" placeholder="Motivo" type="text" maxlength="60"></div>
-          <button type="button" class="btn primary block" onclick="bizCierreAgregar()">${icon('plus')} Agregar cierre</button>
-        </div>
-        <div class="hrs-lbl-row"><div class="prm-label">Próximos cierres</div></div>
-        <div class="hrs-scroll">${lista.length ? `<div class="prm-list">${lista.map(c => `
-          <div class="prm-row">
-            <span class="prm-row-txt"><b>${escapeHtml(c.why || 'Cerrado')}</b><small>${escapeHtml(c.to && c.to !== c.from ? hrsFechaTxt(c.from) + ' al ' + hrsFechaTxt(c.to, true) : hrsFechaTxt(c.from, true))}</small></span>
-            <span class="prm-row-act"><button type="button" class="icon-btn prm-ico-btn" aria-label="Quitar cierre" onclick="bizCierreBorrar('${c.id}')">${icon('trash')}</button></span>
-          </div>`).join('')}</div>`
-        : `<div class="prm-empty hrs-empty"><span class="prm-empty-ico">${icon('calendar')}</span><b>No tienes cierres programados</b><small>Agrega las fechas en las que no vas a abrir.</small></div>`}</div>
-      </div>
-      <aside class="hrs-side"><b>¿Cómo funciona?</b><p>Elige el día (o del día al día) en que no vas a abrir: vacaciones, inventario, un evento… Esos días tu Tienda digital no recibe pedidos.</p><p>Cuando la fecha pasa, el cierre se quita solo.</p></aside>
-    </div>`;
   } else {
-    const h = bizHours(), st = (h || bizCierreEn()) ? hrsStatus(h) : null;
-    cuerpo = `<div class="hrs-wrap">
+    const h = bizHours();
+    cuerpo = `<div class="hrs-wrap hrs-solo">
       <div class="hrs-col">
         <div class="prm-label">Días y horas</div>
         <div class="hrs-scroll">${hrsEditorHTML()}</div>
@@ -18835,12 +18813,6 @@ function renderHorario(){
           <button type="button" class="btn white" onclick="saveBusinessHours()">Guardar horario</button>
         </div>
       </div>
-      <aside class="hrs-side">
-        ${st ? `<span class="hrs-now ${st.on ? 'on' : 'off'}">${st.txt}</span>` : ''}
-        <b>Tu horario</b>
-        <p>${h ? escapeHtml(hrsSummary(h)) : 'Todavía no tienes horario: tu negocio cuenta como abierto siempre.'}</p>
-        <p>Si cierras después de medianoche, pon la hora de cierre del día siguiente (ej. 6 pm a 2 am).</p>
-      </aside>
     </div>`;
   }
   requestAnimationFrame(() => promoInk(false));
@@ -18904,27 +18876,6 @@ function bizFestivoBorrar(id){
 function bizFestivosRestaurar(){
   bizGuardar({ holidayOff: [] });
   render();
-}
-function bizCierreAgregar(){
-  const de = (document.getElementById('hrsDe') || {}).value || '';
-  let a = (document.getElementById('hrsA') || {}).value || '';
-  const por = ((document.getElementById('hrsPor') || {}).value || '').trim().slice(0, 60);
-  const hoy = hrsYmdDe(new Date());
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(de)){ toast('Elige desde qué día cierras'); return; }
-  if(a && !/^\d{4}-\d{2}-\d{2}$/.test(a)) a = '';
-  if(a && a < de){ toast('"Hasta" no puede ser antes de "Desde"'); return; }
-  if((a || de) < hoy){ toast('Esa fecha ya pasó'); return; }
-  const lista = bizCierres().filter(c => (c.to || c.from) >= hoy);
-  lista.push({ id:'c' + Date.now().toString(36), from:de, to:a && a !== de ? a : '', why:por });
-  bizGuardar({ closures: lista });
-  render();
-  toast('Cierre agregado', { subtitle: a && a !== de ? hrsFechaTxt(de) + ' al ' + hrsFechaTxt(a) : hrsFechaTxt(de), variant:'toast-success', icon:icon('check') });
-}
-function bizCierreBorrar(id){
-  const hoy = hrsYmdDe(new Date());
-  bizGuardar({ closures: bizCierres().filter(c => c.id !== id && (c.to || c.from) >= hoy) });
-  render();
-  toast('Cierre quitado');
 }
 
 /* ---------- Información del negocio ---------- */
@@ -26496,11 +26447,9 @@ hideAuth = function(){
     openBusinessHours:'Solo el Dueño puede cambiar el horario del negocio',
     saveBusinessHours:'Solo el Dueño puede cambiar el horario del negocio',
     bizToggleFestivo:'Solo el Dueño puede cambiar el horario del negocio',
-    bizCierreAgregar:'Solo el Dueño puede cambiar el horario del negocio',
     bizFestivoAgregar:'Solo el Dueño puede cambiar el horario del negocio',
     bizFestivoBorrar:'Solo el Dueño puede cambiar el horario del negocio',
     bizFestivosRestaurar:'Solo el Dueño puede cambiar el horario del negocio',
-    bizCierreBorrar:'Solo el Dueño puede cambiar el horario del negocio',
     clearBusinessHours:'Solo el Dueño puede cambiar el horario del negocio',
     openSecurity:'Solo el Dueño puede ver la seguridad de la cuenta',
     openChangeEmail:'Solo el Dueño puede cambiar el correo de la cuenta',
