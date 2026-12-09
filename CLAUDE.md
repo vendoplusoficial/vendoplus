@@ -4,8 +4,10 @@
 - El usuario NO quiere verde ni colores en las barras del navegador (arriba ni abajo), en ninguna
   sección ni celular. `theme-color` SIEMPRE `#FFFFFF` (meta, `setThemeColor`, `dmApplyColor`, manifest).
 - iPhone (Safari 26) pinta su barra de abajo con lo que toca el borde (el botón verde "Guardar
-  cambios" la ponía verde): `html::before` / `html::after` son franjitas blancas fijas de 2px arriba y
-  abajo, encima de todo (solo iPhone, `@supports (-webkit-touch-callout:none)`). No las quites.
+  cambios" la ponía verde). La franjita de 2px NO sirvió. Ahora (solo Safari de iPhone en celular,
+  clase `vp-ios-safari` puesta en el `<head>`): `html::after` es una franja BLANCA fija del alto de su
+  barra (`--ios-bar` = 70px + safe-area, como `.app::after`) y las hojas, pantallas completas,
+  acceso, Tienda digital (`.dm-overlay`, `.cgs`) y `.pmf` terminan ARRIBA de ella. No la quites.
 
 ## TIENDA DIGITAL DEL CLIENTE: BANNER ARRIBA, ÍNDICE PEGADO Y BUSCADOR APARTE (9 dic 2026)
 - `cgRender`: **banner hasta arriba**, luego "CATÁLOGO" (los dos en `#cgHead`, se van con el scroll: así
@@ -61,6 +63,13 @@
   (4 por fila en la vista previa angosta).
   **Sin "Obligatorio", sin azul** (iconos en gris `#F1F3F5`), **fondo blanco** y foto grande (cuadrada) a
   la izquierda. El botón "Agregar · $" de la vista previa usa el color de la Tienda digital (`pmColor`).
+- **La vista previa de PC (`pmPrevHTML`) es IGUAL a la hoja del cliente** (9 dic): mismas clases
+  `dm-pd-*` / `dmo-*` dentro de `.pmv.dmx` (390px): foto, nombre y precio "c/u", descripción,
+  categoría, opciones, extras, "Te recomendamos", Instrucciones especiales y abajo cantidad +
+  "Agregar · $". Se puede tocar (`pmSel`, `pmSelN`). **En celular NO hay vista previa** (lo pidió).
+  **Celular con el diseño de la app** (bloque al final de `vp-mods-css`): "←" en cuadrito, título
+  grande, sin tarjetas con borde, pestañas en pastilla verde, casillas 52px y "Listo" verde en
+  pastilla; todo uno debajo del otro y la pantalla se desliza completa.
 - Se guarda en el producto: `p.mods = {on, groups:[{id,name,opts:[{id,name,price}]}], extras:[{id,pid,price}], recos:[pid]}` y `p.combo = {on, items:[{pid}]}`
   (`pmLimpio` al guardar quita lo vacío). Los 4 iconos del formulario (Es un combo, Arma tu combo, Personalizar,
   Agregar extras) llevan el de los 3 cuadritos `boxes`, igual que Existencias (lo pidió el usuario). Borradores en `pfMods` / `pfCombo`.

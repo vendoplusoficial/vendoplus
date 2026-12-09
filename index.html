@@ -18,6 +18,9 @@ try{
     var ios = /iP(hone|od|ad)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     if(ios && !window.VendoNative && !navigator.standalone && Math.min(screen.width, window.innerWidth || 9999) < 700 && !/^#menu\//.test(location.hash))
       document.documentElement.classList.add('vp-ios-scroll');
+    /* Safari de iPhone (no la app ni la PWA): ver "barra de abajo siempre blanca" */
+    if(ios && !window.VendoNative && !navigator.standalone && Math.min(screen.width, window.innerWidth || 9999) < 700)
+      document.documentElement.classList.add('vp-ios-safari');
   })();
 }catch(e){}
 </script>
@@ -5126,13 +5129,20 @@ body.dm-cat .dm{ background:#fff; box-shadow:none; }
 /* Solo el índice se queda pegado arriba (el banner y "Catálogo" se van con el scroll) */
 .cg-top{ position:sticky; top:env(safe-area-inset-top, 0px); z-index:20; padding:14px 0 10px; transition:box-shadow .25s ease; }
 .cg-top.is-stuck{ box-shadow:0 6px 16px -10px rgba(17,24,39,.22); }
-/* iPhone (Safari 26): la barra de abajo se pinta del color de lo que toca el borde de la
-   pantalla (el botón verde de Guardar la ponía verde). Una franjita blanca fija hasta arriba de
-   todo en el borde de abajo (y otra arriba) hace que Safari las pinte SIEMPRE blancas. */
-@media (max-width:699px){ @supports (-webkit-touch-callout:none){
-  html::before, html::after{ content:''; position:fixed; left:0; right:0; height:2px; background:#fff; z-index:2147483000; pointer-events:none; }
-  html::before{ top:0; } html::after{ bottom:0; }
-} }
+/* iPhone (Safari 26): la barra de abajo se pinta del color de lo que queda DEBAJO de ella
+   (el botón verde de Guardar la ponía verde). Una franjita de 2px no alcanzó: Safari mira a la
+   altura de la barra. Como ya hace .app::after en las secciones, va una franja blanca fija del
+   alto de la barra (70px + la zona de abajo del iPhone) y las pantallas completas (hojas, acceso,
+   Tienda digital, buscador, combo/extras) TERMINAN arriba de ella: nada de color queda debajo. */
+@media (max-width:699px){
+  html.vp-ios-safari{ --ios-bar:calc(70px + env(safe-area-inset-bottom, 0px)); }
+  html.vp-ios-safari::after{ content:''; position:fixed; left:0; right:0; bottom:0; height:var(--ios-bar); background:#fff; z-index:38; pointer-events:none; }
+  html.vp-ios-safari #modal-layer .modal-overlay, html.vp-ios-safari #confirm-layer .modal-overlay,
+  html.vp-ios-safari .auth-layer{ bottom:calc(var(--ios-bar) / var(--z, 1)) !important; height:auto !important; min-height:0 !important; }
+  html.vp-ios-safari #modal-layer .modal-sheet:not(.modal-card):not(.vp-media){ height:100% !important; max-height:100% !important; padding-bottom:20px !important; }
+  html.vp-ios-safari .dm-overlay, html.vp-ios-safari .cgs, html.vp-ios-safari .pmf{ bottom:var(--ios-bar) !important; height:auto !important; }
+  html.vp-ios-safari .dm-overlay.is-full .dm-pd-foot, html.vp-ios-safari .pmf-foot{ padding-bottom:12px !important; }
+}
 /* Franja blanca fija en la zona de la hora (iPhone): el índice se pega debajo de ella y
    NUNCA cambia de alto al pegarse (cambiar su relleno lo hacía temblar al deslizar). */
 .cg-safe{ position:fixed; top:0; left:0; right:0; height:env(safe-area-inset-top, 0px); background:#fff; z-index:26; pointer-events:none; }
@@ -6161,38 +6171,12 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 .pmf-right{ min-height:0; overflow:auto; scrollbar-width:none; display:flex; flex-direction:column; gap:14px; padding-bottom:10px; }
 .pmf-foot{ flex:none; display:flex; justify-content:flex-end; padding:12px 28px; background:#fff; border-top:1px solid #EEF0F3; }
 .pmf-foot .btn{ min-width:160px; height:46px; border-radius:10px; box-shadow:none; }
-/* Vista previa: así lo ve el cliente */
-.pmv{ flex:none; background:#fff; border:1px solid #E5E7EB; border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
-.pmv > *, .pmf-left > *{ flex-shrink:0; }
-.pmv-photo{ display:grid; place-items:center; aspect-ratio:1/1; width:100%; overflow:hidden; background:#fff; color:#D1D5DB; border-bottom:1px solid #F1F3F5; }
-.pmv-photo img{ width:100%; height:100%; object-fit:cover; display:block; }
-.pmv-photo svg{ width:48px; height:48px; }
-.pmv-body{ padding:16px 18px 6px; }
-.pmv-body h3{ margin:0; font-size:21px; font-weight:700; color:#111827; }
-.pmv-price{ margin-top:4px; font-size:17px; font-weight:600; color:#111827; font-variant-numeric:tabular-nums; }
-.pmv-body > p{ margin:6px 0 0; font-size:14px; color:#6B7280; line-height:1.45; }
-.pmv-sec{ margin-top:16px; padding-top:14px; border-top:1px solid #EEF0F3; }
-.pmv-sec-h{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:10px; }
-.pmv-sec-h b{ font-size:15.5px; font-weight:700; color:#111827; }
-.pmv-sec-h small{ font-size:12.5px; color:#6B7280; flex:none; }
-/* Todos los cuadritos iguales: foto cuadrada, nombre y precio */
-.pmv-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; padding-bottom:6px; }
-.pmv-t{ display:flex; flex-direction:column; gap:3px; padding:0; border:0; background:none; font:inherit; text-align:left; cursor:pointer; min-width:0; }
-.pmv-t-img{ position:relative; display:grid; place-items:center; aspect-ratio:1/1; width:100%; border-radius:12px; background:#F7F8FA; color:#C4C9D1; border:1.5px solid #EEF0F3; overflow:hidden; box-sizing:border-box; transition:border-color .15s; }
-.pmv-t-img img{ width:100%; height:100%; object-fit:cover; display:block; }
-.pmv-t-img > svg{ width:24px; height:24px; }
-.pmv-t.on .pmv-t-img{ border-color:#111827; }
-.pmv-t-mk{ position:absolute; right:5px; bottom:5px; min-width:22px; height:22px; padding:0 5px; border-radius:999px; background:#fff; color:#111827; display:grid; place-items:center; font-size:12px; font-weight:700; box-shadow:0 1px 4px rgba(17,24,39,.18); box-sizing:border-box; }
-.pmv-t-mk svg{ width:13px; height:13px; }
-.pmv-t.on .pmv-t-mk{ background:#111827; color:#fff; }
-.pmv-t-n{ font-size:12.5px; font-weight:600; color:#111827; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
-.pmv-t-p{ font-size:12px; color:#6B7280; font-variant-numeric:tabular-nums; }
-.pmv-empty{ font-size:13px; color:#9CA3AF; padding:2px 0 8px; }
-.pmv-empty.big{ margin-top:16px; padding:22px 4px; border-top:1px solid #EEF0F3; text-align:center; line-height:1.5; }
-.pmv-bar{ display:flex; align-items:center; gap:10px; padding:12px 14px; border-top:1px solid #EEF0F3; margin-top:10px; }
-.pmv-qty{ display:flex; align-items:center; gap:10px; border:1px solid #E5E7EB; border-radius:999px; padding:8px 12px; color:#111827; }
-.pmv-qty svg{ width:15px; height:15px; }
-.pmv-add{ flex:1; text-align:center; color:#fff; font-weight:600; font-size:14.5px; padding:11px 12px; border-radius:999px; font-variant-numeric:tabular-nums; }
+/* Vista previa = la hoja del producto de la Tienda digital, a lo ancho de un celular */
+.pmv{ flex:none; width:390px; max-width:100%; box-sizing:border-box; margin:0 auto; background:#fff; border:1px solid #E5E7EB; border-radius:20px; padding:16px 20px 0; display:flex; flex-direction:column; --whatsapp:#25D366; --ink:#16213E; --ink-soft:#7C88A3; --border:#E6EAF3; --surface:#fff; --surface-alt:#EEF0F7; color:#16213E; }
+.pmv > *{ flex-shrink:0; }
+.pmv .dm-pd-photo{ width:min(100%, 340px) !important; max-width:340px !important; margin:0 auto 10px; }
+.pmv .dm-pd-foot{ position:sticky; bottom:0; background:#fff; padding:12px 0 16px; z-index:3; margin-top:auto; }
+.pmv .field textarea{ pointer-events:none; }
 /* Editor (derecha) */
 .pme-card{ background:#fff; border:1px solid #E5E7EB; border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:10px; }
 .pme-h{ display:flex; gap:12px; align-items:flex-start; }
@@ -6226,15 +6210,8 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
   .pmf-grid{ grid-template-columns:minmax(0,1fr); padding:16px var(--cel-side,16px); gap:14px; }
   .pmf-left{ display:none; }
 }
-@media (max-width:699px){
-  .pmf-top{ padding:calc(env(safe-area-inset-top,0px) + 14px) var(--cel-side,18px) 12px; }
-  .pmf-top h2{ font-size:21px; }
-  .pmf-foot{ padding:10px var(--cel-side,18px) calc(env(safe-area-inset-bottom,0px) + 12px); }
-  .pmf-foot .btn{ width:100%; border-radius:999px; height:50px; }
-  .pme-money{ width:92px; }
-}
 /* Combo: 3 columnas en PC (vista previa | agregar | los que tiene) */
-.pmf-grid.is-combo{ grid-template-columns:minmax(340px,440px) minmax(0,520px) minmax(0,520px); gap:28px; }
+@media (min-width:900px){ .pmf-grid.is-combo{ grid-template-columns:minmax(340px,440px) minmax(0,520px) minmax(0,520px); gap:28px; } }
 .pmf-mid{ min-height:0; display:flex; flex-direction:column; }
 .pmf-grid.is-combo .pmf-right{ padding-bottom:0; }
 .pme-fill{ flex:1; min-height:0; }
@@ -6242,7 +6219,8 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 .pme-fill .pme-pick-list{ flex:1; min-height:0; max-height:none; overflow:auto; }
 .pme-fill-list{ flex:1; min-height:0; overflow:auto; }
 .pme-vacio{ font-size:14px; color:#9CA3AF; text-align:center; padding:40px 10px; }
-.pmf-grid.is-combo{ grid-template-columns:minmax(300px,360px) minmax(0,500px) minmax(0,500px); }
+@media (min-width:900px){ .pmf-grid.is-combo{ grid-template-columns:392px minmax(0,500px) minmax(0,500px); } }
+.pmf-left > *{ flex-shrink:0; }
 .pme-tabs{ display:flex; gap:4px; background:#F1F3F5; border-radius:10px; padding:3px; }
 .pme-tabs button{ flex:1; height:36px; border:0; border-radius:8px; background:transparent; font:inherit; font-size:14px; font-weight:600; color:#6B7280; cursor:pointer; }
 .pme-tabs button.on{ background:#fff; color:#111827; box-shadow:0 1px 2px rgba(17,24,39,.08); }
@@ -6254,19 +6232,7 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 .pme-lado-sec{ display:flex; flex-direction:column; gap:6px; margin-bottom:14px; }
 .pme-lado-sec h5{ margin:4px 0 0; font-size:12.5px; font-weight:700; color:#6B7280; text-transform:uppercase; letter-spacing:.04em; }
 .pme-opc .pme-in{ height:40px; }
-.pmv-rs{ display:flex; flex-direction:column; gap:8px; padding-bottom:6px; }
-.pmv-r{ display:flex; align-items:center; gap:10px; min-height:46px; padding:0 14px; border:1.5px solid #E5E7EB; border-radius:12px; background:#fff; font:inherit; text-align:left; cursor:pointer; }
-.pmv-r.on{ border-color:#111827; }
-.pmv-r-dot{ width:18px; height:18px; border-radius:50%; border:1.5px solid #C4C9D1; flex:none; box-sizing:border-box; }
-.pmv-r.on .pmv-r-dot{ border:5px solid #111827; }
-.pmv-r-n{ flex:1; min-width:0; font-size:14.5px; font-weight:500; color:#111827; }
-.pmv-r-p{ font-size:13.5px; color:#6B7280; font-variant-numeric:tabular-nums; flex:none; }
-.pmf-grid.is-combo .pmv-grid{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
-.pmf-grid.is-combo .pmv-t-n{ font-size:11.5px; }
-.pmf-grid.is-combo .pmv-t-p{ font-size:11px; }
-.pmf-grid.is-combo .pmv-t-mk{ min-width:19px; height:19px; right:4px; bottom:4px; font-size:11px; }
-.pmf-grid.is-combo .pmv-t-mk svg{ width:11px; height:11px; }
-@media (max-width:899px){
+.pmf-grid.is-combo .pmf-grid.is-combo .pmf-grid.is-combo .pmf-grid.is-combo .pmf-grid.is-combo @media (max-width:899px){
   .pmf-grid.is-combo{ grid-template-columns:minmax(0,1fr); overflow:auto; }
   .pmf-mid, .pmf-grid.is-combo .pmf-right{ min-height:auto; overflow:visible; }
   .pme-fill .pme-pick-list{ max-height:320px; }
@@ -6309,6 +6275,45 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 .dmo-t-p{ font-size:12px; color:#6B7280; font-variant-numeric:tabular-nums; }
 @media (max-width:380px){ .dmo-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media (prefers-reduced-motion:reduce){ .pmf{ transition:none; transform:none; } }
+/* Celular: con el diseño de la app en celular (como Agregar / Editar producto): "←" en cuadrito,
+   título grande, sin tarjetas con borde, casillas redondeadas, lo elegido en VERDE y "Listo" verde
+   en pastilla. */
+@media (max-width:699px){
+  .pmf{ color:#16213E; }
+  .pmf-top{ flex-direction:column; align-items:flex-start; gap:14px; padding:calc(env(safe-area-inset-top,0px) + 14px) 22px 6px; border-bottom:0; }
+  .pmf-back{ width:40px; height:40px; border-radius:12px; border:1.5px solid #E6EAF3; color:#16213E; box-shadow:0 1px 2px rgba(22,33,62,.05); }
+  .pmf-top h2{ font-size:28px; font-weight:800; color:#16213E; letter-spacing:-.4px; line-height:1.15; }
+  .pmf-top p{ font-size:14px; font-weight:600; color:#7C88A3; margin-top:4px; }
+  .pmf-grid, .pmf-grid.is-combo{ padding:10px 22px 18px; gap:30px; }
+  .pmf-grid, .pmf-grid.is-combo{ overflow:auto; align-content:start; }
+  .pmf-mid, .pmf-right, .pme-fill, .pme-fill .pme-pick, .pme-fill-list{ flex:none; min-height:auto; }
+  .pme-fill .pme-pick-list, .pme-fill-list{ max-height:none; overflow:visible; }
+  .pme-tabs{ margin-bottom:6px; }
+  .pme-card{ border:0; border-radius:0; padding:0; background:transparent; gap:12px; }
+  .pme-badge{ display:none; }
+  .pme-h h4{ font-size:18px; font-weight:800; color:#16213E; }
+  .pme-h p{ font-size:13.5px; font-weight:500; color:#7C88A3; }
+  .pme-tabs{ background:transparent; padding:0; gap:8px; border-radius:0; overflow-x:auto; scrollbar-width:none; }
+  .pme-tabs::-webkit-scrollbar{ display:none; }
+  .pme-tabs button{ flex:none; height:40px; padding:0 16px; border-radius:999px; border:1.5px solid #E6EAF3; background:#fff; color:#16213E; font-size:14px; font-weight:700; }
+  .pme-tabs button.on{ background:#16C15B; border-color:#16C15B; color:#fff; box-shadow:none; }
+  .pme-lbl{ font-size:13px; font-weight:700; color:#7C88A3; }
+  .pme-in, .pme-pick-search{ height:52px; border:1.5px solid #E6EAF3; border-radius:14px; font-size:16px; color:#16213E; }
+  .pme-opc .pme-in{ height:48px; }
+  .pme-money{ width:96px; }
+  .pme-money input{ height:48px; border:1.5px solid #E6EAF3; border-radius:14px; font-size:16px; }
+  .pme-pick-search input{ font-size:16px; }
+  .pme-pick{ border:0; padding:0; }
+  .pme-group{ border:0; padding:0; gap:8px; }
+  .pme-opc-add{ height:50px; border-radius:999px; background:#16C15B !important; border:0 !important; color:#fff !important; font-weight:700; box-shadow:0 8px 18px rgba(22,193,91,.24); }
+  #pmFull .prm-pick-row{ color:#16213E; }
+  #pmFull .prm-pick-row.on .prm-pick-chk{ background:#16C15B; border-color:#16C15B; }
+  .pme-lado-sec h5{ color:#7C88A3; }
+  .pme-prod{ border-bottom-color:#EEF0F7; }
+  .pme-vacio{ padding:26px 10px; }
+  .pmf-foot{ border-top:0; padding:10px 22px calc(env(safe-area-inset-bottom,0px) + 14px); }
+  .pmf-foot .btn{ width:100%; height:52px; border-radius:999px; background:#16C15B !important; color:#fff; font-size:16px; font-weight:700; box-shadow:0 8px 18px rgba(22,193,91,.28); }
+}
 </style>
 </head>
 <body>
@@ -15946,7 +15951,7 @@ function pmPaint(){
       <div><h2>${combo ? 'Arma tu combo' : 'Extras y recomendaciones'}</h2>${nombre ? `<p>${escapeHtml(nombre)}</p>` : ''}</div>
     </div>
     <div class="pmf-grid is-combo">
-      <div class="pmf-left"><div class="pmv" id="pmPrev">${pmPrevHTML()}</div><p class="pfpc-note">Así lo verá tu cliente al tocar el producto en tu Tienda digital.</p></div>
+      <div class="pmf-left"><div class="pmv dmx" id="pmPrev">${pmPrevHTML()}</div><p class="pfpc-note">Así lo verá tu cliente al tocar el producto en tu Tienda digital.</p></div>
       ${combo ? `<div class="pmf-mid">${pmComboAgregarHTML()}</div><div class="pmf-right" id="pmComboLado">${pmComboEdHTML()}</div>`
               : `<div class="pmf-mid" id="pmMid">${pmModsAgregarHTML()}</div><div class="pmf-right" id="pmModsLado">${pmModsLadoHTML()}</div>`}
     </div>
@@ -15978,57 +15983,57 @@ function pmComboDesc(){
 function pmThumb(src, cls){ return `<span class="${cls}">${src ? `<img src="${escapeHtml(vpThumb(src))}" alt="">` : icon('plate')}</span>`; }
 function pmMas(v){ v = Number(v) || 0; return v > 0 ? '+' + formatMoney(v) : 'Incluido'; }
 /* ---------- Vista previa (lo que ve el cliente) ----------
-   Todo va en cuadritos iguales: foto cuadrada y abajo el nombre y el precio. */
+   ES la hoja del producto de la Tienda digital (mismas clases dm-pd-*, dmo-*, dm-q, dm-green y
+   mismos tamaños), a lo ancho de un celular (390px), para que se vea tal cual la verá el cliente.
+   Tocar un cuadrito suma 1 y tocar su numerito quita 1, igual que en la tienda. */
 function pmColor(){
   try{ return mdPalette((mdCfg() && mdCfg().color) || MD_DEFAULT_COLOR).main; }catch(e){ return '#111827'; }
 }
 function pmNom(o){ const p = o && o.pid ? pmProd(o.pid) : null; return p ? p.name : ((o && o.name) || ''); }
-function pmTileHTML(p, precio, on, accion, marca){
-  return `<button type="button" class="pmv-t ${on ? 'on' : ''}" onclick="${accion}">
-    <span class="pmv-t-img">${p.image ? `<img src="${escapeHtml(vpThumb(p.image))}" alt="">` : icon('plate')}${marca ? `<span class="pmv-t-mk">${marca}</span>` : ''}</span>
-    <span class="pmv-t-n">${escapeHtml(p.name)}</span>
-    <span class="pmv-t-p">${precio}</span>
-  </button>`;
-}
-function pmSecHTML(titulo, sub, tiles){
-  return `<div class="pmv-sec"><div class="pmv-sec-h"><b>${escapeHtml(titulo)}</b><small>${sub}</small></div>
-    ${tiles ? `<div class="pmv-grid">${tiles}</div>` : '<div class="pmv-empty">Agrega productos de tu catálogo</div>'}</div>`;
+function pmSelN(k, id, d){ const n = Math.max(0, (Number(pmSel[k][id]) || 0) + d); if(n) pmSel[k][id] = n; else delete pmSel[k][id]; pmPrevPaint(); }
+function pmTileHTML(img, name, precio, n, k, id){
+  return `<button type="button" class="dmo-t ${n ? 'on' : ''}" onclick="pmSelN('${k}','${id}',1)">
+      <span class="dmo-t-img">${img ? `<img src="${escapeHtml(vpThumb(img))}" alt="">` : icon('plate')}${n ? `<span class="dmo-t-n1" role="button" aria-label="Quitar uno" onclick="event.stopPropagation(); pmSelN('${k}','${id}',-1)">${n}</span>` : ''}<span class="dmo-t-mk">${icon('plus')}</span></span>
+      <span class="dmo-t-n">${escapeHtml(name)}</span><span class="dmo-t-p">${precio}</span></button>`;
 }
 function pmPrevHTML(){
   if(pmTipo === 'combo') pmComboDesc();   /* primero, para que la vista previa ya traiga la descripción nueva */
   const b = pmBase();
-  let total = b.price, secs = '';
-  const chk = icon('check');
-  if(pmTipo === 'combo'){
-  } else {
+  let extra = 0, recos = 0, secs = '';
+  if(pmTipo !== 'combo'){
     pfMods.groups.forEach(g => {
       const sel = pmSel.g[g.id];
       const opts = g.opts.filter(o => String(o.name || '').trim());
-      const rects = opts.map(o => { if(sel === o.id) total += Number(o.price) || 0;
-        return `<button type="button" class="pmv-r ${sel === o.id ? 'on' : ''}" onclick="pmSel.g['${g.id}']='${o.id}'; pmPrevPaint();"><span class="pmv-r-dot"></span><span class="pmv-r-n">${escapeHtml(o.name)}</span><span class="pmv-r-p">${Number(o.price) > 0 ? '+' + formatMoney(Number(o.price)) : ''}</span></button>`; }).join('');
-      secs += `<div class="pmv-sec"><div class="pmv-sec-h"><b>Elige una opción</b><small>Elige 1</small></div>${rects ? `<div class="pmv-rs">${rects}</div>` : '<div class="pmv-empty">Escribe las opciones</div>'}</div>`;
+      if(!opts.length) return;
+      secs += `<div class="dmo-sec"><div class="dmo-h"><b>Elige una opción</b><small>Elige 1</small></div><div class="dmo-rs">${opts.map(o => {
+        const on = sel === o.id; if(on) extra += Number(o.price) || 0;
+        return `<button type="button" class="dmo-r ${on ? 'on' : ''}" onclick="pmSel.g['${g.id}']=${on ? 'null' : `'${o.id}'`}; pmPrevPaint();"><span class="dmo-r-dot"></span><span class="dmo-r-n">${escapeHtml(o.name)}</span><span class="dmo-r-p">${Number(o.price) > 0 ? '+' + formatMoney(Number(o.price)) : ''}</span></button>`;
+      }).join('')}</div></div>`;
     });
-    if(pfMods.extras.length){
-      const tiles = pfMods.extras.map(x => { const p = pmProd(x.pid); if(!p) return '';
-        const n = pmSel.x[x.id] || 0; total += n * (Number(x.price) || 0);
-        return pmTileHTML(p, '+' + formatMoney(Number(x.price) || 0), n > 0, `pmSel.x['${x.id}']=${n + 1}; pmPrevPaint();`, n ? String(n) : icon('plus')); }).join('');
-      secs += pmSecHTML('Extras', 'Agrega los que quieras', tiles);
-    }
-    if(pfMods.recos.length){
-      const tiles = pfMods.recos.map(pmProd).filter(Boolean).map(p => { const on = !!pmSel.r[p.id]; if(on) total += Number(p.price) || 0;
-        return pmTileHTML(p, formatMoney(p.price), on, `pmSel.r['${p.id}']=${!on}; pmPrevPaint();`, on ? chk : icon('plus')); }).join('');
-      secs += pmSecHTML('Te recomendamos', 'Para acompañar', tiles);
-    }
-    if(!secs) secs = '<div class="pmv-empty big">Agrega opciones, extras o recomendaciones a la derecha y aquí verás cómo le aparecen a tu cliente.</div>';
+    const ex = pfMods.extras.map(x => ({ x, p:pmProd(x.pid) })).filter(e => e.p);
+    if(ex.length) secs += `<div class="dmo-sec"><div class="dmo-h"><b>Extras</b><small>Agrega los que quieras</small></div><div class="dmo-grid">${ex.map(({ x, p }) => {
+      const n = Number(pmSel.x[x.id]) || 0; extra += n * (Number(x.price) || 0);
+      return pmTileHTML(p.image, p.name, '+' + formatMoney(Number(x.price) || 0), n, 'x', x.id);
+    }).join('')}</div></div>`;
+    const rs = pfMods.recos.map(pmProd).filter(Boolean);
+    if(rs.length) secs += `<div class="dmo-sec"><div class="dmo-h"><b>Te recomendamos</b><small>Para acompañar</small></div><div class="dmo-grid">${rs.map(p => {
+      const n = Number(pmSel.r[p.id]) || 0; recos += n * (Number(p.price) || 0);
+      return pmTileHTML(p.image, p.name, formatMoney(p.price), n, 'r', p.id);
+    }).join('')}</div></div>`;
   }
-  return `<span class="pmv-photo">${b.img ? `<img src="${escapeHtml(vpThumb(b.img))}" alt="">` : icon('camera')}</span>
-    <div class="pmv-body">
-      <h3>${escapeHtml(b.name)}</h3>
-      <div class="pmv-price">${formatMoney(b.price)}</div>
-      ${b.desc ? `<p>${escapeHtml(b.desc)}</p>` : ''}
-      ${secs}
-    </div>
-    <div class="pmv-bar"><span class="pmv-qty">${icon('minus')}<b>1</b>${icon('plus')}</span><span class="pmv-add" style="background:${pmColor()}">Agregar · ${formatMoney(total)}</span></div>`;
+  const cat = (() => { try{ const v = (document.getElementById('pfCategory') || {}).value; return categoryOf(v || UNCATEGORIZED.id).name; }catch(e){ return 'Sin categoría'; } })();
+  const precio = round2(b.price + extra);
+  return `<div class="dm-pd-photo">${b.img ? `<img src="${escapeHtml(vpThumb(b.img))}" alt="">` : icon('plate')}<span class="sheet-close" aria-hidden="true">${icon('close')}</span></div>
+    <div class="dm-pd-head"><h2 class="dm-pd-name">${escapeHtml(b.name)}</h2><div class="dm-pd-price">${formatMoney(precio)}<small>c/u</small></div></div>
+    ${b.desc ? `<p class="dm-pd-desc">${escapeHtml(b.desc)}</p>` : '<div style="height:12px"></div>'}
+    <div class="dm-pd-tags"><span class="dm-unit dm-pd-cat" style="margin:0;">${escapeHtml(cat)}</span></div>
+    ${secs}
+    <div class="field"><label style="display:block; font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:7px;">Instrucciones especiales</label>
+      <textarea placeholder="Ej: Empacar por separado y avisar al llegar…" tabindex="-1" readonly></textarea></div>
+    <div class="dm-pd-foot">
+      <div class="dm-q big"><button type="button" disabled aria-label="Menos">−</button><span>1</span><button type="button" tabindex="-1" aria-label="Más">+</button></div>
+      <button type="button" class="btn dm-green" tabindex="-1">${icon('bag')} Agregar · ${formatMoney(precio + recos)}</button>
+    </div>`;
 }
 /* ---------- Lado derecho: se agregan productos del catálogo ---------- */
 function pmMoneyIn(val, on){ return `<label class="pme-money"><span>+$</span><input type="number" inputmode="decimal" min="0" step="0.5" placeholder="0" value="${Number(val) > 0 ? escapeHtml(String(val)) : ''}" oninput="${on}; pmPrevPaint();"></label>`; }
