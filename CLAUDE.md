@@ -1,5 +1,12 @@
 # Notas para Claude (VendoPlus)
 
+## FORMULARIO DE PRODUCTO EN TARJETAS, ESTILO RAPPI (9 dic 2026, lo último) — manda sobre "máx. 440px" de abajo
+- El usuario lo veía "amontonado y chafón". `pfTarjetas()` (después de `pfPcLayout` en `openProductForm`) mete
+  las Opciones avanzadas en tarjetas blancas con borde fino (`.pf-card`, sin títulos): 1 Descripción + código,
+  2 Mayoreo, 3 Combo + extras, 4 Existencias, 5 Tamaños. PC: de 2 en 2 (`#vpAdv` en grid, Tamaños a todo lo
+  ancho) y Nombre / precios / categoría en su propia tarjeta arriba (`.pf-card-0`). Celular: una debajo de otra.
+  Ya no hay `max-width:440px` en extras ni en los renglones con apagador (dentro de la tarjeta ocupan su ancho).
+
 ## OPCIONES AVANZADAS DEL PRODUCTO, LIMPIAS (9 dic 2026, lo último) — manda sobre las notas de combo/extras de abajo
 - **Sin explicaciones** (lo pidió el usuario): se quitaron los textos de ayuda de Descripción, mayoreo, código,
   existencias y tamaños, y las subtítulos de cada renglón (`pfStockSub`, `pfSizesSub` ya no existen).
