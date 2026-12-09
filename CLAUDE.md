@@ -26,10 +26,12 @@
   círculo azul de fondo (76px en PC, 58px en celular, 50px en las listas).
 - **Crear / editar promoción = PANTALLA COMPLETA** (9 dic 2026, `promoFormPaint` con
   `sheetClass:'prm-fs'`): "<" y título arriba, formulario a la izquierda, y a la derecha la
-  **vista previa de la Tienda digital del cliente** (`promoPrevHTML` / `promoPrevPaint`, dentro de
-  un celular dibujado): color de su tienda (`mdPalette`), nombre/logo del negocio, aviso de la
+  **vista previa de la Tienda digital del cliente** (`promoPrevHTML` / `promoPrevPaint`):
+  color de su tienda (`mdPalette`), aviso de la
   promo y los productos con la pastilla 2x1 / -N% y el precio tachado. Se actualiza al escribir.
-  Cancelar y Crear abajo a la derecha. En celular la vista previa va DEBAJO del formulario.
+  Cancelar y Crear abajo a la derecha. **Sin dibujo de celular** (al usuario le pareció "chafón"):
+  solo el aviso de la promo y las tarjetas de producto (3 por fila). **En celular NO hay vista
+  previa** (`.prm-fs-prev` oculto), solo el formulario.
   Los productos se eligen con renglones (foto, nombre, precio, palomita azul: `.prm-pick-row`),
   ya no con casillas (salían amontonadas).
 
