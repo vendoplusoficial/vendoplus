@@ -8,9 +8,9 @@
   de 2px, franja ::after fija encima de todo (tapaba los cuadritos y la ruedita) y solo dejar relleno
   blanco (quedaba mucho espacio y seguía verde). Ahora (solo Safari de iPhone, clase `vp-ios-safari`
   del `<head>`): `#vpIosPiso`, un div REAL (no ::after, sin pointer-events:none) blanco, fijo abajo,
-  del alto de la barra (`--ios-bar` = 58px + safe-area), que SOLO sale con una hoja de pantalla
-  completa, `.pmf`, `.cgs` o `.dm-overlay.is-full` abiertas (`:has`); esas pantallas dejan ese mismo
-  espacio para que su botón quede justo encima. Pendiente de confirmar en un iPhone real.
+  del alto de la barra (`--ios-bar` = 58px + safe-area), que SOLO sale con `.pmf`, `.cgs` o
+  `.dm-overlay.is-full` abiertas (`:has`); esas pantallas dejan ese mismo espacio para que su botón
+  quede justo encima. **En Agregar / Editar producto NO va** (el usuario dijo que se veía feo). Pendiente de confirmar en un iPhone real.
 
 ## TIENDA DIGITAL DEL CLIENTE: BANNER ARRIBA, ÍNDICE PEGADO Y BUSCADOR APARTE (9 dic 2026)
 - `cgRender`: **banner hasta arriba**, luego "CATÁLOGO" (los dos en `#cgHead`, se van con el scroll: así

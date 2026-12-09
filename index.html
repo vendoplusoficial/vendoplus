@@ -5131,17 +5131,16 @@ body.dm-cat .dm{ background:#fff; box-shadow:none; }
 .cg-top.is-stuck{ box-shadow:0 6px 16px -10px rgba(17,24,39,.22); }
 /* iPhone (Safari 26): la barra de abajo toma el color de lo que Safari "toca" en el borde de abajo
    de las pantallas fijas (el botón verde "Guardar cambios" la ponía verde). Solo en Safari de iPhone:
-   mientras hay una hoja o pantalla completa abierta, #vpIosPiso (un elemento REAL, blanco y que sí
+   mientras está abierta Arma tu combo / Extras, el buscador o un producto de la Tienda digital, #vpIosPiso (un elemento REAL, blanco y que sí
    se puede tocar: Safari ignora los ::after y lo que lleva pointer-events:none) cubre la zona de su
    barra, y esas pantallas dejan ese mismo espacio abajo para que el botón quede justo encima.
-   OJO: el piso solo sale con una hoja abierta; si saliera siempre taparía los cuadritos y la ruedita. */
+   En Agregar / Editar producto NO va (el usuario dijo que se veía feo). OJO: el piso solo sale ahí; si saliera siempre taparía los cuadritos y la ruedita. */
 @media (max-width:699px){
   html.vp-ios-safari{ --ios-bar:calc(58px + env(safe-area-inset-bottom, 0px)); }
-  html.vp-ios-safari #modal-layer .modal-sheet:not(.modal-card):not(.vp-media){ padding-bottom:calc(var(--ios-bar) / var(--z, 1)) !important; }
   html.vp-ios-safari .dm-overlay.is-full .dm-pd-foot, html.vp-ios-safari .pmf-foot, html.vp-ios-safari .cgs{ padding-bottom:var(--ios-bar) !important; }
   html.vp-ios-safari .pmf-foot{ padding-top:8px !important; }
   #vpIosPiso{ display:none; }
-  html.vp-ios-safari body:is(:has(#modal-layer .modal-sheet:not(.modal-card):not(.vp-media)), :has(.pmf), :has(.cgs), :has(.dm-overlay.is-full)) #vpIosPiso{
+  html.vp-ios-safari body:is(:has(.pmf), :has(.cgs), :has(.dm-overlay.is-full)) #vpIosPiso{
     display:block; position:fixed; left:0; right:0; bottom:0; height:var(--ios-bar); background:#fff; z-index:100000;
   }
 }
