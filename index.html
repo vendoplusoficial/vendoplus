@@ -10607,12 +10607,16 @@ function computeTotals(){
   let list = 0, lineDisc = 0;
   cart.forEach(c => { list += cartLineBase(c) * c.qty; lineDisc += lineDiscAmount(c); });
   list = round2(list); lineDisc = round2(lineDisc);
-  const afterLines = round2(list - lineDisc);
+  /* Promociones vigentes (2x1, 3x2, % y $). No en venta libre ni en pedidos ya pagados en línea */
+  const promo = checkout.sinPromo ? { total:0, items:[] } : promoCalc(cart.filter(c => c.manualPrice == null && !String(c.productId).startsWith('_libre_')).map(c => ({
+    productId:c.productId, qty:c.qty, price:c.qty > 0 ? (cartLineBase(c) * c.qty - lineDiscAmount(c)) / c.qty : 0 })));
+  const promoDisc = round2(Math.min(promo.total, list - lineDisc));
+  const afterLines = round2(list - lineDisc - promoDisc);
   const orderDisc = orderDiscAmount(afterLines);
   const base = round2(afterLines - orderDisc);
   const t = calcTax(base);
   const tip = tipAmount(t.total);
-  return { list, lineDisc, orderDisc, discount:round2(lineDisc + orderDisc), base,
+  return { list, lineDisc, orderDisc, promoDisc, promos:promo.items, discount:round2(lineDisc + promoDisc + orderDisc), base,
            subtotal:t.subtotal, iva:t.iva, total:t.total, tip, toPay:round2(t.total + tip) };
 }
 
@@ -10920,7 +10924,8 @@ function cartSheetHTML(step){
       <div class="totals">
         ${totals.discount > 0 ? `
           <div class="totals-row"><span>Importe</span><span class="v">${formatMoney(totals.list)}</span></div>
-          <div class="totals-row disc"><span>Descuento${checkout.discount && checkout.discount.type === 'pct' && totals.orderDisc > 0 ? ' (' + fmtPct(checkout.discount.value) + '%)' : ''}</span><span class="v">−${formatMoney(totals.discount)}</span></div>` : ''}
+          ${totals.promos.map(x => `<div class="totals-row disc"><span>Promoción · ${escapeHtml(x.n)}</span><span class="v">−${formatMoney(x.a)}</span></div>`).join('')}
+          ${round2(totals.discount - totals.promoDisc) > 0 ? `<div class="totals-row disc"><span>Descuento${checkout.discount && checkout.discount.type === 'pct' && totals.orderDisc > 0 ? ' (' + fmtPct(checkout.discount.value) + '%)' : ''}</span><span class="v">−${formatMoney(round2(totals.discount - totals.promoDisc))}</span></div>` : ''}` : ''}
         ${showsTax(tax) ? `
           <div class="totals-row"><span>Subtotal</span><span class="v">${formatMoney(totals.subtotal)}</span></div>
           <div class="totals-row"><span>${ivaLabel(tax)}</span><span class="v">${formatMoney(totals.iva)}</span></div>` : ''}
@@ -11612,7 +11617,9 @@ function confirmarCobro(){
     listTotal: totals.list,
     discount: totals.discount,
     lineDiscount: totals.lineDisc,
-    orderDiscount: totals.orderDisc,
+    orderDiscount: round2(totals.orderDisc + totals.promoDisc),
+    promoDiscount: totals.promoDisc || 0,
+    promos: totals.promos.length ? totals.promos : undefined,
     orderDiscountLabel: (checkout.discount && totals.orderDisc > 0) ? (checkout.discount.type === 'pct' ? fmtPct(checkout.discount.value) + '%' : formatMoney(checkout.discount.value)) : null,
     subtotal: totals.subtotal,
     iva: totals.iva,
@@ -11836,7 +11843,10 @@ function ticketTotalsRows(sale){
   if(Math.abs(sale.discount || 0) > 0.004){
     const list = sale.listTotal != null ? sale.listTotal : round2(Math.abs(sale.total) + Math.abs(sale.discount));
     rows.push(['Importe', A(list)]);
-    rows.push(['Descuento' + (sale.orderDiscountLabel ? ' (' + sale.orderDiscountLabel + ')' : ''), '−' + A(sale.discount)]);
+    const pr = Array.isArray(sale.promos) ? sale.promos : [];
+    pr.forEach(x => rows.push(['Promoción · ' + x.n, '−' + A(x.a)]));
+    const resto = round2(Math.abs(sale.discount) - pr.reduce((a, x) => a + (Number(x.a) || 0), 0));
+    if(resto > 0.004) rows.push(['Descuento' + (sale.orderDiscountLabel ? ' (' + sale.orderDiscountLabel + ')' : ''), '−' + A(resto)]);
   }
   if(showsTax(tax)){
     rows.push(['Subtotal', A(sale.subtotal)]);
@@ -18115,6 +18125,74 @@ const PROMO_TIPOS = {
 };
 function promosList(){ return Store.list('mesa_promos'); }
 function promosSave(list){ Store.set('mesa_promos', list); }
+function promoNombre(p){ return String(p && p.name || '').trim() || (p && p.type === '2x1' ? (p.mode === '3x2' ? '3x2' : '2x1') : ((PROMO_TIPOS[p && p.type] || {}).t || 'Promoción')); }
+/* Cuánto descuentan las promociones vigentes (las usa Nueva venta y la Tienda digital).
+   lines = [{ productId, qty, price }] (price = precio por pieza, ya con su descuento de renglón).
+   1) Por producto se aplica la MEJOR de sus promos: 2x1 / 3x2 (piezas enteras: de cada 2 o 3,
+      la más barata va gratis) o el % de "Descuento en productos".
+   2) Sobre lo que queda, la mejor de "Descuento en todo" (%) o "Descuento en dinero" ($), si el
+      pedido llega a su compra mínima (se mide con el importe antes de promociones).
+   Nunca se juntan dos promos en el mismo producto ni dos del pedido completo. */
+function promoCalc(lines, ymd, list){
+  ymd = ymd || promoHoy();
+  list = (Array.isArray(list) ? list : promosList()).filter(p => p && PROMO_TIPOS[p.type] && !p.paused && (!p.start || p.start <= ymd) && (!p.end || p.end >= ymd));
+  const out = { total:0, items:[] };
+  lines = (lines || []).filter(l => l && Number(l.qty) > 0 && Number(l.price) > 0);
+  if(!list.length || !lines.length) return out;
+  const add = (p, a) => {
+    a = round2(a); if(!(a > 0.004)) return;
+    out.total = round2(out.total + a);
+    const it = out.items.find(x => x.id === p.id);
+    if(it) it.a = round2(it.a + a); else out.items.push({ id:p.id, n:promoNombre(p), a });
+  };
+  const porProd = {};
+  lines.forEach(l => { if(l.productId) (porProd[l.productId] = porProd[l.productId] || []).push({ q:Number(l.qty), pr:Number(l.price) }); });
+  Object.keys(porProd).forEach(pid => {
+    const rs = porProd[pid];
+    const bruto = rs.reduce((a, r) => a + r.q * r.pr, 0);
+    let mejor = null, mejorA = 0;
+    list.forEach(p => {
+      if(!(p.productIds || []).includes(pid)) return;
+      let a = 0;
+      if(p.type === '2x1'){
+        const k = p.mode === '3x2' ? 3 : 2, u = [];
+        rs.forEach(r => { for(let i = 0; i < Math.floor(r.q + 1e-9) && u.length < 2000; i++) u.push(r.pr); });
+        u.sort((x, y) => y - x);
+        for(let i = k - 1; i < u.length; i += k) a += u[i];
+      } else if(p.type === 'productos'){
+        a = bruto * Math.min(100, Math.max(0, Number(p.value) || 0)) / 100;
+      }
+      if(a > mejorA + 1e-9){ mejorA = a; mejor = p; }
+    });
+    if(mejor) add(mejor, Math.min(bruto, mejorA));
+  });
+  const importe = lines.reduce((a, l) => a + Number(l.qty) * Number(l.price), 0);
+  const resto = Math.max(0, importe - out.total);
+  let og = null, ogA = 0;
+  list.forEach(p => {
+    if(p.type !== 'tienda' && p.type !== 'valor') return;
+    const min = Number(p.min) || 0;
+    if(min > 0 && importe + 1e-9 < min) return;
+    const a = p.type === 'tienda' ? resto * Math.min(100, Math.max(0, Number(p.value) || 0)) / 100 : Math.min(resto, Math.max(0, Number(p.value) || 0));
+    if(a > ogA + 1e-9){ ogA = a; og = p; }
+  });
+  if(og) add(og, ogA);
+  return out;
+}
+/* Promociones que se publican en la Tienda digital (para cobrarlas también allá) */
+function promosPublicas(){
+  const hoy = promoHoy();
+  return promosList().filter(p => p && PROMO_TIPOS[p.type] && !p.paused && !(p.end && p.end < hoy)).map(p => {
+    const o = { id:String(p.id), type:p.type, name:String(p.name || '').slice(0, 60) };
+    if(p.type === '2x1') o.mode = p.mode === '3x2' ? '3x2' : '2x1';
+    if(p.type !== '2x1') o.value = Number(p.value) || 0;
+    if(Number(p.min) > 0) o.min = Number(p.min);
+    if(p.type === '2x1' || p.type === 'productos') o.productIds = (p.productIds || []).map(String);
+    if(p.start) o.start = p.start;
+    if(p.end) o.end = p.end;
+    return o;
+  });
+}
 function promoHoy(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function promoEstado(p){
   const hoy = promoHoy();
@@ -21508,8 +21586,26 @@ function mdWhatsappLabel(){
   return w ? countryOf(w.country).dial + ' ' + formatPhone(w.number, w.country) : '';
 }
 
-function mdTotals(lines){
-  return calcTax(round2(lines.reduce((a, l) => a + l.price * l.qty, 0)));
+/* Totales de un pedido de la Tienda digital, CON las promociones vigentes.
+   o = el pedido (para usar su fecha); sin o es el carrito del cliente.
+   Lo que se paga en línea al mandar el pedido (stripeCheckout) lo cobra el servidor sin
+   promociones, así que ahí no se aplican (si no, no cuadraría con lo cobrado). */
+function mdSinPromo(o){
+  if(o) return !!(o.stripeCheckout || o.mpCheckout);
+  try{ return !!(document.body && document.body.classList.contains('dm-mode') && dmCoState().pay && dmPaysOnline()); }catch(e){ return false; }
+}
+function mdTotals(lines, o){
+  lines = lines || [];
+  const list = round2(lines.reduce((a, l) => a + l.price * l.qty, 0));
+  let ymd = null;
+  if(o && o.createdAt){ const d = new Date(o.createdAt); if(!isNaN(d)) ymd = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  const promo = mdSinPromo(o) ? { total:0, items:[] } : promoCalc(lines, ymd);
+  const promoDisc = round2(Math.min(list, promo.total));
+  return Object.assign(calcTax(round2(list - promoDisc)), { list, promoDisc, promos:promo.items });
+}
+/* Renglones de promoción para los totales (cliente y negocio) */
+function mdPromoRows(t, cls){
+  return (t.promos || []).map(x => `<div${cls ? ` class="${cls}"` : ''}><span>Promoción · ${escapeHtml(x.n)}</span><span${cls ? ' class="v"' : ''}>−${formatMoney(x.a)}</span></div>`).join('');
 }
 
 /* Actualiza el menú abierto en otra pestaña del mismo navegador. */
@@ -22541,6 +22637,7 @@ function dmLinesHTML(editable){
 function dmTotalsHTML(){
   const t = mdTotals(dm.cart);
   return `<div class="dm-totals">
+    ${t.promoDisc > 0 ? `<div><span>Importe</span><span>${formatMoney(t.list)}</span></div>${mdPromoRows(t, '')}` : ''}
     <div><span>Subtotal</span><span>${formatMoney(t.subtotal)}</span></div>
     ${showsTax() ? `<div><span>${ivaLabel()}</span><span>${formatMoney(t.iva)}</span></div>` : ''}
     <div class="g"><span>Total</span><span>${formatMoney(t.total)}</span></div>
@@ -22599,6 +22696,7 @@ function dmWhatsappMessage(){
     msg += '• ' + nombre + ' ' + cant + ' - ' + formatMoney(l.price * l.qty) + '\n';
     if(l.note) msg += '   Nota: ' + l.note + '\n';
   });
+  (t.promos || []).forEach(x => { msg += '\nPromoción ' + x.n + ': −' + formatMoney(x.a); });
   if(showsTax()){
     msg += '\nSubtotal: ' + formatMoney(t.subtotal);
     msg += '\n' + ivaLabel() + ': ' + formatMoney(t.iva);
@@ -23081,7 +23179,7 @@ function mdiIsDelivery(o){ return !!(o && o.customer && o.customer.service === '
 function mdiHasFee(o){ return mdiIsDelivery(o) && o.deliveryFee != null && isFinite(Number(o.deliveryFee)); }
 function mdiDeliveryFee(o){ return mdiHasFee(o) ? Math.max(0, round2(Number(o.deliveryFee))) : 0; }
 /** Total del pedido, con lo que se cobra por llevarlo (si es a domicilio). */
-function mdiOrderTotal(o){ return round2(mdTotals((o && o.lines) || []).total + mdiDeliveryFee(o)); }
+function mdiOrderTotal(o){ return round2(mdTotals((o && o.lines) || [], o).total + mdiDeliveryFee(o)); }
 function mdiMapsUrl(loc){ return 'https://maps.google.com/?q=' + Number(loc.lat).toFixed(6) + ',' + Number(loc.lng).toFixed(6); }
 
 /* ---------- Crear el pedido (lo usa la Tienda digital del cliente) ---------- */
@@ -23590,13 +23688,14 @@ function mdiOpenMaps(id){
   const w = window.open(url, '_blank'); if(!w) location.href = url;
 }
 function mdiTotalsHTML(o){
-  const t = mdTotals(o.lines || []);
-  const tOrig = mdTotals(o.original || []);
+  const t = mdTotals(o.lines || [], o);
+  const tOrig = mdTotals(o.original || [], o);
   const mod = mdiIsModified(o);
   const del = mdiIsDelivery(o);
   const fee = mdiDeliveryFee(o);
   return `
     <div class="totals" id="mdiTotals">
+      ${t.promoDisc > 0 ? `<div class="totals-row"><span>Importe</span><span class="v">${formatMoney(t.list)}</span></div>${mdPromoRows(t, 'totals-row disc')}` : ''}
       <div class="totals-row"><span>Subtotal</span><span class="v">${formatMoney(t.subtotal)}</span></div>
       ${showsTax() ? `<div class="totals-row"><span>${ivaLabel()}</span><span class="v">${formatMoney(t.iva)}</span></div>` : ''}
       ${del ? `<div class="totals-row"><span>Envío a domicilio</span><span class="v ${mdiHasFee(o) ? '' : 'mdi-tbd'}">${mdiHasFee(o) ? (fee ? formatMoney(fee) : 'Gratis') : 'Por definir'}</span></div>` : ''}
@@ -23929,6 +24028,7 @@ function mdiCharge(id){
   if(SERVICE_TYPES.some(s => s.id === o.service)) checkout.serviceType = o.service;
   if(basicPayMethods().some(p => p.id === o.payment)) checkout.paymentMethod = o.payment;   /* solo sugerido: se elige al cobrar */
   checkout.menuOrderId = o.id;
+  if(mdSinPromo(o)) checkout.sinPromo = true;   /* ya se pagó en línea sin promoción */
   /* Lo que el cliente ya dio: su nombre (o la dirección si es a domicilio) queda en el campo de referencia */
   { const c = o.customer || {}; const ref = (mdiIsDelivery(o) && c.loc && c.loc.ref) ? c.loc.ref : ''; checkout.table = String(ref || c.name || '').slice(0, 60); }
   cart = o.lines.map(l => {
@@ -23945,7 +24045,7 @@ function mdiCharge(id){
   closeModal();
   goTo('sale');
   openCartSheet('checkout');
-  toast('Cobrando el pedido ' + o.code, { icon:icon('check'), variant:'toast-success toast-top', subtitle:formatMoney(mdTotals(o.lines).total) });
+  toast('Cobrando el pedido ' + o.code, { icon:icon('check'), variant:'toast-success toast-top', subtitle:formatMoney(mdTotals(o.lines, o).total) });
 }
 
 
@@ -24185,6 +24285,7 @@ function mdiChargeNow(id, metodo, opts){
   if(SERVICE_TYPES.some(s => s.id === o.service)) checkout.serviceType = o.service;
   checkout.paymentMethod = metodo;
   checkout.menuOrderId = o.id;
+  if(mdSinPromo(o)) checkout.sinPromo = true;   /* ya se pagó en línea sin promoción */
   if(metodo === 'tarjeta' || metodo === 'transferencia') checkout.ref = String(opts.ref || '').slice(0, 40);
   { const c = o.customer || {}; const ref = (mdiIsDelivery(o) && c.loc && c.loc.ref) ? c.loc.ref : ''; checkout.table = String(ref || c.name || '').slice(0, 60); }
   cart = o.lines.map(l => {
@@ -25470,7 +25571,7 @@ function mdiNotify(id){
   const nombre = (o.customer && o.customer.name) ? ' ' + o.customer.name.split(/\s+/)[0] : '';
   let msg;
   if(o.status === 'confirmado'){
-    const t = mdTotals(o.lines);
+    const t = mdTotals(o.lines, o);
     const c = o.customer || {};
     const del = mdiIsDelivery(o);
     const fee = mdiDeliveryFee(o);
@@ -30893,7 +30994,7 @@ const MENU_WATCH = {};
 
 /* ---------- Lo que se publica (nada privado) ---------- */
 /* Promociones del producto que se publican en la Tienda digital (solo para el iconito de la
-   tarjeta; el descuento todavía no se cobra solo). Se mandan las fechas y el cliente revisa
+   tarjeta; el descuento se cobra con promoCalc, publicado en `promos`). Se mandan las fechas y el cliente revisa
    si hoy está vigente. "Descuento en dinero" es del pedido completo: no lleva iconito. */
 function mdPublicPromos(p){
   const hoy = promoHoy();
@@ -30952,6 +31053,7 @@ function mdPublicSnapshot(){
          holidayOff: Array.isArray(b.holidayOff) ? b.holidayOff : [], holidayCustom: Array.isArray(b.holidayCustom) ? b.holidayCustom : [] },
     tax:{ taxMode:pc.taxMode, taxRate:pc.taxRate },
     season:{ on:false },
+    promos: promosPublicas(),
     cats, prods
   };
 }
@@ -31117,7 +31219,7 @@ function mdPubRefresh(){
    EL LINK DEL CLIENTE: el menú se descarga de internet
 ========================================================= */
 const DMR = { on:false, over:{}, cfg:null, biz:null, wa:'', season:{}, updated:'', note:null };
-const DMR_KEYS = new Set(['mesa_products', 'mesa_categories', POS_CFG_KEY]);
+const DMR_KEYS = new Set(['mesa_products', 'mesa_categories', POS_CFG_KEY, 'mesa_promos']);
 
 /** Descarga el menú publicado. ok | missing (no existe o no se puede ver) | error (sin internet). */
 async function dmrFetch(id){
@@ -31153,7 +31255,8 @@ function dmrApply(row){
   DMR.season = (row && d.season) || {};
   DMR.over = {
     mesa_products: Array.isArray(d.prods) ? d.prods : [],
-    mesa_categories: Array.isArray(d.cats) ? d.cats : []
+    mesa_categories: Array.isArray(d.cats) ? d.cats : [],
+    mesa_promos: Array.isArray(d.promos) ? d.promos : []
   };
   DMR.over[POS_CFG_KEY] = d.tax || undefined;
 }
@@ -31891,7 +31994,7 @@ function mdiBackgroundAlert(nuevos){
   try{
     if(typeof Notification !== 'undefined' && Notification.permission === 'granted'){
       const o = nuevos[nuevos.length - 1];
-      new Notification(nuevos.length > 1 ? nuevos.length + ' pedidos nuevos' : 'Nuevo pedido ' + o.code, { body:formatMoney(mdTotals(o.lines || []).total) + ((o.customer && o.customer.name) ? ' · ' + o.customer.name : ''), tag:'vendo-pedido' });
+      new Notification(nuevos.length > 1 ? nuevos.length + ' pedidos nuevos' : 'Nuevo pedido ' + o.code, { body:formatMoney(mdTotals(o.lines || [], o).total) + ((o.customer && o.customer.name) ? ' · ' + o.customer.name : ''), tag:'vendo-pedido' });
     }
   }catch(e){}
 }
@@ -31947,7 +32050,7 @@ function mdiAnnounce(nuevos){
   /* Cuatro vibradas, igual que las cuatro veces que lo dice la voz */
   vibrate([0, 300, 150, 300, 150, 300, 150, 300]);
   const titulo = nuevos.length > 1 ? nuevos.length + ' pedidos nuevos de la Tienda digital' : 'Nuevo pedido de la Tienda digital';
-  toast(titulo, { icon:icon('inbox'), variant:'toast-success toast-top', subtitle:o.code + ' · ' + formatMoney(mdTotals(o.lines || []).total) + ((o.customer && o.customer.name) ? ' · ' + o.customer.name : '') + (mdiIsDelivery(o) ? ' · a domicilio' : ''), duration:3600 });
+  toast(titulo, { icon:icon('inbox'), variant:'toast-success toast-top', subtitle:o.code + ' · ' + formatMoney(mdTotals(o.lines || [], o).total) + ((o.customer && o.customer.name) ? ' · ' + o.customer.name : '') + (mdiIsDelivery(o) ? ' · a domicilio' : ''), duration:3600 });
   if(currentView === 'menu' || currentView === 'home'){
     if(document.querySelector('#modal-layer .modal-sheet')) renderBgKeepModal(); else render();
   }

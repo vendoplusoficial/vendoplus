@@ -1,6 +1,21 @@
 # Notas para Claude (VendoPlus)
 
-## PROMOCIONES Y CLIENTES (9 dic 2026, lo último)
+## LAS PROMOCIONES YA SE COBRAN (9 dic 2026, lo último) — manda sobre "todavía NO se cobra/aplica"
+- Motor único `promoCalc(lines, ymd, list)` (junto a `promosList`): por producto la MEJOR de sus promos
+  (2x1/3x2 = de cada 2 o 3 piezas enteras la más barata gratis; o % en productos) y luego, sobre lo que
+  queda, la mejor de "Descuento en todo" (%) o "en dinero" ($) si llega a la compra mínima. Solo vigentes
+  (fechas y no pausadas). Nunca dos promos en el mismo producto ni dos del pedido completo.
+- **POS**: `computeTotals` da `promoDisc` y `promos`; venta libre y precio manual no entran. En el cobro
+  sale "Promoción · nombre −$"; la venta guarda `promoDiscount`, `promos` y lo suma a `orderDiscount`
+  (así ganancias y reportes lo cuentan). El ticket lo enseña (`ticketTotalsRows`).
+- **Tienda digital**: se publican en `promos` (`promosPublicas`, `mesa_promos` entra en `DMR_KEYS`);
+  `mdTotals(lines, o)` las aplica en el carrito, el resumen, el WhatsApp y del lado del negocio (con la
+  fecha del pedido). Al cobrar el pedido en la caja pasa por `computeTotals`: mismo descuento.
+- **Excepción: pago con tarjeta EN LÍNEA al mandar el pedido** (`stripeCheckout`): el servidor
+  (`submit_menu_order`, Supabase, no se tocó) cobra sin promociones, así que ahí no se aplican
+  (`mdSinPromo`, `checkout.sinPromo`). Para que también ahí cuente hay que cambiar esa función.
+
+## PROMOCIONES Y CLIENTES (9 dic 2026)
 - **Sin "¡Nuevo!"** en la tarjeta de Promo 2x1 y 3x2 (se borró `nuevo` y `.prm-badge`).
 - **Crear / editar promoción en PC: solo se desliza la lista de productos** (`.prm-pf .prm-pick-field > .prm-pick`);
   nombre, tipo, fechas, buscador y botones se quedan quietos.
@@ -50,7 +65,7 @@
   producto (`mdPublicPromos` → `o.promos = [{t, m, s, e}]`; `mesa_promos` está en `MENU_WATCH`) y el
   cliente solo muestra las vigentes hoy. 2×1/3×2 y "Descuento en productos" solo en sus productos;
   "Descuento en todo" en todos; "Descuento en dinero" no lleva iconito (es del pedido). El descuento
-  todavía NO se cobra solo.
+  YA se cobra (ver arriba).
 
 ## HORARIO DEL NEGOCIO = SECCIÓN CON PESTAÑAS + SIN AVISO AL AGREGAR (9 dic 2026, lo último)
 - **En CELULAR el Horario es sencillo** (lo pidió el usuario): sin pestañas; **empieza SIN horario** con un
