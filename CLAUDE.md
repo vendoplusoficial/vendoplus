@@ -16,6 +16,9 @@
   lo quitó el usuario). Tarjeta "Productos del combo" + "Elegir productos del combo"; **NO se muestran en cuadritos**: se
   escriben solos en la **Descripción** (`pmComboDesc`: "Incluye Papas, Refresco y Aros."), reemplazando lo
   que había, solo cuando cambia la lista (`pfCombo.sig`); luego el usuario la puede editar. Descripción hasta 200. Combos viejos con `steps` se juntan solos en `items` (`pmInit`).
+  **Arma tu combo en PC = 3 columnas** (`.pmf-grid.is-combo`): vista previa | "Agregar productos" (catálogo
+  siempre abierto, `pmComboAgregarHTML`) | "Productos del combo" (los que ya tiene, `#pmComboLado`). En celular
+  van uno debajo del otro.
   **Sin "Obligatorio", sin azul** (iconos en gris `#F1F3F5`), **fondo blanco** y foto grande (cuadrada) a
   la izquierda. El botón "Agregar · $" de la vista previa usa el color de la Tienda digital (`pmColor`).
 - Se guarda en el producto: `p.mods = {on, groups:[{id,name,opts:[{id,pid,price}]}], extras:[{id,pid,price}], recos:[pid]}` y `p.combo = {on, items:[{pid}]}`

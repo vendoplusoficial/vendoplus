@@ -6192,6 +6192,20 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
   .pmf-foot .btn{ width:100%; border-radius:999px; height:50px; }
   .pme-money{ width:92px; }
 }
+/* Combo: 3 columnas en PC (vista previa | agregar | los que tiene) */
+.pmf-grid.is-combo{ grid-template-columns:minmax(340px,440px) minmax(0,520px) minmax(0,520px); gap:28px; }
+.pmf-mid{ min-height:0; display:flex; flex-direction:column; }
+.pmf-grid.is-combo .pmf-right{ padding-bottom:0; }
+.pme-fill{ flex:1; min-height:0; }
+.pme-fill .pme-pick{ flex:1; min-height:0; border:0; padding:0; }
+.pme-fill .pme-pick-list{ flex:1; min-height:0; max-height:none; overflow:auto; }
+.pme-fill-list{ flex:1; min-height:0; overflow:auto; }
+.pme-vacio{ font-size:14px; color:#9CA3AF; text-align:center; padding:40px 10px; }
+@media (max-width:899px){
+  .pmf-grid.is-combo{ grid-template-columns:minmax(0,1fr); overflow:auto; }
+  .pmf-mid, .pmf-grid.is-combo .pmf-right{ min-height:auto; overflow:visible; }
+  .pme-fill .pme-pick-list{ max-height:320px; }
+}
 @media (prefers-reduced-motion:reduce){ .pmf{ transition:none; transform:none; } }
 </style>
 </head>
@@ -15839,9 +15853,10 @@ function pmPaint(){
       <button type="button" class="pmf-back" aria-label="Regresar" onclick="pmCerrar()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
       <div><h2>${combo ? 'Arma tu combo' : 'Extras y recomendaciones'}</h2>${nombre ? `<p>${escapeHtml(nombre)}</p>` : ''}</div>
     </div>
-    <div class="pmf-grid">
+    <div class="pmf-grid${combo ? ' is-combo' : ''}">
       <div class="pmf-left"><div class="pmv" id="pmPrev">${pmPrevHTML()}</div><p class="pfpc-note">Así lo verá tu cliente al tocar el producto en tu Tienda digital.</p></div>
-      <div class="pmf-right">${combo ? pmComboEdHTML() : pmModsEdHTML()}</div>
+      ${combo ? `<div class="pmf-mid">${pmComboAgregarHTML()}</div><div class="pmf-right" id="pmComboLado">${pmComboEdHTML()}</div>`
+              : `<div class="pmf-right">${pmModsEdHTML()}</div>`}
     </div>
     <div class="pmf-foot"><button type="button" class="btn vp-azul" onclick="pmCerrar()">Listo</button></div>`;
   const sc2 = pg.querySelector('.pmf-right'); if(sc2 && y) sc2.scrollTop = y;
@@ -15888,11 +15903,11 @@ function pmSecHTML(titulo, sub, tiles){
     ${tiles ? `<div class="pmv-grid">${tiles}</div>` : '<div class="pmv-empty">Agrega productos de tu catálogo</div>'}</div>`;
 }
 function pmPrevHTML(){
+  if(pmTipo === 'combo') pmComboDesc();   /* primero, para que la vista previa ya traiga la descripción nueva */
   const b = pmBase();
   let total = b.price, secs = '';
   const chk = icon('check');
   if(pmTipo === 'combo'){
-    pmComboDesc();
   } else {
     pfMods.groups.forEach(g => {
       const sel = pmSel.g[g.id];
@@ -15943,6 +15958,7 @@ function pmToggle(clave, pid){
   }
   const btn = document.querySelector(`#pmFull .pme-pick[data-k="${clave}"] .prm-pick-row[data-id="${pid}"]`);
   if(btn) btn.classList.toggle('on', pmTiene(clave, pid));
+  if(clave === 'c'){ const lado = document.getElementById('pmComboLado'); if(lado) lado.innerHTML = pmComboEdHTML(); }
   pmPrevPaint();
 }
 function pmAbrirLista(clave){ pmPick = clave; pmPickQ = ''; pmPaint(); const i = document.querySelector('#pmFull .pme-pick input'); if(i){ try{ i.focus({ preventScroll:true }); }catch(e){} } }
@@ -15953,7 +15969,7 @@ function pmPickerHTML(clave){
     <div class="pme-pick-search">${icon('search')}<input type="search" placeholder="Buscar en tu catálogo" oninput="pmPickFiltra(this)"></div>
     <div class="pme-pick-list">${lista.length ? lista.map(p => `<button type="button" class="prm-pick-row ${pmTiene(clave, p.id) ? 'on' : ''}" data-id="${p.id}" data-q="${escapeHtml(String(p.name || '').toLowerCase())}" onclick="pmToggle('${clave}', '${p.id}')">
       ${pmThumb(p.image, 'prm-pick-img')}<span class="prm-pick-name">${escapeHtml(p.name)}</span><span class="prm-pick-price">${formatMoney(p.price)}</span><span class="prm-pick-chk">${icon('check')}</span></button>`).join('') : '<div class="prm-pick-none">Todavía no tienes productos en tu catálogo</div>'}</div>
-    <button type="button" class="btn white pme-pick-ok" onclick="pmPick=''; pmPaint();">Listo</button>
+    ${clave === 'c' ? '' : `<button type="button" class="btn white pme-pick-ok" onclick="pmPick=''; pmPaint();">Listo</button>`}
   </div>`;
 }
 function pmPickFiltra(inp){
@@ -15996,11 +16012,20 @@ function pmModsEdHTML(){
       ${pmAgregarHTML('r', 'Agregar recomendación')}
     </section>`;
 }
+/* Combo en 3 columnas: vista previa | agregar productos (catálogo siempre abierto) | los que ya tiene */
+function pmComboAgregarHTML(){
+  return `<section class="pme-card pme-fill">
+      <div class="pme-h"><span class="pme-badge">${icon('search')}</span><div><h4>Agregar productos</h4><p>Toca los productos de tu catálogo que incluye este combo.</p></div></div>
+      ${pmPickerHTML('c')}
+    </section>`;
+}
 function pmComboEdHTML(){
-  return `<section class="pme-card">
-      <div class="pme-h"><span class="pme-badge">${icon('boxes')}</span><div><h4>Productos del combo</h4><p>Elige de tu catálogo los productos que incluye este combo.</p></div></div>
-      ${pmElegidosHTML('c', false)}
-      ${pmAgregarHTML('c', 'Elegir productos del combo')}
+  const l = pfCombo.items.map(it => pmProd(it.pid)).filter(Boolean);
+  return `<section class="pme-card pme-fill">
+      <div class="pme-h"><span class="pme-badge">${icon('boxes')}</span><div><h4>Productos del combo</h4><p>${l.length ? l.length + ' producto' + (l.length === 1 ? '' : 's') : 'Todavía no eliges ninguno'}</p></div></div>
+      <div class="pme-fill-list">${l.length ? l.map(p => `<div class="pme-prod">${pmThumb(p.image, 'prm-pick-img')}<span class="prm-pick-name">${escapeHtml(p.name)}</span><span class="prm-pick-price">${formatMoney(p.price)}</span>
+        <button type="button" class="pme-del" aria-label="Quitar" onclick="pmToggle('c', '${p.id}')">${icon('close')}</button></div>`).join('')
+        : '<div class="pme-vacio">Los productos que agregues aparecerán aquí.</div>'}</div>
     </section>`;
 }
 /* Al agregar un grupo o paso, el cursor va a su nombre */
