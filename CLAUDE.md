@@ -24,16 +24,17 @@
   `promoArt`: etiqueta azul 2x1, dos monedas doradas, tiendita con toldo azul y bolsa café, las
   dos últimas con el sello verde de % (`promoPct`) y rayitas verdes (`promoChispa`). Van SIN el
   círculo azul de fondo (76px en PC, 58px en celular, 50px en las listas).
-- **Crear / editar promoción = PANTALLA COMPLETA** (9 dic 2026, `promoFormPaint` con
-  `sheetClass:'prm-fs'`): "<" y título arriba, formulario a la izquierda, y a la derecha la
-  **vista previa de la Tienda digital del cliente** (`promoPrevHTML` / `promoPrevPaint`):
-  color de su tienda (`mdPalette`), aviso de la
-  promo y los productos con la pastilla 2x1 / -N% y el precio tachado. Se actualiza al escribir.
-  Cancelar y Crear abajo a la derecha. **Sin dibujo de celular** (al usuario le pareció "chafón"):
-  solo el aviso de la promo y las tarjetas de producto (3 por fila). **En celular NO hay vista
-  previa** (`.prm-fs-prev` oculto), solo el formulario.
-  Los productos se eligen con renglones (foto, nombre, precio, palomita azul: `.prm-pick-row`),
-  ya no con casillas (salían amontonadas).
+- **Crear / editar promoción = PANTALLA COMPLETA** (9 dic 2026, `promoFormPaint`, `sheetClass:'prm-fs'`).
+  El usuario dijo que la primera versión se veía "chafona"; quedó así:
+  · **PC:** fondo gris claro, contenido CENTRADO (máx. 1160px). Izquierda: tarjetas blancas
+    **Datos de la promoción**, **Vigencia** (fechas lado a lado) y **Productos** (buscador
+    `promoBuscar` + lista con rayitas). Derecha: tarjeta pegajosa **Vista previa** ("Así la verán tus
+    clientes en tu Tienda digital", `promoPrevHTML`/`promoPrevPaint`): aviso de la promo con el
+    color de su tienda (`mdPalette`) y hasta 4 productos en 2 columnas con la pastilla 2x1 / -N% y el
+    precio tachado, más "y N productos más". **Sin dibujo de celular** (no lo quiere). Sin barra de scroll.
+  · **Celular:** sin vista previa; las secciones van sin tarjeta, separadas por una rayita.
+  · **Al elegir un producto SOLO se llena la bolita azul** (`.prm-pick-chk`): el renglón NO cambia
+    de contorno ni de fondo (PC y celular). Cancelar y Crear abajo a la derecha.
 
 ## PORTADAS DE PREMIUM SIN SALTO NI RECORTE + BOTONES DE ACTIVAR AZULES (8 dic 2026)
 - **Sin salto:** `fitCm` (vendo-comandas.js) mide como si `#view` ya hubiera terminado su entrada
