@@ -1,5 +1,12 @@
 # Notas para Claude (VendoPlus)
 
+## SIN EJEMPLOS EN LAS CASILLAS (9 dic 2026, lo último)
+- El usuario pidió quitar TODOS los ejemplos de las casillas en toda la app (PC, celular, Tienda digital,
+  Comandas, Apps, escáner IA, robot): nada de "Ej. …", nombres, teléfonos, correos, direcciones, RFC,
+  IP ni números de muestra ("0", "0.00", "$0.00"…). Se borró `sizePlaceholder`. Solo quedan los
+  `placeholder` que dicen qué hacer: buscadores ("Buscar…"), puntitos del NIP, "ELIMINAR", "Sin límite",
+  "18 dígitos", el monto exacto al cobrar y el costo del producto. No agregues ejemplos nuevos.
+
 ## PROMOCIONES EN LA TIENDA DIGITAL + TIPO CON BOLITA (9 dic 2026, lo último)
 - **Tipo 2×1 / 3×2 del formulario de promoción**: lo elegido SOLO llena la bolita azul (`.prm-seg-dot`),
   el botón no cambia de contorno ni de fondo. Lo pidió el usuario.

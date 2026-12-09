@@ -244,11 +244,11 @@
   }
 
   var AYUDA = {
-    rappi: { id: 'ID de tu tienda en Rappi', ej: 'Ej. 900123456', portal: 'Rappi Partners → Integraciones → Webhooks',
+    rappi: { id: 'ID de tu tienda en Rappi', ej: '', portal: 'Rappi Partners → Integraciones → Webhooks',
       extra: [{ k: 'webhook_secret', t: 'Secreto del webhook (opcional)', s: 'Rappi lo da al crear el webhook. Con él VendoPlus revisa que cada aviso venga de verdad de Rappi.' }] },
-    didi: { id: 'ID de tu tienda en DiDi Food', ej: 'Ej. 5764608123', portal: 'DiDi Food Open Platform (o tu integrador) → Notificaciones de pedidos',
+    didi: { id: 'ID de tu tienda en DiDi Food', ej: '', portal: 'DiDi Food Open Platform (o tu integrador) → Notificaciones de pedidos',
       extra: [] },
-    uber: { id: 'Store ID de Uber Eats', ej: 'Ej. 1a2b3c4d-…', portal: 'Uber Eats Developer → tu app → Webhooks',
+    uber: { id: 'Store ID de Uber Eats', ej: '', portal: 'Uber Eats Developer → tu app → Webhooks',
       extra: [{ k: 'client_id', t: 'Client ID (opcional)', s: '' }, { k: 'client_secret', t: 'Client secret (opcional)', s: 'Con estos dos datos VendoPlus revisa la firma de Uber y baja el detalle de cada pedido.' }] }
   };
 
@@ -467,7 +467,7 @@
     h += '<div class="vpa-filas">' + vin.prods.map(filaHTML).join('') + '</div>';
     h += vin.agregar
       ? '<div class="vpa-card vpa-agregar">' +
-          '<div class="field"><label for="vpaNuevoN">Nombre como aparece en ' + esc(nombre(vin.app)) + '</label><input id="vpaNuevoN" autocomplete="off" placeholder="Ej. Hamburguesa doble"></div>' +
+          '<div class="field"><label for="vpaNuevoN">Nombre como aparece en ' + esc(nombre(vin.app)) + '</label><input id="vpaNuevoN" autocomplete="off"></div>' +
           '<div class="field"><label for="vpaNuevoId">ID o SKU en ' + esc(nombre(vin.app)) + ' (opcional)</label><input id="vpaNuevoId" autocomplete="off" placeholder="Si no lo sabes, déjalo vacío"></div>' +
           '<div class="vpa-acts"><button class="btn ghost" onclick="VPApps.agregar(false)">Cancelar</button><button class="btn primary" onclick="VPApps.agregarGuardar()">Agregar</button></div>' +
         '</div>'

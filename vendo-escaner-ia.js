@@ -1089,7 +1089,7 @@
     }
     return '<div class="vp-ia-f" style="margin-top:11px;">' +
              '<label>Descripción</label>' +
-             '<textarea rows="2" maxlength="160" placeholder="Lo que lleva el platillo" oninput="vpIaSet(\'' + it._id + '\',\'descripcion\',this.value)">' + esc(it.descripcion) + '</textarea>' +
+             '<textarea rows="2" maxlength="160" oninput="vpIaSet(\'' + it._id + '\',\'descripcion\',this.value)">' + esc(it.descripcion) + '</textarea>' +
            '</div>';
   }
 

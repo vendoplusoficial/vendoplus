@@ -730,7 +730,7 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
         '<div class="vp-ch-msgs" id="vp-ch-msgs"></div>' +
         '<div class="vp-chips" id="vp-ch-chips"></div>' +
         '<div class="vp-ch-abajo">' +
-          '<input id="vp-ch-in" type="text" placeholder="¿Cuánto vendí hoy?" autocomplete="off" ' +
+          '<input id="vp-ch-in" type="text" autocomplete="off" ' +
             'autocorrect="off" autocapitalize="sentences" spellcheck="false" maxlength="200" enterkeyhint="send">' +
           '<button class="vp-enviar" id="vp-ch-enviar" aria-label="Enviar">' + ico('enviar') + '</button>' +
         '</div>' +

@@ -719,7 +719,7 @@ window.VPComandas = (() => {
           <div class="usd-card">
             <div class="uf-f">
               <label class="uf-l" for="cmName">Nombre completo</label>
-              <input id="cmName" class="uf-box" type="text" maxlength="40" placeholder="Ej. Luis Pérez" autocomplete="off" value="${escapeHtml(f.name)}" oninput="VPComandas.campo('name', this.value)">
+              <input id="cmName" class="uf-box" type="text" maxlength="40" autocomplete="off" value="${escapeHtml(f.name)}" oninput="VPComandas.campo('name', this.value)">
             </div>
             ${conCargo ? `<div class="uf-f">
               <span class="uf-l">Cargo</span>
