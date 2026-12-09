@@ -1,5 +1,20 @@
 # Notas para Claude (VendoPlus)
 
+## HORARIO DEL NEGOCIO = SECCIÓN CON PESTAÑAS + SIN AVISO AL AGREGAR (9 dic 2026, lo último)
+- **Horario del negocio ya NO es hoja**: es la sección `horario` (`EXTRA_VIEWS.horario = renderHorario`,
+  nombre en `VP_TOPNAMES`), con el "<" de arriba como las demás. `openBusinessHours(tab)` solo hace
+  `goTo('horario')`. Pestañas con las MISMAS clases y animación de Promociones (`.prm-tabs`, `.prm-ink`,
+  `hrsTabIr` → `promoInk`): **Horario semanal** (el editor de siempre, borrador `bizHrsDraft`),
+  **Días festivos** (`HRS_FESTIVOS`, fechas de México calculadas cada año, apagador "cerrado") y
+  **Cerrar por fechas** (desde / hasta / motivo; los pasados se quitan solos). PC: contenido |
+  explicación a la derecha (`.hrs-wrap`, `.hrs-side`); celular en una columna.
+- Se guarda en el negocio: `holidays` (ids) y `closures` (`[{id, from, to, why}]`). `bizCierreEn(fecha)`
+  da el motivo si ese día se cierra: lo usan `hrsStatus` ("Cerrado hoy · Navidad") y `mdClosedNow`
+  (la Tienda digital no recibe pedidos). Se publican en `biz` del menú para el cliente.
+- **Sin el aviso "Producto agregado al carrito"** (lo quitó el usuario); solo sale "Quedan pocos".
+- **"Cobrar" del pedido de PC ya no parpadea al agregar**: se borró la entrada `.sp-card.vp-enter`
+  (el total y los botones se desvanecían). No la regreses.
+
 ## EXTRAS Y RECOMENDACIONES EN PC: VISTA PREVIA PEGADA A LA IZQUIERDA (9 dic 2026, lo último)
 - Se probó quitar la vista previa y **el usuario la pidió de regreso**, pero **pegada a la izquierda**
   (392px) y las otras dos columnas ("Agregar" | "Lo que ya agregaste") repartiéndose TODO el ancho
