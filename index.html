@@ -5132,6 +5132,9 @@ body.dm-cat .dm{ background:#fff; box-shadow:none; }
 .cg-rail{ display:flex; gap:10px; overflow-x:auto; overflow-y:hidden; touch-action:pan-x; scrollbar-width:none; padding:2px 16px 4px; scroll-padding:0 16px; transition:margin-right .25s cubic-bezier(.22,1,.36,1); }
 @media (max-width:699px){ .cg-top.is-stuck .cg-rail{ margin-right:80px; padding-right:8px; } }
 body.dm-srch-on .dm-cartbar{ z-index:310; }
+/* Con el buscador abierto la tienda de atrás no se dibuja: en iPhone se asomaba abajo */
+body.dm-srch-on #dmRoot, body.dm-srch-on .cg-safe{ visibility:hidden; }
+.cgs::after{ content:''; position:absolute; left:0; right:0; top:100%; height:100vh; background:#fff; }
 @media (min-width:700px){ .cg-rail{ justify-content:safe center; } }
 .cg-rail::-webkit-scrollbar{ display:none; }
 .cg-chip{ flex:none; height:46px; padding:0 22px; border-radius:999px; border:1.5px solid #E2E5E9; background:#fff; color:#111827;
@@ -32577,7 +32580,8 @@ function cgSearchIos(fs){
   const list = fs.querySelector('.cgs-list'), top = fs.querySelector('.cgs-top');
   const fit = () => {
     if(!fs.isConnected) return;
-    if(vv){ fs.style.top = vv.offsetTop + 'px'; fs.style.height = vv.height + 'px'; fs.style.bottom = 'auto'; }
+    /* Solo se mueve con la parte visible; el alto NUNCA se achica (con el teclado se quedaba chico y se veía la tienda abajo) */
+    if(vv){ fs.style.top = Math.max(0, vv.offsetTop) + 'px'; fs.style.bottom = 'auto'; fs.style.height = Math.max(window.innerHeight, vv.height + vv.offsetTop, document.documentElement.clientHeight) + 'px'; }
     if(window.scrollY && document.body.dataset.fondoY != null) window.scrollTo(0, 0);
   };
   if(vv){ vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }

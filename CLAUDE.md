@@ -22,7 +22,8 @@
   Además `cgSearchIos`: la pantalla del buscador sigue a la parte visible (`visualViewport`: con el
   teclado abierto Safari arrastraba toda la vista y el buscador se iba), al empezar a deslizar la lista
   se cierra el teclado, y arrastrar el encabezado o la lista en su tope no mueve nada (escuchas
-  `touchmove` no pasivos SOLO en esa pantalla).
+  `touchmove` no pasivos SOLO en esa pantalla). **El alto del buscador NUNCA se achica** con el teclado (se quedaba
+  chico y abajo se veía la tienda) y mientras está abierto `#dmRoot` va `visibility:hidden`.
 
 ## EXTRAS, RECOMENDACIONES Y COMBOS DEL PRODUCTO (9 dic 2026)
 - En el formulario de producto (dentro de Opciones avanzadas), **arriba de Existencias**:
