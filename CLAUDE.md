@@ -24,6 +24,15 @@
   elemento aparte (`.prm-ink`) que se desliza a la pestaña nueva (320 ms), el contenido entra
   desde el lado hacia donde vas (22px + opacidad, 300 ms) y las tarjetas/renglones suben uno tras
   otro (35 ms entre cada uno). Sin rebote; respeta `prefersLessMotion`.
+- **Celular (9 dic 2026):** la fila de pestañas se desliza SOLO de lado (`overflow-y:hidden`,
+  `touch-action:pan-x`, rayita con `bottom:0`) y la sección no se mueve de lado
+  (`#view:has(.prm){ overflow-x:clip }`). **"Crear promoción" va AZUL `#1A73E8`** también en
+  celular (`.modal-sheet.prm-pf .vp-save`; el de producto sigue verde); "Guardar cambios" blanco.
+- **Usuarios lleva su propio icono `team`** (3 personitas: una al frente y dos atrás) para no
+  confundirse con Clientes (`users`).
+- **Casillas de fecha en toda la app**: `input[type=date]{ min-width:0; max-width:100% }` y
+  `.two-fields` / `.prm-two` con `minmax(0,1fr)`: en el celular se salían de la pantalla
+  (Promociones "Empieza / Termina" e Historial "Otras fechas").
 - **Iconos de las tarjetas = los que mandó el usuario** (9 dic 2026), redibujados en vector en
   `promoArt`: etiqueta azul 2x1, dos monedas doradas, tiendita con toldo azul y bolsa café, las
   dos últimas con el sello verde de % (`promoPct`) y rayitas verdes (`promoChispa`). Van SIN el
