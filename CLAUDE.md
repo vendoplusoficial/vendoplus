@@ -4,8 +4,9 @@
 - **Sin explicaciones** (lo pidió el usuario): se quitaron los textos de ayuda de Descripción, mayoreo, código,
   existencias y tamaños, y las subtítulos de cada renglón (`pfStockSub`, `pfSizesSub` ya no existen).
 - **Sin iconos de 3 cuadritos ni títulos en negritas** ("Combo", "Extras y recomendaciones", "Existencias",
-  "Tamaños / presentaciones" se borraron). Pregunta directa con letra `.pf-opt-lbl` (13.5/500 gris, como
-  los títulos de las casillas).
+  "Tamaños / presentaciones" se borraron). Pregunta directa con letra `.pf-opt-lbl` (14/600 en `--ink`,
+  negrita suave: lo pidió el usuario). La casilla de Extras y los renglones de existencias y tamaño miden
+  máx. 440px (no a todo lo ancho).
 - **"¿Tu producto es un combo?" con la casilla JUSTO AL LADO** de la pregunta (`.pf-chk-row`).
 - **"Agregar extras y recomendaciones" se ve como una casilla** (borde y esquinas de los inputs, `.pm-open`),
   con lo que ya tiene en gris a la derecha ("1 opción · 4 extras", vacío si nada) y la flechita.

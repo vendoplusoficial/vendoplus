@@ -6144,10 +6144,10 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 </style>
 <style id="vp-mods-css">
 /* Extras, recomendaciones y combos del producto (pmOpen) */
-.pm-open-wrap{ margin:0 0 14px; }
+.pm-open-wrap{ margin:0 0 14px; max-width:440px; }
 /* "Agregar extras y recomendaciones" se ve como una casilla del formulario */
 .pm-open{ width:100%; display:flex; align-items:center; gap:10px; min-height:46px; padding:12px 14px; background:var(--surface,#fff); border:1px solid var(--c-silver,#E5E7EB); border-radius:var(--r-md,10px); text-align:left; font:inherit; font-size:14px; color:var(--ink); cursor:pointer; -webkit-tap-highlight-color:transparent; }
-.pm-open-txt{ flex:1; min-width:0; font-weight:400; }
+.pm-open-txt{ flex:1; min-width:0; font-weight:600; color:var(--ink); }
 .pm-open-cta{ flex:none; font-size:12.5px; font-weight:400; color:#9CA3AF; }
 .pm-open-chev{ flex:none; display:grid; place-items:center; color:#9CA3AF; }
 .pm-open-chev svg{ width:18px; height:18px; }
@@ -6257,9 +6257,9 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 .vp-combo-tag[hidden]{ display:none; }
 /* Casilla de "¿Tu producto es un combo?": se marca o se desmarca (no apagador) */
 .pf-chk-row{ display:flex; align-items:center; gap:12px; margin:4px 0 16px; cursor:pointer; }
-/* Misma letra que los títulos de las casillas, sin negritas */
-.pf-opt-lbl{ font-size:13.5px; font-weight:500; color:var(--ink-soft); }
-.pf-opt-row{ padding:12px 0 !important; }
+/* Negrita suave (600), no tan pronunciada; renglones de máx. 440px (lo pidió el usuario) */
+.pf-opt-lbl{ font-size:14px; font-weight:600; color:var(--ink); }
+.pf-opt-row{ padding:12px 0 !important; max-width:440px; }
 .pm-combo-chk{ -webkit-appearance:none; appearance:none; flex:none; width:24px; height:24px; margin:0; border:1.5px solid #C4C9D2; border-radius:7px; background:#fff no-repeat center / 15px 15px; cursor:pointer; transition:background-color .15s ease, border-color .15s ease; }
 .pm-combo-chk:checked{ background-color:#1A73E8; border-color:#1A73E8; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4.2 4.2L18.5 7.8'/%3E%3C/svg%3E"); }
 .pm-combo-chk:focus, .pm-combo-chk:focus-visible{ outline:none; box-shadow:none; }
