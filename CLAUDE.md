@@ -1,5 +1,16 @@
 # Notas para Claude (VendoPlus)
 
+## SOLO ANIMACIÓN DE ENTRADA, NUNCA DE SALIDA (9 dic 2026, lo último)
+- **Ninguna pantalla u hoja tiene animación de salida**: `closeModal` y `dmCloseSheet` quitan todo al
+  instante (ya no hay copia que se desvanece en `#modal-ghost` / `#dmGhost`). No la regreses.
+- **Agregar / editar producto (PC y celular) y Extras y recomendaciones (`#pmFull`) entran IGUAL que
+  las secciones**: `@keyframes vpEntraPant` (opacidad + sube 34px, 340 ms, `cubic-bezier(.22,1,.36,1)`),
+  todo junto. Se borraron `vpPfIn` / `vpPfUp` / `vpPfOut` (la foto y campos uno tras otro) y la
+  transición `.pmf.on`; `pmCerrar` quita la pantalla al instante.
+- **iPhone, barra de abajo azul en Extras:** el botón "Listo" pegado al borde la pintaba. En celular el
+  pie (`.pmf-foot`) deja 24px + safe-area abajo y encima va un cuadro blanco fijo `.pmf-piso`
+  (20px + safe-area, dentro del blanco del pie, no tapa el botón). El usuario lo pidió así.
+
 ## CASILLAS SIN VERDE, COMBO = APAGADOR, PESTAÑAS ANIMADAS (9 dic 2026, lo último)
 - **Ninguna casilla para escribir se marca en verde al tocarla**, en ninguna parte (PC, celular,
   bloque `vp-cel-original`, Tienda digital del cliente, escáner IA, mascota, Apps): al enfocar, el

@@ -4530,6 +4530,14 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .modal-overlay:has(.vp-pf){ padding:0; align-items:stretch; }
 .modal-sheet.vp-pf{ width:100%; max-width:none; height:100dvh; max-height:100dvh; margin:0; border-radius:0; background:#fff; padding:max(16px,env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom)); }
 .vp-pf .sheet-grip{ display:none; }
+/* Agregar / editar producto: entra IGUAL que las secciones (vpEntrada: todo junto de abajo hacia
+   arriba, 340 ms, sube 34px) y al salir NO tiene animación (desaparece al instante). PC y celular. */
+@keyframes vpEntraPant{ from{ opacity:0; transform:translateY(34px); } to{ opacity:1; transform:none; } }
+.modal-overlay:has(.vp-pf):not(.is-swap):not(.is-closing){ animation:vpEntraPant .34s cubic-bezier(.22,1,.36,1) both !important; }
+.modal-overlay:has(.vp-pf) .modal-sheet.vp-pf{ animation:none !important; }
+.modal-overlay:has(.vp-pf)::before{ animation:none !important; }
+.modal-overlay.is-closing:has(.vp-pf){ display:none !important; }
+@media (prefers-reduced-motion:reduce){ .modal-overlay:has(.vp-pf):not(.is-swap):not(.is-closing){ animation:none !important; } }
 .vp-pf .sheet-header{ display:flex; flex-direction:column; align-items:flex-start; }
 .vp-pf .sheet-close{ order:1; background:#fff; border:1px solid var(--vp-line); box-shadow:0 6px 18px rgba(17,24,39,.08); color:var(--vp-navy); display:flex; align-items:center; justify-content:center; }
 .vp-pf .sheet-header h2{ order:2; display:flex; align-items:center; margin:0; font-weight:800; letter-spacing:-.8px; color:var(--vp-navy); }
@@ -4592,15 +4600,6 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 /* ---- Agregar / editar producto en PC: pantalla completa en dos columnas (pfPcLayout) ---- */
 @media (min-width:1100px), (min-width:900px) and (pointer:fine){
   .modal-overlay:has(.vp-pf-pc){ padding:0 !important; align-items:stretch !important; background:#fff !important; }
-  /* Entrada suave (el usuario la sentía tosca): la pantalla aparece y sube un poco; la foto y
-     los campos llegan uno tras otro. Al salir, se desvanece rápido. */
-  .modal-overlay:not(.is-swap):not(.is-closing):has(.vp-pf-pc){ animation:vpPfIn .42s cubic-bezier(.22,1,.36,1) both; }
-  .modal-overlay:not(.is-swap):not(.is-closing) .vp-pf-pc .pfpc-left{ animation:vpPfUp .55s cubic-bezier(.22,1,.36,1) .04s both; }
-  .modal-overlay:not(.is-swap):not(.is-closing) .vp-pf-pc .pfpc-right{ animation:vpPfUp .55s cubic-bezier(.22,1,.36,1) .1s both; }
-  .modal-overlay.is-closing:has(.vp-pf-pc){ animation:vpPfOut .2s ease-in both; }
-  @keyframes vpPfIn{ from{ opacity:0; } to{ opacity:1; } }
-  @keyframes vpPfUp{ from{ opacity:0; transform:translateY(18px); } to{ opacity:1; transform:none; } }
-  @keyframes vpPfOut{ from{ opacity:1; } to{ opacity:0; } }
   .modal-sheet.vp-pf.vp-pf-pc{ max-width:none !important; width:100%; height:calc(100dvh / var(--z,1)) !important; max-height:calc(100dvh / var(--z,1)) !important;
     border-radius:0 !important; box-shadow:none; padding:28px 48px 0 !important; display:flex; flex-direction:column; overflow:hidden; animation:none; }
   .vp-pf-pc .sheet-header{ flex:none; flex-direction:row !important; align-items:center !important; justify-content:flex-start !important; gap:16px !important; width:100%; max-width:none; margin:0 0 22px !important; }
@@ -6143,8 +6142,7 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 .pm-open-chev svg{ width:18px; height:18px; }
 /* Mientras está abierta, el formulario de atrás se esconde: en iPhone se asomaba su "Guardar cambios" */
 body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
-.pmf{ position:fixed; inset:0; z-index:470; background:#fff; display:flex; flex-direction:column; opacity:0; transform:translateY(18px); transition:opacity .22s ease, transform .3s cubic-bezier(.22,1,.36,1); }
-.pmf.on{ opacity:1; transform:none; }
+.pmf{ position:fixed; inset:0; z-index:470; background:#fff; display:flex; flex-direction:column; animation:vpEntraPant .34s cubic-bezier(.22,1,.36,1) both; }
 .pmf > *{ zoom:var(--z,1); }
 .pmf-top{ display:flex; align-items:center; gap:14px; padding:18px 28px 14px; background:#fff; border-bottom:1px solid #EEF0F3; flex:none; }
 .pmf-top h2{ margin:0; font-size:22px; font-weight:700; color:#111827; }
@@ -6157,6 +6155,7 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 .pmf-right{ min-height:0; overflow:auto; scrollbar-width:none; display:flex; flex-direction:column; gap:14px; padding-bottom:10px; }
 .pmf-foot{ flex:none; display:flex; justify-content:flex-end; padding:12px 28px; background:#fff; border-top:1px solid #EEF0F3; }
 .pmf-foot .btn{ min-width:160px; height:46px; border-radius:10px; box-shadow:none; }
+.pmf-piso{ display:none; }
 /* Vista previa = la hoja del producto de la Tienda digital, a lo ancho de un celular */
 .pmv{ flex:none; width:390px; max-width:100%; box-sizing:border-box; margin:0 auto; background:#fff; border:1px solid #E5E7EB; border-radius:20px; padding:16px 20px 0; display:flex; flex-direction:column; --whatsapp:#25D366; --ink:#16213E; --ink-soft:#7C88A3; --border:#E6EAF3; --surface:#fff; --surface-alt:#EEF0F7; color:#16213E; }
 .pmv > *{ flex-shrink:0; }
@@ -6268,11 +6267,14 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 .dmo-t-n{ font-size:12.5px; font-weight:600; color:#111827; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
 .dmo-t-p{ font-size:12px; color:#6B7280; font-variant-numeric:tabular-nums; }
 @media (max-width:380px){ .dmo-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
-@media (prefers-reduced-motion:reduce){ .pmf{ transition:none; transform:none; } }
+@media (prefers-reduced-motion:reduce){ .pmf{ animation:none; } }
 @media (max-width:699px){
   .pmf-top{ padding:calc(env(safe-area-inset-top,0px) + 14px) var(--cel-side,18px) 12px; }
   .pmf-top h2{ font-size:21px; }
-  .pmf-foot{ padding:10px var(--cel-side,18px) calc(env(safe-area-inset-bottom,0px) + 12px); }
+  .pmf-foot{ padding:10px var(--cel-side,18px) calc(env(safe-area-inset-bottom,0px) + 24px); }
+  /* iPhone (Safari 26) pintaba su barra de abajo AZUL con el botón "Listo" pegado al borde:
+     un cuadro blanco fijo hasta abajo (dentro del espacio blanco del pie, no tapa el botón). */
+  .pmf-piso{ display:block; position:fixed; left:0; right:0; bottom:0; height:calc(env(safe-area-inset-bottom,0px) + 20px); background:#fff; z-index:2; }
   .pmf-foot .btn{ width:100%; border-radius:999px; height:50px; }
   .pme-money{ width:92px; }
   .pmf-grid{ overflow:auto; align-content:start; }
@@ -10792,23 +10794,11 @@ function openModal(html, opts){
 }
 function closeModal(){
   const layer = document.getElementById('modal-layer');
-  const ov = layer.querySelector('.modal-overlay');
-  const sh = ov && ov.querySelector('.modal-sheet');
-  const y = sh ? sh.scrollTop : 0;
-  /* El contenido se quita al instante (el resto del código lo espera así)
-     y una copia sin ids se desvanece encima durante un momento. */
+  /* Se quita al instante. SIN animación de salida (9 dic 2026, lo pidió el usuario: las
+     pantallas solo tienen animación de ENTRADA). Ya no se usa la copia que se desvanecía. */
   layer.innerHTML = '';
   document.documentElement.classList.remove('modal-open');
-  const ghost = document.getElementById('modal-ghost');
-  if(!ov || !ghost || prefersLessMotion()) return;
-  ov.removeAttribute('id');
-  ov.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
-  ov.classList.remove('is-swap');
-  ov.classList.add('is-closing');
-  ghost.innerHTML = '';
-  ghost.appendChild(ov);
-  if(sh && y) sh.scrollTop = y;
-  setTimeout(() => { if(ov.parentNode) ov.parentNode.removeChild(ov); }, 260);
+  const ghost = document.getElementById('modal-ghost'); if(ghost) ghost.innerHTML = '';
 }
 
 function openCartSheet(step, restoreScroll){
@@ -15894,7 +15884,6 @@ function pmOpen(tipo){
     document.body.classList.add('pmf-on');
     pg.setAttribute('role', 'dialog'); pg.setAttribute('aria-modal', 'true');
     document.body.appendChild(pg);
-    requestAnimationFrame(() => pg.classList.add('on'));
     try{ history.pushState({ pmf:1 }, ''); }catch(e){}
   }
   pmPaint();
@@ -15908,9 +15897,9 @@ function pmOpen(tipo){
 }
 function pmCerrar(desdeAtras){
   const pg = document.getElementById('pmFull'); if(!pg) return;
-  pg.classList.remove('on');
+  /* Sin animación de salida (lo pidió el usuario): se quita al instante */
   document.body.classList.remove('pmf-on');
-  setTimeout(() => pg.remove(), 220);
+  pg.remove();
   if(!desdeAtras){ try{ if(history.state && history.state.pmf) history.back(); }catch(e){} }
   const s = document.getElementById('pmSum_mods'); if(s) s.textContent = pmCuenta('mods');
 }
@@ -15927,7 +15916,8 @@ function pmPaint(){
       <div class="pmf-left"><div class="pmv dmx" id="pmPrev">${pmPrevHTML()}</div><p class="pfpc-note">Así lo verá tu cliente al tocar el producto en tu Tienda digital.</p></div>
       <div class="pmf-mid" id="pmMid">${pmModsAgregarHTML()}</div><div class="pmf-right" id="pmModsLado">${pmModsLadoHTML()}</div>
     </div>
-    <div class="pmf-foot"><button type="button" class="btn vp-azul" onclick="pmCerrar()">Listo</button></div>`;
+    <div class="pmf-foot"><button type="button" class="btn vp-azul" onclick="pmCerrar()">Listo</button></div>
+    <div class="pmf-piso" aria-hidden="true"></div>`;
   const sc2 = pg.querySelector('.pmf-right'); if(sc2 && y) sc2.scrollTop = y;
 }
 function pmPrevPaint(){ const el = document.getElementById('pmPrev'); if(el) el.innerHTML = pmPrevHTML(); }
@@ -22040,24 +22030,11 @@ function dmOpenSheet(kind){
 function dmCloseSheet(){
   dm.sheet = null;
   const layer = document.getElementById('dmLayer');
-  const ov = layer.querySelector('.dm-overlay');
-  const sh = ov && ov.querySelector('.dm-sheet');
-  const y = sh ? sh.scrollTop : 0;
   layer.innerHTML = '';
   document.body.classList.remove('dm-lock');
   dmRenderCartbar();
-  /* Se desvanece una copia sin ids mientras se cierra */
-  let ghost = document.getElementById('dmGhost');
-  if(!ov || prefersLessMotion()) return;
-  if(!ghost){ ghost = document.createElement('div'); ghost.id = 'dmGhost'; ghost.className = 'dmx'; ghost.setAttribute('aria-hidden', 'true'); document.body.appendChild(ghost); }
-  ov.removeAttribute('id');
-  ov.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
-  ov.classList.remove('is-swap');
-  ov.classList.add('is-closing');
-  ghost.innerHTML = '';
-  ghost.appendChild(ov);
-  if(sh && y) sh.scrollTop = y;
-  setTimeout(() => { if(ov.parentNode) ov.parentNode.removeChild(ov); }, 260);
+  /* Sin animación de salida (lo pidió el usuario): se quita al instante */
+  const ghost = document.getElementById('dmGhost'); if(ghost) ghost.innerHTML = '';
 }
 
 function dmOpenProduct(pid){
