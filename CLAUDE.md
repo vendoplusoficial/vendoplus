@@ -22,9 +22,10 @@
   **Extras y recomendaciones en PC = también 3 columnas** (9 dic): vista previa angosta (300–360px) |
   en medio "Agregar" con pestañas Opciones / Extras / Recomendaciones (`pmModsTab`, `pmModsAgregarHTML`) |
   derecha "Lo que ya agregaste" (`#pmModsLado`, `pmModsLadoHTML`, se repinta con `pmLadoPaint`).
-  **Las OPCIONES PARA ELEGIR se ESCRIBEN** (nombre del grupo + opción + "+$", `pmOpcAgregar`; mismo grupo
-  si se repite el nombre) y en la vista previa salen como **rectángulos** con bolita y el precio a la
-  derecha (`.pmv-r`). **Extras y recomendaciones SÍ se eligen del catálogo** y salen en cuadritos.
+  **Las OPCIONES PARA ELEGIR se ESCRIBEN** (opción + "+$", `pmOpcAgregar`; **sin nombre de grupo**, lo quitó
+  el usuario: todo va en un solo grupo "Elige una opción") y en la vista previa salen como **rectángulos** con bolita y el precio a la
+  derecha (`.pmv-r`). **Extras y recomendaciones SÍ se eligen del catálogo** y salen en cuadritos CHICOS
+  (4 por fila en la vista previa angosta).
   **Sin "Obligatorio", sin azul** (iconos en gris `#F1F3F5`), **fondo blanco** y foto grande (cuadrada) a
   la izquierda. El botón "Agregar · $" de la vista previa usa el color de la Tienda digital (`pmColor`).
 - Se guarda en el producto: `p.mods = {on, groups:[{id,name,opts:[{id,name,price}]}], extras:[{id,pid,price}], recos:[pid]}` y `p.combo = {on, items:[{pid}]}`
