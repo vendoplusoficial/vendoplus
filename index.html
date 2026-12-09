@@ -4533,11 +4533,16 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 /* Agregar / editar producto: entra IGUAL que las secciones (vpEntrada: todo junto de abajo hacia
    arriba, 340 ms, sube 34px) y al salir NO tiene animación (desaparece al instante). PC y celular. */
 @keyframes vpEntraPant{ from{ opacity:0; transform:translateY(34px); } to{ opacity:1; transform:none; } }
-.modal-overlay:has(.vp-pf):not(.is-swap):not(.is-closing){ animation:vpEntraPant .34s cubic-bezier(.22,1,.36,1) both !important; }
-.modal-overlay:has(.vp-pf) .modal-sheet.vp-pf{ animation:none !important; }
+/* OJO iPhone: la animación va en la HOJA y termina en translateY(0) (no "none"): así la hoja queda
+   en su propia capa y Safari NO pinta su barra de abajo con el botón verde de guardar. Con la
+   animación en el fondo (.modal-overlay) la barra se ponía verde. No la muevas. */
+@keyframes vpEntraHoja{ from{ opacity:0; transform:translateY(34px); } to{ opacity:1; transform:translateY(0); } }
+.modal-overlay:has(.vp-pf){ animation:none !important; }
 .modal-overlay:has(.vp-pf)::before{ animation:none !important; }
+.modal-overlay:has(.vp-pf) .modal-sheet.vp-pf{ animation:vpEntraHoja .34s cubic-bezier(.22,1,.36,1) both !important; }
+.modal-overlay.is-swap:has(.vp-pf) .modal-sheet.vp-pf{ animation:none !important; transform:translateY(0); }
 .modal-overlay.is-closing:has(.vp-pf){ display:none !important; }
-@media (prefers-reduced-motion:reduce){ .modal-overlay:has(.vp-pf):not(.is-swap):not(.is-closing){ animation:none !important; } }
+@media (prefers-reduced-motion:reduce){ .modal-overlay:has(.vp-pf) .modal-sheet.vp-pf{ animation:none !important; transform:translateY(0); } }
 .vp-pf .sheet-header{ display:flex; flex-direction:column; align-items:flex-start; }
 .vp-pf .sheet-close{ order:1; background:#fff; border:1px solid var(--vp-line); box-shadow:0 6px 18px rgba(17,24,39,.08); color:var(--vp-navy); display:flex; align-items:center; justify-content:center; }
 .vp-pf .sheet-header h2{ order:2; display:flex; align-items:center; margin:0; font-weight:800; letter-spacing:-.8px; color:var(--vp-navy); }

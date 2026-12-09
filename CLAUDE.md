@@ -7,6 +7,10 @@
   las secciones**: `@keyframes vpEntraPant` (opacidad + sube 34px, 340 ms, `cubic-bezier(.22,1,.36,1)`),
   todo junto. Se borraron `vpPfIn` / `vpPfUp` / `vpPfOut` (la foto y campos uno tras otro) y la
   transición `.pmf.on`; `pmCerrar` quita la pantalla al instante.
+- **iPhone, barra de abajo VERDE en agregar/editar producto:** la entrada (`vpEntraHoja`) va en la
+  `.modal-sheet.vp-pf` y termina en `translateY(0)` (nunca `none`), y en `is-swap` también lleva
+  `translateY(0)`. Si la animación va en el `.modal-overlay` o termina en `none`, Safari pinta su
+  barra con el botón verde de guardar (pasó el 9 dic). No la cambies.
 - **iPhone, barra de abajo azul en Extras:** el botón "Listo" pegado al borde la pintaba. En celular el
   pie (`.pmf-foot`) deja 24px + safe-area abajo y encima va un cuadro blanco fijo `.pmf-piso`
   (20px + safe-area, dentro del blanco del pie, no tapa el botón). El usuario lo pidió así.
