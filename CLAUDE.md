@@ -1,5 +1,19 @@
 # Notas para Claude (VendoPlus)
 
+## EXTRAS, RECOMENDACIONES Y COMBOS DEL PRODUCTO (9 dic 2026)
+- En el formulario de producto (dentro de Opciones avanzadas), **arriba de Existencias**:
+  "Combo" (apagador "Es un combo" → botón "Arma tu combo") y "Extras y recomendaciones"
+  (apagador "Personalizar este producto" → botón "Agregar extras y recomendaciones"). Cada botón abre
+  una **pantalla aparte** (`pmOpen('combo'|'mods')`, `#pmFull`, clases `.pmf*`, estilos `vp-mods-css`):
+  en PC a la izquierda la vista previa de cómo lo ve el cliente al tocar el producto (tipo Rappi,
+  `pmPrevHTML`, se puede tocar) y a la derecha lo que se agrega; en celular sin vista previa.
+- Se ven distintos a propósito: **opciones para elegir = cuadritos** (elige 1, "Obligatorio", con +$),
+  **extras = renglón con "+"** (varios, se suman), **recomendaciones = tarjetas grandes con foto**,
+  **combo = pasos** con productos del catálogo (+$ opcional por producto).
+- Se guarda en el producto: `p.mods = {on, groups, extras, recos}` y `p.combo = {on, steps}`
+  (`pmLimpio` al guardar quita lo vacío). Borradores en `pfMods` / `pfCombo`.
+- **Todavía NO salen en la Tienda digital ni en Nueva venta** (falta conectarlos).
+
 ## SECCIONES POR PRIORIDAD (8 dic 2026, lo último) — manda sobre el orden de abajo
 - Orden (PC y celular, `ORDEN` en `navBtns` del script `vp-dock` y los `order` de `.bottomnav`):
   **Ventas, Caja, Inventario, Historial / Tienda digital, Clientes, Promociones, Graficas /

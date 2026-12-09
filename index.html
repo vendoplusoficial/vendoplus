@@ -6095,6 +6095,138 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
   body .vp-back:active, body .icon-btn:active, body .opt-card:active{ transform:scale(.97); transition-duration:120ms; }
 }
 </style>
+<style id="vp-mods-css">
+/* Extras, recomendaciones y combos del producto (pmOpen) */
+.pm-open-wrap{ margin:2px 0 14px; }
+.pm-open{ width:100%; display:flex; align-items:center; gap:12px; padding:12px 14px; background:#fff; border:1px solid #E5E7EB; border-radius:12px; text-align:left; font:inherit; color:#111827; cursor:pointer; }
+.pm-open > svg{ width:18px; height:18px; color:#9CA3AF; flex:none; }
+.pm-open-ico{ width:38px; height:38px; border-radius:10px; background:#EAF2FD; color:#1A73E8; display:grid; place-items:center; flex:none; }
+.pm-open-ico svg{ width:20px; height:20px; }
+.pm-open-txt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.pm-open-txt b{ font-size:15px; font-weight:600; }
+.pm-open-txt small{ font-size:13px; color:#6B7280; }
+.pmf{ position:fixed; inset:0; z-index:470; background:#F8F9FB; display:flex; flex-direction:column; opacity:0; transform:translateY(18px); transition:opacity .22s ease, transform .3s cubic-bezier(.22,1,.36,1); }
+.pmf.on{ opacity:1; transform:none; }
+.pmf > *{ zoom:var(--z,1); }
+.pmf-top{ display:flex; align-items:center; gap:14px; padding:18px 24px 14px; background:#fff; border-bottom:1px solid #EEF0F3; flex:none; }
+.pmf-top h2{ margin:0; font-size:22px; font-weight:700; color:#111827; }
+.pmf-top p{ margin:2px 0 0; font-size:13.5px; color:#6B7280; }
+.pmf-back{ width:42px; height:42px; border-radius:12px; border:1px solid #E5E7EB; background:#fff; color:#111827; display:grid; place-items:center; cursor:pointer; flex:none; }
+.pmf-back svg{ width:20px; height:20px; }
+.pmf-grid{ flex:1; min-height:0; display:grid; grid-template-columns:minmax(340px,420px) minmax(0,640px); justify-content:center; gap:32px; padding:24px; }
+.pmf-left{ min-height:0; overflow:auto; scrollbar-width:none; display:flex; flex-direction:column; gap:10px; }
+.pmf-left .pfpc-note{ text-align:center; font-size:13px; color:#6B7280; margin:0; }
+.pmf-right{ min-height:0; overflow:auto; scrollbar-width:none; display:flex; flex-direction:column; gap:14px; padding-bottom:10px; }
+.pmf-foot{ flex:none; display:flex; justify-content:flex-end; padding:12px 24px; background:#fff; border-top:1px solid #EEF0F3; }
+.pmf-foot .btn{ min-width:160px; height:46px; border-radius:10px; box-shadow:none; }
+/* Vista previa: así lo ve el cliente */
+.pmv{ background:#fff; border:1px solid #E5E7EB; border-radius:16px; overflow:hidden; box-shadow:0 1px 3px rgba(17,24,39,.05); display:flex; flex-direction:column; }
+.pmv-photo{ display:grid; place-items:center; aspect-ratio:16/10; background:#F1F3F5; color:#C4C9D1; }
+.pmv-photo img{ width:100%; height:100%; object-fit:cover; display:block; }
+.pmv-photo svg{ width:44px; height:44px; }
+.pmv-body{ padding:16px 18px 6px; }
+.pmv-body h3{ margin:0; font-size:20px; font-weight:700; color:#111827; }
+.pmv-price{ margin-top:4px; font-size:17px; font-weight:600; color:#111827; font-variant-numeric:tabular-nums; }
+.pmv-price small{ font-size:12px; color:#6B7280; font-weight:500; margin-left:6px; }
+.pmv-body > p{ margin:6px 0 0; font-size:14px; color:#6B7280; line-height:1.45; }
+.pmv-sec{ margin:16px -18px 0; padding:12px 18px 4px; border-top:8px solid #F4F5F7; }
+.pmv-sec-h{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.pmv-sec-h b{ font-size:15.5px; font-weight:700; color:#111827; }
+.pmv-sec > small{ display:block; font-size:12.5px; color:#6B7280; margin:2px 0 10px; }
+.pmv-req{ font-size:11.5px; font-weight:600; padding:3px 9px; border-radius:999px; background:#111827; color:#fff; flex:none; }
+.pmv-opt{ font-size:11.5px; font-weight:600; padding:3px 9px; border-radius:999px; background:#F1F3F5; color:#6B7280; flex:none; }
+/* Opciones: cuadritos */
+.pmv-tiles{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding-bottom:10px; }
+.pmv-tile{ aspect-ratio:1; border:1.5px solid #E5E7EB; border-radius:12px; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:6px; font:inherit; cursor:pointer; text-align:center; transition:border-color .15s, background .15s; }
+.pmv-tile span{ font-size:14px; font-weight:600; color:#111827; line-height:1.2; overflow-wrap:anywhere; }
+.pmv-tile small{ font-size:12px; color:#6B7280; }
+.pmv-tile.on{ border-color:#1A73E8; background:#EAF2FD; }
+.pmv-tile.on small{ color:#1A73E8; }
+/* Extras: renglón con + */
+.pmv-extra{ display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid #F1F3F5; }
+.pmv-extra:last-child{ border-bottom:0; }
+.pmv-extra-t{ flex:1; min-width:0; display:flex; flex-direction:column; }
+.pmv-extra-t b{ font-size:14.5px; font-weight:500; color:#111827; }
+.pmv-extra-t small{ font-size:13px; color:#6B7280; }
+.pmv-plus{ width:34px; height:34px; border-radius:50%; border:1.5px solid #1A73E8; background:#fff; color:#1A73E8; display:grid; place-items:center; cursor:pointer; flex:none; }
+.pmv-plus svg, .pmv-step svg, .pmv-reco-f svg{ width:16px; height:16px; }
+.pmv-step{ display:flex; align-items:center; gap:4px; background:#EAF2FD; border-radius:999px; padding:3px; flex:none; }
+.pmv-step b{ min-width:22px; text-align:center; font-size:14px; color:#1A73E8; }
+.pmv-step button{ width:28px; height:28px; border-radius:50%; border:0; background:#1A73E8; color:#fff; display:grid; place-items:center; cursor:pointer; }
+/* Recomendaciones: tarjetas grandes con foto */
+.pmv-recos{ display:flex; gap:10px; overflow-x:auto; scrollbar-width:none; padding-bottom:12px; }
+.pmv-reco{ flex:0 0 136px; border:1px solid #E5E7EB; border-radius:14px; overflow:hidden; background:#fff; display:flex; flex-direction:column; }
+.pmv-reco.on{ border-color:#1A73E8; }
+.pmv-reco-img{ display:grid; place-items:center; aspect-ratio:4/3; background:#F1F3F5; color:#C4C9D1; }
+.pmv-reco-img img{ width:100%; height:100%; object-fit:cover; display:block; }
+.pmv-reco-img svg{ width:28px; height:28px; }
+.pmv-reco-n{ padding:8px 10px 0; font-size:13.5px; font-weight:600; color:#111827; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.pmv-reco-f{ display:flex; align-items:center; justify-content:space-between; padding:6px 8px 8px 10px; margin-top:auto; }
+.pmv-reco-f b{ font-size:13.5px; font-weight:600; color:#111827; }
+.pmv-reco-f button{ width:28px; height:28px; border-radius:50%; border:0; background:#1A73E8; color:#fff; display:grid; place-items:center; cursor:pointer; }
+/* Combo: productos con foto, medianos */
+.pmv-combo{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding-bottom:10px; }
+.pmv-cp{ display:flex; align-items:center; gap:10px; padding:8px; border:1.5px solid #E5E7EB; border-radius:12px; background:#fff; font:inherit; cursor:pointer; text-align:left; flex-wrap:wrap; }
+.pmv-cp.on{ border-color:#1A73E8; background:#EAF2FD; }
+.pmv-cp-img{ width:44px; height:44px; border-radius:9px; overflow:hidden; background:#F1F3F5; color:#C4C9D1; display:grid; place-items:center; flex:none; }
+.pmv-cp-img img{ width:100%; height:100%; object-fit:cover; }
+.pmv-cp-img svg{ width:20px; height:20px; }
+.pmv-cp-n{ flex:1; min-width:0; font-size:13.5px; font-weight:600; color:#111827; line-height:1.25; }
+.pmv-cp small{ width:100%; font-size:12px; color:#6B7280; }
+.pmv-empty{ font-size:13px; color:#9CA3AF; padding:6px 0 12px; }
+.pmv-empty.big{ margin:16px -18px 0; padding:22px 18px; border-top:8px solid #F4F5F7; text-align:center; line-height:1.5; }
+.pmv-bar{ display:flex; align-items:center; gap:10px; padding:12px 14px; border-top:1px solid #EEF0F3; margin-top:8px; }
+.pmv-qty{ display:flex; align-items:center; gap:10px; border:1px solid #E5E7EB; border-radius:999px; padding:8px 12px; color:#111827; }
+.pmv-qty svg{ width:15px; height:15px; }
+.pmv-add{ flex:1; text-align:center; background:#1A73E8; color:#fff; font-weight:600; font-size:14.5px; padding:11px 12px; border-radius:999px; font-variant-numeric:tabular-nums; }
+/* Editor (derecha) */
+.pme-card{ background:#fff; border:1px solid #E5E7EB; border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:10px; }
+.pme-h{ display:flex; gap:12px; align-items:flex-start; }
+.pme-h h4{ margin:0; font-size:16px; font-weight:700; color:#111827; }
+.pme-h p{ margin:3px 0 0; font-size:13.5px; color:#6B7280; line-height:1.45; }
+.pme-badge{ flex:none; min-width:40px; height:40px; padding:0 6px; border-radius:10px; display:grid; place-items:center; font-size:11.5px; font-weight:700; }
+.pme-badge svg{ width:20px; height:20px; }
+.pme-badge.t-opc{ border:1.5px solid #1A73E8; color:#1A73E8; background:#fff; }
+.pme-badge.t-ext{ border-radius:50%; background:#EAF2FD; color:#1A73E8; }
+.pme-badge.t-rec{ background:#FFF4E0; color:#C77700; }
+.pme-badge.t-cmb{ background:#F1F3F5; color:#111827; }
+.pme-group{ border:1px solid #EEF0F3; border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:8px; background:#FAFBFC; }
+.pme-row{ display:flex; align-items:center; gap:8px; }
+.pme-sub{ padding-left:10px; }
+.pme-in{ flex:1; min-width:0; height:44px; border:1px solid #E5E7EB; border-radius:10px; padding:0 12px; font:inherit; font-size:15px; color:#111827; background:#fff; outline:none; box-shadow:none; }
+.pme-in-strong{ font-weight:600; }
+.pme-in:focus, .pme-money input:focus{ border-color:#16C15B; box-shadow:none; }
+.pme-money{ display:flex; align-items:center; width:112px; flex:none; position:relative; }
+.pme-money span{ position:absolute; left:11px; font-size:14px; color:#6B7280; pointer-events:none; }
+.pme-money input{ width:100%; height:44px; border:1px solid #E5E7EB; border-radius:10px; padding:0 10px 0 32px; font:inherit; font-size:15px; color:#111827; background:#fff; outline:none; box-shadow:none; }
+.pme-del{ width:36px; height:36px; border-radius:10px; border:0; background:transparent; color:#9CA3AF; display:grid; place-items:center; cursor:pointer; flex:none; }
+.pme-del svg{ width:17px; height:17px; }
+.pme-add{ height:44px; border:1.5px dashed #C9D2DE; border-radius:10px; background:#fff; color:#1A73E8; font:inherit; font-size:14.5px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; }
+.pme-add svg, .pme-add-sm svg{ width:16px; height:16px; }
+.pme-add-sm{ align-self:flex-start; border:0; background:transparent; color:#1A73E8; font:inherit; font-size:14px; font-weight:600; display:flex; align-items:center; gap:5px; padding:6px 4px; cursor:pointer; }
+.pme-prod{ display:flex; align-items:center; gap:10px; padding:6px 0; border-bottom:1px solid #F1F3F5; }
+.pme-prod .prm-pick-name{ flex:1; min-width:0; }
+.pme-paso{ flex:none; font-size:12px; font-weight:700; color:#6B7280; background:#F1F3F5; border-radius:8px; padding:6px 9px; }
+.pme-pick{ border:1px solid #E5E7EB; border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:6px; }
+.pme-pick-search{ display:flex; align-items:center; gap:8px; height:42px; border:1px solid #E5E7EB; border-radius:10px; padding:0 12px; color:#9CA3AF; }
+.pme-pick-search svg{ width:17px; height:17px; flex:none; }
+.pme-pick-search input{ flex:1; min-width:0; border:0; outline:none; font:inherit; font-size:15px; color:#111827; background:transparent; box-shadow:none; }
+.pme-pick-list{ max-height:280px; overflow:auto; }
+.pme-note{ background:#FAFBFC; }
+@media (max-width:899px) and (pointer:coarse), (max-width:899px){
+  .pmf-grid{ grid-template-columns:minmax(0,1fr); padding:16px var(--cel-side,16px); gap:14px; }
+  .pmf-left{ display:none; }
+}
+@media (max-width:699px){
+  .pmf-top{ padding:calc(env(safe-area-inset-top,0px) + 14px) var(--cel-side,18px) 12px; }
+  .pmf-top h2{ font-size:21px; }
+  .pmf-foot{ padding:10px var(--cel-side,18px) calc(env(safe-area-inset-bottom,0px) + 12px); }
+  .pmf-foot .btn{ width:100%; border-radius:999px; height:50px; }
+  .pme-money{ width:96px; }
+  .pme-sub{ padding-left:0; }
+}
+@media (prefers-reduced-motion:reduce){ .pmf{ transition:none; transform:none; } }
+</style>
 </head>
 <body>
 <!-- Estilos de la app: van TODOS al principio para que la primera imagen ya salga
@@ -15653,6 +15785,244 @@ function updateStockFieldLabels(){
   ['pfStock','pfMinStock'].forEach(id => { const el = document.getElementById(id); if(el){ el.step = su.frac ? 'any' : '1'; el.inputMode = su.frac ? 'decimal' : 'numeric'; } });
 }
 
+/* ===== Extras, recomendaciones y combos del producto (9 dic 2026) =====
+   En "Opciones avanzadas" del formulario de producto, arriba de Existencias:
+   · "Es un combo"        → botón "Arma tu combo"            → pantalla aparte (pmOpen('combo'))
+   · "Personalizar"       → botón "Extras y recomendaciones" → pantalla aparte (pmOpen('mods'))
+   Cada pantalla: a la izquierda (PC) cómo lo ve el cliente al tocar el producto (tipo Rappi) y a la
+   derecha lo que se agrega. Se guarda en el producto: p.mods = { on, groups:[{id,name,opts:[{id,name,price}]}],
+   extras:[{id,name,price}], recos:[productId] } y p.combo = { on, steps:[{id,name,items:[{pid,price}]}] }.
+   Los borradores viven en pfMods / pfCombo mientras el formulario está abierto. */
+let pfMods = null, pfCombo = null, pmTipo = '', pmPick = '', pmPickQ = '', pmSel = { g:{}, x:{}, r:{}, c:{} };
+function pmNuevoId(){ return 'm' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
+function pmInit(editing){
+  const m = editing && editing.mods, c = editing && editing.combo;
+  pfMods = { on:!!(m && m.on), groups:m && m.groups ? JSON.parse(JSON.stringify(m.groups)) : [], extras:m && m.extras ? JSON.parse(JSON.stringify(m.extras)) : [], recos:m && m.recos ? m.recos.slice() : [] };
+  pfCombo = { on:!!(c && c.on), steps:c && c.steps ? JSON.parse(JSON.stringify(c.steps)) : [] };
+}
+function pmCuenta(tipo){
+  if(tipo === 'combo'){ const n = pfCombo.steps.length; return n ? n + ' paso' + (n === 1 ? '' : 's') + ' · ' + pfCombo.steps.reduce((a, s) => a + s.items.length, 0) + ' productos' : 'Todavía no armas tu combo'; }
+  const p = [];
+  if(pfMods.groups.length) p.push(pfMods.groups.length + ' opci' + (pfMods.groups.length === 1 ? 'ón' : 'ones'));
+  if(pfMods.extras.length) p.push(pfMods.extras.length + ' extra' + (pfMods.extras.length === 1 ? '' : 's'));
+  if(pfMods.recos.length) p.push(pfMods.recos.length + ' recomendaci' + (pfMods.recos.length === 1 ? 'ón' : 'ones'));
+  return p.length ? p.join(' · ') : 'Todavía no agregas nada';
+}
+function pmFormRowsHTML(){
+  const row = (tipo, on, ico, titulo, sub, btn) => `
+    <div class="toggle-row" style="padding-top:0;">
+      <span class="acc-ico green">${icon(ico)}</span>
+      <span class="acc-txt"><span class="acc-label">${titulo}</span><span class="acc-sub">${sub}</span></span>
+      <label class="switch"><input type="checkbox" ${on ? 'checked' : ''} onchange="pmActivar('${tipo}', this.checked)"><span class="track"></span></label>
+    </div>
+    <div class="pm-open-wrap" id="pmBox_${tipo}" ${on ? '' : 'hidden'}>
+      <button type="button" class="pm-open" onclick="pmOpen('${tipo}')">
+        <span class="pm-open-ico">${icon(tipo === 'combo' ? 'gift' : 'sliders')}</span>
+        <span class="pm-open-txt"><b>${btn}</b><small id="pmSum_${tipo}">${pmCuenta(tipo)}</small></span>
+        ${icon('chevronRight')}
+      </button>
+    </div>`;
+  return `
+    <div class="section-title">Combo</div>
+    ${row('combo', pfCombo.on, 'gift', 'Es un combo', 'Un paquete con varios productos, por ejemplo hamburguesa + papas + refresco.', 'Arma tu combo')}
+    <div class="section-title">Extras y recomendaciones</div>
+    ${row('mods', pfMods.on, 'sliders', 'Personalizar este producto', 'Opciones para elegir, extras con costo y productos que le recomiendas al cliente.', 'Agregar extras y recomendaciones')}`;
+}
+function pmActivar(tipo, on){
+  (tipo === 'combo' ? pfCombo : pfMods).on = !!on;
+  const b = document.getElementById('pmBox_' + tipo); if(b) b.hidden = !on;
+}
+/* ---------- Pantalla aparte ---------- */
+function pmOpen(tipo){
+  pmTipo = tipo; pmPick = ''; pmPickQ = ''; pmSel = { g:{}, x:{}, r:{}, c:{} };
+  if(tipo === 'combo' && !pfCombo.steps.length) pfCombo.steps.push({ id:pmNuevoId(), name:'', items:[] });
+  let pg = document.getElementById('pmFull');
+  if(!pg){
+    pg = document.createElement('div'); pg.id = 'pmFull'; pg.className = 'pmf';
+    pg.setAttribute('role', 'dialog'); pg.setAttribute('aria-modal', 'true');
+    document.body.appendChild(pg);
+    requestAnimationFrame(() => pg.classList.add('on'));
+    try{ history.pushState({ pmf:1 }, ''); }catch(e){}
+  }
+  pmPaint();
+  if(!pmOpen.on){
+    pmOpen.on = true;
+    window.addEventListener('popstate', () => { if(document.getElementById('pmFull')) pmCerrar(true); });
+    document.addEventListener('keydown', e => {
+      if(e.key === 'Escape' && document.getElementById('pmFull') && !document.querySelector('#confirm-layer .modal-overlay')){ e.stopImmediatePropagation(); pmCerrar(); }
+    }, true);
+  }
+}
+function pmCerrar(desdeAtras){
+  const pg = document.getElementById('pmFull'); if(!pg) return;
+  pg.classList.remove('on');
+  setTimeout(() => pg.remove(), 220);
+  if(!desdeAtras){ try{ if(history.state && history.state.pmf) history.back(); }catch(e){} }
+  ['combo', 'mods'].forEach(t => { const s = document.getElementById('pmSum_' + t); if(s) s.textContent = pmCuenta(t); });
+}
+function pmPaint(){
+  const pg = document.getElementById('pmFull'); if(!pg) return;
+  const sc = pg.querySelector('.pmf-right'), y = sc ? sc.scrollTop : 0;
+  const combo = pmTipo === 'combo';
+  const nombre = ((document.getElementById('pfName') || {}).value || '').trim();
+  pg.innerHTML = `
+    <div class="pmf-top">
+      <button type="button" class="pmf-back" aria-label="Regresar" onclick="pmCerrar()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <div><h2>${combo ? 'Arma tu combo' : 'Extras y recomendaciones'}</h2>${nombre ? `<p>${escapeHtml(nombre)}</p>` : ''}</div>
+    </div>
+    <div class="pmf-grid">
+      <div class="pmf-left"><div class="pmv" id="pmPrev">${pmPrevHTML()}</div><p class="pfpc-note">Así lo verá tu cliente al tocar el producto en tu Tienda digital.</p></div>
+      <div class="pmf-right">${combo ? pmComboEdHTML() : pmModsEdHTML()}</div>
+    </div>
+    <div class="pmf-foot"><button type="button" class="btn vp-azul" onclick="pmCerrar()">Listo</button></div>`;
+  const sc2 = pg.querySelector('.pmf-right'); if(sc2 && y) sc2.scrollTop = y;
+}
+function pmPrevPaint(){ const el = document.getElementById('pmPrev'); if(el) el.innerHTML = pmPrevHTML(); }
+function pmBase(){
+  const pr = parseFloat((document.getElementById('pfPrice') || {}).value);
+  return {
+    name:((document.getElementById('pfName') || {}).value || '').trim() || 'Nombre del producto',
+    price:isNaN(pr) ? 0 : pr,
+    desc:((document.getElementById('pfDesc') || {}).value || '').trim(),
+    img:productFormImage
+  };
+}
+function pmProd(id){ return DB.getProducts().find(x => x.id === id); }
+function pmThumb(src, cls){ return `<span class="${cls}">${src ? `<img src="${escapeHtml(vpThumb(src))}" alt="">` : icon('plate')}</span>`; }
+function pmMas(v){ v = Number(v) || 0; return v > 0 ? '+' + formatMoney(v) : 'Incluido'; }
+/* ---------- Vista previa (lo que ve el cliente) ---------- */
+function pmPrevHTML(){
+  const b = pmBase();
+  let total = b.price, secs = '';
+  if(pmTipo === 'combo'){
+    pfCombo.steps.forEach((s, i) => {
+      const items = s.items.map(it => ({ it, p:pmProd(it.pid) })).filter(o => o.p);
+      const sel = pmSel.c[s.id];
+      const it = s.items.find(x => x.pid === sel); if(it) total += Number(it.price) || 0;
+      secs += `<div class="pmv-sec"><div class="pmv-sec-h"><b>Paso ${i + 1} · ${escapeHtml(s.name || 'Elige un producto')}</b><span class="pmv-req">Obligatorio</span></div><small>Elige 1</small>
+        ${items.length ? `<div class="pmv-combo">${items.map(o => `<button type="button" class="pmv-cp ${sel === o.p.id ? 'on' : ''}" onclick="pmSel.c['${s.id}']='${o.p.id}'; pmPrevPaint();">${pmThumb(o.p.image, 'pmv-cp-img')}<span class="pmv-cp-n">${escapeHtml(o.p.name)}</span><small>${pmMas(o.it.price)}</small></button>`).join('')}</div>` : '<div class="pmv-empty">Agrega productos a este paso</div>'}</div>`;
+    });
+  } else {
+    pfMods.groups.forEach(g => {
+      const opts = g.opts.filter(o => (o.name || '').trim());
+      const sel = pmSel.g[g.id]; const o = g.opts.find(x => x.id === sel); if(o) total += Number(o.price) || 0;
+      secs += `<div class="pmv-sec"><div class="pmv-sec-h"><b>${escapeHtml(g.name || 'Elige una opción')}</b><span class="pmv-req">Obligatorio</span></div><small>Elige 1</small>
+        ${opts.length ? `<div class="pmv-tiles">${opts.map(op => `<button type="button" class="pmv-tile ${sel === op.id ? 'on' : ''}" onclick="pmSel.g['${g.id}']='${op.id}'; pmPrevPaint();"><span>${escapeHtml(op.name)}</span><small>${pmMas(op.price)}</small></button>`).join('')}</div>` : '<div class="pmv-empty">Agrega las opciones de este grupo</div>'}</div>`;
+    });
+    const ex = pfMods.extras.filter(x => (x.name || '').trim());
+    if(ex.length){
+      secs += `<div class="pmv-sec"><div class="pmv-sec-h"><b>Extras</b><span class="pmv-opt">Opcional</span></div><small>Agrega los que quieras</small>
+        ${ex.map(x => { const n = pmSel.x[x.id] || 0; total += n * (Number(x.price) || 0);
+          return `<div class="pmv-extra"><span class="pmv-extra-t"><b>${escapeHtml(x.name)}</b><small>+${formatMoney(Number(x.price) || 0)}</small></span>
+            ${n ? `<span class="pmv-step"><button type="button" onclick="pmSel.x['${x.id}']=${n - 1}; pmPrevPaint();" aria-label="Quitar">${icon('minus')}</button><b>${n}</b><button type="button" onclick="pmSel.x['${x.id}']=${n + 1}; pmPrevPaint();" aria-label="Agregar">${icon('plus')}</button></span>`
+                : `<button type="button" class="pmv-plus" onclick="pmSel.x['${x.id}']=1; pmPrevPaint();" aria-label="Agregar">${icon('plus')}</button>`}</div>`; }).join('')}</div>`;
+    }
+    const rc = pfMods.recos.map(pmProd).filter(Boolean);
+    if(rc.length){
+      secs += `<div class="pmv-sec"><div class="pmv-sec-h"><b>Te recomendamos</b></div><small>Para acompañar</small>
+        <div class="pmv-recos">${rc.map(p => { const on = !!pmSel.r[p.id]; if(on) total += Number(p.price) || 0;
+          return `<div class="pmv-reco ${on ? 'on' : ''}">${pmThumb(p.image, 'pmv-reco-img')}<span class="pmv-reco-n">${escapeHtml(p.name)}</span><span class="pmv-reco-f"><b>${formatMoney(p.price)}</b><button type="button" onclick="pmSel.r['${p.id}']=${!on}; pmPrevPaint();" aria-label="Agregar">${icon(on ? 'check' : 'plus')}</button></span></div>`; }).join('')}</div></div>`;
+    }
+    if(!secs) secs = '<div class="pmv-empty big">Agrega opciones, extras o recomendaciones a la derecha y aquí verás cómo le aparecen a tu cliente.</div>';
+  }
+  return `${pmThumb(b.img, 'pmv-photo')}
+    <div class="pmv-body">
+      <h3>${escapeHtml(b.name)}</h3>
+      <div class="pmv-price">${formatMoney(b.price)}${pmTipo === 'combo' ? ' <small>Precio del combo</small>' : ''}</div>
+      ${b.desc ? `<p>${escapeHtml(b.desc)}</p>` : ''}
+      ${secs}
+    </div>
+    <div class="pmv-bar"><span class="pmv-qty">${icon('minus')}<b>1</b>${icon('plus')}</span><span class="pmv-add">Agregar · ${formatMoney(total)}</span></div>`;
+}
+/* ---------- Lado derecho: agregar ---------- */
+function pmMoneyIn(val, on){ return `<label class="pme-money"><span>+$</span><input type="number" inputmode="decimal" min="0" step="0.5" placeholder="0" value="${Number(val) > 0 ? escapeHtml(String(val)) : ''}" oninput="${on}; pmPrevPaint();"></label>`; }
+function pmPickerHTML(clave, elegidos, accion){
+  const yo = (document.getElementById('pmFull') && window.__pmYo) || '';
+  const q = pmPickQ.toLowerCase();
+  const lista = DB.getProducts().filter(p => p && !p.demo && p.id !== yo && (!q || String(p.name || '').toLowerCase().indexOf(q) >= 0));
+  return `<div class="pme-pick">
+    <div class="pme-pick-search">${icon('search')}<input type="search" placeholder="Buscar producto" value="${escapeHtml(pmPickQ)}" oninput="pmPickQ=this.value; pmPickFiltra(this)"></div>
+    <div class="pme-pick-list">${lista.length ? lista.map(p => `<button type="button" class="prm-pick-row ${elegidos.indexOf(p.id) >= 0 ? 'on' : ''}" data-q="${escapeHtml(String(p.name || '').toLowerCase())}" onclick="${accion}('${clave}', '${p.id}')">
+      ${pmThumb(p.image, 'prm-pick-img')}<span class="prm-pick-name">${escapeHtml(p.name)}</span><span class="prm-pick-price">${formatMoney(p.price)}</span><span class="prm-pick-chk">${icon('check')}</span></button>`).join('') : '<div class="prm-pick-none">No hay productos</div>'}</div>
+    <button type="button" class="pme-add-sm" onclick="pmPick=''; pmPaint();">Listo</button>
+  </div>`;
+}
+function pmPickFiltra(inp){
+  const q = inp.value.trim().toLowerCase();
+  inp.closest('.pme-pick').querySelectorAll('.prm-pick-row').forEach(r => { r.hidden = !!q && r.dataset.q.indexOf(q) < 0; });
+}
+function pmModsEdHTML(){
+  const m = pfMods;
+  return `
+    <section class="pme-card">
+      <div class="pme-h"><span class="pme-badge t-opc">Elige 1</span><div><h4>Opciones para elegir</h4><p>El cliente escoge UNA, en cuadritos. Por ejemplo "Elige tu salsa": roja, blanca, morada. Si alguna cuesta más, ponle su precio.</p></div></div>
+      ${m.groups.map((g, gi) => `<div class="pme-group">
+        <div class="pme-row"><input class="pme-in pme-in-strong" type="text" maxlength="40" placeholder="Nombre, ej. Elige tu salsa" value="${escapeHtml(g.name || '')}" oninput="pfMods.groups[${gi}].name=this.value; pmPrevPaint();">
+          <button type="button" class="pme-del" aria-label="Quitar grupo" onclick="pfMods.groups.splice(${gi},1); pmPaint();">${icon('trash')}</button></div>
+        ${g.opts.map((o, oi) => `<div class="pme-row pme-sub"><input class="pme-in" type="text" maxlength="40" placeholder="Opción, ej. Roja" value="${escapeHtml(o.name || '')}" oninput="pfMods.groups[${gi}].opts[${oi}].name=this.value; pmPrevPaint();">
+          ${pmMoneyIn(o.price, `pfMods.groups[${gi}].opts[${oi}].price=this.value`)}
+          <button type="button" class="pme-del" aria-label="Quitar opción" onclick="pfMods.groups[${gi}].opts.splice(${oi},1); pmPaint();">${icon('close')}</button></div>`).join('')}
+        <button type="button" class="pme-add-sm" onclick="pfMods.groups[${gi}].opts.push({ id:pmNuevoId(), name:'', price:'' }); pmPaint(); pmFoco();">${icon('plus')} Agregar opción</button>
+      </div>`).join('')}
+      <button type="button" class="pme-add" onclick="pfMods.groups.push({ id:pmNuevoId(), name:'', opts:[{ id:pmNuevoId(), name:'', price:'' }] }); pmPaint(); pmFoco();">${icon('plus')} Agregar opciones para elegir</button>
+    </section>
+    <section class="pme-card">
+      <div class="pme-h"><span class="pme-badge t-ext">${icon('plus')}</span><div><h4>Extras</h4><p>Se suman al precio y el cliente puede poner varios. Por ejemplo "Extra queso +$15".</p></div></div>
+      ${m.extras.map((x, xi) => `<div class="pme-row"><input class="pme-in" type="text" maxlength="40" placeholder="Extra, ej. Extra queso" value="${escapeHtml(x.name || '')}" oninput="pfMods.extras[${xi}].name=this.value; pmPrevPaint();">
+        ${pmMoneyIn(x.price, `pfMods.extras[${xi}].price=this.value`)}
+        <button type="button" class="pme-del" aria-label="Quitar extra" onclick="pfMods.extras.splice(${xi},1); pmPaint();">${icon('close')}</button></div>`).join('')}
+      <button type="button" class="pme-add" onclick="pfMods.extras.push({ id:pmNuevoId(), name:'', price:'' }); pmPaint(); pmFoco();">${icon('plus')} Agregar extra</button>
+    </section>
+    <section class="pme-card">
+      <div class="pme-h"><span class="pme-badge t-rec">${icon('sparkle')}</span><div><h4>Recomendaciones</h4><p>Productos de tu catálogo que le sugieres para acompañar. Salen como tarjetas con foto.</p></div></div>
+      ${m.recos.map(pmProd).filter(Boolean).map(p => `<div class="pme-prod">${pmThumb(p.image, 'prm-pick-img')}<span class="prm-pick-name">${escapeHtml(p.name)}</span><span class="prm-pick-price">${formatMoney(p.price)}</span>
+        <button type="button" class="pme-del" aria-label="Quitar" onclick="pmReco('', '${p.id}')">${icon('close')}</button></div>`).join('')}
+      ${pmPick === 'recos' ? pmPickerHTML('', m.recos, 'pmReco') : `<button type="button" class="pme-add" onclick="pmPick='recos'; pmPickQ=''; pmPaint();">${icon('plus')} Agregar recomendación</button>`}
+    </section>`;
+}
+function pmReco(_, id){
+  const a = pfMods.recos, i = a.indexOf(id);
+  if(i >= 0) a.splice(i, 1); else a.push(id);
+  pmPaint();
+}
+function pmComboEdHTML(){
+  return `
+    <section class="pme-card pme-note"><div class="pme-h"><span class="pme-badge t-cmb">${icon('gift')}</span><div><h4>¿Cómo funciona?</h4><p>Arma el combo por pasos: en cada paso el cliente elige 1 producto (por ejemplo "Elige tu bebida"). El precio del combo es el precio de venta de este producto; si alguna opción cuesta más, ponle cuánto se suma.</p></div></div></section>
+    ${pfCombo.steps.map((s, si) => `<section class="pme-card">
+      <div class="pme-row"><span class="pme-paso">Paso ${si + 1}</span><input class="pme-in pme-in-strong" type="text" maxlength="40" placeholder="Nombre, ej. Elige tu bebida" value="${escapeHtml(s.name || '')}" oninput="pfCombo.steps[${si}].name=this.value; pmPrevPaint();">
+        <button type="button" class="pme-del" aria-label="Quitar paso" onclick="pfCombo.steps.splice(${si},1); pmPaint();">${icon('trash')}</button></div>
+      ${s.items.map((it, ii) => { const p = pmProd(it.pid); if(!p) return ''; return `<div class="pme-prod">${pmThumb(p.image, 'prm-pick-img')}<span class="prm-pick-name">${escapeHtml(p.name)}</span>
+        ${pmMoneyIn(it.price, `pfCombo.steps[${si}].items[${ii}].price=this.value`)}
+        <button type="button" class="pme-del" aria-label="Quitar" onclick="pfCombo.steps[${si}].items.splice(${ii},1); pmPaint();">${icon('close')}</button></div>`; }).join('')}
+      ${pmPick === 'c' + si ? pmPickerHTML(String(si), s.items.map(x => x.pid), 'pmComboItem') : `<button type="button" class="pme-add-sm" onclick="pmPick='c${si}'; pmPickQ=''; pmPaint();">${icon('plus')} Agregar productos a este paso</button>`}
+    </section>`).join('')}
+    <button type="button" class="pme-add" onclick="pfCombo.steps.push({ id:pmNuevoId(), name:'', items:[] }); pmPick='c' + (pfCombo.steps.length - 1); pmPaint(); pmFoco();">${icon('plus')} Agregar paso</button>`;
+}
+function pmComboItem(si, pid){
+  const s = pfCombo.steps[Number(si)]; if(!s) return;
+  const i = s.items.findIndex(x => x.pid === pid);
+  if(i >= 0) s.items.splice(i, 1); else s.items.push({ pid, price:'' });
+  pmPaint();
+}
+/* Al agregar un renglón nuevo, el cursor va a su casilla vacía */
+function pmFoco(){
+  const r = document.querySelector('#pmFull .pmf-right'); if(!r) return;
+  const vacias = Array.prototype.filter.call(r.querySelectorAll('.pme-in'), i => !i.value);
+  const i = vacias[vacias.length - 1]; if(i){ try{ i.focus({ preventScroll:true }); i.scrollIntoView({ block:'nearest' }); }catch(e){} }
+}
+/* Al guardar el producto: se limpia lo vacío */
+function pmLimpio(){
+  const num = v => { v = Number(v); return v > 0 ? round2(v) : 0; };
+  const groups = pfMods.groups.map(g => ({ id:g.id, name:String(g.name || '').trim() || 'Elige una opción',
+    opts:g.opts.filter(o => String(o.name || '').trim()).map(o => ({ id:o.id, name:String(o.name).trim(), price:num(o.price) })) })).filter(g => g.opts.length);
+  const extras = pfMods.extras.filter(x => String(x.name || '').trim()).map(x => ({ id:x.id, name:String(x.name).trim(), price:num(x.price) }));
+  const steps = pfCombo.steps.map(s => ({ id:s.id, name:String(s.name || '').trim() || 'Elige un producto', items:s.items.map(it => ({ pid:it.pid, price:num(it.price) })) })).filter(s => s.items.length);
+  return {
+    mods:{ on:pfMods.on && !!(groups.length || extras.length || pfMods.recos.length), groups, extras, recos:pfMods.recos.slice() },
+    combo:{ on:pfCombo.on && !!steps.length, steps }
+  };
+}
+
 function openProductForm(productId){
   if(!requirePerm('gestionarProductos', 'No tienes permiso para administrar productos')) return;
   const products = DB.getProducts();
@@ -15660,6 +16030,7 @@ function openProductForm(productId){
   const editing = productId ? products.find(p => p.id === productId) : null;
 
   productFormImage = editing ? (editing.image || null) : null;
+  pmInit(editing); window.__pmYo = editing ? editing.id : '';
   const stockOn = !!editing && editing.stock !== null && editing.stock !== undefined;
   const sizesOn = !!editing && !!editing.sizesOn;
   const sizeUnit = cleanSizeUnit(editing && editing.sizeUnit);
@@ -15725,6 +16096,7 @@ function openProductForm(productId){
       <div class="field-hint" style="color:var(--ink-soft);">Con esto lo encuentras al escanear o buscar en Nueva venta.</div>
     </div>
 
+    ${pmFormRowsHTML()}
     <div class="section-title">Existencias</div>
     <div class="toggle-row" style="padding-top:0;">
       <span class="acc-ico green">${icon('boxes')}</span>
@@ -16188,10 +16560,11 @@ function saveProductForm(productId){
     p.sku = sku || null;
     p.wholesalePrice = wholeOk ? wholesalePrice : null;
     p.wholesaleMin = wholeOk ? wholesaleMin : null;
+    { const pm = pmLimpio(); p.mods = pm.mods; p.combo = pm.combo; }
     p.updatedAt = now;
   } else {
     products.push({ id:uid('p'), name, price: round2(price), cost: cost === null ? null : round2(cost), category, active:true, image: productFormImage, stock: stock, minStock: minStock, sizesOn: sizesOn, sizeUnit: sizeUnit, sizes: sizes,
-                    sku: sku || null, wholesalePrice: wholeOk ? wholesalePrice : null, wholesaleMin: wholeOk ? wholesaleMin : null, createdAt: now, updatedAt: now });
+                    sku: sku || null, wholesalePrice: wholeOk ? wholesalePrice : null, wholesaleMin: wholeOk ? wholesaleMin : null, mods: pmLimpio().mods, combo: pmLimpio().combo, createdAt: now, updatedAt: now });
     rememberProductCategory(category);   /* el siguiente producto nuevo sale con esta categoría */
   }
   if(typeof invContext === 'function') invContext({ type:'ajuste', note: productId ? 'Cambio desde el producto' : 'Producto nuevo' });
