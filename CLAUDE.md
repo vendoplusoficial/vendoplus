@@ -1,5 +1,11 @@
 # Notas para Claude (VendoPlus)
 
+## EXTRAS Y RECOMENDACIONES SIN VISTA PREVIA (9 dic 2026, lo último)
+- El usuario pidió quitar la vista previa de la izquierda: en PC la pantalla (`#pmFull`) es de **2
+  columnas a todo lo ancho**: "Agregar" (pestañas) | "Lo que ya agregaste". Se borraron `pmPrevHTML`,
+  `pmPrevPaint`, `pmTileHTML`, `pmSelN`, `pmColor`, `pmBase`, `pmSel`, `.pmf-left` y los `.pmv`.
+  Las notas de abajo que hablan de la vista previa de `pmPrevHTML` (cuadritos, 3 columnas) YA NO aplican.
+
 ## SOLO ANIMACIÓN DE ENTRADA, NUNCA DE SALIDA (9 dic 2026, lo último)
 - **Ninguna pantalla u hoja tiene animación de salida**: `closeModal` y `dmCloseSheet` quitan todo al
   instante (ya no hay copia que se desvanece en `#modal-ghost` / `#dmGhost`). No la regreses.
