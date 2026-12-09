@@ -14790,13 +14790,21 @@ function computeProfit(sales){
   let profit = 0, missing = 0, cost = 0;
   sales.forEach(s => {
     const tax = saleTaxInfo(s);
+    let base = 0, conCosto = 0;
     s.items.forEach(it => {
+      const imp = Math.abs((Number(it.price) || 0) * (Number(it.qty) || 0));
+      base += imp;
       const c = itemCost(it);
       if(c == null){ missing += Math.abs(Number(it.qty) || 0); return; }
+      conCosto += imp;
       profit += (netOfTax(it.price, tax) - c) * it.qty;
       cost += c * it.qty;
     });
-    if(!saleIsReturn(s) && s.orderDiscount) profit -= netOfTax(Number(s.orderDiscount) || 0, tax);
+    /* El descuento (y la promoción) solo le quita ganancia a la parte de la venta
+       que SÍ tiene precio de producción: si nada tiene costo, la ganancia de esa
+       venta no se conoce y no puede salir en negativo (salía "perdiste" con un 2x1). */
+    if(!saleIsReturn(s) && s.orderDiscount && base > 0 && conCosto > 0)
+      profit -= netOfTax(Number(s.orderDiscount) || 0, tax) * (conCosto / base);
   });
   return { profit: round2(profit), missing: r3(missing), cost: round2(cost) };
 }

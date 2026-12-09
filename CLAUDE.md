@@ -1,5 +1,11 @@
 # Notas para Claude (VendoPlus)
 
+## GANANCIA NEGATIVA CON PROMOCIONES (9 dic 2026, lo último)
+- `computeProfit` restaba TODO el `orderDiscount` (descuento + promoción) aunque los productos no tuvieran
+  precio de producción: con un 2x1 de papas sin costo salía la ganancia en negativo ("perdí ganancia").
+  Ahora el descuento solo se resta en proporción a lo que SÍ tiene costo (`conCosto / base`); si nada
+  tiene costo no se resta nada. Los abonos nunca entraron en la ganancia.
+
 ## FILTROS "Todos / Con deuda" SIN COLOR (9 dic 2026, lo último)
 - Las pastillas `.mdi-tabs` (Clientes: Todos / Con deuda; Existencias: Todos / Por surtir): la elegida
   NO lleva color (ni azul marino, ni azul, ni verde): mismo fondo blanco y borde gris, letra `--ink` y
