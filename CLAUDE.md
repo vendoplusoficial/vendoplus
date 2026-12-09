@@ -6,6 +6,9 @@
   IP ni números de muestra ("0", "0.00", "$0.00"…). Se borró `sizePlaceholder`. Solo quedan los
   `placeholder` que dicen qué hacer: buscadores ("Buscar…"), puntitos del NIP, "ELIMINAR", "Sin límite",
   "18 dígitos", el monto exacto al cobrar y el costo del producto. No agregues ejemplos nuevos.
+- **Casillas de NÚMEROS sí llevan su gris** (lo pidió después): dinero = `0.00` (descuento $ de promoción,
+  fondo de caja, gastos, precios, +$ de extras…) y cantidades = `0` (existencias, mínimo de mayoreo,
+  piezas). Las de LETRAS van sin nada.
 
 ## PROMOCIONES EN LA TIENDA DIGITAL + TIPO CON BOLITA (9 dic 2026, lo último)
 - **Tipo 2×1 / 3×2 del formulario de promoción**: lo elegido SOLO llena la bolita azul (`.prm-seg-dot`),
