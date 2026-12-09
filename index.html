@@ -6151,6 +6151,8 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 .pm-open .acc-txt{ flex:1; min-width:0; }
 .pm-open-chev{ flex:none; display:grid; place-items:center; color:#9CA3AF; }
 .pm-open-chev svg{ width:18px; height:18px; }
+/* Mientras está abierta, el formulario de atrás se esconde: en iPhone se asomaba su "Guardar cambios" */
+body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 .pmf{ position:fixed; inset:0; z-index:470; background:#fff; display:flex; flex-direction:column; opacity:0; transform:translateY(18px); transition:opacity .22s ease, transform .3s cubic-bezier(.22,1,.36,1); }
 .pmf.on{ opacity:1; transform:none; }
 .pmf > *{ zoom:var(--z,1); }
@@ -15887,6 +15889,7 @@ function pmOpen(tipo){
   let pg = document.getElementById('pmFull');
   if(!pg){
     pg = document.createElement('div'); pg.id = 'pmFull'; pg.className = 'pmf';
+    document.body.classList.add('pmf-on');
     pg.setAttribute('role', 'dialog'); pg.setAttribute('aria-modal', 'true');
     document.body.appendChild(pg);
     requestAnimationFrame(() => pg.classList.add('on'));
@@ -15904,6 +15907,7 @@ function pmOpen(tipo){
 function pmCerrar(desdeAtras){
   const pg = document.getElementById('pmFull'); if(!pg) return;
   pg.classList.remove('on');
+  document.body.classList.remove('pmf-on');
   setTimeout(() => pg.remove(), 220);
   if(!desdeAtras){ try{ if(history.state && history.state.pmf) history.back(); }catch(e){} }
   ['combo', 'mods'].forEach(t => { const s = document.getElementById('pmSum_' + t); if(s) s.textContent = pmCuenta(t); });

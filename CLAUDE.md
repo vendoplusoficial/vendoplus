@@ -73,6 +73,8 @@
   Lo que cambió es el **ACCESO** en el formulario: "Arma tu combo" y "Agregar extras y
   recomendaciones" son renglones IGUALES al de Existencias (`toggle-row` + `acc-ico green` +
   `acc-label`/`acc-sub`), con flechita en lugar del apagador (`.pm-open`, `.pm-open-chev`).
+- **Con Arma tu combo / Extras abierta, el formulario de atrás se esconde** (`body.pmf-on` →
+  `#modal-layer .modal-overlay{visibility:hidden}`): en iPhone se asomaba su "Guardar cambios" verde.
 - Se guarda en el producto: `p.mods = {on, groups:[{id,name,opts:[{id,name,price}]}], extras:[{id,pid,price}], recos:[pid]}` y `p.combo = {on, items:[{pid}]}`
   (`pmLimpio` al guardar quita lo vacío). Los 4 iconos del formulario (Es un combo, Arma tu combo, Personalizar,
   Agregar extras) llevan el de los 3 cuadritos `boxes`, igual que Existencias (lo pidió el usuario). Borradores en `pfMods` / `pfCombo`.
