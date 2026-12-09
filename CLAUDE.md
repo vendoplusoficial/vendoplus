@@ -15,7 +15,8 @@
   **Sin "Obligatorio", sin azul** (iconos en gris `#F1F3F5`), **fondo blanco** y foto grande (cuadrada) a
   la izquierda. El botón "Agregar · $" de la vista previa usa el color de la Tienda digital (`pmColor`).
 - Se guarda en el producto: `p.mods = {on, groups:[{id,name,opts:[{id,pid,price}]}], extras:[{id,pid,price}], recos:[pid]}` y `p.combo = {on, steps}`
-  (`pmLimpio` al guardar quita lo vacío). Borradores en `pfMods` / `pfCombo`.
+  (`pmLimpio` al guardar quita lo vacío). Los 4 iconos del formulario (Es un combo, Arma tu combo, Personalizar,
+  Agregar extras) llevan el de los 3 cuadritos `boxes`, igual que Existencias (lo pidió el usuario). Borradores en `pfMods` / `pfCombo`.
 - **Todavía NO salen en la Tienda digital ni en Nueva venta** (falta conectarlos).
 
 ## SECCIONES POR PRIORIDAD (8 dic 2026, lo último) — manda sobre el orden de abajo

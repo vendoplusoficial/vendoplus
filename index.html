@@ -15784,16 +15784,16 @@ function pmFormRowsHTML(){
     </div>
     <div class="pm-open-wrap" id="pmBox_${tipo}" ${on ? '' : 'hidden'}>
       <button type="button" class="pm-open" onclick="pmOpen('${tipo}')">
-        <span class="pm-open-ico">${icon(tipo === 'combo' ? 'gift' : 'sliders')}</span>
+        <span class="pm-open-ico">${icon('boxes')}</span>
         <span class="pm-open-txt"><b>${btn}</b><small id="pmSum_${tipo}">${pmCuenta(tipo)}</small></span>
         ${icon('chevronRight')}
       </button>
     </div>`;
   return `
     <div class="section-title">Combo</div>
-    ${row('combo', pfCombo.on, 'gift', 'Es un combo', 'Un paquete con varios productos, por ejemplo hamburguesa + papas + refresco.', 'Arma tu combo')}
+    ${row('combo', pfCombo.on, 'boxes', 'Es un combo', 'Un paquete con varios productos, por ejemplo hamburguesa + papas + refresco.', 'Arma tu combo')}
     <div class="section-title">Extras y recomendaciones</div>
-    ${row('mods', pfMods.on, 'sliders', 'Personalizar este producto', 'Opciones para elegir, extras con costo y productos que le recomiendas al cliente.', 'Agregar extras y recomendaciones')}`;
+    ${row('mods', pfMods.on, 'boxes', 'Personalizar este producto', 'Opciones para elegir, extras con costo y productos que le recomiendas al cliente.', 'Agregar extras y recomendaciones')}`;
 }
 function pmActivar(tipo, on){
   (tipo === 'combo' ? pfCombo : pfMods).on = !!on;
