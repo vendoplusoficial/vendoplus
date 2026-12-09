@@ -5201,6 +5201,11 @@ body.dm-lock .cg-srch-btn, body.dm-srch-on .cg-srch-btn{ visibility:hidden; }
 .cg-photo{ position:relative; width:100%; display:flex; align-items:center; justify-content:center; color:#C4C8CF; overflow:hidden; }
 .cg-photo img{ width:100%; height:100%; display:block; }
 .cg-photo > svg{ width:40px; height:40px; }
+.vp-promo-ics{ position:absolute; top:8px; right:8px; z-index:2; display:flex; flex-direction:row; gap:5px; pointer-events:none; }
+.vp-promo-ic{ width:36px; height:36px; border-radius:50%; background:#fff; box-shadow:0 2px 8px rgba(17,24,39,.14); display:flex; align-items:center; justify-content:center; }
+.vp-promo-ic svg{ width:32px; height:32px; }
+.vp-promo-mas{ font-size:12px; font-weight:700; color:#111827; }
+@media (max-width:699px){ .vp-promo-ics{ top:6px; right:6px; gap:4px; } .vp-promo-ic{ width:30px; height:30px; } .vp-promo-ic svg{ width:27px; height:27px; } }
 .cg-flag{ position:absolute; top:10px; left:10px; background:#111827; color:#fff; font-size:12px; font-weight:800; padding:4px 10px; border-radius:999px; }
 .cg-name{ padding:10px 13px 0; font-family:'Barlow Condensed','Arial Narrow',var(--sans),sans-serif; font-weight:700; font-size:19px; line-height:1.08; color:#111827;
   display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
@@ -6351,8 +6356,11 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 /* Crear / editar promoción: usa el MISMO diseño que Agregar producto (.vp-pf / .vp-pf-pc).
    Aquí solo va lo propio: el 2x1/3x2, la lista de productos y la tarjeta de la izquierda. */
 .prm-seg{ display:flex; gap:8px; }
-.prm-seg button{ flex:1; height:44px; border:1px solid #E2E5E9; border-radius:10px; background:#fff; font:600 15px var(--sans, inherit); color:#111827; cursor:pointer; }
-.prm-seg button.on{ border-color:#1A73E8; background:#EEF4FE; color:#1A73E8; }
+.prm-seg button{ flex:1; height:44px; border:1px solid #E2E5E9; border-radius:10px; background:#fff; font:600 15px var(--sans, inherit); color:#111827; cursor:pointer;
+  display:flex; align-items:center; gap:10px; padding:0 14px; }
+/* Lo elegido SOLO llena la bolita azul (el usuario no quiere el contorno ni el fondo azul) */
+.prm-seg-dot{ flex:none; width:20px; height:20px; border-radius:50%; border:1.5px solid #D1D5DB; box-sizing:border-box; transition:border-color .15s, border-width .15s; }
+.prm-seg button.on .prm-seg-dot{ border:6px solid #1A73E8; }
 .prm-pick-img{ flex:none; width:40px; height:40px; border-radius:9px; background:#F1F3F5; overflow:hidden; display:flex; align-items:center; justify-content:center; color:#9CA3AF; }
 .prm-pick-img img{ width:100%; height:100%; object-fit:cover; }
 .prm-pick-img svg{ width:19px; height:19px; }
@@ -18183,7 +18191,7 @@ function promoFormPaint(){
     <div class="field"><label for="prmName">Nombre de la promoción</label>
       <input id="prmName" type="text" maxlength="60" placeholder="Ej. ${escapeHtml(o.t)}" value="${escapeHtml(p.name || '')}" oninput="promoDraft.name=this.value; ${up}"></div>
     ${p.type === '2x1' ? `<div class="field"><label>Tipo</label><div class="prm-seg">
-      ${['2x1', '3x2'].map(m => `<button type="button" class="${p.mode === m ? 'on' : ''}" onclick="promoDraft.mode='${m}'; promoFormPaint();">${m}</button>`).join('')}</div>
+      ${['2x1', '3x2'].map(m => `<button type="button" class="${p.mode === m ? 'on' : ''}" role="radio" aria-checked="${p.mode === m}" onclick="promoDraft.mode='${m}'; promoFormPaint();"><span class="prm-seg-dot" aria-hidden="true"></span>${m}</button>`).join('')}</div>
       <div class="field-hint">${p.mode === '3x2' ? 'El cliente lleva 3 y paga 2.' : 'El cliente lleva 2 y paga 1.'}</div></div>` : ''}
     ${p.type === 'valor' ? `<div class="field"><label for="prmVal">Descuento</label><div class="vp-money"><span>$</span><input id="prmVal" type="number" inputmode="decimal" min="1" placeholder="50.00" value="${escapeHtml(String(p.value))}" oninput="promoDraft.value=this.value; ${up}"></div><div class="field-hint">Lo que se le descuenta al cliente de su compra.</div></div>` : ''}
     ${(p.type === 'tienda' || p.type === 'productos') ? `<div class="field"><label for="prmVal">Descuento (%)</label><input id="prmVal" type="number" inputmode="numeric" min="1" max="100" placeholder="Ej. 10" value="${escapeHtml(String(p.value))}" oninput="promoDraft.value=this.value; ${up}"></div>` : ''}
@@ -22134,7 +22142,7 @@ function dmCardHTML(p, c, paused){
   return `
     <div class="dm-card ${q > 0 ? 'in-cart' : ''} ${out ? 'out' : ''}" id="dmc-${p.id}">
       <button class="dm-tap" onclick="dmOpenProduct('${p.id}')">
-        <div class="dm-photo">${dmPhoto(p.image, p.name)}${out ? '<span class="dm-flag">Agotado</span>' : ''}</div>
+        <div class="dm-photo">${dmPhoto(p.image, p.name)}${out ? '<span class="dm-flag">Agotado</span>' : ''}${vpPromoIcons(p)}</div>
         <div class="dm-inner">
           ${vpComboTag(p)}<div class="dm-cname">${escapeHtml(p.name)}</div>
           ${(p.description || '').trim() ? `<div class="dm-cdesc">${escapeHtml(p.description)}</div>` : ''}
@@ -30760,9 +30768,28 @@ bootApp = async function(){
 ========================================================================= */
 const MENU_TABLE = 'public_menus';
 const MENU_WATCH = {};
-[MD_CFG_KEY, 'mesa_products', 'mesa_categories', 'mesa_user', POS_CFG_KEY].forEach(k => MENU_WATCH[k] = 1);
+[MD_CFG_KEY, 'mesa_products', 'mesa_categories', 'mesa_user', POS_CFG_KEY, 'mesa_promos'].forEach(k => MENU_WATCH[k] = 1);
 
 /* ---------- Lo que se publica (nada privado) ---------- */
+/* Promociones del producto que se publican en la Tienda digital (solo para el iconito de la
+   tarjeta; el descuento todavía no se cobra solo). Se mandan las fechas y el cliente revisa
+   si hoy está vigente. "Descuento en dinero" es del pedido completo: no lleva iconito. */
+function mdPublicPromos(p){
+  const hoy = promoHoy();
+  return promosList().filter(x => x && !x.paused && !(x.end && x.end < hoy) && (
+      x.type === 'tienda' || ((x.type === '2x1' || x.type === 'productos') && (x.productIds || []).includes(p.id))
+    )).map(x => { const o = { t:x.type }; if(x.type === '2x1') o.m = x.mode === '3x2' ? '3x2' : '2x1'; if(x.start) o.s = x.start; if(x.end) o.e = x.end; return o; });
+}
+/* Iconitos de promoción arriba a la derecha de la foto, en fila (nunca encimados); máx. 3 y "+N" */
+function vpPromoIcons(p){
+  const hoy = promoHoy(), vistos = new Set();
+  const l = (Array.isArray(p && p.promos) ? p.promos : []).filter(x => x && (!x.s || x.s <= hoy) && (!x.e || x.e >= hoy))
+    .filter(x => { const k = x.t + (x.m || ''); if(vistos.has(k)) return false; vistos.add(k); return true; });
+  if(!l.length) return '';
+  const tit = x => x.t === '2x1' ? (x.m || '2x1') : (x.t === 'tienda' ? 'Descuento en todo' : 'Descuento');
+  const art = x => x.t === '2x1' && x.m === '3x2' ? promoArt('2x1').replace('>2x1<', '>3x2<') : promoArt(x.t);
+  return `<span class="vp-promo-ics">${l.slice(0, 3).map(x => `<span class="vp-promo-ic" title="${escapeHtml(tit(x))}">${art(x)}</span>`).join('')}${l.length > 3 ? `<span class="vp-promo-ic vp-promo-mas">+${l.length - 3}</span>` : ''}</span>`;
+}
 function mdPublicSnapshot(){
   const cfg = mdCfg();
   const u = AUTH.getUser() || {};
@@ -30784,6 +30811,8 @@ function mdPublicSnapshot(){
     if(p.stock !== null && p.stock !== undefined){ o.stock = Number(p.stock); o.minStock = p.minStock == null ? 2 : Number(p.minStock); }
     else o.stock = null;
     if(p.combo && p.combo.on) o.isCombo = true;
+    const pr = mdPublicPromos(p);
+    if(pr.length) o.promos = pr;
     mdPublicMods(p, o);
     return o;
   });
@@ -32657,7 +32686,7 @@ function cgCardHTML(p){
   return `
     <div class="dm-card cg-card ${q > 0 ? 'in-cart' : ''} ${out ? 'out' : ''}" id="dmc-${escapeHtml(p.id)}">
       <button type="button" class="cg-tap" onclick="dmOpenProduct('${escapeHtml(p.id)}')">
-        <div class="cg-photo">${pic}${out ? '<span class="cg-flag">Agotado</span>' : ''}</div>
+        <div class="cg-photo">${pic}${out ? '<span class="cg-flag">Agotado</span>' : ''}${vpPromoIcons(p)}</div>
         ${vpComboTag(p)}<div class="cg-name">${escapeHtml(p.name)}</div>
         ${unitTagText(p) ? `<div class="cg-unit">${unitTagText(p)}</div>` : ''}
       </button>

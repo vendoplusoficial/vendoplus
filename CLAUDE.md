@@ -1,5 +1,15 @@
 # Notas para Claude (VendoPlus)
 
+## PROMOCIONES EN LA TIENDA DIGITAL + TIPO CON BOLITA (9 dic 2026, lo último)
+- **Tipo 2×1 / 3×2 del formulario de promoción**: lo elegido SOLO llena la bolita azul (`.prm-seg-dot`),
+  el botón no cambia de contorno ni de fondo. Lo pidió el usuario.
+- **Iconitos de promoción en las tarjetas de la Tienda digital** (`vpPromoIcons`, `.vp-promo-ics`):
+  arriba a la DERECHA de la foto, en FILA (nunca encimados), máx. 3 y luego "+N". Se publican en cada
+  producto (`mdPublicPromos` → `o.promos = [{t, m, s, e}]`; `mesa_promos` está en `MENU_WATCH`) y el
+  cliente solo muestra las vigentes hoy. 2×1/3×2 y "Descuento en productos" solo en sus productos;
+  "Descuento en todo" en todos; "Descuento en dinero" no lleva iconito (es del pedido). El descuento
+  todavía NO se cobra solo.
+
 ## HORARIO DEL NEGOCIO = SECCIÓN CON PESTAÑAS + SIN AVISO AL AGREGAR (9 dic 2026, lo último)
 - **Horario del negocio ya NO es hoja**: es la sección `horario` (`EXTRA_VIEWS.horario = renderHorario`,
   nombre en `VP_TOPNAMES`), con el "<" de arriba como las demás. `openBusinessHours(tab)` solo hace
