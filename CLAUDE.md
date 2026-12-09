@@ -67,9 +67,10 @@
   `dm-pd-*` / `dmo-*` dentro de `.pmv.dmx` (390px): foto, nombre y precio "c/u", descripción,
   categoría, opciones, extras, "Te recomendamos", Instrucciones especiales y abajo cantidad +
   "Agregar · $". Se puede tocar (`pmSel`, `pmSelN`). **En celular NO hay vista previa** (lo pidió).
-  **Celular con el diseño de la app** (bloque al final de `vp-mods-css`): "←" en cuadrito, título
-  grande, sin tarjetas con borde, pestañas en pastilla verde, casillas 52px y "Listo" verde en
-  pastilla; todo uno debajo del otro y la pantalla se desliza completa.
+  **Las pantallas en celular se quedan como estaban** (se probó otro diseño y el usuario lo rechazó).
+  Lo que cambió es el **ACCESO** en el formulario: "Arma tu combo" y "Agregar extras y
+  recomendaciones" son renglones IGUALES al de Existencias (`toggle-row` + `acc-ico green` +
+  `acc-label`/`acc-sub`), con flechita en lugar del apagador (`.pm-open`, `.pm-open-chev`).
 - Se guarda en el producto: `p.mods = {on, groups:[{id,name,opts:[{id,name,price}]}], extras:[{id,pid,price}], recos:[pid]}` y `p.combo = {on, items:[{pid}]}`
   (`pmLimpio` al guardar quita lo vacío). Los 4 iconos del formulario (Es un combo, Arma tu combo, Personalizar,
   Agregar extras) llevan el de los 3 cuadritos `boxes`, igual que Existencias (lo pidió el usuario). Borradores en `pfMods` / `pfCombo`.

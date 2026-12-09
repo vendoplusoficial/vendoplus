@@ -6149,14 +6149,12 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 </style>
 <style id="vp-mods-css">
 /* Extras, recomendaciones y combos del producto (pmOpen) */
-.pm-open-wrap{ margin:2px 0 14px; }
-.pm-open{ width:100%; display:flex; align-items:center; gap:12px; padding:12px 14px; background:#fff; border:1px solid #E5E7EB; border-radius:12px; text-align:left; font:inherit; color:#111827; cursor:pointer; }
-.pm-open > svg{ width:18px; height:18px; color:#9CA3AF; flex:none; }
-.pm-open-ico{ width:36px; height:36px; border-radius:10px; background:#F1F3F5; color:#111827; display:grid; place-items:center; flex:none; }
-.pm-open-ico svg{ width:19px; height:19px; }
-.pm-open-txt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
-.pm-open-txt b{ font-size:15px; font-weight:600; }
-.pm-open-txt small{ font-size:13px; color:#6B7280; }
+.pm-open-wrap{ margin:0 0 6px; }
+/* El acceso es igual que el renglón de Existencias (toggle-row + acc-ico), con flechita en vez de apagador */
+.pm-open{ width:100%; background:transparent; border:0; border-radius:0; text-align:left; font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.pm-open .acc-txt{ flex:1; min-width:0; }
+.pm-open-chev{ flex:none; display:grid; place-items:center; color:#9CA3AF; }
+.pm-open-chev svg{ width:18px; height:18px; }
 .pmf{ position:fixed; inset:0; z-index:470; background:#fff; display:flex; flex-direction:column; opacity:0; transform:translateY(18px); transition:opacity .22s ease, transform .3s cubic-bezier(.22,1,.36,1); }
 .pmf.on{ opacity:1; transform:none; }
 .pmf > *{ zoom:var(--z,1); }
@@ -6275,44 +6273,15 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 .dmo-t-p{ font-size:12px; color:#6B7280; font-variant-numeric:tabular-nums; }
 @media (max-width:380px){ .dmo-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media (prefers-reduced-motion:reduce){ .pmf{ transition:none; transform:none; } }
-/* Celular: con el diseño de la app en celular (como Agregar / Editar producto): "←" en cuadrito,
-   título grande, sin tarjetas con borde, casillas redondeadas, lo elegido en VERDE y "Listo" verde
-   en pastilla. */
 @media (max-width:699px){
-  .pmf{ color:#16213E; }
-  .pmf-top{ flex-direction:column; align-items:flex-start; gap:14px; padding:calc(env(safe-area-inset-top,0px) + 14px) 22px 6px; border-bottom:0; }
-  .pmf-back{ width:40px; height:40px; border-radius:12px; border:1.5px solid #E6EAF3; color:#16213E; box-shadow:0 1px 2px rgba(22,33,62,.05); }
-  .pmf-top h2{ font-size:28px; font-weight:800; color:#16213E; letter-spacing:-.4px; line-height:1.15; }
-  .pmf-top p{ font-size:14px; font-weight:600; color:#7C88A3; margin-top:4px; }
-  .pmf-grid, .pmf-grid.is-combo{ padding:10px 22px 18px; gap:30px; }
-  .pmf-grid, .pmf-grid.is-combo{ overflow:auto; align-content:start; }
+  .pmf-top{ padding:calc(env(safe-area-inset-top,0px) + 14px) var(--cel-side,18px) 12px; }
+  .pmf-top h2{ font-size:21px; }
+  .pmf-foot{ padding:10px var(--cel-side,18px) calc(env(safe-area-inset-bottom,0px) + 12px); }
+  .pmf-foot .btn{ width:100%; border-radius:999px; height:50px; }
+  .pme-money{ width:92px; }
+  .pmf-grid{ overflow:auto; align-content:start; }
   .pmf-mid, .pmf-right, .pme-fill, .pme-fill .pme-pick, .pme-fill-list{ flex:none; min-height:auto; }
   .pme-fill .pme-pick-list, .pme-fill-list{ max-height:none; overflow:visible; }
-  .pme-tabs{ margin-bottom:6px; }
-  .pme-card{ border:0; border-radius:0; padding:0; background:transparent; gap:12px; }
-  .pme-badge{ display:none; }
-  .pme-h h4{ font-size:18px; font-weight:800; color:#16213E; }
-  .pme-h p{ font-size:13.5px; font-weight:500; color:#7C88A3; }
-  .pme-tabs{ background:transparent; padding:0; gap:8px; border-radius:0; overflow-x:auto; scrollbar-width:none; }
-  .pme-tabs::-webkit-scrollbar{ display:none; }
-  .pme-tabs button{ flex:none; height:40px; padding:0 16px; border-radius:999px; border:1.5px solid #E6EAF3; background:#fff; color:#16213E; font-size:14px; font-weight:700; }
-  .pme-tabs button.on{ background:#16C15B; border-color:#16C15B; color:#fff; box-shadow:none; }
-  .pme-lbl{ font-size:13px; font-weight:700; color:#7C88A3; }
-  .pme-in, .pme-pick-search{ height:52px; border:1.5px solid #E6EAF3; border-radius:14px; font-size:16px; color:#16213E; }
-  .pme-opc .pme-in{ height:48px; }
-  .pme-money{ width:96px; }
-  .pme-money input{ height:48px; border:1.5px solid #E6EAF3; border-radius:14px; font-size:16px; }
-  .pme-pick-search input{ font-size:16px; }
-  .pme-pick{ border:0; padding:0; }
-  .pme-group{ border:0; padding:0; gap:8px; }
-  .pme-opc-add{ height:50px; border-radius:999px; background:#16C15B !important; border:0 !important; color:#fff !important; font-weight:700; box-shadow:0 8px 18px rgba(22,193,91,.24); }
-  #pmFull .prm-pick-row{ color:#16213E; }
-  #pmFull .prm-pick-row.on .prm-pick-chk{ background:#16C15B; border-color:#16C15B; }
-  .pme-lado-sec h5{ color:#7C88A3; }
-  .pme-prod{ border-bottom-color:#EEF0F7; }
-  .pme-vacio{ padding:26px 10px; }
-  .pmf-foot{ border-top:0; padding:10px 22px calc(env(safe-area-inset-bottom,0px) + 14px); }
-  .pmf-foot .btn{ width:100%; height:52px; border-radius:999px; background:#16C15B !important; color:#fff; font-size:16px; font-weight:700; box-shadow:0 8px 18px rgba(22,193,91,.28); }
 }
 </style>
 </head>
@@ -15901,10 +15870,13 @@ function pmCuenta(tipo){
 function pmFormRowsHTML(){
   const row = (tipo, btn) => `
     <div class="pm-open-wrap" id="pmBox_${tipo}">
-      <button type="button" class="pm-open" onclick="pmOpen('${tipo}')">
-        <span class="pm-open-ico">${icon('boxes')}</span>
-        <span class="pm-open-txt"><b>${btn}</b><small id="pmSum_${tipo}">${pmCuenta(tipo)}</small></span>
-        ${icon('chevronRight')}
+      <button type="button" class="toggle-row pm-open" style="padding-top:0;" onclick="pmOpen('${tipo}')">
+        <span class="acc-ico green">${icon('boxes')}</span>
+        <span class="acc-txt">
+          <span class="acc-label">${btn}</span>
+          <span class="acc-sub" id="pmSum_${tipo}">${pmCuenta(tipo)}</span>
+        </span>
+        <span class="pm-open-chev">${icon('chevronRight')}</span>
       </button>
     </div>`;
   return `
