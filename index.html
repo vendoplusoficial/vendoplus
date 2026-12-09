@@ -32547,6 +32547,7 @@ function cgSearchOpen(){
   dmFondoQuieto(true);
   cg.sq = '';
   cgSearchFill(true);
+  cgSearchIos(fs);
   requestAnimationFrame(() => { fs.classList.add('is-in'); const i = document.getElementById('cgsInput'); if(i) i.focus({ preventScroll:true }); });
   document.addEventListener('keydown', cgSearchKey);
 }
@@ -32567,11 +32568,38 @@ function dmFondoQuieto(on){
     window.scrollTo(0, y);
   }
 }
+/* iPhone: con el teclado abierto Safari arrastra TODA la vista (aunque sea fija) y el buscador
+   se iba o desaparecía. 1) La pantalla sigue a la parte visible (visualViewport). 2) Al empezar a
+   deslizar la lista se cierra el teclado. 3) Arrastrar donde no hay nada que deslizar no mueve nada
+   (escuchas no pasivos SOLO en esta pantalla, nunca en document). */
+function cgSearchIos(fs){
+  const vv = window.visualViewport;
+  const list = fs.querySelector('.cgs-list'), top = fs.querySelector('.cgs-top');
+  const fit = () => {
+    if(!fs.isConnected) return;
+    if(vv){ fs.style.top = vv.offsetTop + 'px'; fs.style.height = vv.height + 'px'; fs.style.bottom = 'auto'; }
+    if(window.scrollY && document.body.dataset.fondoY != null) window.scrollTo(0, 0);
+  };
+  if(vv){ vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+  fs._vvOff = () => { if(vv){ vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); } };
+  fit();
+  const cerrarTeclado = () => { const i = document.getElementById('cgsInput'); if(i && document.activeElement === i) i.blur(); };
+  list.addEventListener('touchstart', e => { list._y = e.touches[0].clientY; }, { passive:true });
+  list.addEventListener('touchmove', e => {
+    if(Math.abs(e.touches[0].clientY - (list._y || 0)) > 6) cerrarTeclado();
+    const y = e.touches[0].clientY, abajo = y > (list._y || 0);
+    const nada = list.scrollHeight <= list.clientHeight + 1;
+    const tope = abajo ? list.scrollTop <= 0 : list.scrollTop + list.clientHeight >= list.scrollHeight - 1;
+    if(nada || tope) e.preventDefault();
+  }, { passive:false });
+  top.addEventListener('touchmove', e => e.preventDefault(), { passive:false });
+}
 function cgSearchKey(e){ if(e.key === 'Escape' && !dm.sheet) cgSearchClose(); }
 function cgSearchBorrar(){ const i = document.getElementById('cgsInput'); if(i){ i.value = ''; i.focus(); } cgSearchType(''); }
 function cgSearchClose(){
   const fs = document.getElementById('cgSearchFs'); if(!fs) return;
   document.removeEventListener('keydown', cgSearchKey);
+  if(fs._vvOff) fs._vvOff();
   fs.removeAttribute('id'); fs.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
   fs.classList.remove('is-in'); fs.classList.add('is-out');
   document.body.classList.remove('dm-srch-on');

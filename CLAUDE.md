@@ -19,6 +19,10 @@
   `top:env(safe-area-inset-top)` y la zona de la hora la tapa la franja fija `.cg-safe`.
 - **iPhone: con el buscador abierto el fondo no se mueve** (`dmFondoQuieto`: fija el body donde iba y
   al cerrar regresa ahí; `overflow:hidden` no basta en Safari).
+  Además `cgSearchIos`: la pantalla del buscador sigue a la parte visible (`visualViewport`: con el
+  teclado abierto Safari arrastraba toda la vista y el buscador se iba), al empezar a deslizar la lista
+  se cierra el teclado, y arrastrar el encabezado o la lista en su tope no mueve nada (escuchas
+  `touchmove` no pasivos SOLO en esa pantalla).
 
 ## EXTRAS, RECOMENDACIONES Y COMBOS DEL PRODUCTO (9 dic 2026)
 - En el formulario de producto (dentro de Opciones avanzadas), **arriba de Existencias**:
