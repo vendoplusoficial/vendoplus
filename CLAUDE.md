@@ -12,9 +12,12 @@
   `g<i>`, `x`, `r`, `c<i>`); a cada uno se le pone cuánto se suma (+$; el extra empieza con el precio
   del producto). **En la vista previa TODO va en cuadritos chicos iguales** (4 por fila, `.pmv-t`): foto
   cuadrada, abajo nombre y precio. Elegido = borde negro y palomita; los extras llevan "+" o el número.
+  **Combo = SOLO la lista de productos que incluye** (sin pasos, sin nombre de paso, sin "¿Cómo funciona?":
+  lo quitó el usuario). Tarjeta "Productos del combo" + "Elegir productos del combo"; en la vista previa
+  "Incluye" con los cuadritos ("Incluido"). Combos viejos con `steps` se juntan solos en `items` (`pmInit`).
   **Sin "Obligatorio", sin azul** (iconos en gris `#F1F3F5`), **fondo blanco** y foto grande (cuadrada) a
   la izquierda. El botón "Agregar · $" de la vista previa usa el color de la Tienda digital (`pmColor`).
-- Se guarda en el producto: `p.mods = {on, groups:[{id,name,opts:[{id,pid,price}]}], extras:[{id,pid,price}], recos:[pid]}` y `p.combo = {on, steps}`
+- Se guarda en el producto: `p.mods = {on, groups:[{id,name,opts:[{id,pid,price}]}], extras:[{id,pid,price}], recos:[pid]}` y `p.combo = {on, items:[{pid}]}`
   (`pmLimpio` al guardar quita lo vacío). Los 4 iconos del formulario (Es un combo, Arma tu combo, Personalizar,
   Agregar extras) llevan el de los 3 cuadritos `boxes`, igual que Existencias (lo pidió el usuario). Borradores en `pfMods` / `pfCombo`.
 - **Todavía NO salen en la Tienda digital ni en Nueva venta** (falta conectarlos).

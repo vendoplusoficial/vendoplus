@@ -15765,10 +15765,12 @@ function pmNuevoId(){ return 'm' + Date.now().toString(36) + Math.floor(Math.ran
 function pmInit(editing){
   const m = editing && editing.mods, c = editing && editing.combo;
   pfMods = { on:!!(m && m.on), groups:m && m.groups ? JSON.parse(JSON.stringify(m.groups)) : [], extras:m && m.extras ? JSON.parse(JSON.stringify(m.extras)) : [], recos:m && m.recos ? m.recos.slice() : [] };
-  pfCombo = { on:!!(c && c.on), steps:c && c.steps ? JSON.parse(JSON.stringify(c.steps)) : [] };
+  /* El combo es solo la lista de productos que incluye (antes eran pasos: se juntan) */
+  const ci = c ? (c.items || (c.steps || []).reduce((a, s) => a.concat(s.items || []), [])) : [];
+  pfCombo = { on:!!(c && c.on), items:ci.map(it => ({ id:pmNuevoId(), pid:it.pid })) };
 }
 function pmCuenta(tipo){
-  if(tipo === 'combo'){ const n = pfCombo.steps.length; return n ? n + ' paso' + (n === 1 ? '' : 's') + ' · ' + pfCombo.steps.reduce((a, s) => a + s.items.length, 0) + ' productos' : 'Todavía no armas tu combo'; }
+  if(tipo === 'combo'){ const n = pfCombo.items.length; return n ? n + ' producto' + (n === 1 ? '' : 's') + ' en el combo' : 'Todavía no eliges los productos'; }
   const p = [];
   if(pfMods.groups.length) p.push(pfMods.groups.length + ' opci' + (pfMods.groups.length === 1 ? 'ón' : 'ones'));
   if(pfMods.extras.length) p.push(pfMods.extras.length + ' extra' + (pfMods.extras.length === 1 ? '' : 's'));
@@ -15802,7 +15804,6 @@ function pmActivar(tipo, on){
 /* ---------- Pantalla aparte ---------- */
 function pmOpen(tipo){
   pmTipo = tipo; pmPick = ''; pmPickQ = ''; pmSel = { g:{}, x:{}, r:{}, c:{} };
-  if(tipo === 'combo' && !pfCombo.steps.length) pfCombo.steps.push({ id:pmNuevoId(), name:'', items:[] });
   let pg = document.getElementById('pmFull');
   if(!pg){
     pg = document.createElement('div'); pg.id = 'pmFull'; pg.className = 'pmf';
@@ -15879,13 +15880,8 @@ function pmPrevHTML(){
   let total = b.price, secs = '';
   const chk = icon('check');
   if(pmTipo === 'combo'){
-    pfCombo.steps.forEach((s, i) => {
-      const sel = pmSel.c[s.id];
-      const tiles = s.items.map(it => { const p = pmProd(it.pid); if(!p) return '';
-        if(sel === p.id) total += Number(it.price) || 0;
-        return pmTileHTML(p, pmMas(it.price), sel === p.id, `pmSel.c['${s.id}']='${p.id}'; pmPrevPaint();`, sel === p.id ? chk : ''); }).join('');
-      secs += pmSecHTML(s.name || ('Paso ' + (i + 1)), 'Elige 1', tiles);
-    });
+    const tiles = pfCombo.items.map(it => { const p = pmProd(it.pid); return p ? pmTileHTML(p, 'Incluido', false, '', '') : ''; }).join('');
+    secs += pmSecHTML('Incluye', pfCombo.items.length ? pfCombo.items.length + ' producto' + (pfCombo.items.length === 1 ? '' : 's') : '', tiles);
   } else {
     pfMods.groups.forEach(g => {
       const sel = pmSel.g[g.id];
@@ -15923,7 +15919,7 @@ function pmLista(clave){
   if(clave === 'x') return pfMods.extras;
   if(clave === 'r') return pfMods.recos;
   if(clave[0] === 'g') return (pfMods.groups[+clave.slice(1)] || {}).opts || [];
-  return (pfCombo.steps[+clave.slice(1)] || {}).items || [];
+  return pfCombo.items;
 }
 function pmTiene(clave, pid){ const l = pmLista(clave); return clave === 'r' ? l.indexOf(pid) >= 0 : l.some(o => o.pid === pid); }
 function pmToggle(clave, pid){
@@ -15990,15 +15986,11 @@ function pmModsEdHTML(){
     </section>`;
 }
 function pmComboEdHTML(){
-  return `
-    <section class="pme-card pme-note"><div class="pme-h"><span class="pme-badge">${icon('gift')}</span><div><h4>¿Cómo funciona?</h4><p>Arma el combo por pasos: en cada paso el cliente elige 1 producto (por ejemplo "Elige tu bebida"). El precio del combo es el precio de venta de este producto; si alguna opción cuesta más, ponle cuánto se suma.</p></div></div></section>
-    ${pfCombo.steps.map((s, si) => `<section class="pme-card">
-      <div class="pme-row"><span class="pme-paso">Paso ${si + 1}</span><input class="pme-in pme-in-strong" type="text" maxlength="40" placeholder="Nombre, ej. Elige tu bebida" value="${escapeHtml(s.name || '')}" oninput="pfCombo.steps[${si}].name=this.value; pmPrevPaint();">
-        <button type="button" class="pme-del" aria-label="Quitar paso" onclick="pfCombo.steps.splice(${si},1); pmPaint();">${icon('trash')}</button></div>
-      ${pmElegidosHTML('c' + si, true)}
-      ${pmAgregarHTML('c' + si, 'Agregar productos a este paso', true)}
-    </section>`).join('')}
-    <button type="button" class="pme-add" onclick="pfCombo.steps.push({ id:pmNuevoId(), name:'', items:[] }); pmPick='c' + (pfCombo.steps.length - 1); pmPaint(); pmFoco();">${icon('plus')} Agregar paso</button>`;
+  return `<section class="pme-card">
+      <div class="pme-h"><span class="pme-badge">${icon('boxes')}</span><div><h4>Productos del combo</h4><p>Elige de tu catálogo los productos que incluye este combo.</p></div></div>
+      ${pmElegidosHTML('c', false)}
+      ${pmAgregarHTML('c', 'Elegir productos del combo')}
+    </section>`;
 }
 /* Al agregar un grupo o paso, el cursor va a su nombre */
 function pmFoco(){
@@ -16014,10 +16006,10 @@ function pmLimpio(){
     opts:g.opts.filter(o => vivo(o.pid)).map(o => ({ id:o.id, pid:o.pid, price:num(o.price) })) })).filter(g => g.opts.length);
   const extras = pfMods.extras.filter(x => vivo(x.pid)).map(x => ({ id:x.id, pid:x.pid, price:num(x.price) }));
   const recos = pfMods.recos.filter(vivo);
-  const steps = pfCombo.steps.map(s => ({ id:s.id, name:String(s.name || '').trim() || 'Elige un producto', items:s.items.filter(it => vivo(it.pid)).map(it => ({ pid:it.pid, price:num(it.price) })) })).filter(s => s.items.length);
+  const items = pfCombo.items.filter(it => vivo(it.pid)).map(it => ({ pid:it.pid }));
   return {
     mods:{ on:pfMods.on && !!(groups.length || extras.length || recos.length), groups, extras, recos },
-    combo:{ on:pfCombo.on && !!steps.length, steps }
+    combo:{ on:pfCombo.on && !!items.length, items }
   };
 }
 
