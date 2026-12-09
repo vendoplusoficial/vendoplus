@@ -6349,13 +6349,7 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 /* Horario del negocio (sección con pestañas): PC = contenido | explicación a la derecha */
 .hrs-cel-sw{ display:flex; align-items:center; gap:12px; width:max-content; margin:4px 0 14px auto; font-size:15px; font-weight:600; color:var(--ink); cursor:pointer; }
 .pm-combo-chk.hrs-chk:checked{ background-color:#16C15B; border-color:#16C15B; }
-.hrs-wrap{ display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:28px; align-items:start; }
-.hrs-wrap.hrs-solo{ grid-template-columns:minmax(0,1fr); }   /* Horario semanal: sin el cuadro "Tu horario" de la derecha */
-.hrs-side{ border:1px solid #EEF0F3; border-radius:14px; padding:16px 18px; background:#FAFBFC; }
-.hrs-side b{ display:block; font-size:15px; font-weight:700; color:#111827; margin:0 0 6px; }
-.hrs-side p{ margin:0 0 8px; font-size:13.5px; line-height:1.5; color:#4B5563; }
-.hrs-side p:last-child{ margin-bottom:0; }
-.hrs-side .hrs-now{ margin:0 0 12px; }
+.hrs-wrap{ display:grid; grid-template-columns:minmax(0,1fr); gap:28px; align-items:start; }   /* sin cuadros de explicación a la derecha (los quitó el usuario) */
 .hrs-sec .hrs-list{ border:1px solid #EEF0F3; border-radius:14px; padding:2px 14px; margin:0 0 12px; }
 .hrs-acts{ display:flex; justify-content:flex-end; gap:10px; margin-top:6px; }
 .hrs-acts .btn{ min-width:160px; }
@@ -18800,11 +18794,10 @@ function renderHorario(){
           </div>`;
         }).join('')}</div>` : `<div class="prm-empty hrs-empty"><span class="prm-empty-ico">${icon('calendar')}</span><b>No tienes días festivos</b><small>Agrega los días en que cierras cada año.</small></div>`}</div>
       </div>
-      <aside class="hrs-side"><b>¿Cómo funciona?</b><p>Prende los días festivos en los que tu negocio no abre. Esos días tu Tienda digital no recibe pedidos y les avisa a tus clientes que estás cerrado.</p><p>Puedes agregar los tuyos (se repiten cada año) y quitar los que no te sirvan con el botecito.</p></aside>
     </div>`;
   } else {
     const h = bizHours();
-    cuerpo = `<div class="hrs-wrap hrs-solo">
+    cuerpo = `<div class="hrs-wrap">
       <div class="hrs-col">
         <div class="prm-label">Días y horas</div>
         <div class="hrs-scroll">${hrsEditorHTML()}</div>
