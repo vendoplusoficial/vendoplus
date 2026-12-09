@@ -1,6 +1,8 @@
 # Notas para Claude (VendoPlus)
 
 ## COBRAR PEDIDO: CONTORNO VERDE AL ELEGIR (9 dic 2026, lo último)
+- **Fiado sin el aviso "Se anota en la cuenta de…"** (PC y celular, lo quitó el usuario). Si no hay cliente
+  sigue el de "Elige a quién le fías".
 - "Total a cobrar" (PC) SIN fondo gris ni contorno (`.pay2 .p2-l1 .p2-due`).
 - Método de pago y Tipo de servicio: lo elegido lleva el **contorno VERDE `#16C15B`** (antes azul), fondo
   blanco (`.pay2 .opt-card.active`). Se probó la bolita verde y el usuario pidió regresar al contorno. PC y celular.

@@ -10975,13 +10975,8 @@ function cartSheetHTML(step){
           <input id="payRef" placeholder="Número de autorización" type="text" maxlength="40" value="${escapeHtml(checkout.ref)}" oninput="checkout.ref=this.value">
         </div>`;
     }else if(pm === 'credito'){
-      const bal = cust && typeof customerBalance === 'function' ? customerBalance(cust.id) : 0;
-      const lim = cust ? Number(cust.creditLimit) || 0 : 0;
-      payBody = cust ? `
-        <div class="doc-note credit-note">${icon('card')}<span>
-          <b>Se anota en la cuenta de ${escapeHtml(cust.name)}</b>
-          Hoy debe ${formatMoney(bal)} · con esta venta quedará en ${formatMoney(bal + toPay)}${lim ? ' · límite ' + formatMoney(lim) : ''}.
-        </span></div>` : `
+      /* Con cliente ya no sale el aviso "Se anota en la cuenta de…" (lo quitó el usuario) */
+      payBody = cust ? '' : `
         <div class="alert-card danger" style="margin-bottom:14px;" onclick="openCustomerPicker('checkout')">
           <span class="alert-ico">${icon('person')}</span>
           <span class="alert-txt"><span class="alert-title">Elige a quién le fías</span><span class="alert-sub">Para fiar, la venta debe quedar a nombre de un cliente.</span></span>
