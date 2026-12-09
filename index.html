@@ -15768,6 +15768,7 @@ function pmInit(editing){
   /* El combo es solo la lista de productos que incluye (antes eran pasos: se juntan) */
   const ci = c ? (c.items || (c.steps || []).reduce((a, s) => a.concat(s.items || []), [])) : [];
   pfCombo = { on:!!(c && c.on), items:ci.map(it => ({ id:pmNuevoId(), pid:it.pid })) };
+  pfCombo.sig = pmComboSig();
 }
 function pmCuenta(tipo){
   if(tipo === 'combo'){ const n = pfCombo.items.length; return n ? n + ' producto' + (n === 1 ? '' : 's') + ' en el combo' : 'Todavía no eliges los productos'; }
@@ -15856,6 +15857,17 @@ function pmBase(){
   };
 }
 function pmProd(id){ return DB.getProducts().find(x => x.id === id); }
+/* Combo: los productos que incluye se escriben solos en la Descripción (reemplazan lo que había).
+   Solo cuando cambia la lista; después el usuario la puede editar como quiera. */
+function pmComboSig(){ return pfCombo ? pfCombo.items.map(it => it.pid).join(',') : ''; }
+function pmComboDesc(){
+  const sig = pmComboSig(); if(sig === pfCombo.sig) return;
+  pfCombo.sig = sig;
+  const d = document.getElementById('pfDesc'); if(!d) return;
+  const n = pfCombo.items.map(it => pmProd(it.pid)).filter(Boolean).map(p => String(p.name || '').trim()).filter(Boolean);
+  d.value = n.length ? 'Incluye ' + (n.length > 1 ? n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1] : n[0]) + '.' : '';
+  try{ d.dispatchEvent(new Event('input', { bubbles:true })); }catch(e){}
+}
 function pmThumb(src, cls){ return `<span class="${cls}">${src ? `<img src="${escapeHtml(vpThumb(src))}" alt="">` : icon('plate')}</span>`; }
 function pmMas(v){ v = Number(v) || 0; return v > 0 ? '+' + formatMoney(v) : 'Incluido'; }
 /* ---------- Vista previa (lo que ve el cliente) ----------
@@ -15880,8 +15892,7 @@ function pmPrevHTML(){
   let total = b.price, secs = '';
   const chk = icon('check');
   if(pmTipo === 'combo'){
-    const tiles = pfCombo.items.map(it => { const p = pmProd(it.pid); return p ? pmTileHTML(p, 'Incluido', false, '', '') : ''; }).join('');
-    secs += pmSecHTML('Incluye', pfCombo.items.length ? pfCombo.items.length + ' producto' + (pfCombo.items.length === 1 ? '' : 's') : '', tiles);
+    pmComboDesc();
   } else {
     pfMods.groups.forEach(g => {
       const sel = pmSel.g[g.id];
@@ -21601,7 +21612,7 @@ openProductForm = function(productId){
   nameField.insertAdjacentHTML('afterend', `
     <div class="field" id="pfDescField">
       <label for="pfDesc">Descripción breve del producto (opcional)</label>
-      <textarea id="pfDesc" class="md-textarea" maxlength="160" rows="2" placeholder="Ej. 100 hojas de raya, pasta dura">${escapeHtml((p && p.description) || '')}</textarea>
+      <textarea id="pfDesc" class="md-textarea" maxlength="200" rows="2" placeholder="Ej. 100 hojas de raya, pasta dura">${escapeHtml((p && p.description) || '')}</textarea>
       <div class="field-hint" style="color:var(--ink-soft);">Se muestra en tu Tienda digital, debajo del nombre.</div>
     </div>`);
 };
@@ -21614,7 +21625,7 @@ saveProductForm = function(productId){
   const d = document.getElementById('pfDesc');
   const u = document.getElementById('pfUnit');
   const st = document.getElementById('pfUnitStep');
-  const vals = d ? { description:d.value.trim().slice(0, 160), unit:u ? u.value : null, unitStep:st && st.value ? parseFloat(st.value) : null } : null;
+  const vals = d ? { description:d.value.trim().slice(0, 200), unit:u ? u.value : null, unitStep:st && st.value ? parseFloat(st.value) : null } : null;
   const before = DB.getProducts().map(p => p.id);
   _mdSaveProductForm(productId);
   if(!vals || document.getElementById('pfName')) return;   // no se guardó (faltan datos)
