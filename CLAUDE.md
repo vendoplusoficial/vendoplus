@@ -1,5 +1,22 @@
 # Notas para Claude (VendoPlus)
 
+## CASILLAS SIN VERDE, COMBO = APAGADOR, PESTAÑAS ANIMADAS (9 dic 2026, lo último)
+- **Ninguna casilla para escribir se marca en verde al tocarla**, en ninguna parte (PC, celular,
+  bloque `vp-cel-original`, Tienda digital del cliente, escáner IA, mascota, Apps): al enfocar, el
+  borde va gris neutro **`#D1D5DB`** y sin brillo (`box-shadow`). Manda sobre la nota vieja de
+  "borde VERDE `#16C15B`". El autollenado conserva su fondo blanco (`inset`) pero sin el anillo verde.
+- **Combo = un apagador** "¿Tu producto es un combo?" (`#pfComboOn`, en `pmFormRowsHTML`). Ya NO
+  existe "Arma tu combo" ni su pantalla (se borraron `pmComboAgregarHTML`, `pmComboEdHTML`,
+  `pmComboDesc`, `pmComboSig`). Prendido = `p.combo = { on:true }` y sale la etiqueta **"Combo"**
+  arribita del nombre (`vpComboTag` / `vpEsCombo`, clase `.vp-combo-tag`): Nueva venta, tarjetas y
+  hoja de la Tienda digital (se publica `isCombo`), vista previa de PC y la de Extras.
+- **Pestañas Opciones / Extras / Recomendaciones con animación** (`pmModsTabIr`): la pastilla blanca
+  se desliza a la nueva y el contenido entra desde el lado hacia donde vas (300 ms). Respeta
+  "menos movimiento".
+- **Opciones avanzadas del formulario de producto:** al desplegarlas el título de arriba ya NO cambia
+  a "Opciones avanzadas" (celular) y en PC el botón "Opciones avanzadas" desaparece. **El "<" siempre
+  cierra el formulario y regresa a Inventario** (antes en celular regresaba al formulario).
+
 ## ARRIBA Y ABAJO SIEMPRE BLANCOS EN CELULAR (9 dic 2026)
 - El usuario NO quiere verde ni colores en las barras del navegador (arriba ni abajo), en ninguna
   sección ni celular. `theme-color` SIEMPRE `#FFFFFF` (meta, `setThemeColor`, `dmApplyColor`, manifest).
@@ -36,7 +53,8 @@
 
 ## EXTRAS, RECOMENDACIONES Y COMBOS DEL PRODUCTO (9 dic 2026)
 - En el formulario de producto (dentro de Opciones avanzadas), **arriba de Existencias**:
-  "Combo" → botón "Arma tu combo" y "Extras y recomendaciones" → botón "Agregar extras y
+  "Combo" → apagador "¿Tu producto es un combo?" (ver nota de arriba; lo de "Arma tu combo" de esta
+  sección YA NO aplica) y "Extras y recomendaciones" → botón "Agregar extras y
   recomendaciones". **SIN apagadores** (9 dic, lo pidió el usuario): los botones siempre a la vista y
   se activan solos si tienen algo adentro (`pmLimpio`: `on` = tiene productos/opciones). Cada botón abre
   una **pantalla aparte** (`pmOpen('combo'|'mods')`, `#pmFull`, clases `.pmf*`, estilos `vp-mods-css`):

@@ -604,7 +604,7 @@
     '.vpa-page .btn.ghost{color:var(--ink);}',
     '.vpa-page .vpa-elegir{border-color:color-mix(in srgb, var(--app-b) 35%, #fff);color:var(--app-b);}',
     '.vpa-page .vpa-mas-btn{border-color:color-mix(in srgb, var(--app-b) 35%, #fff);color:var(--app-b);}',
-    '.vpa-page .stf-buscar:focus-within{border-color:var(--app-b);}',
+    '.vpa-page .stf-buscar:focus-within{border-color:#D1D5DB;}',
     '.vpa-barra-p i{background:var(--app);}',
     '.vpa-acts{display:flex;gap:8px;margin-top:12px;}',
     '.vpa-acts .btn{flex:1;}',
