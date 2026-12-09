@@ -18,6 +18,12 @@
   **Días festivos** (`HRS_FESTIVOS`, fechas de México calculadas cada año, apagador "cerrado") y
   **Cerrar por fechas** (desde / hasta / motivo; los pasados se quitan solos). PC: contenido |
   explicación a la derecha (`.hrs-wrap`, `.hrs-side`); celular en una columna.
+- **Días festivos editables** (lo pidió el usuario): arriba "Agregar un día festivo" (nombre + fecha, se repite
+  cada año: `holidayCustom` `[{id, n, md:'MM-DD'}]`) y cada festivo lleva apagador + botecito para quitarlo
+  (los de México quitados van en `holidayOff`; "Regresar los que quitaste"). `bizFestivosLista()` junta todo.
+- **SOLO se desliza la lista de fechas** (`.hrs-scroll`): en PC la sección mide la pantalla (como Inventario,
+  `body[data-section="horario"] .app`), pestañas, formulario y explicación quietos; en celular la lista va
+  en su caja con `max-height`.
 - Se guarda en el negocio: `holidays` (ids) y `closures` (`[{id, from, to, why}]`). `bizCierreEn(fecha)`
   da el motivo si ese día se cierra: lo usan `hrsStatus` ("Cerrado hoy · Navidad") y `mdClosedNow`
   (la Tienda digital no recibe pedidos). Se publican en `biz` del menú para el cliente.

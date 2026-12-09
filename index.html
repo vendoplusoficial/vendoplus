@@ -6342,8 +6342,29 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 .hrs-sec .hrs-list{ border:1px solid #EEF0F3; border-radius:14px; padding:2px 14px; margin:0 0 12px; }
 .hrs-acts{ display:flex; justify-content:flex-end; gap:10px; margin-top:6px; }
 .hrs-acts .btn{ min-width:160px; }
-.hrs-fest{ cursor:pointer; }
 .hrs-fest .switch{ flex:none; }
+.hrs-col{ min-width:0; display:flex; flex-direction:column; }
+.hrs-lbl-row{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-top:22px; }
+.hrs-link{ border:0; background:none; padding:0; font:600 13px var(--sans, inherit); color:#1A73E8; cursor:pointer; }
+.hrs-form-row{ display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto; gap:10px; align-items:end; }
+.hrs-form-row .field{ margin:0; }
+.hrs-form-row .btn{ height:46px; }
+/* SOLO la lista de fechas se desliza (lo pidió el usuario): la sección mide la pantalla,
+   pestañas, formulario y explicación se quedan quietos. */
+.hrs-scroll{ min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#D7DBE0 transparent; }
+.hrs-scroll .hrs-list{ margin-bottom:0; }
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
+  body[data-section="horario"] .app{ height:calc(100dvh / var(--z,1)); min-height:0 !important; overflow:hidden;
+    grid-template-rows:auto minmax(0,1fr); padding-bottom:var(--pc-dock); }
+  body[data-section="horario"] #view.view{ min-height:0; display:flex; flex-direction:column; overflow:hidden; padding-bottom:4px; }
+  #view > .hrs-sec{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+  #view > .hrs-sec > .prm-tabs{ flex:none; }
+  #view > .hrs-sec > .prm-body{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+  #view > .hrs-sec .hrs-wrap{ flex:1 1 auto; min-height:0; grid-template-rows:minmax(0,1fr); }
+  #view > .hrs-sec .hrs-col{ min-height:0; align-self:stretch; overflow:hidden; }
+  #view > .hrs-sec .hrs-col > .hrs-scroll{ flex:1 1 auto; padding-right:4px; }
+  #view > .hrs-sec .hrs-col > *:not(.hrs-scroll){ flex:none; }
+}
 .hrs-form{ border:1px solid #EEF0F3; border-radius:14px; padding:14px 16px 16px; }
 .hrs-form .field{ margin-bottom:12px; }
 .hrs-opc{ font-weight:500; color:#9CA3AF; }
@@ -6407,6 +6428,10 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
   .prm-body{ padding:16px 0 0; }
   .prm-grid{ grid-template-columns:1fr; gap:12px; }
   .hrs-wrap{ grid-template-columns:1fr; gap:16px; }
+  .hrs-form-row{ grid-template-columns:1fr; }
+  .hrs-form-row .btn{ width:100%; }
+  /* Celular: la lista de fechas en su propia caja que se desliza */
+  .hrs-scroll{ max-height:max(240px, calc(100dvh / var(--z,1) - 420px)); }
   .hrs-acts{ flex-direction:column-reverse; }
   .hrs-acts .btn{ width:100%; }
   .prm-card{ padding:14px; }
@@ -18569,7 +18594,17 @@ const HRS_FESTIVOS = [
   { id:'finanio',    n:'Fin de año',                    f:y => hrsYmd(y, 12, 31) }
 ];
 function bizData(){ return ((currentUser() || {}).business) || {}; }
-function bizFestivos(){ const h = bizData().holidays; return Array.isArray(h) ? h.filter(id => HRS_FESTIVOS.some(x => x.id === id)) : []; }
+/* Lista de festivos del negocio: los de México que no quitó (holidayOff) + los que agregó él
+   (holidayCustom: [{id, n, md:'MM-DD'}], se repiten cada año). */
+function bizFestivosLista(){
+  const b = bizData();
+  const off = new Set(Array.isArray(b.holidayOff) ? b.holidayOff : []);
+  const propios = (Array.isArray(b.holidayCustom) ? b.holidayCustom : [])
+    .filter(x => x && x.id && /^\d{2}-\d{2}$/.test(x.md || ''))
+    .map(x => ({ id:x.id, n:x.n || 'Día festivo', f:y => y + '-' + x.md, propio:true }));
+  return HRS_FESTIVOS.filter(h => !off.has(h.id)).concat(propios);
+}
+function bizFestivos(){ const h = bizData().holidays, l = bizFestivosLista(); return Array.isArray(h) ? h.filter(id => l.some(x => x.id === id)) : []; }
 function bizCierres(){
   const c = bizData().closures;
   return Array.isArray(c) ? c.filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(x.from || '')) : [];
@@ -18579,7 +18614,7 @@ function hrsFestivoProx(h){ const hoy = hrsYmdDe(new Date()), y = new Date().get
 /* ¿El negocio cierra ese día por festivo o por fecha? Devuelve el motivo o null. */
 function bizCierreEn(dt){
   const ymd = hrsYmdDe(dt || new Date()), y = (dt || new Date()).getFullYear(), hol = bizFestivos();
-  for(const h of HRS_FESTIVOS){ if(hol.includes(h.id) && h.f(y) === ymd) return h.n; }
+  for(const h of bizFestivosLista()){ if(hol.includes(h.id) && h.f(y) === ymd) return h.n; }
   for(const c of bizCierres()){ if(ymd >= c.from && ymd <= (c.to || c.from)) return c.why || 'Cerrado por fecha'; }
   return null;
 }
@@ -18619,23 +18654,34 @@ function renderHorario(){
   const tabs = [['semana', 'Horario semanal'], ['festivos', 'Días festivos'], ['cierres', 'Cerrar por fechas']];
   let cuerpo;
   if(hrsTab === 'festivos'){
+    const lista = bizFestivosLista().map(h => ({ h, prox:hrsFestivoProx(h) })).sort((x, y) => x.prox.localeCompare(y.prox));
+    const quitados = (bizData().holidayOff || []).filter(id => HRS_FESTIVOS.some(h => h.id === id)).length;
     cuerpo = `<div class="hrs-wrap">
-      <div>
-        <div class="prm-label">Días festivos</div>
-        <div class="prm-list">${HRS_FESTIVOS.map(h => {
+      <div class="hrs-col">
+        <div class="prm-label">Agregar un día festivo</div>
+        <div class="hrs-form hrs-form-row">
+          <div class="field"><label for="hfNom">Nombre</label><input id="hfNom" type="text" maxlength="40" placeholder="Ej. Fiesta del pueblo"></div>
+          <div class="field"><label for="hfFecha">Fecha</label><input id="hfFecha" type="date"></div>
+          <button type="button" class="btn primary" onclick="bizFestivoAgregar()">${icon('plus')} Agregar</button>
+        </div>
+        <div class="hrs-lbl-row"><div class="prm-label">Tus días festivos</div>${quitados ? `<button type="button" class="hrs-link" onclick="bizFestivosRestaurar()">Regresar los que quitaste (${quitados})</button>` : ''}</div>
+        <div class="hrs-scroll">${lista.length ? `<div class="prm-list">${lista.map(({ h, prox }) => {
           const on = fest.includes(h.id);
-          return `<label class="prm-row hrs-fest ${on ? 'on' : ''}">
-            <span class="prm-row-txt"><b>${h.n}</b><small>${escapeHtml(hrsFechaTxt(hrsFestivoProx(h), true))}${on ? ' · Cerrado' : ''}</small></span>
-            <span class="switch"><input type="checkbox" ${on ? 'checked' : ''} onchange="bizToggleFestivo('${h.id}', this.checked)"><span class="track"></span></span>
-          </label>`;
-        }).join('')}</div>
+          return `<div class="prm-row hrs-fest ${on ? 'on' : ''}">
+            <span class="prm-row-txt"><b>${escapeHtml(h.n)}</b><small>${escapeHtml(hrsFechaTxt(prox, true))}${on ? ' · Cerrado' : ' · Abierto'}</small></span>
+            <span class="prm-row-act">
+              <label class="switch" title="${on ? 'Ese día cierro' : 'Ese día abro'}"><input type="checkbox" ${on ? 'checked' : ''} onchange="bizToggleFestivo('${h.id}', this.checked)"><span class="track"></span></label>
+              <button type="button" class="icon-btn prm-ico-btn" aria-label="Quitar día festivo" onclick="bizFestivoBorrar('${h.id}')">${icon('trash')}</button>
+            </span>
+          </div>`;
+        }).join('')}</div>` : `<div class="prm-empty hrs-empty"><span class="prm-empty-ico">${icon('calendar')}</span><b>No tienes días festivos</b><small>Agrega los días en que cierras cada año.</small></div>`}</div>
       </div>
-      <aside class="hrs-side"><b>¿Cómo funciona?</b><p>Prende los días festivos en los que tu negocio no abre. Esos días tu Tienda digital no recibe pedidos y les avisa a tus clientes que estás cerrado.</p><p>Las fechas se acomodan solas cada año.</p></aside>
+      <aside class="hrs-side"><b>¿Cómo funciona?</b><p>Prende los días festivos en los que tu negocio no abre. Esos días tu Tienda digital no recibe pedidos y les avisa a tus clientes que estás cerrado.</p><p>Puedes agregar los tuyos (se repiten cada año) y quitar los que no te sirvan con el botecito.</p></aside>
     </div>`;
   } else if(hrsTab === 'cierres'){
     const lista = cierres.slice().sort((a, b) => a.from.localeCompare(b.from));
     cuerpo = `<div class="hrs-wrap">
-      <div>
+      <div class="hrs-col">
         <div class="prm-label">Agregar un cierre</div>
         <div class="hrs-form">
           <div class="prm-two">
@@ -18645,22 +18691,22 @@ function renderHorario(){
           <div class="field"><label for="hrsPor">Motivo <span class="hrs-opc">(opcional)</span></label><input id="hrsPor" type="text" maxlength="60" placeholder="Ej. Vacaciones, inventario, remodelación"></div>
           <button type="button" class="btn primary block" onclick="bizCierreAgregar()">${icon('plus')} Agregar cierre</button>
         </div>
-        <div class="prm-label" style="margin-top:22px;">Próximos cierres</div>
-        ${lista.length ? `<div class="prm-list">${lista.map(c => `
+        <div class="hrs-lbl-row"><div class="prm-label">Próximos cierres</div></div>
+        <div class="hrs-scroll">${lista.length ? `<div class="prm-list">${lista.map(c => `
           <div class="prm-row">
             <span class="prm-row-txt"><b>${escapeHtml(c.why || 'Cerrado')}</b><small>${escapeHtml(c.to && c.to !== c.from ? hrsFechaTxt(c.from) + ' al ' + hrsFechaTxt(c.to, true) : hrsFechaTxt(c.from, true))}</small></span>
             <span class="prm-row-act"><button type="button" class="icon-btn prm-ico-btn" aria-label="Quitar cierre" onclick="bizCierreBorrar('${c.id}')">${icon('trash')}</button></span>
           </div>`).join('')}</div>`
-        : `<div class="prm-empty hrs-empty"><span class="prm-empty-ico">${icon('calendar')}</span><b>No tienes cierres programados</b><small>Agrega las fechas en las que no vas a abrir.</small></div>`}
+        : `<div class="prm-empty hrs-empty"><span class="prm-empty-ico">${icon('calendar')}</span><b>No tienes cierres programados</b><small>Agrega las fechas en las que no vas a abrir.</small></div>`}</div>
       </div>
       <aside class="hrs-side"><b>¿Cómo funciona?</b><p>Elige el día (o del día al día) en que no vas a abrir: vacaciones, inventario, un evento… Esos días tu Tienda digital no recibe pedidos.</p><p>Cuando la fecha pasa, el cierre se quita solo.</p></aside>
     </div>`;
   } else {
     const h = bizHours(), st = (h || bizCierreEn()) ? hrsStatus(h) : null;
     cuerpo = `<div class="hrs-wrap">
-      <div>
+      <div class="hrs-col">
         <div class="prm-label">Días y horas</div>
-        ${hrsEditorHTML()}
+        <div class="hrs-scroll">${hrsEditorHTML()}</div>
         <div class="hrs-acts">
           ${h ? `<button type="button" class="btn ghost" onclick="clearBusinessHours()">Quitar horario</button>` : ''}
           <button type="button" class="btn white" onclick="saveBusinessHours()">Guardar horario</button>
@@ -18702,7 +18748,31 @@ function clearBusinessHours(){
 function bizToggleFestivo(id, on){
   const set = new Set(bizFestivos());
   if(on) set.add(id); else set.delete(id);
-  bizGuardar({ holidays: HRS_FESTIVOS.map(h => h.id).filter(x => set.has(x)) });
+  bizGuardar({ holidays: bizFestivosLista().map(h => h.id).filter(x => set.has(x)) });
+  render();
+}
+function bizFestivoAgregar(){
+  const nom = ((document.getElementById('hfNom') || {}).value || '').trim().slice(0, 40);
+  const fe = (document.getElementById('hfFecha') || {}).value || '';
+  if(!nom){ toast('Ponle nombre al día festivo'); return; }
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(fe)){ toast('Elige la fecha'); return; }
+  const b = bizData(), id = 'h' + Date.now().toString(36);
+  const propios = (Array.isArray(b.holidayCustom) ? b.holidayCustom : []).concat([{ id, n:nom, md:fe.slice(5) }]);
+  bizGuardar({ holidayCustom: propios, holidays: bizFestivos().concat([id]) });
+  render();
+  toast('Día festivo agregado', { subtitle: nom + ' · ese día cierras', variant:'toast-success', icon:icon('check') });
+}
+function bizFestivoBorrar(id){
+  const b = bizData();
+  const cambios = { holidays: bizFestivos().filter(x => x !== id) };
+  if(HRS_FESTIVOS.some(h => h.id === id)) cambios.holidayOff = Array.from(new Set((Array.isArray(b.holidayOff) ? b.holidayOff : []).concat([id])));
+  else cambios.holidayCustom = (Array.isArray(b.holidayCustom) ? b.holidayCustom : []).filter(x => x && x.id !== id);
+  bizGuardar(cambios);
+  render();
+  toast('Día festivo quitado');
+}
+function bizFestivosRestaurar(){
+  bizGuardar({ holidayOff: [] });
   render();
 }
 function bizCierreAgregar(){
@@ -26275,6 +26345,9 @@ hideAuth = function(){
     saveBusinessHours:'Solo el Dueño puede cambiar el horario del negocio',
     bizToggleFestivo:'Solo el Dueño puede cambiar el horario del negocio',
     bizCierreAgregar:'Solo el Dueño puede cambiar el horario del negocio',
+    bizFestivoAgregar:'Solo el Dueño puede cambiar el horario del negocio',
+    bizFestivoBorrar:'Solo el Dueño puede cambiar el horario del negocio',
+    bizFestivosRestaurar:'Solo el Dueño puede cambiar el horario del negocio',
     bizCierreBorrar:'Solo el Dueño puede cambiar el horario del negocio',
     clearBusinessHours:'Solo el Dueño puede cambiar el horario del negocio',
     openSecurity:'Solo el Dueño puede ver la seguridad de la cuenta',
@@ -30827,7 +30900,8 @@ function mdPublicSnapshot(){
          payments:{ card: cfg.payments.card === true, mp:{ on: mpVisible() && cfg.payments.card === true && !!(cfg.payments.mp && cfg.payments.mp.on && cfg.payments.mp.publicKey) }, st:{ on: cfg.payments.card === true && !!(cfg.payments.st && cfg.payments.st.on && cfg.payments.st.ready) }, transfer: cfg.payments.transfer === true && mdClabeOk(cfg.payments.clabe), clabe: cfg.payments.transfer === true && mdClabeOk(cfg.payments.clabe) ? cfg.payments.clabe : '', holder: cfg.payments.transfer === true ? cfg.payments.holder : '' } },
     wa: mdWhatsappDigits(),
     biz:{ name:b.name || '', logo:b.logo || u.photo || null, giro:b.giro || '', type:b.type || '', hours:hrsClean(b.hours),
-         holidays: Array.isArray(b.holidays) ? b.holidays : [], closures: Array.isArray(b.closures) ? b.closures : [] },
+         holidays: Array.isArray(b.holidays) ? b.holidays : [], closures: Array.isArray(b.closures) ? b.closures : [],
+         holidayOff: Array.isArray(b.holidayOff) ? b.holidayOff : [], holidayCustom: Array.isArray(b.holidayCustom) ? b.holidayCustom : [] },
     tax:{ taxMode:pc.taxMode, taxRate:pc.taxRate },
     season:{ on:false },
     cats, prods
