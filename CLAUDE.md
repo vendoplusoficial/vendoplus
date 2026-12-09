@@ -1,9 +1,10 @@
 # Notas para Claude (VendoPlus)
 
-## "VENTA REALIZADA" A PANTALLA COMPLETA EN PC (9 dic 2026, lo último)
-- En PC y tablet (`min-width:700px`) `vpDoneHTML` ya no es tarjeta: pantalla completa blanca (sin el fondo
-  oscuro), lo de adentro centrado a 460px y los botones del MISMO tamaño (48px). **"Nueva venta" VERDE
-  `#16C15B`** (`.vp-done-actions .btn.primary`), no azul. Lo pidió el usuario.
+## "VENTA REALIZADA": TARJETA COMO SIEMPRE, NUEVA VENTA VERDE, SIN MENSAJITO (9 dic 2026, lo último)
+- Se probó a pantalla completa en PC y **el usuario pidió regresarla** a la tarjeta de siempre. No la cambies.
+- **"Nueva venta" VERDE `#16C15B`** (`.vp-done-actions .btn.primary`), no azul.
+- **Sin el aviso "Venta N cobrada"** al cobrar (`confirmarCobro`); "Pedido … cobrado" solo sale cuando el cobro
+  fue automático (sin pantalla, `soloAviso`).
 
 ## EXTRAS, EXISTENCIAS Y TAMAÑO CON SU DISEÑO ORIGINAL (9 dic 2026, lo último)
 - "Agregar extras y recomendaciones", "Llevar el conteo de existencias" y "Vender por tamaño" regresaron

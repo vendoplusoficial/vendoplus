@@ -4713,16 +4713,10 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
   body:has(.vp-done-sheet) #modal-layer .modal-overlay{ background:#fff !important; }
   body:has(.vp-done-sheet) .bottomnav, body:has(.vp-done-sheet) .cartbar{ display:none !important; }
 }
-/* PC y tablet: PANTALLA COMPLETA en blanco (lo pidió el usuario, 9 dic); lo de adentro centrado
-   a 460px y los botones del mismo tamaño de siempre, abajo */
 @media (min-width:700px){
-  body:has(.vp-done-sheet) #modal-layer .modal-overlay{ background:#fff !important; }
-  .modal-overlay:has(.vp-done-sheet){ padding:0; align-items:stretch; justify-content:stretch; }
-  .modal-overlay:has(.vp-done-sheet)::before{ display:none !important; }
-  .modal-sheet.vp-done-sheet{ width:100%; max-width:none; height:calc(100dvh / var(--z,1)); min-height:0; max-height:none; border-radius:0; box-shadow:none; border:0; padding:36px 24px 44px; }
-  .vp-done-sheet .vp-x{ top:24px; right:28px; }
-  .vp-done-main, .vp-done-actions{ width:100%; max-width:460px; margin-left:auto; margin-right:auto; }
-  .vp-done-sheet.vp-show .vp-done-main{ justify-content:flex-start; }
+  .modal-overlay:has(.vp-done-sheet){ align-items:center; padding-left:104px; }
+  body.auth-open .modal-overlay:has(.vp-done-sheet){ padding-left:0; }
+  .modal-sheet.vp-done-sheet{ max-width:480px; height:auto; min-height:620px; max-height:calc(92vh / var(--z,1)); border-radius:16px; }
 }
 @media print{
   .vp-done-sheet #ticket-print{ display:block !important; margin:0; }
@@ -5491,7 +5485,7 @@ body[data-section="account"] #view .acc-ico svg{ color:#6B7280 !important; }
    de la casilla al escribir (solo el borde verde). Las de pantalla completa
    (Agregar/editar producto en PC) siguen sin esquinas. */
 @media (min-width:1100px), (min-width:900px) and (pointer:fine){
-  .modal-sheet, .modal-sheet.modal-card, .modal-sheet.vp-pf, .modal-sheet.modal-card:has(.udc){ border-radius:12px; }
+  .modal-sheet, .modal-sheet.modal-card, .modal-sheet.vp-pf, .modal-sheet.vp-done-sheet, .modal-sheet.modal-card:has(.udc){ border-radius:12px; }
   .modal-sheet .conf-ico{ border-radius:8px; }
   body .modal-sheet .btn, body .modal-sheet .btn.primary, .modal-sheet .vp-done-actions .btn, .modal-sheet .vp-done-actions .btn.primary{ border-radius:8px; box-shadow:none; }
   .modal-sheet .field input, .modal-sheet .field select, .modal-sheet .field textarea, .modal-sheet .md-textarea,
@@ -11691,10 +11685,7 @@ function confirmarCobro(){
 
   vibrate([15, 60, 15]);
   showTicket(sale, { fromCheckout:true });
-  if(userPrefs().notifSales !== false){
-    toast('Venta ' + orderNumberLabel(sale.number) + ' cobrada', { icon:icon('check'), variant:'toast-success toast-top',
-      subtitle: formatMoney(sale.total + (sale.tip || 0)) + ' · ' + paymentOf(sale.paymentMethod).name + (sale.change ? ' · cambio ' + formatMoney(sale.change) : ''), duration:2200 });
-  }
+  /* Sin el mensajito "Venta N cobrada": ya lo dice la pantalla de Venta realizada (lo quitó el usuario) */
 }
 
 /* =========================================================
@@ -24342,7 +24333,8 @@ function mdiChargeNow(id, metodo, opts){
      encima: nomás se actualiza el contador de pedidos de la pantalla de atrás. */
   if(soloAviso) mdiRefresh();
   else { mdiPaintBadge(); try{ MdiCloud.soon(); }catch(e){} }
-  if(userPrefs().notifSales !== false){
+  /* El mensajito solo cuando el cobro fue solo (sin la pantalla de Venta realizada) */
+  if(soloAviso && userPrefs().notifSales !== false){
     toast('Pedido ' + o.code + ' cobrado', { icon:icon('check'), variant:'toast-success toast-top',
       subtitle: formatMoney(mdiOrderTotal(o)) + ' · ' + paymentOf(metodo).name, duration:2400 });
   }
