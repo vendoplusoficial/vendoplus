@@ -6174,8 +6174,6 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 .pme-h{ display:flex; gap:12px; align-items:flex-start; }
 .pme-h h4{ margin:0; font-size:16px; font-weight:700; color:#111827; }
 .pme-h p{ margin:3px 0 0; font-size:13.5px; color:#6B7280; line-height:1.45; }
-.pme-badge{ flex:none; width:36px; height:36px; border-radius:10px; display:grid; place-items:center; background:#F1F3F5; color:#111827; }
-.pme-badge svg{ width:19px; height:19px; }
 .pme-group{ border:1px solid #EEF0F3; border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:4px; }
 .pme-row{ display:flex; align-items:center; gap:8px; }
 .pme-in{ flex:1; min-width:0; height:44px; border:1px solid #E5E7EB; border-radius:10px; padding:0 12px; font:inherit; font-size:15px; color:#111827; background:#fff; outline:none; box-shadow:none; }
@@ -16072,13 +16070,13 @@ function pmModsTabIr(t){
 function pmModsAgregarHTML(){
   const tabs = [['opc', 'Opciones'], ['x', 'Extras'], ['r', 'Recomendaciones']];
   const cuerpo = pmModsTab === 'opc' ? `
-      <div class="pme-h"><span class="pme-badge">${icon('list')}</span><div><h4>Opciones para elegir</h4><p>El cliente escoge UNA. Escribe la opción y, si cuesta más, cuánto se suma.</p></div></div>
+      <div class="pme-h"><div><h4>Opciones para elegir</h4><p>El cliente escoge UNA. Escribe la opción y, si cuesta más, cuánto se suma.</p></div></div>
       <label class="pme-lbl" for="pmOpcN">Opción</label>
       <div class="pme-row"><input id="pmOpcN" class="pme-in" type="text" maxlength="40" placeholder="Ej. Roja" onkeydown="if(event.key==='Enter'){ event.preventDefault(); pmOpcAgregar(); }">
         <label class="pme-money"><span>+$</span><input id="pmOpcP" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0" onkeydown="if(event.key==='Enter'){ event.preventDefault(); pmOpcAgregar(); }"></label></div>
       <button type="button" class="btn white pme-opc-add" onclick="pmOpcAgregar()">${icon('plus')} Agregar opción</button>`
     : `
-      <div class="pme-h"><span class="pme-badge">${icon(pmModsTab === 'x' ? 'plus' : 'sparkle')}</span><div><h4>${pmModsTab === 'x' ? 'Extras' : 'Recomendaciones'}</h4><p>${pmModsTab === 'x' ? 'Toca los productos de tu catálogo que se pueden agregar como extra. Se suman al precio.' : 'Toca los productos que le sugieres para acompañar. Se cobran a su precio normal.'}</p></div></div>
+      <div class="pme-h"><div><h4>${pmModsTab === 'x' ? 'Extras' : 'Recomendaciones'}</h4><p>${pmModsTab === 'x' ? 'Toca los productos de tu catálogo que se pueden agregar como extra. Se suman al precio.' : 'Toca los productos que le sugieres para acompañar. Se cobran a su precio normal.'}</p></div></div>
       ${pmPickerHTML(pmModsTab)}`;
   return `<section class="pme-card pme-fill">
       <div class="pme-tabs">${tabs.map(([k, t]) => `<button type="button" class="${pmModsTab === k ? 'on' : ''}" onclick="pmModsTabIr('${k}')">${t}</button>`).join('')}</div>
@@ -16110,7 +16108,7 @@ function pmModsLadoHTML(){
   const recos = m.recos.map(pmProd).filter(Boolean).map(p => prodRow(p, `<span class="prm-pick-price">${formatMoney(p.price)}</span>`, `pmToggle('r', '${p.id}')`)).join('');
   const sec = (t, html) => html ? `<div class="pme-lado-sec"><h5>${t}</h5>${html}</div>` : '';
   return `<section class="pme-card pme-fill">
-      <div class="pme-h"><span class="pme-badge">${icon('check')}</span><div><h4>Lo que ya agregaste</h4><p>${n ? n + ' en total' : 'Todavía no agregas nada'}</p></div></div>
+      <div class="pme-h"><div><h4>Lo que ya agregaste</h4><p>${n ? n + ' en total' : 'Todavía no agregas nada'}</p></div></div>
       <div class="pme-fill-list">${n ? sec('Opciones para elegir', grupos) + sec('Extras', extras) + sec('Recomendaciones', recos)
         : '<div class="pme-vacio">Lo que agregues en medio aparecerá aquí.</div>'}</div>
     </section>`;
