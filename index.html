@@ -18616,6 +18616,19 @@ function renderHorario(){
   }
   if(!bizHrsDraft) bizHrsDraft = bizHours() || hrsDefault();
   hrsDraft = bizHrsDraft;
+  /* Celular: el diseño de antes (sin pestañas), pero como sección con su "<" (lo pidió el usuario) */
+  if(window.matchMedia && matchMedia('(max-width:699px)').matches){
+    const st = bizHours() ? hrsStatus(bizHours()) : null;
+    return `<div class="hrs-cel">
+      <p class="sheet-text">Los días y horas en que tu negocio está abierto. Si cierras después de medianoche, pon la hora de cierre del día siguiente (ej. 6 pm a 2 am).</p>
+      ${st ? `<span class="hrs-now ${st.on ? 'on' : 'off'}">${st.txt}</span>` : ''}
+      ${hrsEditorHTML()}
+      <div class="sheet-actions">
+        ${bizHours() ? `<button class="btn ghost block" onclick="clearBusinessHours()">Quitar horario</button>` : `<button class="btn ghost block" onclick="goTo('sale')">Cancelar</button>`}
+        <button class="btn white block" onclick="saveBusinessHours()">Guardar horario</button>
+      </div>
+    </div>`;
+  }
   const hoy = hrsYmdDe(new Date());
   const fest = bizFestivos(), cierres = bizCierres().filter(c => (c.to || c.from) >= hoy);
   const cuenta = { semana:0, festivos:fest.length, cierres:cierres.length };

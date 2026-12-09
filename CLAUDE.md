@@ -33,6 +33,9 @@
   todavía NO se cobra solo.
 
 ## HORARIO DEL NEGOCIO = SECCIÓN CON PESTAÑAS + SIN AVISO AL AGREGAR (9 dic 2026, lo último)
+- **En CELULAR el Horario regresó al diseño de antes** (lo pidió el usuario): sin pestañas, solo el texto,
+  el estado, el editor semanal y Quitar/Cancelar + Guardar (`renderHorario`, rama `max-width:699px`, `.hrs-cel`),
+  pero SIGUE siendo sección con el "<" de arriba. Festivos y cierres solo se editan en PC (siguen funcionando).
 - **Horario del negocio ya NO es hoja**: es la sección `horario` (`EXTRA_VIEWS.horario = renderHorario`,
   nombre en `VP_TOPNAMES`), con el "<" de arriba como las demás. `openBusinessHours(tab)` solo hace
   `goTo('horario')`. Pestañas con las MISMAS clases y animación de Promociones (`.prm-tabs`, `.prm-ink`,
