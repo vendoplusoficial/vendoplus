@@ -10,10 +10,15 @@
   resultados en FILAS (foto, nombre, descripción, precio y "+", o el número en verde si ya está en el
   pedido). Sin escribir muestra todos. La canasta se ve encima. Ya no existe la barra de búsqueda
   dentro del encabezado (`cgToggleSearch` se borró).
-- Animaciones: buscador entra subiendo (opacidad + 18px, 340 ms) y sus filas una tras otra (25 ms);
-  la hoja del producto a pantalla completa sube 26px (`dmFullIn`, 340 ms); al agregar, la tarjeta late
-  y la canasta da un saltito (`dmAddedFx`); al cambiar de categoría las tarjetas suben rápido (30 ms
-  entre cada una, antes esperaban medio segundo). Todo respeta "menos movimiento".
+- **Animaciones COMO EL POS** (9 dic, lo pidió el usuario): todo entra JUNTO de abajo hacia arriba
+  (opacidad + 34px, 340 ms, `cubic-bezier(.22,1,.36,1)`): la tienda al abrir (`dmEnt` en `#dmRoot`),
+  el buscador, la hoja del producto (`dmFullIn`, sin piezas una por una) y la cuadrícula al cambiar
+  de categoría (`cgAnimGrid` → `vpEntrada`). **NADA en cascada / una por una**: el usuario no lo quiere.
+  Al agregar, la tarjeta late y la canasta da un saltito (`dmAddedFx`). Respeta "menos movimiento".
+- **El índice NO cambia de alto al pegarse** (eso lo hacía temblar): relleno fijo, se pega en
+  `top:env(safe-area-inset-top)` y la zona de la hora la tapa la franja fija `.cg-safe`.
+- **iPhone: con el buscador abierto el fondo no se mueve** (`dmFondoQuieto`: fija el body donde iba y
+  al cerrar regresa ahí; `overflow:hidden` no basta en Safari).
 
 ## EXTRAS, RECOMENDACIONES Y COMBOS DEL PRODUCTO (9 dic 2026)
 - En el formulario de producto (dentro de Opciones avanzadas), **arriba de Existencias**:
