@@ -6337,6 +6337,7 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 .prm-row-act{ flex:none; display:flex; align-items:center; gap:6px; }
 .prm-ico-btn{ width:38px; height:38px; }
 /* Horario del negocio (sección con pestañas): PC = contenido | explicación a la derecha */
+.hrs-cel-sw{ margin-bottom:10px; }
 .hrs-wrap{ display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:28px; align-items:start; }
 .hrs-side{ border:1px solid #EEF0F3; border-radius:14px; padding:16px 18px; background:#FAFBFC; }
 .hrs-side b{ display:block; font-size:15px; font-weight:700; color:#111827; margin:0 0 6px; }
@@ -18616,17 +18617,19 @@ function renderHorario(){
   }
   if(!bizHrsDraft) bizHrsDraft = bizHours() || hrsDefault();
   hrsDraft = bizHrsDraft;
-  /* Celular: el diseño de antes (sin pestañas), pero como sección con su "<" (lo pidió el usuario) */
+  /* Celular: empieza SIN horario y con un apagador se pone o se quita (lo pidió el usuario);
+     sigue siendo sección con el "<" de arriba. Festivos y cierres solo en PC. */
   if(window.matchMedia && matchMedia('(max-width:699px)').matches){
+    const on = !!bizHours() || hrsCelOn;
     const st = bizHours() ? hrsStatus(bizHours()) : null;
     return `<div class="hrs-cel">
-      <p class="sheet-text">Los días y horas en que tu negocio está abierto. Si cierras después de medianoche, pon la hora de cierre del día siguiente (ej. 6 pm a 2 am).</p>
-      ${st ? `<span class="hrs-now ${st.on ? 'on' : 'off'}">${st.txt}</span>` : ''}
-      ${hrsEditorHTML()}
-      <div class="sheet-actions">
-        ${bizHours() ? `<button class="btn ghost block" onclick="clearBusinessHours()">Quitar horario</button>` : `<button class="btn ghost block" onclick="goTo('sale')">Cancelar</button>`}
-        <button class="btn white block" onclick="saveBusinessHours()">Guardar horario</button>
+      <div class="toggle-row hrs-cel-sw">
+        <span class="acc-txt"><span class="acc-label">Usar horario</span>
+          <span class="acc-sub">${on ? (st ? st.txt : 'Elige tus días y horas') : 'Sin horario'}</span></span>
+        <label class="switch"><input type="checkbox" ${on ? 'checked' : ''} onchange="hrsCelSw(this.checked)"><span class="track"></span></label>
       </div>
+      ${on ? `${hrsEditorHTML()}
+      <div class="sheet-actions"><button class="btn white block" onclick="saveBusinessHours()">Guardar horario</button></div>` : ''}
     </div>`;
   }
   const hoy = hrsYmdDe(new Date());
@@ -18710,11 +18713,18 @@ function renderHorario(){
     </div>`;
 }
 EXTRA_VIEWS.horario = renderHorario;
+let hrsCelOn = false;
+function hrsCelSw(on){
+  if(on){ hrsCelOn = true; bizHrsDraft = bizHours() || hrsDefault(); render(); return; }
+  hrsCelOn = false;
+  if(bizHours()) clearBusinessHours(); else render();
+}
 function saveBusinessHours(){
   const days = hrsClean(bizHrsDraft || hrsDraft);
   if(!days || !days.some(x => x.open)){ toast('Marca al menos un día abierto', { subtitle:'O usa "Quitar horario"' }); return; }
   bizGuardar({ hours: days });
   bizHrsDraft = null;
+  hrsCelOn = false;
   render();
   toast('Horario del negocio guardado', { subtitle: hrsSummary(days), variant:'toast-success', icon:icon('check') });
 }
