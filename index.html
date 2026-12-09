@@ -6229,6 +6229,30 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
   .pmf-mid, .pmf-grid.is-combo .pmf-right{ min-height:auto; overflow:visible; }
   .pme-fill .pme-pick-list{ max-height:320px; }
 }
+/* Tienda digital (cliente): opciones, extras y recomendaciones en la hoja del producto */
+.dmo-sec{ margin:14px 0 4px; padding-top:14px; border-top:1px solid #EEF0F3; }
+.dmo-h{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:10px; }
+.dmo-h b{ font-size:16px; font-weight:700; color:#111827; }
+.dmo-h small{ font-size:12.5px; color:#6B7280; flex:none; }
+.dmo-rs{ display:flex; flex-direction:column; gap:8px; }
+.dmo-r{ display:flex; align-items:center; gap:10px; min-height:48px; padding:0 14px; border:1.5px solid #E5E7EB; border-radius:12px; background:#fff; font:inherit; text-align:left; cursor:pointer; color:#111827; }
+.dmo-r.on{ border-color:#111827; }
+.dmo-r-dot{ width:18px; height:18px; border-radius:50%; border:1.5px solid #C4C9D1; flex:none; box-sizing:border-box; }
+.dmo-r.on .dmo-r-dot{ border:5px solid #111827; }
+.dmo-r-n{ flex:1; min-width:0; font-size:15px; font-weight:500; }
+.dmo-r-p{ font-size:14px; color:#6B7280; flex:none; font-variant-numeric:tabular-nums; }
+.dmo-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.dmo-t{ display:flex; flex-direction:column; gap:3px; padding:0; border:0; background:none; font:inherit; text-align:left; cursor:pointer; min-width:0; }
+.dmo-t-img{ position:relative; display:grid; place-items:center; aspect-ratio:1/1; width:100%; border-radius:12px; background:#F7F8FA; color:#C4C9D1; border:1.5px solid #EEF0F3; overflow:hidden; box-sizing:border-box; }
+.dmo-t-img img{ width:100%; height:100%; object-fit:cover; display:block; }
+.dmo-t-img > svg{ width:26px; height:26px; }
+.dmo-t.on .dmo-t-img{ border-color:#111827; }
+.dmo-t-mk{ position:absolute; right:5px; bottom:5px; width:22px; height:22px; border-radius:999px; background:#fff; color:#111827; display:grid; place-items:center; box-shadow:0 1px 4px rgba(17,24,39,.18); }
+.dmo-t-mk svg{ width:13px; height:13px; }
+.dmo-t.on .dmo-t-mk{ background:#111827; color:#fff; }
+.dmo-t-n{ font-size:12.5px; font-weight:600; color:#111827; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.dmo-t-p{ font-size:12px; color:#6B7280; font-variant-numeric:tabular-nums; }
+@media (max-width:380px){ .dmo-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media (prefers-reduced-motion:reduce){ .pmf{ transition:none; transform:none; } }
 </style>
 </head>
@@ -21746,13 +21770,18 @@ function dmMaxFor(p){ const st = stockInfo(p); return st.control ? st.stock : In
 /* Lo que el pedido ya ocupa de las existencias (medio kilo = 0.5 kg). */
 function dmStockUse(pid){ const p = dmFind(pid); return r3(dm.cart.filter(l => l.productId === pid).reduce((a, l) => a + lineStockUse(p, l), 0)); }
 function dmUseOf(p, sizeId, qty){ return lineStockUse(p, { sizeId:sizeId || null, qty:qty }); }
-function dmAddLine(p, qty, sizeId, note){
+function dmAddLine(p, qty, sizeId, note, mod){
   note = (note || '').trim();
   const size = sizeId ? (p.sizes || []).find(s => s.id === sizeId) : null;
-  const ex = dm.cart.find(l => l.productId === p.id && (l.sizeId || null) === (sizeId || null) && l.note === note);
+  const modTxt = mod && mod.txt ? mod.txt : '';
+  const ex = dm.cart.find(l => l.productId === p.id && (l.sizeId || null) === (sizeId || null) && l.note === note && (l.modTxt || '') === modTxt);
   if(ex) ex.qty = r3(ex.qty + qty);
-  else dm.cart.push({ productId:p.id, sizeId:sizeId || null, sizeLabel:size ? size.label : null,
-                      unit:size ? 'pieza' : productUnit(p).id, qty:r3(qty), price:size ? size.price : p.price, note });
+  else{
+    const line = { productId:p.id, sizeId:sizeId || null, sizeLabel:size ? size.label : null,
+                   unit:size ? 'pieza' : productUnit(p).id, qty:r3(qty), price:round2((size ? size.price : p.price) + (mod ? mod.extra : 0)), note };
+    if(mod && mod.combo && mod.combo.length){ line.combo = mod.combo; line.modTxt = modTxt; }
+    dm.cart.push(line);
+  }
 }
 function dmStepCard(pid, dir){
   const p = dmFind(pid); if(!p) return;
@@ -22011,7 +22040,7 @@ function dmCloseSheet(){
 
 function dmOpenProduct(pid){
   const p = dmFind(pid); if(!p) return;
-  dm.pd = { id:pid, sizeId:hasSizes(p) ? p.sizes[0].id : null, qty:productStep(p), note:'' };
+  dm.pd = { id:pid, sizeId:hasSizes(p) ? p.sizes[0].id : null, qty:productStep(p), note:'', pick:{}, rec:{} };
   dmOpenSheet('product');
 }
 function dmProductHTML(){
@@ -22020,7 +22049,7 @@ function dmProductHTML(){
   const c = categoryOf(p.category);
   const u = productUnit(p);
   const size = dm.pd.sizeId ? p.sizes.find(s => s.id === dm.pd.sizeId) : null;
-  const price = size ? size.price : p.price;
+  const price = (size ? size.price : p.price) + dmPdMod(p).extra;
   const out = stockInfo(p).level === 'out';
   const step = productStep(p);
   const qtyTxt = size ? fmtNum(dm.pd.qty) : (u.frac ? fmtQty(dm.pd.qty, u.id) : fmtNum(dm.pd.qty));
@@ -22040,6 +22069,7 @@ function dmProductHTML(){
     </div>
     ${hasSizes(p) ? `<div class="field"><label style="display:block; font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:7px;">Elige el tamaño</label>
       <div class="dm-sizes">${p.sizes.map(s => `<button class="dm-size ${s.id === dm.pd.sizeId ? 'active' : ''}" onclick="dmPickSize('${s.id}')"><span>${escapeHtml(s.label)}</span><span>${formatMoney(s.price)}</span></button>`).join('')}</div></div>` : ''}
+    ${dmModsHTML(p)}
     <div class="field">
       <label for="dmNote" style="display:block; font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:7px;">Instrucciones especiales</label>
       <textarea id="dmNote" placeholder="Ej: Empacar por separado y avisar al llegar…" oninput="dm.pd.note=this.value">${escapeHtml(dm.pd.note)}</textarea>
@@ -22050,10 +22080,59 @@ function dmProductHTML(){
         <span>${qtyTxt}</span>
         <button onclick="dmPdQty(1)" ${dmStockUse(p.id) + dmUseOf(p, dm.pd.sizeId, dm.pd.qty + step) > dmMaxFor(p) + 1e-9 ? 'disabled' : ''} aria-label="Más">+</button>
       </div>
-      <button class="btn dm-green" onclick="dmAddFromSheet()" ${disabled ? 'disabled' : ''}>${out ? 'Agotado' : (blocked ? (d.cfg.paused ? 'Pedidos pausados' : 'Cerrado por ahora') : icon('bag') + ' Agregar · ' + formatMoney(price * dm.pd.qty))}</button>
+      <button class="btn dm-green" onclick="dmAddFromSheet()" ${disabled ? 'disabled' : ''}>${out ? 'Agotado' : (blocked ? (d.cfg.paused ? 'Pedidos pausados' : 'Cerrado por ahora') : icon('bag') + ' Agregar · ' + formatMoney(price * dm.pd.qty + Object.keys(dm.pd.rec || {}).reduce((a, id) => { const r = dm.pd.rec[id] && dmFind(id); return a + (r ? Number(r.price) * productStep(r) : 0); }, 0)))}</button>
     </div>`;
 }
 function dmPickSize(id){ dm.pd.sizeId = id; dmOpenSheet('product'); }
+/* ---------- Extras, opciones y recomendaciones en la hoja del producto ---------- */
+function dmPdMod(p){
+  const pick = (dm.pd && dm.pd.pick) || {};
+  const combo = [], txt = [];
+  let extra = 0;
+  (p.comboGroups || []).forEach(g => (g.options || []).forEach(o => {
+    if(!pick[g.id + ':' + o.id]) return;
+    const c = { gid:g.id, oid:o.id };
+    if(o.productId){ c.productId = o.productId; c.qty = 1; }
+    combo.push(c); txt.push((g.id === 'ext' ? '+ ' : '') + o.name); extra += Number(o.extra) || 0;
+  }));
+  return { combo, txt:txt.join(' · '), extra:round2(extra) };
+}
+function dmPick(gid, oid){
+  const p = dmFind(dm.pd.id); const g = p && (p.comboGroups || []).find(x => x.id === gid); if(!g) return;
+  const k = gid + ':' + oid, on = !dm.pd.pick[k];
+  if(g.max === 1) g.options.forEach(o => { delete dm.pd.pick[gid + ':' + o.id]; });
+  if(on) dm.pd.pick[k] = true; else delete dm.pd.pick[k];
+  dmOpenSheet('product');
+}
+function dmRec(id){ dm.pd.rec[id] = !dm.pd.rec[id]; dmOpenSheet('product'); }
+function dmModsHTML(p){
+  const pick = dm.pd.pick || {};
+  let h = '';
+  const tile = (img, name, precio, on, accion, mk) => `<button type="button" class="dmo-t ${on ? 'on' : ''}" onclick="${accion}">
+      <span class="dmo-t-img">${dmPhoto(img, name)}<span class="dmo-t-mk">${mk}</span></span>
+      <span class="dmo-t-n">${escapeHtml(name)}</span><span class="dmo-t-p">${precio}</span></button>`;
+  (p.comboGroups || []).forEach(g => {
+    if(g.id === 'ext'){
+      h += `<div class="dmo-sec"><div class="dmo-h"><b>Extras</b><small>Agrega los que quieras</small></div><div class="dmo-grid">${g.options.map(o => {
+        const on = !!pick[g.id + ':' + o.id], q = o.productId ? dmFind(o.productId) : null;
+        return tile(q && q.image, o.name, '+' + formatMoney(Number(o.extra) || 0), on, `dmPick('ext','${o.id}')`, on ? icon('check') : icon('plus'));
+      }).join('')}</div></div>`;
+    } else {
+      h += `<div class="dmo-sec"><div class="dmo-h"><b>${escapeHtml(g.name || 'Elige una opción')}</b><small>Elige 1</small></div><div class="dmo-rs">${g.options.map(o => {
+        const on = !!pick[g.id + ':' + o.id];
+        return `<button type="button" class="dmo-r ${on ? 'on' : ''}" onclick="dmPick('${g.id}','${o.id}')"><span class="dmo-r-dot"></span><span class="dmo-r-n">${escapeHtml(o.name)}</span><span class="dmo-r-p">${Number(o.extra) > 0 ? '+' + formatMoney(Number(o.extra)) : ''}</span></button>`;
+      }).join('')}</div></div>`;
+    }
+  });
+  const recos = (p.recos || []).map(dmFind).filter(r => r && stockInfo(r).level !== 'out');
+  if(recos.length){
+    h += `<div class="dmo-sec"><div class="dmo-h"><b>Te recomendamos</b><small>Para acompañar</small></div><div class="dmo-grid">${recos.map(r => {
+      const on = !!(dm.pd.rec || {})[r.id];
+      return tile(r.image, r.name, formatMoney(r.price), on, `dmRec('${r.id}')`, on ? icon('check') : icon('plus'));
+    }).join('')}</div></div>`;
+  }
+  return h;
+}
 function dmPdQty(dir){
   const p = dmFind(dm.pd.id); const s = productStep(p);
   dm.pd.qty = Math.max(s, r3(dm.pd.qty + dir * s));
@@ -22062,7 +22141,9 @@ function dmPdQty(dir){
 function dmAddFromSheet(){
   const p = dmFind(dm.pd.id); if(!p) return;
   if(dmStockUse(p.id) + dmUseOf(p, dm.pd.sizeId, dm.pd.qty) > dmMaxFor(p) + 1e-9){ dmToast('No hay existencias suficientes'); return; }
-  dmAddLine(p, dm.pd.qty, dm.pd.sizeId, dm.pd.note);
+  dmAddLine(p, dm.pd.qty, dm.pd.sizeId, dm.pd.note, dmPdMod(p));
+  /* Las recomendaciones que tocó se agregan como productos aparte */
+  Object.keys(dm.pd.rec || {}).forEach(id => { const r = dm.pd.rec[id] && dmFind(id); if(r && stockInfo(r).level !== 'out') dmAddLine(r, productStep(r), null, ''); });
   dmCloseSheet();
   dmRefreshCards();
   dmToast('Agregado a tu pedido');
@@ -22079,6 +22160,7 @@ function dmLinesHTML(editable){
       <div class="dm-line-main">
         <div class="dm-line-name">${escapeHtml(p ? p.name : 'Producto')}</div>
         <div class="dm-line-sub">${editable ? unitTxt : escapeHtml(lineQtyLabel(l)) + ' · ' + unitTxt}</div>
+        ${l.modTxt ? `<div class="dm-line-sub">${escapeHtml(l.modTxt)}</div>` : ''}
         ${l.note ? `<div class="dm-line-note">${icx('note')}${escapeHtml(l.note)}</div>` : ''}
       </div>
       <div class="dm-line-right">
@@ -22583,7 +22665,12 @@ function mdiCleanLine(l){
     unit: SALE_UNITS.some(u => u.id === l.unit) ? l.unit : 'pieza',
     qty: Math.max(0, r3(mdiNum(l.qty))),
     price: Math.max(0, round2(mdiNum(l.price))),
-    note: mdiStr(l.note, 160)
+    note: mdiStr(l.note, 160),
+    combo: Array.isArray(l.combo) && l.combo.length ? l.combo.slice(0, 40).map(c => {
+      const o = { gid:mdiStr(c && c.gid, 60), oid:mdiStr(c && c.oid, 60) };
+      if(c && c.productId){ o.productId = mdiStr(c.productId, 60); o.qty = 1; }
+      return o;
+    }) : undefined
   };
 }
 function mdiLinesEqual(a, b){
@@ -22638,7 +22725,9 @@ function mdiBuildFromCart(cartLines, customerName, extra){
   const customer = mdiCleanCustomer(Object.assign({}, extra || {}, { name:customerName }));
   const lines = cartLines.map(l => {
     const p = findProduct(l.productId);
-    return mdiCleanLine({ productId:l.productId, name:p ? p.name : 'Producto', sizeId:l.sizeId, sizeLabel:l.sizeLabel, unit:l.unit, qty:l.qty, price:l.price, note:l.note });
+    /* Las opciones y extras que eligió viajan en la nota (las ve la caja y la cocina) y en combo (el servidor cobra con eso) */
+    const note = [l.modTxt || '', l.note || ''].filter(Boolean).join(' · ');
+    return mdiCleanLine({ productId:l.productId, name:p ? p.name : 'Producto', sizeId:l.sizeId, sizeLabel:l.sizeLabel, unit:l.unit, qty:l.qty, price:l.price, note, combo:l.combo });
   });
   const now = new Date().toISOString();
   return {
@@ -30452,6 +30541,7 @@ function mdPublicSnapshot(){
     /* Existencias: para marcar "Agotado" y no dejar pedir de más */
     if(p.stock !== null && p.stock !== undefined){ o.stock = Number(p.stock); o.minStock = p.minStock == null ? 2 : Number(p.minStock); }
     else o.stock = null;
+    mdPublicMods(p, o);
     return o;
   });
   return {
@@ -30469,6 +30559,40 @@ function mdPublicSnapshot(){
     season:{ on:false },
     cats, prods
   };
+}
+
+/* Extras y opciones del producto para la Tienda digital (9 dic 2026).
+   Se publican con el formato que YA valida el servidor (submit_menu_order → vendo_line_price):
+   comboOn + comboGroups [{ id, min, max, options:[{ id, name, extra, productId }] }]. El servidor
+   recalcula el precio con esos "extra", así que el cliente no puede inventar precios.
+   · "Elige una opción" (escritas): un grupo de máx. 1.
+   · Extras (productos del catálogo): grupo 'ext' de máx. todos, sin repetir.
+   · Recomendaciones: solo la lista de productos (se agregan como renglones normales). */
+function mdPublicMods(p, o){
+  const m = p && p.mods;
+  if(!m || !m.on) return;
+  const activo = id => { const q = findProduct(id); return q && q.active ? q : null; };
+  const groups = [];
+  (m.groups || []).forEach(g => {
+    const opts = (g.opts || []).filter(x => x && String(x.name || '').trim());
+    if(opts.length) groups.push({ id:String(g.id), name:String(g.name || 'Elige una opción').slice(0, 60), min:0, max:1,
+      options:opts.map(x => ({ id:String(x.id), name:String(x.name).slice(0, 60), extra:Math.max(0, Number(x.price) || 0) })) });
+  });
+  const ex = (m.extras || []).map(x => ({ x, q:findProduct(x.pid) })).filter(e => e.q);
+  if(ex.length) groups.push({ id:'ext', name:'Extras', min:0, max:ex.length,
+    options:ex.map(e => ({ id:String(e.x.id), name:String(e.q.name || '').slice(0, 60), extra:Math.max(0, Number(e.x.price) || 0), productId:e.q.id })) });
+  if(groups.length){ o.comboOn = true; o.comboGroups = groups; }
+  const recos = (m.recos || []).filter(id => id !== p.id && activo(id));
+  if(recos.length) o.recos = recos.slice(0, 12);
+}
+/* Cuánto suman las elecciones de un renglón, según el catálogo (no lo que mande el celular) */
+function mdPicksExtra(p, picks){
+  if(!p || !Array.isArray(picks) || !picks.length) return 0;
+  let groups = p.comboGroups;
+  if(!groups && p.mods){ const o = {}; mdPublicMods(p, o); groups = o.comboGroups; }
+  let s = 0;
+  picks.forEach(k => { const g = (groups || []).find(x => x.id === k.gid); const op = g && g.options.find(x => x.id === k.oid); if(op) s += Number(op.extra) || 0; });
+  return round2(s);
 }
 
 /** Errores de la publicación, en palabras claras. */
@@ -30818,6 +30942,7 @@ function mdiRepriceLine(l){
   }else{
     l.price = Math.max(0, round2(Number(p.price) || 0));
   }
+  if(Array.isArray(l.combo) && l.combo.length) l.price = round2(l.price + mdPicksExtra(p, l.combo));
   return l;
 }
 /* ¿Este pedido se paga con tarjeta en el menú y todavía NO está pagado?

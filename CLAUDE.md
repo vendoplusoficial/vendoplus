@@ -31,7 +31,14 @@
 - Se guarda en el producto: `p.mods = {on, groups:[{id,name,opts:[{id,name,price}]}], extras:[{id,pid,price}], recos:[pid]}` y `p.combo = {on, items:[{pid}]}`
   (`pmLimpio` al guardar quita lo vacío). Los 4 iconos del formulario (Es un combo, Arma tu combo, Personalizar,
   Agregar extras) llevan el de los 3 cuadritos `boxes`, igual que Existencias (lo pidió el usuario). Borradores en `pfMods` / `pfCombo`.
-- **Todavía NO salen en la Tienda digital ni en Nueva venta** (falta conectarlos).
+- **YA salen en la Tienda digital** (9 dic 2026): `mdPublicMods` los publica en el formato que el
+  servidor ya valida (`comboOn` + `comboGroups`: cada grupo de opciones escritas = `{min:0,max:1}`,
+  los extras = grupo `ext` con `productId`; `recos` = ids). En la hoja del cliente (`dmModsHTML`,
+  `dmPick`, `dmRec`, `dmPdMod`, clases `.dmo-*`) las opciones son rectángulos, los extras cuadritos
+  con "+" y "Te recomendamos" cuadritos que se agregan como renglón aparte. La línea lleva
+  `combo` (los picks) y `modTxt`; `submit_menu_order` recalcula el precio (también con tarjeta) y el
+  negocio lo ve en la nota (`mdiBuildFromCart`, `mdiCleanLine`, `mdiRepriceLine` + `mdPicksExtra`).
+  Supabase NO se tocó. **Nueva venta (POS) todavía NO aplica extras.**
 
 ## SECCIONES POR PRIORIDAD (8 dic 2026, lo último) — manda sobre el orden de abajo
 - Orden (PC y celular, `ORDEN` en `navBtns` del script `vp-dock` y los `order` de `.bottomnav`):
