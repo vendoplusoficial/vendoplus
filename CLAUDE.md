@@ -1,10 +1,10 @@
 # Notas para Claude (VendoPlus)
 
-## EXTRAS Y RECOMENDACIONES SIN VISTA PREVIA (9 dic 2026, lo último)
-- El usuario pidió quitar la vista previa de la izquierda: en PC la pantalla (`#pmFull`) es de **2
-  columnas a todo lo ancho**: "Agregar" (pestañas) | "Lo que ya agregaste". Se borraron `pmPrevHTML`,
-  `pmPrevPaint`, `pmTileHTML`, `pmSelN`, `pmColor`, `pmBase`, `pmSel`, `.pmf-left` y los `.pmv`.
-  Las notas de abajo que hablan de la vista previa de `pmPrevHTML` (cuadritos, 3 columnas) YA NO aplican.
+## EXTRAS Y RECOMENDACIONES EN PC: VISTA PREVIA PEGADA A LA IZQUIERDA (9 dic 2026, lo último)
+- Se probó quitar la vista previa y **el usuario la pidió de regreso**, pero **pegada a la izquierda**
+  (392px) y las otras dos columnas ("Agregar" | "Lo que ya agregaste") repartiéndose TODO el ancho
+  que sobra (`.pmf-grid.is-combo{ grid-template-columns:392px minmax(0,1fr) minmax(0,1fr) }`). No la
+  vuelvas a centrar ni a quitar.
 
 ## SOLO ANIMACIÓN DE ENTRADA, NUNCA DE SALIDA (9 dic 2026, lo último)
 - **Ninguna pantalla u hoja tiene animación de salida**: `closeModal` y `dmCloseSheet` quitan todo al
