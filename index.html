@@ -6236,9 +6236,8 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 .dmo-h small{ font-size:12.5px; color:#6B7280; flex:none; }
 .dmo-rs{ display:flex; flex-direction:column; gap:8px; }
 .dmo-r{ display:flex; align-items:center; gap:10px; min-height:48px; padding:0 14px; border:1.5px solid #E5E7EB; border-radius:12px; background:#fff; font:inherit; text-align:left; cursor:pointer; color:#111827; }
-.dmo-r.on{ border-color:#111827; }
 .dmo-r-dot{ width:18px; height:18px; border-radius:50%; border:1.5px solid #C4C9D1; flex:none; box-sizing:border-box; }
-.dmo-r.on .dmo-r-dot{ border:5px solid #111827; }
+.dmo-r.on .dmo-r-dot{ border:5.5px solid var(--whatsapp, #16C15B); }
 .dmo-r-n{ flex:1; min-width:0; font-size:15px; font-weight:500; }
 .dmo-r-p{ font-size:14px; color:#6B7280; flex:none; font-variant-numeric:tabular-nums; }
 .dmo-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
@@ -6246,10 +6245,18 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 .dmo-t-img{ position:relative; display:grid; place-items:center; aspect-ratio:1/1; width:100%; border-radius:12px; background:#F7F8FA; color:#C4C9D1; border:1.5px solid #EEF0F3; overflow:hidden; box-sizing:border-box; }
 .dmo-t-img img{ width:100%; height:100%; object-fit:cover; display:block; }
 .dmo-t-img > svg{ width:26px; height:26px; }
-.dmo-t.on .dmo-t-img{ border-color:#111827; }
 .dmo-t-mk{ position:absolute; right:5px; bottom:5px; width:22px; height:22px; border-radius:999px; background:#fff; color:#111827; display:grid; place-items:center; box-shadow:0 1px 4px rgba(17,24,39,.18); }
 .dmo-t-mk svg{ width:13px; height:13px; }
-.dmo-t.on .dmo-t-mk{ background:#111827; color:#fff; }
+.dmo-t-n1{ position:absolute; top:5px; right:5px; min-width:24px; height:24px; padding:0 6px; box-sizing:border-box; border-radius:999px; background:var(--whatsapp, #16C15B); color:#fff; font-size:13px; font-weight:700; display:grid; place-items:center; font-variant-numeric:tabular-nums; box-shadow:0 1px 4px rgba(17,24,39,.18); cursor:pointer; }
+.dm-pd-tags .dm-unit.dm-pd-cat{ background:#F1F3F5 !important; color:#6B7280 !important; box-shadow:none !important; font-weight:600; }
+/* Producto de la Tienda digital a pantalla completa */
+.dm-overlay.is-full{ align-items:stretch !important; justify-content:stretch; }
+.dm-overlay.is-full .dm-sheet{ max-width:none !important; width:100%; max-height:none !important; height:100% !important; border-radius:0 !important; padding:16px max(20px, calc((100% - 680px) / 2)) 0 !important; display:flex; flex-direction:column; }
+.dm-overlay.is-full .dm-sheet > *{ flex-shrink:0; }
+.dm-sheet .dmo-sec + .field{ margin-top:18px; }
+.dm-overlay.is-full .sheet-grip{ display:none; }
+.dm-overlay.is-full .dm-pd-photo{ width:min(100%, 340px, 38vh) !important; max-width:340px !important; margin-top:calc(env(safe-area-inset-top, 0px) + 4px); }
+.dm-overlay.is-full .dm-pd-foot{ position:sticky; bottom:0; margin-top:auto; background:#fff; padding:12px 0 calc(16px + env(safe-area-inset-bottom, 0px)); z-index:3; }
 .dmo-t-n{ font-size:12.5px; font-weight:600; color:#111827; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
 .dmo-t-p{ font-size:12px; color:#6B7280; font-variant-numeric:tabular-nums; }
 @media (max-width:380px){ .dmo-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
@@ -22008,7 +22015,7 @@ function dmOpenSheet(kind){
   else if(kind === 'cart') html = dmCartHTML();
   else if(kind === 'confirm') html = dmConfirmHTML();
   else if(kind === 'hours') html = dmHoursSheetHTML();
-  layer.innerHTML = `<div class="dm-overlay ${swap ? 'is-swap' : ''}" id="dmOverlay"><div class="dm-sheet" role="dialog" aria-modal="true"><div class="sheet-grip"></div>${html}</div></div>`;
+  layer.innerHTML = `<div class="dm-overlay ${swap ? 'is-swap' : ''} ${kind === 'product' ? 'is-full' : ''}" id="dmOverlay"><div class="dm-sheet" role="dialog" aria-modal="true"><div class="sheet-grip"></div>${html}</div></div>`;
   if(y){ const sh = layer.querySelector('.dm-sheet'); if(sh) sh.scrollTop = y; }
   document.getElementById('dmOverlay').addEventListener('click', e => { if(e.target.id === 'dmOverlay') dmCloseSheet(); });
   document.body.classList.add('dm-lock');
@@ -22040,7 +22047,7 @@ function dmCloseSheet(){
 
 function dmOpenProduct(pid){
   const p = dmFind(pid); if(!p) return;
-  dm.pd = { id:pid, sizeId:hasSizes(p) ? p.sizes[0].id : null, qty:productStep(p), note:'', pick:{}, rec:{} };
+  dm.pd = { id:pid, sizeId:hasSizes(p) ? p.sizes[0].id : null, qty:productStep(p), note:'', pick:{}, xq:{}, rec:{} };
   dmOpenSheet('product');
 }
 function dmProductHTML(){
@@ -22063,7 +22070,7 @@ function dmProductHTML(){
     </div>
     ${(p.description || '').trim() ? `<p class="dm-pd-desc">${escapeHtml(p.description)}</p>` : '<div style="height:12px"></div>'}
     <div class="dm-pd-tags">
-      <span class="dm-unit" style="margin:0;">${catDot(c)}${escapeHtml(c.name)}</span>
+      <span class="dm-unit dm-pd-cat" style="margin:0;">${escapeHtml(c.name)}</span>
       ${unitTagText(p) ? `<span class="dm-unit" style="margin:0;">${unitTagText(p)}${!hasSizes(p) && u.frac ? ' · de ' + fmtQty(step, u.id) + ' en ' + fmtQty(step, u.id) : ''}</span>` : ''}
       ${out ? '<span class="md-pill st-pendiente">Agotado</span>' : ''}
     </div>
@@ -22080,21 +22087,35 @@ function dmProductHTML(){
         <span>${qtyTxt}</span>
         <button onclick="dmPdQty(1)" ${dmStockUse(p.id) + dmUseOf(p, dm.pd.sizeId, dm.pd.qty + step) > dmMaxFor(p) + 1e-9 ? 'disabled' : ''} aria-label="Más">+</button>
       </div>
-      <button class="btn dm-green" onclick="dmAddFromSheet()" ${disabled ? 'disabled' : ''}>${out ? 'Agotado' : (blocked ? (d.cfg.paused ? 'Pedidos pausados' : 'Cerrado por ahora') : icon('bag') + ' Agregar · ' + formatMoney(price * dm.pd.qty + Object.keys(dm.pd.rec || {}).reduce((a, id) => { const r = dm.pd.rec[id] && dmFind(id); return a + (r ? Number(r.price) * productStep(r) : 0); }, 0)))}</button>
+      <button class="btn dm-green" onclick="dmAddFromSheet()" ${disabled ? 'disabled' : ''}>${out ? 'Agotado' : (blocked ? (d.cfg.paused ? 'Pedidos pausados' : 'Cerrado por ahora') : icon('bag') + ' Agregar · ' + formatMoney(price * dm.pd.qty + Object.keys(dm.pd.rec || {}).reduce((a, id) => { const n = Number(dm.pd.rec[id]) || 0, r = n > 0 && dmFind(id); return a + (r ? Number(r.price) * productStep(r) * n : 0); }, 0)))}</button>
     </div>`;
 }
 function dmPickSize(id){ dm.pd.sizeId = id; dmOpenSheet('product'); }
 /* ---------- Extras, opciones y recomendaciones en la hoja del producto ---------- */
+const dmBaseId = id => String(id).split('~')[0];
 function dmPdMod(p){
-  const pick = (dm.pd && dm.pd.pick) || {};
+  const pick = (dm.pd && dm.pd.pick) || {}, xq = (dm.pd && dm.pd.xq) || {};
   const combo = [], txt = [];
   let extra = 0;
-  (p.comboGroups || []).forEach(g => (g.options || []).forEach(o => {
-    if(!pick[g.id + ':' + o.id]) return;
-    const c = { gid:g.id, oid:o.id };
-    if(o.productId){ c.productId = o.productId; c.qty = 1; }
-    combo.push(c); txt.push((g.id === 'ext' ? '+ ' : '') + o.name); extra += Number(o.extra) || 0;
-  }));
+  (p.comboGroups || []).forEach(g => {
+    if(g.id === 'ext'){
+      const usado = {};
+      (g.options || []).forEach(o => {
+        const base = dmBaseId(o.id), n = Number(xq[base]) || 0;
+        if((usado[base] || 0) >= n) return;
+        usado[base] = (usado[base] || 0) + 1;
+        const c = { gid:g.id, oid:o.id };
+        if(o.productId){ c.productId = o.productId; c.qty = 1; }
+        combo.push(c); extra += Number(o.extra) || 0;
+      });
+      Object.keys(usado).forEach(base => { const o = g.options.find(x => dmBaseId(x.id) === base); txt.push('+ ' + (usado[base] > 1 ? usado[base] + '× ' : '') + o.name); });
+      return;
+    }
+    (g.options || []).forEach(o => {
+      if(!pick[g.id + ':' + o.id]) return;
+      combo.push({ gid:g.id, oid:o.id }); txt.push(o.name); extra += Number(o.extra) || 0;
+    });
+  });
   return { combo, txt:txt.join(' · '), extra:round2(extra) };
 }
 function dmPick(gid, oid){
@@ -22104,18 +22125,35 @@ function dmPick(gid, oid){
   if(on) dm.pd.pick[k] = true; else delete dm.pd.pick[k];
   dmOpenSheet('product');
 }
-function dmRec(id){ dm.pd.rec[id] = !dm.pd.rec[id]; dmOpenSheet('product'); }
+/* Extras: tocar el cuadrito suma 1; tocar el numerito quita 1 */
+function dmXq(base, d){
+  const p = dmFind(dm.pd.id); const g = p && (p.comboGroups || []).find(x => x.id === 'ext'); if(!g) return;
+  const tope = g.options.filter(o => dmBaseId(o.id) === base).length;
+  const n = Math.max(0, Math.min(tope, (Number(dm.pd.xq[base]) || 0) + d));
+  if(d > 0 && n === (Number(dm.pd.xq[base]) || 0)){ dmToast('Máximo ' + tope); return; }
+  if(n) dm.pd.xq[base] = n; else delete dm.pd.xq[base];
+  dmOpenSheet('product');
+}
+function dmRec(id, d){
+  const r = dmFind(id); if(!r) return;
+  const n = Math.max(0, (Number(dm.pd.rec[id]) || 0) + d);
+  if(d > 0 && dmStockUse(r.id) + dmUseOf(r, null, productStep(r) * n) > dmMaxFor(r) + 1e-9){ dmToast('No hay más existencias'); return; }
+  if(n) dm.pd.rec[id] = n; else delete dm.pd.rec[id];
+  dmOpenSheet('product');
+}
 function dmModsHTML(p){
-  const pick = dm.pd.pick || {};
+  const pick = dm.pd.pick || {}, xq = dm.pd.xq || {};
   let h = '';
-  const tile = (img, name, precio, on, accion, mk) => `<button type="button" class="dmo-t ${on ? 'on' : ''}" onclick="${accion}">
-      <span class="dmo-t-img">${dmPhoto(img, name)}<span class="dmo-t-mk">${mk}</span></span>
+  const tile = (img, name, precio, n, mas, menos) => `<button type="button" class="dmo-t ${n ? 'on' : ''}" onclick="${mas}">
+      <span class="dmo-t-img">${dmPhoto(img, name)}${n ? `<span class="dmo-t-n1" role="button" aria-label="Quitar uno" onclick="event.stopPropagation(); ${menos}">${n}</span>` : ''}<span class="dmo-t-mk">${icon('plus')}</span></span>
       <span class="dmo-t-n">${escapeHtml(name)}</span><span class="dmo-t-p">${precio}</span></button>`;
   (p.comboGroups || []).forEach(g => {
     if(g.id === 'ext'){
-      h += `<div class="dmo-sec"><div class="dmo-h"><b>Extras</b><small>Agrega los que quieras</small></div><div class="dmo-grid">${g.options.map(o => {
-        const on = !!pick[g.id + ':' + o.id], q = o.productId ? dmFind(o.productId) : null;
-        return tile(q && q.image, o.name, '+' + formatMoney(Number(o.extra) || 0), on, `dmPick('ext','${o.id}')`, on ? icon('check') : icon('plus'));
+      const vistos = {};
+      const opts = g.options.filter(o => { const b = dmBaseId(o.id); if(vistos[b]) return false; return (vistos[b] = true); });
+      h += `<div class="dmo-sec"><div class="dmo-h"><b>Extras</b><small>Agrega los que quieras</small></div><div class="dmo-grid">${opts.map(o => {
+        const b = dmBaseId(o.id), n = Number(xq[b]) || 0, q = o.productId ? dmFind(o.productId) : null;
+        return tile(q && q.image, o.name, '+' + formatMoney(Number(o.extra) || 0), n, `dmXq('${b}',1)`, `dmXq('${b}',-1)`);
       }).join('')}</div></div>`;
     } else {
       h += `<div class="dmo-sec"><div class="dmo-h"><b>${escapeHtml(g.name || 'Elige una opción')}</b><small>Elige 1</small></div><div class="dmo-rs">${g.options.map(o => {
@@ -22127,8 +22165,8 @@ function dmModsHTML(p){
   const recos = (p.recos || []).map(dmFind).filter(r => r && stockInfo(r).level !== 'out');
   if(recos.length){
     h += `<div class="dmo-sec"><div class="dmo-h"><b>Te recomendamos</b><small>Para acompañar</small></div><div class="dmo-grid">${recos.map(r => {
-      const on = !!(dm.pd.rec || {})[r.id];
-      return tile(r.image, r.name, formatMoney(r.price), on, `dmRec('${r.id}')`, on ? icon('check') : icon('plus'));
+      const n = Number((dm.pd.rec || {})[r.id]) || 0;
+      return tile(r.image, r.name, formatMoney(r.price), n, `dmRec('${r.id}',1)`, `dmRec('${r.id}',-1)`);
     }).join('')}</div></div>`;
   }
   return h;
@@ -22143,7 +22181,7 @@ function dmAddFromSheet(){
   if(dmStockUse(p.id) + dmUseOf(p, dm.pd.sizeId, dm.pd.qty) > dmMaxFor(p) + 1e-9){ dmToast('No hay existencias suficientes'); return; }
   dmAddLine(p, dm.pd.qty, dm.pd.sizeId, dm.pd.note, dmPdMod(p));
   /* Las recomendaciones que tocó se agregan como productos aparte */
-  Object.keys(dm.pd.rec || {}).forEach(id => { const r = dm.pd.rec[id] && dmFind(id); if(r && stockInfo(r).level !== 'out') dmAddLine(r, productStep(r), null, ''); });
+  Object.keys(dm.pd.rec || {}).forEach(id => { const n = Number(dm.pd.rec[id]) || 0, r = n > 0 && dmFind(id); if(r && stockInfo(r).level !== 'out') dmAddLine(r, productStep(r) * n, null, ''); });
   dmCloseSheet();
   dmRefreshCards();
   dmToast('Agregado a tu pedido');
@@ -30568,6 +30606,7 @@ function mdPublicSnapshot(){
    · "Elige una opción" (escritas): un grupo de máx. 1.
    · Extras (productos del catálogo): grupo 'ext' de máx. todos, sin repetir.
    · Recomendaciones: solo la lista de productos (se agregan como renglones normales). */
+const MD_EXT_COPIAS = 9;
 function mdPublicMods(p, o){
   const m = p && p.mods;
   if(!m || !m.on) return;
@@ -30579,8 +30618,10 @@ function mdPublicMods(p, o){
       options:opts.map(x => ({ id:String(x.id), name:String(x.name).slice(0, 60), extra:Math.max(0, Number(x.price) || 0) })) });
   });
   const ex = (m.extras || []).map(x => ({ x, q:findProduct(x.pid) })).filter(e => e.q);
-  if(ex.length) groups.push({ id:'ext', name:'Extras', min:0, max:ex.length,
-    options:ex.map(e => ({ id:String(e.x.id), name:String(e.q.name || '').slice(0, 60), extra:Math.max(0, Number(e.x.price) || 0), productId:e.q.id })) });
+  /* Cada extra va en MD_EXT_COPIAS copias iguales (id, id~2…): así el cliente puede pedir
+     2 o 3 del mismo y el servidor (que no deja repetir una opción) lo cobra bien. */
+  if(ex.length) groups.push({ id:'ext', name:'Extras', min:0, max:ex.length * MD_EXT_COPIAS,
+    options:[].concat(...ex.map(e => Array.from({ length:MD_EXT_COPIAS }, (_, k) => ({ id:String(e.x.id) + (k ? '~' + (k + 1) : ''), name:String(e.q.name || '').slice(0, 60), extra:Math.max(0, Number(e.x.price) || 0), productId:e.q.id })))) });
   if(groups.length){ o.comboOn = true; o.comboGroups = groups; }
   const recos = (m.recos || []).filter(id => id !== p.id && activo(id));
   if(recos.length) o.recos = recos.slice(0, 12);

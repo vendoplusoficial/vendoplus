@@ -39,6 +39,13 @@
   `combo` (los picks) y `modTxt`; `submit_menu_order` recalcula el precio (también con tarjeta) y el
   negocio lo ve en la nota (`mdiBuildFromCart`, `mdiCleanLine`, `mdiRepriceLine` + `mdPicksExtra`).
   Supabase NO se tocó. **Nueva venta (POS) todavía NO aplica extras.**
+  **Hoja del producto del cliente (9 dic, lo pidió el usuario):** a PANTALLA COMPLETA (`.dm-overlay.is-full`,
+  contenido centrado a 680px, "Agregar" pegado abajo); lo elegido en VERDE (`var(--whatsapp)`, el mismo
+  del botón Agregar), SIN contorno: opciones = solo la bolita verde; extras y recomendaciones = numerito
+  verde arriba (`.dmo-t-n1`) y "+" abajo: tocar el cuadrito suma 1, tocar el número quita 1 (`dmXq`,
+  `dmRec(id, ±1)`, `dm.pd.xq`). "Sin categoría" en gris (`.dm-pd-cat`, sin puntito).
+  Como el servidor no deja repetir una opción, cada extra se publica en `MD_EXT_COPIAS` (9) copias
+  (`id`, `id~2`…) y la cantidad = cuántas copias se eligen (`dmBaseId`).
 
 ## SECCIONES POR PRIORIDAD (8 dic 2026, lo último) — manda sobre el orden de abajo
 - Orden (PC y celular, `ORDEN` en `navBtns` del script `vp-dock` y los `order` de `.bottomnav`):
