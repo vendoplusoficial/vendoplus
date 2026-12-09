@@ -2,6 +2,10 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   max-width: none;
 }
+/* Tipo de servicio del MISMO tamaño que Método de pago: 4 por fila en PC/tablet */
+@media (min-width: 700px) {
+  .pay2 .svc-body .vp-floor-services { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 .vp-floor-services .opt-card { min-width: 0; }
 .vp-floor-services svg, .vp-floor-quick svg { width: 20px; height: 20px; }
 .sale-tools .vp-floor-quick { position: relative; overflow: visible; }

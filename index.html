@@ -4935,7 +4935,7 @@ body{ overflow-x:clip; overscroll-behavior-x:none; }
   .p2-r{ grid-column:2; grid-row:1 / span 2; }
   .p2-l2{ grid-column:1; grid-row:2; justify-content:flex-end; padding-top:12px; }
   /* El total a cobrar llena todo el alto libre de la izquierda, con el número en medio (3 dic 2026) */
-  .pay2 .p2-l1 .p2-due{ flex:1 1 auto; justify-content:center; background:#F8F9FB; border:1px solid #E2E5E9; border-radius:12px; padding:28px 20px; text-align:center; }
+  .pay2 .p2-l1 .p2-due{ flex:1 1 auto; justify-content:center; background:none; border:0; border-radius:0; padding:28px 20px; text-align:center; }
   .p2-l2 .p2-actions{ flex-direction:column-reverse; gap:8px; margin-top:0; }
   .p2-l2 .p2-actions .btn{ width:100%; }
 }
@@ -4979,7 +4979,12 @@ body{ overflow-x:clip; overscroll-behavior-x:none; }
 .pay2 .quick-cash{ justify-content:center; }
 .pay2 .quick-cash .filter-chip, .pay2 .quick-cash .filter-chip.active{ background:#fff; color:var(--ink); border:1px solid var(--p2-line); font-weight:700; }
 .pay2 .quick-cash .filter-chip.active{ border-color:var(--brand); background:var(--brand-soft); }
-.pay2 .opt-card{ text-align:center; }
+.pay2 .opt-card{ text-align:center; position:relative; }
+/* Lo elegido (método de pago y tipo de servicio) NO cambia de contorno ni de fondo: lleva una
+   bolita VERDE con palomita arriba a la derecha (PC y celular; lo pidió el usuario) */
+.pay2 .opt-card.active, .pay2 .opt-card.active:hover{ border-color:var(--p2-line) !important; background:#fff !important; color:var(--ink) !important; box-shadow:none !important; outline:0 !important; }
+.pay2 .opt-card.active .opt-emoji{ color:inherit !important; }
+.pay2 .opt-card.active::after{ content:""; position:absolute; top:6px; right:6px; width:16px; height:16px; border-radius:50%; background:#16C15B url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4.2 4.2L18.5 7.8'/%3E%3C/svg%3E") center / 10px no-repeat; }
 .pay2 .co-extra{ display:grid !important; grid-template-columns:1fr 1fr; gap:10px; align-items:end; }
 .pay2 .co-extra .field{ margin:0 !important; min-width:0; display:flex; flex-direction:column; justify-content:flex-end; }
 .pay2 .co-extra .field > label{ font-size:11.5px; margin-bottom:6px; line-height:1.2; }
@@ -5955,7 +5960,7 @@ div.stf-row{ cursor:default; }
 @media (prefers-reduced-motion: reduce){ .pg-load i{ animation:none; } }
 
 </style>
-<link rel="stylesheet" href="vendo-mesas.css?v=15">
+<link rel="stylesheet" href="vendo-mesas.css?v=16">
 <script src="vendo-mesas.js?v=16"></script>
 <link rel="stylesheet" href="vendo-comandas.css?v=65">
 <style>

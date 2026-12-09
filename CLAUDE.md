@@ -1,5 +1,11 @@
 # Notas para Claude (VendoPlus)
 
+## COBRAR PEDIDO: BOLITA VERDE AL ELEGIR (9 dic 2026, lo último)
+- "Total a cobrar" (PC) SIN fondo gris ni contorno (`.pay2 .p2-l1 .p2-due`).
+- Método de pago y Tipo de servicio: lo elegido NO cambia de contorno ni fondo; lleva una **bolita verde
+  `#16C15B` con palomita arriba a la derecha** (`.pay2 .opt-card.active::after`). PC y celular.
+- Tipo de servicio del mismo tamaño que Método de pago: 4 por fila en ≥700px (`vendo-mesas.css`).
+
 ## "VENTA REALIZADA": TARJETA COMO SIEMPRE, NUEVA VENTA VERDE, SIN MENSAJITO (9 dic 2026, lo último)
 - Se probó a pantalla completa en PC y **el usuario pidió regresarla** a la tarjeta de siempre. No la cambies.
 - **"Nueva venta" VERDE `#16C15B`**: el botón lleva la clase `.cobrar` (verde con `!important`), no azul.
