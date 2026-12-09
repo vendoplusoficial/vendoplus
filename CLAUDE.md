@@ -5,6 +5,8 @@
   (392px) y las otras dos columnas ("Agregar" | "Lo que ya agregaste") repartiéndose TODO el ancho
   que sobra (`.pmf-grid.is-combo{ grid-template-columns:392px minmax(0,1fr) minmax(0,1fr) }`). No la
   vuelvas a centrar ni a quitar.
+- **Barritas de scroll delgadas** en las listas de Extras (`.pme-pick-list`, `.pme-fill-list`): `scrollbar-width:thin`
+  y color `#D7DBE0`, igual que Inventario de PC (lo pidió el usuario).
 - **Al agregar una opción, extra o recomendación, la vista previa se desliza sola hasta lo nuevo**
   (`pmPrevVer(k)`, secciones con `data-k` g / x / r, `scrollIntoView` al centro, suave). Al quitar no se mueve.
 
