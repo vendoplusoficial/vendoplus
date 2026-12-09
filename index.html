@@ -4565,23 +4565,7 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .vp-adv-toggle svg{ flex:none; }
 .vp-adv-toggle .vp-chev{ margin-left:auto; transition:transform .2s ease; }
 .vp-adv-toggle.open .vp-chev{ transform:rotate(90deg); }
-#vpAdv{ margin-bottom:8px; display:flex; flex-direction:column; gap:12px; } #vpAdv[hidden]{ display:none; }
-/* Tarjetas de Opciones avanzadas (pfTarjetas) */
-.pf-card{ background:#fff; border:1px solid #E5E7EB; border-radius:14px; padding:16px 16px 4px; }
-.pf-card > .field, .pf-card .field{ margin-bottom:12px; }
-.pf-card > :last-child{ margin-bottom:12px; }
-.pf-card .toggle-row{ border:0 !important; padding:2px 0 12px !important; max-width:none !important; }
-.pf-card .pm-open-wrap{ max-width:none; margin:0 0 12px; }
-.pf-card .pf-chk-row{ margin:2px 0 14px; }
-.pf-card #pfStockBox, .pf-card #pfSizesBox{ margin-top:2px !important; }
-.pf-card-2:has(> #pfWholeBox[style*="none"]){ display:none; }
-@media (min-width:1100px), (min-width:900px) and (pointer:fine){
-  #vpAdv:not([hidden]){ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; align-items:start; }
-  .pf-card{ padding:18px 18px 6px; }
-  .pf-card-5{ grid-column:1 / -1; }
-  .pf-card-0{ margin-bottom:14px; }
-  .pfpc-right .vp-adv-toggle{ margin-bottom:14px; }
-}
+#vpAdv{ margin-bottom:8px; } #vpAdv[hidden]{ display:none; }
 .vp-pf .vp-save{ width:100%; border-radius:var(--radius-btn); background:var(--vp-green); color:#fff; border:0; display:flex; align-items:center; justify-content:center; font:600 18px var(--sans); } .vp-pf .vp-save i{ width:1px; background:rgba(255,255,255,.5); }
 @media (min-width:700px){
   .modal-overlay:has(.vp-pf){ align-items:center; padding-left:104px; }
@@ -6160,7 +6144,7 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 </style>
 <style id="vp-mods-css">
 /* Extras, recomendaciones y combos del producto (pmOpen) */
-.pm-open-wrap{ margin:0 0 14px; }
+.pm-open-wrap{ margin:0 0 14px; max-width:440px; }
 /* "Agregar extras y recomendaciones" se ve como una casilla del formulario */
 .pm-open{ width:100%; display:flex; align-items:center; gap:10px; min-height:46px; padding:12px 14px; background:var(--surface,#fff); border:1px solid var(--c-silver,#E5E7EB); border-radius:var(--r-md,10px); text-align:left; font:inherit; font-size:14px; color:var(--ink); cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .pm-open-txt{ flex:1; min-width:0; font-weight:600; color:var(--ink); }
@@ -6275,7 +6259,7 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 .pf-chk-row{ display:flex; align-items:center; gap:12px; margin:4px 0 16px; cursor:pointer; }
 /* Negrita suave (600), no tan pronunciada; renglones de máx. 440px (lo pidió el usuario) */
 .pf-opt-lbl{ font-size:14px; font-weight:600; color:var(--ink); }
-.pf-opt-row{ padding:12px 0 !important; }
+.pf-opt-row{ padding:12px 0 !important; max-width:440px; }
 .pm-combo-chk{ -webkit-appearance:none; appearance:none; flex:none; width:24px; height:24px; margin:0; border:1.5px solid #C4C9D2; border-radius:7px; background:#fff no-repeat center / 15px 15px; cursor:pointer; transition:background-color .15s ease, border-color .15s ease; }
 .pm-combo-chk:checked{ background-color:#1A73E8; border-color:#1A73E8; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4.2 4.2L18.5 7.8'/%3E%3C/svg%3E"); }
 .pm-combo-chk:focus, .pm-combo-chk:focus-visible{ outline:none; box-shadow:none; }
@@ -33467,38 +33451,7 @@ if(window.VendoNative && window.VendoApp && !window.__vpAppLoaded){ document.wri
       var d=document.getElementById('pfDescField'), adv=document.getElementById('vpAdv');
       if(d&&adv) adv.insertBefore(d,adv.firstChild);
       try{ pfPcLayout(); }catch(e){}
-      try{ pfTarjetas(); }catch(e){}
     };
-  }
-
-  /* ---- Opciones avanzadas en TARJETAS (estilo Rappi, lo pidió el usuario: "no amontonado") ----
-     Cada grupo va en su tarjeta blanca con borde fino, sin títulos (las casillas ya dicen qué son):
-     1 Descripción + código · 2 Mayoreo · 3 Combo + extras · 4 Existencias · 5 Tamaños.
-     En PC van de 2 en 2 (Tamaños a todo lo ancho); en celular una debajo de otra. */
-  function pfTarjetas(){
-    var adv=document.getElementById('vpAdv'); if(!adv || adv.querySelector('.pf-card')) return;
-    var g=[[],[],[],[],[]], cur=0;
-    Array.prototype.slice.call(adv.children).forEach(function(k){
-      if(k.id==='pfDescField' || k.id==='pfSkuField') cur=0;
-      else if(k.id==='pfWholeBox') cur=1;
-      else if(k.classList.contains('pf-chk-row') || k.id==='pmBox_mods') cur=2;
-      else if(k.querySelector && k.querySelector('#pfStockOn')) cur=3;
-      else if(k.querySelector && k.querySelector('#pfSizesOn')) cur=4;
-      g[cur].push(k);
-    });
-    /* En PC, Nombre / precios / categoría también van en su tarjeta, arriba */
-    var tg=adv.previousElementSibling, sh=adv.closest('.vp-pf-pc');
-    if(sh && tg && tg.classList.contains('vp-adv-toggle')){
-      var base=[], n=tg.parentNode.firstElementChild;
-      while(n && n!==tg){ if(!n.querySelector('.photo-upload') && !n.classList.contains('sheet-header')) base.push(n); n=n.nextElementSibling; }
-      if(base.length){ var c0=document.createElement('div'); c0.className='pf-card pf-card-0'; tg.parentNode.insertBefore(c0, base[0]); base.forEach(function(k){ c0.appendChild(k); }); }
-    }
-    g.forEach(function(arr, i){
-      if(!arr.length) return;
-      var c=document.createElement('div'); c.className='pf-card pf-card-'+(i+1);
-      arr.forEach(function(k){ c.appendChild(k); });
-      adv.appendChild(c);
-    });
   }
 
   /* ---- Agregar / editar producto en PC: pantalla completa en dos columnas ----
