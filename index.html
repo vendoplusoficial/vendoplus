@@ -21,7 +21,7 @@ try{
   })();
 }catch(e){}
 </script>
-<meta name="theme-color" content="#F8F9FB">
+<meta name="theme-color" content="#FFFFFF">
 <title>VendoPlus · Punto de venta (POS) para tu negocio</title>
 <meta name="description" content="VendoPlus es un punto de venta (POS) para celular y computadora: registra ventas, controla tu inventario, imprime tickets y lleva tu caja. Gratis, sin tarjeta.">
 <link rel="canonical" href="https://vendoplusoficial.com/">
@@ -202,7 +202,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=5">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=4">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4">
-<link rel="manifest" href="/site.webmanifest?v=4">
+<link rel="manifest" href="/site.webmanifest?v=5">
 <style>
   /* =========================================================
      SISTEMA VISUAL DE VENDOPLUS (tokens globales)
@@ -5126,6 +5126,13 @@ body.dm-cat .dm{ background:#fff; box-shadow:none; }
 /* Solo el índice se queda pegado arriba (el banner y "Catálogo" se van con el scroll) */
 .cg-top{ position:sticky; top:env(safe-area-inset-top, 0px); z-index:20; padding:14px 0 10px; transition:box-shadow .25s ease; }
 .cg-top.is-stuck{ box-shadow:0 6px 16px -10px rgba(17,24,39,.22); }
+/* iPhone (Safari 26): la barra de abajo se pinta del color de lo que toca el borde de la
+   pantalla (el botón verde de Guardar la ponía verde). Una franjita blanca fija hasta arriba de
+   todo en el borde de abajo (y otra arriba) hace que Safari las pinte SIEMPRE blancas. */
+@media (max-width:699px){ @supports (-webkit-touch-callout:none){
+  html::before, html::after{ content:''; position:fixed; left:0; right:0; height:2px; background:#fff; z-index:2147483000; pointer-events:none; }
+  html::before{ top:0; } html::after{ bottom:0; }
+} }
 /* Franja blanca fija en la zona de la hora (iPhone): el índice se pega debajo de ella y
    NUNCA cambia de alto al pegarse (cambiar su relleno lo hacía temblar al deslizar). */
 .cg-safe{ position:fixed; top:0; left:0; right:0; height:env(safe-area-inset-top, 0px); background:#fff; z-index:26; pointer-events:none; }
@@ -17158,7 +17165,7 @@ function hideAuth(){
   document.getElementById('authLayer').innerHTML = '';
   document.body.classList.remove('auth-open');
   clearInterval(authResendTimer);
-  setThemeColor('#F8F9FB');
+  setThemeColor('#FFFFFF');
 }
 /* ---------------------------------------------------------------------
    FOCO AUTOMÁTICO SIN TECLADO QUE SALTE SOLO
@@ -17234,7 +17241,7 @@ function renderAuth(){
   else if(s === 'userpin') html = authUserPinHTML();      // NIP de ese usuario
   const plano = authSinIlustracion(s);
   layer.innerHTML = `<div class="auth-screen${plano ? ' auth-plain' : ''}" key="${s}">${html}${authSideFor(s, html)}</div>`;
-  setThemeColor(!plano && html.indexOf('auth-hero') !== -1 ? '#272B33' : '#FFFFFF');
+  setThemeColor('#FFFFFF');
 
   /* El teclado ya no salta solo: en celular y en la app de Android el
      campo se enfoca cuando la persona lo toca. En computadora sigue
@@ -21883,7 +21890,7 @@ function dmApplyColor(hex){
   r.setProperty('--dm-on', pal.on);
   let meta = document.querySelector('meta[name="theme-color"]');
   if(!meta){ meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.appendChild(meta); }
-  meta.content = pal.main;
+  meta.content = '#FFFFFF';   /* arriba y abajo SIEMPRE blancos (lo pidió el usuario) */
 }
 function dmRender(){
   const root = document.getElementById('dmRoot');

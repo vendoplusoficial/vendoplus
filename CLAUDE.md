@@ -1,5 +1,12 @@
 # Notas para Claude (VendoPlus)
 
+## ARRIBA Y ABAJO SIEMPRE BLANCOS EN CELULAR (9 dic 2026)
+- El usuario NO quiere verde ni colores en las barras del navegador (arriba ni abajo), en ninguna
+  sección ni celular. `theme-color` SIEMPRE `#FFFFFF` (meta, `setThemeColor`, `dmApplyColor`, manifest).
+- iPhone (Safari 26) pinta su barra de abajo con lo que toca el borde (el botón verde "Guardar
+  cambios" la ponía verde): `html::before` / `html::after` son franjitas blancas fijas de 2px arriba y
+  abajo, encima de todo (solo iPhone, `@supports (-webkit-touch-callout:none)`). No las quites.
+
 ## TIENDA DIGITAL DEL CLIENTE: BANNER ARRIBA, ÍNDICE PEGADO Y BUSCADOR APARTE (9 dic 2026)
 - `cgRender`: **banner hasta arriba**, luego "CATÁLOGO" (los dos en `#cgHead`, se van con el scroll: así
   "se oculta hacia arriba" sin trabarse) y **debajo el índice** de categorías (`#dmTop.cg-top`, lo ÚNICO
