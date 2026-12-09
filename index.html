@@ -914,6 +914,9 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   /* Casillas de fecha: nunca más anchas que su lugar (en Android/iPhone tienen un ancho mínimo
      propio y se salían de la pantalla: Promociones "Empieza / Termina", Historial "Desde / Hasta") */
   input[type="date"]{ min-width:0; max-width:100%; box-sizing:border-box; }
+  @supports (-webkit-touch-callout:none){
+    input[type="date"]{ -webkit-appearance:none; appearance:none; display:block; width:100%; }
+  }
   .field:has(> input[type="date"]){ min-width:0; }
   input[type="date"]::-webkit-date-and-time-value{ text-align:left; }
 
@@ -6482,6 +6485,7 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 .cartbar{ max-width:560px; }
 .cartbar .cartbar-inner{ background:#fff; color:var(--ink); border:0; border-radius:999px; padding:8px 8px 8px 12px; gap:12px; justify-content:flex-start;
   box-shadow:0 14px 34px rgba(17,24,39,.18), 0 2px 6px rgba(17,24,39,.06); }
+.cartbar.no-pop .cartbar-inner{ animation:none !important; } /* ya estaba a la vista: no vuelve a aparecer (se sentía que tardaba) */
 .cartbar .cartbar-pics{ position:relative; display:flex; align-items:center; flex:none; padding-right:6px; }
 .cartbar .cartbar-thumb{ width:42px; height:42px; border-radius:50%; border:2.5px solid #fff; background:#F1F3F5; box-shadow:0 2px 6px rgba(17,24,39,.14); margin-left:-14px; }
 .cartbar .cartbar-thumb:first-child{ margin-left:0; }
@@ -9989,7 +9993,7 @@ function renderSale(){
     ${(!cmMesero && typeof cashStalePanelHTML === 'function' && cashStalePanelHTML()) || grid}
     <p class="kbd-hint no-print"><b>F2</b> buscar · <b>F4</b> carrito · <b>F8</b> venta libre · <b>F9</b> cobrar · <b>Esc</b> cerrar</p>
     ${cartCount > 0 ? `
-      <div class="cartbar no-print">
+      <div class="cartbar no-print${document.querySelector('#view .cartbar') ? ' no-pop' : ''}">
         <button class="cartbar-inner" onclick="openCartSheet('cart')">
           <span class="cartbar-pics">
             ${cartThumbs.map(p => `<span class="cartbar-thumb">${p.image ? `<img src="${vpThumb(p.image)}" alt="" decoding="async">` : icon('plate')}</span>`).join('')}
@@ -33529,17 +33533,17 @@ function cartSanitize(){
     el.style.width = s.w + 'px'; el.style.height = s.h + 'px';
     if(s.src){ var im = document.createElement('img'); im.src = s.src; im.alt = ''; el.appendChild(im); }
     document.body.appendChild(el);
-    var mx = (s.x + tx) / 2, my = Math.min(s.y, ty) - 70;
+    var mx = (s.x + tx) / 2, my = Math.min(s.y, ty) - 40;
     function pos(x, y, sc){ return 'translate(' + x + 'px,' + y + 'px) translate(-50%,-50%) scale(' + sc + ')'; }
     var a = el.animate([
       { transform:pos(s.x, s.y, 1), opacity:1, offset:0 },
-      { transform:pos(mx, my, .75), opacity:1, offset:.45 },
+      { transform:pos(mx, my, .75), opacity:1, offset:.4 },
       { transform:pos(tx, ty, tr ? Math.max(.25, Math.min(1, (tr.width || 52) / s.w)) : .3), opacity:.85, borderRadius:'50%', offset:1 }
-    ], { duration:640, easing:'cubic-bezier(.45,0,.25,1)' });
+    ], { duration:360, easing:'cubic-bezier(.4,0,.2,1)' });
     a.onfinish = function(){
       el.remove();
       var bump = document.querySelector('.cartbar-inner') || document.querySelector('#salePanel .cart-total-pill');
-      if(bump && bump.animate) bump.animate([{ transform:'scale(1)' },{ transform:'scale(1.08)' },{ transform:'scale(1)' }], { duration:300, easing:'cubic-bezier(.2,0,0,1)' });
+      if(bump && bump.animate) bump.animate([{ transform:'scale(1)' },{ transform:'scale(1.05)' },{ transform:'scale(1)' }], { duration:200, easing:'cubic-bezier(.2,0,0,1)' });
     };
   }
   function wrap(name, argId, wantUp){

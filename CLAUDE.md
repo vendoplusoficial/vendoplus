@@ -32,7 +32,13 @@
   confundirse con Clientes (`users`).
 - **Casillas de fecha en toda la app**: `input[type=date]{ min-width:0; max-width:100% }` y
   `.two-fields` / `.prm-two` con `minmax(0,1fr)`: en el celular se salían de la pantalla
-  (Promociones "Empieza / Termina" e Historial "Otras fechas").
+  (Promociones "Empieza / Termina" e Historial "Otras fechas"). En **iPhone** además se les quita
+  la apariencia de Safari (`@supports (-webkit-touch-callout:none)` → `appearance:none; width:100%`):
+  Safari ignoraba el ancho y "Termina" se salía de la pantalla.
+- **Agregar al carrito en celular, al instante (9 dic 2026):** la barra del carrito ya NO repite su
+  "pop" en cada producto (`.cartbar.no-pop` cuando ya estaba a la vista; antes desaparecía y volvía
+  a salir y se sentía que tardaba). El vuelo del producto (`vp-fly`) bajó de 640 a 360 ms, con arco
+  más bajito, y el saltito de la barra al llegar a 200 ms. No lo vuelvas a hacer lento.
 - **Iconos de las tarjetas = los que mandó el usuario** (9 dic 2026), redibujados en vector en
   `promoArt`: etiqueta azul 2x1, dos monedas doradas, tiendita con toldo azul y bolsa café, las
   dos últimas con el sello verde de % (`promoPct`) y rayitas verdes (`promoChispa`). Van SIN el
