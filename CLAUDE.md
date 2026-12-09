@@ -24,6 +24,14 @@
   `promoArt`: etiqueta azul 2x1, dos monedas doradas, tiendita con toldo azul y bolsa café, las
   dos últimas con el sello verde de % (`promoPct`) y rayitas verdes (`promoChispa`). Van SIN el
   círculo azul de fondo (76px en PC, 58px en celular, 50px en las listas).
+- **Crear / editar promoción = PANTALLA COMPLETA** (9 dic 2026, `promoFormPaint` con
+  `sheetClass:'prm-fs'`): "<" y título arriba, formulario a la izquierda, y a la derecha la
+  **vista previa de la Tienda digital del cliente** (`promoPrevHTML` / `promoPrevPaint`, dentro de
+  un celular dibujado): color de su tienda (`mdPalette`), nombre/logo del negocio, aviso de la
+  promo y los productos con la pastilla 2x1 / -N% y el precio tachado. Se actualiza al escribir.
+  Cancelar y Crear abajo a la derecha. En celular la vista previa va DEBAJO del formulario.
+  Los productos se eligen con renglones (foto, nombre, precio, palomita azul: `.prm-pick-row`),
+  ya no con casillas (salían amontonadas).
 
 ## PORTADAS DE PREMIUM SIN SALTO NI RECORTE + BOTONES DE ACTIVAR AZULES (8 dic 2026)
 - **Sin salto:** `fitCm` (vendo-comandas.js) mide como si `#view` ya hubiera terminado su entrada

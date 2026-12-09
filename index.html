@@ -6127,16 +6127,86 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 .prm-empty-ico svg{ width:26px; height:26px; }
 .prm-empty b{ font-size:16px; font-weight:600; color:#111827; }
 .prm-empty small{ font-size:13.5px; color:#6B7280; }
-/* Hoja de crear */
+/* Crear / editar promoción: PANTALLA COMPLETA, formulario a la izquierda y a la derecha
+   la vista previa de cómo la ve el cliente en su Tienda digital (en celular, debajo) */
 .prm-seg{ display:flex; gap:8px; }
 .prm-seg button{ flex:1; height:44px; border:1px solid #E2E5E9; border-radius:10px; background:#fff; font:600 15px var(--sans, inherit); color:#111827; cursor:pointer; }
 .prm-seg button.on{ border-color:#1A73E8; background:#EEF4FE; color:#1A73E8; }
-.prm-prods{ max-height:240px; overflow-y:auto; border:1px solid #E2E5E9; border-radius:10px; }
-.prm-prod{ display:flex; align-items:center; gap:10px; padding:11px 12px; border-top:1px solid #F1F3F5; cursor:pointer; font-size:14.5px; }
-.prm-prod:first-child{ border-top:0; }
-.prm-prod input{ width:18px; height:18px; accent-color:#1A73E8; flex:none; }
-.prm-prod span{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.prm-prod small{ color:#6B7280; font-size:13px; }
+.modal-overlay:has(.prm-fs){ padding:0 !important; align-items:stretch !important; justify-content:stretch !important; }
+.modal-overlay .modal-sheet.prm-fs{ width:100%; max-width:none; height:calc(100dvh / var(--z,1)); max-height:none; margin:0; border-radius:0; padding:0; display:flex; flex-direction:column; overflow:hidden; background:#fff; }
+.prm-fs-top{ flex:none; display:flex; align-items:center; gap:14px; padding:max(18px, env(safe-area-inset-top)) 28px 16px; border-bottom:1px solid #EEF0F3; }
+.prm-fs-back{ flex:none; width:44px; height:44px; border-radius:50%; border:1px solid #E5E7EB; background:#fff; display:flex; align-items:center; justify-content:center; color:#111827; cursor:pointer; }
+.prm-fs-back svg{ width:20px; height:20px; }
+.prm-fs-tit{ min-width:0; }
+.prm-fs-tit h2.sheet-title{ margin:0; font-size:22px; font-weight:700; color:#111827; }
+.prm-fs-tit h2.sheet-title::before{ content:none !important; }
+.prm-fs-tit p{ margin:3px 0 0; font-size:14px; color:#6B7280; }
+.modal-sheet.prm-fs > .prm-fs-grid{ flex:1 1 0; min-height:0; }
+.prm-fs-grid{ flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) minmax(420px,40%); }
+.prm-fs-form{ min-height:0; overflow-y:auto; padding:24px 28px 28px; scrollbar-width:thin; }
+.prm-fs-form > .field, .prm-fs-form > .prm-two{ max-width:620px; }
+.prm-fs-prev{ min-height:0; overflow-y:auto; background:#F4F6F9; border-left:1px solid #EEF0F3; padding:24px; display:flex; flex-direction:column; align-items:center; gap:14px; scrollbar-width:none; }
+.prm-fs-prev-lbl{ font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#6B7280; text-align:center; }
+.prm-fs-foot{ flex:none; display:flex; justify-content:flex-end; gap:10px; padding:14px 28px calc(14px + env(safe-area-inset-bottom)); border-top:1px solid #EEF0F3; background:#fff; }
+.prm-fs-foot .btn{ min-width:170px; height:46px; }
+/* Productos para elegir: foto, nombre, precio y palomita */
+.prm-pick-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:8px; }
+.prm-pick-lbl{ font-size:13.5px; font-weight:600; color:#374151; }
+.prm-pick-head small{ font-size:13px; color:#6B7280; }
+.prm-pick{ display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:8px; }
+.prm-pick-row{ display:flex; align-items:center; gap:10px; padding:8px 10px; border:1px solid #E5E7EB; border-radius:12px; background:#fff; cursor:pointer; text-align:left; font:inherit; color:#111827; -webkit-tap-highlight-color:transparent; }
+.prm-pick-row.on{ border-color:#1A73E8; background:#F5F9FF; }
+.prm-pick-img{ flex:none; width:42px; height:42px; border-radius:9px; background:#F1F3F5; overflow:hidden; display:flex; align-items:center; justify-content:center; color:#9CA3AF; }
+.prm-pick-img img{ width:100%; height:100%; object-fit:cover; }
+.prm-pick-img svg{ width:20px; height:20px; }
+.prm-pick-name{ flex:1; min-width:0; font-size:14.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.prm-pick-price{ flex:none; font-size:13.5px; color:#6B7280; font-variant-numeric:tabular-nums; }
+.prm-pick-chk{ flex:none; width:22px; height:22px; border-radius:50%; border:1.5px solid #D1D5DB; display:flex; align-items:center; justify-content:center; color:transparent; }
+.prm-pick-chk svg{ width:13px; height:13px; }
+.prm-pick-row.on .prm-pick-chk{ background:#1A73E8; border-color:#1A73E8; color:#fff; }
+/* Celular de la vista previa */
+.prm-phone{ width:340px; max-width:100%; flex:none; background:#111827; border-radius:40px; padding:10px; box-shadow:0 24px 50px -22px rgba(17,24,39,.45); }
+.prm-phone-in{ background:#fff; border-radius:31px; overflow:hidden; height:640px; }
+.prv{ height:100%; display:flex; flex-direction:column; position:relative; font-family:var(--sans, inherit); }
+.prv-top{ flex:none; display:flex; align-items:center; gap:9px; padding:26px 14px 12px; background:var(--pm); color:var(--po); }
+.prv-top b{ font-size:15px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.prv-logo{ flex:none; width:30px; height:30px; border-radius:50%; background:#fff; color:#111827; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; overflow:hidden; }
+.prv-logo img{ width:100%; height:100%; object-fit:cover; }
+.prv-banner{ flex:none; margin:12px 12px 4px; padding:12px; border-radius:14px; background:var(--ps); display:flex; align-items:center; gap:10px; }
+.prv-banner-ico{ flex:none; width:50px; height:50px; }
+.prv-banner-ico svg{ width:50px; height:50px; }
+.prv-banner-txt{ min-width:0; display:flex; flex-direction:column; gap:1px; }
+.prv-banner-txt small{ font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--pi); }
+.prv-banner-txt b{ font-size:15px; font-weight:800; color:#111827; line-height:1.2; }
+.prv-banner-txt span{ font-size:12px; color:#4B5563; }
+.prv-banner-txt em{ font-style:normal; font-size:11px; font-weight:600; color:var(--pi); margin-top:2px; }
+.prv-sec{ flex:none; padding:10px 14px 6px; font-size:14px; font-weight:800; color:#111827; }
+.prv-grid{ flex:1 1 auto; min-height:0; overflow-y:auto; scrollbar-width:none; display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:max-content; align-content:start; gap:8px; padding:0 12px 70px; }
+.prv-grid::-webkit-scrollbar{ display:none; }
+.prv-card{ border:1px solid #EEF0F3; border-radius:12px; overflow:hidden; background:#fff; box-shadow:0 1px 2px rgba(17,24,39,.04); }
+.prv-photo{ position:relative; aspect-ratio:4 / 3; background:#F1F3F5; display:flex; align-items:center; justify-content:center; color:#9CA3AF; }
+.prv-photo img{ width:100%; height:100%; object-fit:cover; }
+.prv-photo svg{ width:22px; height:22px; }
+.prv-tag{ position:absolute; top:6px; left:6px; background:#16C15B; color:#fff; font-size:10.5px; font-weight:800; border-radius:999px; padding:2px 7px; }
+.prv-name{ padding:6px 8px 0; font-size:11.5px; font-weight:600; color:#111827; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.prv-price{ padding:2px 8px 8px; font-size:12.5px; font-weight:700; color:var(--pi); font-variant-numeric:tabular-nums; }
+.prv-price s{ font-size:10.5px; font-weight:500; color:#9CA3AF; margin-left:2px; }
+.prv-empty{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; color:#9CA3AF; font-size:12.5px; padding:0 20px 70px; text-align:center; }
+.prv-empty svg{ width:26px; height:26px; }
+.prv-cart{ position:absolute; left:12px; right:12px; bottom:12px; height:42px; border-radius:12px; background:#111827; color:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:600; }
+.prv-cart span{ display:inline-flex; align-items:center; gap:7px; }
+.prv-cart svg{ width:16px; height:16px; }
+@media (max-width:899px){
+  .prm-fs-grid{ display:block; overflow-y:auto; }
+  .prm-fs-form{ overflow:visible; padding:18px var(--cel-side, 18px) 8px; }
+  .prm-fs-prev{ overflow:visible; border-left:0; border-top:1px solid #EEF0F3; padding:20px 16px 24px; }
+  .prm-fs-top{ padding-left:var(--cel-side, 18px); padding-right:var(--cel-side, 18px); }
+  .prm-fs-foot{ padding-left:var(--cel-side, 18px); padding-right:var(--cel-side, 18px); }
+  .prm-fs-foot .btn{ flex:1; min-width:0; }
+  .prm-pick{ grid-template-columns:1fr; }
+  .prm-phone{ width:300px; }
+  .prm-phone-in{ height:560px; }
+}
 .prm-two{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 @media (max-width:699px){
   .prm{ border:0; box-shadow:none; background:transparent; margin-top:0; }
@@ -17597,36 +17667,98 @@ function promoFormPaint(){
   const p = promoDraft, o = PROMO_TIPOS[p.type];
   const conProd = p.type === '2x1' || p.type === 'productos';
   const prods = DB.getProducts().filter(x => x && !x.demo);
+  const up = 'promoPrevPaint()';
   openModal(`
-    <h3 class="sheet-title">${o.t}</h3>
-    <p class="sheet-text">${o.d}</p>
-    <div class="field"><label for="prmName">Nombre de la promoción</label>
-      <input id="prmName" type="text" maxlength="60" placeholder="${escapeHtml(o.t)}" value="${escapeHtml(p.name || '')}" oninput="promoDraft.name=this.value"></div>
-    ${p.type === '2x1' ? `<div class="field"><label>Tipo</label><div class="prm-seg">
-      ${['2x1', '3x2'].map(m => `<button type="button" class="${p.mode === m ? 'on' : ''}" onclick="promoDraft.mode='${m}'; promoFormPaint();">${m}</button>`).join('')}</div>
-      <small class="field-hint">${p.mode === '3x2' ? 'El cliente lleva 3 y paga 2.' : 'El cliente lleva 2 y paga 1.'}</small></div>` : ''}
-    ${p.type === 'valor' ? `<div class="field"><label for="prmVal">Descuento ($)</label><input id="prmVal" type="number" inputmode="decimal" min="1" placeholder="50" value="${escapeHtml(String(p.value))}" oninput="promoDraft.value=this.value"></div>` : ''}
-    ${(p.type === 'tienda' || p.type === 'productos') ? `<div class="field"><label for="prmVal">Descuento (%)</label><input id="prmVal" type="number" inputmode="numeric" min="1" max="100" placeholder="10" value="${escapeHtml(String(p.value))}" oninput="promoDraft.value=this.value"></div>` : ''}
-    ${(p.type === 'valor' || p.type === 'tienda') ? `<div class="field"><label for="prmMin">Compra mínima ($, opcional)</label><input id="prmMin" type="number" inputmode="decimal" min="0" placeholder="0" value="${escapeHtml(String(p.min || ''))}" oninput="promoDraft.min=this.value"></div>` : ''}
-    ${conProd ? `<div class="field"><label>Productos (${p.productIds.length} elegidos)</label>
-      ${prods.length ? `<div class="prm-prods">${prods.map(x => `<label class="prm-prod"><input type="checkbox" ${p.productIds.indexOf(x.id) >= 0 ? 'checked' : ''} onchange="promoProd('${x.id}', this.checked)"><span>${escapeHtml(x.name)}</span><small>${formatMoney(x.price)}</small></label>`).join('')}</div>`
-        : `<small class="field-hint">Todavía no tienes productos. Agrégalos en Inventario.</small>`}</div>` : ''}
-    <div class="prm-two">
-      <div class="field"><label for="prmIni">Empieza</label><input id="prmIni" type="date" value="${p.start || ''}" onchange="promoDraft.start=this.value"></div>
-      <div class="field"><label for="prmFin">Termina (opcional)</label><input id="prmFin" type="date" value="${p.end || ''}" onchange="promoDraft.end=this.value"></div>
+    <div class="prm-fs-top">
+      <button type="button" class="prm-fs-back" aria-label="Regresar" onclick="closeModal()">${icon('chevronLeft')}</button>
+      <div class="prm-fs-tit"><h2 class="sheet-title">${o.t}</h2><p>${o.d}</p></div>
     </div>
-    <div class="sheet-actions">
-      <button class="btn ghost block" onclick="closeModal()">Cancelar</button>
-      <button class="btn block ${p.id ? 'white' : 'vp-azul'}" onclick="promoGuardar()">${p.id ? 'Guardar cambios' : 'Crear promoción'}</button>
+    <div class="prm-fs-grid">
+      <div class="prm-fs-form">
+        <div class="field"><label for="prmName">Nombre de la promoción</label>
+          <input id="prmName" type="text" maxlength="60" placeholder="${escapeHtml(o.t)}" value="${escapeHtml(p.name || '')}" oninput="promoDraft.name=this.value; ${up}"></div>
+        ${p.type === '2x1' ? `<div class="field"><label>Tipo</label><div class="prm-seg">
+          ${['2x1', '3x2'].map(m => `<button type="button" class="${p.mode === m ? 'on' : ''}" onclick="promoDraft.mode='${m}'; promoFormPaint();">${m}</button>`).join('')}</div>
+          <small class="field-hint">${p.mode === '3x2' ? 'El cliente lleva 3 y paga 2.' : 'El cliente lleva 2 y paga 1.'}</small></div>` : ''}
+        ${p.type === 'valor' ? `<div class="field"><label for="prmVal">Descuento ($)</label><input id="prmVal" type="number" inputmode="decimal" min="1" placeholder="50" value="${escapeHtml(String(p.value))}" oninput="promoDraft.value=this.value; ${up}"></div>` : ''}
+        ${(p.type === 'tienda' || p.type === 'productos') ? `<div class="field"><label for="prmVal">Descuento (%)</label><input id="prmVal" type="number" inputmode="numeric" min="1" max="100" placeholder="10" value="${escapeHtml(String(p.value))}" oninput="promoDraft.value=this.value; ${up}"></div>` : ''}
+        ${(p.type === 'valor' || p.type === 'tienda') ? `<div class="field"><label for="prmMin">Compra mínima ($, opcional)</label><input id="prmMin" type="number" inputmode="decimal" min="0" placeholder="0" value="${escapeHtml(String(p.min || ''))}" oninput="promoDraft.min=this.value; ${up}"></div>` : ''}
+        <div class="prm-two">
+          <div class="field"><label for="prmIni">Empieza</label><input id="prmIni" type="date" value="${p.start || ''}" onchange="promoDraft.start=this.value; ${up}"></div>
+          <div class="field"><label for="prmFin">Termina (opcional)</label><input id="prmFin" type="date" value="${p.end || ''}" onchange="promoDraft.end=this.value; ${up}"></div>
+        </div>
+        ${conProd ? `<div class="field prm-pick-field"><div class="prm-pick-head"><span class="prm-pick-lbl">Productos</span><small id="prmPickN">${p.productIds.length} elegido${p.productIds.length === 1 ? '' : 's'}</small></div>
+          ${prods.length ? `<div class="prm-pick" data-keep-scroll="prm-pick">${prods.map(x => {
+            const on = p.productIds.indexOf(x.id) >= 0;
+            return `<button type="button" class="prm-pick-row ${on ? 'on' : ''}" data-id="${escapeHtml(x.id)}" onclick="promoProd(this.dataset.id)">
+              <span class="prm-pick-img">${x.image ? `<img src="${escapeHtml(vpThumb(x.image))}" alt="" loading="lazy" decoding="async">` : icon('plate')}</span>
+              <span class="prm-pick-name">${escapeHtml(x.name)}</span>
+              <span class="prm-pick-price">${formatMoney(x.price)}</span>
+              <span class="prm-pick-chk">${icon('check')}</span>
+            </button>`; }).join('')}</div>`
+            : `<small class="field-hint">Todavía no tienes productos. Agrégalos en Inventario.</small>`}</div>` : ''}
+      </div>
+      <aside class="prm-fs-prev">
+        <div class="prm-fs-prev-lbl">Así lo verán tus clientes en tu Tienda digital</div>
+        <div class="prm-phone"><div class="prm-phone-in" id="prmPrev">${promoPrevHTML()}</div></div>
+      </aside>
     </div>
-  `, { dismissible:true });
+    <div class="prm-fs-foot">
+      <button class="btn white" onclick="closeModal()">Cancelar</button>
+      <button class="btn ${p.id ? 'white' : 'vp-azul'}" onclick="promoGuardar()">${p.id ? 'Guardar cambios' : 'Crear promoción'}</button>
+    </div>
+  `, { dismissible:true, grip:false, sheetClass:'prm-fs' });
 }
-function promoProd(id, on){
+/* Vista previa: la Tienda digital del cliente con su color, el aviso de la promo y los productos con el descuento */
+function promoPrevHTML(){
+  const p = promoDraft; if(!p) return '';
+  const cfg = mdCfg(), pal = mdPalette(mdValidColor(cfg.color) || MD_DEFAULT_COLOR);
+  const b = ((currentUser() || {}).business) || {};
+  const negocio = b.name || 'Tu negocio';
+  const todos = DB.getProducts().filter(x => x && !x.demo && x.active !== false);
+  const v = Number(p.value) || 0, min = Number(p.min) > 0 ? Number(p.min) : 0;
+  const conProd = p.type === '2x1' || p.type === 'productos';
+  let lista = conProd ? todos.filter(x => p.productIds.indexOf(x.id) >= 0) : todos;
+  lista = lista.slice(0, 6);
+  let titulo, sub;
+  if(p.type === '2x1'){ const m = p.mode || '2x1'; titulo = m + ' en productos seleccionados'; sub = m === '3x2' ? 'Lleva 3 y paga solo 2.' : 'Lleva 2 y paga solo 1.'; }
+  else if(p.type === 'valor'){ titulo = (v ? formatMoney(v) : '$—') + ' de descuento'; sub = min ? 'En compras desde ' + formatMoney(min) + '.' : 'En tu compra.'; }
+  else if(p.type === 'tienda'){ titulo = (v || '—') + '% de descuento en todo'; sub = min ? 'En compras desde ' + formatMoney(min) + '.' : 'En toda la tienda.'; }
+  else { titulo = (v || '—') + '% de descuento'; sub = 'En productos seleccionados.'; }
+  const nombre = String(p.name || '').trim();
+  const vig = p.end ? 'Válida hasta el ' + promoFecha(p.end) : (p.start && p.start > promoHoy() ? 'Empieza el ' + promoFecha(p.start) : 'Por tiempo limitado');
+  const tag = p.type === '2x1' ? (p.mode || '2x1') : (p.type === 'valor' ? '' : (v ? '-' + v + '%' : ''));
+  const conPrecio = p.type === 'tienda' || p.type === 'productos';
+  const cards = lista.map(x => {
+    const precio = Number(x.price) || 0;
+    const nuevo = conPrecio && v > 0 && v <= 100 ? precio * (1 - v / 100) : null;
+    return `<div class="prv-card">
+      <div class="prv-photo">${x.image ? `<img src="${escapeHtml(vpThumb(x.image))}" alt="" loading="lazy" decoding="async">` : icon('plate')}${tag ? `<span class="prv-tag">${escapeHtml(tag)}</span>` : ''}</div>
+      <div class="prv-name">${escapeHtml(x.name)}</div>
+      <div class="prv-price">${nuevo !== null ? `${formatMoney(nuevo)} <s>${formatMoney(precio)}</s>` : formatMoney(precio)}</div>
+    </div>`;
+  }).join('');
+  const vacio = conProd ? 'Elige productos para verlos aquí' : 'Agrega productos en Inventario';
+  return `<div class="prv" style="--pm:${pal.main}; --ps:${pal.soft}; --pi:${pal.ink}; --po:${pal.on};">
+    <div class="prv-top"><span class="prv-logo">${b.logo ? `<img src="${escapeHtml(b.logo)}" alt="">` : escapeHtml(negocio.trim().charAt(0).toUpperCase() || 'V')}</span><b>${escapeHtml(negocio)}</b></div>
+    <div class="prv-banner">
+      <span class="prv-banner-ico">${promoArt(p.type)}</span>
+      <span class="prv-banner-txt">${nombre ? `<small>${escapeHtml(nombre)}</small>` : ''}<b>${escapeHtml(titulo)}</b><span>${escapeHtml(sub)}</span><em>${escapeHtml(vig)}</em></span>
+    </div>
+    <div class="prv-sec">${conProd ? 'En promoción' : 'Productos'}</div>
+    ${cards ? `<div class="prv-grid">${cards}</div>` : `<div class="prv-empty">${icon('tag')}<span>${vacio}</span></div>`}
+    <div class="prv-cart"><span>${icon('cart')} Ver pedido</span></div>
+  </div>`;
+}
+function promoPrevPaint(){ const el = document.getElementById('prmPrev'); if(el) el.innerHTML = promoPrevHTML(); }
+function promoProd(id){
   const a = promoDraft.productIds;
   const i = a.indexOf(id);
-  if(on && i < 0) a.push(id); else if(!on && i >= 0) a.splice(i, 1);
-  const lb = document.querySelector('.prm-prods'); const f = lb && lb.closest('.field');
-  const t = f && f.querySelector('label'); if(t) t.textContent = 'Productos (' + a.length + ' elegidos)';
+  if(i < 0) a.push(id); else a.splice(i, 1);
+  const row = document.querySelector('.prm-pick-row[data-id="' + CSS.escape(id) + '"]');
+  if(row) row.classList.toggle('on', i < 0);
+  const n = document.getElementById('prmPickN'); if(n) n.textContent = a.length + ' elegido' + (a.length === 1 ? '' : 's');
+  promoPrevPaint();
 }
 function promoGuardar(){
   const p = promoDraft; if(!p) return;
