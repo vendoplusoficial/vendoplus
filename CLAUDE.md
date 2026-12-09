@@ -1,5 +1,12 @@
 # Notas para Claude (VendoPlus)
 
+## PROMOCIONES Y CLIENTES (9 dic 2026, lo último)
+- **Sin "¡Nuevo!"** en la tarjeta de Promo 2x1 y 3x2 (se borró `nuevo` y `.prm-badge`).
+- **Crear / editar promoción en PC: solo se desliza la lista de productos** (`.prm-pf .prm-pick-field > .prm-pick`);
+  nombre, tipo, fechas, buscador y botones se quedan quietos.
+- **Clientes en PC**: el renglón (`.cust-row`) no usa las columnas del Historial: nombre a lo ancho y
+  "Al corriente / Debe / A favor" pegado a la DERECHA (antes quedaba a media pantalla).
+
 ## FIADO / ABONOS (9 dic 2026, lo último)
 - **Sin barra gris abajo en iPhone en TODAS las hojas a pantalla completa del celular**: el fondo oscuro
   (`::before` de `.modal-overlay`) va `display:none` si la hoja no es `.modal-card` ni `.vp-media`.
@@ -23,6 +30,9 @@
 - "Llevar el conteo de existencias" y "Vender por tamaño" siguen largos con su apagador (`.pf-opt-row`).
 
 ## SIN EJEMPLOS EN LAS CASILLAS (9 dic 2026, lo último)
+- **Casillas de LETRAS = el nombre de la casilla en gris** (9 dic, después; lo pidió el usuario): donde iba
+  "Ej. …" ahora va lo que es, sin ejemplo: "Nombre del producto", "Descripción", "Nombre de la categoría",
+  "Nota", "Proveedor", "Correo electrónico"… (sale de su `<label>`). Nunca ejemplos.
 - El usuario pidió quitar TODOS los ejemplos de las casillas en toda la app (PC, celular, Tienda digital,
   Comandas, Apps, escáner IA, robot): nada de "Ej. …", nombres, teléfonos, correos, direcciones, RFC,
   IP ni números de muestra ("0", "0.00", "$0.00"…). Se borró `sizePlaceholder`. Solo quedan los

@@ -719,7 +719,7 @@ window.VPComandas = (() => {
           <div class="usd-card">
             <div class="uf-f">
               <label class="uf-l" for="cmName">Nombre completo</label>
-              <input id="cmName" class="uf-box" type="text" maxlength="40" autocomplete="off" value="${escapeHtml(f.name)}" oninput="VPComandas.campo('name', this.value)">
+              <input id="cmName" placeholder="Nombre completo" class="uf-box" type="text" maxlength="40" autocomplete="off" value="${escapeHtml(f.name)}" oninput="VPComandas.campo('name', this.value)">
             </div>
             ${conCargo ? `<div class="uf-f">
               <span class="uf-l">Cargo</span>
@@ -2188,7 +2188,7 @@ window.VPComandas = (() => {
       <p class="sheet-text">Así te verán tus compañeros en las mesas y en cocina.</p>
       <div class="field">
         <label for="cmMiNombre">Nombre</label>
-        <input id="cmMiNombre" type="text" maxlength="40" value="${escapeHtml(u.name)}" autocomplete="off">
+        <input id="cmMiNombre" placeholder="Nombre" type="text" maxlength="40" value="${escapeHtml(u.name)}" autocomplete="off">
       </div>
       <div class="sheet-actions">
         <button class="btn ghost block" onclick="VPComandas.perfil()">Cancelar</button>

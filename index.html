@@ -789,6 +789,10 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     .sr-col span{ font-size:13.5px; font-weight:600; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .sr-col small{ font-size:12px; font-weight:500; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     #view .sale-row-right{ flex:0 0 auto; min-width:110px; }
+    /* Clientes: sin columnas; el nombre ocupa todo y "Al corriente / Debe" va a la derecha */
+    #view .cust-row .sale-row-main{ flex:1 1 auto; }
+    #view .cust-row .sale-row-main .sale-row-meta{ display:block; }
+    #view .cust-row .sale-row-right{ margin-left:auto; display:flex; flex-direction:column; align-items:flex-end; }
   }
   .sale-row-num{ font-size:13.5px; font-weight:800; color:var(--ink); }
   .sale-row-meta{ font-size:11.5px; color:var(--ink-soft); margin-top:2px; font-weight:600; }
@@ -6328,7 +6332,6 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 .prm-card-top{ display:flex; align-items:flex-start; justify-content:space-between; }
 .prm-art{ width:76px; height:76px; display:flex; align-items:center; justify-content:center; margin:-4px 0 0 -6px; }
 .prm-art svg{ width:76px; height:76px; }
-.prm-badge{ background:#FFF3E0; color:#B45309; font-size:12px; font-weight:700; border-radius:999px; padding:4px 10px; }
 .prm-card h3{ margin:16px 0 6px; font-size:18px; font-weight:700; color:#111827; }
 .prm-card p{ margin:0 0 16px; font-size:14px; line-height:1.45; color:#4B5563; flex:1; }
 .btn.prm-go{ height:44px; border-radius:10px; font-size:14.5px; }
@@ -6409,6 +6412,13 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 .vp-pf .field .prm-pick-search input{ flex:1; min-width:0; height:42px !important; border:0 !important; padding:0 !important; background:transparent !important; box-shadow:none !important; font:500 15px var(--sans, inherit) !important; }
 .vp-pf .prm-pick-search:focus-within{ border-color:#D1D5DB; }
 .prm-pick{ display:flex; flex-direction:column; }
+/* PC: en Crear / editar promoción solo se desliza la lista de productos; campos y botones quietos */
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
+  .prm-pf .pfpc-right:has(.prm-pick-field){ overflow:hidden; }
+  .prm-pf .pfpc-right > .prm-pick-field{ flex:1 1 auto; min-height:120px; display:flex; flex-direction:column; margin-bottom:0 !important; }
+  .prm-pf .prm-pick-field > *{ flex-shrink:0; }
+  .prm-pf .prm-pick-field > .prm-pick{ flex:1 1 auto; min-height:0; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#D7DBE0 transparent; overscroll-behavior:contain; }
+}
 .prm-pick-row{ display:flex; align-items:center; gap:12px; padding:10px 2px; border:0; border-top:1px solid #F1F3F5; background:none; cursor:pointer; text-align:left; font:inherit; color:var(--vp-navy, #111827); -webkit-tap-highlight-color:transparent; width:100%; }
 .prm-pick-row:first-child{ border-top:0; }
 .prm-pick-row[hidden], .prm-pick-none[hidden]{ display:none; }
@@ -9949,7 +9959,7 @@ function renderHome(){
     <div class="section-title">Pendientes <span class="title-count" id="todoCount">${DB.getTodos().filter(t => !t.done).length} por hacer</span></div>
     <div class="todo-card">
       <div class="todo-add">
-        <input id="todoInput" type="text" maxlength="80"
+        <input id="todoInput" type="text" maxlength="80" placeholder="Pendiente"
                onkeydown="if(event.key === 'Enter'){ event.preventDefault(); addTodo(); }">
         <button onclick="addTodo()" aria-label="Agregar pendiente">${icon('plus')}</button>
       </div>
@@ -10076,7 +10086,7 @@ function editTodo(id){
     <h3 class="sheet-title">Editar pendiente</h3>
     <div class="field">
       <label>¿Qué tienes que hacer?</label>
-      <input id="todoEdit" type="text" maxlength="80" value="${escapeHtml(t.text)}"
+      <input placeholder="¿Qué tienes que hacer?" id="todoEdit" type="text" maxlength="80" value="${escapeHtml(t.text)}"
              onkeydown="if(event.key === 'Enter'){ event.preventDefault(); saveTodoEdit('${t.id}'); }">
     </div>
     <div class="sheet-actions">
@@ -10944,7 +10954,7 @@ function cartSheetHTML(step){
         <div class="p2-nfc">
           <div class="p2-nfc-folio">
             <label for="payRef">Número de autorización <span>(opcional)</span></label>
-            <input id="payRef" type="text" maxlength="40" value="${escapeHtml(checkout.ref)}" oninput="checkout.ref=this.value">
+            <input id="payRef" placeholder="Número de autorización" type="text" maxlength="40" value="${escapeHtml(checkout.ref)}" oninput="checkout.ref=this.value">
           </div>
           <span class="p2-nfc-sep" aria-hidden="true"></span>
           <div class="p2-nfc-cobro">
@@ -10956,7 +10966,7 @@ function cartSheetHTML(step){
       payBody = `
         <div class="field">
           <label for="payRef">${pm === 'tarjeta' ? 'Número de autorización' : 'Referencia de la transferencia'} (opcional)</label>
-          <input id="payRef" type="text" maxlength="40" value="${escapeHtml(checkout.ref)}" oninput="checkout.ref=this.value">
+          <input id="payRef" placeholder="Número de autorización" type="text" maxlength="40" value="${escapeHtml(checkout.ref)}" oninput="checkout.ref=this.value">
         </div>`;
     }else if(pm === 'credito'){
       const bal = cust && typeof customerBalance === 'function' ? customerBalance(cust.id) : 0;
@@ -11251,7 +11261,7 @@ function openLineEditor(i){
       </div>` : ''}
     <div class="field">
       <label for="leNote">Nota (opcional)</label>
-      <input id="leNote" type="text" maxlength="120" value="${escapeHtml(c.note || '')}">
+      <input id="leNote" placeholder="Nota" type="text" maxlength="120" value="${escapeHtml(c.note || '')}">
     </div>
     <div class="qp-total" id="leTotal"></div>
     <div class="sheet-actions">
@@ -13435,7 +13445,7 @@ function printerBoxHTML(){
 
       ${cfg.conn === 'wifi' ? `
         <div class="pr-wifi">
-          <input id="prHost" type="text" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false"
+          <input id="prHost" placeholder="IP de la impresora" type="text" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false"
                  aria-label="IP de la impresora" value="${escapeHtml(cfg.host || '')}">
           <input id="prPort" type="number" inputmode="numeric" placeholder="9100" aria-label="Puerto" value="${Number(cfg.port) || 9100}">
         </div>` : ''}
@@ -13903,7 +13913,7 @@ function sendTicketWhatsApp(id){
   /* En celular se elige el chat en el menú de compartir: no hace falta pedir el número */
   if(known || tkMobileShare()){ go(known); return; }
   askConfirm({ title:'Mandar ticket por WhatsApp', text:'Escribe el WhatsApp del cliente, o déjalo vacío para elegir el chat en WhatsApp. Se copiará la imagen del ticket para que la pegues en el chat.', ok:'Abrir WhatsApp', icon:icon('whatsapp'),
-    extraHTML:`<div class="field"><input id="waTicketTel" type="tel" inputmode="numeric" maxlength="16"></div>` },
+    extraHTML:`<div class="field"><input id="waTicketTel" type="tel" placeholder="WhatsApp del cliente" inputmode="numeric" maxlength="16"></div>` },
     card => go((card.querySelector('#waTicketTel') || {}).value));
 }
 function afterSaleClosed(saleId){
@@ -15543,12 +15553,12 @@ function openStockForm(productId, mode){
         </div>
         <div class="field">
           <label for="sfSupplier">Proveedor (opcional)</label>
-          <input id="sfSupplier" type="text" maxlength="60">
+          <input id="sfSupplier" placeholder="Proveedor" type="text" maxlength="60">
         </div>
       </div>` : `
       <div class="field">
         <label for="sfNote">Nota (opcional)</label>
-        <input id="sfNote" type="text" maxlength="80">
+        <input id="sfNote" placeholder="Nota" type="text" maxlength="80">
       </div>`}
     <div class="qp-total" id="sfPreview"><span>Quedará en</span><b>${fmtStock(p, st.stock)}</b></div>
     <div class="field" style="margin-top:14px;">
@@ -15807,7 +15817,7 @@ function openCategoryForm(categoryId, desdeInv){
     </div>
     <div class="field">
       <label>Nombre</label>
-      <input id="cfName" type="text" value="${editing ? escapeHtml(editing.name) : ''}">
+      <input placeholder="Nombre de la categoría" id="cfName" type="text" value="${editing ? escapeHtml(editing.name) : ''}">
     </div>
     <div class="field">
       <label>Color</label>
@@ -16171,7 +16181,7 @@ function pmModsAgregarHTML(){
   const cuerpo = pmModsTab === 'opc' ? `
       <div class="pme-h"><div><h4>Opciones para elegir</h4><p>El cliente escoge UNA. Escribe la opción y, si cuesta más, cuánto se suma.</p></div></div>
       <label class="pme-lbl" for="pmOpcN">Opción</label>
-      <div class="pme-row"><input id="pmOpcN" class="pme-in" type="text" maxlength="40" onkeydown="if(event.key==='Enter'){ event.preventDefault(); pmOpcAgregar(); }">
+      <div class="pme-row"><input id="pmOpcN" placeholder="Opción" class="pme-in" type="text" maxlength="40" onkeydown="if(event.key==='Enter'){ event.preventDefault(); pmOpcAgregar(); }">
         <label class="pme-money"><span>+$</span><input id="pmOpcP" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0.00" onkeydown="if(event.key==='Enter'){ event.preventDefault(); pmOpcAgregar(); }"></label></div>
       <button type="button" class="btn white pme-opc-add" onclick="pmOpcAgregar()">${icon('plus')} Agregar opción</button>`
     : `
@@ -16260,7 +16270,7 @@ function openProductForm(productId){
     </div>
     <div class="field" id="pfNameField">
       <label>Nombre</label>
-      <input id="pfName" type="text" value="${editing ? escapeHtml(editing.name) : ''}">
+      <input id="pfName" type="text" placeholder="Nombre del producto" value="${editing ? escapeHtml(editing.name) : ''}">
     </div>
     <div class="field" id="pfPriceField" style="display:${sizesOn ? 'none' : 'block'};">
       <label id="pfPriceLabel">${priceFieldLabel('venta', sizesOn, sizeUnit)}</label>
@@ -16297,7 +16307,7 @@ function openProductForm(productId){
     <div class="field" id="pfSkuField">
       <label for="pfSku">Código de barras o clave (opcional)</label>
       <div class="sku-row">
-        <input id="pfSku" type="text" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" value="${editing && editing.sku ? escapeHtml(editing.sku) : ''}" onkeydown="if(event.key==='Enter'){ event.preventDefault(); }">
+        <input id="pfSku" placeholder="Código de barras o clave" type="text" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" value="${editing && editing.sku ? escapeHtml(editing.sku) : ''}" onkeydown="if(event.key==='Enter'){ event.preventDefault(); }">
         <button type="button" class="icon-btn" onclick="scanIntoField('pfSku')" title="Escanear con la cámara" aria-label="Escanear con la cámara">${icon('barcode')}</button>
       </div>
     </div>
@@ -17404,7 +17414,7 @@ function authEmailHTML(){
 
       <div class="field" style="margin-bottom:10px;">
         <label for="authEmail">Correo electrónico</label>
-        <input id="authEmail" class="email-input" type="email" inputmode="email" autocomplete="${isLogin ? 'username' : 'email'}"
+        <input id="authEmail" placeholder="Correo electrónico" class="email-input" type="email" inputmode="email" autocomplete="${isLogin ? 'username' : 'email'}"
                autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="120"
                value="${escapeHtml(authState.email)}"
                oninput="onAuthEmailInput(this)" onkeydown="authFieldEnter(event)">
@@ -17702,11 +17712,11 @@ function authNameHTML(){
 
       <div class="field">
         <label for="regName">Tu nombre</label>
-        <input id="regName" type="text" autocomplete="name" oninput="refreshNameBtn()">
+        <input id="regName" placeholder="Tu nombre" type="text" autocomplete="name" oninput="refreshNameBtn()">
       </div>
       <div class="field">
         <label for="regBiz">Nombre de tu negocio</label>
-        <input id="regBiz" type="text" maxlength="60" oninput="authShopPaint(); refreshNameBtn()">
+        <input id="regBiz" placeholder="Nombre de tu negocio" type="text" maxlength="60" oninput="authShopPaint(); refreshNameBtn()">
       </div>
 
       <div class="auth-actions">
@@ -18098,7 +18108,7 @@ EXTRA_VIEWS.profile = renderProfile;
 let promoTab = 'crear';
 let promoDraft = null;
 const PROMO_TIPOS = {
-  '2x1':     { t:'Promo 2x1 y 3x2', d:'Ofrece 2x1 o 3x2 en tus productos favoritos. La promo que más le gusta a los clientes.', nuevo:true },
+  '2x1':     { t:'Promo 2x1 y 3x2', d:'Ofrece 2x1 o 3x2 en tus productos favoritos. La promo que más le gusta a los clientes.' },
   valor:     { t:'Descuento en dinero', d:'Un descuento de un monto fijo, por ejemplo $50 menos en compras desde $300.' },
   tienda:    { t:'Descuento en todo', d:'Un porcentaje de descuento en toda tu tienda. Ideal para atraer más clientes.' },
   productos: { t:'Descuento en productos', d:'Un porcentaje de descuento solo en los productos que tú elijas.' }
@@ -18157,7 +18167,7 @@ function renderPromos(){
       <div class="prm-grid">${Object.keys(PROMO_TIPOS).map(k => {
         const o = PROMO_TIPOS[k];
         return `<div class="prm-card">
-          <div class="prm-card-top"><span class="prm-art">${promoArt(k)}</span>${o.nuevo ? '<span class="prm-badge">¡Nuevo!</span>' : ''}</div>
+          <div class="prm-card-top"><span class="prm-art">${promoArt(k)}</span></div>
           <h3>${o.t}</h3>
           <p>${o.d}</p>
           <button type="button" class="btn vp-azul block prm-go" onclick="openPromoForm('${k}')">Elige esta promoción</button>
@@ -18239,7 +18249,7 @@ function promoFormPaint(){
   const save = `<button type="button" class="vp-save ${p.id ? 'is-edit' : ''}" onclick="promoGuardar()">${p.id ? 'Guardar cambios' : (ICONS.vpPlus || '') + '<i></i><span>Crear promoción</span>'}</button>`;
   const campos = `
     <div class="field"><label for="prmName">Nombre de la promoción</label>
-      <input id="prmName" type="text" maxlength="60" value="${escapeHtml(p.name || '')}" oninput="promoDraft.name=this.value; ${up}"></div>
+      <input id="prmName" placeholder="Nombre de la promoción" type="text" maxlength="60" value="${escapeHtml(p.name || '')}" oninput="promoDraft.name=this.value; ${up}"></div>
     ${p.type === '2x1' ? `<div class="field"><label>Tipo</label><div class="prm-seg">
       ${['2x1', '3x2'].map(m => `<button type="button" class="${p.mode === m ? 'on' : ''}" role="radio" aria-checked="${p.mode === m}" onclick="promoDraft.mode='${m}'; promoFormPaint();"><span class="prm-seg-dot" aria-hidden="true"></span>${m}</button>`).join('')}</div>
       <div class="field-hint">${p.mode === '3x2' ? 'El cliente lleva 3 y paga 2.' : 'El cliente lleva 2 y paga 1.'}</div></div>` : ''}
@@ -18374,11 +18384,11 @@ function openEditProfile(){
 
     <div class="field">
       <label for="epName">Tu nombre</label>
-      <input id="epName" type="text" value="${escapeHtml(u.name || '')}">
+      <input id="epName" placeholder="Tu nombre" type="text" value="${escapeHtml(u.name || '')}">
     </div>
     <div class="field">
       <label>Correo de acceso</label>
-      <input type="text" value="${escapeHtml(accountContact(u))}" disabled style="background:var(--surface-alt); color:var(--ink-soft);">
+      <input placeholder="Correo de acceso" type="text" value="${escapeHtml(accountContact(u))}" disabled style="background:var(--surface-alt); color:var(--ink-soft);">
       <div class="field-hint" style="color:var(--ink-soft);">${AUTH_MODE.cloud ? 'Tu contraseña la cambias en Seguridad.' : 'Para cambiarlo, entra a Seguridad.'}</div>
     </div>
 
@@ -18691,7 +18701,7 @@ function renderHorario(){
       <div class="hrs-col">
         <div class="prm-label">Agregar un día festivo</div>
         <div class="hrs-form hrs-form-row">
-          <div class="field"><label for="hfNom">Nombre</label><input id="hfNom" type="text" maxlength="40"></div>
+          <div class="field"><label for="hfNom">Nombre</label><input id="hfNom" placeholder="Nombre" type="text" maxlength="40"></div>
           <div class="field"><label for="hfFecha">Fecha</label><input id="hfFecha" type="date"></div>
           <button type="button" class="btn primary" onclick="bizFestivoAgregar()">${icon('plus')} Agregar</button>
         </div>
@@ -18719,7 +18729,7 @@ function renderHorario(){
             <div class="field"><label for="hrsDe">Desde</label><input id="hrsDe" type="date" min="${hoy}" value="${hoy}"></div>
             <div class="field"><label for="hrsA">Hasta <span class="hrs-opc">(opcional)</span></label><input id="hrsA" type="date" min="${hoy}"></div>
           </div>
-          <div class="field"><label for="hrsPor">Motivo <span class="hrs-opc">(opcional)</span></label><input id="hrsPor" type="text" maxlength="60"></div>
+          <div class="field"><label for="hrsPor">Motivo <span class="hrs-opc">(opcional)</span></label><input id="hrsPor" placeholder="Motivo" type="text" maxlength="60"></div>
           <button type="button" class="btn primary block" onclick="bizCierreAgregar()">${icon('plus')} Agregar cierre</button>
         </div>
         <div class="hrs-lbl-row"><div class="prm-label">Próximos cierres</div></div>
@@ -18843,7 +18853,7 @@ function openBusinessForm(){
     <h3 class="sheet-title">Información de mi negocio</h3>
     <div class="field">
       <label for="bizName">Nombre del negocio</label>
-      <input id="bizName" type="text" value="${escapeHtml(b.name || '')}">
+      <input id="bizName" placeholder="Nombre del negocio" type="text" value="${escapeHtml(b.name || '')}">
     </div>
     <div class="field">
       <label for="bizType">Giro</label>
@@ -18854,7 +18864,7 @@ function openBusinessForm(){
     </div>
     <div class="field">
       <label for="bizAddress">Dirección</label>
-      <input id="bizAddress" type="text" value="${escapeHtml(b.address || '')}">
+      <input id="bizAddress" placeholder="Dirección" type="text" value="${escapeHtml(b.address || '')}">
     </div>
     <div class="sheet-actions">
       <button class="btn ghost block" onclick="closeModal()">Cancelar</button>
@@ -18988,7 +18998,7 @@ function printSettingsHTML(){
 
     <div class="field">
       <label>Mensaje al final del ticket</label>
-      <input type="text" maxlength="60" value="${escapeHtml(p.footer || '')}"
+      <input placeholder="Mensaje al final del ticket" type="text" maxlength="60" value="${escapeHtml(p.footer || '')}"
              oninput="setPrintPref('footer', this.value)">
     </div>
 
@@ -19094,7 +19104,7 @@ function openChangeEmail(){
     <p class="sheet-text">Este será tu correo para entrar a ${APP_NAME} y para recuperar los NIP de tu equipo.</p>
     <div class="field" id="neField">
       <label for="neEmail">Correo electrónico</label>
-      <input id="neEmail" class="email-input" type="email" inputmode="email" autocomplete="email" autocapitalize="none"
+      <input id="neEmail" placeholder="Correo electrónico" class="email-input" type="email" inputmode="email" autocomplete="email" autocapitalize="none"
              spellcheck="false" maxlength="120" value="${escapeHtml(accountEmail())}"
              onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveNewEmail(); }">
     </div>
@@ -19764,7 +19774,7 @@ function openUserForm(seguir){
       <div class="usd-card">
         <div class="uf-f">
           <label class="uf-l" for="nuName">Nombre completo</label>
-          <input id="nuName" class="uf-box" type="text" maxlength="40" autocomplete="off" value="${escapeHtml(d.name)}" oninput="nuDraft.name=this.value">
+          <input id="nuName" placeholder="Nombre completo" class="uf-box" type="text" maxlength="40" autocomplete="off" value="${escapeHtml(d.name)}" oninput="nuDraft.name=this.value">
         </div>
         ${conAreas ? `<div class="uf-f">
           <span class="uf-l">Área</span>
@@ -19998,7 +20008,7 @@ function openUserDetail(id){
       <div class="usd-card">
         <div class="field">
           <label for="udName">Nombre</label>
-          <input id="udName" type="text" value="${escapeHtml(usdDraft.name)}">
+          <input id="udName" placeholder="Nombre" type="text" value="${escapeHtml(usdDraft.name)}">
         </div>
         <div class="field">
           <label for="udRole">Tipo de usuario</label>
@@ -22023,7 +22033,7 @@ openProductForm = function(productId){
   nameField.insertAdjacentHTML('afterend', `
     <div class="field" id="pfDescField">
       <label for="pfDesc">Descripción breve del producto (opcional)</label>
-      <textarea id="pfDesc" class="md-textarea" maxlength="200" rows="2">${escapeHtml((p && p.description) || '')}</textarea>
+      <textarea id="pfDesc" placeholder="Descripción" class="md-textarea" maxlength="200" rows="2">${escapeHtml((p && p.description) || '')}</textarea>
     </div>`);
 };
 const _mdToggleSizeFields = toggleSizeFields;
@@ -22393,7 +22403,7 @@ function dmProductHTML(){
     ${dmModsHTML(p)}
     <div class="field">
       <label for="dmNote" style="display:block; font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:7px;">Instrucciones especiales</label>
-      <textarea id="dmNote" oninput="dm.pd.note=this.value">${escapeHtml(dm.pd.note)}</textarea>
+      <textarea id="dmNote" placeholder="Instrucciones especiales" oninput="dm.pd.note=this.value">${escapeHtml(dm.pd.note)}</textarea>
     </div>
     <div class="dm-pd-foot">
       <div class="dm-q big">
@@ -22867,7 +22877,7 @@ openBusinessForm = function(){
 
     <div class="field">
       <label for="bizName">Nombre del negocio</label>
-      <input id="bizName" type="text" value="${escapeHtml(b.name || '')}">
+      <input id="bizName" placeholder="Nombre del negocio" type="text" value="${escapeHtml(b.name || '')}">
     </div>
 
     <div class="field">
@@ -22879,7 +22889,7 @@ openBusinessForm = function(){
     </div>
     <div class="field">
       <label for="bizAddress">Dirección</label>
-      <input id="bizAddress" type="text" value="${escapeHtml(b.address || '')}">
+      <input id="bizAddress" placeholder="Dirección" type="text" value="${escapeHtml(b.address || '')}">
     </div>
 
     <div class="sheet-actions">
@@ -23807,7 +23817,7 @@ function mdiRenderLineEditor(){
     ${can('gestionarProductos') ? '' : `<p class="field-hint" style="margin:-8px 2px 14px;">El precio sale de tu catálogo. Solo el Dueño o el Administrador lo pueden cambiar.</p>`}
     <div class="field">
       <label for="mdiLeNote">Nota (opcional)</label>
-      <input id="mdiLeNote" type="text" maxlength="160" value="${escapeHtml(e.note)}">
+      <input id="mdiLeNote" placeholder="Nota" type="text" maxlength="160" value="${escapeHtml(e.note)}">
     </div>
     <div class="sheet-actions">
       ${e.i >= 0 ? `<button class="btn danger" onclick="mdiRemoveLine()">${icon('trash')}</button>` : ''}
@@ -25393,7 +25403,7 @@ function mdiAskReject(id){
     </div>
     <div class="field">
       <label for="mdiRejectNote">Mensaje para el cliente (opcional)</label>
-      <textarea id="mdiRejectNote" class="md-textarea" rows="2" maxlength="200"></textarea>
+      <textarea id="mdiRejectNote" placeholder="Mensaje para el cliente" class="md-textarea" rows="2" maxlength="200"></textarea>
     </div>
     <div class="sheet-actions">
       <button class="btn ghost block" onclick="mdiOpen('${id}')">Volver</button>
@@ -25816,7 +25826,7 @@ dmConfirmHTML = function(){
 
     <div class="field dm-co-sec" style="margin-bottom:0;">
       <label for="dmName" class="dm-co-label">Tu nombre <span>(para identificar tu pedido)</span></label>
-      <input id="dmName" type="text" maxlength="60" autocomplete="name" value="${escapeHtml(co.name)}" oninput="dmCoState().name=this.value">
+      <input id="dmName" placeholder="Tu nombre" type="text" maxlength="60" autocomplete="name" value="${escapeHtml(co.name)}" oninput="dmCoState().name=this.value">
     </div>
 
     <div class="dm-actions dm-co-actions">
@@ -26721,12 +26731,12 @@ function openCustomerForm(id, returnTo){
     </div>
     <div class="field" id="cfNameField">
       <label for="cuName">Nombre</label>
-      <input id="cuName" type="text" maxlength="80" value="${c ? escapeHtml(c.name) : escapeHtml(custPickerSearch || '')}">
+      <input id="cuName" placeholder="Nombre" type="text" maxlength="80" value="${c ? escapeHtml(c.name) : escapeHtml(custPickerSearch || '')}">
     </div>
     <div class="two-fields" style="margin-bottom:16px;">
       <div class="field">
         <label for="cuPhone">WhatsApp / teléfono</label>
-        <input id="cuPhone" type="tel" inputmode="numeric" maxlength="16" value="${c ? escapeHtml(c.phone || '') : ''}">
+        <input id="cuPhone" placeholder="WhatsApp / teléfono" type="tel" inputmode="numeric" maxlength="16" value="${c ? escapeHtml(c.phone || '') : ''}">
       </div>
       <div class="field">
         <label for="cuLimit">Límite de crédito</label>
@@ -26735,12 +26745,12 @@ function openCustomerForm(id, returnTo){
     </div>
     <div class="field">
       <label for="cuEmail">Correo (opcional)</label>
-      <input id="cuEmail" type="email" maxlength="80" value="${c ? escapeHtml(c.email || '') : ''}">
+      <input id="cuEmail" placeholder="Correo" type="email" maxlength="80" value="${c ? escapeHtml(c.email || '') : ''}">
     </div>
     <div class="two-fields" style="margin-bottom:16px;">
       <div class="field">
         <label for="cuRfc">RFC (opcional)</label>
-        <input id="cuRfc" type="text" maxlength="13" autocapitalize="characters" value="${c ? escapeHtml(c.rfc || '') : ''}">
+        <input id="cuRfc" placeholder="RFC" type="text" maxlength="13" autocapitalize="characters" value="${c ? escapeHtml(c.rfc || '') : ''}">
       </div>
       <div class="field">
         <label for="cuAddress">Dirección (opcional)</label>
@@ -26749,7 +26759,7 @@ function openCustomerForm(id, returnTo){
     </div>
     <div class="field">
       <label for="cuNotes">Notas (opcional)</label>
-      <input id="cuNotes" type="text" maxlength="160" value="${c ? escapeHtml(c.notes || '') : ''}">
+      <input id="cuNotes" placeholder="Notas" type="text" maxlength="160" value="${c ? escapeHtml(c.notes || '') : ''}">
     </div>
     <div class="sheet-actions">
       <button class="btn ghost block" onclick="custFormBack()">Cancelar</button>
@@ -26881,7 +26891,7 @@ function openPaymentForm(customerId){
     </div>
     <div class="field">
       <label for="pfNote">Nota (opcional)</label>
-      <input id="pfNote" type="text" maxlength="80">
+      <input id="pfNote" placeholder="Nota" type="text" maxlength="80">
     </div>
     <div class="sheet-actions">
       <button class="btn ghost block" onclick="openCustomer('${c.id}')">Cancelar</button>
@@ -27501,7 +27511,7 @@ function openCashMove(type){
     </div>
     <div class="field">
       <label for="cmNote">Nota (opcional)</label>
-      <input id="cmNote" type="text" maxlength="80">
+      <input id="cmNote" placeholder="Nota" type="text" maxlength="80">
     </div>
     <div class="sheet-actions">
       ${type === 'salida' ? `<button class="btn ghost block" onclick="openExpenseForm()">${icon('wallet')} Es un gasto</button>` : `<button class="btn ghost block" onclick="closeModal()">Cancelar</button>`}
@@ -27577,7 +27587,7 @@ function openCashCut(kind){
       </div>
       <div class="field">
         <label for="ccNote">Nota (opcional)</label>
-        <input id="ccNote" type="text" maxlength="80">
+        <input id="ccNote" placeholder="Nota" type="text" maxlength="80">
       </div>
     </div>
     <div class="sheet-actions">
@@ -27699,7 +27709,7 @@ function openExpenseForm(prefill){
     <div class="qp-big"><span>$</span><input id="exAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="0.00" value="${expDraft.amount || ''}"></div>
     <div class="field" style="margin-top:14px;">
       <label for="exConcept">¿En qué se gastó?</label>
-      <input id="exConcept" type="text" maxlength="80" value="${escapeHtml(expDraft.concept || '')}">
+      <input id="exConcept" placeholder="¿En qué se gastó?" type="text" maxlength="80" value="${escapeHtml(expDraft.concept || '')}">
     </div>
     <div class="field">
       <label>Tipo de gasto</label>
@@ -27725,7 +27735,7 @@ function openExpenseForm(prefill){
       </div>
       <div class="field">
         <label for="exNote">Nota (opcional)</label>
-        <input id="exNote" type="text" maxlength="80" value="${escapeHtml(expDraft.note || '')}">
+        <input id="exNote" placeholder="Nota" type="text" maxlength="80" value="${escapeHtml(expDraft.note || '')}">
       </div>
     </div>
     <div class="sheet-actions">
@@ -27825,7 +27835,7 @@ function parkCurrentSale(){
     title: food ? 'Dejar la cuenta abierta' : 'Poner en espera',
     text: 'Se guarda este pedido para cobrarlo después. Mientras, puedes atender a otro cliente.',
     ok:'Guardar', icon:icon('pause'),
-    extraHTML:`<div class="field"><label for="pkName">¿A nombre de quién o qué mesa?</label><input id="pkName" type="text" maxlength="40" value="${escapeHtml(sug)}"></div>`
+    extraHTML:`<div class="field"><label for="pkName">¿A nombre de quién o qué mesa?</label><input id="pkName" placeholder="¿A nombre de quién o qué mesa?" type="text" maxlength="40" value="${escapeHtml(sug)}"></div>`
   }, card => {
     if(!cart.length) return;   /* ya se guardó: no se deja una venta en espera vacía */
     const name = ((((card && card.querySelector('#pkName')) || {}).value) || '').trim().slice(0, 40) || ('Pedido ' + fmtTime(new Date().toISOString()));
@@ -27931,7 +27941,7 @@ function openCustomItem(){
     <div class="two-fields" style="margin-top:14px;">
       <div class="field">
         <label for="ciName">Concepto</label>
-        <input id="ciName" type="text" maxlength="60">
+        <input id="ciName" placeholder="Concepto" type="text" maxlength="60">
       </div>
       <div class="field">
         <label for="ciQty">Cantidad</label>
@@ -28599,7 +28609,7 @@ function openInvEntry(){
     <p class="sheet-text" style="margin-top:-6px;">Anota lo que te entregó el proveedor. Se suma a tus existencias.</p>
     <div class="field">
       <label for="ieSupplier">Proveedor (opcional)</label>
-      <input id="ieSupplier" type="text" maxlength="60" value="${escapeHtml(e.supplier)}" oninput="invEntry.supplier=this.value">
+      <input id="ieSupplier" placeholder="Proveedor" type="text" maxlength="60" value="${escapeHtml(e.supplier)}" oninput="invEntry.supplier=this.value">
     </div>
     <div class="ie-lines">
       ${e.lines.map((l, i) => `
@@ -29436,11 +29446,11 @@ function openPosSettings(){
     ${c.tipsOn ? `
       <div class="field" style="margin-top:14px;">
         <label for="pcTips">Porcentajes de propina</label>
-        <input id="pcTips" type="text" value="${c.tipOptions.join(', ')}" ${dis} onchange="setPosCfg('tipOptions', this.value.split(/[,\\s]+/).map(Number).filter(v => v > 0 && v <= 100).slice(0, 4))">
+        <input id="pcTips" placeholder="Porcentajes de propina" type="text" value="${c.tipOptions.join(', ')}" ${dis} onchange="setPosCfg('tipOptions', this.value.split(/[,\\s]+/).map(Number).filter(v => v > 0 && v <= 100).slice(0, 4))">
       </div>` : ''}
     <div class="field" style="margin-top:14px;">
       <label for="pcBills">Billetes rápidos en efectivo</label>
-      <input id="pcBills" type="text" value="${c.quickBills.join(', ')}" ${dis} onchange="setPosCfg('quickBills', this.value.split(/[,\\s]+/).map(Number).filter(v => v > 0).slice(0, 6))">
+      <input id="pcBills" placeholder="Billetes rápidos en efectivo" type="text" value="${c.quickBills.join(', ')}" ${dis} onchange="setPosCfg('quickBills', this.value.split(/[,\\s]+/).map(Number).filter(v => v > 0).slice(0, 6))">
       <div class="field-hint" style="color:var(--ink-soft);">Salen como botones al cobrar en efectivo para calcular el cambio.</div>
     </div>
     <div class="sheet-actions">
@@ -30357,7 +30367,7 @@ function forgotHTML(){
           <p class="otp-help" id="resendArea">${resendHTML()}</p>
         </div>` : `
         <div class="field"><label for="fEmail">Correo electrónico</label>
-          <input id="fEmail" class="email-input" type="email" inputmode="email" autocomplete="email" autocapitalize="none"
+          <input id="fEmail" placeholder="Correo electrónico" class="email-input" type="email" inputmode="email" autocomplete="email" autocapitalize="none"
                  spellcheck="false" maxlength="120" value="${escapeHtml(authState.email)}"
                  oninput="authState.email=this.value.trim()" onkeydown="if(event.key==='Enter'){ event.preventDefault(); forgotSend(); }"></div>
         <div class="auth-actions"><button class="btn dark xl block" id="fBtn" onclick="forgotSend()">${icon('mail')} Enviar código a mi correo</button></div>`}
@@ -33800,7 +33810,7 @@ function quickPrinterHTML(){
       </div>
       <p class="sheet-text">Escribe la IP de la impresora (sale en su hoja de prueba). El teléfono y la impresora deben estar en la misma red Wi-Fi.</p>
       <div class="two-fields">
-        <div class="field"><label for="prHost">IP de la impresora</label><input id="prHost" type="text" inputmode="decimal" value="${escapeHtml(cfg.host || '')}"></div>
+        <div class="field"><label for="prHost">IP de la impresora</label><input id="prHost" placeholder="IP de la impresora" type="text" inputmode="decimal" value="${escapeHtml(cfg.host || '')}"></div>
         <div class="field"><label for="prPort">Puerto</label><input id="prPort" type="number" inputmode="numeric" placeholder="9100" value="${Number(cfg.port) || 9100}"></div>
       </div>
       <button type="button" class="btn primary block qp-go" onclick="quickPrinterWifi()">${icon('wifi')} Conectar e imprimir</button>`;
