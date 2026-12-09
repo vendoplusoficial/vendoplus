@@ -25,6 +25,8 @@
 - **iPhone, barra de abajo azul en Extras:** el botón "Listo" pegado al borde la pintaba. En celular el
   pie (`.pmf-foot`) deja 24px + safe-area abajo y encima va un cuadro blanco fijo `.pmf-piso`
   (20px + safe-area, dentro del blanco del pie, no tapa el botón). El usuario lo pidió así.
+  Además, en celular `.pmf` NO se anima: solo suben `.pmf-top` y `.pmf-grid`. Si la pantalla entera
+  sube, el pie y el cuadro blanco vienen 34px abajo y la barra se ve azul un instante al entrar.
 
 ## CASILLAS SIN VERDE, COMBO = APAGADOR, PESTAÑAS ANIMADAS (9 dic 2026, lo último)
 - **Ninguna casilla para escribir se marca en verde al tocarla**, en ninguna parte (PC, celular,
