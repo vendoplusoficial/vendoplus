@@ -27,8 +27,9 @@
 
 ## EXTRAS, RECOMENDACIONES Y COMBOS DEL PRODUCTO (9 dic 2026)
 - En el formulario de producto (dentro de Opciones avanzadas), **arriba de Existencias**:
-  "Combo" (apagador "Es un combo" → botón "Arma tu combo") y "Extras y recomendaciones"
-  (apagador "Personalizar este producto" → botón "Agregar extras y recomendaciones"). Cada botón abre
+  "Combo" → botón "Arma tu combo" y "Extras y recomendaciones" → botón "Agregar extras y
+  recomendaciones". **SIN apagadores** (9 dic, lo pidió el usuario): los botones siempre a la vista y
+  se activan solos si tienen algo adentro (`pmLimpio`: `on` = tiene productos/opciones). Cada botón abre
   una **pantalla aparte** (`pmOpen('combo'|'mods')`, `#pmFull`, clases `.pmf*`, estilos `vp-mods-css`):
   en PC a la izquierda la vista previa de cómo lo ve el cliente al tocar el producto (tipo Rappi,
   `pmPrevHTML`, se puede tocar) y a la derecha lo que se agrega; en celular sin vista previa.

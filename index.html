@@ -15884,14 +15884,11 @@ function pmCuenta(tipo){
   if(pfMods.recos.length) p.push(pfMods.recos.length + ' recomendaci' + (pfMods.recos.length === 1 ? 'ón' : 'ones'));
   return p.length ? p.join(' · ') : 'Todavía no agregas nada';
 }
+/* Sin apagadores (lo pidió el usuario): los dos botones siempre a la vista. Se activan solos
+   en cuanto tienen algo adentro (pmLimpio). */
 function pmFormRowsHTML(){
-  const row = (tipo, on, ico, titulo, sub, btn) => `
-    <div class="toggle-row" style="padding-top:0;">
-      <span class="acc-ico green">${icon(ico)}</span>
-      <span class="acc-txt"><span class="acc-label">${titulo}</span><span class="acc-sub">${sub}</span></span>
-      <label class="switch"><input type="checkbox" ${on ? 'checked' : ''} onchange="pmActivar('${tipo}', this.checked)"><span class="track"></span></label>
-    </div>
-    <div class="pm-open-wrap" id="pmBox_${tipo}" ${on ? '' : 'hidden'}>
+  const row = (tipo, btn) => `
+    <div class="pm-open-wrap" id="pmBox_${tipo}">
       <button type="button" class="pm-open" onclick="pmOpen('${tipo}')">
         <span class="pm-open-ico">${icon('boxes')}</span>
         <span class="pm-open-txt"><b>${btn}</b><small id="pmSum_${tipo}">${pmCuenta(tipo)}</small></span>
@@ -15900,13 +15897,9 @@ function pmFormRowsHTML(){
     </div>`;
   return `
     <div class="section-title">Combo</div>
-    ${row('combo', pfCombo.on, 'boxes', 'Es un combo', 'Un paquete con varios productos, por ejemplo hamburguesa + papas + refresco.', 'Arma tu combo')}
+    ${row('combo', 'Arma tu combo')}
     <div class="section-title">Extras y recomendaciones</div>
-    ${row('mods', pfMods.on, 'boxes', 'Personalizar este producto', 'Opciones para elegir, extras con costo y productos que le recomiendas al cliente.', 'Agregar extras y recomendaciones')}`;
-}
-function pmActivar(tipo, on){
-  (tipo === 'combo' ? pfCombo : pfMods).on = !!on;
-  const b = document.getElementById('pmBox_' + tipo); if(b) b.hidden = !on;
+    ${row('mods', 'Agregar extras y recomendaciones')}`;
 }
 /* ---------- Pantalla aparte ---------- */
 function pmOpen(tipo){
@@ -16154,8 +16147,8 @@ function pmLimpio(){
   const recos = pfMods.recos.filter(vivo);
   const items = pfCombo.items.filter(it => vivo(it.pid)).map(it => ({ pid:it.pid }));
   return {
-    mods:{ on:pfMods.on && !!(groups.length || extras.length || recos.length), groups, extras, recos },
-    combo:{ on:pfCombo.on && !!items.length, items }
+    mods:{ on:!!(groups.length || extras.length || recos.length), groups, extras, recos },
+    combo:{ on:!!items.length, items }
   };
 }
 
