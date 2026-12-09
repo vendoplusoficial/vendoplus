@@ -1,5 +1,10 @@
 # Notas para Claude (VendoPlus)
 
+## "VENTA REALIZADA" A PANTALLA COMPLETA EN PC (9 dic 2026, lo último)
+- En PC y tablet (`min-width:700px`) `vpDoneHTML` ya no es tarjeta: pantalla completa blanca (sin el fondo
+  oscuro), lo de adentro centrado a 460px y los botones del MISMO tamaño (48px). **"Nueva venta" VERDE
+  `#16C15B`** (`.vp-done-actions .btn.primary`), no azul. Lo pidió el usuario.
+
 ## EXTRAS, EXISTENCIAS Y TAMAÑO CON SU DISEÑO ORIGINAL (9 dic 2026, lo último)
 - "Agregar extras y recomendaciones", "Llevar el conteo de existencias" y "Vender por tamaño" regresaron
   a su renglón ORIGINAL (lo pidió el usuario): `toggle-row` + `acc-ico green` (icono `boxes`) +
