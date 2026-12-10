@@ -1,5 +1,34 @@
 # Notas para Claude (VendoPlus)
 
+## SIN DISEÑO A MEDIAS AL ABRIR + SIN BRINCO EN iPHONE (10 dic 2026, lo último)
+- **La app se dibuja UNA vez, al final de la carga**: el ARRANQUE ya no corre donde está; es
+  `window.__vpArrancar` y lo llama el último `<script id="vp-arranque-fin">` del body (después de
+  vendo-premium.js y vendo-apps.js). Antes se dibujaba a media página y, como al publicar los
+  scripts grandes salen a `app/*.js` aparte, el navegador pintaba mientras los bajaba: se veía
+  por unos segundos el diseño viejo (sin vp-dock, sin Premium…). Mientras carga, `html.vp-cargando`
+  (puesta en el `<head>`, `vp-cargando-pre`) esconde todo menos el splash; respaldo de 8 s. No
+  regreses el arranque a media página ni pongas scripts después de `vp-arranque-fin`.
+- **Brinco "chico y luego crece" en iPhone/Safari**: era la animación de entrada (`vpEntrada`)
+  creando una capa nueva dentro del zoom. Ahora `html.vp-webkit #view{ will-change:opacity }`
+  (`vp-webkit-css`, la clase la pone `vp-ios-scroll-pre`): #view tiene su capa desde que abre
+  (escondida) y la animación ya no crea ninguna. Opacity, NUNCA transform (cambiaría los fixed).
+
+## ACCESOS DIRECTOS ABAJO (10 dic 2026, lo pidió el usuario)
+- En Secciones, **mantener presionada una sección ~0.5 s** (o clic derecho en PC) la pone como
+  botón abajo, en medio, entre los cuadritos y la ruedita (`#vpDockPins`, botones `.vp-dock-btn.vp-pin`
+  con el icono de la sección). Otra vez presionada (en Secciones o el botón de abajo) se quita.
+  Los cuadros que ya son acceso directo llevan una tachuelita (`.vp-app-pin`). Avisos "Acceso
+  directo agregado / quitado" y "Ya tienes N…".
+- **Celular y PC independientes**: `localStorage` `vp_atajos_<uid>_cel` / `_pc` (solo en ese
+  aparato, NO se sube a la nube, no se hereda entre cuentas). **Máx. 4 en celular, 8 en PC.**
+  Código en el script `vp-dock` (`vpAtajoToggle`, `pintarAtajos`, se repinta en cada `render`).
+
+## USUARIOS = SECCIÓN (10 dic 2026, lo pidió el usuario) — manda sobre "abre openUsersSheet"
+- Ya no es hoja: sección `usuarios` (`EXTRA_VIEWS.usuarios = renderUsuarios`, "Usuarios" en
+  `VP_TOPNAMES`), con la entrada de las demás, el "<" de arriba, los cuadritos y la ruedita.
+  `openUsersSheet()` sigue existiendo (la llaman agregar/editar usuario, Premium…): cierra lo
+  abierto y hace `goTo('usuarios')`. Sin "Listo" ni X. Estilo `.usr-sec` (620px, centrado).
+
 ## CAMPANA DE NOTIFICACIONES TAMBIÉN EN CELULAR (9 dic 2026, lo último)
 - `#vpBell` se ve en celular junto al usuario (40px, puntito rojo) y abre `#vpNotifPop` como ventanita
   a lo ancho justo debajo de la campana (`vpNotifToggle` pone su `top`). Los renglones `.vp-nt*` ya no son

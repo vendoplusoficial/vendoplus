@@ -18,12 +18,36 @@ try{
     var ios = /iP(hone|od|ad)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     if(ios && !window.VendoNative && !navigator.standalone && Math.min(screen.width, window.innerWidth || 9999) < 700 && !/^#menu\//.test(location.hash))
       document.documentElement.classList.add('vp-ios-scroll');
+    /* iPhone / iPad / Safari de Mac (todo lo que pinta con WebKit de Apple, también la PWA):
+       ver "#view con su capa fija" en vp-webkit-css. */
+    if(ios || (/AppleWebKit/.test(ua) && /Safari\//.test(ua) && !/Chrome\/|Chromium|Edg\/|OPR\/|Android/.test(ua)))
+      document.documentElement.classList.add('vp-webkit');
     /* Safari de iPhone (no la app ni la PWA): ver "barra de abajo siempre blanca" */
     if(ios && !window.VendoNative && !navigator.standalone && Math.min(screen.width, window.innerWidth || 9999) < 700)
       document.documentElement.classList.add('vp-ios-safari');
   })();
 }catch(e){}
 </script>
+<script id="vp-cargando-pre">
+/* Mientras cargan los scripts la página va escondida (fondo blanco): la app se dibuja
+   una sola vez, al final, ya con su diseño (vp-arranque-fin quita la clase). Respaldo:
+   si algo fallara, se muestra sola a los 8 s. */
+document.documentElement.classList.add('vp-cargando');
+setTimeout(function(){ document.documentElement.classList.remove('vp-cargando'); }, 8000);
+</script>
+<style id="vp-webkit-css">
+/* EL BRINQUITO "SE VE CHICO Y LUEGO CRECE" EN iPHONE (10 dic 2026). La app va con zoom
+   (--z) y Safari, al animar #view (vpEntrada, la entrada de cada sección), le creaba una
+   capa NUEVA cada vez y la pintaba un instante sin el zoom: chica, y luego crecía.
+   Aquí #view tiene SU capa desde que abre la app (se crea escondida, con vp-cargando),
+   así la animación ya no crea ninguna y no hay brinco. will-change:opacity (NO transform:
+   ese cambia a quién se pegan los position:fixed de adentro). Solo WebKit de Apple. */
+html.vp-webkit #view{ will-change:opacity; }
+</style>
+<style id="vp-cargando-css">
+html.vp-cargando body > :not(#splash){ visibility:hidden !important; }
+html.vp-cargando, html.vp-cargando body{ background:#FFFFFF; }
+</style>
 <meta name="theme-color" content="#FFFFFF">
 <title>VendoPlus · Punto de venta (POS) para tu negocio</title>
 <meta name="description" content="VendoPlus es un punto de venta (POS) para celular y computadora: registra ventas, controla tu inventario, imprime tickets y lleva tu caja. Gratis, sin tarjeta.">
@@ -6475,7 +6499,12 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 <style id="vp-dock-css">
 /* ===== PC sin barra lateral (7 dic 2026): campana, cuadritos y ruedita =====
    Solo PC. En celular y tablet nada de esto se ve. */
-.vp-bell, .vp-dock-btn, .vp-pop, .vp-back{ display:none; }
+.vp-bell, .vp-dock-btn, .vp-pop, .vp-back, .vp-pins{ display:none; }
+/* Sección puesta como acceso directo: tachuelita en la esquina del cuadro */
+.vp-app{ position:relative; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+.vp-app-pin{ position:absolute; top:7px; right:7px; width:22px; height:22px; border-radius:50%; background:#F1F3F5; color:#16213E;
+  display:flex; align-items:center; justify-content:center; }
+.vp-app-pin svg{ width:12px; height:12px; }
 /* El usuario de arriba: CÍRCULO gris con su foto o el monito, nunca la letra (PC y celular) */
 .topbar .avatar-btn .ini{ display:none; }
 .topbar .avatar-btn .av-ico{ display:flex; }
@@ -6499,7 +6528,12 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
   .vp-dock-btn svg{ width:30px; height:30px; }
   .vp-dock-apps{ left:calc(var(--pc-side) - 14px); }
   .vp-dock-gear{ right:calc(var(--pc-side) - 14px); }
+  /* Accesos directos: en medio, abajo, del mismo tamaño que los cuadritos (máx. 8 en PC) */
+  .vp-pins{ display:flex; position:fixed; left:0; right:0; bottom:18px; margin:0 auto; width:max-content; gap:14px; z-index:40; }
+  .vp-pins[hidden]{ display:none; }
+  .vp-pins .vp-dock-btn{ position:static; }
   body.dm-mode .vp-dock-btn, body:has(.vp-pf) .vp-dock-btn, body:has(.fs-marker) .vp-dock-btn, body.auth-open .vp-dock-btn,
+  body.dm-mode .vp-pins, body:has(.vp-pf) .vp-pins, body:has(.fs-marker) .vp-pins, body.auth-open .vp-pins,
   body.auth-open .topbar .vp-bell{ display:none !important; }
 
   /* Ventanitas que salen de los botones */
@@ -6583,7 +6617,12 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
   .vp-dock-btn svg{ width:22px; height:22px; }
   .vp-dock-apps{ left:var(--cel-side); }
   .vp-dock-gear{ right:var(--cel-side); }
+  /* Accesos directos: en medio, entre los cuadritos y la ruedita (máx. 4 en celular) */
+  .vp-pins{ display:flex; position:fixed; left:0; right:0; bottom:calc(12px + env(safe-area-inset-bottom)); margin:0 auto; width:max-content; gap:10px; z-index:40; }
+  .vp-pins[hidden]{ display:none; }
+  .vp-pins .vp-dock-btn{ position:static; }
   body.dm-mode .vp-dock-btn, body:has(.vp-pf) .vp-dock-btn, body:has(.fs-marker) .vp-dock-btn, body.auth-open .vp-dock-btn,
+  body.dm-mode .vp-pins, body:has(.vp-pf) .vp-pins, body:has(.fs-marker) .vp-pins, body.auth-open .vp-pins, body.cm-solo .vp-pins,
   body.cm-solo .vp-dock-btn, body.dm-mode .app::after, body.auth-open .app::after, body.cm-solo .app::after{ display:none !important; }
 
   /* Encabezado: VendoPlus | Sección ...... usuario (sin el nombre al lado) */
@@ -6805,6 +6844,8 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 .profile-hero .profile-biz, .profile-hero .profile-role{ margin-top:10px !important; font-size:13px !important; background:#F1F3F5 !important; color:var(--ink) !important; border:0 !important; }
 @media (min-width:700px){ .profile-hero, .btn.profile-edit-btn{ max-width:560px; margin-left:auto !important; margin-right:auto !important; } .btn.profile-edit-btn{ display:flex; width:100%; box-sizing:border-box; } }
 /* ---- Perfil (renderProfile): tarjeta de arriba con la foto y "Editar perfil", y "Tus datos" ---- */
+.usr-sec{ max-width:620px; margin:4px auto 0; }
+.usr-sec .sheet-text{ margin-top:0; }
 .vpp{ display:flex; flex-direction:column; gap:16px; max-width:620px; margin:4px auto 0; }
 .vpp-hero{ position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; overflow:hidden;
   background:#fff; border:1px solid #EEF0F3; border-radius:22px; padding:34px 22px 24px; box-shadow:0 4px 18px rgba(17,24,39,.05); }
@@ -8472,6 +8513,8 @@ html{ -webkit-text-size-adjust:100%; }
   <!-- PC: botón de las secciones (cuadritos) abajo a la izquierda y Ajustes abajo a la derecha -->
   <button type="button" class="vp-dock-btn vp-dock-apps no-print" id="vpDockApps" onclick="vpAppsToggle(event)" aria-label="Secciones" title="Secciones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></button>
   <button type="button" class="vp-dock-btn vp-dock-gear no-print" id="vpDockGear" onclick="vpPopsClose(); goTo('account')" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  <!-- Accesos directos (los pone el usuario manteniendo presionada una sección), entre los cuadritos y la ruedita -->
+  <div class="vp-pins no-print" id="vpDockPins" hidden></div>
   <div class="vp-pop vp-apps-pop no-print" id="vpAppsPop" hidden></div>
   <div class="vp-pop vp-notif-pop no-print" id="vpNotifPop" hidden></div>
 </div>
@@ -9835,7 +9878,7 @@ function render(){
    coincidan; Nueva venta se llama así (el menú dice "Ventas"). */
 const VP_TOPNAMES = { sale:'Nueva venta', products:'Inventario', menu:'Tienda digital', cash:'Caja',
   history:'Historial', stats:'Graficas', customers:'Clientes', comandas:'Comandas',
-  stripefin:'Stripe', apps:'Apps de delivery', account:'Ajustes', profile:'Perfil', promos:'Promociones', horario:'Horario del negocio' };
+  stripefin:'Stripe', apps:'Apps de delivery', account:'Ajustes', profile:'Perfil', promos:'Promociones', horario:'Horario del negocio', usuarios:'Usuarios' };
 function vpTopName(){
   const el = document.querySelector('.vp-topname'); if(!el) return;
   let t = VP_TOPNAMES[currentView];
@@ -19643,7 +19686,19 @@ function usersSubtitle(){
   return n + ' usuarios · Entraste como ' + rol;
 }
 
+/* USUARIOS = SECCIÓN (10 dic 2026, lo pidió el usuario): ya no es hoja. Es la sección
+   `usuarios` (EXTRA_VIEWS.usuarios = renderUsuarios), con la misma entrada que las demás,
+   el "<" de arriba, los cuadritos de Secciones y la ruedita. openUsersSheet() se quedó con
+   ese nombre (la llaman muchos lados: regresar de agregar / editar usuario, Premium…):
+   cierra lo que esté abierto y lleva a la sección. */
 function openUsersSheet(){
+  if(typeof userEditSnap !== 'undefined') userEditSnap = null;
+  try{ if(typeof nuFullClose === 'function') nuFullClose(); }catch(e){}
+  if(document.querySelector('#modal-layer .modal-sheet')) closeModal();
+  if(currentView === 'usuarios'){ render(); return; }
+  goTo('usuarios');
+}
+function renderUsuarios(){
   if(typeof userEditSnap !== 'undefined') userEditSnap = null;
   const me = activeUser();
   const list = DB.getUsers();
@@ -19687,11 +19742,7 @@ function openUsersSheet(){
       </button>
     </div>`;
 
-  openModal(`
-    <div class="sheet-header">
-      <h2>Usuarios</h2>
-      <button class="sheet-close" onclick="closeModal()">${icon('close')}</button>
-    </div>
+  return `<div class="usr-sec">
     ${intro}
     ${listaHTML}
 
@@ -19713,12 +19764,9 @@ function openUsersSheet(){
           <span class="acc-chev">${icon('chevronRight')}</span>
         </button>
     </div>` : ''}
-
-    <div class="sheet-actions">
-      <button class="btn ghost block" onclick="closeModal(); render();">Listo</button>
-    </div>
-  `, { dismissible:true });
+  </div>`;
 }
+EXTRA_VIEWS.usuarios = renderUsuarios;
 
 /* ---------- Agregar usuario ---------- */
 /* Agregar usuarios (empleados) es SOLO de Premium. En el plan Básico no se
@@ -33481,8 +33529,13 @@ if(window.VendoNative && window.VendoApp && !window.__vpAppLoaded){ document.wri
 <script>
 /* =========================================================================
    ARRANQUE (va al final para que todo lo anterior ya esté cargado)
+   OJO (10 dic 2026): esta función ya NO corre aquí. La llama el último <script> del
+   <body> (vp-arranque-fin), cuando TODOS los scripts ya se cargaron (al publicar, los
+   grandes se vuelven archivos app/*.js aparte y el navegador pinta mientras los baja).
+   Antes la app se dibujaba aquí y por unos segundos se veía el diseño sin terminar
+   (sin los cambios de los scripts de abajo). No la regreses a correr aquí.
 ========================================================================= */
-(function(){
+window.__vpArrancar = function(){
   applyGiroLabels();
   muMigrateDemo();
   const route = dmRoute();
@@ -33523,7 +33576,7 @@ if(window.VendoNative && window.VendoApp && !window.__vpAppLoaded){ document.wri
     if(document.body.classList.contains('auth-open')) mdiPendingOpen = abrir;
     else setTimeout(abrir, 60);
   }
-})();
+};
 
 </script>
 <script id="vp-redesign-js">
@@ -34177,10 +34230,104 @@ printTicket = function(venta){
     return '<button type="button" class="vp-apps-x" aria-label="Cerrar" title="Cerrar">' + ico('close') + '</button>' +
       '<div class="vp-apps-mid"><div class="vp-apps-grid" style="grid-template-columns:repeat(' + (apps.length <= 9 ? 3 : 4) + ', 150px)">' + apps.map(function(b, i){
       var ic = b.querySelector('.navicon'), lb = b.querySelector('span:last-child');
-      return '<button type="button" class="vp-app" data-i="' + i + '">' +
+      return '<button type="button" class="vp-app" data-i="' + i + '" data-view="' + esc(b.dataset.view) + '">' +
+        (atajos().indexOf(b.dataset.view) >= 0 ? '<span class="vp-app-pin" aria-label="Acceso directo">' + TACHUELA + '</span>' : '') +
         '<span class="vp-app-ico">' + (b.dataset.view === 'sale' ? ico('cart') : (ic ? ic.innerHTML : '')) + '</span><span>' + esc(lb ? lb.textContent : '') + '</span></button>';
     }).join('') + '</div></div>';
   }
+
+  /* ---- ACCESOS DIRECTOS (10 dic 2026, lo pidió el usuario) ----
+     Manteniendo presionada una sección en la pantalla de Secciones (o con clic derecho en PC)
+     se pone como botón abajo, entre los cuadritos y la ruedita; otra vez presionada se quita
+     (también manteniendo presionado el botón de abajo). Celular y PC son INDEPENDIENTES:
+     cada aparato guarda los suyos (vp_atajos_<cuenta>_cel / _pc, solo en este aparato, no
+     se suben a la nube) y no se heredan entre cuentas. Máximo 4 en celular y 8 en PC
+     (en la PC más angosta caben de sobra entre los dos botones). */
+  var TACHUELA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5h6M10 3.5v6l-3 3.5h10l-3-3.5v-6M12 13v7.5"/></svg>';
+  var mqCel = window.matchMedia('(max-width:699px)');
+  function tipoAtajos(){ return mqCel.matches ? 'cel' : (mqPC.matches ? 'pc' : null); }
+  function maxAtajos(){ return tipoAtajos() === 'pc' ? 8 : 4; }
+  function llaveAtajos(){
+    var t = tipoAtajos(); if(!t) return null;
+    var uid = ''; try{ uid = localStorage.getItem('mesa_cloud_uid') || 'local'; }catch(e){ uid = 'local'; }
+    return 'vp_atajos_' + uid + '_' + t;
+  }
+  function atajos(){
+    var k = llaveAtajos(); if(!k) return [];
+    try{ var a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a.filter(function(v){ return typeof v === 'string'; }) : []; }catch(e){ return []; }
+  }
+  function guardarAtajos(a){ var k = llaveAtajos(); if(k) try{ localStorage.setItem(k, JSON.stringify(a)); }catch(e){} }
+  function nombreDe(b){ var lb = b && b.querySelector('span:last-child'); return lb ? lb.textContent.trim() : ''; }
+  function avisar(t, sub){ try{ toast(t, sub ? { subtitle:sub } : {}); }catch(e){} }
+  window.vpAtajoToggle = function(view){
+    if(!view || !tipoAtajos()) return;
+    var a = atajos(), i = a.indexOf(view), b = navBtns().filter(function(x){ return x.dataset.view === view; })[0];
+    if(i >= 0){ a.splice(i, 1); guardarAtajos(a); avisar('Acceso directo quitado', nombreDe(b)); }
+    else{
+      if(!b) return;
+      var vivos = a.filter(function(v){ return navBtns().some(function(x){ return x.dataset.view === v; }); });
+      if(vivos.length >= maxAtajos()){ avisar('Ya tienes ' + maxAtajos() + ' accesos directos', 'Mantén presionado uno para quitarlo'); return; }
+      vivos.push(view); guardarAtajos(vivos); avisar('Acceso directo agregado', nombreDe(b));
+    }
+    pintarAtajos(view);
+    /* Si la pantalla de Secciones está abierta, se marca o desmarca la tachuelita */
+    var pop = $('vpAppsPop');
+    if(pop && !pop.hidden){
+      var t = pop.querySelector('.vp-app[data-view="' + view + '"]');
+      if(t){
+        var pn = t.querySelector('.vp-app-pin');
+        if(atajos().indexOf(view) >= 0 && !pn){
+          t.insertAdjacentHTML('afterbegin', '<span class="vp-app-pin" aria-label="Acceso directo">' + TACHUELA + '</span>');
+          try{ t.firstChild.animate([{ transform:'scale(.4)', opacity:0 }, { transform:'none', opacity:1 }], { duration:220, easing:'cubic-bezier(.22,1,.36,1)' }); }catch(e){}
+        } else if(atajos().indexOf(view) < 0 && pn) pn.remove();
+      }
+    }
+  };
+  var pinsHechos = '';
+  function pintarAtajos(nuevo){
+    var box = $('vpDockPins'); if(!box) return;
+    var btns = navBtns(), lista = atajos().map(function(v){ return btns.filter(function(x){ return x.dataset.view === v; })[0]; })
+      .filter(Boolean).slice(0, maxAtajos());
+    var firma = (tipoAtajos() || '') + '|' + lista.map(function(b){ return b.dataset.view; }).join(',');
+    if(firma === pinsHechos && !nuevo) return;
+    pinsHechos = firma;
+    box.innerHTML = lista.map(function(b){
+      var ic = b.querySelector('.navicon'), n = nombreDe(b);
+      return '<button type="button" class="vp-dock-btn vp-pin" data-view="' + esc(b.dataset.view) + '" aria-label="' + esc(n) + '" title="' + esc(n) + '">' +
+        (b.dataset.view === 'sale' ? ico('cart') : (ic ? ic.innerHTML : '')) + '</button>';
+    }).join('');
+    box.hidden = !lista.length;
+    if(nuevo){
+      var el = box.querySelector('.vp-pin[data-view="' + nuevo + '"]');
+      try{ if(el) el.animate([{ transform:'scale(.6)', opacity:0 }, { transform:'none', opacity:1 }], { duration:260, easing:'cubic-bezier(.22,1,.36,1)' }); }catch(e){}
+    }
+  }
+  window.vpPintarAtajos = pintarAtajos;
+  /* Mantener presionado (dedo o mouse) ~0.5 s. Si el dedo se mueve, no cuenta (se está deslizando). */
+  var lp = null, lpHecho = 0;
+  function lpFin(){ if(lp){ clearTimeout(lp.t); lp = null; } }
+  document.addEventListener('pointerdown', function(e){
+    lpFin();
+    if(e.button > 0) return;
+    var el = e.target.closest && e.target.closest('#vpAppsPop .vp-app, #vpDockPins .vp-pin');
+    if(!el) return;
+    var v = el.dataset.view;
+    lp = { x:e.clientX, y:e.clientY, t:setTimeout(function(){ lp = null; lpHecho = Date.now(); vpAtajoToggle(v); }, 500) };
+  }, { passive:true });
+  document.addEventListener('pointermove', function(e){ if(lp && (Math.abs(e.clientX - lp.x) > 10 || Math.abs(e.clientY - lp.y) > 10)) lpFin(); }, { passive:true });
+  document.addEventListener('pointerup', lpFin, { passive:true });
+  document.addEventListener('pointercancel', lpFin, { passive:true });
+  /* El menú del navegador al mantener presionado no sale ahí; en PC el clic derecho pone o quita */
+  var ultPuntero = '';
+  document.addEventListener('pointerdown', function(e){ ultPuntero = e.pointerType; }, { passive:true, capture:true });
+  document.addEventListener('contextmenu', function(e){
+    var el = e.target.closest && e.target.closest('#vpAppsPop .vp-app, #vpDockPins .vp-pin');
+    if(!el) return;
+    e.preventDefault();
+    if(ultPuntero === 'mouse' && Date.now() - lpHecho > 700){ lpHecho = Date.now(); vpAtajoToggle(el.dataset.view); }
+  });
+  try{ (mqCel.addEventListener ? mqCel.addEventListener('change', function(){ pintarAtajos(); }) : mqCel.addListener(function(){ pintarAtajos(); })); }catch(e){}
+  try{ (mqPC.addEventListener ? mqPC.addEventListener('change', function(){ pintarAtajos(); }) : mqPC.addListener(function(){ pintarAtajos(); })); }catch(e){}
   window.vpAppsToggle = function(ev){
     if(ev) ev.stopPropagation();
     var pop = $('vpAppsPop'); if(!pop) return;
@@ -34260,6 +34407,15 @@ printTicket = function(venta){
 
   document.addEventListener('click', function(e){
     var t = e.target;
+    /* El toque que acaba de poner o quitar un acceso directo no abre la sección */
+    if(Date.now() - lpHecho < 700 && t.closest && t.closest('#vpAppsPop .vp-app, #vpDockPins .vp-pin')){ e.preventDefault(); e.stopPropagation(); return; }
+    var pin = t.closest && t.closest('#vpDockPins .vp-pin');
+    if(pin){
+      var pb = navBtns().filter(function(x){ return x.dataset.view === pin.dataset.view; })[0];
+      vpPopsClose();
+      if(pb) pb.click();
+      return;
+    }
     if(t.closest && t.closest('#vpAppsPop .vp-apps-x')){ vpPopsClose(); return; }
     var app = t.closest && t.closest('#vpAppsPop .vp-app');
     if(app){ var b = apps[+app.dataset.i]; vpPopsClose(); if(b) b.click(); return; }
@@ -34432,9 +34588,9 @@ printTicket = function(venta){
       /* En el siguiente cuadro (antes de pintar): para entonces goTo ya regresó arriba */
       requestAnimationFrame(function(){ try{ vpEntrada(document.getElementById('view')); }catch(e){} });
     }
-    window.render = function(){ var x = r0.apply(this, arguments); try{ puntito(); }catch(e){} try{ verVista(); }catch(e){} try{ historial(); }catch(e){} try{ entrada(); }catch(e){} try{ engancharRueda(); }catch(e){} return x; };
+    window.render = function(){ var x = r0.apply(this, arguments); try{ puntito(); }catch(e){} try{ verVista(); }catch(e){} try{ pintarAtajos(); }catch(e){} try{ historial(); }catch(e){} try{ entrada(); }catch(e){} try{ engancharRueda(); }catch(e){} return x; };
   }
-  setTimeout(function(){ try{ verVista(); }catch(e){} }, 900);
+  setTimeout(function(){ try{ verVista(); }catch(e){} try{ pintarAtajos(); }catch(e){} }, 900);
   setInterval(function(){ try{ puntito(); }catch(e){} }, 6000);
   setTimeout(function(){ try{ puntito(); }catch(e){} }, 800);
 
@@ -35305,6 +35461,13 @@ window.VP_PROMOS_IMG = {
 </script>
 <script src="vendo-premium.js?v=20261208b"></script>
 <script src="vendo-apps.js?v=20261209ab"></script>
+<script id="vp-arranque-fin">
+/* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
+   va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */
+try{ if(window.__vpArrancar){ var f = window.__vpArrancar; window.__vpArrancar = null; f(); } }
+catch(e){ console.error('[arranque]', e); }
+finally{ document.documentElement.classList.remove('vp-cargando'); }
+</script>
 
 </body>
 </html>
