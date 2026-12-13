@@ -9149,14 +9149,17 @@ const ILLUSTRATIONS = {
   </svg>`,
   boxOpen: `
   <svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M64 76a16 16 0 0 1 32 0" fill="#fff" stroke="#111827" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M48 86 36 74l32-12M112 86l12-12-32-12" stroke="#111827" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-    <path d="M48 86l32 14v36L48 120V86Z" fill="#fff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
-    <path d="M80 100l32-14v34l-32 16v-36Z" fill="#fff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
-    <path d="M48 86l32-14 32 14" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
-    <circle class="ill-mas-c" cx="118" cy="46" r="16"/>
-    <path class="ill-mas-x" d="M118 38v16M110 46h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-    <g stroke="#272B33" stroke-width="2.2" stroke-linecap="round"><path d="M34 60l7 4M28 76l9 1M32 92l8-3M126 60l-7 4M132 76l-9 1M128 92l-8-3"/></g>
+    <ellipse cx="80" cy="142" rx="38" ry="5" fill="#F1F3F5"/>
+    <path d="M46 84 80 68 70 50 34 66Z" fill="#fff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M80 68 114 84 126 66 90 50Z" fill="#fff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M46 84 80 68 114 84 80 100Z" fill="#EEF0F3" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M46 84 80 100v36L46 120Z" fill="#fff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M80 100 114 84v36L80 136Z" fill="#fff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M46 84 80 100 68 112 32 96Z" fill="#fff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M80 100 114 84 128 96 92 112Z" fill="#fff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
+    <circle class="ill-mas-c" cx="122" cy="32" r="15"/>
+    <path class="ill-mas-x" d="M122 25v14M115 32h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <g stroke="#272B33" stroke-width="2.2" stroke-linecap="round"><path d="M22 60l7 4M16 76h9M22 92l7-3M138 108l-7-3M144 124h-9"/></g>
   </svg>`,
 
   // Historial sin registros: documentos apilados
@@ -10965,13 +10968,36 @@ function openModal(html, opts){
     });
   }
 }
+/* ANIMACIÓN DE SALIDA (13 dic 2026, lo pidió el usuario; antes no había). Al cerrar, la pantalla u
+   hoja se pasa a una copia ENCIMA (#modal-ghost / #dmGhost, sin toques) que baja 34px y se desvanece
+   (220 ms): lo contrario de la entrada (vpEntraPant / vpEntraHoja). La de verdad ya se quitó, así que
+   la app sigue funcionando al instante. A la copia se le quitan los id para que nadie la encuentre
+   con getElementById. Si se abre otra hoja, la copia se borra (openModal / dmOpenSheet). */
+function vpSalida(nodo, ghost){
+  if(!nodo) return;
+  if(!ghost || !nodo.animate || prefersLessMotion()){ nodo.remove(); return; }
+  const card = nodo.querySelector('.modal-sheet, .dm-sheet');
+  const y1 = card ? card.scrollTop : 0, y2 = nodo.scrollTop;
+  ghost.innerHTML = '';
+  ghost.appendChild(nodo);
+  if(card && y1) card.scrollTop = y1;
+  if(y2) nodo.scrollTop = y2;
+  nodo.removeAttribute('id');
+  nodo.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  nodo.classList.add('is-swap');
+  nodo.style.pointerEvents = 'none';
+  [nodo, card].forEach(e => { if(e) e.style.animation = 'none'; });
+  const dur = 220;
+  nodo.animate([{ opacity:1 }, { opacity:0 }], { duration:dur, easing:'ease-in', fill:'forwards' });
+  if(card) card.animate([{ transform:'translateY(0)' }, { transform:'translateY(34px)' }], { duration:dur, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards' });
+  setTimeout(() => { if(nodo.parentNode === ghost) nodo.remove(); }, dur + 40);
+}
 function closeModal(){
   const layer = document.getElementById('modal-layer');
-  /* Se quita al instante. SIN animación de salida (9 dic 2026, lo pidió el usuario: las
-     pantallas solo tienen animación de ENTRADA). Ya no se usa la copia que se desvanecía. */
+  const ov = layer.querySelector('.modal-overlay');
+  if(ov) vpSalida(ov, document.getElementById('modal-ghost'));
   layer.innerHTML = '';
   document.documentElement.classList.remove('modal-open');
-  const ghost = document.getElementById('modal-ghost'); if(ghost) ghost.innerHTML = '';
 }
 
 function openCartSheet(step, restoreScroll){
@@ -16115,9 +16141,14 @@ function pmOpen(tipo){
 }
 function pmCerrar(desdeAtras){
   const pg = document.getElementById('pmFull'); if(!pg) return;
-  /* Sin animación de salida (lo pidió el usuario): se quita al instante */
+  /* Animación de salida (13 dic 2026): baja un poco y se desvanece; ya no es #pmFull, así que no estorba */
   document.body.classList.remove('pmf-on');
-  pg.remove();
+  pg.removeAttribute('id'); pg.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  if(pg.animate && !prefersLessMotion()){
+    pg.style.pointerEvents = 'none'; pg.style.animation = 'none';
+    pg.animate([{ opacity:1, transform:'translateY(0)' }, { opacity:0, transform:'translateY(34px)' }], { duration:220, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards' });
+    setTimeout(() => pg.remove(), 260);
+  }else pg.remove();
   /* Este "Atrás" es nuestro: el regreso de secciones (vp-dock) lo ignora. Si no, cuando en el
      historial no estaba {vpSec:1} cerraba el formulario y mandaba a Nueva venta. */
   if(!desdeAtras){ try{ if(history.state && history.state.pmf){ window.__vpPopPropio = true; setTimeout(() => { window.__vpPopPropio = false; }, 1500); history.back(); } }catch(e){} }
@@ -22512,11 +22543,11 @@ function dmOpenSheet(kind){
 function dmCloseSheet(){
   dm.sheet = null;
   const layer = document.getElementById('dmLayer');
+  const ov = layer.querySelector('.dm-overlay');
+  if(ov) vpSalida(ov, document.getElementById('dmGhost'));   /* animación de salida (13 dic 2026) */
   layer.innerHTML = '';
   document.body.classList.remove('dm-lock');
   dmRenderCartbar();
-  /* Sin animación de salida (lo pidió el usuario): se quita al instante */
-  const ghost = document.getElementById('dmGhost'); if(ghost) ghost.innerHTML = '';
 }
 
 function dmOpenProduct(pid){

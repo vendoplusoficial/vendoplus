@@ -1,5 +1,13 @@
 # Notas para Claude (VendoPlus)
 
+## ANIMACIÓN DE SALIDA + CAJA ABIERTA NUEVA (13 dic 2026, lo pidió el usuario) — manda sobre "NUNCA DE SALIDA"
+- **Ahora SÍ hay animación de salida** en hojas y pantallas: `closeModal`, `dmCloseSheet` (Tienda digital del cliente)
+  y `pmCerrar` (Extras). `vpSalida(nodo, ghost)` pasa la hoja a `#modal-ghost` / `#dmGhost` (sin toques, sin ids) y
+  la baja 34px desvaneciéndola en 220 ms (lo contrario de la entrada). La real se quita al instante. Respeta
+  "menos movimiento". Las secciones siguen sin salida (solo entrada).
+- **Dibujo `boxOpen`** (Inventario vacío): caja abierta de verdad, 4 solapas y el hueco de adentro gris. Ya NO lleva
+  la media bola que "salía" de la caja. El "+" va en su círculo (verde celular / azul PC) arriba a la derecha.
+
 ## REBOTE AL LLEGAR AL TOPE + FRANJA DE ABAJO TAPA LOS TOQUES (13 dic 2026, lo pidió el usuario)
 - En iPhone el body (`html.vp-ios-scroll body`) iba con `overscroll-behavior-y:none`: al llegar arriba o abajo se
   frenaba seco ("se queda estancado"). Ahora `contain`: rebota como la lista del carrito y no arrastra lo de atrás.
@@ -220,7 +228,7 @@
 - **Al agregar una opción, extra o recomendación, la vista previa se desliza sola hasta lo nuevo**
   (`pmPrevVer(k)`, secciones con `data-k` g / x / r, `scrollIntoView` al centro, suave). Al quitar no se mueve.
 
-## SOLO ANIMACIÓN DE ENTRADA, NUNCA DE SALIDA (9 dic 2026, lo último)
+## SOLO ANIMACIÓN DE ENTRADA, NUNCA DE SALIDA (9 dic 2026) — YA NO: ver "ANIMACIÓN DE SALIDA" (13 dic)
 - **Ninguna pantalla u hoja tiene animación de salida**: `closeModal` y `dmCloseSheet` quitan todo al
   instante (ya no hay copia que se desvanece en `#modal-ghost` / `#dmGhost`). No la regreses.
 - **Agregar / editar producto (PC y celular) y Extras y recomendaciones (`#pmFull`) entran IGUAL que
