@@ -8,8 +8,9 @@
 - **Buscadores = pastilla gris `#F2F2F4` sin borde.** Pastillas (`.chip`, `.filter-chip`), `.btn.white`,
   billetes rápidos y la cajita − 1 + del pedido: gris clarito sin borde. La categoría elegida en PC va `#3A3A3C` con letra blanca.
 - **Cuadritos de icono** (`.acc-ico`, `.mov-ico`, `.stat-icon`…) = círculo gris. Los rojos (devoluciones) siguen rojos.
-- **Opciones con icono** (`.opt-card`: método de pago, tipo de servicio, gastos…): sin tarjeta; icono en círculo
-  de 58px (66px en PC) y el nombre abajo. Elegido = círculo verde clarito `#E5FAEC` con contorno verde 1px y nombre verde.
+- **Opciones con icono** (`.opt-card`: método de pago, tipo de servicio, gastos…): **rectángulo de esquinas redondeadas
+  (14px)** gris clarito sin borde, icono arriba y nombre abajo. Se probaron en círculo y el usuario las pidió "medio
+  rectangulares": no las regreses a círculo. Elegido = verde clarito `#E5FAEC` con contorno verde 1px y letra verde.
 - **Secciones** (`.vp-app`): sin tarjeta; círculo de 62px (76px en PC) y el nombre abajo.
 - Iconos redibujados como la referencia: `cash` (billete lleno), `card` (tarjeta llena), `transfer` (⇄), `barcode`,
   `search`, `edit`. Los botones con texto de colores (Cobrar verde, azules) NO cambiaron.
