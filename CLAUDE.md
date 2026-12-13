@@ -1,5 +1,19 @@
 # Notas para Claude (VendoPlus)
 
+## ICONOS EN CÍRCULO, SIN BORDES (13 dic 2026, lo pidió el usuario con imagen) — manda sobre TODO lo de botones con borde
+- **Botones de icono = círculo gris clarito `#F2F2F4`, sin borde ni sombra, icono `#3A3A3C`** (trazo 2px):
+  buscar/escanear/venta libre, campana, cuadritos y ruedita de abajo, "<", X, lápiz, basura, etc.
+  Bloque `<style id="vp-iconos-circulo">` (después de `vp-cel-original`) con la lista de clases; si agregas
+  un botón de icono nuevo, ponle una de esas clases o agrégala ahí. PC, tablet y celular.
+- **Buscadores = pastilla gris `#F2F2F4` sin borde.** Pastillas (`.chip`, `.filter-chip`), `.btn.white`,
+  billetes rápidos y la cajita − 1 + del pedido: gris clarito sin borde. La categoría elegida en PC va `#3A3A3C` con letra blanca.
+- **Cuadritos de icono** (`.acc-ico`, `.mov-ico`, `.stat-icon`…) = círculo gris. Los rojos (devoluciones) siguen rojos.
+- **Opciones con icono** (`.opt-card`: método de pago, tipo de servicio, gastos…): sin tarjeta; icono en círculo
+  de 58px (66px en PC) y el nombre abajo. Elegido = círculo verde clarito `#E5FAEC` con contorno verde 1px y nombre verde.
+- **Secciones** (`.vp-app`): sin tarjeta; círculo de 62px (76px en PC) y el nombre abajo.
+- Iconos redibujados como la referencia: `cash` (billete lleno), `card` (tarjeta llena), `transfer` (⇄), `barcode`,
+  `search`, `edit`. Los botones con texto de colores (Cobrar verde, azules) NO cambiaron.
+
 ## ARRANQUE MÁS RÁPIDO: ANUNCIOS DESPUÉS DE CARGAR (13 dic 2026)
 - Las fotos de los anuncios (`promo-*-v/h.webp`, ~450 KB) ya NO se piden desde el primer instante:
   se piden en el `load` (primero ellas en alta, luego el resto de `VP_IMGS` en baja). Antes le
