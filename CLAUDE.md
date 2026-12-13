@@ -1,5 +1,11 @@
 # Notas para Claude (VendoPlus)
 
+## ARRANQUE MÁS RÁPIDO: ANUNCIOS DESPUÉS DE CARGAR (13 dic 2026)
+- Las fotos de los anuncios (`promo-*-v/h.webp`, ~450 KB) ya NO se piden desde el primer instante:
+  se piden en el `load` (primero ellas en alta, luego el resto de `VP_IMGS` en baja). Antes le
+  peleaban la red al código y en celular con internet lento la app abría en ~7 s; ahora ~4.6 s.
+  No es por espacio: Supabase usa 51 MB de base y 15 MB de fotos. No regreses la precarga al principio.
+
 ## SIN DISEÑO A MEDIAS AL ABRIR + SIN BRINCO EN iPHONE (10 dic 2026, lo último)
 - **La app se dibuja UNA vez, al final de la carga**: el ARRANQUE ya no corre donde está; es
   `window.__vpArrancar` y lo llama el último `<script id="vp-arranque-fin">` del body (después de
