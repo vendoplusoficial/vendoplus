@@ -323,7 +323,7 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
    de atrás (el efecto de liga del celular). */
 .vp-ch-msgs{
   flex:1 1 auto; min-height:0;
-  overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:none;
+  overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
   padding:14px; display:flex; flex-direction:column; gap:10px;
 }
 .vp-msg{ max-width:88%; padding:10px 13px; border-radius:12px; font-size:14px; line-height:1.45; white-space:pre-wrap; word-wrap:break-word; animation:vp-entra .22s ease; }

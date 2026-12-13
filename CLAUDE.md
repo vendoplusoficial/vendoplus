@@ -1,5 +1,12 @@
 # Notas para Claude (VendoPlus)
 
+## REBOTE AL LLEGAR AL TOPE + FRANJA DE ABAJO TAPA LOS TOQUES (13 dic 2026, lo pidió el usuario)
+- En iPhone el body (`html.vp-ios-scroll body`) iba con `overscroll-behavior-y:none`: al llegar arriba o abajo se
+  frenaba seco ("se queda estancado"). Ahora `contain`: rebota como la lista del carrito y no arrastra lo de atrás.
+  También el chat del robot (`.vp-ch-msgs`). **No pongas `overscroll-behavior:none` en nada que se deslice.**
+- La franja blanca de abajo (`.app::after`, celular y PC) ahora es `pointer-events:auto`: lo que pasa por debajo
+  NO se puede presionar a través de ella. Los cuadritos, la ruedita y los accesos directos van encima (z 40).
+
 ## ICONOS EN CÍRCULO, SIN BORDES (13 dic 2026, lo pidió el usuario con imagen) — manda sobre TODO lo de botones con borde
 - **Botones de icono = círculo gris clarito `#F2F2F4`, sin borde ni sombra, icono `#3A3A3C`** (trazo 2px):
   buscar/escanear/venta libre, campana, cuadritos y ruedita de abajo, "<", X, lápiz, basura, etc.

@@ -6519,7 +6519,7 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 
   /* Los dos botones de abajo: cuadrito blanco con sombrita */
   /* Franja blanca de abajo: lo que se desliza (Inventario…) pasa por debajo y no tapa los botones */
-  .app::after{ content:''; position:fixed; left:0; right:0; bottom:0; height:var(--pc-dock); background:#fff; z-index:39; pointer-events:none; }
+  .app::after{ content:''; position:fixed; left:0; right:0; bottom:0; height:var(--pc-dock); background:#fff; z-index:39; pointer-events:auto; }   /* tapa los toques (13 dic 2026) */
   .vp-dock-btn{ display:flex; position:fixed; bottom:18px; z-index:40; width:64px; height:64px; align-items:center; justify-content:center;
     border:1px solid #EEF0F3; border-radius:18px; background:#fff; color:#1F2937; cursor:pointer; padding:0;
     box-shadow:0 4px 16px rgba(17,24,39,.08); transition:background-color var(--dur-fast) var(--ease-std), transform var(--dur-fast) var(--ease-std); }
@@ -6602,12 +6602,15 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
   .bottomnav{ display:none !important; }
   /* Franja blanca de abajo: lo que se desliza pasa por debajo de los botones */
   /* Franja blanca de abajo: lo que se desliza pasa por debajo de los botones */
-  .app::after{ content:''; position:fixed; left:0; right:0; bottom:0; height:calc(70px + env(safe-area-inset-bottom)); background:#fff; z-index:39; pointer-events:none; }
+  /* La franja TAPA los toques (13 dic 2026, lo pidió el usuario): lo de atrás no se puede presionar a través de ella */
+  .app::after{ content:''; position:fixed; left:0; right:0; bottom:0; height:calc(70px + env(safe-area-inset-bottom)); background:#fff; z-index:39; pointer-events:auto; }
   /* iPhone (Safari, iOS 26): sus barras flotantes dejan ver lo que se desliza por debajo (arriba y
      abajo) y no deja tapar esa zona con nada fijo. Por eso ahí NO se desliza la página: se desliza
      el body (script vp-dock, clase vp-ios-scroll) y detrás de las barras solo queda el fondo blanco. */
   html.vp-ios-scroll{ overflow:hidden !important; background:#fff; }
-  html.vp-ios-scroll body{ height:100%; overflow-x:hidden; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-y:none; }
+  /* Rebote al llegar arriba o abajo, como la lista del carrito (13 dic 2026, lo pidió el usuario): con "none" se
+     frenaba seco y se sentía "estancado". contain = rebota pero no arrastra nada de atrás. No lo regreses a none. */
+  html.vp-ios-scroll body{ height:100%; overflow-x:hidden; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-y:contain; }
   html.vp-ios-scroll.modal-open body{ overflow:hidden; }
   /* Botones de abajo más chicos (lo pidió el usuario) */
   .vp-dock-btn{ display:flex; position:fixed; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:40; width:46px; height:46px; align-items:center; justify-content:center;
@@ -35195,7 +35198,7 @@ function cartSanitize(){
 
 <!-- ===== ASISTENTE VendoPlus (mascota + cerebro) ===== -->
 <script src="vendo-cerebro.js?v=20261202b"></script>
-<script src="vendo-mascota.js?v=20261209ab"></script>
+<script src="vendo-mascota.js?v=20261213a"></script>
 
 <!-- ===== Formulario de usuario (Nuevo usuario y Nuevo cajero/mesero/cocinero) ===== -->
 <script id="uf-js">
