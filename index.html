@@ -8381,6 +8381,12 @@ html{ -webkit-text-size-adjust:100%; }
    Guardar…) NO cambian. */
 :root{ --ic-bg:#F2F2F4; --ic-ink:#3A3A3C; }
 
+/* Dibujo de "Sin productos" (boxEmpty / boxOpen): el "+" va en un círculo de color (13 dic 2026, lo pidió
+   el usuario): VERDE en celular y AZUL en PC y tablet. La cruz va blanca. */
+html body svg .ill-mas-c{ fill:#1A73E8; stroke:none; }
+html body svg .ill-mas-x{ stroke:#fff !important; }
+@media (max-width:699px){ html body svg .ill-mas-c{ fill:#16C15B; } }
+
 /* 1) Botones de icono */
 html body :is(.icon-btn, .tool-btn, .sheet-close, .sheet-back, .cm-back, .auth-back, .vz-fs-back, .stf-atras, .sp-atras,
   .pmf-back, .nfc-back, .vp-dock-btn, #vpBack, .vp-bell, .mdx-gear, .cash-hero-hist, .prm-ico-btn, .vp-pr-x, .vp-pt-x, .sp-head-btns button,
@@ -8393,6 +8399,8 @@ html body :is(.icon-btn, .tool-btn, .sheet-close, .sheet-back, .cm-back, .auth-b
 html body .dm-pd-photo .sheet-close{ background:rgba(255,255,255,.92) !important; }
 /* El del bote rojo de borrar sigue en rojo */
 html body .icon-btn.danger, html body .icon-btn.red{ color:var(--danger, #DC2626) !important; }
+/* Botones de contorno gris (.btn.ghost: Categorías, Escanear, Imprimir…): gris clarito sin borde */
+html body .btn.ghost{ background:var(--ic-bg) !important; border:0 !important; box-shadow:none !important; color:var(--ic-ink) !important; }
 /* Apagado: igual de redondo, más clarito */
 html body :is(.icon-btn, .tool-btn):disabled{ opacity:.45; }
 
@@ -9186,7 +9194,8 @@ const ILLUSTRATIONS = {
     <ellipse cx="80" cy="134" rx="40" ry="6" fill="#F1F3F5"/>
     <path d="M54 62h52l4 64a4 4 0 0 1-4 4H54a4 4 0 0 1-4-4l4-64Z" fill="#fff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
     <path d="M66 62v-8a14 14 0 0 1 28 0v8" stroke="#111827" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M112 40v16M104 48h16" stroke="#111827" stroke-width="3" stroke-linecap="round"/>
+    <circle class="ill-mas-c" cx="112" cy="48" r="17"/>
+    <path class="ill-mas-x" d="M112 40v16M104 48h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
     <g stroke="#272B33" stroke-width="2.2" stroke-linecap="round"><path d="M34 60l7 4M28 76l9 1M32 92l8-3M126 60l-7 4M132 76l-9 1M128 92l-8-3"/></g>
   </svg>`,
   boxOpen: `
@@ -9196,7 +9205,8 @@ const ILLUSTRATIONS = {
     <path d="M48 86l32 14v36L48 120V86Z" fill="#fff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
     <path d="M80 100l32-14v34l-32 16v-36Z" fill="#fff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
     <path d="M48 86l32-14 32 14" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
-    <path d="M118 38v16M110 46h16" stroke="#111827" stroke-width="3" stroke-linecap="round"/>
+    <circle class="ill-mas-c" cx="118" cy="46" r="16"/>
+    <path class="ill-mas-x" d="M118 38v16M110 46h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
     <g stroke="#272B33" stroke-width="2.2" stroke-linecap="round"><path d="M34 60l7 4M28 76l9 1M32 92l8-3M126 60l-7 4M132 76l-9 1M128 92l-8-3"/></g>
   </svg>`,
 

@@ -5,7 +5,7 @@
   buscar/escanear/venta libre, campana, cuadritos y ruedita de abajo, "<", X, lápiz, basura, etc.
   Bloque `<style id="vp-iconos-circulo">` (después de `vp-cel-original`) con la lista de clases; si agregas
   un botón de icono nuevo, ponle una de esas clases o agrégala ahí. PC, tablet y celular.
-- **Buscadores = pastilla gris `#F2F2F4` sin borde.** Pastillas (`.chip`, `.filter-chip`), `.btn.white`,
+- **Buscadores = pastilla gris `#F2F2F4` sin borde.** Pastillas (`.chip`, `.filter-chip`), `.btn.white`, `.btn.ghost`,
   billetes rápidos y la cajita − 1 + del pedido: gris clarito sin borde. La categoría elegida en PC va `#3A3A3C` con letra blanca.
 - **Cuadritos de icono** (`.acc-ico`, `.mov-ico`, `.stat-icon`…) = círculo gris. Los rojos (devoluciones) siguen rojos.
 - **Opciones con icono** (`.opt-card`: método de pago, tipo de servicio, gastos…): **rectángulo de esquinas redondeadas
@@ -674,7 +674,8 @@ El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no
     aviso para hacer la caja (`cajaBloquea()` mira si `#view` trae `.cc-empty`).
   · **Pedido de PC:** Subtotal y Total van **pegados arriba de "Más opciones"** (`.totals` con
     `margin-top:auto`), no debajo de los productos.
-  · Dibujos `boxEmpty` / `boxOpen` ("Sin productos aquí"): **solo la cruz "+" negra, SIN círculo**.
+  · Dibujos `boxEmpty` / `boxOpen` ("Sin productos aquí"): ~~solo la cruz sin círculo~~ → **13 dic: el "+" va otra vez en
+    un CÍRCULO relleno, VERDE `#16C15B` en celular y AZUL `#1A73E8` en PC/tablet, cruz blanca** (`.ill-mas-c`, `.ill-mas-x`).
   · **Elegir usuario (PC):** sin la etiqueta Dueño / Empleado (`.role-chip` oculto) y **3 por fila**
     (`.auth-body` de 560px en `key="users"`).
 
