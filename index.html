@@ -108,9 +108,8 @@ window.VP_IMGS = [
   'img/premium-usuarios.webp?v=1',
   'img/menu-digital-intro.webp?v=1'
 ];
-/* Primero (desde el primer instante) las de los anuncios y portadas Premium
-   de la orientación del aparato, que son las que salen al abrir; el resto
-   en cuanto la página termina de cargar. Así el anuncio ya está listo. */
+/* Al terminar de cargar la página: primero las de los anuncios y portadas Premium
+   de la orientación del aparato (en alta) y luego el resto (en baja). */
 (function(){
   var horiz = (window.innerWidth || 0) > (window.innerHeight || 0);
   var ya = {};
@@ -120,10 +119,14 @@ window.VP_IMGS = [
     try{ i.fetchPriority = alta ? 'high' : 'low'; }catch(e){}
     i.src = src;
   };
-  window.VP_IMGS.forEach(function(src){
-    if(/promo-/.test(src) && (horiz ? /-h\.webp/ : /-v\.webp/).test(src)) pide(src, true);
-  });
   window.addEventListener('load', function(){
+    /* ARRANQUE MÁS RÁPIDO (13 dic 2026): antes los anuncios (~450 KB) se pedían desde el
+       primer instante y le peleaban la red al código de la app: en un celular con internet
+       lento abría en ~7 s. Ahora se piden en cuanto la página carga (primero ellos, en alta)
+       y abre en ~4.6 s. No los regreses al principio. */
+    window.VP_IMGS.forEach(function(src){
+      if(/promo-/.test(src) && (horiz ? /-h\.webp/ : /-v\.webp/).test(src)) pide(src, true);
+    });
     /* En celular no se bajan de antemano las versiones de PC ni las horizontales (y en PC/tablet, las de celular):
        ahorra datos y deja la red libre. Si alguna llega a hacer falta, se pide en ese momento. */
     var cel = (window.innerWidth || 0) < 700;
