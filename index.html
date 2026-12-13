@@ -483,7 +483,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .btn.block{ width:100%; }
   .btn.ghost{ background:transparent; border:1px solid var(--border); }
   /* Botones secundarios (guardar, ver fechas, tomar foto): blancos con borde fino */
-  .btn.white{ background:#F2F2F4; color:#3A3A3C; border:0; box-shadow:none; }   /* iconos en círculo (13 dic 2026): gris clarito sin borde */
+  .btn.white{ background:var(--c-white); color:var(--ink); border:1px solid var(--c-silver); box-shadow:var(--elev-1); }
   .btn.primary{ box-shadow:var(--lit), var(--elev-1); }
   .btn:disabled{ opacity:.45; cursor:default; }
   /* Con mouse los botones NO cambian de color (ni gris ni más oscuro): lo pidió el usuario.
@@ -756,7 +756,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .search-box input{ border:none; outline:none; background:none; flex:1; font-size:14px; color:var(--ink); font-weight:500; }
   .filter-chip{
     flex:0 0 auto; font-size:13.5px; font-weight:700; padding:10px 16px; border-radius:999px;
-    border:0; background:#F2F2F4; color:#3A3A3C;
+    border:1px solid var(--c-silver); background:var(--c-white); color:var(--ink-soft);
     white-space:nowrap; display:inline-flex; align-items:center; gap:6px;
   }
   .filter-chip.active{ border-color:transparent; }
@@ -4420,14 +4420,14 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 
 /* ---- Buscador + botones ---- */
 .sale-tools{ display:flex; gap:10px; align-items:center; }
-.sale-search,.search-box.sale-search{ flex:1; min-width:0; height:50px; border-radius:999px; border:0; background:#F2F2F4; box-shadow:none;
+.sale-search,.search-box.sale-search{ flex:1; min-width:0; height:50px; border-radius:14px; border:1px solid var(--c-silver); background:var(--c-white); box-shadow:var(--elev-1);
   transition:background-color var(--dur-fast) var(--ease-std), border-color var(--dur-fast) var(--ease-std), box-shadow var(--dur-base) var(--ease-std); }
-.sale-search:focus-within,.search-box.sale-search:focus-within{ background:#F2F2F4; box-shadow:none; }
+.sale-search:focus-within,.search-box.sale-search:focus-within{ background:var(--c-white); border-color:#D1D5DB; box-shadow:none; }
 .sale-search input{ font-weight:600; font-size:15px; }
-.tool-btn{ width:50px; height:50px; border-radius:999px; border:0; background:#F2F2F4; color:#3A3A3C; box-shadow:none; display:flex; align-items:center; justify-content:center;
+.tool-btn{ width:50px; height:50px; border-radius:14px; border:1px solid var(--c-silver); background:var(--c-white); color:var(--c-ink); box-shadow:var(--elev-1); display:flex; align-items:center; justify-content:center;
   transition:background-color var(--dur-fast) var(--ease-std), transform var(--dur-fast) var(--ease-std); }
 .tool-btn:active{ background:var(--c-silver); transform:scale(.97); }
-.chip{ border-radius:999px; font-weight:700; padding:12px 22px; border:0; background:#F2F2F4; color:#3A3A3C;
+.chip{ border-radius:999px; font-weight:700; padding:12px 22px; border:1px solid var(--c-silver); background:var(--c-white); color:var(--c-ink);
   transition:background-color var(--dur-fast) var(--ease-std), border-color var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std); }
 .chip.active{ background:var(--c-graphite); border-color:var(--c-graphite); color:#fff; box-shadow:var(--lit), var(--elev-1); }
 .chip-row.sticky-index{ background:#fff; }
@@ -4544,9 +4544,9 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
   #view > h1.page-title, #view > p.page-sub, #view .mdx-head h1.page-title{ display:none !important; }
   /* La barra no se esconde en PC: fuera las 3 rayitas y el botón de cerrarla */
   .nav-collapse, .nav-open-btn, .nav-burger{ display:none !important; }
-  /* Buscadores de las demás secciones: pastilla gris clarito sin borde (iconos en círculo, 13 dic 2026) */
-  #view .search-box:not(.sale-search){ background:#F2F2F4 !important; border:0 !important;
-    box-shadow:none !important; border-radius:999px !important; }
+  /* Buscadores de las demás secciones: blancos con borde fino y su sombrita */
+  #view .search-box:not(.sale-search){ background:var(--c-white) !important; border:1px solid var(--c-silver) !important;
+    box-shadow:var(--elev-1) !important; border-radius:14px !important; }
   /* Tarjetas, avisos y listas: borde fino + sombrita (nunca marcada) */
   #view .card, #view .stat-card, #view .alert-card{ border:1px solid var(--c-silver); box-shadow:var(--elev-1); border-radius:14px; }
 }
@@ -5006,12 +5006,16 @@ body{ overflow-x:clip; overscroll-behavior-x:none; }
 @keyframes svcIn{ from{ opacity:0; transform:translateY(-6px); } to{ opacity:1; transform:none; } }
 @media (prefers-reduced-motion: reduce){ .svc-body.open{ animation:none; } .svc-dbl{ transition:none; } }
 .pay2 .quick-cash{ justify-content:center; }
-.pay2 .quick-cash .filter-chip, .pay2 .quick-cash .filter-chip.active{ background:#F2F2F4; color:#3A3A3C; border:0; font-weight:600; }
-.pay2 .quick-cash .filter-chip.active{ border:0 !important; background:#F2F2F4 !important; box-shadow:none !important; }   /* los billetes rápidos no se marcan */
+.pay2 .quick-cash .filter-chip, .pay2 .quick-cash .filter-chip.active{ background:#fff; color:var(--ink); border:1px solid var(--p2-line); font-weight:700; }
+.pay2 .quick-cash .filter-chip.active{ border-color:var(--p2-line) !important; background:#fff !important; box-shadow:none !important; }   /* los billetes rápidos no se marcan */
 .pay2 .opt-card{ text-align:center; position:relative; }
-/* Lo elegido (método de pago y tipo de servicio): verde clarito con contorno verde delgado y letra verde (13 dic 2026) */
-.pay2 .opt-card.active, .pay2 .opt-card.active:hover{ border:0 !important; box-shadow:inset 0 0 0 1px #16C15B !important; background:#E5FAEC !important; color:#0FA84C !important; outline:0 !important; }
-.pay2 .opt-card.active .opt-emoji{ color:#0FA84C !important; }
+/* Lo elegido (método de pago y tipo de servicio): contorno VERDE delgado con su fondo verde clarito (PC y celular) */
+.pay2 .opt-card.active, .pay2 .opt-card.active:hover{ border-color:#16C15B !important; box-shadow:none !important; background:#E5FAEC !important; color:#0FA84C !important; outline:0 !important; }
+.pay2 .opt-card.active .opt-emoji{ color:inherit !important; }
+/* PC: lo elegido SIN fondo verde, solo el contorno (lo pidió el usuario) */
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
+  .pay2 .opt-card.active, .pay2 .opt-card.active:hover{ background:#fff !important; }
+}
 .pay2 .co-extra{ display:grid !important; grid-template-columns:1fr 1fr; gap:10px; align-items:end; }
 .pay2 .co-extra .field{ margin:0 !important; min-width:0; display:flex; flex-direction:column; justify-content:flex-end; }
 .pay2 .co-extra .field > label{ font-size:11.5px; margin-bottom:6px; line-height:1.2; }
@@ -5435,7 +5439,7 @@ body[data-section="account"] #view .acc-ico svg{ color:#6B7280 !important; }
   .sp-card .cart-item-price, .sp-card .cart-item-remove, .sp-card .ci-edit{ display:none !important; }
   .sp-card .cart-item-info{ grid-area:info; min-width:0; align-self:end; }
   .sp-card .cart-item-name{ font-size:16px; font-weight:700; line-height:1.25; color:var(--ink); }
-  .sp-card .qty-control{ grid-area:qty; justify-self:start; align-self:start; display:inline-flex; align-items:center; gap:0; padding:0; border:0; border-radius:999px; background:#F2F2F4; box-shadow:none; }
+  .sp-card .qty-control{ grid-area:qty; justify-self:start; align-self:start; display:inline-flex; align-items:center; gap:0; padding:0; border:1px solid var(--c-silver); border-radius:999px; background:#fff; box-shadow:none; }
   .sp-card .qty-control .qty-btn{ width:34px; height:32px; border-radius:999px; background:none; box-shadow:none; border:0; color:var(--ink); font-size:16px; }
   .sp-card .qty-control .qty-btn svg{ width:15px; height:15px; }
   .sp-card .qty-control .qty-val{ min-width:24px; text-align:center; font-size:15px; font-weight:600; }
@@ -6552,17 +6556,16 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
     display:flex; flex-direction:column; padding:26px var(--pc-side) 40px; animation:vpFade var(--dur-base) var(--ease-std); }
   .vp-apps-pop[hidden]{ display:none; }
   @keyframes vpFade{ from{ opacity:0; } to{ opacity:1; } }
-  .vp-apps-x{ position:absolute; top:30px; right:var(--pc-side); width:48px; height:48px; border:0; border-radius:50%; background:#F2F2F4; color:#3A3A3C;
+  .vp-apps-x{ position:absolute; top:30px; right:var(--pc-side); width:48px; height:48px; border:1px solid #EEF0F3; border-radius:50%; background:#fff; color:#1F2937;
     display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
   .vp-apps-x svg{ width:20px; height:20px; }
   .vp-apps-mid{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px 0; }
   .vp-apps-grid{ display:grid; grid-template-columns:repeat(4, 150px); gap:16px; justify-content:center; }
-  /* Estilo de iconos en círculo (13 dic 2026): sin tarjeta ni borde, el icono en un círculo gris clarito y el nombre abajo */
-  .vp-app{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; min-height:128px; padding:14px 8px; box-shadow:none;
-    border:0; border-radius:16px; background:transparent; color:#3A3A3C; cursor:pointer; font:500 14px var(--sans, inherit); text-align:center;
+  .vp-app{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:11px; min-height:128px; padding:14px 8px; box-shadow:0 2px 10px rgba(17,24,39,.04);
+    border:1px solid #EEF0F3; border-radius:16px; background:#fff; color:var(--c-ink); cursor:pointer; font:500 14px var(--sans, inherit); text-align:center;
     transition:background-color var(--dur-fast) var(--ease-std), border-color var(--dur-fast) var(--ease-std); }
-  .vp-app-ico{ width:76px; height:76px; border-radius:50%; background:#F2F2F4; color:#3A3A3C; display:flex; align-items:center; justify-content:center; }
-  .vp-app-ico svg{ width:30px; height:30px; }
+  .vp-app-ico{ width:50px; height:50px; border-radius:14px; background:#F1F3F5; display:flex; align-items:center; justify-content:center; }
+  .vp-app-ico svg{ width:25px; height:25px; }
   .vp-app{ font-size:15px; }
 
   /* Ajustes y el perfil: centrados y a un ancho cómodo (no estirados a toda la pantalla) */
@@ -6680,12 +6683,12 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
   .vp-apps-mid{ flex:1; display:flex; flex-direction:column; justify-content:center; padding:64px 0 24px; }
   /* 3 por fila: 4 filas de 3 (8 dic 2026, lo pidió el usuario) */
   .vp-apps-grid{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)) !important; gap:10px; }
-  .vp-app{ display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:8px; min-height:98px; padding:10px 2px 8px;
-    border:0; border-radius:14px; background:transparent; color:#3A3A3C; cursor:pointer; font:500 12.5px/1.2 var(--sans, inherit); text-align:center;
-    box-shadow:none; -webkit-tap-highlight-color:transparent; }
+  .vp-app{ display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:8px; min-height:98px; padding:13px 4px 10px;
+    border:1px solid #EEF0F3; border-radius:14px; background:#fff; color:#16213E; cursor:pointer; font:600 12.5px/1.2 var(--sans, inherit); text-align:center;
+    box-shadow:0 2px 10px rgba(17,24,39,.04); -webkit-tap-highlight-color:transparent; }
   .vp-app:active{ transform:scale(.96); }
-  .vp-app-ico{ width:62px; height:62px; border-radius:50%; background:#F2F2F4; display:flex; align-items:center; justify-content:center; color:#3A3A3C; flex:none; }
-  .vp-app-ico svg{ width:26px; height:26px; }
+  .vp-app-ico{ width:42px; height:42px; border-radius:12px; background:#F1F3F5; display:flex; align-items:center; justify-content:center; color:#16213E; flex:none; }
+  .vp-app-ico svg{ width:22px; height:22px; }
 }
 
 /* ---- Inventario en PC: categorías | productos (invMenuHTML) ---- */
@@ -7012,12 +7015,13 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
   body[data-section="sale"] .sale-tools{ max-width:none; margin:0 0 20px !important; gap:12px; height:60px; }
   body[data-section="sale"] .sale-search,
   body[data-section="sale"] .sale-search:focus-within{ flex:1; height:60px; padding-left:18px;
-    border:0 !important; border-radius:999px !important; background:#F2F2F4 !important; box-shadow:none !important; }
-  body[data-section="sale"] .sale-search > svg{ width:23px; height:23px; color:#3A3A3C; }
+    border:1px solid var(--c-silver) !important; border-radius:14px !important; background:var(--c-white) !important; box-shadow:var(--elev-1) !important; }
+  body[data-section="sale"] .sale-search:focus-within{ border-color:#D1D5DB !important; }
+  body[data-section="sale"] .sale-search > svg{ width:23px; height:23px; color:#6B7280; }
   body[data-section="sale"] .sale-search input{ font-size:16.5px; font-weight:500; background:none; }
   body[data-section="sale"] .sale-search input::placeholder{ color:#A0A5AD; font-weight:500; }
-  body[data-section="sale"] .sale-tools .tool-btn{ flex:none; width:60px; height:60px; border:0; border-radius:999px;
-    background:#F2F2F4; box-shadow:none; color:#3A3A3C; }
+  body[data-section="sale"] .sale-tools .tool-btn{ flex:none; width:60px; height:60px; border:1px solid var(--c-silver); border-radius:14px;
+    background:var(--c-white); box-shadow:var(--elev-1); color:#3F4654; }
   body[data-section="sale"] .sale-tools .tool-btn svg{ width:24px; height:24px; }
   body[data-section="sale"] .sale-tools .vp-floor-placeholder{ visibility:hidden; }
   body[data-section="sale"] .sale-tools .tb-libre{ width:auto; padding:0 22px; gap:10px;
@@ -7036,12 +7040,12 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
   #view .chip-row.sticky-index .chip:active, #view .chip-row.sticky-index .chip.active{
     flex:none; min-width:0; height:52px; padding:0 24px; border-radius:999px !important;
     flex-direction:row; align-items:center; justify-content:center; gap:0; white-space:nowrap;
-    background:#F2F2F4 !important; border:0 !important; box-shadow:none !important;
-    color:#3A3A3C !important; font-size:15.5px; font-weight:500; text-align:center; cursor:pointer;
+    background:var(--c-white) !important; border:1px solid var(--c-silver) !important; box-shadow:none !important;
+    color:#1F2937 !important; font-size:15.5px; font-weight:500; text-align:center; cursor:pointer;
   }
   #view .chip-row.sticky-index::-webkit-scrollbar{ display:none; }
-  #view .chip-row.sticky-index .chip.active{ color:#fff !important; font-weight:600;
-    background:#3A3A3C !important; }
+  #view .chip-row.sticky-index .chip.active{ color:var(--c-ink) !important; font-weight:700;
+    border-color:#D7DBE1 !important; background:var(--c-white) !important; }
   #view .chip-row.sticky-index .chip .chip-n{ display:none !important; }
 
   /* ---- Sin encabezado de categoría: las pastillas FILTRAN y los productos
@@ -8371,78 +8375,20 @@ html{ -webkit-text-size-adjust:100%; }
   :where(body:not([data-section="menu"])) svg [stop-color="#272B33" i]:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ stop-color:#1F2B57; }
 }
 </style>
-<style id="vp-iconos-circulo">
-/* ICONOS EN CÍRCULO (13 dic 2026, lo pidió el usuario con una imagen de referencia: "todos los
-   botones así, sin borde gris"). PC, tablet y celular. Manda sobre las notas viejas de cuadritos
-   con borde, botones blancos con contorno y sombras en botones de icono.
-   · Botones de icono = CÍRCULO gris clarito #F2F2F4, sin borde ni sombra, icono gris oscuro #3A3A3C.
-   · Buscadores = PASTILLA gris clarito, sin borde ni sombra.
-   · Cuadritos de icono (listas, avisos, tarjetas) = círculo gris clarito.
-   · Opciones con icono (método de pago, tipo de servicio…) = icono en círculo y el nombre abajo, sin tarjeta.
-   · Trazos un poco más gruesos (2px) para que se vean como la referencia.
-   Va aquí, después de vp-cel-original, para ganarle en celular. Los botones con texto (Cobrar,
-   Guardar…) NO cambian. */
-:root{ --ic-bg:#F2F2F4; --ic-ink:#3A3A3C; }
+<style id="vp-iconos-trazo">
+/* ICONOS (13 dic 2026). Se probó cambiar TODOS los botones a círculos grises sin borde y el usuario pidió
+   regresar el diseño de los botones como estaba, dejando solo los iconos nuevos: efectivo, tarjeta,
+   transferencia, código de barras, lupa y lápiz (en ICONS) con trazo un poco más grueso (2px).
+   Este bloque SOLO engruesa el trazo de los iconos dentro de botones; no toca fondos, bordes ni formas. */
+html body :is(.icon-btn, .tool-btn, .sheet-close, .sheet-back, .cm-back, .auth-back, .vp-dock-btn, #vpBack, .vp-bell, .mdx-gear,
+  .cash-hero-hist, .prm-ico-btn, .vp-apps-x, .sp-head-btns button, .acc-ico, .mov-ico, .stat-icon, .invm-ico, .vp-app-ico,
+  .opt-card .opt-emoji, .search-box) svg :is(path, circle, rect, line, polyline, polygon, ellipse)[stroke]:not([stroke="none"]){ stroke-width:2; }
 
 /* Dibujo de "Sin productos" (boxEmpty / boxOpen): el "+" va en un círculo de color (13 dic 2026, lo pidió
    el usuario): VERDE en celular y AZUL en PC y tablet. La cruz va blanca. */
 html body svg .ill-mas-c{ fill:#1A73E8; stroke:none; }
 html body svg .ill-mas-x{ stroke:#fff !important; }
 @media (max-width:699px){ html body svg .ill-mas-c{ fill:#16C15B; } }
-
-/* 1) Botones de icono */
-html body :is(.icon-btn, .tool-btn, .sheet-close, .sheet-back, .cm-back, .auth-back, .vz-fs-back, .stf-atras, .sp-atras,
-  .pmf-back, .nfc-back, .vp-dock-btn, #vpBack, .vp-bell, .mdx-gear, .cash-hero-hist, .prm-ico-btn, .vp-pr-x, .vp-pt-x, .sp-head-btns button,
-  .stp-x, .stp-arrow, .vp-apps-x, .vz-x, .vp-x, .md-ban-x, .dm-srch-x, .vp-lim-x, .vp-upd-x, .stpf-back, .sp-ico-btn){
-  border:0 !important; border-radius:999px !important; background:var(--ic-bg) !important; box-shadow:none !important;
-  color:var(--ic-ink) !important; outline:0; }
-html body :is(.icon-btn, .tool-btn, .sheet-close, .sheet-back, .cm-back, .auth-back, .vz-fs-back, .stf-atras, .sp-atras,
-  .pmf-back, .nfc-back, .vp-dock-btn, #vpBack, .vp-bell, .mdx-gear, .cash-hero-hist, .prm-ico-btn, .vp-apps-x, .stpf-back) svg :is(path, circle, rect, line, polyline, polygon, ellipse)[stroke]:not([stroke="none"]){ stroke-width:2; }
-/* Los que van ENCIMA de una foto conservan su fondo blanco translúcido para verse */
-html body .dm-pd-photo .sheet-close{ background:rgba(255,255,255,.92) !important; }
-/* El del bote rojo de borrar sigue en rojo */
-html body .icon-btn.danger, html body .icon-btn.red{ color:var(--danger, #DC2626) !important; }
-/* Botones de contorno gris (.btn.ghost: Categorías, Escanear, Imprimir…): gris clarito sin borde */
-html body .btn.ghost{ background:var(--ic-bg) !important; border:0 !important; box-shadow:none !important; color:var(--ic-ink) !important; }
-/* Apagado: igual de redondo, más clarito */
-html body :is(.icon-btn, .tool-btn):disabled{ opacity:.45; }
-
-/* 2) Buscadores en pastilla gris */
-html body :is(.search-box, .sale-search, .invm-search, .cgs-search, .prm-search, .pme-search){
-  border:0 !important; border-radius:999px !important; background:var(--ic-bg) !important; box-shadow:none !important; }
-html body :is(.search-box, .sale-search, .invm-search, .cgs-search, .prm-search, .pme-search) input{ background:transparent !important; border:0 !important; box-shadow:none !important; }
-html body :is(.search-box, .sale-search, .invm-search, .cgs-search, .prm-search, .pme-search) svg{ color:var(--ic-ink); }
-html body :is(.search-box, .sale-search, .invm-search, .cgs-search, .prm-search, .pme-search):focus-within{ border:0 !important; box-shadow:none !important; }
-
-/* 3) Cuadritos de icono → círculo gris clarito */
-html body :is(.acc-ico, .alert-ico, .invm-ico, .mov-ico, .stat-icon, .stf-ico, .mdi-pay-ico, .vp-nt-ico, .cash-hero-ico,
-  .up-ico, .udc-ico, .tool-ico, .qp-ico, .sth-row-ico, .stf-fn-ico, .vpp-ico, .md-status-ico, .mdi-home-ico, .vpa-opc-ico,
-  .dm-opt-ico, .fti-icon, .fml-icon, .mdi-fact-ico, .parked-ico, .trial-widget-ico, .vp-pl-ico, .vp-pr-ico, .vp-pr-cuenta-ico,
-  .stpf-card-ico, .sp-empty-ico, .qp-wait-ico, .md-yn-ico, .vp-lim-ico, .vp-upd-ico){
-  border:0 !important; border-radius:50% !important; background:var(--ic-bg) !important; box-shadow:none !important; color:var(--ic-ink) !important; }
-html body :is(.acc-ico, .alert-ico, .invm-ico, .mov-ico, .stat-icon, .stf-ico, .mdi-pay-ico, .vp-nt-ico, .cash-hero-ico, .up-ico,
-  .udc-ico, .tool-ico, .qp-ico, .sth-row-ico, .stf-fn-ico, .vpp-ico, .md-status-ico, .vpa-opc-ico, .dm-opt-ico, .parked-ico) svg :is(path, circle, rect, line, polyline, polygon, ellipse)[stroke]:not([stroke="none"]){ stroke-width:2; }
-/* Los lugares vacíos que solo guardan el espacio no llevan círculo */
-html body span:is(.invm-ico, .acc-ico):empty{ background:none !important; }
-/* Lo que avisa de un problema (devoluciones, errores) sigue en rojo, en su círculo */
-html body :is(.acc-ico.red, .mov-ico.out, .alert-ico.danger, .stat-icon.red){ color:var(--danger, #DC2626) !important; }
-
-/* 4) Opciones con icono (método de pago, tipo de servicio…): rectángulo de esquinas redondeadas gris clarito,
-   sin borde, icono arriba y nombre abajo (13 dic 2026: se probaron en círculo y el usuario las pidió
-   "medio rectangulares"). Elegido = verde clarito con contorno verde delgado. */
-html body .opt-card{ border:0 !important; border-radius:14px !important; background:var(--ic-bg) !important; box-shadow:none !important;
-  color:var(--ic-ink) !important; padding:14px 6px 12px !important; font-weight:500 !important;
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; }
-html body .opt-card .opt-emoji{ margin:0 auto !important; color:var(--ic-ink); display:flex !important; align-items:center; justify-content:center; flex:none; }
-html body .opt-card .opt-emoji svg{ width:26px !important; height:26px !important; }
-html body .opt-card .opt-emoji svg :is(path, circle, rect, line, polyline, polygon, ellipse)[stroke]:not([stroke="none"]){ stroke-width:2; }
-html body .opt-card.active{ background:#E5FAEC !important; color:#0FA84C !important; box-shadow:inset 0 0 0 1px #16C15B !important; }
-html body .opt-card.active .opt-emoji{ color:#0FA84C !important; }
-html body .opt-card:disabled{ opacity:.5; }
-@media (min-width:1100px), (min-width:900px) and (pointer:fine){
-  html body .opt-card{ padding:18px 6px 14px !important; }
-  html body .opt-card .opt-emoji svg{ width:28px !important; height:28px !important; }
-}
 </style>
 <noscript>
   <h1>VendoPlus · Punto de venta (POS)</h1>

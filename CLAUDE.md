@@ -7,20 +7,15 @@
 - La franja blanca de abajo (`.app::after`, celular y PC) ahora es `pointer-events:auto`: lo que pasa por debajo
   NO se puede presionar a través de ella. Los cuadritos, la ruedita y los accesos directos van encima (z 40).
 
-## ICONOS EN CÍRCULO, SIN BORDES (13 dic 2026, lo pidió el usuario con imagen) — manda sobre TODO lo de botones con borde
-- **Botones de icono = círculo gris clarito `#F2F2F4`, sin borde ni sombra, icono `#3A3A3C`** (trazo 2px):
-  buscar/escanear/venta libre, campana, cuadritos y ruedita de abajo, "<", X, lápiz, basura, etc.
-  Bloque `<style id="vp-iconos-circulo">` (después de `vp-cel-original`) con la lista de clases; si agregas
-  un botón de icono nuevo, ponle una de esas clases o agrégala ahí. PC, tablet y celular.
-- **Buscadores = pastilla gris `#F2F2F4` sin borde.** Pastillas (`.chip`, `.filter-chip`), `.btn.white`, `.btn.ghost`,
-  billetes rápidos y la cajita − 1 + del pedido: gris clarito sin borde. La categoría elegida en PC va `#3A3A3C` con letra blanca.
-- **Cuadritos de icono** (`.acc-ico`, `.mov-ico`, `.stat-icon`…) = círculo gris. Los rojos (devoluciones) siguen rojos.
-- **Opciones con icono** (`.opt-card`: método de pago, tipo de servicio, gastos…): **rectángulo de esquinas redondeadas
-  (14px)** gris clarito sin borde, icono arriba y nombre abajo. Se probaron en círculo y el usuario las pidió "medio
-  rectangulares": no las regreses a círculo. Elegido = verde clarito `#E5FAEC` con contorno verde 1px y letra verde.
-- **Secciones** (`.vp-app`): sin tarjeta; círculo de 62px (76px en PC) y el nombre abajo.
-- Iconos redibujados como la referencia: `cash` (billete lleno), `card` (tarjeta llena), `transfer` (⇄), `barcode`,
-  `search`, `edit`. Los botones con texto de colores (Cobrar verde, azules) NO cambiaron.
+## ICONOS NUEVOS, BOTONES COMO ANTES (13 dic 2026, lo último)
+- Se probó pasar TODOS los botones a círculos / pastillas grises sin borde (según una imagen del usuario) y
+  **el usuario pidió regresar el diseño de los botones como estaba** (bordes, fondos, tarjetas de método de
+  pago, Secciones, buscadores…). NO vuelvas a ese estilo de botones.
+- **Se quedaron los iconos nuevos** en `ICONS`: `cash` (billete lleno), `card` (tarjeta llena), `transfer` (⇄),
+  `barcode`, `search` y `edit` (lápiz), y el bloque `vp-iconos-trazo` que solo engruesa a 2px el trazo de los
+  iconos dentro de los botones (no toca fondos, bordes ni formas).
+- El "+" de los dibujos `boxEmpty` / `boxOpen` va en círculo VERDE `#16C15B` en celular y AZUL `#1A73E8` en PC/tablet,
+  cruz blanca (`.ill-mas-c`, `.ill-mas-x`, en `vp-iconos-trazo`).
 
 ## ARRANQUE MÁS RÁPIDO: ANUNCIOS DESPUÉS DE CARGAR (13 dic 2026)
 - Las fotos de los anuncios (`promo-*-v/h.webp`, ~450 KB) ya NO se piden desde el primer instante:
@@ -681,8 +676,8 @@ El usuario mandó otra captura y pidió "igualito", solo PC (celular y tablet no
     aviso para hacer la caja (`cajaBloquea()` mira si `#view` trae `.cc-empty`).
   · **Pedido de PC:** Subtotal y Total van **pegados arriba de "Más opciones"** (`.totals` con
     `margin-top:auto`), no debajo de los productos.
-  · Dibujos `boxEmpty` / `boxOpen` ("Sin productos aquí"): ~~solo la cruz sin círculo~~ → **13 dic: el "+" va otra vez en
-    un CÍRCULO relleno, VERDE `#16C15B` en celular y AZUL `#1A73E8` en PC/tablet, cruz blanca** (`.ill-mas-c`, `.ill-mas-x`).
+  · Dibujos `boxEmpty` / `boxOpen` ("Sin productos aquí"): **13 dic: el "+" va otra vez en un CÍRCULO relleno, VERDE en
+    celular y AZUL en PC/tablet, cruz blanca** (`.ill-mas-c`, `.ill-mas-x`).
   · **Elegir usuario (PC):** sin la etiqueta Dueño / Empleado (`.role-chip` oculto) y **3 por fila**
     (`.auth-body` de 560px en `key="users"`).
 
