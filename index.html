@@ -66,6 +66,8 @@ window.VP_IMGS = [
   'img/auth-carta.webp?v=1',
   'img/auth-clave.webp?v=1',
   'img/auth-codigo.webp?v=1',
+  'img/auth-fondo-h.webp?v=1',
+  'img/auth-fondo-v.webp?v=1',
   'img/auth-login.webp?v=1',
   'img/auth-nip.webp?v=1',
   'img/auth-usuarios.webp?v=1',
@@ -6343,18 +6345,34 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 }
 </style>
 <style id="vp-onboarding-css">
-/* Registro e inicio de sesión blancos y minimalistas (14 dic 2026). Banderas: img/banderas (circle-flags, MIT). */
+/* Registro e inicio de sesión: bienvenida blanca y lo demás en un cuadro blanco sobre la foto de comida (14 dic 2026). Banderas: img/banderas (circle-flags, MIT). */
 html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 .auth-layer:has(> .ob){ background:#FFFFFF; }
 .ob{
-  position:absolute; inset:0; overflow-y:auto; overscroll-behavior-y:contain;
-  display:flex; flex-direction:column;
+  position:absolute; inset:0; overflow:hidden;
   background:#FFFFFF; color:#111827; font-family:var(--sans);
-  padding:calc(env(safe-area-inset-top) + 14px) 22px calc(env(safe-area-inset-bottom) + 22px);
   -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent;
 }
-.ob > *{ width:100%; max-width:440px; margin-left:auto; margin-right:auto; }
-.ob.ob-anim .ob-main, .ob.ob-anim .ob-foot{ animation:obIn .22s cubic-bezier(.2,.8,.2,1) both; }
+/* Fondo de comida que llena cualquier pantalla sin deformarse */
+.ob-bg{ position:absolute; inset:0; display:block; overflow:hidden; background:#F3F3F1; }
+.ob-bg img{ display:block; width:100%; height:100%; object-fit:cover; object-position:center; }
+.ob-tinte{ position:absolute; inset:0; background:#111827; pointer-events:none; }
+.ob-scroll{
+  position:absolute; inset:0; overflow-y:auto; overscroll-behavior-y:contain;
+  display:flex; flex-direction:column;
+  padding:calc(env(safe-area-inset-top) + 14px) 22px calc(env(safe-area-inset-bottom) + 22px);
+}
+.ob-box{ width:100%; max-width:440px; margin:0 auto; display:flex; flex-direction:column; }
+.ob-inicio .ob-box{ flex:1 0 auto; }
+/* El cuadro blanco en medio de la foto */
+.ob-con-fondo .ob-scroll{ padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 20px); }
+.ob-con-fondo .ob-box{
+  margin:auto; max-width:460px; box-sizing:border-box; padding:20px 22px 24px;
+  background:#FFFFFF; border-radius:26px; box-shadow:0 24px 60px rgba(17,24,39,.18), 0 2px 8px rgba(17,24,39,.06);
+}
+.ob-con-fondo .ob-main{ flex:0 0 auto; padding-top:22px; }
+.ob-con-fondo .ob-foot{ padding-top:24px; }
+.ob-inicio.ob-anim .ob-main, .ob-inicio.ob-anim .ob-foot, .ob-con-fondo.ob-anim .ob-box{ animation:obIn .22s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes obIn{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:translateY(0); } }
 .ob button, .ob-pais button{ font-family:var(--sans); -webkit-tap-highlight-color:transparent; }
 
@@ -6370,20 +6388,20 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 .ob-bd{ display:block; width:32px; height:32px; border-radius:50%; flex-shrink:0; box-shadow:0 0 0 1px rgba(17,24,39,.06); }
 .ob-flag svg{ width:15px; height:15px; color:#6B7280; }
 .ob-prog{ flex:1; height:4px; border-radius:4px; background:#E5E7EB; overflow:hidden; }
-.ob-prog i{ display:block; height:100%; border-radius:4px; background:#16C15B; transition:width .3s cubic-bezier(.2,.8,.2,1); }
+.ob-prog i{ display:block; height:100%; border-radius:4px; background:#111827; transition:width .3s cubic-bezier(.2,.8,.2,1); }
 
 .ob-main{ flex:1 0 auto; display:flex; flex-direction:column; padding-top:30px; }
 .ob-main.ob-center{ align-items:center; justify-content:center; text-align:center; padding-top:0; }
 .ob-h1{ margin:0 0 22px; font-size:30px; line-height:1.15; font-weight:800; letter-spacing:-.02em; color:#111827; }
 .ob-h1:has(+ .ob-sub){ margin-bottom:10px; }
-.ob-big{ font-size:32px; line-height:1.18; max-width:400px; margin:0; }
+.ob-big{ font-size:31px; line-height:1.25; font-weight:300; letter-spacing:-.01em; max-width:400px; margin:0; }
 .ob-sub{ margin:0 0 24px; font-size:15.5px; line-height:1.5; color:#6B7280; }
 .ob-sub b{ color:#111827; font-weight:600; word-break:break-all; }
 .ob-logo{ display:block; width:72px; margin:0 0 26px; }
 .ob-logo svg{ display:block; width:100%; height:auto; }
 
 .ob-foot{ flex-shrink:0; display:flex; flex-direction:column; gap:10px; padding-top:20px; }
-.ob-btn{ width:100%; height:56px; border:0; border-radius:16px; background:#16C15B; color:#FFFFFF;
+.ob-btn{ width:100%; height:56px; border:0; border-radius:16px; background:#111827; color:#FFFFFF;
   font-size:17px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;
   transition:transform .15s cubic-bezier(.2,.8,.2,1), opacity .15s; }
 .ob-btn.ob-blanco{ background:#FFFFFF; color:#111827; border:1px solid #E5E7EB; }
@@ -6420,7 +6438,7 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 .ob-chk{ width:22px; height:22px; border-radius:7px; border:1.5px solid #D1D5DB; flex-shrink:0; margin-top:1px;
   display:grid; place-items:center; transition:background .15s, border-color .15s; }
 .ob-chk svg{ width:14px; height:14px; color:#FFFFFF; opacity:0; }
-.ob-terms.checked .ob-chk{ background:#16C15B; border-color:#16C15B; }
+.ob-terms.checked .ob-chk{ background:#111827; border-color:#111827; }
 .ob-terms.checked .ob-chk svg{ opacity:1; }
 .ob-terms b{ color:#111827; font-weight:600; text-decoration:underline; text-underline-offset:2px; }
 
@@ -6447,10 +6465,10 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
   border:1px solid #E5E7EB; background:#FFFFFF; color:#111827; text-align:left;
   font-size:14px; font-weight:500; line-height:1.25; cursor:pointer; transition:border-color .15s, transform .15s; }
 .ob-opt:active{ transform:scale(.98); }
-.ob-opt.on{ border-color:#16C15B; color:#0FA84C; }
+.ob-opt.on{ border-color:#111827; }
 .ob-ic{ width:38px; height:38px; border-radius:12px; background:#F1F3F5; color:#111827; display:grid; place-items:center; flex-shrink:0; }
 .ob-ic svg{ width:21px; height:21px; }
-.ob-opt.on .ob-ic{ background:#16C15B; color:#FFFFFF; }
+.ob-opt.on .ob-ic{ background:#111827; color:#FFFFFF; }
 
 /* Elegir país */
 .ob-pais{ position:absolute; inset:0; z-index:5; display:flex; align-items:flex-end; justify-content:center; font-family:var(--sans); }
@@ -6473,22 +6491,22 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
   background:none; color:#111827; font-size:16px; text-align:left; cursor:pointer; }
 .ob-pi .ob-bd{ width:30px; height:30px; }
 .ob-pi .n{ flex:1; }
-.ob-pi svg{ width:18px; height:18px; color:#16C15B; }
+.ob-pi svg{ width:18px; height:18px; color:#111827; }
 .ob-pi.on{ background:#F1F3F5; }
 @media (min-width:700px){
-  .ob{ padding-top:calc(env(safe-area-inset-top) + 28px); padding-bottom:36px; }
+  .ob-inicio .ob-scroll{ padding-top:calc(env(safe-area-inset-top) + 28px); padding-bottom:36px; }
   .ob-pais{ align-items:center; }
   .ob-pais-sh{ border-radius:24px; max-height:76%; }
   /* En tablet y PC todo va junto al centro de la pantalla (arriba, contenido y botón). */
-  .ob-top{ margin-top:auto; }
-  .ob-main{ flex:0 0 auto; padding-top:28px; }
-  .ob-main.ob-center{ padding-top:12px; }
-  .ob-foot{ margin-bottom:auto; padding-top:28px; }
+  .ob-inicio .ob-main{ flex:0 0 auto; margin-top:auto; padding-top:12px; }
+  .ob-inicio .ob-foot{ margin-bottom:auto; padding-top:32px; }
+  .ob-con-fondo .ob-box{ padding:26px 30px 30px; border-radius:28px; }
 }
 @media (min-width:1100px), (min-width:900px) and (pointer:fine){
-  .ob > *{ max-width:480px; }
+  .ob-inicio .ob-box{ max-width:480px; }
+  .ob-con-fondo .ob-box{ max-width:500px; }
   .ob-h1{ font-size:36px; }
-  .ob-big{ font-size:40px; max-width:480px; }
+  .ob-big{ font-size:40px; max-width:520px; }
   .ob-logo{ width:84px; }
   .ob-sub{ font-size:17px; }
   .ob-btn{ height:60px; font-size:18px; }
@@ -17673,7 +17691,7 @@ function obWelcomeHTML(){
       <span class="ob-logo">${ICONS.logo}</span>
       <h1 class="ob-h1 ob-big">${obT('welcome_t')}</h1>
     </div>
-    <div class="ob-foot"><button class="ob-btn" onclick="authGo('choose')">${obT('start')}</button></div>`;
+    <div class="ob-foot"><button class="ob-btn" onclick="obComenzar(this)">${obT('start')}</button></div>`;
 }
 function obChooseHTML(){
   return `${obTopHTML("authGo('welcome')")}
@@ -17832,20 +17850,72 @@ function obPaisElegir(cc){
   renderAuth();
 }
 
-function obRender(){
-  const layer = document.getElementById('authLayer');
-  const s = authState.screen;
+/* Fondo de comida: vertical en celular parado, horizontal en PC / acostado. Llena siempre la pantalla. */
+const OB_FONDO_V = 'img/auth-fondo-v.webp?v=1';
+const OB_FONDO_H = 'img/auth-fondo-h.webp?v=1';
+function obShellHTML(s, anim){
   const f = { welcome:obWelcomeHTML, choose:obChooseHTML, signup:authEmailHTML, login:authEmailHTML, otp:authOtpHTML,
               setpw:() => authSetPwHTML(), forgot:() => forgotHTML(),
               name:obNameHTML, biz:obBizHTML, giro:obGiroHTML, team:obTeamHTML }[s];
-  const anim = s !== obUltima && !(typeof prefersLessMotion === 'function' && prefersLessMotion());
-  obUltima = s;
-  layer.innerHTML = `<div class="ob${anim ? ' ob-anim' : ''}" key="${s}" lang="${obLang()}">${f()}</div>`;
-  document.documentElement.classList.add('vp-ob');
-  setThemeColor('#FFFFFF');
+  const inicio = s === 'welcome';
+  return `<div class="ob${inicio ? ' ob-inicio' : ' ob-con-fondo'}${anim ? ' ob-anim' : ''}" key="${s}" lang="${obLang()}">
+    ${inicio ? '' : `<picture class="ob-bg"><source media="(orientation: portrait)" srcset="${OB_FONDO_V}"><img src="${OB_FONDO_H}" alt="" decoding="async" fetchpriority="high"></picture>`}
+    <div class="ob-scroll"><div class="ob-box">${f()}</div></div>
+  </div>`;
+}
+function obFoco(s){
   const foco = { signup:'authEmail', login:(authState.email && isEmail(authState.email) && document.getElementById('authPw')) ? 'authPw' : 'authEmail',
                  otp:'otp0', setpw:'authPw2', forgot:(authState.fstep === 2 ? 'fCode' : 'fEmail'), name:'regName', biz:'regBiz' }[s];
   if(foco) vpFoco(document.getElementById(foco), 180);
+}
+function obRender(){
+  const layer = document.getElementById('authLayer');
+  const s = authState.screen;
+  const anim = s !== obUltima && !(typeof prefersLessMotion === 'function' && prefersLessMotion());
+  obUltima = s;
+  layer.innerHTML = obShellHTML(s, anim);
+  document.documentElement.classList.add('vp-ob');
+  setThemeColor('#FFFFFF');
+  /* En la bienvenida se va bajando el fondo de la siguiente pantalla. */
+  if(s === 'welcome'){
+    try{ const im = new Image(); im.src = (window.matchMedia('(orientation: portrait)').matches ? OB_FONDO_V : OB_FONDO_H); }catch(e){}
+  }
+  obFoco(s);
+}
+/* "Comenzar": el botón crece hasta llenar la pantalla y se abre la siguiente. */
+function obComenzar(btn){
+  const layer = document.getElementById('authLayer');
+  const old = layer && layer.querySelector('.ob');
+  const menos = typeof prefersLessMotion === 'function' && prefersLessMotion();
+  if(menos || !btn || !old || !old.animate){ authGo('choose'); return; }
+  if(layer.querySelector('.ob-expand')) return;
+  const lr = old.getBoundingClientRect(), br = btn.getBoundingClientRect();
+  const k = (lr.width / (old.offsetWidth || lr.width)) || 1;           /* la app va con zoom */
+  const t = (br.top - lr.top) / k, l = (br.left - lr.left) / k;
+  const r = (lr.right - br.right) / k, b = (lr.bottom - br.bottom) / k;
+  const rad = parseFloat(getComputedStyle(btn).borderRadius) || 16;
+  authState.screen = 'choose'; obUltima = 'choose';
+  const tmp = document.createElement('div');
+  tmp.innerHTML = obShellHTML('choose', false);
+  const nu = tmp.firstElementChild;
+  nu.classList.add('ob-expand');
+  const tinte = document.createElement('div'); tinte.className = 'ob-tinte';
+  nu.appendChild(tinte);
+  layer.appendChild(nu);
+  const curva = 'cubic-bezier(.76,0,.24,1)';
+  const abre = nu.animate([
+    { clipPath:`inset(${t}px ${r}px ${b}px ${l}px round ${rad}px)` },
+    { clipPath:'inset(0px 0px 0px 0px round 0px)' }
+  ], { duration:640, easing:curva });
+  tinte.animate([{ opacity:1 }, { opacity:1, offset:.35 }, { opacity:0 }], { duration:640, easing:'ease-out', fill:'forwards' });
+  const img = nu.querySelector('.ob-bg img');
+  if(img) img.animate([{ transform:'scale(1.12)' }, { transform:'scale(1)' }], { duration:1100, easing:'cubic-bezier(.2,.8,.2,1)' });
+  const caja = nu.querySelector('.ob-box');
+  if(caja) caja.animate([{ opacity:0, transform:'translateY(22px) scale(.96)' }, { opacity:1, transform:'translateY(0) scale(1)' }],
+                        { duration:460, delay:360, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards' });
+  btn.animate([{ opacity:1 }, { opacity:0 }], { duration:160, fill:'forwards' });
+  abre.onfinish = () => { old.remove(); tinte.remove(); nu.classList.remove('ob-expand'); };
+  abre.oncancel = abre.onfinish;
 }
 
 authState.country = obPaisInicial();

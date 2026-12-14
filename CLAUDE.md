@@ -1,10 +1,22 @@
 # Notas para Claude (VendoPlus)
 
+## REGISTRO: FOTO DE COMIDA + CUADRO BLANCO + "COMENZAR" QUE CRECE (14 dic 2026, lo último; manda sobre la nota de abajo)
+- **Bienvenida toda blanca** (sin foto), el texto en letra DELGADA (300, `.ob-big`), sin negritas.
+- **Las demás pantallas** (`choose`, correo, código, contraseña, nombre, negocio, giro, equipo) van con la
+  **foto de comida de fondo** (`img/auth-fondo-v.webp` en vertical, `-h` en horizontal/PC, `<picture>` con
+  `object-fit:cover`: llena cualquier celular o PC) y **en medio un cuadro blanco** (`.ob-con-fondo .ob-box`)
+  con el "<" y la bandera o la barrita de avance arriba. Estructura: `.ob > .ob-bg + .ob-scroll > .ob-box` (`obShellHTML`).
+- **Botones SIN verde** (lo pidió el usuario): principales `#111827` con letra blanca, "Iniciar sesión" blanco con
+  borde; lo elegido (giro, equipo, casilla) también en `#111827`.
+- **"Comenzar" se abre desde el botón** (`obComenzar`): la pantalla nueva crece con `clip-path: inset(... round)`
+  desde el botón hasta llenar la pantalla (640 ms, `cubic-bezier(.76,0,.24,1)`), empieza del color del botón
+  (`.ob-tinte`) y se desvanece, la foto se acomoda de 1.12 a 1 y el cuadro blanco sube al final. Respeta "menos movimiento".
+
 ## REGISTRO E INICIO DE SESIÓN NUEVOS, BLANCOS (14 dic 2026, lo pidió el usuario)
 - Pantallas `welcome → choose → signup/login → otp → setpw → name → biz → giro → team` con su propio diseño
   (`.ob*`, `<style id="vp-onboarding-css">`): **fondo BLANCO** (se probó oscuro y el usuario lo cambió), letra de
-  VendoPlus (`var(--sans)`), botones VERDES `#16C15B` ("Iniciar sesión" blanco con borde), casillas blancas con
-  borde `#E5E7EB` (foco `#D1D5DB`), lo elegido con contorno verde. **SIN dibujos** (el usuario los quitó).
+  VendoPlus (`var(--sans)`), botones `#111827` (ver nota de arriba), casillas blancas con
+  borde `#E5E7EB` (foco `#D1D5DB`), lo elegido en `#111827`. **SIN dibujos** (el usuario los quitó).
   `renderAuth` manda esas a `obRender()` (`OB_SCREENS`); `users`, `userpin` y `trial` siguen con el diseño de antes.
   En tablet/PC todo va junto al centro de la pantalla.
 - Bienvenida: logo, "Empieza a organizar todo y lleva tu negocio al siguiente nivel con VendoPlus" + "Comenzar".
