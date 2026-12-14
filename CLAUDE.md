@@ -1,5 +1,21 @@
 # Notas para Claude (VendoPlus)
 
+## REGISTRO E INICIO DE SESIÓN NUEVOS, OSCUROS (14 dic 2026, lo pidió el usuario con imagen)
+- Pantallas `welcome → choose → signup/login → otp → setpw → name → biz → giro → team` con su propio diseño
+  oscuro (`.ob*`, `<style id="vp-onboarding-css">`, fondo `#161618`, tarjetas `#232326`, botón BLANCO).
+  `renderAuth` manda esas a `obRender()` (`OB_SCREENS`); `users`, `userpin` y `trial` siguen con el diseño de antes.
+  Mientras se ven, `html.vp-ob` pinta el fondo y `theme-color` va `#161618` (`hideAuth` lo regresa a blanco).
+- Bienvenida: "Empieza a organizar todo y lleva tu negocio al siguiente nivel con VendoPlus" + "Comenzar".
+  Luego "¿Ya tienes cuenta? Iniciar sesión" / "¿No tienes cuenta? Crear cuenta" (`OB_ART` dibujos).
+  Iniciar sesión = solo correo y contraseña. Misma lógica de código y nube (mismos ids: `authEmail`, `authPw`,
+  `termsRow`, `otp0…`, `otpBtn`, `resendArea`, `authPw2`, `pwBtn`, `fEmail`, `fCode`, `fPw`, `fBtn`).
+- **País arriba** (bandera, `obPaisAbrir`): solo países de Stripe (`OB_PAISES`), se guarda en `vp_pais` y en
+  `u.country`. Cambia el idioma SOLO de estas pantallas (`OB_IDIOMA`, `obT`, `OB_TXT`, `OB_GIRO_TXT`, `OB_BUSY`):
+  es / en / pt / fr / de / it. El resto de la app y los avisos siguen en español.
+- Registro en pantallas separadas: nombre, negocio, giro (2 columnas, iconos `OB_GIRO_IC` — el usuario hará
+  los suyos) y cuántas personas trabajan (`business.team`, no se usa en nada). `saveRegistrationName` guarda todo.
+- Se quitaron la foto de bienvenida (`auth-foto-h/v`, `auth-tienda` ya no se precargan) y el letrero de la tienda.
+
 ## ANIMACIONES MÁS RÁPIDAS Y SUAVES + CAJA SIN SOLAPAS DE ARRIBA (14 dic 2026, lo pidió el usuario)
 - El usuario sintió la "fluidez" lenta y rara. TODAS las entradas (secciones `vpEntrada`, `vpEntraPant`,
   `vpEntraHoja`, `vpFsIn`, `dmFullIn`, `dmEnt`, buscador `.cgs`, Stripe `.stf-page`) ahora: **220 ms, suben
@@ -281,7 +297,7 @@
 
 ## ARRIBA Y ABAJO SIEMPRE BLANCOS EN CELULAR (9 dic 2026)
 - El usuario NO quiere verde ni colores en las barras del navegador (arriba ni abajo), en ninguna
-  sección ni celular. `theme-color` SIEMPRE `#FFFFFF` (meta, `setThemeColor`, `dmApplyColor`, manifest).
+  sección ni celular. `theme-color` SIEMPRE `#FFFFFF` (meta, `setThemeColor`, `dmApplyColor`, manifest), salvo el registro oscuro (`#161618`).
 - iPhone (Safari 26) pinta su barra de abajo con lo que "toca" en el borde de abajo (el botón verde
   "Guardar cambios" la ponía verde). Se probaron franjas ::after, una franja fija encima de todo (tapaba
   los cuadritos y la ruedita), relleno blanco abajo y un piso blanco real (`#vpIosPiso`): **el usuario

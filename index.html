@@ -58,9 +58,6 @@ html.vp-cargando, html.vp-cargando body{ background:#FFFFFF; }
 <!-- La librería de Supabase sale de este mismo sitio (versión fija): ya no se
      espera a otro servidor para abrir la app, y con la copia guardada abre sin internet -->
 <link rel="preload" as="script" href="vendor/supabase-2.119.0.js" fetchpriority="high">
-<!-- Fotos de la bienvenida: se piden desde el primer instante -->
-<link rel="preload" as="image" href="img/auth-foto-v.webp?v=1" media="(orientation: portrait)" fetchpriority="high">
-<link rel="preload" as="image" href="img/auth-foto-h.webp?v=1" media="(orientation: landscape)" fetchpriority="high">
 <script>
 /* Fotos de la app (carpeta img/). Al abrir se precargan en segundo plano
    para que cuando aparezcan ya estén listas; el teléfono las guarda en su
@@ -69,11 +66,8 @@ window.VP_IMGS = [
   'img/auth-carta.webp?v=1',
   'img/auth-clave.webp?v=1',
   'img/auth-codigo.webp?v=1',
-  'img/auth-foto-h.webp?v=1',
-  'img/auth-foto-v.webp?v=1',
   'img/auth-login.webp?v=1',
   'img/auth-nip.webp?v=1',
-  'img/auth-tienda.webp?v=1',
   'img/auth-usuarios.webp?v=1',
   'img/bolsa-pedido.webp?v=1',
   'img/fundador.jpg?v=1',
@@ -6347,6 +6341,169 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
   .pmf-mid, .pmf-right, .pme-fill, .pme-fill .pme-pick, .pme-fill-list{ flex:none; min-height:auto; }
   .pme-fill .pme-pick-list, .pme-fill-list{ max-height:none; overflow:visible; }
 }
+</style>
+<style id="vp-onboarding-css">
+/* Registro e inicio de sesión oscuros y minimalistas (14 dic 2026). */
+html.vp-ob, html.vp-ob body{ background:#161618 !important; }
+.auth-layer:has(> .ob){ background:#161618; }
+.ob{
+  position:absolute; inset:0; overflow-y:auto; overscroll-behavior-y:contain;
+  display:flex; flex-direction:column;
+  background:#161618; color:#F5F5F7;
+  padding:calc(env(safe-area-inset-top) + 14px) 22px calc(env(safe-area-inset-bottom) + 22px);
+  -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent;
+}
+.ob > *{ width:100%; max-width:440px; margin-left:auto; margin-right:auto; }
+.ob.ob-anim .ob-main, .ob.ob-anim .ob-foot{ animation:obIn .22s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes obIn{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:translateY(0); } }
+.ob button{ font-family:inherit; -webkit-tap-highlight-color:transparent; }
+
+.ob-top{ display:flex; align-items:center; gap:14px; min-height:44px; flex-shrink:0; }
+.ob-fill{ flex:1; }
+.ob-sp{ width:44px; height:44px; flex-shrink:0; }
+.ob-back{ width:44px; height:44px; border-radius:50%; border:0; background:#232326; color:#F5F5F7;
+  display:grid; place-items:center; flex-shrink:0; cursor:pointer; padding:0; }
+.ob-back svg{ width:22px; height:22px; }
+.ob-flag{ display:flex; align-items:center; gap:7px; height:40px; padding:0 12px 0 10px; border-radius:999px; border:0;
+  background:#232326; color:#F5F5F7; font-size:14px; font-weight:600; cursor:pointer; flex-shrink:0; }
+.ob-flag.ob-hide{ visibility:hidden; }
+.ob-fl{ font-size:21px; line-height:1; }
+.ob-flag svg{ width:14px; height:14px; opacity:.6; }
+.ob-prog{ flex:1; height:4px; border-radius:4px; background:#2C2C30; overflow:hidden; }
+.ob-prog i{ display:block; height:100%; border-radius:4px; background:#F5F5F7; transition:width .3s cubic-bezier(.2,.8,.2,1); }
+
+.ob-main{ flex:1 0 auto; display:flex; flex-direction:column; padding-top:30px; }
+.ob-main.ob-center{ align-items:center; text-align:center; padding-top:18px; }
+.ob-h1{ margin:0 0 10px; font-size:30px; line-height:1.15; font-weight:700; letter-spacing:-.02em; color:#FFFFFF; }
+.ob-main:not(.ob-center) .ob-h1{ margin-bottom:22px; }
+.ob-main:not(.ob-center) .ob-h1:has(+ .ob-sub){ margin-bottom:10px; }
+.ob-big{ font-size:32px; line-height:1.18; max-width:390px; }
+.ob-sub{ margin:0 0 24px; font-size:15.5px; line-height:1.5; color:#A1A1AA; }
+.ob-sub b{ color:#F5F5F7; font-weight:600; word-break:break-all; }
+.ob-logo{ display:block; width:58px; margin:4px 0 22px; }
+.ob-logo svg{ display:block; width:100%; height:auto; }
+.ob-logo svg path{ fill:#FFFFFF; }
+.ob-hero{ width:100%; aspect-ratio:4 / 3; border-radius:26px; overflow:hidden; margin-top:26px; background:#232326; }
+.ob-hero svg{ display:block; width:100%; height:100%; }
+
+.ob-foot{ flex-shrink:0; display:flex; flex-direction:column; gap:10px; padding-top:20px; }
+.ob-btn{ width:100%; height:56px; border:0; border-radius:16px; background:#FFFFFF; color:#111113;
+  font-size:17px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;
+  transition:transform .15s cubic-bezier(.2,.8,.2,1), opacity .15s; }
+.ob-btn:active:not(:disabled){ transform:scale(.98); }
+.ob-btn:disabled{ opacity:.32; cursor:default; }
+.ob-link{ align-self:center; border:0; background:none; padding:8px; color:#A1A1AA; font-size:15px; font-weight:500; cursor:pointer; }
+.ob-forgot{ align-self:flex-end; margin-top:6px; padding:8px 2px; }
+.ob-gap{ margin-top:12px; }
+.ob-tip{ margin:14px 0 0; text-align:center; color:#7C7C84; font-size:13.5px; line-height:1.45; }
+
+/* Casillas */
+:is(.ob, .ob-pais) .ob-in{
+  width:100%; height:56px; box-sizing:border-box; margin:0; padding:0 16px;
+  border-radius:14px; border:1px solid #333338 !important; background:#232326 !important; color:#F5F5F7 !important;
+  font-family:inherit; font-size:17px; outline:none !important; box-shadow:none !important;
+  -webkit-appearance:none; appearance:none; caret-color:#FFFFFF;
+}
+:is(.ob, .ob-pais) .ob-in::placeholder{ color:#75757D; }
+:is(.ob, .ob-pais) .ob-in:focus{ border-color:#5A5A62 !important; box-shadow:none !important; }
+:is(.ob, .ob-pais) .ob-in:-webkit-autofill{ -webkit-box-shadow:0 0 0 60px #232326 inset !important; -webkit-text-fill-color:#F5F5F7 !important; }
+:is(.ob, .ob-pais) .ob-in.ob-code{ letter-spacing:.3em; font-size:20px; font-weight:600; }
+.ob-pw{ position:relative; }
+.ob .ob-pw .ob-in{ padding-right:96px; }
+.ob-pw-ver{ position:absolute; right:6px; top:8px; height:40px; padding:0 12px; border:0; border-radius:10px;
+  background:transparent; color:#A1A1AA; font-size:14px; font-weight:600; cursor:pointer; }
+
+/* Términos */
+.ob-terms{ display:flex; gap:12px; align-items:flex-start; margin-top:18px; cursor:pointer; user-select:none;
+  color:#A1A1AA; font-size:14px; line-height:1.45; }
+.ob-chk{ width:22px; height:22px; border-radius:7px; border:1.5px solid #4A4A50; flex-shrink:0; margin-top:1px;
+  display:grid; place-items:center; transition:background .15s, border-color .15s; }
+.ob-chk svg{ width:14px; height:14px; color:#111113; opacity:0; }
+.ob-terms.checked .ob-chk{ background:#FFFFFF; border-color:#FFFFFF; }
+.ob-terms.checked .ob-chk svg{ opacity:1; }
+.ob-terms b{ color:#F5F5F7; font-weight:600; text-decoration:underline; text-underline-offset:2px; }
+
+/* Código */
+.ob .otp-row{ display:flex; gap:8px; justify-content:center; margin:4px 0 16px; }
+.ob .otp-cell{ flex:1; min-width:0; max-width:54px; height:62px; padding:0; margin:0;
+  border-radius:14px; border:1px solid #333338 !important; background:#232326 !important; color:#FFFFFF !important;
+  text-align:center; font-family:inherit; font-size:24px; font-weight:600; outline:none !important; box-shadow:none !important;
+  -webkit-appearance:none; appearance:none; caret-color:#FFFFFF; }
+.ob .otp-row.is-long{ gap:6px; }
+.ob .otp-row.is-long .otp-cell{ height:54px; font-size:21px; border-radius:12px; }
+.ob .otp-cell:focus{ border-color:#6A6A72 !important; }
+.ob .otp-cell.filled{ border-color:#55555D !important; }
+.ob .otp-row.error .otp-cell{ border-color:#F87171 !important; }
+.ob .otp-help{ margin:0; text-align:center; color:#A1A1AA; font-size:14px; line-height:1.5; }
+.ob .otp-help b{ color:#FFFFFF; font-weight:600; }
+.ob .otp-help button{ border:0; background:none; padding:0; color:#FFFFFF; font-size:14px; font-weight:600;
+  text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
+.ob-demo{ margin:0 0 18px; padding:12px 14px; border-radius:14px; background:#232326; color:#A1A1AA; font-size:14px; text-align:center; }
+.ob-demo span{ margin-left:8px; color:#FFFFFF; font-weight:700; letter-spacing:.2em; }
+
+/* ¿Ya tienes cuenta? / ¿No tienes cuenta? */
+.ob-cards{ display:flex; flex-direction:column; gap:14px; }
+.ob-card{ display:flex; flex-direction:column; width:100%; padding:0; border:0; border-radius:22px; overflow:hidden;
+  background:#232326; color:inherit; text-align:left; cursor:pointer; transition:transform .15s cubic-bezier(.2,.8,.2,1); }
+.ob-card:active{ transform:scale(.985); }
+.ob-card-art{ display:block; height:124px; }
+.ob-card-art svg{ display:block; width:100%; height:100%; }
+.ob-card-bd{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 16px 16px 18px; }
+.ob-card-q{ font-size:15.5px; font-weight:500; color:#D4D4D8; }
+.ob-card-go{ flex-shrink:0; display:flex; align-items:center; height:44px; padding:0 18px; border-radius:14px;
+  background:#FFFFFF; color:#111113; font-size:15px; font-weight:600; }
+
+/* Giro y equipo: 2 columnas */
+.ob-grid{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
+.ob-opt{ display:flex; align-items:center; gap:10px; min-height:60px; padding:10px 12px; border-radius:16px;
+  border:1.5px solid transparent; background:#232326; color:#F5F5F7; text-align:left;
+  font-size:14px; font-weight:500; line-height:1.25; cursor:pointer; transition:border-color .15s, transform .15s; }
+.ob-opt:active{ transform:scale(.98); }
+.ob-opt.on{ border-color:#FFFFFF; }
+.ob-ic{ width:38px; height:38px; border-radius:12px; background:#2E2E33; display:grid; place-items:center; flex-shrink:0; }
+.ob-ic svg{ width:21px; height:21px; }
+.ob-opt.on .ob-ic{ background:#FFFFFF; color:#111113; }
+
+/* Elegir país */
+.ob-pais{ position:absolute; inset:0; z-index:5; display:flex; align-items:flex-end; justify-content:center; }
+.ob-pais-bg{ position:absolute; inset:0; background:rgba(0,0,0,.55); animation:obFade .22s both; }
+.ob-pais-sh{ position:relative; display:flex; flex-direction:column; width:100%; max-width:480px; max-height:82%;
+  box-sizing:border-box; padding:18px 18px calc(env(safe-area-inset-bottom) + 12px);
+  border-radius:24px 24px 0 0; background:#1F1F22; color:#F5F5F7; animation:obIn .22s cubic-bezier(.2,.8,.2,1) both; }
+.ob-pais.out .ob-pais-bg{ animation:obFadeOut .15s both; }
+.ob-pais.out .ob-pais-sh{ animation:obOut .15s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes obFade{ from{ opacity:0; } }
+@keyframes obFadeOut{ to{ opacity:0; } }
+@keyframes obOut{ to{ opacity:0; transform:translateY(10px); } }
+.ob-pais-hd{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.ob-pais-hd b{ font-size:19px; font-weight:700; }
+.ob-x{ width:38px; height:38px; border-radius:50%; border:0; background:#2C2C30; color:#F5F5F7; display:grid; place-items:center; cursor:pointer; padding:0; }
+.ob-x svg{ width:18px; height:18px; }
+.ob-pais .ob-in.ob-pais-q{ height:48px !important; min-height:48px; flex-shrink:0; font-size:16px; padding:0 16px !important; }
+.ob-pais-list{ overflow-y:auto; overscroll-behavior:contain; margin:12px -6px 0; scrollbar-width:thin; scrollbar-color:#3A3A40 transparent; }
+.ob-pi{ display:flex; align-items:center; gap:14px; width:100%; padding:12px 10px; border:0; border-radius:12px;
+  background:none; color:#F5F5F7; font-family:inherit; font-size:16px; text-align:left; cursor:pointer; }
+.ob-pi .ob-fl{ font-size:24px; }
+.ob-pi .n{ flex:1; }
+.ob-pi svg{ width:18px; height:18px; }
+.ob-pi.on{ background:#2A2A2E; }
+@media (min-width:700px){
+  .ob{ padding-top:calc(env(safe-area-inset-top) + 28px); padding-bottom:36px; }
+  .ob-pais{ align-items:center; }
+  .ob-pais-sh{ border-radius:24px; max-height:76%; }
+  /* En tablet y PC el contenido va al centro de la pantalla, con el botón justo debajo. */
+  .ob-main{ flex:0 0 auto; margin-top:auto; padding-top:24px; }
+  .ob-main.ob-center{ padding-top:0; }
+  .ob-foot{ margin-bottom:auto; padding-top:28px; }
+}
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
+  .ob > *{ max-width:500px; }
+  .ob-h1{ font-size:34px; }
+  .ob-big{ font-size:38px; max-width:480px; }
+  .ob-sub{ font-size:17px; }
+  .ob-btn{ height:60px; font-size:18px; }
+}
+@media (prefers-reduced-motion:reduce){ .ob *, .ob-pais *{ animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
@@ -17350,6 +17507,405 @@ let authState = {
                prueba en pantalla (no se manda ningún correo). */
 const AUTH_MODE = { cloud:false, askCode:false };
 
+/* =========================================================
+   REGISTRO E INICIO DE SESIÓN (oscuro, minimalista) — 14 dic 2026
+   Bienvenida → ¿Ya tienes cuenta? / ¿No tienes cuenta? → correo
+   (código) → contraseña → tu nombre → tu negocio → giro → equipo.
+   Arriba la bandera: se elige el país (solo los que acepta Stripe)
+   y estas pantallas cambian de idioma. El resto de la app sigue en
+   español.
+========================================================= */
+const OB_PAISES = ['MX','US','CA','BR','ES','PT','FR','DE','IT','NL','BE','AT','CH','IE','LU','LI','DK','SE','NO','FI','PL','CZ','SK','SI','HR','HU','RO','BG','GR','CY','MT','EE','LV','LT','GI','GB','AU','NZ','JP','SG','HK','MY','TH','AE'];
+const OB_IDIOMA = { MX:'es', ES:'es', BR:'pt', PT:'pt', FR:'fr', BE:'fr', LU:'fr', DE:'de', AT:'de', CH:'de', LI:'de', IT:'it' };
+const OB_TXT = {
+  es:{ back:'Regresar', start:'Comenzar', welcome_t:'Empieza a organizar todo y lleva tu negocio al siguiente nivel con VendoPlus',
+    choose_t:'¿Cómo quieres empezar?', have_acc:'¿Ya tienes cuenta?', no_acc:'¿No tienes cuenta?', login:'Iniciar sesión', signup:'Crear cuenta',
+    login_t:'Inicia sesión', signup_t:'Crea tu cuenta', signup_s:'Te mandaremos un código para confirmar tu correo.', signup_s0:'Con tu correo basta para empezar.',
+    email:'Correo electrónico', pw:'Contraseña', forgot:'¿Olvidaste tu contraseña?', show:'Ver', hide:'Ocultar',
+    terms_a:'Acepto los', terms_b:'términos y condiciones', terms_c:'y el tratamiento de mis datos.',
+    send_code:'Enviar código', continue:'Continuar', verify:'Verificar',
+    otp_t:'Revisa tu correo', otp_s:'Escribe el código de {n} dígitos que enviamos a', spam:'¿No lo ves? Revisa Spam o Promociones.',
+    demo:'Versión de prueba. Tu código es', resend_in:'Puedes pedir otro código en {s} s', resend_q:'¿No te llegó?', resend:'Enviar de nuevo', other_email:'Usar otro correo',
+    setpw_t:'Crea una contraseña', setpw_s:'Usa mínimo 8 caracteres. Con ella entrarás la próxima vez.',
+    forgot_t:'Recupera tu contraseña', forgot_s1:'Te mandaremos un código a tu correo.', forgot_s2:'Escribe el código que enviamos a {e} y tu contraseña nueva.',
+    code:'Código', newpw:'Contraseña nueva', change_pw:'Cambiar contraseña',
+    name_t:'¿Cómo te llamas?', name_ph:'Tu nombre', biz_t:'¿Cómo se llama tu negocio?', biz_ph:'Nombre del negocio',
+    giro_t:'¿A qué se dedica tu negocio?', team_t:'¿Cuántas personas trabajan contigo?', team_1:'Solo yo', team_2:'2 a 5', team_3:'6 a 10', team_4:'Más de 10',
+    enter:'Entrar a mi negocio', country_t:'Elige tu país', search:'Buscar país' },
+  en:{ back:'Back', start:'Get started', welcome_t:'Get organized and take your business to the next level with VendoPlus',
+    choose_t:'How do you want to start?', have_acc:'Already have an account?', no_acc:'Don’t have an account?', login:'Log in', signup:'Create account',
+    login_t:'Log in', signup_t:'Create your account', signup_s:'We’ll send you a code to confirm your email.', signup_s0:'Your email is all you need to start.',
+    email:'Email', pw:'Password', forgot:'Forgot your password?', show:'Show', hide:'Hide',
+    terms_a:'I accept the', terms_b:'terms and conditions', terms_c:'and the processing of my data.',
+    send_code:'Send code', continue:'Continue', verify:'Verify',
+    otp_t:'Check your email', otp_s:'Enter the {n}-digit code we sent to', spam:'Can’t find it? Check Spam or Promotions.',
+    demo:'Test version. Your code is', resend_in:'You can request another code in {s} s', resend_q:'Didn’t get it?', resend:'Send again', other_email:'Use another email',
+    setpw_t:'Create a password', setpw_s:'Use at least 8 characters. You’ll use it to log in next time.',
+    forgot_t:'Reset your password', forgot_s1:'We’ll send a code to your email.', forgot_s2:'Enter the code we sent to {e} and your new password.',
+    code:'Code', newpw:'New password', change_pw:'Change password',
+    name_t:'What’s your name?', name_ph:'Your name', biz_t:'What’s your business called?', biz_ph:'Business name',
+    giro_t:'What does your business do?', team_t:'How many people work with you?', team_1:'Just me', team_2:'2 to 5', team_3:'6 to 10', team_4:'More than 10',
+    enter:'Go to my business', country_t:'Choose your country', search:'Search country' },
+  pt:{ back:'Voltar', start:'Começar', welcome_t:'Organize tudo e leve seu negócio ao próximo nível com o VendoPlus',
+    choose_t:'Como você quer começar?', have_acc:'Já tem conta?', no_acc:'Não tem conta?', login:'Entrar', signup:'Criar conta',
+    login_t:'Entrar', signup_t:'Crie sua conta', signup_s:'Vamos enviar um código para confirmar seu e-mail.', signup_s0:'Basta seu e-mail para começar.',
+    email:'E-mail', pw:'Senha', forgot:'Esqueceu sua senha?', show:'Ver', hide:'Ocultar',
+    terms_a:'Aceito os', terms_b:'termos e condições', terms_c:'e o tratamento dos meus dados.',
+    send_code:'Enviar código', continue:'Continuar', verify:'Verificar',
+    otp_t:'Confira seu e-mail', otp_s:'Digite o código de {n} dígitos que enviamos para', spam:'Não encontrou? Veja Spam ou Promoções.',
+    demo:'Versão de teste. Seu código é', resend_in:'Você pode pedir outro código em {s} s', resend_q:'Não chegou?', resend:'Enviar de novo', other_email:'Usar outro e-mail',
+    setpw_t:'Crie uma senha', setpw_s:'Use no mínimo 8 caracteres. Você vai usá-la para entrar.',
+    forgot_t:'Recupere sua senha', forgot_s1:'Vamos enviar um código para seu e-mail.', forgot_s2:'Digite o código que enviamos para {e} e sua nova senha.',
+    code:'Código', newpw:'Nova senha', change_pw:'Trocar senha',
+    name_t:'Qual é o seu nome?', name_ph:'Seu nome', biz_t:'Qual é o nome do seu negócio?', biz_ph:'Nome do negócio',
+    giro_t:'Qual é o ramo do seu negócio?', team_t:'Quantas pessoas trabalham com você?', team_1:'Só eu', team_2:'2 a 5', team_3:'6 a 10', team_4:'Mais de 10',
+    enter:'Entrar no meu negócio', country_t:'Escolha seu país', search:'Buscar país' },
+  fr:{ back:'Retour', start:'Commencer', welcome_t:'Organisez tout et faites passer votre commerce au niveau supérieur avec VendoPlus',
+    choose_t:'Comment voulez-vous commencer ?', have_acc:'Vous avez déjà un compte ?', no_acc:'Pas encore de compte ?', login:'Se connecter', signup:'Créer un compte',
+    login_t:'Connexion', signup_t:'Créez votre compte', signup_s:'Nous vous enverrons un code pour confirmer votre e-mail.', signup_s0:'Votre e-mail suffit pour commencer.',
+    email:'E-mail', pw:'Mot de passe', forgot:'Mot de passe oublié ?', show:'Voir', hide:'Masquer',
+    terms_a:'J’accepte les', terms_b:'conditions générales', terms_c:'et le traitement de mes données.',
+    send_code:'Envoyer le code', continue:'Continuer', verify:'Vérifier',
+    otp_t:'Vérifiez votre e-mail', otp_s:'Saisissez le code à {n} chiffres envoyé à', spam:'Vous ne le voyez pas ? Regardez dans Spam ou Promotions.',
+    demo:'Version d’essai. Votre code est', resend_in:'Vous pourrez demander un autre code dans {s} s', resend_q:'Rien reçu ?', resend:'Renvoyer', other_email:'Utiliser un autre e-mail',
+    setpw_t:'Créez un mot de passe', setpw_s:'Au moins 8 caractères. Il vous servira à vous connecter.',
+    forgot_t:'Récupérez votre mot de passe', forgot_s1:'Nous vous enverrons un code par e-mail.', forgot_s2:'Saisissez le code envoyé à {e} et votre nouveau mot de passe.',
+    code:'Code', newpw:'Nouveau mot de passe', change_pw:'Changer le mot de passe',
+    name_t:'Comment vous appelez-vous ?', name_ph:'Votre nom', biz_t:'Comment s’appelle votre commerce ?', biz_ph:'Nom du commerce',
+    giro_t:'Quelle est votre activité ?', team_t:'Combien de personnes travaillent avec vous ?', team_1:'Moi seul(e)', team_2:'2 à 5', team_3:'6 à 10', team_4:'Plus de 10',
+    enter:'Entrer dans mon commerce', country_t:'Choisissez votre pays', search:'Rechercher un pays' },
+  de:{ back:'Zurück', start:'Loslegen', welcome_t:'Organisiere alles und bring dein Geschäft mit VendoPlus aufs nächste Level',
+    choose_t:'Wie möchtest du starten?', have_acc:'Schon ein Konto?', no_acc:'Noch kein Konto?', login:'Anmelden', signup:'Konto erstellen',
+    login_t:'Anmelden', signup_t:'Erstelle dein Konto', signup_s:'Wir senden dir einen Code, um deine E-Mail zu bestätigen.', signup_s0:'Deine E-Mail reicht für den Start.',
+    email:'E-Mail', pw:'Passwort', forgot:'Passwort vergessen?', show:'Zeigen', hide:'Verbergen',
+    terms_a:'Ich akzeptiere die', terms_b:'AGB', terms_c:'und die Verarbeitung meiner Daten.',
+    send_code:'Code senden', continue:'Weiter', verify:'Bestätigen',
+    otp_t:'Prüfe deine E-Mail', otp_s:'Gib den {n}-stelligen Code ein, den wir gesendet haben an', spam:'Nicht gefunden? Schau in Spam oder Werbung nach.',
+    demo:'Testversion. Dein Code ist', resend_in:'Neuen Code anfordern in {s} s', resend_q:'Nicht angekommen?', resend:'Erneut senden', other_email:'Andere E-Mail verwenden',
+    setpw_t:'Erstelle ein Passwort', setpw_s:'Mindestens 8 Zeichen. Damit meldest du dich künftig an.',
+    forgot_t:'Passwort zurücksetzen', forgot_s1:'Wir senden dir einen Code per E-Mail.', forgot_s2:'Gib den an {e} gesendeten Code und dein neues Passwort ein.',
+    code:'Code', newpw:'Neues Passwort', change_pw:'Passwort ändern',
+    name_t:'Wie heißt du?', name_ph:'Dein Name', biz_t:'Wie heißt dein Geschäft?', biz_ph:'Name des Geschäfts',
+    giro_t:'Was macht dein Geschäft?', team_t:'Wie viele Personen arbeiten mit dir?', team_1:'Nur ich', team_2:'2 bis 5', team_3:'6 bis 10', team_4:'Mehr als 10',
+    enter:'Zu meinem Geschäft', country_t:'Wähle dein Land', search:'Land suchen' },
+  it:{ back:'Indietro', start:'Inizia', welcome_t:'Organizza tutto e porta la tua attività al livello successivo con VendoPlus',
+    choose_t:'Come vuoi iniziare?', have_acc:'Hai già un account?', no_acc:'Non hai un account?', login:'Accedi', signup:'Crea account',
+    login_t:'Accedi', signup_t:'Crea il tuo account', signup_s:'Ti invieremo un codice per confermare la tua e-mail.', signup_s0:'Basta la tua e-mail per iniziare.',
+    email:'E-mail', pw:'Password', forgot:'Password dimenticata?', show:'Mostra', hide:'Nascondi',
+    terms_a:'Accetto i', terms_b:'termini e condizioni', terms_c:'e il trattamento dei miei dati.',
+    send_code:'Invia codice', continue:'Continua', verify:'Verifica',
+    otp_t:'Controlla la tua e-mail', otp_s:'Inserisci il codice di {n} cifre inviato a', spam:'Non lo trovi? Controlla Spam o Promozioni.',
+    demo:'Versione di prova. Il tuo codice è', resend_in:'Puoi chiedere un altro codice tra {s} s', resend_q:'Non è arrivato?', resend:'Invia di nuovo', other_email:'Usa un’altra e-mail',
+    setpw_t:'Crea una password', setpw_s:'Almeno 8 caratteri. La userai per accedere.',
+    forgot_t:'Recupera la password', forgot_s1:'Ti invieremo un codice via e-mail.', forgot_s2:'Inserisci il codice inviato a {e} e la nuova password.',
+    code:'Codice', newpw:'Nuova password', change_pw:'Cambia password',
+    name_t:'Come ti chiami?', name_ph:'Il tuo nome', biz_t:'Come si chiama la tua attività?', biz_ph:'Nome dell’attività',
+    giro_t:'Di cosa si occupa la tua attività?', team_t:'Quante persone lavorano con te?', team_1:'Solo io', team_2:'Da 2 a 5', team_3:'Da 6 a 10', team_4:'Più di 10',
+    enter:'Entra nella mia attività', country_t:'Scegli il tuo paese', search:'Cerca paese' }
+};
+const OB_GIRO_TXT = {
+  en:{ restaurante:'Restaurant / Kitchen', cafeteria:'Coffee shop', taqueria:'Fast food', bar:'Bar', panaderia:'Bakery / Pastry', abarrotes:'Grocery store', minisuper:'Mini market', ropa:'Clothing / Shoes', belleza:'Salon / Barbershop', papeleria:'Stationery', ferreteria:'Hardware store', farmacia:'Pharmacy', electronica:'Electronics / Phones', servicios:'Services / Repair shop', consultorio:'Office / Professional', mayoreo:'Wholesale / Distributor', otro:'Other' },
+  pt:{ restaurante:'Restaurante / Cozinha', cafeteria:'Cafeteria', taqueria:'Fast food', bar:'Bar', panaderia:'Padaria / Confeitaria', abarrotes:'Mercearia', minisuper:'Minimercado', ropa:'Roupas / Calçados', belleza:'Salão / Barbearia', papeleria:'Papelaria', ferreteria:'Loja de ferragens', farmacia:'Farmácia', electronica:'Eletrônicos / Celulares', servicios:'Serviços / Oficina', consultorio:'Consultório / Profissional', mayoreo:'Atacado / Distribuidora', otro:'Outro' },
+  fr:{ restaurante:'Restaurant / Cuisine', cafeteria:'Café', taqueria:'Restauration rapide', bar:'Bar', panaderia:'Boulangerie / Pâtisserie', abarrotes:'Épicerie', minisuper:'Supérette', ropa:'Vêtements / Chaussures', belleza:'Salon / Barbier', papeleria:'Papeterie', ferreteria:'Quincaillerie', farmacia:'Pharmacie', electronica:'Électronique / Téléphones', servicios:'Services / Atelier', consultorio:'Cabinet / Profession libérale', mayoreo:'Grossiste / Distributeur', otro:'Autre' },
+  de:{ restaurante:'Restaurant / Küche', cafeteria:'Café', taqueria:'Fast Food', bar:'Bar', panaderia:'Bäckerei / Konditorei', abarrotes:'Lebensmittelladen', minisuper:'Minimarkt', ropa:'Kleidung / Schuhe', belleza:'Salon / Barbier', papeleria:'Schreibwaren', ferreteria:'Baumarkt / Eisenwaren', farmacia:'Apotheke', electronica:'Elektronik / Handys', servicios:'Dienstleistungen / Werkstatt', consultorio:'Praxis / Freiberufler', mayoreo:'Großhandel / Vertrieb', otro:'Sonstiges' },
+  it:{ restaurante:'Ristorante / Cucina', cafeteria:'Caffetteria', taqueria:'Fast food', bar:'Bar', panaderia:'Panetteria / Pasticceria', abarrotes:'Alimentari', minisuper:'Minimarket', ropa:'Abbigliamento / Scarpe', belleza:'Salone / Barbiere', papeleria:'Cartoleria', ferreteria:'Ferramenta', farmacia:'Farmacia', electronica:'Elettronica / Telefoni', servicios:'Servizi / Officina', consultorio:'Studio / Professionista', mayoreo:'Ingrosso / Distributore', otro:'Altro' }
+};
+
+const OB_BUSY = {
+  en:{ 'Entrando…':'Logging in…', 'Enviando código…':'Sending code…', 'Verificando…':'Verifying…', 'Creando…':'Creating…', 'Enviando…':'Sending…', 'Cambiando…':'Saving…' },
+  pt:{ 'Entrando…':'Entrando…', 'Enviando código…':'Enviando código…', 'Verificando…':'Verificando…', 'Creando…':'Criando…', 'Enviando…':'Enviando…', 'Cambiando…':'Salvando…' },
+  fr:{ 'Entrando…':'Connexion…', 'Enviando código…':'Envoi du code…', 'Verificando…':'Vérification…', 'Creando…':'Création…', 'Enviando…':'Envoi…', 'Cambiando…':'Enregistrement…' },
+  de:{ 'Entrando…':'Anmelden…', 'Enviando código…':'Code wird gesendet…', 'Verificando…':'Wird geprüft…', 'Creando…':'Wird erstellt…', 'Enviando…':'Wird gesendet…', 'Cambiando…':'Wird gespeichert…' },
+  it:{ 'Entrando…':'Accesso…', 'Enviando código…':'Invio codice…', 'Verificando…':'Verifica…', 'Creando…':'Creazione…', 'Enviando…':'Invio…', 'Cambiando…':'Salvataggio…' }
+};
+function obPaisInicial(){
+  try{ const g = localStorage.getItem('vp_pais'); if(g && OB_PAISES.indexOf(g) >= 0) return g; }catch(e){}
+  return 'MX';
+}
+function obLang(){ return OB_IDIOMA[authState.country] || 'en'; }
+function obT(k, vars){
+  let s = (OB_TXT[obLang()] || OB_TXT.es)[k];
+  if(s == null) s = OB_TXT.es[k] != null ? OB_TXT.es[k] : k;
+  if(vars) for(const v in vars) s = s.split('{' + v + '}').join(vars[v]);
+  return s;
+}
+function obBusyTxt(l){ const m = OB_BUSY[obLang()]; return (m && m[l]) || l; }
+function obFlag(cc){ return String.fromCodePoint.apply(null, String(cc).toUpperCase().split('').map(c => 127397 + c.charCodeAt(0))); }
+function obPaisNombre(cc){
+  try{ return new Intl.DisplayNames([obLang()], { type:'region' }).of(cc) || cc; }catch(e){ return cc; }
+}
+function obGiroNombre(g){
+  const m = OB_GIRO_TXT[obLang()];
+  return (m && m[g.id]) || g.label;
+}
+
+/* Iconos del giro (trazo, 24×24). Son de VendoPlus: el usuario hará los suyos. */
+const OB_GIRO_IC = {
+  restaurante:'<path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17.5 21V3c-2.3 1.4-3.5 4-3.5 7.5V13h3.5"/>',
+  cafeteria:'<path d="M4 9h12v4.5A5.5 5.5 0 0 1 10.5 19h-1A5.5 5.5 0 0 1 4 13.5V9ZM16 10.5h1.3a2.7 2.7 0 0 1 0 5.4H15.5M8 3.5c-.7.9-.7 1.8 0 2.7M12 3.5c-.7.9-.7 1.8 0 2.7M4 21.5h12"/>',
+  taqueria:'<path d="M3 17.5a9 9 0 0 1 18 0H3ZM6.5 12.6c.9.5 1.8.4 2.5-.3.8.8 1.9.8 2.7 0 .8.8 1.9.8 2.7 0 .7.7 1.6.8 2.4.3"/>',
+  bar:'<path d="M4.5 4h15L12 12.5 4.5 4ZM12 12.5V20M8 20h8M16 4l2.2-2"/>',
+  panaderia:'<path d="M6 11.2A3.2 3.2 0 0 1 4 5.7C5.3 4.2 8.3 3 12 3s6.7 1.2 8 2.7a3.2 3.2 0 0 1-2 5.5V20H6v-8.8ZM9.5 8.5l-1 3M13 8l-1 3.5M16.5 8.5l-1 3"/>',
+  abarrotes:'<path d="M3 10h18l-1.9 8.6A2 2 0 0 1 17.1 20H6.9a2 2 0 0 1-2-1.4L3 10ZM7.5 10 11 4M16.5 10 13 4M9 13.5v3.5M12 13.5v3.5M15 13.5v3.5"/>',
+  minisuper:'<path d="M4.5 10.5V20h15v-9.5M3 7l1.6-4h14.8L21 7v.6a2.4 2.4 0 0 1-4.5 1.2 2.4 2.4 0 0 1-4.5 0 2.4 2.4 0 0 1-4.5 0A2.4 2.4 0 0 1 3 7.6V7ZM10 20v-5h4v5"/>',
+  ropa:'<path d="M8.5 3 4 5.6 2.5 10l3.2 1.2L7 9.8V21h10V9.8l1.3 1.4 3.2-1.2L20 5.6 15.5 3a3.5 3.5 0 0 1-7 0Z"/>',
+  belleza:'<circle cx="6" cy="6.5" r="2.7"/><circle cx="6" cy="17.5" r="2.7"/><path d="M8.3 8 20 18.5M8.3 16 20 5.5"/>',
+  papeleria:'<path d="M15.2 4.3l4.5 4.5L9.2 19.3H4.7v-4.5L15.2 4.3ZM12.7 6.8l4.5 4.5"/>',
+  ferreteria:'<path d="M14.6 6.6a1 1 0 0 0 0 1.4l1.4 1.4a1 1 0 0 0 1.4 0l3.4-3.4a5.6 5.6 0 0 1-7.4 7.4l-6.3 6.3a2 2 0 0 1-2.8-2.8l6.3-6.3a5.6 5.6 0 0 1 7.4-7.4l-3.4 3.4Z"/>',
+  farmacia:'<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8v8M8 12h8"/>',
+  electronica:'<rect x="6.8" y="2.5" width="10.4" height="19" rx="2.6"/><path d="M10.8 18.3h2.4"/>',
+  servicios:'<rect x="3" y="8" width="18" height="12" rx="2.2"/><path d="M9 8V5.6A1.6 1.6 0 0 1 10.6 4h2.8A1.6 1.6 0 0 1 15 5.6V8M3 13h18M10 12v2.5h4V12"/>',
+  consultorio:'<path d="M6 3.5H5v5.5a4.5 4.5 0 0 0 9 0V3.5h-1M9.5 13.5V15a5 5 0 0 0 10 0v-1.2"/><circle cx="19.5" cy="11.8" r="2"/>',
+  mayoreo:'<path d="M2.5 5.5h11V16h-11zM13.5 9h4l3.5 3.6V16h-7.5"/><circle cx="6.5" cy="17.6" r="1.9"/><circle cx="17" cy="17.6" r="1.9"/>',
+  otro:'<circle cx="6" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.6" fill="currentColor" stroke="none"/>'
+};
+function obIc(d){ return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`; }
+
+/* Dibujos suaves de las tarjetas (como la referencia: sol, nubes, cerros). */
+const OB_ART = {
+  dia: `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="400" height="300" fill="#232326"/>
+    <circle cx="292" cy="96" r="40" fill="#F4C76A"/>
+    <circle cx="292" cy="96" r="62" fill="#F4C76A" opacity=".08"/>
+    <path d="M66 92c0-13 11-22 23-20 4-11 15-17 27-13 9 3 15 11 15 20 9 0 16 7 16 16H66v-3Z" fill="#3A3A40"/>
+    <path d="M222 150c0-9 8-15 16-14 3-8 11-12 19-9 6 2 10 8 10 14 6 0 11 5 11 11h-56v-2Z" fill="#34343A"/>
+    <path d="M0 214c70-40 140-46 210-24s130 18 190-14v124H0Z" fill="#2E2E33"/>
+    <path d="M0 250c90-34 190-34 280-8 46 13 86 10 120-4v62H0Z" fill="#38383E"/>
+    <g transform="translate(150 152)">
+      <path d="M8 34h84v58H8z" fill="#45454C"/>
+      <path d="M0 34 12 12h76l12 22c0 6-6 10-12.5 10S75 40 75 34c0 6-6 10-12.5 10S50 40 50 34c0 6-6 10-12.5 10S25 40 25 34c0 6-6 10-12.5 10S0 40 0 34Z" fill="#F5F5F7"/>
+      <path d="M40 92V64a10 10 0 0 1 20 0v28Z" fill="#232326"/>
+      <rect x="16" y="56" width="16" height="16" rx="3" fill="#F4C76A" opacity=".85"/>
+      <rect x="68" y="56" width="16" height="16" rx="3" fill="#F4C76A" opacity=".85"/>
+    </g>
+    <g fill="#4A4A51"><path d="M60 236c0-16 9-30 18-30s18 14 18 30-8 22-18 22-18-6-18-22Z"/><path d="M330 228c0-14 8-26 16-26s16 12 16 26-7 19-16 19-16-5-16-19Z"/></g>
+    <path d="M78 240v26M346 232v24" stroke="#4A4A51" stroke-width="4" stroke-linecap="round"/>
+  </svg>`,
+  noche: `<svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="400" height="150" fill="#232326"/>
+    <path d="M318 30a26 26 0 1 0 26 34 21 21 0 0 1-26-34Z" fill="#E9E4D4"/>
+    <g fill="#8E8E96"><circle cx="70" cy="34" r="2"/><circle cx="130" cy="22" r="1.5"/><circle cx="196" cy="40" r="2"/><circle cx="250" cy="18" r="1.5"/><circle cx="36" cy="70" r="1.5"/></g>
+    <path d="M0 112c60-26 130-30 200-14s140 10 200-12v64H0Z" fill="#2E2E33"/>
+    <path d="M0 132c100-20 220-18 400-2v20H0Z" fill="#38383E"/>
+    <g transform="translate(150 66)"><path d="M6 24h48v36H6z" fill="#45454C"/><path d="M0 26 30 4l30 22Z" fill="#55555D"/><rect x="14" y="34" width="12" height="11" rx="2" fill="#F4C76A"/><path d="M36 60V44h10v16Z" fill="#232326"/></g>
+  </svg>`,
+  alba: `<svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="400" height="150" fill="#232326"/>
+    <circle cx="96" cy="92" r="34" fill="#F4C76A"/>
+    <circle cx="96" cy="92" r="52" fill="#F4C76A" opacity=".08"/>
+    <path d="M250 50c0-10 9-17 18-15 3-8 12-13 21-10 7 2 11 9 11 16 7 0 12 5 12 12h-62v-3Z" fill="#3A3A40"/>
+    <path d="M0 110c80-24 160-26 240-10s120 12 160-6v56H0Z" fill="#2E2E33"/>
+    <path d="M0 130c110-18 250-16 400 0v20H0Z" fill="#38383E"/>
+    <g transform="translate(258 70)"><path d="M18 52V22" stroke="#6FCF97" stroke-width="4" stroke-linecap="round"/><path d="M18 30C8 30 2 22 2 12c10 0 16 8 16 18ZM18 24c0-11 7-18 18-18 0 11-7 18-18 18Z" fill="#6FCF97"/></g>
+  </svg>`
+};
+
+/* ---------- Pantallas que usan este diseño ---------- */
+const OB_SCREENS = ['welcome','choose','signup','login','otp','setpw','forgot','name','biz','giro','team'];
+let obUltima = '';
+
+function obTopHTML(back, step){
+  const cc = authState.country;
+  const flag = step == null && back !== false;
+  return `<div class="ob-top">
+    ${back ? `<button class="ob-back" onclick="${back}" aria-label="${obT('back')}">${icon('chevronLeft')}</button>` : '<span class="ob-sp"></span>'}
+    ${step ? `<div class="ob-prog" aria-hidden="true"><i style="width:${step * 25}%"></i></div>` : '<span class="ob-fill"></span>'}
+    ${flag
+      ? `<button class="ob-flag" onclick="obPaisAbrir()" aria-label="${escapeHtml(obPaisNombre(cc))}"><span class="ob-fl">${obFlag(cc)}</span><span>${cc}</span>${icon('chevronDown')}</button>`
+      : '<span class="ob-sp"></span>'}
+  </div>`;
+}
+
+function obWelcomeHTML(){
+  return `${obTopHTML(null)}
+    <div class="ob-main ob-center">
+      <span class="ob-logo">${ICONS.logo}</span>
+      <h1 class="ob-h1 ob-big">${obT('welcome_t')}</h1>
+      <div class="ob-hero">${OB_ART.dia}</div>
+    </div>
+    <div class="ob-foot"><button class="ob-btn" onclick="authGo('choose')">${obT('start')}</button></div>`;
+}
+function obChooseHTML(){
+  return `${obTopHTML("authGo('welcome')")}
+    <div class="ob-main">
+      <h1 class="ob-h1">${obT('choose_t')}</h1>
+      <div class="ob-cards">
+        <button class="ob-card" onclick="authStart('login')">
+          <span class="ob-card-art">${OB_ART.noche}</span>
+          <span class="ob-card-bd"><span class="ob-card-q">${obT('have_acc')}</span><span class="ob-card-go">${obT('login')}</span></span>
+        </button>
+        <button class="ob-card" onclick="authStart('signup')">
+          <span class="ob-card-art">${OB_ART.alba}</span>
+          <span class="ob-card-bd"><span class="ob-card-q">${obT('no_acc')}</span><span class="ob-card-go">${obT('signup')}</span></span>
+        </button>
+      </div>
+    </div>`;
+}
+function obPwHTML(id, autocomplete, oninput, onkeydown, ph){
+  return `<div class="ob-pw">
+    <input id="${id}" class="ob-in" type="password" autocomplete="${autocomplete}" placeholder="${escapeHtml(ph || obT('pw'))}" maxlength="72"
+           ${oninput ? `oninput="${oninput}"` : ''} ${onkeydown ? `onkeydown="${onkeydown}"` : ''}>
+    <button type="button" class="ob-pw-ver" onclick="obPwVer('${id}', this)">${obT('show')}</button>
+  </div>`;
+}
+function obPwVer(id, btn){
+  const el = document.getElementById(id); if(!el) return;
+  const ver = el.type === 'password';
+  el.type = ver ? 'text' : 'password';
+  btn.textContent = ver ? obT('hide') : obT('show');
+  el.focus();
+}
+
+/* ---------- Pasos de tu negocio (después de crear la cuenta) ---------- */
+function obReg(){ return authState.reg || (authState.reg = { name:'', biz:'', giro:'', team:'' }); }
+function obNameHTML(){
+  const r = obReg();
+  return `${obTopHTML(null, 1)}
+    <div class="ob-main">
+      <h1 class="ob-h1">${obT('name_t')}</h1>
+      <input id="regName" class="ob-in" type="text" autocomplete="name" maxlength="50" placeholder="${escapeHtml(obT('name_ph'))}"
+             value="${escapeHtml(r.name)}" oninput="obReg().name=this.value; obRegBtn()" onkeydown="if(event.key==='Enter'){ event.preventDefault(); obRegSig(); }">
+    </div>
+    <div class="ob-foot"><button class="ob-btn" id="regBtn" onclick="obRegSig()" ${obRegListo() ? '' : 'disabled'}>${obT('continue')}</button></div>`;
+}
+function obBizHTML(){
+  const r = obReg();
+  return `${obTopHTML("authGo('name')", 2)}
+    <div class="ob-main">
+      <h1 class="ob-h1">${obT('biz_t')}</h1>
+      <input id="regBiz" class="ob-in" type="text" maxlength="60" placeholder="${escapeHtml(obT('biz_ph'))}"
+             value="${escapeHtml(r.biz)}" oninput="obReg().biz=this.value; obRegBtn()" onkeydown="if(event.key==='Enter'){ event.preventDefault(); obRegSig(); }">
+    </div>
+    <div class="ob-foot"><button class="ob-btn" id="regBtn" onclick="obRegSig()" ${obRegListo() ? '' : 'disabled'}>${obT('continue')}</button></div>`;
+}
+function obGiroHTML(){
+  const r = obReg();
+  const ops = (typeof GIROS !== 'undefined' ? GIROS : []).map(g => `
+    <button class="ob-opt${r.giro === g.id ? ' on' : ''}" onclick="obElegir('giro','${g.id}', this)">
+      <span class="ob-ic">${obIc(OB_GIRO_IC[g.id] || OB_GIRO_IC.otro)}</span><span>${escapeHtml(obGiroNombre(g))}</span>
+    </button>`).join('');
+  return `${obTopHTML("authGo('biz')", 3)}
+    <div class="ob-main">
+      <h1 class="ob-h1">${obT('giro_t')}</h1>
+      <div class="ob-grid">${ops}</div>
+    </div>
+    <div class="ob-foot"><button class="ob-btn" id="regBtn" onclick="obRegSig()" ${obRegListo() ? '' : 'disabled'}>${obT('continue')}</button></div>`;
+}
+const OB_TEAM = [['1','team_1','<circle cx="12" cy="8" r="3.6"/><path d="M5 20.5a7 7 0 0 1 14 0"/>'],
+  ['2-5','team_2','<circle cx="9" cy="8.5" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0M15.5 5.6a3 3 0 0 1 0 5.8M17.5 14.5A6 6 0 0 1 21 20"/>'],
+  ['6-10','team_3','<circle cx="12" cy="7.5" r="3"/><circle cx="5.5" cy="10" r="2.3"/><circle cx="18.5" cy="10" r="2.3"/><path d="M7 20a5 5 0 0 1 10 0M1.8 19a3.9 3.9 0 0 1 5-3.7M22.2 19a3.9 3.9 0 0 0-5-3.7"/>'],
+  ['10+','team_4','<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M10 21v-4h4v4"/>']];
+function obTeamHTML(){
+  const r = obReg();
+  const ops = OB_TEAM.map(t => `
+    <button class="ob-opt${r.team === t[0] ? ' on' : ''}" onclick="obElegir('team','${t[0]}', this)">
+      <span class="ob-ic">${obIc(t[2])}</span><span>${obT(t[1])}</span>
+    </button>`).join('');
+  return `${obTopHTML("authGo('giro')", 4)}
+    <div class="ob-main">
+      <h1 class="ob-h1">${obT('team_t')}</h1>
+      <div class="ob-grid">${ops}</div>
+    </div>
+    <div class="ob-foot"><button class="ob-btn" id="regBtn" onclick="obRegSig()" ${obRegListo() ? '' : 'disabled'}>${obT('enter')}</button></div>`;
+}
+function obElegir(k, v, el){
+  obReg()[k] = v;
+  const grid = el && el.parentNode;
+  if(grid) grid.querySelectorAll('.ob-opt').forEach(b => b.classList.toggle('on', b === el));
+  obRegBtn();
+}
+function obRegListo(){
+  const r = obReg(), s = authState.screen;
+  if(s === 'name') return (r.name || '').trim().length >= 2;
+  if(s === 'biz')  return (r.biz || '').trim().length >= 2;
+  if(s === 'giro') return !!r.giro;
+  if(s === 'team') return !!r.team;
+  return false;
+}
+function obRegBtn(){ const b = document.getElementById('regBtn'); if(b) b.disabled = !obRegListo(); }
+function obRegSig(){
+  if(!obRegListo()) return;
+  const sig = { name:'biz', biz:'giro', giro:'team' }[authState.screen];
+  if(sig){ authGo(sig); return; }
+  saveRegistrationName();
+}
+/* Guarda todo y entra al negocio (antes era la pantalla de nombre + negocio). */
+function saveRegistrationName(){
+  const r = obReg();
+  const name = (r.name || '').trim(), biz = (r.biz || '').trim();
+  if(name.length < 2){ authGo('name'); return; }
+  if(biz.length < 2){ authGo('biz'); return; }
+  const u = currentUser();
+  u.name = name;
+  u.country = authState.country || u.country || 'MX';
+  u.business = Object.assign({ name:'', type:'', address:'', phone:'' }, u.business, { name:biz });
+  if(r.giro) u.business.giro = r.giro;
+  if(r.team) u.business.team = r.team;
+  AUTH.saveUser(u);
+  ensureOwnerUser();
+  syncOwnerName();
+  authState.reg = null;
+  authState.pendingWelcomeMsg = '¡Tu cuenta está lista, ' + name.split(' ')[0] + '!';
+  acceptTrialAndEnter();
+}
+
+/* ---------- Elegir país (cambia el idioma de estas pantallas) ---------- */
+function obPaisLista(q){
+  const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const nq = norm(q || '').trim();
+  const loc = obLang();
+  return OB_PAISES.map(cc => ({ cc, n:obPaisNombre(cc) }))
+    .filter(p => !nq || norm(p.n).indexOf(nq) >= 0 || p.cc.toLowerCase() === nq)
+    .sort((a, b) => a.n.localeCompare(b.n, loc))
+    .map(p => `<button class="ob-pi${p.cc === authState.country ? ' on' : ''}" onclick="obPaisElegir('${p.cc}')">
+        <span class="ob-fl">${obFlag(p.cc)}</span><span class="n">${escapeHtml(p.n)}</span>${p.cc === authState.country ? icon('check') : ''}
+      </button>`).join('');
+}
+function obPaisAbrir(){
+  const layer = document.getElementById('authLayer');
+  if(!layer || document.getElementById('obPais')) return;
+  const el = document.createElement('div');
+  el.id = 'obPais'; el.className = 'ob-pais';
+  el.innerHTML = `<div class="ob-pais-bg" onclick="obPaisCerrar()"></div>
+    <div class="ob-pais-sh" role="dialog" aria-label="${escapeHtml(obT('country_t'))}">
+      <div class="ob-pais-hd"><b>${obT('country_t')}</b><button class="ob-x" onclick="obPaisCerrar()" aria-label="OK">${icon('close')}</button></div>
+      <input class="ob-in ob-pais-q" type="search" placeholder="${escapeHtml(obT('search'))}" oninput="document.getElementById('obPaisList').innerHTML = obPaisLista(this.value)">
+      <div class="ob-pais-list" id="obPaisList">${obPaisLista('')}</div>
+    </div>`;
+  layer.appendChild(el);
+}
+function obPaisCerrar(){
+  const el = document.getElementById('obPais'); if(!el || el.classList.contains('out')) return;
+  if(typeof prefersLessMotion === 'function' && prefersLessMotion()){ el.remove(); return; }
+  el.classList.add('out');
+  setTimeout(() => el.remove(), 150);
+}
+function obPaisElegir(cc){
+  if(OB_PAISES.indexOf(cc) < 0) return;
+  authState.country = cc;
+  try{ localStorage.setItem('vp_pais', cc); }catch(e){}
+  const el = document.getElementById('obPais'); if(el) el.remove();
+  renderAuth();
+}
+
+function obRender(){
+  const layer = document.getElementById('authLayer');
+  const s = authState.screen;
+  const f = { welcome:obWelcomeHTML, choose:obChooseHTML, signup:authEmailHTML, login:authEmailHTML, otp:authOtpHTML,
+              setpw:() => authSetPwHTML(), forgot:() => forgotHTML(),
+              name:obNameHTML, biz:obBizHTML, giro:obGiroHTML, team:obTeamHTML }[s];
+  const anim = s !== obUltima && !(typeof prefersLessMotion === 'function' && prefersLessMotion());
+  obUltima = s;
+  layer.innerHTML = `<div class="ob${anim ? ' ob-anim' : ''}" key="${s}" lang="${obLang()}">${f()}</div>`;
+  document.documentElement.classList.add('vp-ob');
+  setThemeColor('#161618');
+  const foco = { signup:'authEmail', login:(authState.email && isEmail(authState.email) && document.getElementById('authPw')) ? 'authPw' : 'authEmail',
+                 otp:'otp0', setpw:'authPw2', forgot:(authState.fstep === 2 ? 'fCode' : 'fEmail'), name:'regName', biz:'regBiz' }[s];
+  if(foco) vpFoco(document.getElementById(foco), 180);
+}
+
+authState.country = obPaisInicial();
+
 let authResendTimer = null;
 let accountFormPhoto = null;   // foto temporal mientras se edita el perfil
 
@@ -17365,6 +17921,8 @@ function hideAuth(){
   document.getElementById('authLayer').innerHTML = '';
   document.body.classList.remove('auth-open');
   clearInterval(authResendTimer);
+  document.documentElement.classList.remove('vp-ob');
+  obUltima = '';
   setThemeColor('#FFFFFF');
 }
 /* ---------------------------------------------------------------------
@@ -17431,37 +17989,19 @@ function authSideFor(screen, html){
 function renderAuth(){
   const layer = document.getElementById('authLayer');
   const s = authState.screen;
+  if(OB_SCREENS.indexOf(s) >= 0){ obRender(); return; }
+  document.documentElement.classList.remove('vp-ob');
+  obUltima = '';
   let html = '';
-  if(s === 'welcome') html = authWelcomeHTML();
-  else if(s === 'signup' || s === 'login') html = authEmailHTML();
-  else if(s === 'otp') html = authOtpHTML();
-  else if(s === 'name') html = authNameHTML();
-  else if(s === 'trial') html = authTrialHTML();
+  if(s === 'trial') html = authTrialHTML();
   else if(s === 'users') html = authUsersHTML();          // selección de usuario
   else if(s === 'userpin') html = authUserPinHTML();      // NIP de ese usuario
   const plano = authSinIlustracion(s);
   layer.innerHTML = `<div class="auth-screen${plano ? ' auth-plain' : ''}" key="${s}">${html}${authSideFor(s, html)}</div>`;
   setThemeColor('#FFFFFF');
-
-  /* El teclado ya no salta solo: en celular y en la app de Android el
-     campo se enfoca cuando la persona lo toca. En computadora sigue
-     enfocándose solo (ahí no hay teclado en pantalla). */
+  /* El teclado no salta solo en celular: solo en computadora se enfoca. */
   if(s === 'userpin') vpFoco(document.getElementById('userPinInput'), 180);
-
-  if(s === 'signup' || s === 'login'){
-    vpFoco(document.getElementById(authState.email && document.getElementById('authPw') ? 'authPw' : 'authEmail'), 180);
-  }
-  if(s === 'otp') vpFoco(document.getElementById('otp0'), 180);
-  if(s === 'name'){
-    /* Acomoda el letrero de la tienda ya que está pintado y se conocen
-       las medidas reales de la caja. */
-    requestAnimationFrame(() => { try{ authShopPaint(); }catch(e){} });
-  }
 }
-
-/* La tienda que se ve cuando le pones nombre a tu negocio. Va escrita aquí
-   dentro (WebP) para que no dependa de ningún archivo suelto. */
-const ART_TIENDA = 'img/auth-tienda.webp?v=1';
 
 /* El candado que se ve al escribir el NIP. */
 const ART_NIP = 'img/auth-nip.webp?v=1';
@@ -17480,52 +18020,20 @@ function authSideHTML(screen){
   const d = AUTH_SIDE[screen] || AUTH_SIDE.signup;
   /* En la pantalla del nombre va la foto de la tienda, con el letrero arriba
      donde se va escribiendo el nombre del negocio conforme lo teclean. */
-  const esTienda = screen === 'name';
   const esNip = screen === 'userpin';
-  const art = esTienda
-    ? `<img class="auth-shop-img" src="${ART_TIENDA}" alt="" decoding="async" fetchpriority="high" draggable="false">`
-    : esNip
+  const art = esNip
     ? `<img class="auth-shop-img auth-nip-img" src="${ART_NIP}" alt="" decoding="async" draggable="false">`
     : ((typeof ILLUSTRATIONS !== 'undefined' && ILLUSTRATIONS[d.illu]) || ILLUSTRATIONS.mailCode);
-  const wide = esTienda || esNip || d.illu === 'shopOwner' || d.illu === 'usersPos' || /^auth(Carta|Codigo|Clave|Login)$/.test(d.illu);
+  const wide = esNip || d.illu === 'shopOwner' || d.illu === 'usersPos' || /^auth(Carta|Codigo|Clave|Login)$/.test(d.illu);
   return `
     <div class="auth-side" aria-hidden="true">
-      ${esTienda ? `
-        <div class="auth-shop-sign" id="authShopSign">
-          <span class="auth-shop-name" id="authShopName" data-vacio="1">Tu negocio</span>
-        </div>` : ''}
-      <div class="auth-side-art ${wide ? 'wide' : ''} ${esTienda ? 'shop' : ''}">${art}</div>
+      <div class="auth-side-art ${wide ? 'wide' : ''}">${art}</div>
       <div class="auth-side-title">${d.t}</div>
       <div class="auth-side-sub">${d.s}</div>
       <div class="auth-side-chips">
         <span>${icx('receipt')}Ventas</span><span>${icx('box')}Inventario</span><span>${icx('mobile')}Tienda digital</span>
       </div>
     </div>`;
-}
-
-/* Foto de bienvenida: en horizontal (tablet, PC, celular acostado) la de la
-   tablet; en vertical (celular o tablet parada) la del celular. */
-const AUTH_PHOTO_H = 'img/auth-foto-h.webp?v=1';
-const AUTH_PHOTO_V = 'img/auth-foto-v.webp?v=1';
-function authWelcomeHTML(){
-  return `
-    <div class="auth-hero auth-photo">
-      <picture class="auth-photo-pic">
-        <source media="(orientation: portrait)" srcset="${AUTH_PHOTO_V}">
-        <img src="${AUTH_PHOTO_H}" alt="" decoding="async" fetchpriority="high">
-      </picture>
-    </div>
-    <div class="auth-sheet">
-      <div class="auth-body">
-        <h1 class="auth-title">Administra tu negocio fácil y seguro</h1>
-        <p class="auth-sub">Lleva el control de tus ventas, deudas e inventario sin estrés, ni complicaciones.</p>
-        <div class="auth-actions">
-          <button class="btn dark xl block" onclick="authStart('signup')">Empezar</button>
-          <button class="btn outline xl block" onclick="authStart('login')">Ya tengo una cuenta</button>
-        </div>
-      </div>
-    </div>
-  `;
 }
 
 function authStart(mode){
@@ -17538,56 +18046,25 @@ function authEmailHTML(){
   const cloud = AUTH_MODE.cloud;
   const conCodigo = cloud || AUTH_MODE.askCode;
   const ready = authEmailReady();
-  const sub = isLogin
-    ? (cloud ? 'Escribe tu correo y tu contraseña para entrar.' : 'Escribe el correo con el que te registraste para volver a entrar.')
-    : (conCodigo
-        ? 'Te mandamos un código a tu correo para confirmar que es tuyo.' + (cloud ? ' Después eliges tu contraseña.' : '')
-        : 'Con tu correo basta. Por ahora no mandamos correo de confirmación.');
-  return `
-    <div class="auth-top">
-      <button class="auth-back" onclick="authGo('welcome')" aria-label="Regresar">${icon('chevronLeft')}</button>
-    </div>
-    <div class="auth-body">
-      <h1 class="auth-title">${isLogin ? 'Entra a tu cuenta' : 'Empieza a administrar tu negocio'}</h1>
-      <p class="auth-sub">${sub}</p>
-
-      <div class="auth-illu">${isLogin ? ILLUSTRATIONS.authLogin : ILLUSTRATIONS.authCarta}</div>
-
-      <div class="field" style="margin-bottom:10px;">
-        <label for="authEmail">Correo electrónico</label>
-        <input id="authEmail" placeholder="Correo electrónico" class="email-input" type="email" inputmode="email" autocomplete="${isLogin ? 'username' : 'email'}"
-               autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="120"
-               value="${escapeHtml(authState.email)}"
-               oninput="onAuthEmailInput(this)" onkeydown="authFieldEnter(event)">
-      </div>
-
+  return `${obTopHTML("authGo('choose')")}
+    <div class="ob-main">
+      <h1 class="ob-h1">${obT(isLogin ? 'login_t' : 'signup_t')}</h1>
+      ${isLogin ? '' : `<p class="ob-sub">${obT(conCodigo ? 'signup_s' : 'signup_s0')}</p>`}
+      <input id="authEmail" class="ob-in" type="email" inputmode="email" autocomplete="${isLogin ? 'username' : 'email'}"
+             autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="120" placeholder="${escapeHtml(obT('email'))}"
+             value="${escapeHtml(authState.email)}" oninput="onAuthEmailInput(this)" onkeydown="authFieldEnter(event)">
       ${isLogin && cloud ? `
-        <div class="field" style="margin-bottom:6px;">
-          <label for="authPw">Contraseña</label>
-          ${pwFieldHTML('authPw', 'current-password', authState.password, 'onPw(this)', 'authFieldEnter(event)')}
-        </div>
-        <p class="auth-foot" style="margin:0 0 14px; text-align:right;"><button onclick="forgotStart()">¿Olvidaste tu contraseña?</button></p>
-      ` : ''}
-
+        <div class="ob-gap">${obPwHTML('authPw', 'current-password', 'onPw(this)', 'authFieldEnter(event)')}</div>
+        <button class="ob-link ob-forgot" onclick="forgotStart()">${obT('forgot')}</button>` : ''}
       ${isLogin ? '' : `
-        <div class="terms-row ${authState.terms ? 'checked':''}" id="termsRow" onclick="toggleTerms()">
-          <span class="terms-box">${icon('check')}</span>
-          <span class="terms-text">Aceptas los <b class="terms-link" onclick="event.stopPropagation(); openTerms()">términos y condiciones</b> y autorizas el <b class="terms-link" onclick="event.stopPropagation(); openTerms()">tratamiento de datos personales.</b></span>
-        </div>
-      `}
-
-      <div class="auth-actions">
-        <button class="btn dark xl block" id="authEmailBtn" ${ready ? '' : 'disabled'} onclick="sendCode()">
-          ${icon('mail')} ${isLogin ? 'Entrar' : (conCodigo ? 'Enviar código a mi correo' : 'Crear cuenta')}
-        </button>
-        <p class="auth-foot">
-          ${isLogin
-            ? `¿Aún no tienes cuenta? <button onclick="authStart('signup')">Créala aquí</button>`
-            : `¿Ya tienes una cuenta? <button onclick="authStart('login')">Inicia sesión</button>`}
-        </p>
-      </div>
+        <div class="ob-terms ${authState.terms ? 'checked' : ''}" id="termsRow" onclick="toggleTerms()">
+          <span class="ob-chk">${icon('check')}</span>
+          <span>${obT('terms_a')} <b onclick="event.stopPropagation(); openTerms()">${obT('terms_b')}</b> ${obT('terms_c')}</span>
+        </div>`}
     </div>
-  `;
+    <div class="ob-foot">
+      <button class="ob-btn" id="authEmailBtn" ${ready ? '' : 'disabled'} onclick="sendCode()">${obT(isLogin ? 'login' : (conCodigo ? 'send_code' : 'continue'))}</button>
+    </div>`;
 }
 
 /** Campo de contraseña con el botón "Ver" para revisar lo que se escribió. */
@@ -17723,45 +18200,30 @@ function startResendTimer(){
   }, 1000);
 }
 function resendHTML(){
-  if(authState.resendIn > 0){
-    return `Puedes pedir otro código en <b>${authState.resendIn}s</b>`;
-  }
-  return `¿No te llegó? <button onclick="${authState.screen === 'forgot' ? 'forgotSend()' : 'sendCode()'}">Enviar de nuevo</button>`;
+  if(authState.resendIn > 0) return obT('resend_in', { s:`<b>${authState.resendIn}</b>` });
+  return `${obT('resend_q')} <button onclick="${authState.screen === 'forgot' ? 'forgotSend()' : 'sendCode()'}">${obT('resend')}</button>`;
 }
 
 function authOtpHTML(){
   const cells = [];
   for(let i = 0; i < AUTH_CODE_LEN; i++){
     cells.push(`<input class="otp-cell" id="otp${i}" type="tel" inputmode="numeric"
-                 autocomplete="${i === 0 ? 'one-time-code' : 'off'}" aria-label="Dígito ${i + 1}"
+                 autocomplete="${i === 0 ? 'one-time-code' : 'off'}" aria-label="${i + 1}"
                  oninput="onOtpInput(${i}, this)" onkeydown="onOtpKey(${i}, event)" onpaste="onOtpPaste(event)">`);
   }
-  return `
-    <div class="auth-top">
-      <button class="auth-back" onclick="authBackFromOtp()" aria-label="Regresar">${icon('chevronLeft')}</button>
-    </div>
-    <div class="auth-body">
-      <h1 class="auth-title">Revisa tu correo</h1>
-      <p class="auth-sub">Te mandamos un código de ${AUTH_CODE_LEN} dígitos a <b style="color:var(--ink); word-break:break-all;">${escapeHtml(normEmail(authState.email))}</b>. Escríbelo aquí.</p>
-
-      <div class="auth-illu">${ILLUSTRATIONS.authCodigo}</div>
-
-      ${AUTH_MODE.cloud
-        ? `<p class="auth-mail-tip">¿No lo ves? Busca en <b>Spam</b> o en <b>Promociones</b>. Llega de parte de ${APP_NAME}.</p>`
-        : `<div class="demo-code">
-             Versión de prueba: aquí todavía no se manda un correo real, así que tu código es
-             <span>${authState.code}</span>
-           </div>`}
-
-      <div class="otp-row" id="otpRow">${cells.join('')}</div>
+  return `${obTopHTML('authBackFromOtp()', null).replace('ob-flag', 'ob-flag ob-hide')}
+    <div class="ob-main">
+      <h1 class="ob-h1">${obT('otp_t')}</h1>
+      <p class="ob-sub">${obT('otp_s', { n:AUTH_CODE_LEN })} <b>${escapeHtml(normEmail(authState.email))}</b></p>
+      ${AUTH_MODE.cloud ? '' : `<div class="ob-demo">${obT('demo')}<span>${authState.code}</span></div>`}
+      <div class="otp-row${AUTH_CODE_LEN > 6 ? ' is-long' : ''}" id="otpRow">${cells.join('')}</div>
       <p class="otp-help" id="resendArea">${resendHTML()}</p>
-
-      <div class="auth-actions">
-        <button class="btn dark xl block" id="otpBtn" disabled onclick="verifyCode()">Verificar</button>
-        <p class="auth-foot"><button onclick="authBackFromOtp()">Usar otro correo</button></p>
-      </div>
+      ${AUTH_MODE.cloud ? `<p class="ob-tip">${obT('spam')}</p>` : ''}
     </div>
-  `;
+    <div class="ob-foot">
+      <button class="ob-btn" id="otpBtn" disabled onclick="verifyCode()">${obT('verify')}</button>
+      <button class="ob-link" onclick="authBackFromOtp()">${obT('other_email')}</button>
+    </div>`;
 }
 
 function authBackFromOtp(){
@@ -17841,110 +18303,6 @@ function verifyCode(){
   clearInterval(authResendTimer);
   vibrate(20);
   entrarSinCodigo();
-}
-
-/* ---------- Nombre y negocio (primer ingreso) ---------- */
-function authNameHTML(){
-  return `
-    <div class="auth-top"></div>
-    <div class="auth-body">
-      <h1 class="auth-title">¿Cómo te llamas?</h1>
-      <p class="auth-sub">Así aparecerá tu nombre dentro de la app. Puedes cambiarlo cuando quieras.</p>
-
-      <div class="field">
-        <label for="regName">Tu nombre</label>
-        <input id="regName" placeholder="Tu nombre" type="text" autocomplete="name" oninput="refreshNameBtn()">
-      </div>
-      <div class="field">
-        <label for="regBiz">Nombre de tu negocio</label>
-        <input id="regBiz" placeholder="Nombre de tu negocio" type="text" maxlength="60" oninput="authShopPaint(); refreshNameBtn()">
-      </div>
-
-      <div class="auth-actions">
-        <button class="btn dark xl block" id="regBtn" disabled onclick="saveRegistrationName()">Entrar a mi negocio</button>
-      </div>
-    </div>
-  `;
-}
-function refreshNameBtn(){
-  const v = (document.getElementById('regName').value || '').trim();
-  const biz = ((document.getElementById('regBiz') || {}).value || '').trim();
-  /* El nombre del negocio ya es obligatorio */
-  document.getElementById('regBtn').disabled = v.length < 2 || biz.length < 2;
-}
-
-/* ---------- El letrero de la tienda se escribe solo ----------
-   Mientras escribes el nombre de tu negocio, aparece arriba de la foto como
-   si fuera el letrero del local. Si el nombre es largo, la letra se va
-   achicando sola hasta que cabe: nunca se sale ni se corta. */
-const SHOP_MAX = 34, SHOP_MIN = 17;   /* tamaño de letra, en px */
-function authShopPaint(){
-  const el = document.getElementById('authShopName');
-  if(!el) return;
-  const inp = document.getElementById('regBiz');
-  const txt = ((inp && inp.value) || '').trim();
-  const vacio = !txt;
-  el.textContent = vacio ? 'Tu negocio' : txt;
-  el.dataset.vacio = vacio ? '1' : '0';
-  authShopFit(el);
-}
-/* Busca el tamaño de letra más grande que todavía quepa en el letrero.
-   La medición se hace en una copia escondida, NO en el letrero de verdad:
-   el letrero tiene una transición para que el cambio se vea suave, y si se
-   midiera ahí se leerían medidas a medio camino y daría tamaños mal. */
-let shopGhost = null;
-function authShopFit(el){
-  const caja = el.parentNode;
-  if(!caja || !caja.clientWidth || !caja.clientHeight) return;
-  if(!shopGhost){
-    shopGhost = document.createElement('span');
-    shopGhost.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(shopGhost);
-  }
-  const cs = getComputedStyle(el);
-  shopGhost.style.cssText =
-    'position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none;' +
-    'transition:none;display:block;box-sizing:border-box;min-width:0;' +
-    'width:' + caja.clientWidth + 'px;' +
-    'font-family:' + cs.fontFamily + ';font-weight:' + cs.fontWeight + ';' +
-    'letter-spacing:' + cs.letterSpacing + ';line-height:1.18;' +
-    'overflow-wrap:anywhere;word-break:break-word;';
-  shopGhost.textContent = el.textContent;
-
-  const cabe = fs => {
-    shopGhost.style.fontSize = fs + 'px';
-    return shopGhost.scrollHeight <= caja.clientHeight + 1 &&
-           shopGhost.scrollWidth  <= caja.clientWidth + 1;
-  };
-  let mejor = SHOP_MIN;
-  if(cabe(SHOP_MAX)){
-    mejor = SHOP_MAX;
-  }else{
-    /* Búsqueda por mitades: con 7 pasos queda al décimo de pixel. */
-    let lo = SHOP_MIN, hi = SHOP_MAX;
-    for(let i = 0; i < 7; i++){
-      const mid = (lo + hi) / 2;
-      if(cabe(mid)){ mejor = mid; lo = mid; } else { hi = mid; }
-    }
-  }
-  el.style.fontSize = mejor.toFixed(1) + 'px';
-}
-/* Se vuelve a acomodar si cambia el tamaño de la ventana. */
-window.addEventListener('resize', () => { if(document.getElementById('authShopName')) authShopPaint(); });
-function saveRegistrationName(){
-  const name = document.getElementById('regName').value.trim();
-  const biz = document.getElementById('regBiz').value.trim();
-  if(name.length < 2 || biz.length < 2) return;   /* nombre y negocio son obligatorios */
-  const u = currentUser();
-  u.name = name;
-  u.business = Object.assign({ name:'', type:'', address:'', phone:'' }, u.business, { name:biz });
-  AUTH.saveUser(u);
-  ensureOwnerUser();
-  syncOwnerName();
-  /* Se entra DIRECTO al negocio: ya no hay pantalla de "mes gratis" ni
-     nada que firmar. VendoPlus es gratis desde el primer día. */
-  authState.pendingWelcomeMsg = '¡Tu cuenta está lista, ' + name.split(' ')[0] + '!';
-  acceptTrialAndEnter();
 }
 
 /* ---------- Pantalla única: regalo de bienvenida (solo primer registro) ---------- */
@@ -26537,12 +26895,6 @@ confirmarCobro = function(){
   muRealCobro();
 };
 
-/* Pantalla de bienvenida con la marca nueva */
-const _muAuthWelcomeHTML = authWelcomeHTML;
-authWelcomeHTML = function(){
-  return _muAuthWelcomeHTML().replace(/<div class="auth-hero( auth-photo)?">/, m => `${m}<div class="auth-brand"><span class="auth-brand-mark">${ICONS.logo}</span><span><b>${APP_NAME}</b><small>Punto de venta para cualquier negocio</small></span></div>`);
-};
-
 /* =========================================================
    10. ARRANQUE: menú del cliente, pedido que llega por link o la app
 ========================================================= */
@@ -30412,7 +30764,7 @@ async function cloudBusy(btnId, label, fn){
   authBusy = true;
   const b = btnId ? document.getElementById(btnId) : null;
   const before = b ? b.innerHTML : '';
-  if(b){ b.disabled = true; b.textContent = label; }
+  if(b){ b.disabled = true; b.textContent = obBusyTxt(label); }
   /* Con tope de tiempo: si Supabase no contesta (internet atorado), antes el
      botón se quedaba en "Entrando…" y TODA la pantalla de acceso dejaba de
      responder hasta recargar, porque authBusy nunca se soltaba. */
@@ -30490,20 +30842,13 @@ verifyCode = function(){
 AUTH_SIDE.setpw = { illu:'authClave', t:'Último paso', s:'Elige una contraseña para proteger tu cuenta.' };
 AUTH_SIDE.forgot = { illu:'authClave', t:'Recupera tu acceso', s:'Te mandamos un código a tu correo y eliges una contraseña nueva.' };
 function authSetPwHTML(){
-  return `
-    <div class="auth-top"><button class="auth-back" onclick="setPwBack()" aria-label="Regresar">${icon('chevronLeft')}</button></div>
-    <div class="auth-body">
-      <h1 class="auth-title">Elige tu contraseña</h1>
-      <p class="auth-sub">Tu correo <b style="color:var(--ink); word-break:break-all;">${escapeHtml(normEmail(authState.email))}</b> ya quedó confirmado. Con esta contraseña vas a entrar la próxima vez.</p>
-      <div class="auth-illu">${ILLUSTRATIONS.authClave}</div>
-      <div class="field">
-        <label for="authPw2">Contraseña <span style="font-weight:600;">(mínimo 8 caracteres)</span></label>
-        ${pwFieldHTML('authPw2', 'new-password', '', 'onPw2(this)', "if(event.key==='Enter'){ event.preventDefault(); createAccount(); }")}
-      </div>
-      <div class="auth-actions">
-        <button class="btn dark xl block" id="pwBtn" disabled onclick="createAccount()">Crear cuenta</button>
-      </div>
-    </div>`;
+  return `${obTopHTML('setPwBack()', null).replace('ob-flag', 'ob-flag ob-hide')}
+    <div class="ob-main">
+      <h1 class="ob-h1">${obT('setpw_t')}</h1>
+      <p class="ob-sub">${obT('setpw_s')}</p>
+      ${obPwHTML('authPw2', 'new-password', 'onPw2(this)', "if(event.key==='Enter'){ event.preventDefault(); createAccount(); }")}
+    </div>
+    <div class="ob-foot"><button class="ob-btn" id="pwBtn" disabled onclick="createAccount()">${obT('signup')}</button></div>`;
 }
 function onPw2(el){
   authState.password = el.value;
@@ -30534,31 +30879,21 @@ function forgotStart(){
 function forgotHTML(){
   const paso2 = authState.fstep === 2;
   const email = normEmail(authState.email);
-  return `
-    <div class="auth-top"><button class="auth-back" onclick="${paso2 ? 'clearInterval(authResendTimer); authState.fstep=1; renderAuth()' : "authStart('login')"}" aria-label="Regresar">${icon('chevronLeft')}</button></div>
-    <div class="auth-body">
-      <h1 class="auth-title">Recupera tu contraseña</h1>
-      <p class="auth-sub">${paso2
-        ? `Escribe el código que mandamos a <b style="color:var(--ink); word-break:break-all;">${escapeHtml(email)}</b> y elige tu contraseña nueva.`
-        : 'Te mandamos un código a tu correo para que elijas una contraseña nueva.'}</p>
-      <div class="auth-illu">${paso2 ? ILLUSTRATIONS.authClave : ILLUSTRATIONS.authCarta}</div>
+  const atras = paso2 ? 'clearInterval(authResendTimer); authState.fstep=1; renderAuth()' : "authStart('login')";
+  return `${obTopHTML(atras, null).replace('ob-flag', 'ob-flag ob-hide')}
+    <div class="ob-main">
+      <h1 class="ob-h1">${obT('forgot_t')}</h1>
+      <p class="ob-sub">${paso2 ? obT('forgot_s2', { e:`<b>${escapeHtml(email)}</b>` }) : obT('forgot_s1')}</p>
       ${paso2 ? `
-        <p class="auth-mail-tip">¿No lo ves? Busca en <b>Spam</b> o en <b>Promociones</b>.</p>
-        <div class="field"><label for="fCode">Código de ${AUTH_CODE_LEN} dígitos</label>
-          <input id="fCode" class="email-input code-input" type="tel" inputmode="numeric" maxlength="${AUTH_CODE_LEN}"
-                 autocomplete="one-time-code" placeholder="${'0'.repeat(AUTH_CODE_LEN)}"></div>
-        <div class="field"><label for="fPw">Contraseña nueva <span style="font-weight:600;">(mínimo 8 caracteres)</span></label>
-          ${pwFieldHTML('fPw', 'new-password', '', '', "if(event.key==='Enter'){ event.preventDefault(); forgotConfirm(); }")}</div>
-        <div class="auth-actions">
-          <button class="btn dark xl block" id="fBtn" onclick="forgotConfirm()">Cambiar contraseña</button>
-          <p class="otp-help" id="resendArea">${resendHTML()}</p>
-        </div>` : `
-        <div class="field"><label for="fEmail">Correo electrónico</label>
-          <input id="fEmail" placeholder="Correo electrónico" class="email-input" type="email" inputmode="email" autocomplete="email" autocapitalize="none"
-                 spellcheck="false" maxlength="120" value="${escapeHtml(authState.email)}"
-                 oninput="authState.email=this.value.trim()" onkeydown="if(event.key==='Enter'){ event.preventDefault(); forgotSend(); }"></div>
-        <div class="auth-actions"><button class="btn dark xl block" id="fBtn" onclick="forgotSend()">${icon('mail')} Enviar código a mi correo</button></div>`}
-    </div>`;
+        <input id="fCode" class="ob-in ob-code" type="tel" inputmode="numeric" maxlength="${AUTH_CODE_LEN}" autocomplete="one-time-code"
+               placeholder="${escapeHtml(obT('code'))}">
+        <div class="ob-gap">${obPwHTML('fPw', 'new-password', '', "if(event.key==='Enter'){ event.preventDefault(); forgotConfirm(); }", obT('newpw'))}</div>
+        <p class="otp-help ob-gap" id="resendArea">${resendHTML()}</p>` : `
+        <input id="fEmail" class="ob-in" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120"
+               placeholder="${escapeHtml(obT('email'))}" value="${escapeHtml(authState.email)}"
+               oninput="authState.email=this.value.trim()" onkeydown="if(event.key==='Enter'){ event.preventDefault(); forgotSend(); }">`}
+    </div>
+    <div class="ob-foot"><button class="ob-btn" id="fBtn" onclick="${paso2 ? 'forgotConfirm()' : 'forgotSend()'}">${obT(paso2 ? 'change_pw' : 'send_code')}</button></div>`;
 }
 function forgotSend(){
   const email = normEmail(authState.email);
@@ -30594,21 +30929,6 @@ function forgotConfirm(){
     await Cloud.afterLogin(false, 'Contraseña actualizada');
   });
 }
-
-/* Las dos pantallas que solo existen con la nube */
-const _renderAuth = renderAuth;
-renderAuth = function(){
-  const s = authState.screen;
-  if((s === 'setpw' || s === 'forgot') && Cloud.ready){
-    const html = s === 'setpw' ? authSetPwHTML() : forgotHTML();
-    document.getElementById('authLayer').innerHTML = `<div class="auth-screen${authSinIlustracion(s) ? ' auth-plain' : ''}" key="${s}">${html}${authSideFor(s, html)}</div>`;
-    setThemeColor('#FFFFFF');
-    const foco = s === 'setpw' ? 'authPw2' : (authState.fstep === 2 ? 'fCode' : 'fEmail');
-    vpFoco(document.getElementById(foco), 180);
-    return;
-  }
-  _renderAuth();
-};
 
 /* ---------- Mi cuenta › Seguridad › Cambiar contraseña (código al correo) ---------- */
 let pwChange = { step:1, verified:false, resendIn:0 };
