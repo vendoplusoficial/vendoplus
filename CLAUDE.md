@@ -5,6 +5,8 @@
   `vpEntraHoja`, `vpFsIn`, `dmFullIn`, `dmEnt`, buscador `.cgs`, Stripe `.stf-page`) ahora: **220 ms, suben
   solo 14px**, curva `cubic-bezier(.2,.8,.2,1)`. Las salidas (`vpSalida`, `pmCerrar`): **150 ms, bajan 10px**,
   opacidad y movimiento con la misma curva. No las regreses a 340 ms / 34px.
+- Iconos nuevos del formulario de producto (lo pidió el usuario con imagen): `pfExtras` (capas + círculo con "+"),
+  `pfStock` (caja + tablita con palomitas), `pfSize` (etiqueta + flechas ↔) en Extras, Existencias y Tamaño.
 - `boxOpen`: se quitaron las 2 solapas de ATRÁS (las de arriba, se veían más grandes). Quedan las 2 de enfrente.
   Donde abajo diga 340 ms / 34px, ya es 220 ms / 14px.
 
