@@ -6358,7 +6358,7 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 /* Fondo de comida que llena cualquier pantalla sin deformarse */
 .ob-bg{ position:absolute; inset:0; display:block; overflow:hidden; background:#F3F3F1; }
 .ob-bg img{ display:block; width:100%; height:100%; object-fit:cover; object-position:center; }
-.ob-tinte{ position:absolute; inset:0; background:#111827; pointer-events:none; }
+.ob-tinte{ position:absolute; inset:0; background:#3A9E37; pointer-events:none; }
 .ob-scroll{
   position:absolute; inset:0; overflow-y:auto; overscroll-behavior-y:contain;
   display:flex; flex-direction:column;
@@ -6390,7 +6390,7 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 .ob-bd{ display:block; width:32px; height:32px; border-radius:50%; flex-shrink:0; box-shadow:0 0 0 1px rgba(17,24,39,.06); }
 .ob-flag svg{ width:15px; height:15px; color:#6B7280; }
 .ob-prog{ flex:1; height:4px; border-radius:4px; background:#E5E7EB; overflow:hidden; }
-.ob-prog i{ display:block; height:100%; border-radius:4px; background:#111827; transition:width .3s cubic-bezier(.2,.8,.2,1); }
+.ob-prog i{ display:block; height:100%; border-radius:4px; background:#3A9E37; transition:width .3s cubic-bezier(.2,.8,.2,1); }
 
 .ob-main{ flex:1 0 auto; display:flex; flex-direction:column; padding-top:30px; }
 .ob-main.ob-center{ align-items:center; justify-content:center; text-align:center; padding-top:0; }
@@ -6419,16 +6419,16 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 .ob-inicio .ob-main{ flex:1 0 auto; justify-content:flex-start; padding-top:clamp(28px, 7vh, 72px); }
 .ob-sub{ margin:0 0 24px; font-size:15.5px; line-height:1.5; color:#6B7280; }
 .ob-sub b{ color:#111827; font-weight:600; word-break:break-all; }
-.ob-logo{ display:block; width:92px; margin:0 0 22px; }
+.ob-logo{ display:block; width:62px; margin:0 0 18px; }
 .ob-logo svg{ display:block; width:100%; height:auto; }
 
 .ob-foot{ flex-shrink:0; display:flex; flex-direction:column; gap:10px; padding-top:20px; }
-.ob-btn{ width:100%; height:56px; border:0; border-radius:16px; background:#111827; color:#FFFFFF;
+.ob-btn{ width:100%; height:56px; border:0; border-radius:999px; background:#3A9E37; color:#FFFFFF;
   font-size:17px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;
   transition:transform .15s cubic-bezier(.2,.8,.2,1), opacity .15s; }
-.ob-inicio .ob-btn{ background:#3A9E37; border-radius:999px; height:58px; font-size:18px; font-weight:700; }
+.ob-inicio .ob-btn{ height:58px; font-size:18px; font-weight:700; }
 .ob-inicio .ob-foot{ padding-left:12px; padding-right:12px; }
-.ob-btn.ob-blanco{ background:#FFFFFF; color:#111827; border:1px solid #E5E7EB; }
+.ob-btn.ob-blanco{ background:#FFFFFF; color:#111827; border:1px solid #D1D5DB; }
 .ob-btn:active:not(:disabled){ transform:scale(.98); }
 .ob-btn:disabled{ opacity:.4; cursor:default; }
 .ob-link{ align-self:center; border:0; background:none; padding:8px; color:#6B7280; font-size:15px; font-weight:500; cursor:pointer; }
@@ -6462,7 +6462,7 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 .ob-chk{ width:22px; height:22px; border-radius:7px; border:1.5px solid #D1D5DB; flex-shrink:0; margin-top:1px;
   display:grid; place-items:center; transition:background .15s, border-color .15s; }
 .ob-chk svg{ width:14px; height:14px; color:#FFFFFF; opacity:0; }
-.ob-terms.checked .ob-chk{ background:#111827; border-color:#111827; }
+.ob-terms.checked .ob-chk{ background:#3A9E37; border-color:#3A9E37; }
 .ob-terms.checked .ob-chk svg{ opacity:1; }
 .ob-terms b{ color:#111827; font-weight:600; text-decoration:underline; text-underline-offset:2px; }
 
@@ -6489,10 +6489,10 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
   border:1px solid #E5E7EB; background:#FFFFFF; color:#111827; text-align:left;
   font-size:14px; font-weight:500; line-height:1.25; cursor:pointer; transition:border-color .15s, transform .15s; }
 .ob-opt:active{ transform:scale(.98); }
-.ob-opt.on{ border-color:#111827; }
+.ob-opt.on{ border-color:#3A9E37; }
 .ob-ic{ width:38px; height:38px; border-radius:12px; background:#F1F3F5; color:#111827; display:grid; place-items:center; flex-shrink:0; }
 .ob-ic svg{ width:21px; height:21px; }
-.ob-opt.on .ob-ic{ background:#111827; color:#FFFFFF; }
+.ob-opt.on .ob-ic{ background:#3A9E37; color:#FFFFFF; }
 
 /* Elegir país */
 .ob-pais{ position:absolute; inset:0; z-index:5; display:flex; align-items:flex-end; justify-content:center; font-family:var(--sans); }
@@ -6536,7 +6536,7 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
   .ob-inicio .ob-main{ align-items:flex-start; text-align:left; }
   .ob-inicio .ob-big{ font-size:60px; max-width:none; }
   .ob-inicio .ob-big-s{ font-size:23px; max-width:none; margin-top:16px; }
-  .ob-inicio .ob-logo{ width:140px; margin-bottom:30px; }
+  .ob-inicio .ob-logo{ width:84px; margin:0 auto 26px; }
   .ob-inicio .ob-foot{ padding-top:40px; }
   .ob-inicio .ob-btn{ height:68px; font-size:22px; max-width:520px; }
   .ob-inicio .ob-foot{ padding-left:0; padding-right:0; }
@@ -6544,7 +6544,7 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
   .ob-con-fondo .ob-box{ max-width:500px; }
   .ob-h1{ font-size:36px; }
   .ob-big{ font-size:46px; max-width:520px; }
-  .ob-logo{ width:110px; }
+  .ob-logo{ width:80px; }
   .ob-sub{ font-size:17px; }
   .ob-btn{ height:60px; font-size:18px; }
 }
@@ -17732,12 +17732,12 @@ function obWelcomeHTML(){
     <div class="ob-foot"><button class="ob-btn" onclick="obComenzar(this)">${obT('start')}</button></div>`;
 }
 function obChooseHTML(){
-  return `${obTopHTML("authGo('welcome')")}
+  return `${obTopHTML(null)}
     <div class="ob-main">
       <h1 class="ob-h1">${obT('choose_t')}</h1>
       <div class="ob-elige">
-        <div><span class="ob-elige-q">${obT('have_acc')}</span><button class="ob-btn ob-blanco" onclick="authStart('login')">${obT('login')}</button></div>
-        <div><span class="ob-elige-q">${obT('no_acc')}</span><button class="ob-btn" onclick="authStart('signup')">${obT('signup')}</button></div>
+        <div><span class="ob-elige-q">${obT('have_acc')}</span><button class="ob-btn" onclick="authStart('login')">${obT('login')}</button></div>
+        <div><span class="ob-elige-q">${obT('no_acc')}</span><button class="ob-btn ob-blanco" onclick="authStart('signup')">${obT('signup')}</button></div>
       </div>
     </div>`;
 }

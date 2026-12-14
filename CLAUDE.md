@@ -5,8 +5,8 @@
   `img/inicio-fondo-v.webp` (celular) / `-h` (PC) con mucho blanco; arriba (celular, centrado) o a la izquierda (PC) el
   **LOGO de VendoPlus** (`ICONS.logo`, no la palabra), "Gestiona y vende tu negocio, más fácil" (`welcome_t`, 700) y
   "Controla tus ventas, inventario y pedidos desde un solo lugar." (`welcome_s`, `.ob-big-s`); "Comenzar" negro abajo.
-  **"Comenzar" de la bienvenida = pastilla VERDE `#3A9E37`** como el diseño del usuario (solo ahí; los demás botones
-  del registro siguen `#111827`); al crecer, la pantalla nueva empieza del color del botón.
+  **"Comenzar" de la bienvenida = pastilla VERDE `#3A9E37`** como el diseño del usuario; al crecer, la pantalla
+  nueva empieza del color del botón.
   En celular la foto SIEMPRE llena la pantalla (`cover`, pegada abajo): **nada de cortarla con desvanecido a blanco**
   (se probó al 57 % y en iPhone se veía la transición; el usuario no la quiere). Solo un velo blanco suave arriba para
   que se lea el texto. Tablet parada: texto arriba. PC 4:3 = foto a lo ancho pegada abajo. Bandera en PC arriba a la derecha.
@@ -14,8 +14,12 @@
   **foto de comida de fondo** (`img/auth-fondo-v.webp` en vertical, `-h` en horizontal/PC, `<picture>` con
   `object-fit:cover`: llena cualquier celular o PC) y **en medio un cuadro blanco** (`.ob-con-fondo .ob-box`)
   con el "<" y la bandera o la barrita de avance arriba. Estructura: `.ob > .ob-bg + .ob-scroll > .ob-box` (`obShellHTML`).
-- **Botones SIN verde** (lo pidió el usuario): principales `#111827` con letra blanca, "Iniciar sesión" blanco con
-  borde; lo elegido (giro, equipo, casilla) también en `#111827`.
+- **TODOS los botones del registro VERDES `#3A9E37` en pastilla, NINGUNO negro** (14 dic, lo último; manda sobre
+  "sin verde"): principales verdes con letra blanca; en "¿Cómo quieres empezar?" **Iniciar sesión = verde** y
+  **Crear cuenta = blanco** con borde; lo elegido (giro, equipo, casilla), la barrita de avance y el color con el
+  que crece "Comenzar" también en ese verde. **"¿Cómo quieres empezar?" ya NO lleva "<"** (no se regresa a la bienvenida).
+- **Logo chico**: 62px en celular, 80px en las demás pantallas de PC y 84px en la bienvenida de PC, ahí CENTRADO
+  sobre el texto (`margin:0 auto`).
 - **"Comenzar" se abre desde el botón** (`obComenzar`): la pantalla nueva crece con `clip-path: inset(... round)`
   desde el botón hasta llenar la pantalla (640 ms, `cubic-bezier(.76,0,.24,1)`), empieza del color del botón
   (`.ob-tinte`) y se desvanece, la foto se acomoda de 1.12 a 1 y el cuadro blanco sube al final. Respeta "menos movimiento".
@@ -24,7 +28,7 @@
 - Pantallas `welcome → choose → signup/login → otp → setpw → name → biz → giro → team` con su propio diseño
   (`.ob*`, `<style id="vp-onboarding-css">`): **fondo BLANCO** (se probó oscuro y el usuario lo cambió), letra de
   VendoPlus (`var(--sans)`), botones `#111827` (ver nota de arriba), casillas blancas con
-  borde `#E5E7EB` (foco `#D1D5DB`), lo elegido en `#111827`. **SIN dibujos** (el usuario los quitó).
+  borde `#E5E7EB` (foco `#D1D5DB`), lo elegido en verde (ver nota de arriba). **SIN dibujos** (el usuario los quitó).
   `renderAuth` manda esas a `obRender()` (`OB_SCREENS`); `users`, `userpin` y `trial` siguen con el diseño de antes.
   En tablet/PC todo va junto al centro de la pantalla.
 - Bienvenida: logo, "Empieza a organizar todo y lleva tu negocio al siguiente nivel con VendoPlus" + "Comenzar".
