@@ -1,5 +1,13 @@
 # Notas para Claude (VendoPlus)
 
+## ANIMACIONES MÁS RÁPIDAS Y SUAVES + CAJA SIN SOLAPAS DE ARRIBA (14 dic 2026, lo pidió el usuario)
+- El usuario sintió la "fluidez" lenta y rara. TODAS las entradas (secciones `vpEntrada`, `vpEntraPant`,
+  `vpEntraHoja`, `vpFsIn`, `dmFullIn`, `dmEnt`, buscador `.cgs`, Stripe `.stf-page`) ahora: **220 ms, suben
+  solo 14px**, curva `cubic-bezier(.2,.8,.2,1)`. Las salidas (`vpSalida`, `pmCerrar`): **150 ms, bajan 10px**,
+  opacidad y movimiento con la misma curva. No las regreses a 340 ms / 34px.
+- `boxOpen`: se quitaron las 2 solapas de ATRÁS (las de arriba, se veían más grandes). Quedan las 2 de enfrente.
+  Donde abajo diga 340 ms / 34px, ya es 220 ms / 14px.
+
 ## ANIMACIÓN DE SALIDA + CAJA ABIERTA NUEVA (13 dic 2026, lo pidió el usuario) — manda sobre "NUNCA DE SALIDA"
 - **Ahora SÍ hay animación de salida** en hojas y pantallas: `closeModal`, `dmCloseSheet` (Tienda digital del cliente)
   y `pmCerrar` (Extras). `vpSalida(nodo, ghost)` pasa la hoja a `#modal-ghost` / `#dmGhost` (sin toques, sin ids) y

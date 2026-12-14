@@ -4566,14 +4566,14 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .vp-pf .sheet-grip{ display:none; }
 /* Agregar / editar producto: entra IGUAL que las secciones (vpEntrada: todo junto de abajo hacia
    arriba, 340 ms, sube 34px) y al salir NO tiene animación (desaparece al instante). PC y celular. */
-@keyframes vpEntraPant{ from{ opacity:0; transform:translateY(34px); } to{ opacity:1; transform:none; } }
+@keyframes vpEntraPant{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
 /* OJO iPhone: la animación va en la HOJA y termina en translateY(0) (no "none"): así la hoja queda
    en su propia capa y Safari NO pinta su barra de abajo con el botón verde de guardar. Con la
    animación en el fondo (.modal-overlay) la barra se ponía verde. No la muevas. */
-@keyframes vpEntraHoja{ from{ opacity:0; transform:translateY(34px); } to{ opacity:1; transform:translateY(0); } }
+@keyframes vpEntraHoja{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:translateY(0); } }
 .modal-overlay:has(.vp-pf){ animation:none !important; }
 .modal-overlay:has(.vp-pf)::before{ display:none !important; }   /* sin el fondo oscuro detrás: en iPhone teñía la barra de abajo de GRIS */
-.modal-overlay:has(.vp-pf) .modal-sheet.vp-pf{ animation:vpEntraHoja .34s cubic-bezier(.22,1,.36,1) both !important; }
+.modal-overlay:has(.vp-pf) .modal-sheet.vp-pf{ animation:vpEntraHoja .22s cubic-bezier(.2,.8,.2,1) both !important; }
 .modal-overlay.is-swap:has(.vp-pf) .modal-sheet.vp-pf{ animation:none !important; transform:translateY(0); }
 .modal-overlay.is-closing:has(.vp-pf){ display:none !important; }
 @media (prefers-reduced-motion:reduce){ .modal-overlay:has(.vp-pf) .modal-sheet.vp-pf{ animation:none !important; transform:translateY(0); } }
@@ -5111,14 +5111,14 @@ body, button, input, select, textarea{ font-family:var(--sans); }
 /* ===== Todo fluido: pantallas completas, menú Más y hojas ===== */
 /* translateY y no translate3d: con la app en zoom, forzar capa aparte hacía
    que la hoja se dibujara un instante en otro tamaño y diera un brinquito. */
-@keyframes vpFsIn{ from{ opacity:0; transform:translateY(34px); } to{ opacity:1; transform:translateY(0); } }
+@keyframes vpFsIn{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:translateY(0); } }
 @keyframes vpFsOut{ from{ opacity:1; transform:translateY(0); } to{ opacity:0; transform:translateY(18px); } }
 @keyframes vpSheetIn{ from{ transform:translateY(100%); } to{ transform:translateY(0); } }
 @keyframes vpSheetOut{ from{ transform:translateY(0); } to{ transform:translateY(100%); } }
 @media (max-width:699px){
   /* Pantallas completas (Pedidos de hoy, pedido, cerrar caja, corte…): suben desde abajo */
   .modal-overlay:has(.fs-marker):not(.is-swap):not(.is-closing){ animation:fadeIn .28s ease both; }
-  .modal-overlay:has(.fs-marker):not(.is-swap):not(.is-closing) .modal-sheet{ animation:vpFsIn .5s cubic-bezier(.22, 1, .36, 1) both; }
+  .modal-overlay:has(.fs-marker):not(.is-swap):not(.is-closing) .modal-sheet{ animation:vpFsIn .22s cubic-bezier(.2,.8,.2,1) both; }
   .modal-overlay.is-closing:has(.fs-marker){ animation:fadeOut .24s ease both; }
   .modal-overlay.is-closing:has(.fs-marker) .modal-sheet{ animation:vpFsOut .24s ease-in both; }
   /* Hojas que suben desde abajo: un poco más lentas y suaves */
@@ -5192,7 +5192,7 @@ body.dm-srch-on #dmRoot, body.dm-srch-on .cg-safe{ visibility:hidden; }
 .cg-srch-btn:active{ transform:scale(.92); }
 body.dm-lock .cg-srch-btn, body.dm-srch-on .cg-srch-btn{ visibility:hidden; }
 .cg-srch-btn svg{ width:21px; height:21px; }
-.cgs{ position:fixed; inset:0; z-index:300; background:#fff; display:flex; flex-direction:column; opacity:0; transform:translateY(34px); transition:opacity .34s cubic-bezier(.22,1,.36,1), transform .34s cubic-bezier(.22,1,.36,1); }
+.cgs{ position:fixed; inset:0; z-index:300; background:#fff; display:flex; flex-direction:column; opacity:0; transform:translateY(14px); transition:opacity .22s cubic-bezier(.2,.8,.2,1), transform .22s cubic-bezier(.2,.8,.2,1); }
 .cgs.is-in{ opacity:1; transform:none; }
 .cgs.is-out{ opacity:0; transform:translateY(20px); transition:opacity .2s ease, transform .22s ease-in; pointer-events:none; }
 .cgs-top{ flex:none; display:flex; align-items:center; gap:10px; padding:calc(12px + env(safe-area-inset-top, 0px)) 16px 12px; max-width:760px; width:100%; margin:0 auto; box-sizing:border-box; }
@@ -5719,7 +5719,7 @@ body.st-fin-lock .st-nav-lock{ display:inline-flex; }
 }
 
 /* ===== Finanzas de Stripe (pantalla completa) ===== */
-.stf-page{ position:fixed; inset:0; z-index:450; display:flex; flex-direction:column; background:var(--bg, #F8F9FB); opacity:0; transform:translateY(34px); transition:opacity .26s ease, transform .34s cubic-bezier(.22,1,.36,1); }
+.stf-page{ position:fixed; inset:0; z-index:450; display:flex; flex-direction:column; background:var(--bg, #F8F9FB); opacity:0; transform:translateY(14px); transition:opacity .22s cubic-bezier(.2,.8,.2,1), transform .22s cubic-bezier(.2,.8,.2,1); }
 .stf-page.on{ opacity:1; transform:none; }
 .stf-page.sale{ opacity:0; transform:translateY(24px); transition-duration:.2s; }
 @media (prefers-reduced-motion:reduce){ .stf-page, .stf-page.on, .stf-page.sale{ transition:none; transform:none; } }
@@ -6205,7 +6205,7 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 .pmf{ position:fixed; inset:0; z-index:470; background:#fff; display:flex; flex-direction:column; }
 /* El fondo blanco aparece de una vez (si se desvanecía se veía la pantalla de atrás) y solo sube el contenido. */
-.pmf > .pmf-top, .pmf > .pmf-grid, .pmf > .pmf-foot{ animation:vpEntraPant .34s cubic-bezier(.22,1,.36,1) both; }
+.pmf > .pmf-top, .pmf > .pmf-grid, .pmf > .pmf-foot{ animation:vpEntraPant .22s cubic-bezier(.2,.8,.2,1) both; }
 .pmf > *{ zoom:var(--z,1); }
 .pmf-top{ display:flex; align-items:center; gap:14px; padding:18px 28px 14px; background:#fff; border-bottom:1px solid #EEF0F3; flex:none; }
 .pmf-top h2{ margin:0; font-size:22px; font-weight:700; color:#111827; }
@@ -6319,9 +6319,9 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 .dm-overlay.is-full .dm-sheet > *{ flex-shrink:0; }
 .dm-sheet .dmo-sec + .field{ margin-top:18px; }
 .dm-overlay.is-full .sheet-grip{ display:none; }
-@keyframes dmFullIn{ from{ opacity:0; transform:translateY(34px); } to{ opacity:1; transform:none; } }
+@keyframes dmFullIn{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
 @keyframes dmFullOut{ from{ opacity:1; transform:none; } to{ opacity:0; transform:translateY(16px); } }
-.dm-overlay.is-full:not(.is-swap):not(.is-closing) .dm-sheet{ animation:dmFullIn .34s cubic-bezier(.22,1,.36,1) both !important; }
+.dm-overlay.is-full:not(.is-swap):not(.is-closing) .dm-sheet{ animation:dmFullIn .22s cubic-bezier(.2,.8,.2,1) both !important; }
 .dm-overlay.is-full.is-closing .dm-sheet{ animation:dmFullOut .2s ease-in both !important; }
 .dm-overlay.is-full .dm-sheet > *{ animation:none !important; }
 @media (prefers-reduced-motion:reduce){ .dm-overlay.is-full .dm-sheet{ animation:none !important; } }
@@ -7505,7 +7505,7 @@ html{ -webkit-text-size-adjust:100%; }
 /* ===== Animaciones de entrada del menú digital (los 2 diseños) ===== */
 @keyframes dmIn{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
 @keyframes dmDown{ from{ opacity:0; transform:translateY(-12px); } to{ opacity:1; transform:none; } }
-@keyframes dmEnt{ from{ opacity:0; transform:translateY(34px); } to{ opacity:1; transform:none; } }
+@keyframes dmEnt{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
 @keyframes dmPop{ from{ opacity:0; transform:scale(.94); } to{ opacity:1; transform:none; } }
 @media (prefers-reduced-motion:no-preference){
   #dmRoot:not(.dm-booted) .dm-top, #dmRoot:not(.dm-booted) .cg-top{ animation:dmDown .55s cubic-bezier(.22,1,.36,1) both; }
@@ -7518,7 +7518,7 @@ html{ -webkit-text-size-adjust:100%; }
   #dmRoot:not(.dm-booted) .dm-card:nth-child(3){ animation-delay:.42s; } #dmRoot:not(.dm-booted) .dm-card:nth-child(4){ animation-delay:.48s; }
   #dmRoot:not(.dm-booted) .dm-card:nth-child(5){ animation-delay:.54s; } #dmRoot:not(.dm-booted) .dm-card:nth-child(6){ animation-delay:.60s; }
   #dmRoot:not(.dm-booted) .dm-card:nth-child(7){ animation-delay:.66s; } #dmRoot:not(.dm-booted) .dm-card:nth-child(8){ animation-delay:.72s; }
-  body.dm-cat #dmRoot:not(.dm-booted){ animation:dmEnt .34s cubic-bezier(.22,1,.36,1) backwards; }
+  body.dm-cat #dmRoot:not(.dm-booted){ animation:dmEnt .22s cubic-bezier(.2,.8,.2,1) backwards; }
   body.dm-cat #dmRoot:not(.dm-booted) *{ animation:none !important; }
   .dm-overlay:not(.is-swap) .dm-sheet > *:not(.sheet-grip){ animation:dmIn .45s cubic-bezier(.22,1,.36,1) both; }
   .dm-overlay:not(.is-swap) .dm-sheet > *:nth-child(2){ animation-delay:.04s; } .dm-overlay:not(.is-swap) .dm-sheet > *:nth-child(3){ animation-delay:.08s; }
@@ -9150,8 +9150,6 @@ const ILLUSTRATIONS = {
   boxOpen: `
   <svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
     <ellipse cx="80" cy="142" rx="38" ry="5" fill="#F1F3F5"/>
-    <path d="M46 84 80 68 70 50 34 66Z" fill="#fff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
-    <path d="M80 68 114 84 126 66 90 50Z" fill="#fff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
     <path d="M46 84 80 68 114 84 80 100Z" fill="#EEF0F3" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
     <path d="M46 84 80 100v36L46 120Z" fill="#fff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
     <path d="M80 100 114 84v36L80 136Z" fill="#fff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
@@ -9864,8 +9862,8 @@ function vpEntrada(el){
   try{ if(prefersLessMotion()) return; }catch(e){}
   try{
     if(el._vpEnt) el._vpEnt.cancel();
-    el._vpEnt = el.animate([{ opacity:0, transform:'translateY(34px)' }, { opacity:1, transform:'none' }],
-      { duration:340, easing:'cubic-bezier(.22,1,.36,1)' });
+    el._vpEnt = el.animate([{ opacity:0, transform:'translateY(14px)' }, { opacity:1, transform:'none' }],
+      { duration:220, easing:'cubic-bezier(.2,.8,.2,1)' });
   }catch(e){}
 }
 
@@ -10987,9 +10985,9 @@ function vpSalida(nodo, ghost){
   nodo.classList.add('is-swap');
   nodo.style.pointerEvents = 'none';
   [nodo, card].forEach(e => { if(e) e.style.animation = 'none'; });
-  const dur = 220;
-  nodo.animate([{ opacity:1 }, { opacity:0 }], { duration:dur, easing:'ease-in', fill:'forwards' });
-  if(card) card.animate([{ transform:'translateY(0)' }, { transform:'translateY(34px)' }], { duration:dur, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards' });
+  const dur = 150;
+  nodo.animate([{ opacity:1 }, { opacity:0 }], { duration:dur, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards' });
+  if(card) card.animate([{ transform:'translateY(0)' }, { transform:'translateY(10px)' }], { duration:dur, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards' });
   setTimeout(() => { if(nodo.parentNode === ghost) nodo.remove(); }, dur + 40);
 }
 function closeModal(){
@@ -16146,8 +16144,8 @@ function pmCerrar(desdeAtras){
   pg.removeAttribute('id'); pg.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
   if(pg.animate && !prefersLessMotion()){
     pg.style.pointerEvents = 'none'; pg.style.animation = 'none';
-    pg.animate([{ opacity:1, transform:'translateY(0)' }, { opacity:0, transform:'translateY(34px)' }], { duration:220, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards' });
-    setTimeout(() => pg.remove(), 260);
+    pg.animate([{ opacity:1, transform:'translateY(0)' }, { opacity:0, transform:'translateY(10px)' }], { duration:150, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards' });
+    setTimeout(() => pg.remove(), 190);
   }else pg.remove();
   /* Este "Atrás" es nuestro: el regreso de secciones (vp-dock) lo ignora. Si no, cuando en el
      historial no estaba {vpSec:1} cerraba el formulario y mandaba a Nueva venta. */
