@@ -68,6 +68,8 @@ window.VP_IMGS = [
   'img/auth-codigo.webp?v=1',
   'img/auth-fondo-h.webp?v=1',
   'img/auth-fondo-v.webp?v=1',
+  'img/inicio-fondo-h.webp?v=1',
+  'img/inicio-fondo-v.webp?v=1',
   'img/auth-login.webp?v=1',
   'img/auth-nip.webp?v=1',
   'img/auth-usuarios.webp?v=1',
@@ -6394,10 +6396,34 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 .ob-main.ob-center{ align-items:center; justify-content:center; text-align:center; padding-top:0; }
 .ob-h1{ margin:0 0 22px; font-size:30px; line-height:1.15; font-weight:800; letter-spacing:-.02em; color:#111827; }
 .ob-h1:has(+ .ob-sub){ margin-bottom:10px; }
-.ob-big{ font-size:31px; line-height:1.25; font-weight:300; letter-spacing:-.01em; max-width:400px; margin:0; }
+.ob-big{ font-size:31px; line-height:1.15; font-weight:700; letter-spacing:-.02em; max-width:400px; margin:0; }
+.ob-big-s{ margin:12px 0 0; font-size:16px; line-height:1.45; color:#6B7280; max-width:340px; }
+/* Bienvenida: la foto con espacio blanco; el texto va en la parte blanca (arriba en celular, a la izquierda en PC) */
+.ob-inicio .ob-bg{ background:#FFFFFF; }
+.ob-inicio .ob-bg img{ object-position:center bottom; }
+/* Velo blanco suave donde va el texto: se lee bien aunque la foto se recorte distinto */
+.ob-inicio .ob-bg::after{ content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(180deg, #fff 0, rgba(255,255,255,.88) 22%, rgba(255,255,255,0) 48%); }
+/* Pantalla acostada más angosta que la foto (4:3, ventana chica): la foto a lo ancho, pegada abajo,
+   y arriba sigue el blanco de la pared (así no se recortan los lados ni el vaso queda bajo el texto). */
+/* Celular chico o tablet parada (más anchos que la foto): la comida abajo, completa a lo ancho,
+   y arriba el blanco para el texto (si no, la foto se recortaba y el texto caía sobre la comida). */
+@media (orientation:portrait) and (min-aspect-ratio:1/2){
+  .ob-inicio .ob-bg img{ position:absolute; left:0; bottom:0; width:100%; height:57%;
+    -webkit-mask-image:linear-gradient(transparent, #000 20%); mask-image:linear-gradient(transparent, #000 20%); }
+  .ob-inicio .ob-bg::after{ display:none; }
+  .ob-inicio .ob-main{ margin-top:0 !important; justify-content:flex-start; }
+  .ob-inicio .ob-foot{ margin-top:auto; margin-bottom:0 !important; }
+  .ob-inicio .ob-box{ flex:1 0 auto; }
+}
+@media (orientation:landscape) and (max-aspect-ratio:3/2){
+  .ob-inicio .ob-bg img{ position:absolute; left:0; bottom:0; width:100%; height:auto;
+    -webkit-mask-image:linear-gradient(transparent, #000 22%); mask-image:linear-gradient(transparent, #000 22%); }
+}
+.ob-inicio .ob-main{ flex:1 0 auto; justify-content:flex-start; padding-top:clamp(28px, 7vh, 72px); }
 .ob-sub{ margin:0 0 24px; font-size:15.5px; line-height:1.5; color:#6B7280; }
 .ob-sub b{ color:#111827; font-weight:600; word-break:break-all; }
-.ob-logo{ display:block; width:72px; margin:0 0 26px; }
+.ob-logo{ display:block; width:92px; margin:0 0 22px; }
 .ob-logo svg{ display:block; width:100%; height:auto; }
 
 .ob-foot{ flex-shrink:0; display:flex; flex-direction:column; gap:10px; padding-top:20px; }
@@ -6500,14 +6526,26 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
   /* En tablet y PC todo va junto al centro de la pantalla (arriba, contenido y botón). */
   .ob-inicio .ob-main{ flex:0 0 auto; margin-top:auto; padding-top:12px; }
   .ob-inicio .ob-foot{ margin-bottom:auto; padding-top:32px; }
+  .ob-inicio .ob-big-s{ max-width:420px; }
   .ob-con-fondo .ob-box{ padding:26px 30px 30px; border-radius:28px; }
 }
 @media (min-width:1100px), (min-width:900px) and (pointer:fine){
-  .ob-inicio .ob-box{ max-width:480px; }
+  /* PC: foto acostada y el texto a la izquierda, sobre la parte blanca */
+  .ob-inicio .ob-bg img{ object-position:right bottom; }
+  .ob-inicio .ob-bg::after{ background:linear-gradient(90deg, #fff 0, rgba(255,255,255,.85) 28%, rgba(255,255,255,0) 52%); }
+  .ob-inicio .ob-scroll{ padding-left:max(6.5vw, 40px); padding-right:40px; }
+  .ob-inicio .ob-box{ max-width:min(600px, 42vw); margin:0; position:static; }
+  .ob-inicio .ob-main{ align-items:flex-start; text-align:left; }
+  .ob-inicio .ob-big{ font-size:60px; max-width:none; }
+  .ob-inicio .ob-big-s{ font-size:23px; max-width:none; margin-top:16px; }
+  .ob-inicio .ob-logo{ width:140px; margin-bottom:30px; }
+  .ob-inicio .ob-foot{ padding-top:40px; }
+  .ob-inicio .ob-btn{ height:68px; font-size:21px; max-width:520px; }
+  .ob-inicio .ob-top{ position:absolute; top:calc(env(safe-area-inset-top) + 26px); right:34px; }
   .ob-con-fondo .ob-box{ max-width:500px; }
   .ob-h1{ font-size:36px; }
-  .ob-big{ font-size:40px; max-width:520px; }
-  .ob-logo{ width:84px; }
+  .ob-big{ font-size:46px; max-width:520px; }
+  .ob-logo{ width:110px; }
   .ob-sub{ font-size:17px; }
   .ob-btn{ height:60px; font-size:18px; }
 }
@@ -17526,7 +17564,7 @@ const AUTH_MODE = { cloud:false, askCode:false };
 const OB_PAISES = ['MX','US','CA','BR','ES','PT','FR','DE','IT','NL','BE','AT','CH','IE','LU','LI','DK','SE','NO','FI','PL','CZ','SK','SI','HR','HU','RO','BG','GR','CY','MT','EE','LV','LT','GI','GB','AU','NZ','JP','SG','HK','MY','TH','AE'];
 const OB_IDIOMA = { MX:'es', ES:'es', BR:'pt', PT:'pt', FR:'fr', BE:'fr', LU:'fr', DE:'de', AT:'de', CH:'de', LI:'de', IT:'it' };
 const OB_TXT = {
-  es:{ back:'Regresar', start:'Comenzar', welcome_t:'Empieza a organizar todo y lleva tu negocio al siguiente nivel con VendoPlus',
+  es:{ back:'Regresar', start:'Comenzar', welcome_t:'Gestiona y vende tu negocio, más fácil', welcome_s:'Controla tus ventas, inventario y pedidos desde un solo lugar.',
     choose_t:'¿Cómo quieres empezar?', have_acc:'¿Ya tienes cuenta?', no_acc:'¿No tienes cuenta?', login:'Iniciar sesión', signup:'Crear cuenta',
     login_t:'Inicia sesión', signup_t:'Crea tu cuenta', signup_s:'Te mandaremos un código para confirmar tu correo.', signup_s0:'Con tu correo basta para empezar.',
     email:'Correo electrónico', pw:'Contraseña', forgot:'¿Olvidaste tu contraseña?', show:'Ver', hide:'Ocultar',
@@ -17540,7 +17578,7 @@ const OB_TXT = {
     name_t:'¿Cómo te llamas?', name_ph:'Tu nombre', biz_t:'¿Cómo se llama tu negocio?', biz_ph:'Nombre del negocio',
     giro_t:'¿A qué se dedica tu negocio?', team_t:'¿Cuántas personas trabajan contigo?', team_1:'Solo yo', team_2:'2 a 5', team_3:'6 a 10', team_4:'Más de 10',
     enter:'Entrar a mi negocio', country_t:'Elige tu país', search:'Buscar país' },
-  en:{ back:'Back', start:'Get started', welcome_t:'Get organized and take your business to the next level with VendoPlus',
+  en:{ back:'Back', start:'Get started', welcome_t:'Run and sell your business, the easy way', welcome_s:'Manage your sales, inventory and orders from one place.',
     choose_t:'How do you want to start?', have_acc:'Already have an account?', no_acc:'Don’t have an account?', login:'Log in', signup:'Create account',
     login_t:'Log in', signup_t:'Create your account', signup_s:'We’ll send you a code to confirm your email.', signup_s0:'Your email is all you need to start.',
     email:'Email', pw:'Password', forgot:'Forgot your password?', show:'Show', hide:'Hide',
@@ -17554,7 +17592,7 @@ const OB_TXT = {
     name_t:'What’s your name?', name_ph:'Your name', biz_t:'What’s your business called?', biz_ph:'Business name',
     giro_t:'What does your business do?', team_t:'How many people work with you?', team_1:'Just me', team_2:'2 to 5', team_3:'6 to 10', team_4:'More than 10',
     enter:'Go to my business', country_t:'Choose your country', search:'Search country' },
-  pt:{ back:'Voltar', start:'Começar', welcome_t:'Organize tudo e leve seu negócio ao próximo nível com o VendoPlus',
+  pt:{ back:'Voltar', start:'Começar', welcome_t:'Gerencie e venda no seu negócio, mais fácil', welcome_s:'Controle suas vendas, estoque e pedidos em um só lugar.',
     choose_t:'Como você quer começar?', have_acc:'Já tem conta?', no_acc:'Não tem conta?', login:'Entrar', signup:'Criar conta',
     login_t:'Entrar', signup_t:'Crie sua conta', signup_s:'Vamos enviar um código para confirmar seu e-mail.', signup_s0:'Basta seu e-mail para começar.',
     email:'E-mail', pw:'Senha', forgot:'Esqueceu sua senha?', show:'Ver', hide:'Ocultar',
@@ -17568,7 +17606,7 @@ const OB_TXT = {
     name_t:'Qual é o seu nome?', name_ph:'Seu nome', biz_t:'Qual é o nome do seu negócio?', biz_ph:'Nome do negócio',
     giro_t:'Qual é o ramo do seu negócio?', team_t:'Quantas pessoas trabalham com você?', team_1:'Só eu', team_2:'2 a 5', team_3:'6 a 10', team_4:'Mais de 10',
     enter:'Entrar no meu negócio', country_t:'Escolha seu país', search:'Buscar país' },
-  fr:{ back:'Retour', start:'Commencer', welcome_t:'Organisez tout et faites passer votre commerce au niveau supérieur avec VendoPlus',
+  fr:{ back:'Retour', start:'Commencer', welcome_t:'Gérez et vendez dans votre commerce, plus facilement', welcome_s:'Suivez vos ventes, votre stock et vos commandes au même endroit.',
     choose_t:'Comment voulez-vous commencer ?', have_acc:'Vous avez déjà un compte ?', no_acc:'Pas encore de compte ?', login:'Se connecter', signup:'Créer un compte',
     login_t:'Connexion', signup_t:'Créez votre compte', signup_s:'Nous vous enverrons un code pour confirmer votre e-mail.', signup_s0:'Votre e-mail suffit pour commencer.',
     email:'E-mail', pw:'Mot de passe', forgot:'Mot de passe oublié ?', show:'Voir', hide:'Masquer',
@@ -17582,7 +17620,7 @@ const OB_TXT = {
     name_t:'Comment vous appelez-vous ?', name_ph:'Votre nom', biz_t:'Comment s’appelle votre commerce ?', biz_ph:'Nom du commerce',
     giro_t:'Quelle est votre activité ?', team_t:'Combien de personnes travaillent avec vous ?', team_1:'Moi seul(e)', team_2:'2 à 5', team_3:'6 à 10', team_4:'Plus de 10',
     enter:'Entrer dans mon commerce', country_t:'Choisissez votre pays', search:'Rechercher un pays' },
-  de:{ back:'Zurück', start:'Loslegen', welcome_t:'Organisiere alles und bring dein Geschäft mit VendoPlus aufs nächste Level',
+  de:{ back:'Zurück', start:'Loslegen', welcome_t:'Verwalte und verkaufe in deinem Geschäft, ganz einfach', welcome_s:'Behalte Verkäufe, Bestand und Bestellungen an einem Ort im Blick.',
     choose_t:'Wie möchtest du starten?', have_acc:'Schon ein Konto?', no_acc:'Noch kein Konto?', login:'Anmelden', signup:'Konto erstellen',
     login_t:'Anmelden', signup_t:'Erstelle dein Konto', signup_s:'Wir senden dir einen Code, um deine E-Mail zu bestätigen.', signup_s0:'Deine E-Mail reicht für den Start.',
     email:'E-Mail', pw:'Passwort', forgot:'Passwort vergessen?', show:'Zeigen', hide:'Verbergen',
@@ -17596,7 +17634,7 @@ const OB_TXT = {
     name_t:'Wie heißt du?', name_ph:'Dein Name', biz_t:'Wie heißt dein Geschäft?', biz_ph:'Name des Geschäfts',
     giro_t:'Was macht dein Geschäft?', team_t:'Wie viele Personen arbeiten mit dir?', team_1:'Nur ich', team_2:'2 bis 5', team_3:'6 bis 10', team_4:'Mehr als 10',
     enter:'Zu meinem Geschäft', country_t:'Wähle dein Land', search:'Land suchen' },
-  it:{ back:'Indietro', start:'Inizia', welcome_t:'Organizza tutto e porta la tua attività al livello successivo con VendoPlus',
+  it:{ back:'Indietro', start:'Inizia', welcome_t:'Gestisci e vendi nella tua attività, più facilmente', welcome_s:'Controlla vendite, magazzino e ordini da un unico posto.',
     choose_t:'Come vuoi iniziare?', have_acc:'Hai già un account?', no_acc:'Non hai un account?', login:'Accedi', signup:'Crea account',
     login_t:'Accedi', signup_t:'Crea il tuo account', signup_s:'Ti invieremo un codice per confermare la tua e-mail.', signup_s0:'Basta la tua e-mail per iniziare.',
     email:'E-mail', pw:'Password', forgot:'Password dimenticata?', show:'Mostra', hide:'Nascondi',
@@ -17690,6 +17728,7 @@ function obWelcomeHTML(){
     <div class="ob-main ob-center">
       <span class="ob-logo">${ICONS.logo}</span>
       <h1 class="ob-h1 ob-big">${obT('welcome_t')}</h1>
+      <p class="ob-big-s">${obT('welcome_s')}</p>
     </div>
     <div class="ob-foot"><button class="ob-btn" onclick="obComenzar(this)">${obT('start')}</button></div>`;
 }
@@ -17853,13 +17892,15 @@ function obPaisElegir(cc){
 /* Fondo de comida: vertical en celular parado, horizontal en PC / acostado. Llena siempre la pantalla. */
 const OB_FONDO_V = 'img/auth-fondo-v.webp?v=1';
 const OB_FONDO_H = 'img/auth-fondo-h.webp?v=1';
+const OB_INICIO_V = 'img/inicio-fondo-v.webp?v=1';
+const OB_INICIO_H = 'img/inicio-fondo-h.webp?v=1';
 function obShellHTML(s, anim){
   const f = { welcome:obWelcomeHTML, choose:obChooseHTML, signup:authEmailHTML, login:authEmailHTML, otp:authOtpHTML,
               setpw:() => authSetPwHTML(), forgot:() => forgotHTML(),
               name:obNameHTML, biz:obBizHTML, giro:obGiroHTML, team:obTeamHTML }[s];
   const inicio = s === 'welcome';
   return `<div class="ob${inicio ? ' ob-inicio' : ' ob-con-fondo'}${anim ? ' ob-anim' : ''}" key="${s}" lang="${obLang()}">
-    ${inicio ? '' : `<picture class="ob-bg"><source media="(orientation: portrait)" srcset="${OB_FONDO_V}"><img src="${OB_FONDO_H}" alt="" decoding="async" fetchpriority="high"></picture>`}
+    <picture class="ob-bg"><source media="(orientation: portrait)" srcset="${inicio ? OB_INICIO_V : OB_FONDO_V}"><img src="${inicio ? OB_INICIO_H : OB_FONDO_H}" alt="" decoding="async" fetchpriority="high"></picture>
     <div class="ob-scroll"><div class="ob-box">${f()}</div></div>
   </div>`;
 }

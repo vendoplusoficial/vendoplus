@@ -1,7 +1,12 @@
 # Notas para Claude (VendoPlus)
 
 ## REGISTRO: FOTO DE COMIDA + CUADRO BLANCO + "COMENZAR" QUE CRECE (14 dic 2026, lo último; manda sobre la nota de abajo)
-- **Bienvenida toda blanca** (sin foto), el texto en letra DELGADA (300, `.ob-big`), sin negritas.
+- **Bienvenida con foto propia (14 dic, después; manda sobre "toda blanca")**: según el diseño que mandó el usuario,
+  `img/inicio-fondo-v.webp` (celular) / `-h` (PC) con mucho blanco; arriba (celular, centrado) o a la izquierda (PC) el
+  **LOGO de VendoPlus** (`ICONS.logo`, no la palabra), "Gestiona y vende tu negocio, más fácil" (`welcome_t`, 700) y
+  "Controla tus ventas, inventario y pedidos desde un solo lugar." (`welcome_s`, `.ob-big-s`); "Comenzar" negro abajo.
+  La foto se acomoda sola: celular chico / tablet parada = comida abajo a lo ancho (57 % del alto) y blanco arriba;
+  PC 4:3 = foto a lo ancho pegada abajo; velo blanco suave donde va el texto. La bandera en PC va arriba a la derecha.
 - **Las demás pantallas** (`choose`, correo, código, contraseña, nombre, negocio, giro, equipo) van con la
   **foto de comida de fondo** (`img/auth-fondo-v.webp` en vertical, `-h` en horizontal/PC, `<picture>` con
   `object-fit:cover`: llena cualquier celular o PC) y **en medio un cuadro blanco** (`.ob-con-fondo .ob-box`)
