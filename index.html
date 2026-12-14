@@ -6396,22 +6396,18 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 .ob-main.ob-center{ align-items:center; justify-content:center; text-align:center; padding-top:0; }
 .ob-h1{ margin:0 0 22px; font-size:30px; line-height:1.15; font-weight:800; letter-spacing:-.02em; color:#111827; }
 .ob-h1:has(+ .ob-sub){ margin-bottom:10px; }
-.ob-big{ font-size:31px; line-height:1.15; font-weight:700; letter-spacing:-.02em; max-width:400px; margin:0; }
+.ob-big{ font-size:33px; line-height:1.15; font-weight:700; letter-spacing:-.02em; max-width:400px; margin:0; }
 .ob-big-s{ margin:12px 0 0; font-size:16px; line-height:1.45; color:#6B7280; max-width:340px; }
 /* Bienvenida: la foto con espacio blanco; el texto va en la parte blanca (arriba en celular, a la izquierda en PC) */
 .ob-inicio .ob-bg{ background:#FFFFFF; }
 .ob-inicio .ob-bg img{ object-position:center bottom; }
 /* Velo blanco suave donde va el texto: se lee bien aunque la foto se recorte distinto */
 .ob-inicio .ob-bg::after{ content:""; position:absolute; inset:0; pointer-events:none;
-  background:linear-gradient(180deg, #fff 0, rgba(255,255,255,.88) 22%, rgba(255,255,255,0) 48%); }
+  background:linear-gradient(180deg, rgba(255,255,255,.85) 0, rgba(255,255,255,.7) 34%, rgba(255,255,255,0) 54%); }
 /* Pantalla acostada más angosta que la foto (4:3, ventana chica): la foto a lo ancho, pegada abajo,
    y arriba sigue el blanco de la pared (así no se recortan los lados ni el vaso queda bajo el texto). */
-/* Celular chico o tablet parada (más anchos que la foto): la comida abajo, completa a lo ancho,
-   y arriba el blanco para el texto (si no, la foto se recortaba y el texto caía sobre la comida). */
-@media (orientation:portrait) and (min-aspect-ratio:1/2){
-  .ob-inicio .ob-bg img{ position:absolute; left:0; bottom:0; width:100%; height:57%;
-    -webkit-mask-image:linear-gradient(transparent, #000 20%); mask-image:linear-gradient(transparent, #000 20%); }
-  .ob-inicio .ob-bg::after{ display:none; }
+/* Tablet parada (mucho más ancha que la foto): texto arriba, no en medio. */
+@media (orientation:portrait) and (min-aspect-ratio:3/5){
   .ob-inicio .ob-main{ margin-top:0 !important; justify-content:flex-start; }
   .ob-inicio .ob-foot{ margin-top:auto; margin-bottom:0 !important; }
   .ob-inicio .ob-box{ flex:1 0 auto; }
@@ -6430,6 +6426,8 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 .ob-btn{ width:100%; height:56px; border:0; border-radius:16px; background:#111827; color:#FFFFFF;
   font-size:17px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;
   transition:transform .15s cubic-bezier(.2,.8,.2,1), opacity .15s; }
+.ob-inicio .ob-btn{ background:#3A9E37; border-radius:999px; height:58px; font-size:18px; font-weight:700; }
+.ob-inicio .ob-foot{ padding-left:12px; padding-right:12px; }
 .ob-btn.ob-blanco{ background:#FFFFFF; color:#111827; border:1px solid #E5E7EB; }
 .ob-btn:active:not(:disabled){ transform:scale(.98); }
 .ob-btn:disabled{ opacity:.4; cursor:default; }
@@ -6540,7 +6538,8 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
   .ob-inicio .ob-big-s{ font-size:23px; max-width:none; margin-top:16px; }
   .ob-inicio .ob-logo{ width:140px; margin-bottom:30px; }
   .ob-inicio .ob-foot{ padding-top:40px; }
-  .ob-inicio .ob-btn{ height:68px; font-size:21px; max-width:520px; }
+  .ob-inicio .ob-btn{ height:68px; font-size:22px; max-width:520px; }
+  .ob-inicio .ob-foot{ padding-left:0; padding-right:0; }
   .ob-inicio .ob-top{ position:absolute; top:calc(env(safe-area-inset-top) + 26px); right:34px; }
   .ob-con-fondo .ob-box{ max-width:500px; }
   .ob-h1{ font-size:36px; }
@@ -17941,6 +17940,7 @@ function obComenzar(btn){
   const nu = tmp.firstElementChild;
   nu.classList.add('ob-expand');
   const tinte = document.createElement('div'); tinte.className = 'ob-tinte';
+  try{ tinte.style.background = getComputedStyle(btn).backgroundColor; }catch(e){}
   nu.appendChild(tinte);
   layer.appendChild(nu);
   const curva = 'cubic-bezier(.76,0,.24,1)';

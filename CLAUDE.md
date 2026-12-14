@@ -5,8 +5,11 @@
   `img/inicio-fondo-v.webp` (celular) / `-h` (PC) con mucho blanco; arriba (celular, centrado) o a la izquierda (PC) el
   **LOGO de VendoPlus** (`ICONS.logo`, no la palabra), "Gestiona y vende tu negocio, más fácil" (`welcome_t`, 700) y
   "Controla tus ventas, inventario y pedidos desde un solo lugar." (`welcome_s`, `.ob-big-s`); "Comenzar" negro abajo.
-  La foto se acomoda sola: celular chico / tablet parada = comida abajo a lo ancho (57 % del alto) y blanco arriba;
-  PC 4:3 = foto a lo ancho pegada abajo; velo blanco suave donde va el texto. La bandera en PC va arriba a la derecha.
+  **"Comenzar" de la bienvenida = pastilla VERDE `#3A9E37`** como el diseño del usuario (solo ahí; los demás botones
+  del registro siguen `#111827`); al crecer, la pantalla nueva empieza del color del botón.
+  En celular la foto SIEMPRE llena la pantalla (`cover`, pegada abajo): **nada de cortarla con desvanecido a blanco**
+  (se probó al 57 % y en iPhone se veía la transición; el usuario no la quiere). Solo un velo blanco suave arriba para
+  que se lea el texto. Tablet parada: texto arriba. PC 4:3 = foto a lo ancho pegada abajo. Bandera en PC arriba a la derecha.
 - **Las demás pantallas** (`choose`, correo, código, contraseña, nombre, negocio, giro, equipo) van con la
   **foto de comida de fondo** (`img/auth-fondo-v.webp` en vertical, `-h` en horizontal/PC, `<picture>` con
   `object-fit:cover`: llena cualquier celular o PC) y **en medio un cuadro blanco** (`.ob-con-fondo .ob-box`)
