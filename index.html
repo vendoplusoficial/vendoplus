@@ -10147,16 +10147,15 @@ function goTo(view){
    pidió la de PC. Nunca translate3d / will-change (dentro del zoom dan el brinquito).
    Respeta "menos movimiento".
 ========================================================= */
-/* desde = {x, y} en pantalla (el centro del cuadro de Secciones o del botón de entrar):
-   la sección se abre desde ahí igual que "Comenzar": un recorte con la forma del cuadro que
-   crece hasta llenar la pantalla. desde = {t, l, r, b, rad} (rectángulo en pantalla). */
+/* Secciones: sube 14px y aparece (la de siempre; se probó abrirlas desde el cuadro y el usuario pidió regresarla).
+   desde = {t, l, r, b, rad} (rectángulo en pantalla) solo al entrar a la cuenta: la app se abre desde el botón
+   que tocaron, igual que "Comenzar" (recorte con su forma que crece). */
 function vpEntrada(el, desde){
   if(!el || !el.animate) return;
   try{ if(prefersLessMotion()) return; }catch(e){}
   try{
     if(el._vpEnt) el._vpEnt.cancel();
     if(desde){
-      /* Igual que "Comenzar": la sección se abre desde el cuadro que tocaron (recorte con su forma que crece). */
       const r = el.getBoundingClientRect(), k = (r.width / (el.offsetWidth || r.width)) || 1;
       const t = Math.max(0, desde.t - r.top) / k, l = Math.max(0, desde.l - r.left) / k;
       const rr = Math.max(0, r.right - desde.r) / k, b = Math.max(0, r.bottom - desde.b) / k;
@@ -18211,17 +18210,42 @@ function obTonoAbajo(img){
 }
 /* Entrada de la bienvenida: la foto aparece y se acomoda, luego sube el texto y al final el botón.
    Si todavía se ve el logo de arranque (splash), espera a que se vaya. */
+/* Entrada de la bienvenida. Antes se calculaba un retraso fijo (1.35 s desde que abre la página) y con
+   internet lento corría cuando la página aún estaba escondida o la foto no había llegado: no se veía.
+   Ahora se espera (máx. 4 s) a que el splash se vaya, la página se vea y la foto esté lista. */
 function obEntradaInicio(ob){
   if(!ob || !ob.animate) return;
-  const sp = document.getElementById('splash');
-  const d = sp ? Math.max(0, Math.min(1400, 1350 - performance.now())) : 0;
   const curva = 'cubic-bezier(.2,.8,.2,1)';
   const img = ob.querySelector('.ob-bg img'), main = ob.querySelector('.ob-main'), foot = ob.querySelector('.ob-foot');
+  const piezas = [img, main, foot].filter(Boolean);
   if(main) main.style.animation = 'none';
   if(foot) foot.style.animation = 'none';
-  if(img) img.animate([{ opacity:0, transform:'scale(1.06)' }, { opacity:1, transform:'scale(1)' }], { duration:900, delay:d, easing:curva, fill:'backwards' });
-  if(main) main.animate([{ opacity:0, transform:'translateY(18px)' }, { opacity:1, transform:'translateY(0)' }], { duration:560, delay:d + 120, easing:curva, fill:'backwards' });
-  if(foot) foot.animate([{ opacity:0, transform:'translateY(18px)' }, { opacity:1, transform:'translateY(0)' }], { duration:560, delay:d + 260, easing:curva, fill:'backwards' });
+  piezas.forEach(n => n.style.opacity = '0');
+  const t0 = performance.now();
+  let fotoLista = !img || (img.complete && img.naturalWidth > 0);
+  if(!fotoLista && img){
+    const ok = () => { fotoLista = true; };
+    img.addEventListener('load', ok, { once:true }); img.addEventListener('error', ok, { once:true });
+    if(img.decode) img.decode().then(ok, ok);
+  }
+  const listo = () => {
+    const sp = document.getElementById('splash');
+    const spVa = !sp || parseFloat(getComputedStyle(sp).opacity) < .35;
+    return spVa && !document.documentElement.classList.contains('vp-cargando') && fotoLista && !document.hidden;
+  };
+  const arranca = () => {
+    if(!ob.isConnected) return;
+    piezas.forEach(n => n.style.opacity = '');
+    if(img) img.animate([{ opacity:0, transform:'scale(1.06)' }, { opacity:1, transform:'scale(1)' }], { duration:900, easing:curva, fill:'backwards' });
+    if(main) main.animate([{ opacity:0, transform:'translateY(18px)' }, { opacity:1, transform:'translateY(0)' }], { duration:560, delay:120, easing:curva, fill:'backwards' });
+    if(foot) foot.animate([{ opacity:0, transform:'translateY(18px)' }, { opacity:1, transform:'translateY(0)' }], { duration:560, delay:260, easing:curva, fill:'backwards' });
+  };
+  const espera = () => {
+    if(!ob.isConnected) return;
+    if(listo() || performance.now() - t0 > 4000) return requestAnimationFrame(arranca);
+    setTimeout(espera, 50);
+  };
+  espera();
 }
 /* "Comenzar": el botón crece hasta llenar la pantalla y se abre la siguiente. */
 function obComenzar(btn){
@@ -18693,12 +18717,16 @@ function finishAuth(msg){
     if(ly && ly.querySelector('.ob') && !prefersLessMotion() && ly.animate){
       desde = obUltimoToque && Date.now() - obUltimoToque.ts < 120000 ? obUltimoToque
         : { t:innerHeight / 2 - 24, b:innerHeight / 2 + 24, l:innerWidth / 2 - 80, r:innerWidth / 2 + 80 };
-      ghost = ly.cloneNode(true);
-      ghost.removeAttribute('id');
-      ghost.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+      /* Se MUEVE la pantalla de acceso (con su foto ya dibujada) a una capa aparte que se desvanece.
+         Antes se copiaba y la copia volvía a cargar la foto: a veces salía en blanco y no se veía la animación. */
+      ghost = document.createElement('div');
+      ghost.className = 'auth-layer show';
       ghost.setAttribute('aria-hidden', 'true');
       ghost.style.cssText = 'position:fixed; inset:0; height:auto; z-index:301; overflow:hidden; pointer-events:none;';
+      const pant = ly.querySelector('.ob');
+      pant.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
       document.body.appendChild(ghost);
+      ghost.appendChild(pant);
     }
   }catch(e){ ghost = null; }
   hideAuth();
@@ -35149,11 +35177,6 @@ printTicket = function(venta){
     /* El toque que acaba de poner o quitar un acceso directo no abre la sección */
     if(Date.now() - lpHecho < 700 && t.closest && t.closest('#vpAppsPop .vp-app, #vpDockPins .vp-pin')){ e.preventDefault(); e.stopPropagation(); return; }
     var pin = t.closest && t.closest('#vpDockPins .vp-pin');
-    var deTile = t.closest && t.closest('#vpAppsPop .vp-app, #vpDockPins .vp-pin');
-    if(deTile){
-      var rr = deTile.getBoundingClientRect();
-      window.__vpAbre = { t:rr.top, l:rr.left, r:rr.right, b:rr.bottom, rad:parseFloat(getComputedStyle(deTile).borderRadius) || 16, ts:Date.now() };
-    }
     if(pin){
       var pb = navBtns().filter(function(x){ return x.dataset.view === pin.dataset.view; })[0];
       vpPopsClose();
@@ -35331,9 +35354,7 @@ printTicket = function(venta){
       if(performance.now() < 1400) return;              /* al abrir la app la cubre el splash */
       if(document.body.classList.contains('dm-mode')) return;
       /* En el siguiente cuadro (antes de pintar): para entonces goTo ya regresó arriba */
-      var d = window.__vpAbre; window.__vpAbre = null;
-      if(d && Date.now() - d.ts > 1500) d = null;          /* solo si se acaba de tocar un cuadro de Secciones */
-      requestAnimationFrame(function(){ try{ vpEntrada(document.getElementById('view'), d); }catch(e){} });
+      requestAnimationFrame(function(){ try{ vpEntrada(document.getElementById('view')); }catch(e){} });
     }
     window.render = function(){ var x = r0.apply(this, arguments); try{ puntito(); }catch(e){} try{ verVista(); }catch(e){} try{ pintarAtajos(); }catch(e){} try{ historial(); }catch(e){} try{ entrada(); }catch(e){} try{ engancharRueda(); }catch(e){} return x; };
   }

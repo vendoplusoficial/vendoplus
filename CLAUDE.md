@@ -8,9 +8,11 @@
   `saveRegistrationName`) → entra a VendoPlus. Sin nube: `saveRegistrationName` directo. `datos` dice "Crear cuenta".
 - **Entrar a la app** (`finishAuth`): la pantalla de acceso se copia encima (sin ids ni toques), se agranda a 1.08 y se
   desvanece (380 ms) mientras `#view` se abre desde el último botón tocado (`obUltimoToque`), igual que "Comenzar".
-- **Secciones**: al tocar un cuadro (o un acceso directo) la sección se abre desde ese cuadro IGUAL que "Comenzar":
-  `vpEntrada(el, {t, l, r, b, rad})` = recorte con la forma del cuadro que crece (560 ms).
-  Sin punto sigue la entrada de siempre (sube 14px, 220 ms).
+  La pantalla de acceso se MUEVE a esa capa (no se copia: la copia recargaba la foto y a veces salía en blanco).
+- **Secciones: la entrada de SIEMPRE** (sube 14px, 220 ms). Se probó abrirlas desde el cuadro de Secciones y el
+  usuario pidió regresar la de antes: no la cambies. `vpEntrada(el, {t,l,r,b,rad})` con rectángulo solo se usa al entrar a la cuenta.
+- **Bienvenida (`obEntradaInicio`) espera** (máx. 4 s) a que se vaya el splash, se quite `vp-cargando` y la foto
+  esté lista; mientras, foto, texto y botón van con opacidad 0. Antes usaba un retraso fijo y con internet lento no se veía.
 
 ## TÉRMINOS COMPLETOS POR PAÍS + UN TELÉFONO POR CUENTA (15 dic 2026, lo último)
 - **Los términos abren en OTRA PESTAÑA** (`openTerms` → `legal.html?pais=MX&doc=t|p`, página aparte que carga
