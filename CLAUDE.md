@@ -12,6 +12,9 @@
   `saveRegistrationName` guarda nombre, negocio, `team` y `business.preguntas`. Se puede regresar en todo momento.
 - Entre pasos (`OB_FLUJO`) el cuadro blanco se queda, cambia de alto suave y el contenido se desliza hacia donde
   vas (`.ob-paso.ob-f/.ob-b`); la barrita avanza animada. Botones con icono (flecha / palomita).
+- **Cada casilla de "datos" lleva su icono a la izquierda** (`obCampoHTML`, `.ob-campo`, `OB_IC_PERSONA / RESTAURANTE /
+  CORREO / CANDADO / CANDADO_OK`) y el correo va SIN "Verificado" (lo quitó el usuario). **"Ver" de TODAS las
+  contraseñas es un ojito** (`OB_IC_OJO` / `OB_IC_OJO_NO`, `obPwVer`).
 - Ya no existen `setpw`, `name`, `biz`, `giro`, `team` (pantallas), `authSetPwHTML`, `createAccount`, `OB_GIRO_*`.
 
 ## REGISTRO: FOTO DE COMIDA + CUADRO BLANCO + "COMENZAR" QUE CRECE (14 dic 2026, lo último; manda sobre la nota de abajo)
