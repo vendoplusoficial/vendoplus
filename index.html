@@ -6346,22 +6346,6 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
   .pme-fill .pme-pick-list, .pme-fill-list{ max-height:none; overflow:visible; }
 }
 </style>
-<style id="vp-inicio-css">
-/* "Comenzar a vender" (15 dic 2026, lo pidió el usuario con una foto de Clip): sale en cada ENTRADA a la app
-   (abrir la app con la sesión abierta o iniciar sesión), en PC y celular. Fondo blanco, logo arriba y el botón. */
-.vp-inicio{ position:fixed; inset:0; z-index:300; background:#fff; display:flex; flex-direction:column;
-  align-items:center; justify-content:center; gap:44px; padding:24px 24px calc(24px + env(safe-area-inset-bottom));
-  font-family:var(--sans); }
-.vp-inicio[hidden]{ display:none; }
-.vp-inicio-logo{ width:128px; }
-.vp-inicio-logo svg{ display:block; width:100%; height:auto; }
-.vp-inicio-btn{ width:100%; max-width:420px; height:56px; border:0; border-radius:999px; background:#34C85A; color:#fff;
-  font:600 17px/1 var(--sans); letter-spacing:-.01em; cursor:pointer; -webkit-tap-highlight-color:transparent;
-  transition:transform 160ms cubic-bezier(.2,.8,.2,1); }
-.vp-inicio-btn:active{ transform:scale(.97); }
-@media (min-width:700px){ .vp-inicio{ gap:52px; } .vp-inicio-logo{ width:150px; } .vp-inicio-btn{ height:58px; } }
-@media (hover:hover) and (pointer:fine){ .vp-inicio-btn:hover{ transform:scale(1.03); } }
-</style>
 <style id="vp-onboarding-css">
 /* Registro e inicio de sesión: bienvenida blanca y lo demás en un cuadro blanco sobre la foto de comida (14 dic 2026). Banderas: img/banderas (circle-flags, MIT). */
 html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
@@ -8881,7 +8865,6 @@ html body svg .ill-mas-x{ stroke:#fff !important; }
 <div id="modal-layer"></div>
 <div id="modal-ghost" aria-hidden="true"></div>
 <div class="auth-layer" id="authLayer"></div>
-<div class="vp-inicio" id="vpInicio" hidden><div class="vp-inicio-logo" id="vpInicioLogo"></div><button type="button" class="vp-inicio-btn" onclick="vpInicioComenzar(this)">Comenzar a vender</button></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -18796,42 +18779,10 @@ function finishAuth(msg){
       ghost.animate([{ opacity:1 }, { opacity:0 }], { duration:340, easing:'cubic-bezier(.4,0,.2,1)', fill:'forwards' }).onfinish = quita;
     }catch(e){ quita(); }
     setTimeout(quita, 900);
+    /* Después del rAF de la entrada normal de sección (vp-dock), para reemplazarla */
+    requestAnimationFrame(() => requestAnimationFrame(() => { try{ vpEntradaApp(); }catch(e){} }));
   }
-  /* Cada entrada pasa por "Comenzar a vender" (la de acceso se desvanece encima de ella) */
-  vpInicioMostrar(true);
   /* Sin aviso de "¡Bienvenido de vuelta!" al entrar (8 dic 2026, lo pidió el usuario) */
-}
-
-/* ---------- "Comenzar a vender" en cada entrada ---------- */
-/* Sale al abrir la app con la sesión abierta (una vez por entrada: sessionStorage, así al recargar
-   no vuelve a salir) y al iniciar sesión. Al tocar el botón se desvanece y la app entra junta
-   (vpEntradaApp). El anuncio de Premium espera a que se quite (promoListo mira #vpInicio). */
-function vpInicioMostrar(forzar){
-  const el = document.getElementById('vpInicio');
-  if(!el) return;
-  const b = document.body;
-  if(b.classList.contains('dm-mode') || b.classList.contains('auth-open')) return;
-  if(!forzar){ try{ if(sessionStorage.getItem('vp_inicio_entrada')) return; }catch(e){} }
-  try{ sessionStorage.setItem('vp_inicio_entrada', '1'); }catch(e){}
-  const lg = document.getElementById('vpInicioLogo');
-  if(lg && !lg.firstChild) lg.innerHTML = ICONS.logo;
-  el.hidden = false;
-  el.style.opacity = '';
-}
-function vpInicioComenzar(btn){
-  const el = document.getElementById('vpInicio');
-  if(!el || el.hidden || el._saliendo) return;
-  let menos = false; try{ menos = prefersLessMotion(); }catch(e){}
-  if(menos || !el.animate){ el.hidden = true; return; }
-  el._saliendo = true;
-  const fin = () => { el.hidden = true; el._saliendo = false; el.style.opacity = ''; };
-  try{
-    const a = el.animate([{ opacity:1, transform:'scale(1)' }, { opacity:0, transform:'scale(1.04)' }],
-      { duration:340, easing:'cubic-bezier(.4,0,.2,1)', fill:'forwards' });
-    a.onfinish = () => { fin(); a.cancel(); };
-  }catch(e){ fin(); }
-  setTimeout(() => { if(el._saliendo) fin(); }, 800);
-  try{ vpEntradaApp(); }catch(e){}
 }
 
 /* ---------- Apple (aún sin conectar) ---------- */
@@ -34404,7 +34355,6 @@ window.__vpArrancar = function(){
   }
 
   bootApp();
-  vpInicioMostrar(false);
   mdiWatch();
   /* Mercado Pago: revisa los pedidos que ya pagaron y los cobra solos */
   try{ MpWatch.start(); setTimeout(() => mpSyncStatus(true), 4000); }catch(e){}
@@ -36334,7 +36284,7 @@ window.VP_PROMOS_IMG = {
   'comandas-h': 'img/promo-comandas-h.webp?v=1'
 };
 </script>
-<script src="vendo-premium.js?v=20261215a"></script>
+<script src="vendo-premium.js?v=20261208b"></script>
 <script src="vendo-apps.js?v=20261209ab"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
