@@ -1,5 +1,16 @@
 # Notas para Claude (VendoPlus)
 
+## REGISTRO TIPO RAPPI, IGUAL A LA IMAGEN (15 dic 2026, lo último; manda sobre la nota de abajo)
+- `obChooseHTML` copia la imagen que mandó el usuario (clases `.ob-rg*`): título centrado 28/600 negro, "¿Ya tienes cuenta?
+  inicia sesión" (link verde `#34C85A` subrayado), casillas de 50px con borde `#E0E0E0` y esquinas 8px, letra 14px,
+  gris `#666` sin iconos a la izquierda. Filas: Nombre del restaurante | **Tipo de comida** (select; si se eligió aquí, la
+  pregunta de comida se salta: `authState.regForm`), Dirección con pin relleno (`obDirUbicar`), **Prefijo | Tu móvil**
+  (el prefijo es el país `OB_LADA` y cambia el idioma; ya no hay bandera en esta pantalla; se guarda `business.phone`) +
+  "Se requiere un número de WhatsApp", E-mail del responsable, Crea una contraseña (ojo tachado relleno, `obRgVer`),
+  casilla verde cuadrada "Autorizo expresamente…" y botón de 48px esquinas 8px: gris `#EDEDED` apagado, verde `#34C85A`.
+  El formulario va SIN el zoom de la app (`zoom:calc(1 / var(--z))`) para medir lo mismo que la imagen en PC.
+  En celular (≤460px) nombre y tipo de comida van uno debajo del otro.
+
 ## REGISTRO = FORMULARIO DEL RESTAURANTE (15 dic 2026, lo último; manda sobre "Completa tus datos" y "Usamos cookies")
 - "¿Cómo quieres empezar?" ya no existe: la pantalla `choose` (`obChooseHTML`) es **"Registra tu restaurante"** (como Rappi):
   nombre del restaurante (`regBiz`), **dirección** (`regDir`, escrita o con el icono de ubicación a la derecha:
