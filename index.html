@@ -6571,51 +6571,13 @@ html.vp-ob-foto .app::after{ display:none !important; }
   border-radius:14px; background:#F6F7F9; color:#6B7280; font-size:16px; }
 .ob-ro-t{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .ob-paso-n{ display:block; margin:0 0 8px; font-size:13px; font-weight:600; color:#34C85A; letter-spacing:.01em; }
-.ob-medalla{ width:76px; height:76px; border-radius:50%; background:#EEF7EE; color:#34C85A; display:grid; place-items:center; margin:6px 0 22px; }
-.ob-medalla svg{ width:34px; height:34px; }
-.ob-medalla.ob-ok{ background:#34C85A; color:#FFFFFF; }
-.ob-medalla.ob-ok svg path{ stroke-width:2.4; }
-.ob-anim .ob-medalla, .ob-paso .ob-medalla{ animation:obPop .5s .08s cubic-bezier(.2,.8,.2,1) both; }
-@keyframes obPop{ from{ opacity:0; transform:scale(.6); } 70%{ transform:scale(1.06); } to{ opacity:1; transform:scale(1); } }
-.ob-intro .ob-h1, .ob-listo .ob-h1{ margin-bottom:10px; }
 .ob-center .ob-sub{ max-width:360px; }
-.ob-listo .ob-sub b{ word-break:normal; }
-/* Tarjetas de las preguntas: 2 columnas */
-.ob-qs{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
-.ob-q{ position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:12px; min-height:112px;
-  padding:14px 14px 13px; border-radius:18px; border:1px solid #E5E7EB; background:#FFFFFF; color:#111827; text-align:left;
-  cursor:pointer; box-shadow:0 1px 2px rgba(17,24,39,.04);
-  transition:border-color .18s, background-color .18s, box-shadow .18s, transform .15s cubic-bezier(.2,.8,.2,1); }
-.ob-q:active{ transform:scale(.97); }
-.ob-q-ic{ width:44px; height:44px; border-radius:14px; background:#F1F3F5; color:#111827; display:grid; place-items:center; flex-shrink:0;
-  transition:background-color .18s, color .18s; }
-.ob-q-ic svg{ width:23px; height:23px; }
-.ob-q-tx{ display:flex; flex-direction:column; gap:3px; min-width:0; }
-.ob-q-tx b{ font-size:15px; font-weight:600; line-height:1.25; }
-.ob-q-tx small{ font-size:12.5px; line-height:1.3; color:#6B7280; }
-.ob-q-ok{ position:absolute; top:10px; right:10px; width:22px; height:22px; border-radius:50%; background:#34C85A; color:#FFFFFF;
-  display:grid; place-items:center; opacity:0; transform:scale(.4); transition:opacity .18s, transform .25s cubic-bezier(.2,.8,.2,1); }
-.ob-q-ok svg{ width:14px; height:14px; }
-.ob-q-ok svg path{ stroke-width:2.8; }
-.ob-q.on{ border-color:#34C85A; background:#F4FAF3; box-shadow:0 0 0 1px #34C85A; }
-.ob-q.on .ob-q-ic{ background:#34C85A; color:#FFFFFF; }
-.ob-q.on .ob-q-ok{ opacity:1; transform:scale(1); }
-.ob-qs.ob-compact .ob-q{ flex-direction:row; align-items:center; gap:10px; min-height:64px; padding:10px 34px 10px 10px; }
-.ob-qs.ob-compact .ob-q-ic{ width:40px; height:40px; border-radius:12px; }
-.ob-qs.ob-compact .ob-q-tx b{ font-size:14px; }
-.ob-qs.ob-compact .ob-q-ok{ top:50%; margin-top:-11px; }
-/* Resumen de "Todo listo" */
-.ob-resumen{ list-style:none; margin:20px 0 0; padding:6px 0; width:100%; border-top:1px solid #F1F3F5; text-align:left; }
-.ob-resumen li{ display:flex; align-items:center; gap:12px; padding:8px 0; font-size:14.5px; color:#374151; }
-.ob-resumen .ob-q-ic{ width:34px; height:34px; border-radius:10px; }
-.ob-resumen .ob-q-ic svg{ width:18px; height:18px; }
 /* Pasos del registro: el cuadro se queda y el contenido se desliza hacia donde vas */
 .ob-paso .ob-box{ animation:none !important; }
 .ob-paso.ob-f .ob-main, .ob-paso.ob-f .ob-foot{ animation:obPasoF .3s cubic-bezier(.2,.8,.2,1) both; }
 .ob-paso.ob-b .ob-main, .ob-paso.ob-b .ob-foot{ animation:obPasoB .3s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes obPasoF{ from{ opacity:0; transform:translateX(26px); } to{ opacity:1; transform:translateX(0); } }
 @keyframes obPasoB{ from{ opacity:0; transform:translateX(-26px); } to{ opacity:1; transform:translateX(0); } }
-@media (max-width:370px){ .ob-q{ min-height:104px; padding:12px; } .ob-q-tx b{ font-size:14px; } }
 
 /* Elegir país */
 .ob-pais{ position:absolute; inset:0; z-index:5; display:flex; align-items:flex-end; justify-content:center; font-family:var(--sans); }
@@ -10185,11 +10147,26 @@ function goTo(view){
    pidió la de PC. Nunca translate3d / will-change (dentro del zoom dan el brinquito).
    Respeta "menos movimiento".
 ========================================================= */
-function vpEntrada(el){
+/* desde = {x, y} en pantalla (el centro del cuadro de Secciones o del botón de entrar):
+   la sección se abre desde ahí como una app desde su icono, igual que "Comenzar"
+   (crece de .72 a 1 y aparece; solo transform + opacidad, fluido en celular). El punto va
+   en % de la caja, así no importa el zoom de la app. */
+function vpEntrada(el, desde){
   if(!el || !el.animate) return;
   try{ if(prefersLessMotion()) return; }catch(e){}
   try{
     if(el._vpEnt) el._vpEnt.cancel();
+    if(desde){
+      const r = el.getBoundingClientRect();
+      const ox = r.width ? Math.min(100, Math.max(0, (desde.x - r.left) / r.width * 100)) : 50;
+      const oy = r.height ? Math.min(100, Math.max(0, (desde.y - r.top) / r.height * 100)) : 50;
+      el.style.transformOrigin = ox + '% ' + oy + '%';
+      el._vpEnt = el.animate([{ transform:'scale(.72)', opacity:0 }, { opacity:1, offset:.35 }, { transform:'scale(1)', opacity:1 }],
+        { duration:560, easing:'cubic-bezier(.2,.8,.2,1)' });
+      const a = el._vpEnt;
+      a.onfinish = a.oncancel = () => { if(el._vpEnt === a) el.style.transformOrigin = ''; };
+      return;
+    }
     el._vpEnt = el.animate([{ opacity:0, transform:'translateY(14px)' }, { opacity:1, transform:'none' }],
       { duration:220, easing:'cubic-bezier(.2,.8,.2,1)' });
   }catch(e){}
@@ -17779,7 +17756,7 @@ function obPaisNombre(cc){
 function obIc(d){ return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`; }
 
 /* ---------- Pantallas que usan este diseño ---------- */
-const OB_SCREENS = ['welcome','choose','login','otp','forgot','datos','intro','q_venta','q_cocina','q_mesas','q_team','q_edad','listo'];
+const OB_SCREENS = ['welcome','choose','login','otp','forgot','datos'];
 let obUltima = '';
 
 function obTopHTML(back, pct, bandera){
@@ -17975,12 +17952,8 @@ function obReg(){
   const r = authState.reg || (authState.reg = {});
   return Object.assign(r, Object.assign({ name:'', biz:'', dir:'', tel:'', venta:[], cocina:'', mesas:'', team:'', edad:'' }, r));
 }
+/* Lista de "Tipo de comida" del formulario (las preguntas del registro se quitaron, 15 dic 2026). */
 const OB_PREG = {
-  q_venta:{ k:'venta', multi:true, t:'q_venta_t', s:'q_venta_s', ops:[
-    ['local','v_local','<path d="M4 20V9.5M20 20V9.5M3 6.5l1.4-3.5h15.2L21 6.5v.8a2.5 2.5 0 0 1-4.5 1.5 2.5 2.5 0 0 1-4.5 0 2.5 2.5 0 0 1-4.5 0A2.5 2.5 0 0 1 3 7.3v-.8ZM2.5 20h19M9 20v-5.5h6V20"/>'],
-    ['llevar','v_llevar','<path d="M5 8h14l-1.1 11.2A2 2 0 0 1 15.9 21H8.1a2 2 0 0 1-2-1.8L5 8ZM9 10V6.5a3 3 0 0 1 6 0V10"/>'],
-    ['domicilio','v_domicilio','<circle cx="5.5" cy="17" r="2.8"/><circle cx="18.5" cy="17" r="2.8"/><path d="M8.3 17h7.4l-2.2-6.5H9M13.5 10.5 12.4 7h3.1l3 10M3 10.5h6"/>'],
-    ['ghost','v_ghost','<path d="M5 20.5V11a7 7 0 0 1 14 0v9.5l-2.4-1.7-2.3 1.7-2.3-1.7-2.3 1.7-2.3-1.7L5 20.5Z"/><path d="M9.5 10.5v1.2M14.5 10.5v1.2"/>']] },
   q_cocina:{ k:'cocina', compact:true, t:'q_cocina_t', ops:[
     ['mexicana','c_mexicana','<path d="M14 7.5c3.3.4 5.5 3 5 6.8C18.4 18.6 13.6 21 7.5 21c-2 0-2.7-1.2-1.2-2.1 3.6-2.2 4.8-5.2 4.8-8.5 0-1.8 1.1-3 2.9-2.9ZM14 7.5c.1-1.8 1.2-3.3 3-4"/>'],
     ['tacos','c_tacos','<path d="M3 17.5a9 9 0 0 1 18 0H3ZM6.5 12.6c.9.5 1.8.4 2.5-.3.8.8 1.9.8 2.7 0 .8.8 1.9.8 2.7 0 .7.7 1.6.8 2.4.3"/>'],
@@ -17989,44 +17962,13 @@ const OB_PREG = {
     ['cafe','c_cafe','<path d="M4 9h12v4.5A5.5 5.5 0 0 1 10.5 19h-1A5.5 5.5 0 0 1 4 13.5V9ZM16 10.5h1.3a2.7 2.7 0 0 1 0 5.4H15.5M8 3.5c-.7.9-.7 1.8 0 2.7M12 3.5c-.7.9-.7 1.8 0 2.7M4 21.5h12"/>'],
     ['mariscos','c_mariscos','<path d="M3 12c2.8-4 6.6-5.8 10.5-5.8 3.6 0 6.2 2.4 7.5 5.8-1.3 3.4-3.9 5.8-7.5 5.8C9.6 17.8 5.8 16 3 12ZM3 12 1.5 8.5M3 12l-1.5 3.5"/><path d="M16.5 11h.01" stroke-width="2.6"/>'],
     ['sushi','c_sushi','<ellipse cx="11" cy="15.5" rx="7.5" ry="4.3"/><ellipse cx="11" cy="15.5" rx="3.2" ry="1.7"/><path d="M8 3.5 21 10M12 2.5l9.5 9.2"/>'],
-    ['otro','c_otro','<path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17.5 21V3c-2.3 1.4-3.5 4-3.5 7.5V13h3.5"/>']] },
-  q_mesas:{ k:'mesas', t:'q_mesas_t', ops:[
-    ['0','m_0','<circle cx="12" cy="12" r="8.5"/><path d="M6 18 18 6"/>'],
-    ['1-5','m_1','<path d="M4 9.5h16M7 9.5V19M17 9.5V19M8 14h8"/>'],
-    ['6-15','m_2','<path d="M2.5 8h9M4.5 8v8M9.5 8v8M12.5 12h9M14.5 12v8M19.5 12v8"/>'],
-    ['15+','m_3','<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>']] },
-  q_team:{ k:'team', t:'team_t', ops:[
-    ['1','team_1','<circle cx="12" cy="8" r="3.6"/><path d="M5 20.5a7 7 0 0 1 14 0"/>'],
-    ['2-5','team_2','<circle cx="9" cy="8.5" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0M15.5 5.6a3 3 0 0 1 0 5.8M17.5 14.5A6 6 0 0 1 21 20"/>'],
-    ['6-15','team_3','<circle cx="12" cy="7.5" r="3"/><circle cx="5.5" cy="10" r="2.3"/><circle cx="18.5" cy="10" r="2.3"/><path d="M7 20a5 5 0 0 1 10 0M1.8 19a3.9 3.9 0 0 1 5-3.7M22.2 19a3.9 3.9 0 0 0-5-3.7"/>'],
-    ['15+','team_4','<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M10 21v-4h4v4"/>']] },
-  q_edad:{ k:'edad', t:'q_edad_t', ops:[
-    ['por-abrir','e_0','<path d="M5 21V4.5A1.5 1.5 0 0 1 6.5 3h8L19 6.5V21M3 21h18"/><path d="M14.5 12.5h.01" stroke-width="2.6"/>'],
-    ['<1','e_1','<path d="M12 21v-8.5M12 12.5C12 8.6 9.6 6.5 5.5 6.5c0 4 2.4 6 6.5 6ZM12 14.5c0-3.6 2.2-5.6 6.2-5.6 0 3.6-2.2 5.6-6.2 5.6Z"/>'],
-    ['1-3','e_2','<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>'],
-    ['3+','e_3','<path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20.5h7M10 17h4"/>']] }
+    ['otro','c_otro','<path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17.5 21V3c-2.3 1.4-3.5 4-3.5 7.5V13h3.5"/>']] }
 };
-const OB_IC_INTRO = '<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M8.5 10h7M8.5 14h7M8.5 18h4"/>';
 const OB_IC_SIG = '<path d="M5 12h14M13 6l6 6-6 6"/>';
 const OB_IC_LISTO = '<path d="M5 12.5 10 17.5 19 7"/>';
-const OB_FLUJO = ['datos','intro','q_venta','q_cocina','q_mesas','q_team','q_edad','listo'];
-/* Si no vende en el local, no se pregunta por las mesas. */
-/* "datos" solo sale de respaldo (si entraron sin pasar por el formulario y falta el restaurante). */
-function obPasos(){
-  const v = obReg().venta;
-  const r = obReg();
-  return OB_FLUJO.filter(s => (s !== 'datos' || authState.regDatos) && (s !== 'q_cocina' || !authState.regForm || !r.cocina)
-    && (s !== 'q_mesas' || !v.length || v.indexOf('local') >= 0));
-}
-function obPreguntas(){ return obPasos().filter(s => OB_PREG[s]); }
-function obSig(){
-  const p = obPasos(), i = p.indexOf(authState.screen);
-  if(i >= 0 && i < p.length - 1) authGo(p[i + 1]);
-}
-function obAtras(){
-  const p = obPasos(), i = p.indexOf(authState.screen);
-  if(i > 0) authGo(p[i - 1]);
-}
+const OB_FLUJO = ['datos'];
+/* "datos" solo sale de respaldo (si entraron sin pasar por el formulario y falta el restaurante).
+   Ya no hay preguntas: al verificar el código la cuenta se crea y entra directo a VendoPlus. */
 function obBtnHTML(id, txt, ic, onclick, listo){
   return `<button class="ob-btn" id="${id}" onclick="${onclick}" ${listo ? '' : 'disabled'}><span>${txt}</span>${obIc(ic)}</button>`;
 }
@@ -18048,100 +17990,29 @@ function obDatosHTML(){
                value="${escapeHtml(r.dir)}" oninput="obReg().dir=this.value" onkeydown="${enter}">`)}
       </div>
     </div>
-    <div class="ob-foot">${obBtnHTML('regBtn', obT('continue'), OB_IC_SIG, 'obDatosSig()', obDatosListos())}</div>`;
+    <div class="ob-foot">${obBtnHTML('regBtn', obT('signup'), OB_IC_LISTO, 'obDatosSig()', obDatosListos())}</div>`;
 }
 function obDatosBtn(){ const b = document.getElementById('regBtn'); if(b) b.disabled = !obDatosListos(); }
-function obDatosSig(){ if(obDatosListos()) obSig(); }
+function obDatosSig(){ if(obDatosListos()) obCrearCuenta(); }
 
-/* 2) "Ahora, unas breves preguntas…" */
-function obIntroHTML(){
-  const primero = obPasos()[0] === 'intro';
-  return `${obTopHTML(primero ? (obConPw() ? 'setPwBack()' : null) : 'obAtras()', null, false)}
-    <div class="ob-main ob-center ob-intro">
-      <span class="ob-medalla">${obIc(OB_IC_INTRO)}</span>
-      <h1 class="ob-h1">${obT('intro_t')}</h1>
-      <p class="ob-sub">${obT('intro_s')}</p>
-    </div>
-    <div class="ob-foot">${obBtnHTML('regBtn', obT('intro_b'), OB_IC_SIG, 'obSig()', true)}</div>`;
-}
-
-/* 3) Preguntas en tarjetas. "¿Cómo vendes?" se eligen varias y Continuar; las demás avanzan solas al tocarlas. */
-function obPregHTML(s){
-  const q = OB_PREG[s], r = obReg(), qs = obPreguntas(), n = qs.indexOf(s) + 1;
-  const elegido = id => q.multi ? r[q.k].indexOf(id) >= 0 : r[q.k] === id;
-  const ops = q.ops.map(o => `
-    <button class="ob-q${elegido(o[0]) ? ' on' : ''}" onclick="obPick('${s}','${o[0]}', this)" aria-pressed="${elegido(o[0])}">
-      <span class="ob-q-ic">${obIc(o[2])}</span>
-      <span class="ob-q-tx"><b>${obT(o[1])}</b>${q.multi ? `<small>${obT(o[1] + '_s')}</small>` : ''}</span>
-      <span class="ob-q-ok">${obIc(OB_IC_LISTO)}</span>
-    </button>`).join('');
-  return `${obTopHTML('obAtras()', Math.round(n / qs.length * 100))}
-    <div class="ob-main">
-      <span class="ob-paso-n">${obT('q_of', { a:n, b:qs.length })}</span>
-      <h1 class="ob-h1">${obT(q.t)}</h1>
-      ${q.s ? `<p class="ob-sub">${obT(q.s)}</p>` : ''}
-      <div class="ob-qs${q.compact ? ' ob-compact' : ''}">${ops}</div>
-    </div>
-    ${q.multi ? `<div class="ob-foot">${obBtnHTML('regBtn', obT('continue'), OB_IC_SIG, 'obSig()', r[q.k].length > 0)}</div>` : ''}`;
-}
-let obPickT = 0;
-function obPick(s, id, el){
-  const q = OB_PREG[s], r = obReg();
-  if(q.multi){
-    const i = r[q.k].indexOf(id);
-    if(i >= 0) r[q.k].splice(i, 1); else r[q.k].push(id);
-    el.classList.toggle('on', i < 0); el.setAttribute('aria-pressed', i < 0);
-    const b = document.getElementById('regBtn'); if(b) b.disabled = !r[q.k].length;
-    return;
+/* Crea la cuenta (pone la contraseña del formulario y aparta el teléfono) y entra. */
+async function obCrearEnNube(){
+  const pw = authState.password || '';
+  if(pw.length < 8){ setPwBack(); return; }
+  const { error } = await Cloud.sb.auth.updateUser({ password:pw, data:{ vendo_pw:true } });
+  if(error) return Cloud.fail('No se pudo crear tu cuenta', cloudErr(error));
+  if(!(await obTelReclamar())){
+    return Cloud.fail('Ese número ya está registrado', 'Cada número de teléfono solo puede estar en una cuenta. Regresa y usa otro número.');
   }
-  if(Date.now() - obPickT < 400) return;            /* un solo toque avanza */
-  obPickT = Date.now();
-  r[q.k] = id;
-  el.parentNode.querySelectorAll('.ob-q').forEach(b => { b.classList.toggle('on', b === el); b.setAttribute('aria-pressed', b === el); });
-  setTimeout(() => { if(authState.screen === s) obSig(); }, 300);
-}
-
-/* 4) Todo listo: aquí SÍ se crea la cuenta y se guarda todo. */
-function obResumen(){
-  const r = obReg(), out = [];
-  if((r.dir || '').trim()) out.push([OB_IC_PIN, r.dir.trim()]);
-  const nom = (s, v) => { const o = OB_PREG[s].ops.find(x => x[0] === v); return o ? obT(o[1]) : ''; };
-  if(r.venta.length) out.push([OB_PREG.q_venta.ops[0][2], r.venta.map(v => nom('q_venta', v)).join(' · ')]);
-  if(r.cocina) out.push([OB_PREG.q_cocina.ops.find(o => o[0] === r.cocina)[2], nom('q_cocina', r.cocina)]);
-  if(r.mesas && obPreguntas().indexOf('q_mesas') >= 0) out.push([OB_PREG.q_mesas.ops[1][2], obT('rs_mesas') + ': ' + nom('q_mesas', r.mesas)]);
-  if(r.team) out.push([OB_PREG.q_team.ops[1][2], obT('rs_team') + ': ' + nom('q_team', r.team)]);
-  if(r.edad) out.push([OB_PREG.q_edad.ops[2][2], nom('q_edad', r.edad)]);
-  return out.map(x => `<li><span class="ob-q-ic">${obIc(x[0])}</span><span>${escapeHtml(x[1])}</span></li>`).join('');
-}
-function obListoHTML(){
-  const r = obReg();
-  return `${obTopHTML('obAtras()', null, false)}
-    <div class="ob-main ob-center ob-listo">
-      <span class="ob-medalla ob-ok">${obIc(OB_IC_LISTO)}</span>
-      <h1 class="ob-h1">${obT('listo_t', { n:escapeHtml((r.biz || '').trim()) })}</h1>
-      <p class="ob-sub">${obT('listo_s')}</p>
-      <ul class="ob-resumen">${obResumen()}</ul>
-    </div>
-    <div class="ob-foot">${obBtnHTML('regBtn', obT('signup'), OB_IC_LISTO, 'obCrearCuenta()', true)}</div>`;
+  authState.password = ''; authState.password2 = ''; authState.regPw = false;
+  await Cloud.afterLogin(true);                 /* abre la sesión y llama a saveRegistrationName */
 }
 function obCrearCuenta(){
   if(!obDatosListos()){ authState.regDatos = true; authGo('datos'); return; }
-  if(obConPw() && typeof Cloud !== 'undefined' && Cloud.ready){
-    const pw = authState.password || '';
-    if(pw.length < 8){ setPwBack(); return; }
-    return cloudBusy('regBtn', 'Creando…', async () => {
-      const { error } = await Cloud.sb.auth.updateUser({ password:pw, data:{ vendo_pw:true } });
-      if(error) return Cloud.fail('No se pudo crear tu cuenta', cloudErr(error));
-      if(!(await obTelReclamar())){
-        return Cloud.fail('Ese número ya está registrado', 'Cada número de teléfono solo puede estar en una cuenta. Regresa y usa otro número.');
-      }
-      authState.password = ''; authState.password2 = ''; authState.regPw = false;
-      await Cloud.afterLogin(true);                 /* abre la sesión y llama a saveRegistrationName */
-    });
-  }
+  if(obConPw() && typeof Cloud !== 'undefined' && Cloud.ready) return cloudBusy('regBtn', 'Creando…', obCrearEnNube);
   saveRegistrationName();
 }
-function obRegCompleto(){ const r = authState.reg; return !!(r && (r.biz || '').trim().length >= 2 && r.edad); }
+function obRegCompleto(){ const r = authState.reg; return !!(r && (r.biz || '').trim().length >= 2); }
 /* Guarda todo y entra al negocio. */
 function saveRegistrationName(){
   const r = obReg();
@@ -18155,7 +18026,7 @@ function saveRegistrationName(){
   if((r.tel || '').replace(/\D/g, '')) u.business.phone = '+' + (OB_LADA[u.country] || '') + ' ' + r.tel.trim();
   if(r.lat != null && r.lng != null) u.business.ubicacion = { lat:r.lat, lng:r.lng };
   if(r.team) u.business.team = r.team;
-  u.business.preguntas = { venta:r.venta.slice(), cocina:r.cocina, mesas:r.mesas, edad:r.edad };
+  if(r.cocina) u.business.preguntas = { cocina:r.cocina };
   AUTH.saveUser(u);
   ensureOwnerUser();
   syncOwnerName();
@@ -18210,9 +18081,7 @@ const OB_INICIO_V = 'img/inicio-fondo-v.webp?v=1';
 const OB_INICIO_H = 'img/inicio-fondo-h.webp?v=1';
 function obShellHTML(s, anim){
   const f = { welcome:obWelcomeHTML, choose:obChooseHTML, login:authEmailHTML, otp:authOtpHTML,
-              forgot:() => forgotHTML(), datos:obDatosHTML, intro:obIntroHTML, listo:obListoHTML,
-              q_venta:() => obPregHTML('q_venta'), q_cocina:() => obPregHTML('q_cocina'), q_mesas:() => obPregHTML('q_mesas'),
-              q_team:() => obPregHTML('q_team'), q_edad:() => obPregHTML('q_edad') }[s];
+              forgot:() => forgotHTML(), datos:obDatosHTML }[s];
   const inicio = s === 'welcome';
   return `<div class="ob${inicio ? ' ob-inicio' : ' ob-con-fondo'}${anim ? ' ob-anim' : ''}" key="${s}" lang="${obLang()}">
     <picture class="ob-bg"><source media="(orientation: portrait)" srcset="${inicio ? OB_INICIO_V : OB_FONDO_V}"><img src="${inicio ? OB_INICIO_H : OB_FONDO_H}" alt="" decoding="async" fetchpriority="high"></picture>
@@ -18657,7 +18526,7 @@ function entrarSinCodigo(){
   AUTH.openSession();
   authState.regPw = false;
   authState.regDatos = (obReg().biz || '').trim().length < 2;
-  authGo(authState.regDatos ? 'datos' : 'intro');
+  if(authState.regDatos) authGo('datos'); else saveRegistrationName();
 }
 
 function startResendTimer(){
@@ -18815,11 +18684,48 @@ function finishAuth(msg){
     showAuth('users');
     return;
   }
+  /* Entrada a VendoPlus (15 dic 2026, lo pidió el usuario): la pantalla de acceso se queda
+     un instante encima (copia sin toques) y se desvanece agrandándose, mientras la app se
+     abre desde el botón que tocaron, igual que "Comenzar". Solo transform + opacidad. */
+  const ly = document.getElementById('authLayer');
+  let ghost = null, desde = null;
+  try{
+    if(ly && ly.querySelector('.ob') && !prefersLessMotion() && ly.animate){
+      desde = obUltimoToque && Date.now() - obUltimoToque.t < 120000 ? obUltimoToque
+        : { x:innerWidth / 2, y:innerHeight / 2 };
+      ghost = ly.cloneNode(true);
+      ghost.removeAttribute('id');
+      ghost.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+      ghost.setAttribute('aria-hidden', 'true');
+      ghost.style.cssText = 'position:fixed; inset:0; height:auto; z-index:301; overflow:hidden; pointer-events:none;';
+      document.body.appendChild(ghost);
+    }
+  }catch(e){ ghost = null; }
   hideAuth();
   paintChrome();
   goTo('home');
+  if(ghost){
+    const quita = () => { if(ghost.parentNode) ghost.remove(); };
+    const ob = ghost.querySelector('.ob');
+    try{
+      if(ob) ob.animate([{ transform:'scale(1)' }, { transform:'scale(1.08)' }], { duration:460, easing:'cubic-bezier(.2,.8,.2,1)', fill:'forwards' });
+      ghost.animate([{ opacity:1 }, { opacity:0 }], { duration:380, easing:'cubic-bezier(.2,.8,.2,1)', fill:'forwards' }).onfinish = quita;
+    }catch(e){ quita(); }
+    setTimeout(quita, 900);
+    const v = document.getElementById('view');
+    requestAnimationFrame(() => { try{ vpEntrada(v, desde); }catch(e){} });
+  }
+  obUltimoToque = null;
   /* Sin aviso de "¡Bienvenido de vuelta!" al entrar (8 dic 2026, lo pidió el usuario) */
 }
+/* Último botón tocado en el acceso: de ahí se abre la app al entrar. */
+let obUltimoToque = null;
+document.addEventListener('pointerdown', e => {
+  const b = e.target && e.target.closest && e.target.closest('#authLayer .ob-btn');
+  if(!b) return;
+  const r = b.getBoundingClientRect();
+  obUltimoToque = { x:r.left + r.width / 2, y:r.top + r.height / 2, t:Date.now() };
+}, { capture:true, passive:true });
 
 /* ---------- Apple (aún sin conectar) ---------- */
 
@@ -31138,8 +31044,8 @@ const Cloud = {
       if(obRegCompleto()) saveRegistrationName();               /* ya contestó todo: se guarda y entra */
       else {
         authState.regPw = false;
-        authState.regDatos = (obReg().biz || '').trim().length < 2;
-        authGo(authState.regDatos ? 'datos' : 'intro');
+        authState.regDatos = true;
+        authGo('datos');
       }
     }else finishAuth(msg || '¡Bienvenido de vuelta!');
   }
@@ -31315,7 +31221,8 @@ verifyCode = function(){
     }
     authState.regPw = true;                                     /* la contraseña ya viene del formulario */
     authState.regDatos = false;
-    authGo('intro');
+    if(!obDatosListos()){ authState.regDatos = true; authGo('datos'); return; }
+    await obCrearEnNube();                                      /* sin preguntas: entra directo */
   });
 };
 
@@ -35242,6 +35149,11 @@ printTicket = function(venta){
     /* El toque que acaba de poner o quitar un acceso directo no abre la sección */
     if(Date.now() - lpHecho < 700 && t.closest && t.closest('#vpAppsPop .vp-app, #vpDockPins .vp-pin')){ e.preventDefault(); e.stopPropagation(); return; }
     var pin = t.closest && t.closest('#vpDockPins .vp-pin');
+    var deTile = t.closest && t.closest('#vpAppsPop .vp-app, #vpDockPins .vp-pin');
+    if(deTile){
+      var ic = deTile.querySelector('svg') || deTile, rr = ic.getBoundingClientRect();
+      window.__vpAbre = { x:rr.left + rr.width / 2, y:rr.top + rr.height / 2, t:Date.now() };
+    }
     if(pin){
       var pb = navBtns().filter(function(x){ return x.dataset.view === pin.dataset.view; })[0];
       vpPopsClose();
@@ -35419,7 +35331,9 @@ printTicket = function(venta){
       if(performance.now() < 1400) return;              /* al abrir la app la cubre el splash */
       if(document.body.classList.contains('dm-mode')) return;
       /* En el siguiente cuadro (antes de pintar): para entonces goTo ya regresó arriba */
-      requestAnimationFrame(function(){ try{ vpEntrada(document.getElementById('view')); }catch(e){} });
+      var d = window.__vpAbre; window.__vpAbre = null;
+      if(d && Date.now() - d.t > 1500) d = null;          /* solo si se acaba de tocar un cuadro de Secciones */
+      requestAnimationFrame(function(){ try{ vpEntrada(document.getElementById('view'), d); }catch(e){} });
     }
     window.render = function(){ var x = r0.apply(this, arguments); try{ puntito(); }catch(e){} try{ verVista(); }catch(e){} try{ pintarAtajos(); }catch(e){} try{ historial(); }catch(e){} try{ entrada(); }catch(e){} try{ engancharRueda(); }catch(e){} return x; };
   }

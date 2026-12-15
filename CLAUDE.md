@@ -1,5 +1,17 @@
 # Notas para Claude (VendoPlus)
 
+## SIN PREGUNTAS: AL VERIFICAR EL CÓDIGO ENTRA DIRECTO + ENTRADAS QUE SE ABREN DESDE EL BOTÓN (15 dic 2026, lo último; manda sobre las notas de preguntas de abajo)
+- **Ya NO hay preguntas** (intro, ¿Cómo vendes?, mesas, equipo, antigüedad ni "¡Todo listo!"): se borraron `obIntroHTML`,
+  `obPregHTML`, `obPick`, `obResumen`, `obListoHTML`, `obPasos`, `obSig`, `obAtras` y sus estilos `.ob-q*` / `.ob-medalla`.
+  `OB_PREG` solo guarda la lista de "Tipo de comida" (`q_cocina`) del formulario. `OB_FLUJO = ['datos']` (respaldo).
+- Formulario → código → **`obCrearEnNube()`** (pone la contraseña, aparta el teléfono y `Cloud.afterLogin(true)` →
+  `saveRegistrationName`) → entra a VendoPlus. Sin nube: `saveRegistrationName` directo. `datos` dice "Crear cuenta".
+- **Entrar a la app** (`finishAuth`): la pantalla de acceso se copia encima (sin ids ni toques), se agranda a 1.08 y se
+  desvanece (380 ms) mientras `#view` se abre desde el último botón tocado (`obUltimoToque`).
+- **Secciones**: al tocar un cuadro (o un acceso directo) la sección se abre desde ese icono: `vpEntrada(el, {x, y})`
+  crece de .72 a 1 con `transform-origin` en % (no importa el zoom), 560 ms, solo transform + opacidad.
+  Sin punto sigue la entrada de siempre (sube 14px, 220 ms).
+
 ## TÉRMINOS COMPLETOS POR PAÍS + UN TELÉFONO POR CUENTA (15 dic 2026, lo último)
 - **Los términos abren en OTRA PESTAÑA** (`openTerms` → `legal.html?pais=MX&doc=t|p`, página aparte que carga
   `vendo-legal.js`; ya no es una capa dentro de la app ni existe `vp-legal-css` en index.html). Pantalla completa, sin
