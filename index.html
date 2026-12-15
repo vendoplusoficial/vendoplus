@@ -6346,6 +6346,56 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
   .pme-fill .pme-pick-list, .pme-fill-list{ max-height:none; overflow:visible; }
 }
 </style>
+<style id="vp-legal-css">
+/* VendoPlus Legal (vendo-legal.js): como la página legal que mandó el usuario. Fuera del zoom de la app. */
+html.vlg-on, html.vlg-on body{ overflow:hidden; }
+.vlg{ position:fixed; inset:0; z-index:100000; display:flex; flex-direction:column; background:#FFFFFF; color:#1F1F1F;
+  font-family:var(--sans); animation:vlgIn .22s cubic-bezier(.2,.8,.2,1) both; }
+.vlg.out{ animation:vlgOut .15s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes vlgIn{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:translateY(0); } }
+@keyframes vlgOut{ to{ opacity:0; transform:translateY(10px); } }
+.vlg-top{ flex:0 0 auto; display:flex; align-items:center; gap:28px; height:88px; padding:env(safe-area-inset-top) 20px 0 30px; border-bottom:1px solid #ECECEC; background:#fff; }
+.vlg-marca{ flex:0 0 auto; font-size:27px; font-weight:700; color:#34C85A; letter-spacing:-.01em; white-space:nowrap; }
+.vlg-marca span{ font-weight:700; }
+.vlg-paises{ flex:1; min-width:0; display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.vlg-paises::-webkit-scrollbar{ display:none; }
+.vlg-paises button{ flex:0 0 auto; border:0; background:none; padding:8px 13px; font:inherit; font-size:21px; color:#2B2B2B; cursor:pointer; white-space:nowrap; }
+.vlg-paises button.on{ color:#34C85A; }
+.vlg-x{ flex:0 0 auto; width:44px; height:44px; border:0; border-radius:50%; background:#F3F4F6; color:#1F1F1F; display:grid; place-items:center; cursor:pointer; }
+.vlg-x svg{ width:22px; height:22px; }
+.vlg-scroll{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding-bottom:calc(60px + env(safe-area-inset-bottom)); }
+.vlg-docs{ display:flex; gap:8px; max-width:1420px; margin:0 auto; padding:26px 24px 0 232px; box-sizing:border-box; }
+.vlg-docs button{ border:1px solid #E0E0E0; background:#fff; border-radius:999px; padding:8px 16px; font:inherit; font-size:15px; color:#444; cursor:pointer; }
+.vlg-docs button.on{ border-color:#34C85A; color:#1F1F1F; font-weight:600; box-shadow:inset 0 0 0 1px #34C85A; }
+.vlg-main{ max-width:1420px; margin:0 auto; padding:34px 24px 0 232px; box-sizing:border-box; font-size:21px; line-height:1.75; }
+.vlg-main h1{ margin:0 0 40px; font-size:48px; line-height:1.15; font-weight:700; color:#1F1F1F; letter-spacing:-.01em; }
+.vlg-fecha{ margin:0 0 34px; color:#6B6B6B; }
+.vlg-main p{ margin:0 0 20px; }
+.vlg-main section{ margin-top:34px; }
+.vlg-main h2{ margin:0 0 4px; font-size:21px; font-weight:700; color:#1F1F1F; }
+.vlg-main ul{ margin:0 0 20px; padding-left:28px; }
+.vlg-main li{ margin:0 0 8px; }
+.vlg-main a{ color:#1F1F1F; text-decoration:underline; text-underline-offset:3px; }
+@media (max-width:1200px){
+  .vlg-docs, .vlg-main{ padding-left:48px; padding-right:48px; }
+}
+@media (max-width:699px){
+  .vlg-top{ height:auto; flex-wrap:wrap; gap:6px 10px; padding:calc(env(safe-area-inset-top) + 12px) 12px 6px 18px; }
+  .vlg-marca{ flex:1; font-size:22px; }
+  .vlg-x{ width:40px; height:40px; }
+  .vlg-paises{ order:3; flex:0 0 100%; margin:0 -12px 0 -18px; padding:0 8px; }
+  .vlg-paises button{ font-size:16px; padding:8px 10px; }
+  .vlg-docs{ padding:18px 18px 0; overflow-x:auto; scrollbar-width:none; }
+  .vlg-docs button{ flex:0 0 auto; font-size:14px; }
+  .vlg-main{ padding:24px 18px 0; font-size:16px; line-height:1.7; }
+  .vlg-main h1{ margin-bottom:18px; font-size:28px; }
+  .vlg-fecha{ margin-bottom:22px; }
+  .vlg-main h2{ font-size:16.5px; }
+  .vlg-main section{ margin-top:24px; }
+  .vlg-main ul{ padding-left:22px; }
+}
+@media (prefers-reduced-motion:reduce){ .vlg, .vlg.out{ animation:none; } }
+</style>
 <style id="vp-onboarding-css">
 /* Registro e inicio de sesión: bienvenida blanca y lo demás en un cuadro blanco sobre la foto de comida (14 dic 2026). Banderas: img/banderas (circle-flags, MIT). */
 html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
@@ -17835,6 +17885,23 @@ function obRgVer(btn){
   btn.setAttribute('aria-label', ver ? obT('hide') : obT('show'));
   el.focus();
 }
+/* Un número de teléfono = una sola cuenta (no se le manda nada al número).
+   Lo revisa Supabase (vp_tel_libre / vp_tel_reclamar, tabla vp_telefonos). Si esas funciones
+   todavía no existen en la nube, no se bloquea el registro. */
+function obTelCompleto(){ const r = obReg(); return String(OB_LADA[authState.country] || '') + (r.tel || '').replace(/\D/g, ''); }
+async function obTelLibre(){
+  try{
+    const { data, error } = await Cloud.sb.rpc('vp_tel_libre', { p_tel:obTelCompleto() });
+    return error ? true : data !== false;
+  }catch(e){ return true; }
+}
+async function obTelReclamar(){
+  if(!(obReg().tel || '').replace(/\D/g, '')) return true;
+  try{
+    const { data, error } = await Cloud.sb.rpc('vp_tel_reclamar', { p_tel:obTelCompleto() });
+    return error ? true : data !== false;
+  }catch(e){ return true; }
+}
 /* La contraseña solo se pide si hay nube (sin nube la cuenta vive en el aparato). */
 function obRegPw(){ return !!AUTH_MODE.cloud; }
 function obRegFormListo(){
@@ -18060,6 +18127,9 @@ function obCrearCuenta(){
     return cloudBusy('regBtn', 'Creando…', async () => {
       const { error } = await Cloud.sb.auth.updateUser({ password:pw, data:{ vendo_pw:true } });
       if(error) return Cloud.fail('No se pudo crear tu cuenta', cloudErr(error));
+      if(!(await obTelReclamar())){
+        return Cloud.fail('Ese número ya está registrado', 'Cada número de teléfono solo puede estar en una cuenta. Regresa y usa otro número.');
+      }
       authState.password = ''; authState.password2 = ''; authState.regPw = false;
       await Cloud.afterLogin(true);                 /* abre la sesión y llama a saveRegistrationName */
     });
@@ -18439,22 +18509,15 @@ function authFieldEnter(e){
   const pw = document.getElementById('authPw');
   if(pw && pw.value.length < (authState.mode === 'login' ? 1 : 8)){ pw.focus(); return; }
 }
-/* ---------- Términos y condiciones / datos personales ---------- */
-function openTerms(){
-  openModal(`
-    <h3 class="sheet-title">Términos y condiciones</h3>
-    <div class="terms-doc">
-      <p><b>1. Uso del servicio.</b> ${APP_NAME} es una herramienta para administrar ventas, inventario y clientes de tu negocio. Eres responsable de la información que captures y de usar la cuenta de forma legal.</p>
-      <p><b>2. Tu cuenta.</b> Tu correo electrónico y tu contraseña son tu acceso. Cuida tu contraseña, no la compartas y no compartas los códigos que te lleguen por correo.</p>
-      <p><b>3. Gratis y membresía Premium.</b> VendoPlus es gratis y sin tarjeta: vender (hasta 300 ventas completadas al mes en el plan Básico; al llegar a 300 puedes seguir vendiendo ese mismo día y, desde el día siguiente, los cobros nuevos se pausan hasta el mes siguiente o hasta activar Premium), generar y enviar tickets, historial, caja y corte, clientes y crédito, inventario con fotos, tu perfil no se cobran nunca. Aparte existe <b>Premium</b>, de $${TRIAL_PRECIO} MXN al mes con Stripe, que desbloquea las ventas ilimitadas, la Tienda digital, el asistente con IA, los escaneos de carta con IA sin límite (gratis son 3 pruebas en total) y todas las estadísticas. Si no pagas o cancelas, tu cuenta NO se pausa: solo se apagan esas funciones y todos tus datos y productos se quedan guardados.</p>
-      <p><b>4. Disponibilidad.</b> Hacemos lo posible por que el servicio funcione siempre, pero puede haber interrupciones por mantenimiento o fallas de terceros.</p>
-      <h3 class="sheet-title" style="margin-top:18px;">Tratamiento de datos personales</h3>
-      <p><b>Qué guardamos.</b> Tu correo electrónico, tu nombre, los datos de tu negocio (productos, ventas, clientes) y las fotos que subas.</p>
-      <p><b>Para qué.</b> Solo para que la app funcione, mandarte por correo los códigos de verificación y cobrar tu membresía. No vendemos tus datos.</p>
-      <p><b>Tus derechos.</b> Puedes pedir acceso, corrección o eliminación de tus datos, o la eliminación de tu cuenta. Para cualquier duda escríbenos a soporte.</p>
-    </div>
-    <button class="btn dark xl block" style="margin-top:16px;" onclick="closeModal()">Entendido</button>
-  `, { dismissible:true });
+/* ---------- Términos y condiciones / aviso de privacidad ----------
+   Página completa por país ("VendoPlus Legal", vendo-legal.js; se baja la primera vez que se abre). */
+function openTerms(doc){
+  if(window.vpLegalAbrir){ vpLegalAbrir(doc); return; }
+  const sc = document.createElement('script');
+  sc.src = 'vendo-legal.js?v=1';
+  sc.onload = () => window.vpLegalAbrir && vpLegalAbrir(doc);
+  sc.onerror = () => toast('No se pudieron abrir los términos', { subtitle:'Revisa tu conexión a internet', icon:icon('alert') });
+  document.head.appendChild(sc);
 }
 
 /* ---------- Envío y validación del código ---------- */
@@ -31132,6 +31195,10 @@ sendCode = function(){
       }
       authState.password = '';
       return Cloud.afterLogin(false);
+    }
+    if(!reenvio && !(await obTelLibre())){
+      const t = document.getElementById('regTel'); if(t) t.focus();
+      return Cloud.fail('Ese número ya está registrado', 'Cada número de teléfono solo puede estar en una cuenta. Usa otro número o inicia sesión.');
     }
     const { error } = await cloudSendCode(email, true);
     if(error) return Cloud.fail('No pudimos mandar el código', cloudErr(error));

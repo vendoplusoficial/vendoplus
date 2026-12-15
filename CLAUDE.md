@@ -1,5 +1,15 @@
 # Notas para Claude (VendoPlus)
 
+## TÉRMINOS COMPLETOS POR PAÍS + UN TELÉFONO POR CUENTA (15 dic 2026, lo último)
+- `openTerms(doc)` abre **"VendoPlus Legal"** a pantalla completa (como la página legal que mandó el usuario):
+  `vendo-legal.js` (se baja la primera vez), países arriba (se deslizan de lado, el elegido en verde), pestañas
+  "Términos y Condiciones" / "Aviso de Privacidad" y el documento COMPLETO. México y España en español; los demás en
+  inglés con su ley y autoridad de datos (`P` en vendo-legal.js). Estilos `vp-legal-css` (clases `.vlg*`).
+  `EMPRESA` (razón social y domicilio) va vacío: el usuario debe darlos. Lo ideal es que un abogado lo revise.
+- **Un número de teléfono = una sola cuenta** (no se manda nada al número): antes de mandar el código, `obTelLibre`
+  (rpc `vp_tel_libre`) y al crear la cuenta `obTelReclamar` (rpc `vp_tel_reclamar`, tabla `vp_telefonos`, lada + dígitos).
+  Si las funciones no existen en Supabase, el registro NO se bloquea.
+
 ## REGISTRO TIPO RAPPI, IGUAL A LA IMAGEN (15 dic 2026, lo último; manda sobre la nota de abajo)
 - `obChooseHTML` copia la imagen que mandó el usuario (clases `.ob-rg*`): título centrado 28/600 negro, "¿Ya tienes cuenta?
   inicia sesión" (link verde `#34C85A` subrayado), casillas de 50px con borde `#E0E0E0` y esquinas 8px, letra 14px,
