@@ -16,7 +16,7 @@
   CORREO / CANDADO / CANDADO_OK`) y el correo va SIN "Verificado" (lo quitó el usuario). **"Ver" de TODAS las
   contraseñas es un ojito** (`OB_IC_OJO` / `OB_IC_OJO_NO`, `obPwVer`).
 - **Sin casilla de términos** en "Crea tu cuenta" (lo pidió el usuario): al llegar sale una hojita **"Usamos cookies"**
-  (`obCookiesAbrir`, `#obCookies`, usa `.ob-pais`) con el link a los términos y el botón verde "Aceptar"
+  (`obCookiesAbrir`, `#obCookies`, usa `.ob-pais`; tarjeta EN MEDIO también en celular y SIN fondo gris atrás) con el link a los términos y el botón verde "Aceptar"
   (`obCookiesAceptar`, se recuerda en el aparato: `localStorage vp_cookies`). Sin aceptarla no se envía el código.
 - Ya no existen `setpw`, `name`, `biz`, `giro`, `team` (pantallas), `authSetPwHTML`, `createAccount`, `OB_GIRO_*`.
 
