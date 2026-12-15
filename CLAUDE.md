@@ -1,5 +1,17 @@
 # Notas para Claude (VendoPlus)
 
+## REGISTRO = FORMULARIO DEL RESTAURANTE (15 dic 2026, lo último; manda sobre "Completa tus datos" y "Usamos cookies")
+- "¿Cómo quieres empezar?" ya no existe: la pantalla `choose` (`obChooseHTML`) es **"Registra tu restaurante"** (como Rappi):
+  nombre del restaurante (`regBiz`), **dirección** (`regDir`, escrita o con el icono de ubicación a la derecha:
+  `obDirUbicar` → `mdGeolocate` + nominatim de OpenStreetMap; guarda `reg.lat/lng`), correo (`authEmail`), contraseña
+  (`authPw`, solo con nube, mín. 8) y **otra vez la casilla** "Acepto los términos y condiciones y autorizo a VendoPlus a
+  tratar mis datos personales" (`authState.terms`, `.ob-terms`/`.ob-chk`). Botón "Registrar restaurante" (`authEmailBtn`,
+  `obRegFormListo`) manda el código; abajo "¿Ya tienes cuenta? Iniciar sesión". **Ya no hay aviso de cookies.**
+- Después del código va DIRECTO a `intro` → preguntas → `listo` → "Crear cuenta" (pone la contraseña del formulario).
+  Sin nombre de la persona: el dueño se llama como el restaurante. `datos` solo es de respaldo (`authState.regDatos`):
+  nombre y dirección del restaurante si entraron sin el formulario. Se guarda `business.address` y `business.ubicacion`.
+- La pantalla `signup` se borró (`authEmailHTML` es solo Iniciar sesión). **El cuadro blanco va SIN esquinas redondas.**
+
 ## REGISTRO: DATOS + PREGUNTAS DEL RESTAURANTE (15 dic 2026, lo último; manda sobre "nombre, negocio, giro, equipo")
 - VendoPlus es SOLO para restaurantes: ya no hay pregunta de giro (se guarda `business.giro = 'restaurante'` solo).
 - Después de verificar el correo: **"Completa tus datos"** (`datos`, `obDatosHTML`): nombre, nombre del restaurante,

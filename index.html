@@ -6370,7 +6370,7 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 .ob-con-fondo .ob-scroll{ padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 20px); }
 .ob-con-fondo .ob-box{
   margin:auto; max-width:460px; box-sizing:border-box; padding:20px 22px 24px;
-  background:#FFFFFF; border-radius:26px; box-shadow:0 24px 60px rgba(17,24,39,.18), 0 2px 8px rgba(17,24,39,.06);
+  background:#FFFFFF; border-radius:0; box-shadow:0 24px 60px rgba(17,24,39,.18), 0 2px 8px rgba(17,24,39,.06);
 }
 .ob-con-fondo .ob-main{ flex:0 0 auto; padding-top:22px; }
 .ob-con-fondo .ob-foot{ padding-top:24px; }
@@ -6436,9 +6436,6 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 .ob-gap{ margin-top:12px; }
 .ob-tip{ margin:14px 0 0; text-align:center; color:#9CA3AF; font-size:13.5px; line-height:1.45; }
 
-/* ¿Ya tienes cuenta? / ¿No tienes cuenta? */
-.ob-elige{ display:flex; flex-direction:column; gap:22px; }
-.ob-elige-q{ display:block; margin:0 0 10px; font-size:15.5px; font-weight:500; color:#6B7280; }
 
 /* Casillas */
 :is(.ob, .ob-pais) .ob-in{
@@ -6463,17 +6460,22 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 .ob .ob-campo .ob-in{ padding-left:46px; }
 .ob-campo:focus-within .ob-campo-ic{ color:#111827; }
 
-/* Aviso de cookies (usa la hoja de elegir país) */
-/* Sin fondo gris (lo pidió el usuario) y en medio también en celular: tarjeta flotante con sombra */
-.ob-pais.ob-cookies{ align-items:center; padding:20px; box-sizing:border-box; }
-.ob-cookies .ob-pais-bg{ background:transparent; }
-.ob-cookies .ob-pais-sh{ align-items:center; text-align:center; max-width:400px; padding:26px 24px 22px; border-radius:26px;
-  box-shadow:0 24px 70px rgba(17,24,39,.22), 0 2px 10px rgba(17,24,39,.08); }
-.ob-ck-ic{ width:56px; height:56px; border-radius:50%; background:#EEF7EE; color:#3A9E37; display:grid; place-items:center; margin-bottom:14px; }
-.ob-ck-ic svg{ width:28px; height:28px; }
-.ob-ck-t{ font-size:20px; font-weight:700; color:#111827; }
-.ob-ck-s{ margin:8px 0 20px; font-size:14.5px; line-height:1.5; color:#6B7280; max-width:380px; }
-.ob-ck-s button{ border:0; background:none; padding:0; font:inherit; color:#111827; font-weight:600; text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
+/* Dirección: icono de ubicación a la derecha (mismo botón que el ojito) */
+.ob .ob-dir .ob-in{ padding-right:56px; }
+.ob-gps.is-busy svg{ animation:obGps 1s linear infinite; }
+@keyframes obGps{ to{ transform:rotate(360deg); } }
+/* Casilla de términos y "autorizo" */
+.ob-terms{ display:flex; align-items:flex-start; gap:12px; margin-top:16px; cursor:pointer; font-size:14px; line-height:1.45; color:#6B7280; }
+.ob-terms input{ position:absolute; opacity:0; pointer-events:none; }
+.ob-chk{ flex:0 0 auto; width:22px; height:22px; margin-top:1px; box-sizing:border-box; border:1.5px solid #D1D5DB; border-radius:6px;
+  display:grid; place-items:center; color:transparent; background:#fff; transition:background .15s, border-color .15s; }
+.ob-chk svg{ width:15px; height:15px; }
+.ob-chk svg path{ stroke-width:2.6; }
+.ob-terms input:checked + .ob-chk{ background:#3A9E37; border-color:#3A9E37; color:#fff; }
+.ob-terms input:focus-visible + .ob-chk{ outline:2px solid #3A9E37; outline-offset:2px; }
+.ob-terms button{ border:0; background:none; padding:0; font:inherit; color:#111827; font-weight:600; text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
+.ob-alt{ margin:14px 0 0; text-align:center; font-size:15px; color:#6B7280; }
+.ob-alt .ob-link{ padding:4px 2px; color:#3A9E37; font-weight:600; }
 
 /* Código */
 .ob .otp-row{ display:flex; gap:8px; justify-content:center; margin:4px 0 16px; }
@@ -6579,7 +6581,7 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
   .ob-inicio .ob-main{ flex:0 0 auto; margin-top:auto; padding-top:12px; }
   .ob-inicio .ob-foot{ margin-bottom:auto; padding-top:32px; }
   .ob-inicio .ob-big-s{ max-width:420px; }
-  .ob-con-fondo .ob-box{ padding:26px 30px 30px; border-radius:28px; }
+  .ob-con-fondo .ob-box{ padding:26px 30px 30px; }
 }
 @media (min-width:1100px), (min-width:900px) and (pointer:fine){
   /* PC: foto acostada y el texto a la izquierda, sobre la parte blanca */
@@ -17617,71 +17619,71 @@ const OB_PAISES = ['MX','US','CA','BR','ES','PT','FR','DE','IT','NL','BE','AT','
 const OB_IDIOMA = { MX:'es', ES:'es', BR:'pt', PT:'pt', FR:'fr', BE:'fr', LU:'fr', DE:'de', AT:'de', CH:'de', LI:'de', IT:'it' };
 const OB_TXT = {
   es:{ back:'Regresar', start:'Comenzar', welcome_t:'Gestiona y vende tu negocio, más fácil', welcome_s:'Controla tus ventas, inventario y pedidos desde un solo lugar.',
-    choose_t:'¿Cómo quieres empezar?', have_acc:'¿Ya tienes cuenta?', no_acc:'¿No tienes cuenta?', login:'Iniciar sesión', signup:'Crear cuenta',
+    have_acc:'¿Ya tienes cuenta?', login:'Iniciar sesión', signup:'Crear cuenta',
     login_t:'Inicia sesión', signup_t:'Crea tu cuenta', signup_s:'Te mandaremos un código para confirmar tu correo.', signup_s0:'Con tu correo basta para empezar.',
     email:'Correo electrónico', pw:'Contraseña', forgot:'¿Olvidaste tu contraseña?', show:'Ver', hide:'Ocultar',
-    ck_t:'Usamos cookies', ck_s:'Las usamos para que VendoPlus funcione, recordar tu sesión y mejorar tu experiencia. Al aceptar, también aceptas los {t} y el tratamiento de tus datos.', ck_terms:'términos y condiciones', ck_ok:'Aceptar',
+    reg_t:'Registra tu restaurante', reg_s:'Te mandaremos un código para confirmar tu correo.', dir_ph:'Dirección del restaurante', dir_gps:'Usar mi ubicación', dir_err:'No pudimos ver tu ubicación. Escríbela.', terms_a:'Acepto los {t} y autorizo a VendoPlus a tratar mis datos personales.', terms_l:'términos y condiciones', reg_btn:'Registrar restaurante',
     send_code:'Enviar código', continue:'Continuar', verify:'Verificar',
     otp_t:'Revisa tu correo', otp_s:'Escribe el código de {n} dígitos que enviamos a', spam:'¿No lo ves? Revisa Spam o Promociones.',
     demo:'Versión de prueba. Tu código es', resend_in:'Puedes pedir otro código en {s} s', resend_q:'¿No te llegó?', resend:'Enviar de nuevo', other_email:'Usar otro correo',
     forgot_t:'Recupera tu contraseña', forgot_s1:'Te mandaremos un código a tu correo.', forgot_s2:'Escribe el código que enviamos a {e} y tu contraseña nueva.',
     code:'Código', newpw:'Contraseña nueva', change_pw:'Cambiar contraseña',
-    name_ph:'Tu nombre', biz_ph:'Nombre de tu restaurante', datos_t:'Completa tus datos', datos_s:'Con esto preparamos tu cuenta.', pw2:'Confirmar contraseña', pw_min:'Mínimo 8 caracteres.', pw_nomatch:'Las contraseñas no coinciden.', intro_t:'Ahora, unas breves preguntas sobre tu restaurante', intro_s:'Nos ayudan a preparar VendoPlus a tu medida. Solo te tomará un minuto.', intro_b:'Empezar', q_of:'Pregunta {a} de {b}', q_venta_t:'¿Cómo vendes?', q_venta_s:'Elige todas las que apliquen.', v_local:'En el local', v_local_s:'Tus clientes comen ahí', v_llevar:'Para llevar', v_llevar_s:'Pasan a recoger', v_domicilio:'A domicilio', v_domicilio_s:'Lo llevas hasta su casa', v_ghost:'Cocina fantasma', v_ghost_s:'Solo pedidos en línea', q_cocina_t:'¿Qué tipo de comida vendes?', c_mexicana:'Mexicana', c_tacos:'Tacos y antojitos', c_hamb:'Hamburguesas y alitas', c_pizza:'Pizza e italiana', c_cafe:'Café y postres', c_mariscos:'Mariscos', c_sushi:'Sushi y asiática', c_otro:'Otra', q_mesas_t:'¿Cuántas mesas tienes?', m_0:'Ninguna', m_1:'1 a 5', m_2:'6 a 15', m_3:'Más de 15', team_t:'¿Cuántas personas trabajan contigo?', team_1:'Solo yo', team_2:'2 a 5', team_3:'6 a 15', team_4:'Más de 15', q_edad_t:'¿Cuánto tiempo tiene tu restaurante?', e_0:'Estoy por abrir', e_1:'Menos de 1 año', e_2:'1 a 3 años', e_3:'Más de 3 años', listo_t:'¡Todo listo, {n}!', listo_s:'Ya tenemos lo necesario para preparar {b}. Crea tu cuenta y empieza a vender.', rs_mesas:'Mesas', rs_team:'Equipo', country_t:'Elige tu país', search:'Buscar país' },
+    name_ph:'Tu nombre', biz_ph:'Nombre de tu restaurante', datos_t:'Completa tus datos', datos_s:'Con esto preparamos tu cuenta.', pw2:'Confirmar contraseña', pw_min:'Mínimo 8 caracteres.', pw_nomatch:'Las contraseñas no coinciden.', intro_t:'Ahora, unas breves preguntas sobre tu restaurante', intro_s:'Nos ayudan a preparar VendoPlus a tu medida. Solo te tomará un minuto.', intro_b:'Empezar', q_of:'Pregunta {a} de {b}', q_venta_t:'¿Cómo vendes?', q_venta_s:'Elige todas las que apliquen.', v_local:'En el local', v_local_s:'Tus clientes comen ahí', v_llevar:'Para llevar', v_llevar_s:'Pasan a recoger', v_domicilio:'A domicilio', v_domicilio_s:'Lo llevas hasta su casa', v_ghost:'Cocina fantasma', v_ghost_s:'Solo pedidos en línea', q_cocina_t:'¿Qué tipo de comida vendes?', c_mexicana:'Mexicana', c_tacos:'Tacos y antojitos', c_hamb:'Hamburguesas y alitas', c_pizza:'Pizza e italiana', c_cafe:'Café y postres', c_mariscos:'Mariscos', c_sushi:'Sushi y asiática', c_otro:'Otra', q_mesas_t:'¿Cuántas mesas tienes?', m_0:'Ninguna', m_1:'1 a 5', m_2:'6 a 15', m_3:'Más de 15', team_t:'¿Cuántas personas trabajan contigo?', team_1:'Solo yo', team_2:'2 a 5', team_3:'6 a 15', team_4:'Más de 15', q_edad_t:'¿Cuánto tiempo tiene tu restaurante?', e_0:'Estoy por abrir', e_1:'Menos de 1 año', e_2:'1 a 3 años', e_3:'Más de 3 años', listo_t:'¡Todo listo, {n}!', listo_s:'Ya tenemos lo necesario. Crea tu cuenta y empieza a vender.', rs_mesas:'Mesas', rs_team:'Equipo', country_t:'Elige tu país', search:'Buscar país' },
   en:{ back:'Back', start:'Get started', welcome_t:'Run and sell your business, the easy way', welcome_s:'Manage your sales, inventory and orders from one place.',
-    choose_t:'How do you want to start?', have_acc:'Already have an account?', no_acc:'Don’t have an account?', login:'Log in', signup:'Create account',
+    have_acc:'Already have an account?', login:'Log in', signup:'Create account',
     login_t:'Log in', signup_t:'Create your account', signup_s:'We’ll send you a code to confirm your email.', signup_s0:'Your email is all you need to start.',
     email:'Email', pw:'Password', forgot:'Forgot your password?', show:'Show', hide:'Hide',
-    ck_t:'We use cookies', ck_s:'We use them to make VendoPlus work, remember your session and improve your experience. By accepting, you also accept the {t} and the processing of your data.', ck_terms:'terms and conditions', ck_ok:'Accept',
+    reg_t:'Register your restaurant', reg_s:'We’ll send you a code to confirm your email.', dir_ph:'Restaurant address', dir_gps:'Use my location', dir_err:'We couldn’t get your location. Please type it.', terms_a:'I accept the {t} and authorize VendoPlus to process my personal data.', terms_l:'terms and conditions', reg_btn:'Register restaurant',
     send_code:'Send code', continue:'Continue', verify:'Verify',
     otp_t:'Check your email', otp_s:'Enter the {n}-digit code we sent to', spam:'Can’t find it? Check Spam or Promotions.',
     demo:'Test version. Your code is', resend_in:'You can request another code in {s} s', resend_q:'Didn’t get it?', resend:'Send again', other_email:'Use another email',
     forgot_t:'Reset your password', forgot_s1:'We’ll send a code to your email.', forgot_s2:'Enter the code we sent to {e} and your new password.',
     code:'Code', newpw:'New password', change_pw:'Change password',
-    name_ph:'Your name', biz_ph:'Your restaurant’s name', datos_t:'Complete your details', datos_s:'We’ll use this to set up your account.', pw2:'Confirm password', pw_min:'At least 8 characters.', pw_nomatch:'Passwords don’t match.', intro_t:'Now, a few quick questions about your restaurant', intro_s:'They help us set up VendoPlus for you. It only takes a minute.', intro_b:'Start', q_of:'Question {a} of {b}', q_venta_t:'How do you sell?', q_venta_s:'Choose all that apply.', v_local:'Dine-in', v_local_s:'Guests eat on site', v_llevar:'Takeout', v_llevar_s:'They pick it up', v_domicilio:'Delivery', v_domicilio_s:'You take it to their door', v_ghost:'Ghost kitchen', v_ghost_s:'Online orders only', q_cocina_t:'What kind of food do you sell?', c_mexicana:'Mexican', c_tacos:'Tacos & street food', c_hamb:'Burgers & wings', c_pizza:'Pizza & Italian', c_cafe:'Coffee & desserts', c_mariscos:'Seafood', c_sushi:'Sushi & Asian', c_otro:'Other', q_mesas_t:'How many tables do you have?', m_0:'None', m_1:'1 to 5', m_2:'6 to 15', m_3:'More than 15', team_t:'How many people work with you?', team_1:'Just me', team_2:'2 to 5', team_3:'6 to 15', team_4:'More than 15', q_edad_t:'How long has your restaurant been open?', e_0:'About to open', e_1:'Less than 1 year', e_2:'1 to 3 years', e_3:'More than 3 years', listo_t:'All set, {n}!', listo_s:'We have everything we need to set up {b}. Create your account and start selling.', rs_mesas:'Tables', rs_team:'Team', country_t:'Choose your country', search:'Search country' },
+    name_ph:'Your name', biz_ph:'Your restaurant’s name', datos_t:'Complete your details', datos_s:'We’ll use this to set up your account.', pw2:'Confirm password', pw_min:'At least 8 characters.', pw_nomatch:'Passwords don’t match.', intro_t:'Now, a few quick questions about your restaurant', intro_s:'They help us set up VendoPlus for you. It only takes a minute.', intro_b:'Start', q_of:'Question {a} of {b}', q_venta_t:'How do you sell?', q_venta_s:'Choose all that apply.', v_local:'Dine-in', v_local_s:'Guests eat on site', v_llevar:'Takeout', v_llevar_s:'They pick it up', v_domicilio:'Delivery', v_domicilio_s:'You take it to their door', v_ghost:'Ghost kitchen', v_ghost_s:'Online orders only', q_cocina_t:'What kind of food do you sell?', c_mexicana:'Mexican', c_tacos:'Tacos & street food', c_hamb:'Burgers & wings', c_pizza:'Pizza & Italian', c_cafe:'Coffee & desserts', c_mariscos:'Seafood', c_sushi:'Sushi & Asian', c_otro:'Other', q_mesas_t:'How many tables do you have?', m_0:'None', m_1:'1 to 5', m_2:'6 to 15', m_3:'More than 15', team_t:'How many people work with you?', team_1:'Just me', team_2:'2 to 5', team_3:'6 to 15', team_4:'More than 15', q_edad_t:'How long has your restaurant been open?', e_0:'About to open', e_1:'Less than 1 year', e_2:'1 to 3 years', e_3:'More than 3 years', listo_t:'All set, {n}!', listo_s:'We have everything we need. Create your account and start selling.', rs_mesas:'Tables', rs_team:'Team', country_t:'Choose your country', search:'Search country' },
   pt:{ back:'Voltar', start:'Começar', welcome_t:'Gerencie e venda no seu negócio, mais fácil', welcome_s:'Controle suas vendas, estoque e pedidos em um só lugar.',
-    choose_t:'Como você quer começar?', have_acc:'Já tem conta?', no_acc:'Não tem conta?', login:'Entrar', signup:'Criar conta',
+    have_acc:'Já tem conta?', login:'Entrar', signup:'Criar conta',
     login_t:'Entrar', signup_t:'Crie sua conta', signup_s:'Vamos enviar um código para confirmar seu e-mail.', signup_s0:'Basta seu e-mail para começar.',
     email:'E-mail', pw:'Senha', forgot:'Esqueceu sua senha?', show:'Ver', hide:'Ocultar',
-    ck_t:'Usamos cookies', ck_s:'Usamos cookies para o VendoPlus funcionar, lembrar sua sessão e melhorar sua experiência. Ao aceitar, você também aceita os {t} e o tratamento dos seus dados.', ck_terms:'termos e condições', ck_ok:'Aceitar',
+    reg_t:'Cadastre seu restaurante', reg_s:'Vamos enviar um código para confirmar seu e-mail.', dir_ph:'Endereço do restaurante', dir_gps:'Usar minha localização', dir_err:'Não conseguimos ver sua localização. Digite-a.', terms_a:'Aceito os {t} e autorizo o VendoPlus a tratar meus dados pessoais.', terms_l:'termos e condições', reg_btn:'Cadastrar restaurante',
     send_code:'Enviar código', continue:'Continuar', verify:'Verificar',
     otp_t:'Confira seu e-mail', otp_s:'Digite o código de {n} dígitos que enviamos para', spam:'Não encontrou? Veja Spam ou Promoções.',
     demo:'Versão de teste. Seu código é', resend_in:'Você pode pedir outro código em {s} s', resend_q:'Não chegou?', resend:'Enviar de novo', other_email:'Usar outro e-mail',
     forgot_t:'Recupere sua senha', forgot_s1:'Vamos enviar um código para seu e-mail.', forgot_s2:'Digite o código que enviamos para {e} e sua nova senha.',
     code:'Código', newpw:'Nova senha', change_pw:'Trocar senha',
-    name_ph:'Seu nome', biz_ph:'Nome do seu restaurante', datos_t:'Complete seus dados', datos_s:'Com isso preparamos sua conta.', pw2:'Confirmar senha', pw_min:'Mínimo de 8 caracteres.', pw_nomatch:'As senhas não coincidem.', intro_t:'Agora, algumas perguntas rápidas sobre seu restaurante', intro_s:'Elas nos ajudam a preparar o VendoPlus do seu jeito. Leva só um minuto.', intro_b:'Começar', q_of:'Pergunta {a} de {b}', q_venta_t:'Como você vende?', q_venta_s:'Escolha todas as que se aplicam.', v_local:'No local', v_local_s:'Os clientes comem ali', v_llevar:'Para viagem', v_llevar_s:'Eles passam para buscar', v_domicilio:'Delivery', v_domicilio_s:'Você leva até a casa deles', v_ghost:'Dark kitchen', v_ghost_s:'Só pedidos online', q_cocina_t:'Que tipo de comida você vende?', c_mexicana:'Mexicana', c_tacos:'Tacos e salgados', c_hamb:'Hambúrgueres e asinhas', c_pizza:'Pizza e italiana', c_cafe:'Café e sobremesas', c_mariscos:'Frutos do mar', c_sushi:'Sushi e asiática', c_otro:'Outra', q_mesas_t:'Quantas mesas você tem?', m_0:'Nenhuma', m_1:'1 a 5', m_2:'6 a 15', m_3:'Mais de 15', team_t:'Quantas pessoas trabalham com você?', team_1:'Só eu', team_2:'2 a 5', team_3:'6 a 15', team_4:'Mais de 15', q_edad_t:'Há quanto tempo seu restaurante existe?', e_0:'Vou abrir em breve', e_1:'Menos de 1 ano', e_2:'1 a 3 anos', e_3:'Mais de 3 anos', listo_t:'Tudo pronto, {n}!', listo_s:'Já temos o necessário para preparar {b}. Crie sua conta e comece a vender.', rs_mesas:'Mesas', rs_team:'Equipe', country_t:'Escolha seu país', search:'Buscar país' },
+    name_ph:'Seu nome', biz_ph:'Nome do seu restaurante', datos_t:'Complete seus dados', datos_s:'Com isso preparamos sua conta.', pw2:'Confirmar senha', pw_min:'Mínimo de 8 caracteres.', pw_nomatch:'As senhas não coincidem.', intro_t:'Agora, algumas perguntas rápidas sobre seu restaurante', intro_s:'Elas nos ajudam a preparar o VendoPlus do seu jeito. Leva só um minuto.', intro_b:'Começar', q_of:'Pergunta {a} de {b}', q_venta_t:'Como você vende?', q_venta_s:'Escolha todas as que se aplicam.', v_local:'No local', v_local_s:'Os clientes comem ali', v_llevar:'Para viagem', v_llevar_s:'Eles passam para buscar', v_domicilio:'Delivery', v_domicilio_s:'Você leva até a casa deles', v_ghost:'Dark kitchen', v_ghost_s:'Só pedidos online', q_cocina_t:'Que tipo de comida você vende?', c_mexicana:'Mexicana', c_tacos:'Tacos e salgados', c_hamb:'Hambúrgueres e asinhas', c_pizza:'Pizza e italiana', c_cafe:'Café e sobremesas', c_mariscos:'Frutos do mar', c_sushi:'Sushi e asiática', c_otro:'Outra', q_mesas_t:'Quantas mesas você tem?', m_0:'Nenhuma', m_1:'1 a 5', m_2:'6 a 15', m_3:'Mais de 15', team_t:'Quantas pessoas trabalham com você?', team_1:'Só eu', team_2:'2 a 5', team_3:'6 a 15', team_4:'Mais de 15', q_edad_t:'Há quanto tempo seu restaurante existe?', e_0:'Vou abrir em breve', e_1:'Menos de 1 ano', e_2:'1 a 3 anos', e_3:'Mais de 3 anos', listo_t:'Tudo pronto, {n}!', listo_s:'Já temos o necessário. Crie sua conta e comece a vender.', rs_mesas:'Mesas', rs_team:'Equipe', country_t:'Escolha seu país', search:'Buscar país' },
   fr:{ back:'Retour', start:'Commencer', welcome_t:'Gérez et vendez dans votre commerce, plus facilement', welcome_s:'Suivez vos ventes, votre stock et vos commandes au même endroit.',
-    choose_t:'Comment voulez-vous commencer ?', have_acc:'Vous avez déjà un compte ?', no_acc:'Pas encore de compte ?', login:'Se connecter', signup:'Créer un compte',
+    have_acc:'Vous avez déjà un compte ?', login:'Se connecter', signup:'Créer un compte',
     login_t:'Connexion', signup_t:'Créez votre compte', signup_s:'Nous vous enverrons un code pour confirmer votre e-mail.', signup_s0:'Votre e-mail suffit pour commencer.',
     email:'E-mail', pw:'Mot de passe', forgot:'Mot de passe oublié ?', show:'Voir', hide:'Masquer',
-    ck_t:'Nous utilisons des cookies', ck_s:'Ils permettent à VendoPlus de fonctionner, de mémoriser votre session et d’améliorer votre expérience. En acceptant, vous acceptez aussi les {t} et le traitement de vos données.', ck_terms:'conditions générales', ck_ok:'Accepter',
+    reg_t:'Inscrivez votre restaurant', reg_s:'Nous vous enverrons un code pour confirmer votre e-mail.', dir_ph:'Adresse du restaurant', dir_gps:'Utiliser ma position', dir_err:'Impossible d’obtenir votre position. Saisissez-la.', terms_a:'J’accepte les {t} et j’autorise VendoPlus à traiter mes données personnelles.', terms_l:'conditions générales', reg_btn:'Inscrire mon restaurant',
     send_code:'Envoyer le code', continue:'Continuer', verify:'Vérifier',
     otp_t:'Vérifiez votre e-mail', otp_s:'Saisissez le code à {n} chiffres envoyé à', spam:'Vous ne le voyez pas ? Regardez dans Spam ou Promotions.',
     demo:'Version d’essai. Votre code est', resend_in:'Vous pourrez demander un autre code dans {s} s', resend_q:'Rien reçu ?', resend:'Renvoyer', other_email:'Utiliser un autre e-mail',
     forgot_t:'Récupérez votre mot de passe', forgot_s1:'Nous vous enverrons un code par e-mail.', forgot_s2:'Saisissez le code envoyé à {e} et votre nouveau mot de passe.',
     code:'Code', newpw:'Nouveau mot de passe', change_pw:'Changer le mot de passe',
-    name_ph:'Votre nom', biz_ph:'Nom de votre restaurant', datos_t:'Complétez vos informations', datos_s:'Cela nous permet de préparer votre compte.', pw2:'Confirmer le mot de passe', pw_min:'Au moins 8 caractères.', pw_nomatch:'Les mots de passe ne correspondent pas.', intro_t:'Maintenant, quelques questions rapides sur votre restaurant', intro_s:'Elles nous aident à adapter VendoPlus pour vous. Cela ne prend qu’une minute.', intro_b:'Commencer', q_of:'Question {a} sur {b}', q_venta_t:'Comment vendez-vous ?', q_venta_s:'Choisissez toutes les réponses qui s’appliquent.', v_local:'Sur place', v_local_s:'Les clients mangent sur place', v_llevar:'À emporter', v_llevar_s:'Ils passent récupérer', v_domicilio:'Livraison', v_domicilio_s:'Vous livrez chez eux', v_ghost:'Cuisine fantôme', v_ghost_s:'Commandes en ligne uniquement', q_cocina_t:'Quel type de cuisine vendez-vous ?', c_mexicana:'Mexicaine', c_tacos:'Tacos et street food', c_hamb:'Burgers et ailes', c_pizza:'Pizza et italienne', c_cafe:'Café et desserts', c_mariscos:'Fruits de mer', c_sushi:'Sushi et asiatique', c_otro:'Autre', q_mesas_t:'Combien de tables avez-vous ?', m_0:'Aucune', m_1:'1 à 5', m_2:'6 à 15', m_3:'Plus de 15', team_t:'Combien de personnes travaillent avec vous ?', team_1:'Moi seul(e)', team_2:'2 à 5', team_3:'6 à 15', team_4:'Plus de 15', q_edad_t:'Depuis combien de temps votre restaurant existe-t-il ?', e_0:'Ouverture prochaine', e_1:'Moins d’1 an', e_2:'1 à 3 ans', e_3:'Plus de 3 ans', listo_t:'Tout est prêt, {n} !', listo_s:'Nous avons tout pour préparer {b}. Créez votre compte et commencez à vendre.', rs_mesas:'Tables', rs_team:'Équipe', country_t:'Choisissez votre pays', search:'Rechercher un pays' },
+    name_ph:'Votre nom', biz_ph:'Nom de votre restaurant', datos_t:'Complétez vos informations', datos_s:'Cela nous permet de préparer votre compte.', pw2:'Confirmer le mot de passe', pw_min:'Au moins 8 caractères.', pw_nomatch:'Les mots de passe ne correspondent pas.', intro_t:'Maintenant, quelques questions rapides sur votre restaurant', intro_s:'Elles nous aident à adapter VendoPlus pour vous. Cela ne prend qu’une minute.', intro_b:'Commencer', q_of:'Question {a} sur {b}', q_venta_t:'Comment vendez-vous ?', q_venta_s:'Choisissez toutes les réponses qui s’appliquent.', v_local:'Sur place', v_local_s:'Les clients mangent sur place', v_llevar:'À emporter', v_llevar_s:'Ils passent récupérer', v_domicilio:'Livraison', v_domicilio_s:'Vous livrez chez eux', v_ghost:'Cuisine fantôme', v_ghost_s:'Commandes en ligne uniquement', q_cocina_t:'Quel type de cuisine vendez-vous ?', c_mexicana:'Mexicaine', c_tacos:'Tacos et street food', c_hamb:'Burgers et ailes', c_pizza:'Pizza et italienne', c_cafe:'Café et desserts', c_mariscos:'Fruits de mer', c_sushi:'Sushi et asiatique', c_otro:'Autre', q_mesas_t:'Combien de tables avez-vous ?', m_0:'Aucune', m_1:'1 à 5', m_2:'6 à 15', m_3:'Plus de 15', team_t:'Combien de personnes travaillent avec vous ?', team_1:'Moi seul(e)', team_2:'2 à 5', team_3:'6 à 15', team_4:'Plus de 15', q_edad_t:'Depuis combien de temps votre restaurant existe-t-il ?', e_0:'Ouverture prochaine', e_1:'Moins d’1 an', e_2:'1 à 3 ans', e_3:'Plus de 3 ans', listo_t:'Tout est prêt, {n} !', listo_s:'Nous avons tout ce qu’il faut. Créez votre compte et commencez à vendre.', rs_mesas:'Tables', rs_team:'Équipe', country_t:'Choisissez votre pays', search:'Rechercher un pays' },
   de:{ back:'Zurück', start:'Loslegen', welcome_t:'Verwalte und verkaufe in deinem Geschäft, ganz einfach', welcome_s:'Behalte Verkäufe, Bestand und Bestellungen an einem Ort im Blick.',
-    choose_t:'Wie möchtest du starten?', have_acc:'Schon ein Konto?', no_acc:'Noch kein Konto?', login:'Anmelden', signup:'Konto erstellen',
+    have_acc:'Schon ein Konto?', login:'Anmelden', signup:'Konto erstellen',
     login_t:'Anmelden', signup_t:'Erstelle dein Konto', signup_s:'Wir senden dir einen Code, um deine E-Mail zu bestätigen.', signup_s0:'Deine E-Mail reicht für den Start.',
     email:'E-Mail', pw:'Passwort', forgot:'Passwort vergessen?', show:'Zeigen', hide:'Verbergen',
-    ck_t:'Wir verwenden Cookies', ck_s:'Damit VendoPlus funktioniert, deine Sitzung gespeichert bleibt und wir dein Erlebnis verbessern können. Mit dem Akzeptieren stimmst du auch den {t} und der Verarbeitung deiner Daten zu.', ck_terms:'AGB', ck_ok:'Akzeptieren',
+    reg_t:'Registriere dein Restaurant', reg_s:'Wir senden dir einen Code, um deine E-Mail zu bestätigen.', dir_ph:'Adresse des Restaurants', dir_gps:'Meinen Standort verwenden', dir_err:'Wir konnten deinen Standort nicht ermitteln. Bitte gib ihn ein.', terms_a:'Ich akzeptiere die {t} und erlaube VendoPlus, meine personenbezogenen Daten zu verarbeiten.', terms_l:'AGB', reg_btn:'Restaurant registrieren',
     send_code:'Code senden', continue:'Weiter', verify:'Bestätigen',
     otp_t:'Prüfe deine E-Mail', otp_s:'Gib den {n}-stelligen Code ein, den wir gesendet haben an', spam:'Nicht gefunden? Schau in Spam oder Werbung nach.',
     demo:'Testversion. Dein Code ist', resend_in:'Neuen Code anfordern in {s} s', resend_q:'Nicht angekommen?', resend:'Erneut senden', other_email:'Andere E-Mail verwenden',
     forgot_t:'Passwort zurücksetzen', forgot_s1:'Wir senden dir einen Code per E-Mail.', forgot_s2:'Gib den an {e} gesendeten Code und dein neues Passwort ein.',
     code:'Code', newpw:'Neues Passwort', change_pw:'Passwort ändern',
-    name_ph:'Dein Name', biz_ph:'Name deines Restaurants', datos_t:'Vervollständige deine Daten', datos_s:'Damit richten wir dein Konto ein.', pw2:'Passwort bestätigen', pw_min:'Mindestens 8 Zeichen.', pw_nomatch:'Die Passwörter stimmen nicht überein.', intro_t:'Jetzt ein paar kurze Fragen zu deinem Restaurant', intro_s:'So richten wir VendoPlus passend für dich ein. Dauert nur eine Minute.', intro_b:'Los geht’s', q_of:'Frage {a} von {b}', q_venta_t:'Wie verkaufst du?', q_venta_s:'Wähle alles Zutreffende.', v_local:'Vor Ort', v_local_s:'Gäste essen bei dir', v_llevar:'Zum Mitnehmen', v_llevar_s:'Sie holen es ab', v_domicilio:'Lieferung', v_domicilio_s:'Du bringst es nach Hause', v_ghost:'Ghost Kitchen', v_ghost_s:'Nur Online-Bestellungen', q_cocina_t:'Welche Küche bietest du an?', c_mexicana:'Mexikanisch', c_tacos:'Tacos & Streetfood', c_hamb:'Burger & Wings', c_pizza:'Pizza & Italienisch', c_cafe:'Kaffee & Desserts', c_mariscos:'Meeresfrüchte', c_sushi:'Sushi & Asiatisch', c_otro:'Andere', q_mesas_t:'Wie viele Tische hast du?', m_0:'Keine', m_1:'1 bis 5', m_2:'6 bis 15', m_3:'Mehr als 15', team_t:'Wie viele Personen arbeiten mit dir?', team_1:'Nur ich', team_2:'2 bis 5', team_3:'6 bis 15', team_4:'Mehr als 15', q_edad_t:'Wie lange gibt es dein Restaurant schon?', e_0:'Eröffnet bald', e_1:'Weniger als 1 Jahr', e_2:'1 bis 3 Jahre', e_3:'Mehr als 3 Jahre', listo_t:'Alles bereit, {n}!', listo_s:'Wir haben alles, um {b} einzurichten. Erstelle dein Konto und leg los.', rs_mesas:'Tische', rs_team:'Team', country_t:'Wähle dein Land', search:'Land suchen' },
+    name_ph:'Dein Name', biz_ph:'Name deines Restaurants', datos_t:'Vervollständige deine Daten', datos_s:'Damit richten wir dein Konto ein.', pw2:'Passwort bestätigen', pw_min:'Mindestens 8 Zeichen.', pw_nomatch:'Die Passwörter stimmen nicht überein.', intro_t:'Jetzt ein paar kurze Fragen zu deinem Restaurant', intro_s:'So richten wir VendoPlus passend für dich ein. Dauert nur eine Minute.', intro_b:'Los geht’s', q_of:'Frage {a} von {b}', q_venta_t:'Wie verkaufst du?', q_venta_s:'Wähle alles Zutreffende.', v_local:'Vor Ort', v_local_s:'Gäste essen bei dir', v_llevar:'Zum Mitnehmen', v_llevar_s:'Sie holen es ab', v_domicilio:'Lieferung', v_domicilio_s:'Du bringst es nach Hause', v_ghost:'Ghost Kitchen', v_ghost_s:'Nur Online-Bestellungen', q_cocina_t:'Welche Küche bietest du an?', c_mexicana:'Mexikanisch', c_tacos:'Tacos & Streetfood', c_hamb:'Burger & Wings', c_pizza:'Pizza & Italienisch', c_cafe:'Kaffee & Desserts', c_mariscos:'Meeresfrüchte', c_sushi:'Sushi & Asiatisch', c_otro:'Andere', q_mesas_t:'Wie viele Tische hast du?', m_0:'Keine', m_1:'1 bis 5', m_2:'6 bis 15', m_3:'Mehr als 15', team_t:'Wie viele Personen arbeiten mit dir?', team_1:'Nur ich', team_2:'2 bis 5', team_3:'6 bis 15', team_4:'Mehr als 15', q_edad_t:'Wie lange gibt es dein Restaurant schon?', e_0:'Eröffnet bald', e_1:'Weniger als 1 Jahr', e_2:'1 bis 3 Jahre', e_3:'Mehr als 3 Jahre', listo_t:'Alles bereit, {n}!', listo_s:'Wir haben alles, was wir brauchen. Erstelle dein Konto und leg los.', rs_mesas:'Tische', rs_team:'Team', country_t:'Wähle dein Land', search:'Land suchen' },
   it:{ back:'Indietro', start:'Inizia', welcome_t:'Gestisci e vendi nella tua attività, più facilmente', welcome_s:'Controlla vendite, magazzino e ordini da un unico posto.',
-    choose_t:'Come vuoi iniziare?', have_acc:'Hai già un account?', no_acc:'Non hai un account?', login:'Accedi', signup:'Crea account',
+    have_acc:'Hai già un account?', login:'Accedi', signup:'Crea account',
     login_t:'Accedi', signup_t:'Crea il tuo account', signup_s:'Ti invieremo un codice per confermare la tua e-mail.', signup_s0:'Basta la tua e-mail per iniziare.',
     email:'E-mail', pw:'Password', forgot:'Password dimenticata?', show:'Mostra', hide:'Nascondi',
-    ck_t:'Usiamo i cookie', ck_s:'Servono a far funzionare VendoPlus, ricordare la tua sessione e migliorare la tua esperienza. Accettando, accetti anche i {t} e il trattamento dei tuoi dati.', ck_terms:'termini e condizioni', ck_ok:'Accetta',
+    reg_t:'Registra il tuo ristorante', reg_s:'Ti invieremo un codice per confermare la tua e-mail.', dir_ph:'Indirizzo del ristorante', dir_gps:'Usa la mia posizione', dir_err:'Non riusciamo a vedere la tua posizione. Scrivila.', terms_a:'Accetto i {t} e autorizzo VendoPlus a trattare i miei dati personali.', terms_l:'termini e condizioni', reg_btn:'Registra ristorante',
     send_code:'Invia codice', continue:'Continua', verify:'Verifica',
     otp_t:'Controlla la tua e-mail', otp_s:'Inserisci il codice di {n} cifre inviato a', spam:'Non lo trovi? Controlla Spam o Promozioni.',
     demo:'Versione di prova. Il tuo codice è', resend_in:'Puoi chiedere un altro codice tra {s} s', resend_q:'Non è arrivato?', resend:'Invia di nuovo', other_email:'Usa un’altra e-mail',
     forgot_t:'Recupera la password', forgot_s1:'Ti invieremo un codice via e-mail.', forgot_s2:'Inserisci il codice inviato a {e} e la nuova password.',
     code:'Codice', newpw:'Nuova password', change_pw:'Cambia password',
-    name_ph:'Il tuo nome', biz_ph:'Nome del tuo ristorante', datos_t:'Completa i tuoi dati', datos_s:'Ci servono per preparare il tuo account.', pw2:'Conferma password', pw_min:'Almeno 8 caratteri.', pw_nomatch:'Le password non coincidono.', intro_t:'Ora, qualche breve domanda sul tuo ristorante', intro_s:'Ci aiutano a preparare VendoPlus su misura per te. Ci vuole solo un minuto.', intro_b:'Inizia', q_of:'Domanda {a} di {b}', q_venta_t:'Come vendi?', q_venta_s:'Scegli tutte quelle che valgono.', v_local:'Al tavolo', v_local_s:'I clienti mangiano da te', v_llevar:'Da asporto', v_llevar_s:'Passano a ritirare', v_domicilio:'A domicilio', v_domicilio_s:'Lo porti a casa loro', v_ghost:'Ghost kitchen', v_ghost_s:'Solo ordini online', q_cocina_t:'Che tipo di cucina offri?', c_mexicana:'Messicana', c_tacos:'Tacos e street food', c_hamb:'Hamburger e alette', c_pizza:'Pizza e italiana', c_cafe:'Caffè e dolci', c_mariscos:'Pesce', c_sushi:'Sushi e asiatica', c_otro:'Altro', q_mesas_t:'Quanti tavoli hai?', m_0:'Nessuno', m_1:'Da 1 a 5', m_2:'Da 6 a 15', m_3:'Più di 15', team_t:'Quante persone lavorano con te?', team_1:'Solo io', team_2:'Da 2 a 5', team_3:'Da 6 a 15', team_4:'Più di 15', q_edad_t:'Da quanto tempo esiste il tuo ristorante?', e_0:'Sto per aprire', e_1:'Meno di 1 anno', e_2:'Da 1 a 3 anni', e_3:'Più di 3 anni', listo_t:'Tutto pronto, {n}!', listo_s:'Abbiamo tutto per preparare {b}. Crea il tuo account e inizia a vendere.', rs_mesas:'Tavoli', rs_team:'Squadra', country_t:'Scegli il tuo paese', search:'Cerca paese' }
+    name_ph:'Il tuo nome', biz_ph:'Nome del tuo ristorante', datos_t:'Completa i tuoi dati', datos_s:'Ci servono per preparare il tuo account.', pw2:'Conferma password', pw_min:'Almeno 8 caratteri.', pw_nomatch:'Le password non coincidono.', intro_t:'Ora, qualche breve domanda sul tuo ristorante', intro_s:'Ci aiutano a preparare VendoPlus su misura per te. Ci vuole solo un minuto.', intro_b:'Inizia', q_of:'Domanda {a} di {b}', q_venta_t:'Come vendi?', q_venta_s:'Scegli tutte quelle che valgono.', v_local:'Al tavolo', v_local_s:'I clienti mangiano da te', v_llevar:'Da asporto', v_llevar_s:'Passano a ritirare', v_domicilio:'A domicilio', v_domicilio_s:'Lo porti a casa loro', v_ghost:'Ghost kitchen', v_ghost_s:'Solo ordini online', q_cocina_t:'Che tipo di cucina offri?', c_mexicana:'Messicana', c_tacos:'Tacos e street food', c_hamb:'Hamburger e alette', c_pizza:'Pizza e italiana', c_cafe:'Caffè e dolci', c_mariscos:'Pesce', c_sushi:'Sushi e asiatica', c_otro:'Altro', q_mesas_t:'Quanti tavoli hai?', m_0:'Nessuno', m_1:'Da 1 a 5', m_2:'Da 6 a 15', m_3:'Più di 15', team_t:'Quante persone lavorano con te?', team_1:'Solo io', team_2:'Da 2 a 5', team_3:'Da 6 a 15', team_4:'Più di 15', q_edad_t:'Da quanto tempo esiste il tuo ristorante?', e_0:'Sto per aprire', e_1:'Meno di 1 anno', e_2:'Da 1 a 3 anni', e_3:'Più di 3 anni', listo_t:'Tutto pronto, {n}!', listo_s:'Abbiamo tutto il necessario. Crea il tuo account e inizia a vendere.', rs_mesas:'Tavoli', rs_team:'Squadra', country_t:'Scegli il tuo paese', search:'Cerca paese' }
 };
 const OB_BUSY = {
   en:{ 'Entrando…':'Logging in…', 'Enviando código…':'Sending code…', 'Verificando…':'Verifying…', 'Creando…':'Creating…', 'Enviando…':'Sending…', 'Cambiando…':'Saving…' },
@@ -17710,7 +17712,7 @@ function obPaisNombre(cc){
 function obIc(d){ return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`; }
 
 /* ---------- Pantallas que usan este diseño ---------- */
-const OB_SCREENS = ['welcome','choose','signup','login','otp','forgot','datos','intro','q_venta','q_cocina','q_mesas','q_team','q_edad','listo'];
+const OB_SCREENS = ['welcome','choose','login','otp','forgot','datos','intro','q_venta','q_cocina','q_mesas','q_team','q_edad','listo'];
 let obUltima = '';
 
 function obTopHTML(back, pct, bandera){
@@ -17734,15 +17736,74 @@ function obWelcomeHTML(){
     </div>
     <div class="ob-foot"><button class="ob-btn" onclick="obComenzar(this)">${obT('start')}</button></div>`;
 }
+/* "¿Cómo quieres empezar?" ahora es el formulario del restaurante (15 dic 2026, como Rappi):
+   nombre, dirección (escrita o con la ubicación), correo, contraseña y la casilla de "autorizo".
+   "Registrar restaurante" manda el código; luego vienen las preguntas y "Crear cuenta". */
 function obChooseHTML(){
+  const r = obReg();
+  const enter = 'authFieldEnter(event)';
   return `${obTopHTML(null)}
     <div class="ob-main">
-      <h1 class="ob-h1">${obT('choose_t')}</h1>
-      <div class="ob-elige">
-        <div><span class="ob-elige-q">${obT('have_acc')}</span><button class="ob-btn" onclick="authStart('login')">${obT('login')}</button></div>
-        <div><span class="ob-elige-q">${obT('no_acc')}</span><button class="ob-btn ob-blanco" onclick="authStart('signup')">${obT('signup')}</button></div>
+      <h1 class="ob-h1">${obT('reg_t')}</h1>
+      <p class="ob-sub">${obT((AUTH_MODE.cloud || AUTH_MODE.askCode) ? 'reg_s' : 'signup_s0')}</p>
+      <div class="ob-campos">
+        ${obCampoHTML(OB_IC_RESTAURANTE, `<input id="regBiz" class="ob-in" type="text" autocomplete="organization" maxlength="60" placeholder="${escapeHtml(obT('biz_ph'))}"
+               value="${escapeHtml(r.biz)}" oninput="obReg().biz=this.value; refreshEmailBtn()" onkeydown="${enter}">`)}
+        <div class="ob-campo ob-dir"><span class="ob-campo-ic">${obIc(OB_IC_PIN)}</span>
+          <input id="regDir" class="ob-in" type="text" autocomplete="street-address" maxlength="160" placeholder="${escapeHtml(obT('dir_ph'))}"
+                 value="${escapeHtml(r.dir)}" oninput="obReg().dir=this.value; refreshEmailBtn()" onkeydown="${enter}">
+          <button type="button" class="ob-pw-ver ob-gps" onclick="obDirUbicar(this)" aria-label="${escapeHtml(obT('dir_gps'))}">${obIc(OB_IC_GPS)}</button>
+        </div>
+        ${obCampoHTML(OB_IC_CORREO, `<input id="authEmail" class="ob-in" type="email" inputmode="email" autocomplete="email"
+               autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="120" placeholder="${escapeHtml(obT('email'))}"
+               value="${escapeHtml(authState.email)}" oninput="onAuthEmailInput(this)" onkeydown="${enter}">`)}
+        ${obRegPw() ? `${obPwHTML('authPw', 'new-password', 'onPw(this)', enter, obT('pw'), OB_IC_CANDADO)}
+        <p class="ob-hint">${obT('pw_min')}</p>` : ''}
       </div>
+      <label class="ob-terms">
+        <input type="checkbox" id="regTerms" ${authState.terms ? 'checked' : ''} onchange="authState.terms=this.checked; refreshEmailBtn()">
+        <span class="ob-chk">${obIc(OB_IC_LISTO)}</span>
+        <span>${obT('terms_a', { t:`<button type="button" onclick="event.preventDefault(); openTerms()">${obT('terms_l')}</button>` })}</span>
+      </label>
+    </div>
+    <div class="ob-foot">
+      ${obBtnHTML('authEmailBtn', obT('reg_btn'), OB_IC_SIG, "authState.mode='signup'; sendCode()", obRegFormListo())}
+      <p class="ob-alt">${obT('have_acc')} <button class="ob-link" onclick="authStart('login')">${obT('login')}</button></p>
     </div>`;
+}
+/* La contraseña solo se pide si hay nube (sin nube la cuenta vive en el aparato). */
+function obRegPw(){ return !!AUTH_MODE.cloud; }
+function obRegFormListo(){
+  const r = obReg();
+  return (r.biz || '').trim().length >= 2 && (r.dir || '').trim().length >= 3 && isEmail(authState.email)
+    && (!obRegPw() || (authState.password || '').length >= 8) && !!authState.terms;
+}
+/* El icono de ubicación: toma la del celular y la escribe como dirección. */
+async function obDirUbicar(btn){
+  const r = obReg();
+  btn.classList.add('is-busy'); btn.disabled = true;
+  try{
+    const g = await mdGeolocate();
+    r.lat = g.lat; r.lng = g.lng;
+    let dir = '';
+    try{
+      const res = await conLimiteCloud(fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&lat=${g.lat}&lon=${g.lng}&accept-language=${obLang()}`), 8000);
+      const d = res.ok ? await res.json() : null, a = d && d.address;
+      if(a){
+        const calle = [a.road || a.pedestrian || a.street, a.house_number].filter(Boolean).join(' ');
+        dir = [calle, a.suburb || a.neighbourhood || a.quarter, a.city || a.town || a.village || a.municipality, a.state].filter(Boolean).join(', ');
+      }
+      if(!dir && d && d.display_name) dir = d.display_name;
+    }catch(e){}
+    r.dir = dir || `${g.lat.toFixed(6)}, ${g.lng.toFixed(6)}`;
+    const el = document.getElementById('regDir'); if(el) el.value = r.dir;
+    refreshEmailBtn();
+  }catch(e){
+    toast(obT('dir_err'), { icon:icon('alert') });
+    const el = document.getElementById('regDir'); if(el) el.focus();
+  }finally{
+    if(btn.isConnected){ btn.classList.remove('is-busy'); btn.disabled = false; }
+  }
 }
 function obPwHTML(id, autocomplete, oninput, onkeydown, ph, ic){
   return `<div class="ob-pw${ic ? ' ob-campo' : ''}">${ic ? `<span class="ob-campo-ic">${obIc(ic)}</span>` : ''}
@@ -17758,6 +17819,8 @@ const OB_IC_PERSONA = '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5a7.5 7.
 const OB_IC_RESTAURANTE = '<path d="M3 17h18M5 17a7 7 0 0 1 14 0M12 10V8M10.5 8h3M2.5 20h19"/>';
 const OB_IC_CORREO = '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.8 6.5 8.2 6.3 8.2-6.3"/>';
 const OB_IC_CANDADO = '<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>';
+const OB_IC_PIN = '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/>';
+const OB_IC_GPS = '<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>';
 const OB_IC_CANDADO_OK = '<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M9.3 15.6l1.9 1.9 3.6-3.6"/>';
 function obCampoHTML(ic, input){ return `<div class="ob-campo"><span class="ob-campo-ic">${obIc(ic)}</span>${input}</div>`; }
 function obPwVer(id, btn){
@@ -17774,7 +17837,7 @@ function obPwVer(id, btn){
    cualquier paso. Los iconos son de VendoPlus: el usuario hará los suyos. */
 function obReg(){
   const r = authState.reg || (authState.reg = {});
-  return Object.assign(r, Object.assign({ name:'', biz:'', venta:[], cocina:'', mesas:'', team:'', edad:'' }, r));
+  return Object.assign(r, Object.assign({ name:'', biz:'', dir:'', venta:[], cocina:'', mesas:'', team:'', edad:'' }, r));
 }
 const OB_PREG = {
   q_venta:{ k:'venta', multi:true, t:'q_venta_t', s:'q_venta_s', ops:[
@@ -17812,9 +17875,10 @@ const OB_IC_SIG = '<path d="M5 12h14M13 6l6 6-6 6"/>';
 const OB_IC_LISTO = '<path d="M5 12.5 10 17.5 19 7"/>';
 const OB_FLUJO = ['datos','intro','q_venta','q_cocina','q_mesas','q_team','q_edad','listo'];
 /* Si no vende en el local, no se pregunta por las mesas. */
+/* "datos" solo sale de respaldo (si entraron sin pasar por el formulario y falta el restaurante). */
 function obPasos(){
   const v = obReg().venta;
-  return OB_FLUJO.filter(s => s !== 'q_mesas' || !v.length || v.indexOf('local') >= 0);
+  return OB_FLUJO.filter(s => (s !== 'datos' || authState.regDatos) && (s !== 'q_mesas' || !v.length || v.indexOf('local') >= 0));
 }
 function obPreguntas(){ return obPasos().filter(s => OB_PREG[s]); }
 function obSig(){
@@ -17829,51 +17893,32 @@ function obBtnHTML(id, txt, ic, onclick, listo){
   return `<button class="ob-btn" id="${id}" onclick="${onclick}" ${listo ? '' : 'disabled'}><span>${txt}</span>${obIc(ic)}</button>`;
 }
 
-/* 1) Datos: nombre, restaurante, correo (ya verificado) y contraseña. */
+/* 1) Respaldo: nombre y dirección del restaurante (si llegaron sin el formulario). */
 function obConPw(){ return !!authState.regPw; }
-function obDatosListos(){
-  const r = obReg();
-  if((r.name || '').trim().length < 2 || (r.biz || '').trim().length < 2) return false;
-  if(!obConPw()) return true;
-  const pw = authState.password || '';
-  return pw.length >= 8 && pw === (authState.password2 || '');
-}
+function obDatosListos(){ return (obReg().biz || '').trim().length >= 2; }
 function obDatosHTML(){
   const r = obReg();
   const enter = "if(event.key==='Enter'){ event.preventDefault(); obDatosSig(); }";
-  const correo = authState.email || ((typeof currentUser === 'function' && currentUser()) || {}).email || '';
-  const pw = obConPw() ? `
-      <div class="ob-ro"><span class="ob-campo-ic">${obIc(OB_IC_CORREO)}</span><span class="ob-ro-t">${escapeHtml(correo)}</span></div>
-      ${obPwHTML('authPw2', 'new-password', "authState.password=this.value; obDatosBtn()", enter, obT('pw'), OB_IC_CANDADO)}
-      ${obPwHTML('authPw3', 'new-password', "authState.password2=this.value; obDatosBtn()", enter, obT('pw2'), OB_IC_CANDADO_OK)}
-      <p class="ob-hint" id="obPwHint">${obT('pw_min')}</p>` : '';
-  return `${obTopHTML(obConPw() ? 'setPwBack()' : null, null, false)}
+  return `${obTopHTML(null, null, false)}
     <div class="ob-main">
       <h1 class="ob-h1">${obT('datos_t')}</h1>
       <p class="ob-sub">${obT('datos_s')}</p>
       <div class="ob-campos">
-        ${obCampoHTML(OB_IC_PERSONA, `<input id="regName" class="ob-in" type="text" autocomplete="name" maxlength="50" placeholder="${escapeHtml(obT('name_ph'))}"
-               value="${escapeHtml(r.name)}" oninput="obReg().name=this.value; obDatosBtn()" onkeydown="${enter}">`)}
         ${obCampoHTML(OB_IC_RESTAURANTE, `<input id="regBiz" class="ob-in" type="text" autocomplete="organization" maxlength="60" placeholder="${escapeHtml(obT('biz_ph'))}"
                value="${escapeHtml(r.biz)}" oninput="obReg().biz=this.value; obDatosBtn()" onkeydown="${enter}">`)}
-        ${pw}
+        ${obCampoHTML(OB_IC_PIN, `<input id="regDir" class="ob-in" type="text" autocomplete="street-address" maxlength="160" placeholder="${escapeHtml(obT('dir_ph'))}"
+               value="${escapeHtml(r.dir)}" oninput="obReg().dir=this.value" onkeydown="${enter}">`)}
       </div>
     </div>
     <div class="ob-foot">${obBtnHTML('regBtn', obT('continue'), OB_IC_SIG, 'obDatosSig()', obDatosListos())}</div>`;
 }
-function obDatosBtn(){
-  const b = document.getElementById('regBtn'); if(b) b.disabled = !obDatosListos();
-  const h = document.getElementById('obPwHint'); if(!h) return;
-  const pw = authState.password || '', pw2 = authState.password2 || '';
-  const mal = pw2.length > 0 && pw2.length >= Math.min(pw.length, 8) && pw2 !== pw;
-  h.textContent = mal ? obT('pw_nomatch') : obT('pw_min');
-  h.classList.toggle('mal', mal);
-}
+function obDatosBtn(){ const b = document.getElementById('regBtn'); if(b) b.disabled = !obDatosListos(); }
 function obDatosSig(){ if(obDatosListos()) obSig(); }
 
 /* 2) "Ahora, unas breves preguntas…" */
 function obIntroHTML(){
-  return `${obTopHTML('obAtras()', null, false)}
+  const primero = obPasos()[0] === 'intro';
+  return `${obTopHTML(primero ? (obConPw() ? 'setPwBack()' : null) : 'obAtras()', null, false)}
     <div class="ob-main ob-center ob-intro">
       <span class="ob-medalla">${obIc(OB_IC_INTRO)}</span>
       <h1 class="ob-h1">${obT('intro_t')}</h1>
@@ -17921,6 +17966,7 @@ function obPick(s, id, el){
 /* 4) Todo listo: aquí SÍ se crea la cuenta y se guarda todo. */
 function obResumen(){
   const r = obReg(), out = [];
+  if((r.dir || '').trim()) out.push([OB_IC_PIN, r.dir.trim()]);
   const nom = (s, v) => { const o = OB_PREG[s].ops.find(x => x[0] === v); return o ? obT(o[1]) : ''; };
   if(r.venta.length) out.push([OB_PREG.q_venta.ops[0][2], r.venta.map(v => nom('q_venta', v)).join(' · ')]);
   if(r.cocina) out.push([OB_PREG.q_cocina.ops.find(o => o[0] === r.cocina)[2], nom('q_cocina', r.cocina)]);
@@ -17934,16 +17980,17 @@ function obListoHTML(){
   return `${obTopHTML('obAtras()', null, false)}
     <div class="ob-main ob-center ob-listo">
       <span class="ob-medalla ob-ok">${obIc(OB_IC_LISTO)}</span>
-      <h1 class="ob-h1">${obT('listo_t', { n:escapeHtml((r.name || '').trim().split(' ')[0]) })}</h1>
-      <p class="ob-sub">${obT('listo_s', { b:'<b>' + escapeHtml((r.biz || '').trim()) + '</b>' })}</p>
+      <h1 class="ob-h1">${obT('listo_t', { n:escapeHtml((r.biz || '').trim()) })}</h1>
+      <p class="ob-sub">${obT('listo_s')}</p>
       <ul class="ob-resumen">${obResumen()}</ul>
     </div>
     <div class="ob-foot">${obBtnHTML('regBtn', obT('signup'), OB_IC_LISTO, 'obCrearCuenta()', true)}</div>`;
 }
 function obCrearCuenta(){
-  if(!obDatosListos()){ authGo('datos'); return; }
+  if(!obDatosListos()){ authState.regDatos = true; authGo('datos'); return; }
   if(obConPw() && typeof Cloud !== 'undefined' && Cloud.ready){
     const pw = authState.password || '';
+    if(pw.length < 8){ setPwBack(); return; }
     return cloudBusy('regBtn', 'Creando…', async () => {
       const { error } = await Cloud.sb.auth.updateUser({ password:pw, data:{ vendo_pw:true } });
       if(error) return Cloud.fail('No se pudo crear tu cuenta', cloudErr(error));
@@ -17953,16 +18000,18 @@ function obCrearCuenta(){
   }
   saveRegistrationName();
 }
-function obRegCompleto(){ const r = authState.reg; return !!(r && (r.name || '').trim().length >= 2 && (r.biz || '').trim().length >= 2 && r.edad); }
+function obRegCompleto(){ const r = authState.reg; return !!(r && (r.biz || '').trim().length >= 2 && r.edad); }
 /* Guarda todo y entra al negocio. */
 function saveRegistrationName(){
   const r = obReg();
-  const name = (r.name || '').trim(), biz = (r.biz || '').trim();
-  if(name.length < 2 || biz.length < 2){ authGo('datos'); return; }
+  const biz = (r.biz || '').trim(), name = (r.name || '').trim() || biz;
+  if(biz.length < 2){ authState.regDatos = true; authGo('datos'); return; }
   const u = currentUser();
   u.name = name;
   u.country = authState.country || u.country || 'MX';
   u.business = Object.assign({ name:'', type:'', address:'', phone:'' }, u.business, { name:biz, giro:'restaurante' });
+  if((r.dir || '').trim()) u.business.address = r.dir.trim();
+  if(r.lat != null && r.lng != null) u.business.ubicacion = { lat:r.lat, lng:r.lng };
   if(r.team) u.business.team = r.team;
   u.business.preguntas = { venta:r.venta.slice(), cocina:r.cocina, mesas:r.mesas, edad:r.edad };
   AUTH.saveUser(u);
@@ -18018,7 +18067,7 @@ const OB_FONDO_H = 'img/auth-fondo-h.webp?v=1';
 const OB_INICIO_V = 'img/inicio-fondo-v.webp?v=1';
 const OB_INICIO_H = 'img/inicio-fondo-h.webp?v=1';
 function obShellHTML(s, anim){
-  const f = { welcome:obWelcomeHTML, choose:obChooseHTML, signup:authEmailHTML, login:authEmailHTML, otp:authOtpHTML,
+  const f = { welcome:obWelcomeHTML, choose:obChooseHTML, login:authEmailHTML, otp:authOtpHTML,
               forgot:() => forgotHTML(), datos:obDatosHTML, intro:obIntroHTML, listo:obListoHTML,
               q_venta:() => obPregHTML('q_venta'), q_cocina:() => obPregHTML('q_cocina'), q_mesas:() => obPregHTML('q_mesas'),
               q_team:() => obPregHTML('q_team'), q_edad:() => obPregHTML('q_edad') }[s];
@@ -18029,8 +18078,8 @@ function obShellHTML(s, anim){
   </div>`;
 }
 function obFoco(s){
-  const foco = { signup:'authEmail', login:(authState.email && isEmail(authState.email) && document.getElementById('authPw')) ? 'authPw' : 'authEmail',
-                 otp:'otp0', forgot:(authState.fstep === 2 ? 'fCode' : 'fEmail'), datos:(obReg().name ? '' : 'regName') }[s];
+  const foco = { login:(authState.email && isEmail(authState.email) && document.getElementById('authPw')) ? 'authPw' : 'authEmail',
+                 otp:'otp0', forgot:(authState.fstep === 2 ? 'fCode' : 'fEmail'), datos:(obReg().biz ? '' : 'regBiz') }[s];
   if(foco) vpFoco(document.getElementById(foco), 180);
 }
 function obRender(){
@@ -18067,9 +18116,8 @@ function obRender(){
   }
   if(s === 'welcome' && anim) obEntradaInicio(layer.querySelector('.ob'));
   obFoco(s);
-  if(s === 'signup') setTimeout(() => { if(authState.screen === 'signup') obCookiesAbrir(); }, 260);
 }
-const OB_ORDEN = ['choose','login','forgot','signup','otp'].concat(OB_FLUJO);
+const OB_ORDEN = ['choose','login','forgot','otp'].concat(OB_FLUJO);
 /* Entrada de la bienvenida: la foto aparece y se acomoda, luego sube el texto y al final el botón.
    Si todavía se ve el logo de arranque (splash), espera a que se vaya. */
 function obEntradaInicio(ob){
@@ -18255,27 +18303,23 @@ function authSideHTML(screen){
 
 function authStart(mode){
   authState.mode = mode;
-  authGo(mode === 'login' ? 'login' : 'signup');
+  authGo(mode === 'login' ? 'login' : 'choose');
 }
 
 function authEmailHTML(){
-  const isLogin = authState.mode === 'login';
   const cloud = AUTH_MODE.cloud;
-  const conCodigo = cloud || AUTH_MODE.askCode;
-  const ready = authEmailReady();
   return `${obTopHTML("authGo('choose')")}
     <div class="ob-main">
-      <h1 class="ob-h1">${obT(isLogin ? 'login_t' : 'signup_t')}</h1>
-      ${isLogin ? '' : `<p class="ob-sub">${obT(conCodigo ? 'signup_s' : 'signup_s0')}</p>`}
-      <input id="authEmail" class="ob-in" type="email" inputmode="email" autocomplete="${isLogin ? 'username' : 'email'}"
+      <h1 class="ob-h1">${obT('login_t')}</h1>
+      <input id="authEmail" class="ob-in" type="email" inputmode="email" autocomplete="username"
              autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="120" placeholder="${escapeHtml(obT('email'))}"
              value="${escapeHtml(authState.email)}" oninput="onAuthEmailInput(this)" onkeydown="authFieldEnter(event)">
-      ${isLogin && cloud ? `
+      ${cloud ? `
         <div class="ob-gap">${obPwHTML('authPw', 'current-password', 'onPw(this)', 'authFieldEnter(event)')}</div>
         <button class="ob-link ob-forgot" onclick="forgotStart()">${obT('forgot')}</button>` : ''}
     </div>
     <div class="ob-foot">
-      <button class="ob-btn" id="authEmailBtn" ${ready ? '' : 'disabled'} onclick="sendCode()">${obT(isLogin ? 'login' : (conCodigo ? 'send_code' : 'continue'))}</button>
+      <button class="ob-btn" id="authEmailBtn" ${authEmailReady() ? '' : 'disabled'} onclick="sendCode()">${obT('login')}</button>
     </div>`;
 }
 
@@ -18298,7 +18342,7 @@ function togglePw(id, btn){
 function authEmailReady(){
   const ok = isEmail(authState.email);
   if(authState.mode === 'login') return ok && (!AUTH_MODE.cloud || (authState.password || '').length > 0);
-  return ok && obCookiesOk();
+  return obRegFormListo();
 }
 function refreshEmailBtn(){
   const btn = document.getElementById('authEmailBtn');
@@ -18314,43 +18358,19 @@ function authFieldEnter(e){
   if(e.key !== 'Enter') return;
   e.preventDefault();
   if(authEmailReady()){ sendCode(); return; }
+  if(authState.mode !== 'login'){
+    const r = obReg();
+    const falta = (r.biz || '').trim().length < 2 ? 'regBiz' : (r.dir || '').trim().length < 3 ? 'regDir' : '';
+    if(falta){ const el = document.getElementById(falta); if(el) el.focus(); return; }
+  }
   if(!isEmail(authState.email)){
     const el = document.getElementById('authEmail'); if(el) el.focus();
     toast('Revisa tu correo', { subtitle:'Debe verse así: nombre@gmail.com', icon:icon('mail') });
     return;
   }
   const pw = document.getElementById('authPw');
-  if(pw && !pw.value){ pw.focus(); return; }
-  if(authState.mode !== 'login' && !obCookiesOk()) obCookiesAbrir();
+  if(pw && pw.value.length < (authState.mode === 'login' ? 1 : 8)){ pw.focus(); return; }
 }
-/* ---------- Aviso de cookies (en lugar de la casilla de términos) ----------
-   Sale al llegar a "Crea tu cuenta" hasta que lo acepten; se recuerda en el aparato. */
-const OB_IC_COOKIE = '<path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3.4-3.1A3 3 0 0 1 14.1 5.6 3 3 0 0 1 12 3Z"/><path d="M8.5 9.5h.01M8 14.5h.01M12.5 13h.01M15.5 16.5h.01" stroke-width="2.6"/>';
-function obCookiesOk(){ try{ return localStorage.getItem('vp_cookies') === '1'; }catch(e){ return true; } }
-function obCookiesAbrir(){
-  const layer = document.getElementById('authLayer');
-  if(!layer || obCookiesOk() || document.getElementById('obCookies')) return;
-  const el = document.createElement('div');
-  el.id = 'obCookies'; el.className = 'ob-pais ob-cookies';
-  el.innerHTML = `<div class="ob-pais-bg"></div>
-    <div class="ob-pais-sh" role="dialog" aria-modal="true" aria-label="${escapeHtml(obT('ck_t'))}">
-      <span class="ob-ck-ic">${obIc(OB_IC_COOKIE)}</span>
-      <b class="ob-ck-t">${obT('ck_t')}</b>
-      <p class="ob-ck-s">${obT('ck_s', { t:`<button type="button" onclick="openTerms()">${obT('ck_terms')}</button>` })}</p>
-      <button class="ob-btn" onclick="obCookiesAceptar()">${obT('ck_ok')}</button>
-    </div>`;
-  layer.appendChild(el);
-}
-function obCookiesAceptar(){
-  try{ localStorage.setItem('vp_cookies', '1'); }catch(e){}
-  refreshEmailBtn();
-  const el = document.getElementById('obCookies'); if(!el || el.classList.contains('out')) return;
-  if(typeof prefersLessMotion === 'function' && prefersLessMotion()){ el.remove(); return; }
-  el.classList.add('out');
-  setTimeout(() => el.remove(), 150);
-}
-
-
 /* ---------- Términos y condiciones / datos personales ---------- */
 function openTerms(){
   openModal(`
@@ -18419,7 +18439,8 @@ function entrarSinCodigo(){
   AUTH.saveUser(newUser(authState.country, '', email));
   AUTH.openSession();
   authState.regPw = false;
-  authGo('datos');
+  authState.regDatos = (obReg().biz || '').trim().length < 2;
+  authGo(authState.regDatos ? 'datos' : 'intro');
 }
 
 function startResendTimer(){
@@ -18461,7 +18482,7 @@ function authOtpHTML(){
 
 function authBackFromOtp(){
   clearInterval(authResendTimer);
-  authGo(authState.mode === 'login' ? 'login' : 'signup');
+  authGo(authState.mode === 'login' ? 'login' : 'choose');
 }
 
 function otpValue(){
@@ -30898,7 +30919,11 @@ const Cloud = {
     if(isNew || !AUTH.getUser()){
       AUTH.saveUser(newUser(authState.country, '', this.email || authState.email));
       if(obRegCompleto()) saveRegistrationName();               /* ya contestó todo: se guarda y entra */
-      else { authState.regPw = false; authGo('datos'); }
+      else {
+        authState.regPw = false;
+        authState.regDatos = (obReg().biz || '').trim().length < 2;
+        authGo(authState.regDatos ? 'datos' : 'intro');
+      }
     }else finishAuth(msg || '¡Bienvenido de vuelta!');
   }
 };
@@ -31067,13 +31092,13 @@ verifyCode = function(){
       authStart('login');
       return Cloud.fail('Ese correo ya tiene cuenta', 'Entra con tu contraseña o toca “¿Olvidaste tu contraseña?”');
     }
-    authState.password = ''; authState.password2 = '';
-    authState.regPw = true;                                     /* la contraseña se elige en "datos" */
-    authGo('datos');
+    authState.regPw = true;                                     /* la contraseña ya viene del formulario */
+    authState.regDatos = false;
+    authGo('intro');
   });
 };
 
-/* La contraseña del registro se elige en "datos" (obDatosHTML) y la cuenta se crea en obCrearCuenta. */
+/* La contraseña del registro se escribe en el formulario (obChooseHTML) y se pone en obCrearCuenta. */
 AUTH_SIDE.forgot = { illu:'authClave', t:'Recupera tu acceso', s:'Te mandamos un código a tu correo y eliges una contraseña nueva.' };
 async function setPwBack(){
   await Cloud.salirDeSupabase();
