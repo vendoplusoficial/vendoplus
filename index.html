@@ -18037,8 +18037,11 @@ function obRender(){
   const layer = document.getElementById('authLayer');
   const s = authState.screen;
   const menos = typeof prefersLessMotion === 'function' && prefersLessMotion();
-  const ia = OB_FLUJO.indexOf(obUltima), ib = OB_FLUJO.indexOf(s);
-  const paso = !menos && ia >= 0 && ib >= 0 && ia !== ib;
+  /* Entre pantallas con foto (todas menos la bienvenida) el cuadro blanco se queda,
+     cambia de alto suave y el contenido se desliza; la foto NO se vuelve a cargar. */
+  const ia = OB_ORDEN.indexOf(obUltima), ib = OB_ORDEN.indexOf(s);
+  const paso = !menos && ia >= 0 && ib >= 0 && ia !== ib && !!layer.querySelector('.ob-con-fondo');
+  const fondo0 = paso ? layer.querySelector('.ob-con-fondo > .ob-bg') : null;
   const caja0 = paso && layer.querySelector('.ob-box'), alto0 = caja0 ? caja0.offsetHeight : 0;
   const barra0 = paso && layer.querySelector('.ob-prog i'), ancho0 = barra0 ? barra0.style.width : '';
   const anim = !paso && s !== obUltima && !menos;
@@ -18046,6 +18049,7 @@ function obRender(){
   layer.innerHTML = obShellHTML(s, anim);
   if(paso){
     const ob = layer.querySelector('.ob'); ob.classList.add('ob-paso', ib > ia ? 'ob-f' : 'ob-b');
+    const fondo = ob.querySelector('.ob-bg'); if(fondo && fondo0) fondo.replaceWith(fondo0);
     const caja = layer.querySelector('.ob-box'), alto = caja.offsetHeight;
     if(alto0 && Math.abs(alto - alto0) > 2 && caja.animate){
       caja.style.overflow = 'hidden';
@@ -18061,8 +18065,24 @@ function obRender(){
   if(s === 'welcome'){
     try{ const im = new Image(); im.src = (window.matchMedia('(orientation: portrait)').matches ? OB_FONDO_V : OB_FONDO_H); }catch(e){}
   }
+  if(s === 'welcome' && anim) obEntradaInicio(layer.querySelector('.ob'));
   obFoco(s);
   if(s === 'signup') setTimeout(() => { if(authState.screen === 'signup') obCookiesAbrir(); }, 260);
+}
+const OB_ORDEN = ['choose','login','forgot','signup','otp'].concat(OB_FLUJO);
+/* Entrada de la bienvenida: la foto aparece y se acomoda, luego sube el texto y al final el botón.
+   Si todavía se ve el logo de arranque (splash), espera a que se vaya. */
+function obEntradaInicio(ob){
+  if(!ob || !ob.animate) return;
+  const sp = document.getElementById('splash');
+  const d = sp ? Math.max(0, Math.min(1400, 1350 - performance.now())) : 0;
+  const curva = 'cubic-bezier(.2,.8,.2,1)';
+  const img = ob.querySelector('.ob-bg img'), main = ob.querySelector('.ob-main'), foot = ob.querySelector('.ob-foot');
+  if(main) main.style.animation = 'none';
+  if(foot) foot.style.animation = 'none';
+  if(img) img.animate([{ opacity:0, transform:'scale(1.06)' }, { opacity:1, transform:'scale(1)' }], { duration:900, delay:d, easing:curva, fill:'backwards' });
+  if(main) main.animate([{ opacity:0, transform:'translateY(18px)' }, { opacity:1, transform:'translateY(0)' }], { duration:560, delay:d + 120, easing:curva, fill:'backwards' });
+  if(foot) foot.animate([{ opacity:0, transform:'translateY(18px)' }, { opacity:1, transform:'translateY(0)' }], { duration:560, delay:d + 260, easing:curva, fill:'backwards' });
 }
 /* "Comenzar": el botón crece hasta llenar la pantalla y se abre la siguiente. */
 function obComenzar(btn){

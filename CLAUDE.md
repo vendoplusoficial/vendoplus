@@ -18,6 +18,10 @@
 - **Sin casilla de términos** en "Crea tu cuenta" (lo pidió el usuario): al llegar sale una hojita **"Usamos cookies"**
   (`obCookiesAbrir`, `#obCookies`, usa `.ob-pais`; tarjeta EN MEDIO también en celular y SIN fondo gris atrás) con el link a los términos y el botón verde "Aceptar"
   (`obCookiesAceptar`, se recuerda en el aparato: `localStorage vp_cookies`). Sin aceptarla no se envía el código.
+- **Transiciones suaves en TODO el registro** (15 dic, lo pidió el usuario: "se ve tosca"): entre cualquier pantalla
+  con foto (`OB_ORDEN`: choose, login, forgot, signup, otp y el flujo) la foto NO se recarga (se reusa el mismo
+  `.ob-bg`), el cuadro blanco se queda y cambia de alto, y el contenido se desliza (`.ob-paso`). La bienvenida
+  entra con `obEntradaInicio` (foto aparece y se acomoda, sube el texto y luego el botón; espera al splash).
 - Ya no existen `setpw`, `name`, `biz`, `giro`, `team` (pantallas), `authSetPwHTML`, `createAccount`, `OB_GIRO_*`.
 
 ## REGISTRO: FOTO DE COMIDA + CUADRO BLANCO + "COMENZAR" QUE CRECE (14 dic 2026, lo último; manda sobre la nota de abajo)
