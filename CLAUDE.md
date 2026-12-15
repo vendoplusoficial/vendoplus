@@ -7,9 +7,9 @@
 - Formulario → código → **`obCrearEnNube()`** (pone la contraseña, aparta el teléfono y `Cloud.afterLogin(true)` →
   `saveRegistrationName`) → entra a VendoPlus. Sin nube: `saveRegistrationName` directo. `datos` dice "Crear cuenta".
 - **Entrar a la app** (`finishAuth`): la pantalla de acceso se copia encima (sin ids ni toques), se agranda a 1.08 y se
-  desvanece (380 ms) mientras `#view` se abre desde el último botón tocado (`obUltimoToque`).
-- **Secciones**: al tocar un cuadro (o un acceso directo) la sección se abre desde ese icono: `vpEntrada(el, {x, y})`
-  crece de .72 a 1 con `transform-origin` en % (no importa el zoom), 560 ms, solo transform + opacidad.
+  desvanece (380 ms) mientras `#view` se abre desde el último botón tocado (`obUltimoToque`), igual que "Comenzar".
+- **Secciones**: al tocar un cuadro (o un acceso directo) la sección se abre desde ese cuadro IGUAL que "Comenzar":
+  `vpEntrada(el, {t, l, r, b, rad})` = recorte con la forma del cuadro que crece (560 ms).
   Sin punto sigue la entrada de siempre (sube 14px, 220 ms).
 
 ## TÉRMINOS COMPLETOS POR PAÍS + UN TELÉFONO POR CUENTA (15 dic 2026, lo último)
@@ -18,9 +18,9 @@
   scroll de página (solo se desliza el documento).
 - **"Tipo de comida" = lista PROPIA** (`.ob-dd`, `obDdAbrir` / `obDdElegir` / `obDdCerrar`), no el select nativo: blanca,
   borde fino, esquinas 4px, renglones 14px y lo elegido / al pasar en gris `#E5E5E5`. Igual en PC, Android e iPhone.
-- **"Comenzar" = la pantalla nueva se abre desde el botón como una app desde su icono** (crece de .72 a 1 con el centro
-  en el botón y aparece; 600 ms), **SIN verde**. Solo transform + opacidad (fluido en celular). El recorte con
-  clip-path se repintaba cada cuadro y se sentía tosco; con contraescala se veían huecos blancos. No regreses ninguno.
+- **"Comenzar" = la pantalla nueva se abre DESDE EL BOTÓN con un recorte (clip-path) con la forma del botón que crece
+  hasta llenar la pantalla** (640 ms, `cubic-bezier(.76,0,.24,1)`), la foto se acomoda de 1.12 a 1 y sube el cuadro blanco.
+  **SIN verde.** Se probó cambiarla por un zoom (crece de .72 y aparece) y el usuario pidió regresar ESTA: no la cambies.
 - **Celular: franja blanca DELGADA arriba, sin logo** (`.ob-hdr`, safe-area + 6px, solo pantallas con foto, ≤699px):
   la zona de la hora se ve blanca y no del color de la foto. El html del acceso va blanco; la capa lleva el color de abajo de la foto.
 - **iPhone: en el acceso la página es un documento normal** (`html.vp-ob-foto`, puesto por `obFotoAbajo`): `#authLayer`
