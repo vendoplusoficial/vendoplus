@@ -1,5 +1,14 @@
 # Notas para Claude (VendoPlus)
 
+## LIMPIEZA DE CSS QUE NUNCA SE APLICABA (15 dic 2026, lo pidió el usuario: "elimina el diseño de abajo")
+- Se borraron de index.html, SIN cambiar nada de cómo se ve: 271 reglas y 22 selectores más cuyas clases/ids ya no
+  pone NINGÚN código (de pantallas que ya no existen: `mdn-*`, `mdi2-*`, `hist-week*`, `chart-*`, `auth-photo`…) y 27
+  declaraciones tapadas por otra regla con el MISMO selector y el mismo @media. Se comprobó con el estilo calculado de
+  cada elemento en 34 pantallas (PC y celular) antes y después: cero diferencias.
+- Las clases de Leaflet (`leaflet-*`) se bajan de internet: no se ven en el código pero SÍ se usan. No las borres.
+- Lo que una regla MÁS específica tapa (p. ej. `vp-cel-original` encima de las de PC) no se borró: eso no se puede
+  demostrar seguro sin probar cada estado. Al rediseñar una pantalla, borra ahí mismo lo viejo que ya no aplique.
+
 ## AJUSTES EN PC = LISTA A LA IZQUIERDA | LO DE ADENTRO A LA DERECHA (15 dic 2026, lo pidió el usuario: "como productos")
 - Solo PC (`ajEsPC`). **IGUAL que Inventario** (lo pidió el usuario comparando capturas): una tarjeta `.invm.aj`
   ("Ajustes" + nombre del negocio arriba), a la izquierda Membresía y renglones `.invm-cat` **SIN iconos** (flechita,
