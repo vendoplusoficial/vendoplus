@@ -4,6 +4,13 @@
 - **Los términos abren en OTRA PESTAÑA** (`openTerms` → `legal.html?pais=MX&doc=t|p`, página aparte que carga
   `vendo-legal.js`; ya no es una capa dentro de la app ni existe `vp-legal-css` en index.html). Pantalla completa, sin
   scroll de página (solo se desliza el documento).
+- **"Tipo de comida" = lista PROPIA** (`.ob-dd`, `obDdAbrir` / `obDdElegir` / `obDdCerrar`), no el select nativo: blanca,
+  borde fino, esquinas 4px, renglones 14px y lo elegido / al pasar en gris `#E5E5E5`. Igual en PC, Android e iPhone.
+- **iPhone / Safari (`vp-webkit`) con animaciones ligeras en el acceso** (`obLigero`): "Comenzar" = la pantalla nueva
+  aparece encima y sube el cuadro (sin recorte ni zoom de la foto), la foto de la bienvenida solo aparece y el cuadro
+  no anima su alto. Se trababan.
+- iPhone: el fondo de `.ob`, `#authLayer` y `html` toma el color promedio de la orilla de abajo de la foto
+  (`obTonoAbajo`): Safari pinta su barra con ese color en vez de blanco.
 - **Verde del acceso = `#34C85A`** en TODAS las pantallas de registro e inicio de sesión (el de "inicia sesión"); dentro del cuadro blanco los botones `.ob-btn` van como "Registrar restaurante" (48px, esquinas 8px, gris `#EDEDED` apagado). Sin barra de scroll (`.ob-scroll`).
 - **"Registra tu restaurante" cabe SIEMPRE sin deslizar** (`obRgFit`: si no cabe se achica parejo con `--rgf`, mín. .55).
 - **iPhone: en las pantallas de acceso la foto sigue debajo de la barra de Safari** (`obFotoAbajo`, clase `vp-ob-foto`

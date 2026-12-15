@@ -6485,7 +6485,17 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 .ob-rg-sel{ position:relative; }
 .ob-rg-sel > svg{ position:absolute; right:12px; top:50%; width:18px; height:18px; margin-top:-9px; color:#616161; pointer-events:none; }
 .ob .ob-rg-sel select.ob-rg-in{ padding-right:36px; cursor:pointer; }
-.ob .ob-rg-sel select.is-vacio{ color:#666666 !important; }
+.ob .ob-dd button.ob-rg-in{ padding-right:36px; text-align:left; cursor:pointer; }
+.ob .ob-dd button.ob-rg-in span{ display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.ob .ob-dd button.is-vacio{ color:#666666 !important; }
+.ob-dd.open button.ob-rg-in{ border-color:#9E9E9E !important; }
+.ob-dd-list{ display:none; position:absolute; left:0; right:0; top:calc(100% + 2px); z-index:20; margin:0; padding:4px 0; list-style:none;
+  max-height:252px; overflow-y:auto; overscroll-behavior:contain; background:#FFFFFF; border:1px solid #E0E0E0; border-radius:4px;
+  box-shadow:0 6px 16px rgba(0,0,0,.14); scrollbar-width:thin; scrollbar-color:#BDBDBD transparent; }
+.ob-dd.open .ob-dd-list{ display:block; animation:obDdIn .12s ease-out; }
+.ob-dd-list li{ padding:8px 12px; font-size:14px; line-height:1.4; color:#212121; cursor:pointer; }
+.ob-dd-list li.on, .ob-dd-list li:hover{ background:#E5E5E5; }
+@keyframes obDdIn{ from{ opacity:0; transform:translateY(-4px); } }
 .ob-rg-ic{ position:relative; }
 .ob .ob-rg-ic .ob-rg-in{ padding-right:48px; }
 .ob-rg-btnic{ position:absolute; right:6px; top:7px; width:36px; height:36px; padding:0; border:0; background:none; color:#757575; display:grid; place-items:center; cursor:pointer; }
@@ -17788,9 +17798,29 @@ const OB_RG_PIN = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="tru
 const OB_RG_OJO = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5ZM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10Zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>';
 const OB_RG_OJO_NO = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 7a5 5 0 0 1 5 5c0 .65-.13 1.26-.36 1.83l2.92 2.92A11.8 11.8 0 0 0 22.99 12c-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7ZM2 4.27l2.28 2.28.46.46A11.8 11.8 0 0 0 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27ZM7.53 9.8l1.55 1.55A2.8 2.8 0 0 0 9 12a3 3 0 0 0 3 3c.22 0 .44-.03.65-.08l1.55 1.55A5 5 0 0 1 7 12c0-.79.2-1.53.53-2.2Zm4.31-.78 3.15 3.15.02-.16a3 3 0 0 0-3-3l-.17.01Z"/></svg>';
 const OB_RG_FLECHA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+/* Lista de "Tipo de comida" propia (igual en PC, Android e iPhone): blanca, renglones simples y lo elegido en gris */
+function obDdCerrar(){ document.querySelectorAll('.ob-dd.open').forEach(d => d.classList.remove('open')); }
+function obDdAbrir(btn){
+  const dd = btn.closest('.ob-dd'), abrir = !dd.classList.contains('open');
+  obDdCerrar();
+  if(!abrir) return;
+  dd.classList.add('open');
+  const on = dd.querySelector('li.on'), ul = dd.querySelector('.ob-dd-list');
+  if(on && ul) ul.scrollTop = on.offsetTop - 4;
+}
+function obDdElegir(li){
+  const dd = li.closest('.ob-dd'), btn = dd.querySelector('button');
+  obReg().cocina = li.dataset.v;
+  dd.querySelectorAll('li').forEach(x => { x.classList.toggle('on', x === li); x.setAttribute('aria-selected', x === li); });
+  btn.querySelector('span').textContent = li.textContent; btn.classList.remove('is-vacio');
+  obDdCerrar(); refreshEmailBtn();
+}
+document.addEventListener('click', e => { if(!e.target.closest || !e.target.closest('.ob-dd')) obDdCerrar(); }, true);
+document.addEventListener('keydown', e => { if(e.key === 'Escape') obDdCerrar(); });
 function obChooseHTML(){
   const r = obReg(), cc = authState.country, enter = 'authFieldEnter(event)';
-  const cocinas = OB_PREG.q_cocina.ops.map(o => `<option value="${o[0]}" ${r.cocina === o[0] ? 'selected' : ''}>${escapeHtml(obT(o[1]))}</option>`).join('');
+  const cocinas = OB_PREG.q_cocina.ops.map(o => `<li role="option" data-v="${o[0]}" class="${r.cocina === o[0] ? 'on' : ''}" aria-selected="${r.cocina === o[0]}" onclick="obDdElegir(this)">${escapeHtml(obT(o[1]))}</li>`).join('');
+  const cocinaSel = OB_PREG.q_cocina.ops.find(o => o[0] === r.cocina);
   const paises = OB_PAISES.map(c => ({ c, n:obPaisNombre(c) })).sort((a, b) => a.n.localeCompare(b.n, obLang()))
     .map(p => `<option value="${p.c}" ${p.c === cc ? 'selected' : ''}>${escapeHtml(p.n)} (+${OB_LADA[p.c]})</option>`).join('');
   return `<div class="ob-main ob-rg">
@@ -17800,10 +17830,9 @@ function obChooseHTML(){
         <div class="ob-rg-2">
           <input id="regBiz" class="ob-rg-in" type="text" autocomplete="organization" maxlength="60" placeholder="${escapeHtml(obT('biz_ph'))}"
                  value="${escapeHtml(r.biz)}" oninput="obReg().biz=this.value; refreshEmailBtn()" onkeydown="${enter}">
-          <div class="ob-rg-sel">
-            <select id="regCocina" class="ob-rg-in${r.cocina ? '' : ' is-vacio'}" onchange="obReg().cocina=this.value; this.classList.remove('is-vacio'); refreshEmailBtn()">
-              <option value="" disabled ${r.cocina ? '' : 'selected'} hidden>${escapeHtml(obT('cocina_ph'))}</option>${cocinas}
-            </select>${OB_RG_FLECHA}
+          <div class="ob-rg-sel ob-dd">
+            <button type="button" id="regCocina" class="ob-rg-in${r.cocina ? '' : ' is-vacio'}" aria-haspopup="listbox" onclick="obDdAbrir(this)"><span>${escapeHtml(cocinaSel ? obT(cocinaSel[1]) : obT('cocina_ph'))}</span></button>${OB_RG_FLECHA}
+            <ul class="ob-dd-list" role="listbox">${cocinas}</ul>
           </div>
         </div>
         <div class="ob-rg-ic">
@@ -18199,7 +18228,7 @@ function obRender(){
     const ob = layer.querySelector('.ob'); ob.classList.add('ob-paso', ib > ia ? 'ob-f' : 'ob-b');
     const fondo = ob.querySelector('.ob-bg'); if(fondo && fondo0) fondo.replaceWith(fondo0);
     const caja = layer.querySelector('.ob-box'), alto = caja.offsetHeight;
-    if(alto0 && Math.abs(alto - alto0) > 2 && caja.animate){
+    if(alto0 && Math.abs(alto - alto0) > 2 && caja.animate && !obLigero()){
       caja.style.overflow = 'hidden';
       caja.animate([{ height:alto0 + 'px' }, { height:alto + 'px' }], { duration:300, easing:'cubic-bezier(.2,.8,.2,1)' })
           .onfinish = () => { caja.style.overflow = ''; };
@@ -18247,6 +18276,7 @@ function obFotoAbajoQuitar(){
   if(!h.classList.contains('vp-ob-foto')) return;
   h.classList.remove('vp-ob-foto');
   ['background-image','background-size','background-position','background-repeat','background-color'].forEach(p => h.style.removeProperty(p));
+  const capa = document.getElementById('authLayer'); if(capa) capa.style.backgroundColor = '';
 }
 function obFotoAbajo(ob){
   const img = ob && ob.querySelector('.ob-bg img');
@@ -18266,7 +18296,26 @@ function obFotoAbajo(ob){
   h.style.setProperty('background-size', `${dw}px ${dh}px`, 'important');
   h.style.setProperty('background-position', `${left}px ${top}px`, 'important');
   h.style.setProperty('background-repeat', 'no-repeat', 'important');
-  h.style.setProperty('background-color', inicio ? '#FFFFFF' : '#F3F3F1', 'important');
+  const tono = obTonoAbajo(img) || (inicio ? '#FFFFFF' : '#F3F3F1');
+  h.style.setProperty('background-color', tono, 'important');
+  /* Safari pinta su barra de abajo con el color de lo fijo que toca el borde: que sea el de la foto, no blanco */
+  ob.style.backgroundColor = tono;
+  const capa = document.getElementById('authLayer'); if(capa) capa.style.backgroundColor = tono;
+  const bg = ob.querySelector('.ob-bg'); if(bg) bg.style.backgroundColor = tono;
+}
+/* Color promedio de la orilla de abajo de la foto (lo que se ve junto a la barra de Safari) */
+const obTonos = {};
+function obTonoAbajo(img){
+  const k = img.currentSrc || img.src;
+  if(obTonos[k]) return obTonos[k];
+  try{
+    const c = document.createElement('canvas'); c.width = 24; c.height = 4;
+    const x = c.getContext('2d');
+    x.drawImage(img, 0, img.naturalHeight * .96, img.naturalWidth, img.naturalHeight * .04, 0, 0, 24, 4);
+    const d = x.getImageData(0, 0, 24, 4).data; let r = 0, g = 0, b = 0, n = 0;
+    for(let i = 0; i < d.length; i += 4){ r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+    return (obTonos[k] = `rgb(${Math.round(r / n)},${Math.round(g / n)},${Math.round(b / n)})`);
+  }catch(e){ return ''; }
 }
 /* Entrada de la bienvenida: la foto aparece y se acomoda, luego sube el texto y al final el botón.
    Si todavía se ve el logo de arranque (splash), espera a que se vaya. */
@@ -18278,11 +18327,14 @@ function obEntradaInicio(ob){
   const img = ob.querySelector('.ob-bg img'), main = ob.querySelector('.ob-main'), foot = ob.querySelector('.ob-foot');
   if(main) main.style.animation = 'none';
   if(foot) foot.style.animation = 'none';
-  if(img) img.animate([{ opacity:0, transform:'scale(1.06)' }, { opacity:1, transform:'scale(1)' }], { duration:900, delay:d, easing:curva, fill:'backwards' });
+  /* iPhone: la foto solo aparece (escalar una foto grande dentro del zoom se traba en Safari) */
+  if(img) img.animate(obLigero() ? [{ opacity:0 }, { opacity:1 }] : [{ opacity:0, transform:'scale(1.06)' }, { opacity:1, transform:'scale(1)' }],
+                      { duration:obLigero() ? 600 : 900, delay:d, easing:curva, fill:'backwards' });
   if(main) main.animate([{ opacity:0, transform:'translateY(18px)' }, { opacity:1, transform:'translateY(0)' }], { duration:560, delay:d + 120, easing:curva, fill:'backwards' });
   if(foot) foot.animate([{ opacity:0, transform:'translateY(18px)' }, { opacity:1, transform:'translateY(0)' }], { duration:560, delay:d + 260, easing:curva, fill:'backwards' });
 }
 /* "Comenzar": el botón crece hasta llenar la pantalla y se abre la siguiente. */
+function obLigero(){ return document.documentElement.classList.contains('vp-webkit'); }
 function obComenzar(btn){
   const layer = document.getElementById('authLayer');
   const old = layer && layer.querySelector('.ob');
@@ -18305,6 +18357,17 @@ function obComenzar(btn){
   layer.appendChild(nu);
   obRgFit(nu); obFotoAbajo(nu);
   const curva = 'cubic-bezier(.76,0,.24,1)';
+  /* iPhone / Safari: recortar y escalar la pantalla entera se traba; ahí la nueva aparece encima y sube el cuadro */
+  if(obLigero()){
+    tinte.remove();
+    const caja = nu.querySelector('.ob-box');
+    const fade = nu.animate([{ opacity:0 }, { opacity:1 }], { duration:280, easing:'ease-out' });
+    if(caja) caja.animate([{ opacity:0, transform:'translateY(16px)' }, { opacity:1, transform:'translateY(0)' }],
+                          { duration:320, delay:160, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards' });
+    fade.onfinish = () => { old.remove(); nu.classList.remove('ob-expand'); };
+    fade.oncancel = fade.onfinish;
+    return;
+  }
   const abre = nu.animate([
     { clipPath:`inset(${t}px ${r}px ${b}px ${l}px round ${rad}px)` },
     { clipPath:'inset(0px 0px 0px 0px round 0px)' }
