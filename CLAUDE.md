@@ -1,5 +1,14 @@
 # Notas para Claude (VendoPlus)
 
+## CELULAR: BARRA DE ABAJO COMO ANTES CON CARRITO EN MEDIO (15 dic 2026, lo último; manda sobre "cuadritos y ruedita" y "accesos directos" en celular)
+- En celular abajo va la barra `#vpCelNav` (`.vp-celnav`, `.vp-cn`, script `vp-dock`: `pintarCelNav`): **Historial,
+  Inventario | círculo BLANCO levantado con el carrito de súper (`cart`, Nueva venta, sin texto; NUNCA verde) |
+  Tienda digital, Secciones** (los cuadritos abren `vpAppsToggle`). La elegida va en `#16213E`, las demás gris.
+  Con Secciones abierta la barra sigue encima (z 71) y "Secciones" se marca.
+- En celular ya NO se ven los cuadritos sueltos, la ruedita ni los accesos directos (`tipoAtajos()` solo da 'pc'):
+  **Ajustes va al final de Secciones** (`navBtns`, solo celular). PC y tablet no cambian.
+- `--nav-h` en celular = alto de la barra + 8 (así "Ver carrito" y los avisos quedan arriba de ella).
+
 ## SIN PREGUNTAS: AL VERIFICAR EL CÓDIGO ENTRA DIRECTO + ENTRADAS QUE SE ABREN DESDE EL BOTÓN (15 dic 2026, lo último; manda sobre las notas de preguntas de abajo)
 - **Ya NO hay preguntas** (intro, ¿Cómo vendes?, mesas, equipo, antigüedad ni "¡Todo listo!"): se borraron `obIntroHTML`,
   `obPregHTML`, `obPick`, `obResumen`, `obListoHTML`, `obPasos`, `obSig`, `obAtras` y sus estilos `.ob-q*` / `.ob-medalla`.

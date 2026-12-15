@@ -6789,7 +6789,7 @@ html.vp-ob-foto .app::after{ display:none !important; }
 <style id="vp-dock-css">
 /* ===== PC sin barra lateral (7 dic 2026): campana, cuadritos y ruedita =====
    Solo PC. En celular y tablet nada de esto se ve. */
-.vp-bell, .vp-dock-btn, .vp-pop, .vp-back, .vp-pins{ display:none; }
+.vp-bell, .vp-dock-btn, .vp-pop, .vp-back, .vp-pins, .vp-celnav{ display:none; }
 /* Sección puesta como acceso directo: tachuelita en la esquina del cuadro */
 .vp-app{ position:relative; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
 .vp-app-pin{ position:absolute; top:7px; right:7px; width:22px; height:22px; border-radius:50%; background:#F1F3F5; color:#16213E;
@@ -6917,6 +6917,35 @@ html.vp-ob-foto .app::after{ display:none !important; }
   body.dm-mode .vp-dock-btn, body:has(.vp-pf) .vp-dock-btn, body:has(.fs-marker) .vp-dock-btn, body.auth-open .vp-dock-btn,
   body.dm-mode .vp-pins, body:has(.vp-pf) .vp-pins, body:has(.fs-marker) .vp-pins, body.auth-open .vp-pins, body.cm-solo .vp-pins,
   body.cm-solo .vp-dock-btn, body.dm-mode .app::after, body.auth-open .app::after, body.cm-solo .app::after{ display:none !important; }
+  /* BARRA DE ABAJO COMO ANTES (15 dic 2026, lo pidió el usuario): Historial, Inventario, círculo BLANCO con el
+     carrito (Nueva venta), Tienda digital y Secciones. Reemplaza a los cuadritos, la ruedita y los accesos
+     directos sueltos (Ajustes va al final de Secciones). */
+  .vp-dock-apps, .vp-dock-gear, .vp-pins{ display:none !important; }
+  .app::after{ height:calc(64px + env(safe-area-inset-bottom)); }
+  .vp-celnav{ display:grid; grid-template-columns:repeat(5,1fr); align-items:end; position:fixed; left:0; right:0; bottom:0; z-index:40;
+    height:calc(64px + env(safe-area-inset-bottom)); padding:0 6px env(safe-area-inset-bottom); background:#fff;
+    box-shadow:0 -1px 0 #EEF0F3, 0 -8px 24px -14px rgba(17,24,39,.12); }
+  .vp-cn{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; height:64px; min-width:0;
+    padding:0 2px; border:0; background:none; color:#8A93A3; cursor:pointer; -webkit-tap-highlight-color:transparent; font-family:inherit; }
+  .vp-cn-ic{ display:flex; align-items:center; justify-content:center; width:24px; height:24px; transition:transform var(--dur-fast) var(--ease-std); }
+  .vp-cn-ic svg{ width:23px; height:23px; }
+  .vp-cn-t{ font-size:11px; font-weight:600; letter-spacing:.1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+  .vp-cn.is-on{ color:#16213E; }
+  .vp-cn.is-on .vp-cn-t{ font-weight:700; }
+  .vp-cn.is-on .vp-cn-ic{ transform:scale(1.06); }
+  .vp-cn:active .vp-cn-ic{ transform:scale(.92); }
+  /* El círculo de en medio: BLANCO (nunca verde), un poco levantado, con el carrito */
+  .vp-cn-venta{ justify-content:flex-start; padding-top:0; }
+  .vp-cn-venta .vp-cn-ic{ width:58px; height:58px; margin-top:-20px; border-radius:50%; background:#fff; color:#16213E;
+    border:1px solid #EEF0F3; box-shadow:0 6px 18px rgba(17,24,39,.14); }
+  .vp-cn-venta .vp-cn-ic svg{ width:26px; height:26px; }
+  .vp-cn-venta.is-on .vp-cn-ic{ transform:none; }
+  .vp-cn-venta:active .vp-cn-ic{ transform:scale(.94); }
+  /* Con Secciones abierta la barra sigue encima: se cambia de sección o se cierra desde ahí */
+  body:has(#vpAppsPop:not([hidden])) .vp-celnav{ z-index:71; }
+  .vp-apps-pop{ padding-bottom:calc(84px + env(safe-area-inset-bottom)) !important; }
+  body.dm-mode .vp-celnav, body:has(.vp-pf) .vp-celnav, body:has(.fs-marker) .vp-celnav, body.auth-open .vp-celnav,
+  body.cm-solo .vp-celnav, body:has(.vp-done-sheet) .vp-celnav{ display:none !important; }
 
   /* Encabezado: VendoPlus | Sección ...... usuario (sin el nombre al lado) */
   .topbar{ padding-left:var(--cel-side) !important; padding-right:var(--cel-side) !important; }
@@ -8823,6 +8852,15 @@ html body svg .ill-mas-x{ stroke:#fff !important; }
   <button type="button" class="vp-dock-btn vp-dock-gear no-print" id="vpDockGear" onclick="vpPopsClose(); goTo('account')" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
   <!-- Accesos directos (los pone el usuario manteniendo presionada una sección), entre los cuadritos y la ruedita -->
   <div class="vp-pins no-print" id="vpDockPins" hidden></div>
+  <!-- Celular: barra de abajo (15 dic 2026, lo pidió el usuario): Historial, Inventario | carrito en círculo blanco
+       (Nueva venta) | Tienda digital, Secciones. Los iconos los pone pintarCelNav (script vp-dock). -->
+  <nav class="vp-celnav no-print" id="vpCelNav" aria-label="Menú">
+    <button type="button" class="vp-cn" data-view="history" onclick="vpPopsClose(); goTo('history')"><span class="vp-cn-ic" data-ic="receipt"></span><span class="vp-cn-t">Historial</span></button>
+    <button type="button" class="vp-cn" data-view="products" onclick="vpPopsClose(); goTo('products')"><span class="vp-cn-ic" data-ic="box"></span><span class="vp-cn-t">Inventario</span></button>
+    <button type="button" class="vp-cn vp-cn-venta" data-view="sale" onclick="vpPopsClose(); goTo('sale')" aria-label="Nueva venta"><span class="vp-cn-ic" data-ic="cart"></span></button>
+    <button type="button" class="vp-cn" data-view="menu" onclick="vpPopsClose(); goTo('menu')"><span class="vp-cn-ic" data-ic="tienda"></span><span class="vp-cn-t">Tienda digital</span></button>
+    <button type="button" class="vp-cn vp-cn-apps" onclick="vpAppsToggle(event)"><span class="vp-cn-ic" data-ic="apps"></span><span class="vp-cn-t">Secciones</span></button>
+  </nav>
   <div class="vp-pop vp-apps-pop no-print" id="vpAppsPop" hidden></div>
   <div class="vp-pop vp-notif-pop no-print" id="vpNotifPop" hidden></div>
 </div>
@@ -8854,8 +8892,8 @@ html body svg .ill-mas-x{ stroke:#fff !important; }
     if(top && top.offsetHeight) poner('--topbar-h', top.offsetHeight + 'px');
     if(nav){
       /* En celular ya no hay menú de abajo: lo que se pega abajo respeta los dos botones */
-      var dk = document.getElementById('vpDockApps');
-      var abajo = window.matchMedia('(min-width:700px)').matches ? 0 : (nav.offsetHeight || (dk && dk.offsetHeight ? dk.offsetHeight + 24 : 0));
+      var cn = document.getElementById('vpCelNav');
+      var abajo = window.matchMedia('(min-width:700px)').matches ? 0 : (nav.offsetHeight || (cn && cn.offsetHeight ? cn.offsetHeight + 8 : 0));
       poner('--nav-h', abajo + 'px');
     }
   }
@@ -34964,6 +35002,7 @@ printTicket = function(venta){
     ['vpAppsPop', 'vpNotifPop'].forEach(function(id){ var e = $(id); if(e) e.hidden = true; });
     var a = $('vpDockApps'); if(a) a.classList.remove('is-open');
     var b = $('vpBell'); if(b) b.classList.remove('is-open');
+    try{ if(window.vpPintarCelNav) vpPintarCelNav(); }catch(e){}
   };
 
   /* ---- Secciones ---- */
@@ -34990,6 +35029,8 @@ printTicket = function(venta){
     var ORDEN = ['sale','cash','products','history','menu','customers','promos','stats','usuarios','horario','apps','comandas','stripefin'];
     function pos(b){ var i = ORDEN.indexOf(b.dataset.view); return i < 0 ? 50 : i; }
     all.sort(function(x, y){ return pos(x) - pos(y); });
+    /* Celular: ya no hay ruedita abajo, Ajustes va al final de Secciones */
+    if(cel){ var aj = document.querySelector('.bottomnav .navbtn[data-view="account"]'); if(aj) all.push(aj); }
     return all;
   }
   function appsHTML(){
@@ -35012,7 +35053,7 @@ printTicket = function(venta){
      (en la PC más angosta caben de sobra entre los dos botones). */
   var TACHUELA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5h6M10 3.5v6l-3 3.5h10l-3-3.5v-6M12 13v7.5"/></svg>';
   var mqCel = window.matchMedia('(max-width:699px)');
-  function tipoAtajos(){ return mqCel.matches ? 'cel' : (mqPC.matches ? 'pc' : null); }
+  function tipoAtajos(){ return mqPC.matches ? 'pc' : null; } /* celular: la barra de abajo ya está llena (15 dic) */
   function maxAtajos(){ return tipoAtajos() === 'pc' ? 8 : 4; }
   function llaveAtajos(){
     var t = tipoAtajos(); if(!t) return null;
@@ -35070,6 +35111,21 @@ printTicket = function(venta){
     }
   }
   window.vpPintarAtajos = pintarAtajos;
+  /* Barra de abajo del celular: iconos (una vez) y la sección elegida */
+  var APPS_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>';
+  function pintarCelNav(){
+    var nav = $('vpCelNav'); if(!nav) return;
+    nav.querySelectorAll('.vp-cn-ic[data-ic]').forEach(function(s){
+      if(s.firstChild) return;
+      s.innerHTML = s.dataset.ic === 'apps' ? APPS_IC : ico(s.dataset.ic);
+    });
+    var v = (typeof currentView !== 'undefined') ? currentView : '';
+    var abierto = !!($('vpAppsPop') && !$('vpAppsPop').hidden);
+    nav.querySelectorAll('.vp-cn').forEach(function(b){
+      b.classList.toggle('is-on', b.classList.contains('vp-cn-apps') ? abierto : (!abierto && b.dataset.view === v));
+    });
+  }
+  window.vpPintarCelNav = pintarCelNav;
   /* Mantener presionado (dedo o mouse) ~0.5 s. Si el dedo se mueve, no cuenta (se está deslizando). */
   var lp = null, lpHecho = 0;
   function lpFin(){ if(lp){ clearTimeout(lp.t); lp = null; } }
@@ -35112,6 +35168,7 @@ printTicket = function(venta){
       });
     }catch(e){}
     $('vpDockApps').classList.add('is-open');
+    pintarCelNav();
   };
 
   /* ---- Notificaciones ---- */
@@ -35188,7 +35245,7 @@ printTicket = function(venta){
     if(app){ var b = apps[+app.dataset.i]; vpPopsClose(); if(b) b.click(); return; }
     var nt = t.closest && t.closest('#vpNotifPop .vp-nt');
     if(nt){ var a = avisos[+nt.dataset.i]; vpPopsClose(); if(a) try{ a.ir(); }catch(err){} return; }
-    if(!(t.closest && t.closest('.vp-pop, #vpBell, #vpDockApps'))) vpPopsClose();
+    if(!(t.closest && t.closest('.vp-pop, #vpBell, #vpDockApps, #vpCelNav .vp-cn-apps'))) vpPopsClose();
   });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape') vpPopsClose(); });
 
@@ -35356,9 +35413,9 @@ printTicket = function(venta){
       /* En el siguiente cuadro (antes de pintar): para entonces goTo ya regresó arriba */
       requestAnimationFrame(function(){ try{ vpEntrada(document.getElementById('view')); }catch(e){} });
     }
-    window.render = function(){ var x = r0.apply(this, arguments); try{ puntito(); }catch(e){} try{ verVista(); }catch(e){} try{ pintarAtajos(); }catch(e){} try{ historial(); }catch(e){} try{ entrada(); }catch(e){} try{ engancharRueda(); }catch(e){} return x; };
+    window.render = function(){ var x = r0.apply(this, arguments); try{ puntito(); }catch(e){} try{ verVista(); }catch(e){} try{ pintarAtajos(); }catch(e){} try{ pintarCelNav(); }catch(e){} try{ historial(); }catch(e){} try{ entrada(); }catch(e){} try{ engancharRueda(); }catch(e){} return x; };
   }
-  setTimeout(function(){ try{ verVista(); }catch(e){} try{ pintarAtajos(); }catch(e){} }, 900);
+  setTimeout(function(){ try{ verVista(); }catch(e){} try{ pintarAtajos(); }catch(e){} try{ pintarCelNav(); }catch(e){} }, 900);
   setInterval(function(){ try{ puntito(); }catch(e){} }, 6000);
   setTimeout(function(){ try{ puntito(); }catch(e){} }, 800);
 
