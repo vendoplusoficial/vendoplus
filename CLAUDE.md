@@ -1,5 +1,21 @@
 # Notas para Claude (VendoPlus)
 
+## APP MÁS PROFESIONAL: ICONOS, COLOR, CAJAS Y LETRA (15 dic 2026, lo pidió el usuario: "se ve muy IA")
+- **Iconos = un solo juego profesional: Phosphor (MIT, licencia en `licencias/`)**, peso "bold" en `ICONS` (los 123).
+  Navegación (barra de abajo, menú, Secciones) con `iconNav(n)`: contorno y RELLENO cuando está elegida (`ICONS_F`,
+  `.ic-o` / `.ic-f` en `vp-iconos-trazo`). Si agregas un icono, sácalo de Phosphor bold, no lo dibujes a mano.
+  Los dibujos grandes (cajas vacías, promos) y el logo de Stripe NO son de este juego.
+- **Sin azul:** `--c-graphite` = `#111827` (negro). Botones principales negros; el VERDE `#16C15B` solo para
+  cobrar / lo que salió bien. Solo queda azul el "+" del dibujo de caja vacía en PC (lo pidió el usuario).
+  También se quitó el azul marino y los grises azulados del celular (`#16213E` → `#111827`, `#7C88A3` → `#6B7280`…).
+- **Sin sombras en tarjetas y cajas** (`--elev-1/2`, `--shadow-card` transparentes; se borraron las sombras suaves y
+  los brillos verdes/negros debajo de botones). Solo flota con sombra lo que flota (avisos, menús, barra del carrito).
+  Listas de Inventario e Historial en celular = renglones con línea fina, sin recuadro. Cobrar: secciones separadas
+  por una línea, sin cajas dentro de la hoja. Cuadritos de números (`.mdi-today`) planos en gris `#F6F7F9`.
+  **Los botones conservan su borde** (el usuario rechazó botones grises sin borde el 13 dic).
+- **Letra:** se quitó el bloque que achicaba la letra en PC ("PC: diseño más compacto") y el PC va un poco más
+  grande: `--z = screen.width / 1700` (antes 1850; mínimo .6).
+
 ## LIMPIEZA DE CSS QUE NUNCA SE APLICABA (15 dic 2026, lo pidió el usuario: "elimina el diseño de abajo")
 - Se borraron de index.html, SIN cambiar nada de cómo se ve: 271 reglas y 22 selectores más cuyas clases/ids ya no
   pone NINGÚN código (de pantallas que ya no existen: `mdn-*`, `mdi2-*`, `hist-week*`, `chart-*`, `auth-photo`…) y 27
