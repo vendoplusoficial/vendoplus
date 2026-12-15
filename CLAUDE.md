@@ -1,5 +1,16 @@
 # Notas para Claude (VendoPlus)
 
+## AJUSTES EN PC = LISTA A LA IZQUIERDA | LO DE ADENTRO A LA DERECHA (15 dic 2026, lo pidió el usuario: "como productos")
+- Solo PC (`ajEsPC`). Sin la tarjeta del perfil ni "Editar perfil" de arriba: a la izquierda Membresía y los renglones
+  (`ajFilas` / `ajListasHTML`, los MISMOS que celular; en PC se suma "Mi perfil" → `openEditProfile`), lo elegido en gris
+  `#F1F3F5` (`.is-on`, `ajSel`); a la derecha `.aj-der` con `#ajPane` (sticky, su propio scroll).
+- Lo de la derecha son las hojas de siempre: `openModal` las pinta en `#ajPane` (no encima) cuando Ajustes de PC está a
+  la vista, no hay otra hoja abierta y la llamada viene de elegir a la izquierda (`ajLlenando`) o de un toque DENTRO del
+  panel (`ajToqueEn`, 2.5 s). Así Premium, Cerrar sesión (`ajSinPanel`) y lo demás siguen abriéndose encima.
+  `closeModal` sin hoja encima vuelve a pintar lo elegido (Guardar / Cancelar / Listo). `morphHTML` respeta
+  `data-morph-keep` (el panel no se borra al redibujar). Los que repintan su hoja buscan también `#ajPane > .modal-sheet`.
+- Celular y tablet: Ajustes igual que antes.
+
 ## USUARIO CON EL MONITO, NUNCA LA LETRA, TAMBIÉN EN CELULAR (15 dic 2026, lo último; manda sobre "en celular sigue la letra")
 - Arriba (`.topbar .avatar-btn`), en Perfil (`.vpp-av`, `renderProfile`) y al elegir usuario / NIP (`.up-avatar`) va la
   foto o, si no hay, el **monito** en círculo gris `#F1F3F5` con el dibujo `#16213E`. Se quitaron de `vp-cel-original`
