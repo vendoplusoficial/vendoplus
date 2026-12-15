@@ -1,9 +1,11 @@
 # Notas para Claude (VendoPlus)
 
 ## AJUSTES EN PC = LISTA A LA IZQUIERDA | LO DE ADENTRO A LA DERECHA (15 dic 2026, lo pidió el usuario: "como productos")
-- Solo PC (`ajEsPC`). Sin la tarjeta del perfil ni "Editar perfil" de arriba: a la izquierda Membresía y los renglones
-  (`ajFilas` / `ajListasHTML`, los MISMOS que celular; en PC se suma "Mi perfil" → `openEditProfile`), lo elegido en gris
-  `#F1F3F5` (`.is-on`, `ajSel`); a la derecha `.aj-der` con `#ajPane` (sticky, su propio scroll).
+- Solo PC (`ajEsPC`). **IGUAL que Inventario** (lo pidió el usuario comparando capturas): una tarjeta `.invm.aj`
+  ("Ajustes" + nombre del negocio arriba), a la izquierda Membresía y renglones `.invm-cat` **SIN iconos** (flechita,
+  nombre y rayita azul en lo elegido, títulos de grupo en mayúsculas gris; `ajListasHTML(filas, true)`), a la derecha
+  `.invm-prods.aj-der` con `#ajPane`. Cada lado con su scroll; la página no se mueve. En PC se suman "Mi perfil"
+  (`openEditProfile`) y "Asistente" (`ajAsistente`, abre encima; así vendo-mascota.js no lo pega afuera de la tarjeta).
 - Lo de la derecha son las hojas de siempre: `openModal` las pinta en `#ajPane` (no encima) cuando Ajustes de PC está a
   la vista, no hay otra hoja abierta y la llamada viene de elegir a la izquierda (`ajLlenando`) o de un toque DENTRO del
   panel (`ajToqueEn`, 2.5 s). Así Premium, Cerrar sesión (`ajSinPanel`) y lo demás siguen abriéndose encima.

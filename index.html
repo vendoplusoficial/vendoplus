@@ -6855,18 +6855,21 @@ html.vp-ob-foto .app::after{ display:none !important; }
   .vp-app-ico svg{ width:25px; height:25px; }
   .vp-app{ font-size:15px; }
 
-  /* Ajustes y el perfil: centrados y a un ancho cómodo (no estirados a toda la pantalla) */
-  body[data-section="account"] #view.view{ padding-left:max(var(--pc-side), calc(50% - 680px)) !important;
-    padding-right:max(var(--pc-side), calc(50% - 680px)) !important; }
-  /* Ajustes en PC (15 dic 2026, lo pidió el usuario): como Inventario, la lista a la izquierda y lo de
-     adentro de lo elegido a la derecha (la misma hoja de siempre, pintada en #ajPane: ver ajIr / openModal). */
-  .aj{ display:grid; grid-template-columns:minmax(300px, 380px) minmax(0, 1fr); gap:28px; align-items:start; }
-  .aj-izq > .section-title:first-child{ margin-top:0; }
-  .aj-izq .acc-row.is-on{ background:#F1F3F5; }
-  .aj-izq .acc-row.is-on .acc-label{ font-weight:700; }
-  .aj-der{ position:sticky; top:12px; background:#fff; border:1px solid #E5E7EB; border-radius:14px; padding:6px 28px 24px;
-    max-height:calc(100dvh / var(--z,1) - var(--topbar-h, 96px) - var(--pc-dock, 96px) - 24px); overflow-y:auto; scrollbar-width:thin;
-    scrollbar-color:#D7DBE0 transparent; }
+  /* Ajustes en PC (15 dic 2026, lo pidió el usuario): IGUAL que Inventario. Una tarjeta (.invm) con la lista
+     a la izquierda (renglones .invm-cat, SIN iconos) y lo de adentro de lo elegido a la derecha (la misma hoja de
+     siempre, pintada en #ajPane: ver ajIr / openModal). Cada lado con su scroll; la página no se mueve. */
+  body[data-section="account"]:has(.invm) .app{ height:calc(100dvh / var(--z,1)); min-height:0 !important; overflow:hidden;
+    grid-template-rows:auto minmax(0,1fr); padding-bottom:var(--pc-dock); }
+  body[data-section="account"] #view.view:has(> .invm){ min-height:0; display:flex; flex-direction:column; overflow:hidden; padding-bottom:4px; }
+  .aj .invm-body{ grid-template-columns:minmax(280px, 26%) minmax(0,1fr); }
+  .aj .aj-gtit{ padding:18px 24px 8px; }
+  .aj .aj-gtit:first-child{ padding-top:10px; }
+  .aj-izq .section-title{ margin:10px 24px 8px !important; padding:0 !important; font-size:13px; font-weight:700; letter-spacing:.4px;
+    text-transform:uppercase; color:#6B7280; }
+  .aj-izq .section-title::before{ content:none !important; }
+  .aj-izq .vp-pr-cuenta, .aj-izq .trial-widget{ margin:0 16px 4px; box-shadow:none; }
+  .aj-izq .vp-pr-cuenta-ico, .aj-izq .trial-widget-ico{ display:none !important; }
+  .aj .aj-der{ padding:8px 32px 24px; }
   #ajPane > .modal-sheet{ position:static !important; inset:auto !important; width:auto !important; max-width:none !important;
     max-height:none !important; height:auto !important; margin:0 !important; padding:0 !important; border:0 !important;
     border-radius:0 !important; box-shadow:none !important; background:transparent !important; animation:none !important;
@@ -18904,6 +18907,8 @@ function ajFilas(){
   f.push({ g:'Preferencias', k:'lector', pane:true, fn:'openScannerSettings', ico:'barcode', cls:'blue', label:'Lector de códigos', sub:scannerSub() });
   f.push({ g:'Preferencias', k:'notif', pane:true, fn:'openNotifications', ico:'bell', cls:'violet', label:'Notificaciones', sub:notifOn + ' de 3 activadas' });
   if(soyDueno) f.push({ g:'Preferencias', k:'seguridad', pane:true, fn:'openSecurity', ico:'shield', cls:'gold', label:'Seguridad', sub:AUTH_MODE.cloud ? 'Tu correo y tu contraseña' : 'Tu correo de acceso' });
+  /* El Asistente (vendo-mascota.js) se mete solo en celular; en PC va aquí para quedar dentro de la tarjeta */
+  if(ajEsPC() && window.VPMascota && VPMascota.ajustes) f.push({ g:'Preferencias', k:'asistente', fn:'ajAsistente', label:'Asistente', sub:'' });
   if(me) f.push({ g:'Sesión', k:'cambiar', fn:'switchUser', ico:'swap', cls:'', label:'Cambiar de usuario', sub:'Cierra tu turno y vuelve a la selección' });
   if(soyDueno) f.push({ g:'Sesión', k:'salir', fn:'confirmLogout', ico:'logout', cls:'', label:'Cerrar sesión', sub:'Tus ventas y productos se quedan guardados' });
   return f;
@@ -18911,6 +18916,15 @@ function ajFilas(){
 function ajListasHTML(filas, pc){
   const grupos = [];
   filas.forEach(r => { let g = grupos.find(x => x.g === r.g); if(!g){ g = { g:r.g, rs:[] }; grupos.push(g); } g.rs.push(r); });
+  /* PC: renglones como las categorías de Inventario (sin iconos, flechita y rayita azul en lo elegido) */
+  if(pc) return grupos.map(g => `
+    <div class="invm-ptit aj-gtit">${g.g}</div>${g.rs.map(r => `
+    <div class="invm-cat${r.k === ajSel ? ' is-on' : ''}" data-aj="${r.k}"${r.k === 'asistente' ? ' data-x="VPMascota.ajustes()"' : ''}>
+      <button class="invm-cat-btn" onclick="${r.pane ? `ajIr('${r.k}')` : `ajSinPanel(${r.fn})`}">
+        <span class="invm-chev">${icon('chevronRight')}</span>
+        <span class="invm-cname">${r.label}</span>
+      </button>
+    </div>`).join('')}`).join('');
   return grupos.map(g => `
     <div class="section-title">${g.g}</div>
     <div class="acc-list">${g.rs.map(r => `
@@ -18961,11 +18975,12 @@ function ajLlenar(){
 }
 function ajIr(k){
   ajSel = k;
-  document.querySelectorAll('.aj-izq .acc-row').forEach(b => b.classList.toggle('is-on', (b.getAttribute('onclick') || '').indexOf("'" + k + "'") >= 0));
+  document.querySelectorAll('.aj-izq .invm-cat').forEach(b => b.classList.toggle('is-on', b.dataset.aj === k));
   ajLlenar();
   const p = document.getElementById('ajPane');
   if(p) vpEntrada(p);
 }
+function ajAsistente(){ try{ VPMascota.ajustes(); }catch(e){} }
 function ajSinPanel(fn){
   ajNoPanel = true;
   try{ fn(); }finally{ ajNoPanel = false; }
@@ -18990,13 +19005,15 @@ function renderAccount(){
     const filas = ajFilas();
     if(!filas.some(f => f.k === ajSel && f.pane)) ajSel = (filas.find(f => f.pane) || {}).k || '';
     return `
-    <h1 class="page-title">Mi cuenta</h1>
-    <div class="aj">
-      <div class="aj-izq">
-        ${soyDueno ? trialWidgetHTML(u) : ''}
-        ${ajListasHTML(filas, true)}
+    <div class="invm aj">
+      <div class="invm-head"><div class="invm-tit">Ajustes<span>${escapeHtml(biz.name || APP_NAME)}</span></div></div>
+      <div class="invm-body">
+        <div class="invm-cats aj-izq">
+          ${soyDueno ? trialWidgetHTML(u) : ''}
+          ${ajListasHTML(filas, true)}
+        </div>
+        <div class="invm-prods aj-der"><div id="ajPane" data-morph-keep="${ajSel}"></div></div>
       </div>
-      <div class="aj-der"><div id="ajPane" data-morph-keep="${ajSel}"></div></div>
     </div>`;
   }
   return `
