@@ -6,9 +6,11 @@
   scroll de página (solo se desliza el documento).
 - **"Tipo de comida" = lista PROPIA** (`.ob-dd`, `obDdAbrir` / `obDdElegir` / `obDdCerrar`), no el select nativo: blanca,
   borde fino, esquinas 4px, renglones 14px y lo elegido / al pasar en gris `#E5E5E5`. Igual en PC, Android e iPhone.
-- **iPhone / Safari (`vp-webkit`) con animaciones ligeras en el acceso** (`obLigero`): "Comenzar" = la pantalla nueva
-  aparece encima y sube el cuadro (sin recorte ni zoom de la foto), la foto de la bienvenida solo aparece y el cuadro
-  no anima su alto. Se trababan.
+- **iPhone / Safari (`vp-webkit`, `obLigero`): la MISMA animación de "Comenzar", pero fluida**: en vez de recortar
+  toda la pantalla (clip-path, se repintaba y se trababa) crece un div verde liso (`.ob-crece`) desde el botón hasta
+  llenar la pantalla y la nueva aparece encima. NO la quites (el usuario la quiere, solo sin trabarse).
+- **iPhone: en el acceso la página es un documento normal** (`html.vp-ob-foto`: sin `overflow:hidden`, body
+  `min-height:100lvh + 2px`), como Rappi: así Safari deja ver la foto bajo su barra de abajo.
 - iPhone: el fondo de `.ob`, `#authLayer` y `html` toma el color promedio de la orilla de abajo de la foto
   (`obTonoAbajo`): Safari pinta su barra con ese color en vez de blanco.
 - **Verde del acceso = `#34C85A`** en TODAS las pantallas de registro e inicio de sesión (el de "inicia sesión"); dentro del cuadro blanco los botones `.ob-btn` van como "Registrar restaurante" (48px, esquinas 8px, gris `#EDEDED` apagado). Sin barra de scroll (`.ob-scroll`).
