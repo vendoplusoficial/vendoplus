@@ -7,8 +7,9 @@
 - **"Tipo de comida" = lista PROPIA** (`.ob-dd`, `obDdAbrir` / `obDdElegir` / `obDdCerrar`), no el select nativo: blanca,
   borde fino, esquinas 4px, renglones 14px y lo elegido / al pasar en gris `#E5E5E5`. Igual en PC, Android e iPhone.
 - **iPhone / Safari (`vp-webkit`, `obLigero`): la MISMA animación de "Comenzar", pero fluida**: en vez de recortar
-  toda la pantalla (clip-path, se repintaba y se trababa) crece un div verde liso (`.ob-crece`) desde el botón hasta
-  llenar la pantalla y la nueva aparece encima. NO la quites (el usuario la quiere, solo sin trabarse).
+  toda la pantalla (clip-path, se repintaba y se trababa) crece un div (`.ob-crece`) desde el botón hasta llenar la
+  pantalla, con la FOTO de la pantalla nueva de fondo (quieta en su lugar, mismo tamaño que `obFotoAbajo`) y el verde del
+  botón encima que se desvanece (como en PC; con verde liso el usuario lo vio feo). Luego aparece la nueva y sube el cuadro. NO la quites (el usuario la quiere, solo sin trabarse).
 - **iPhone: en el acceso la página es un documento normal** (`html.vp-ob-foto`: sin `overflow:hidden`, body
   `min-height:100lvh + 2px`), como Rappi: así Safari deja ver la foto bajo su barra de abajo.
 - iPhone: el fondo de `.ob`, `#authLayer` y `html` toma el color promedio de la orilla de abajo de la foto

@@ -18244,11 +18244,13 @@ function obRender(){
   setThemeColor('#FFFFFF');
   /* En la bienvenida se va bajando el fondo de la siguiente pantalla. */
   if(s === 'welcome'){
-    try{ const im = new Image(); im.src = (window.matchMedia('(orientation: portrait)').matches ? OB_FONDO_V : OB_FONDO_H); }catch(e){}
+    try{ const v = window.matchMedia('(orientation: portrait)').matches ? 'v' : 'h';
+         const im = new Image(); im.src = v === 'v' ? OB_FONDO_V : OB_FONDO_H; obFondoPre[v] = im; }catch(e){}
   }
   if(s === 'welcome' && anim) obEntradaInicio(layer.querySelector('.ob'));
   obFoco(s);
 }
+const obFondoPre = {};   /* foto del registro ya bajada desde la bienvenida (la usa la animación de Comenzar en iPhone) */
 const OB_ORDEN = ['choose','login','forgot','otp'].concat(OB_FLUJO);
 /* "Registra tu restaurante" siempre cabe completo en la pantalla, sin deslizar (PC, celular, tablet):
    se mide a tamaño normal y, si no cabe, se achica parejo (--rgf). */
@@ -18363,21 +18365,40 @@ function obComenzar(btn){
   /* iPhone / Safari: el recorte (clip-path) de toda la pantalla se repinta en cada cuadro y se trababa.
      Ahí el botón crece con transform (lo mueve la tarjeta de video, fluido) y la pantalla nueva aparece encima. */
   if(obLigero()){
-    tinte.remove();
+    /* iPhone / Safari: el recorte (clip-path) de toda la pantalla se repintaba y se trababa. Aquí crece desde el botón
+       un div con la FOTO de la pantalla nueva de fondo (quieta en su lugar) y el verde del botón encima que se
+       desvanece: se ve igual que en PC. Al llenar la pantalla aparece la nueva (idéntica) y sube el cuadro blanco. */
     const W = old.offsetWidth, H = old.offsetHeight, bw = Math.max(1, W - l - r), bh = Math.max(1, H - t - b);
     const bola = document.createElement('div'); bola.className = 'ob-crece';
-    Object.assign(bola.style, { left:l + 'px', top:t + 'px', width:bw + 'px', height:bh + 'px', borderRadius:rad + 'px', background:tinte.style.background });
+    const foto = img2(nu), verde = tinte.style.background;
+    let fondo = { backgroundColor:'#F3F3F1' };
+    const pre = obFondoPre[window.matchMedia('(orientation: portrait)').matches ? 'v' : 'h'];
+    const nw = (foto && foto.currentSrc && foto.naturalWidth) || (pre && pre.naturalWidth), nh = (foto && foto.currentSrc && foto.naturalHeight) || (pre && pre.naturalHeight);
+    if(nw && nh){
+      const HE = H + (document.documentElement.classList.contains('vp-ios-safari') ? OB_FOTO_EXTRA / k : 0);   /* igual que obFotoAbajo */
+      const z = Math.max(W / nw, HE / nh), fw = nw * z, fh = nh * z;
+      fondo = { backgroundColor:'#F3F3F1', backgroundImage:`url("${foto.currentSrc || (window.matchMedia('(orientation: portrait)').matches ? OB_FONDO_V : OB_FONDO_H)}")`, backgroundRepeat:'no-repeat',
+                backgroundSize:`${fw}px ${fh}px`, _x:(W - fw) / 2, _y:(HE - fh) / 2 };
+    }
+    /* en iPhone obFotoAbajo ya acomodó la foto (más larga hacia abajo): usar su mismo tamaño y lugar */
+    if(fondo.backgroundImage && foto && foto.style.width){
+      fondo.backgroundSize = `${foto.style.width} ${foto.style.height}`;
+      fondo._x = parseFloat(foto.style.left) || 0; fondo._y = parseFloat(foto.style.top) || 0;
+    }
+    const fx = fondo._x || 0, fy = fondo._y || 0; delete fondo._x; delete fondo._y;
+    Object.assign(bola.style, fondo, { left:l + 'px', top:t + 'px', width:bw + 'px', height:bh + 'px', borderRadius:rad + 'px' });
+    tinte.style.background = verde; bola.appendChild(tinte);
     layer.insertBefore(bola, nu);
-    /* un div liso sin nada adentro: cambiar su tamaño es barato y las esquinas no se deforman */
-    bola.animate([{ left:l + 'px', top:t + 'px', width:bw + 'px', height:bh + 'px', borderRadius:rad + 'px' },
-                  { left:'0px', top:'0px', width:W + 'px', height:H + 'px', borderRadius:'0px' }],
-                 { duration:560, easing:curva, fill:'forwards' });
+    /* la foto se queda quieta: su posición se mueve igual que la orilla del div */
+    bola.animate([{ left:l + 'px', top:t + 'px', width:bw + 'px', height:bh + 'px', borderRadius:rad + 'px', backgroundPosition:`${fx - l}px ${fy - t}px` },
+                  { left:'0px', top:'0px', width:W + 'px', height:H + 'px', borderRadius:'0px', backgroundPosition:`${fx}px ${fy}px` }],
+                 { duration:600, easing:curva, fill:'forwards' });
+    tinte.animate([{ opacity:1 }, { opacity:1, offset:.35 }, { opacity:0 }], { duration:600, easing:'ease-out', fill:'forwards' });
     btn.animate([{ opacity:1 }, { opacity:0 }], { duration:140, fill:'forwards' });
-    const fade = nu.animate([{ opacity:0 }, { opacity:1 }], { duration:320, delay:420, easing:'ease-out', fill:'backwards' });
-    if(img2(nu)) img2(nu).animate([{ transform:'scale(1.06)' }, { transform:'scale(1)' }], { duration:900, delay:380, easing:'cubic-bezier(.2,.8,.2,1)' });
+    const fade = nu.animate([{ opacity:0 }, { opacity:0, offset:.99 }, { opacity:1 }], { duration:600 });
     const caja = nu.querySelector('.ob-box');
-    if(caja) caja.animate([{ opacity:0, transform:'translateY(18px)' }, { opacity:1, transform:'translateY(0)' }],
-                          { duration:420, delay:560, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards' });
+    if(caja) caja.animate([{ opacity:0, transform:'translateY(22px) scale(.96)' }, { opacity:1, transform:'translateY(0) scale(1)' }],
+                          { duration:460, delay:600, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards' });
     fade.onfinish = () => { old.remove(); bola.remove(); nu.classList.remove('ob-expand'); };
     fade.oncancel = fade.onfinish;
     return;
