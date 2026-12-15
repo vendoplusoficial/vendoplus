@@ -6,12 +6,12 @@
   scroll de página (solo se desliza el documento).
 - **"Tipo de comida" = lista PROPIA** (`.ob-dd`, `obDdAbrir` / `obDdElegir` / `obDdCerrar`), no el select nativo: blanca,
   borde fino, esquinas 4px, renglones 14px y lo elegido / al pasar en gris `#E5E5E5`. Igual en PC, Android e iPhone.
-- **iPhone / Safari (`vp-webkit`, `obLigero`): la MISMA animación de "Comenzar", pero fluida**: en vez de recortar
-  toda la pantalla (clip-path, se repintaba y se trababa) crece un div (`.ob-crece`) desde el botón hasta llenar la
-  pantalla, con la FOTO de la pantalla nueva de fondo (quieta en su lugar, mismo tamaño que `obFotoAbajo`) y el verde del
-  botón encima que se desvanece (como en PC; con verde liso el usuario lo vio feo). Luego aparece la nueva y sube el cuadro. NO la quites (el usuario la quiere, solo sin trabarse).
+- **"Comenzar" lleva la MISMA animación en iPhone que en PC** (el recorte que crece con el verde que se desvanece):
+  se probó una versión "ligera" para Safari y el usuario pidió la de antes. No la cambies.
+- **Celular: franja blanca arriba con el logo chico** (`.ob-hdr`, solo en las pantallas con foto, ≤699px): arriba se
+  ve blanco y no del color de la foto. El html del acceso va blanco; la capa lleva el color de abajo de la foto.
 - **iPhone: en el acceso la página es un documento normal** (`html.vp-ob-foto`, puesto por `obFotoAbajo`): `#authLayer`
-  deja de ser fijo (`position:absolute`) y mide `max(100lvh, 100svh + 90px)`; la foto llega hasta abajo detrás de la barra
+  deja de ser fijo (`position:absolute`) y mide `max(100lvh, 100svh + 90px) + safe-area + 60px` (la foto llega hasta el fondo, sin raya de color); la foto llega hasta abajo detrás de la barra
   de Safari y se puede deslizar un poquito (lo pidió el usuario, como Rappi). El contenido se acomoda arriba de la barra
   (`--ob-barra` en el padding de abajo). Ya NO hay foto en el fondo del html ni se re-mide al cambiar el alto (temblaba).
 - iPhone: el fondo de `.ob`, `#authLayer` y `html` toma el color promedio de la orilla de abajo de la foto

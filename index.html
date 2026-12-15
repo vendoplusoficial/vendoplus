@@ -6359,7 +6359,6 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 .ob-bg{ position:absolute; inset:0; display:block; overflow:hidden; background:#F3F3F1; }
 .ob-bg img{ display:block; width:100%; height:100%; object-fit:cover; object-position:center; }
 .ob-tinte{ position:absolute; inset:0; background:#34C85A; pointer-events:none; }
-.ob-crece{ position:absolute; z-index:1; pointer-events:none; transform-origin:50% 50%; }
 .ob-scroll{
   position:absolute; inset:0; overflow-y:auto; overscroll-behavior-y:contain; scrollbar-width:none;
 
@@ -6534,12 +6533,20 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 html.vp-ob-foto, html.vp-ob-foto body, html.vp-ob-foto body.auth-open{ overflow:visible !important; height:auto !important; }
 html.vp-ob-foto body{ background:transparent !important; min-height:0 !important; }
 html.vp-ob-foto .auth-layer.show{ position:absolute !important; top:0; left:0; right:0; bottom:auto;
-  height:calc(max(100lvh, 100svh + 90px) / var(--z,1)); }
-html.vp-ob-foto .ob{ --ob-barra:calc(max(100lvh - 100svh, 90px) / var(--z,1)); }
-html.vp-ob-foto .ob-con-fondo .ob-scroll{ padding-bottom:calc(env(safe-area-inset-bottom) + 20px + var(--ob-barra)); }
-html.vp-ob-foto .ob-con-fondo .ob-scroll:has(.ob-rg){ padding-bottom:calc(env(safe-area-inset-bottom) + 12px + var(--ob-barra)); }
+  height:calc((max(100lvh, 100svh + 90px) + env(safe-area-inset-bottom) + 60px) / var(--z,1)); }
+html.vp-ob-foto .ob{ --ob-barra:calc((max(100lvh - 100svh, 90px) + env(safe-area-inset-bottom) + 60px) / var(--z,1)); }
+html.vp-ob-foto .ob-con-fondo .ob-scroll{ padding-bottom:calc(20px + var(--ob-barra)); }
+html.vp-ob-foto .ob-con-fondo .ob-scroll:has(.ob-rg){ padding-bottom:calc(12px + var(--ob-barra)); }
 html.vp-ob-foto .ob-inicio .ob-scroll{ padding-bottom:calc(36px + var(--ob-barra)); }
 html.vp-ob-foto .app::after{ display:none !important; }
+/* Celular: franja blanca arriba con el logo chico (arriba se ve blanco, no del color de la foto) */
+.ob-hdr{ display:none; }
+@media (max-width:699px){
+  .ob-hdr{ display:flex; align-items:center; position:absolute; top:0; left:0; right:0; z-index:2; box-sizing:content-box;
+    height:40px; padding:env(safe-area-inset-top) 16px 0; background:#FFFFFF; color:#111827; }
+  .ob-hdr svg{ height:30px; width:auto; }
+  .ob-con-fondo .ob-scroll, .ob-con-fondo .ob-scroll:has(.ob-rg){ padding-top:calc(env(safe-area-inset-top) + 40px + 10px); }
+}
 /* Código */
 .ob .otp-row{ display:flex; gap:8px; justify-content:center; margin:4px 0 16px; }
 .ob .otp-cell{ flex:1; min-width:0; max-width:54px; height:62px; padding:0; margin:0;
@@ -18210,6 +18217,7 @@ function obShellHTML(s, anim){
   const inicio = s === 'welcome';
   return `<div class="ob${inicio ? ' ob-inicio' : ' ob-con-fondo'}${anim ? ' ob-anim' : ''}" key="${s}" lang="${obLang()}">
     <picture class="ob-bg"><source media="(orientation: portrait)" srcset="${inicio ? OB_INICIO_V : OB_FONDO_V}"><img src="${inicio ? OB_INICIO_H : OB_FONDO_H}" alt="" decoding="async" fetchpriority="high"></picture>
+    ${inicio ? '' : `<div class="ob-hdr" aria-hidden="true">${ICONS.logo}</div>`}
     <div class="ob-scroll"><div class="ob-box">${f()}</div></div>
   </div>`;
 }
@@ -18299,7 +18307,8 @@ function obFotoAbajo(ob){
   if(!img.complete || !img.naturalWidth){ img.addEventListener('load', () => obFotoAbajo(ob), { once:true }); return; }
   /* el color de la orilla de abajo de la foto para lo que asoma al rebotar */
   const tono = obTonoAbajo(img) || (ob.classList.contains('ob-inicio') ? '#FFFFFF' : '#F3F3F1');
-  h.style.setProperty('background-color', tono, 'important');
+  /* el html se queda blanco (arriba se ve blanco); la capa lleva el color de la foto por si asoma abajo */
+  h.style.setProperty('background-color', '#FFFFFF', 'important');
   ob.style.backgroundColor = tono;
   const capa = document.getElementById('authLayer'); if(capa) capa.style.backgroundColor = tono;
 }
@@ -18332,8 +18341,6 @@ function obEntradaInicio(ob){
   if(foot) foot.animate([{ opacity:0, transform:'translateY(18px)' }, { opacity:1, transform:'translateY(0)' }], { duration:560, delay:d + 260, easing:curva, fill:'backwards' });
 }
 /* "Comenzar": el botón crece hasta llenar la pantalla y se abre la siguiente. */
-function img2(ob){ return ob.querySelector('.ob-bg img'); }
-function obLigero(){ return document.documentElement.classList.contains('vp-webkit'); }
 function obComenzar(btn){
   const layer = document.getElementById('authLayer');
   const old = layer && layer.querySelector('.ob');
@@ -18358,40 +18365,6 @@ function obComenzar(btn){
   const curva = 'cubic-bezier(.76,0,.24,1)';
   /* iPhone / Safari: el recorte (clip-path) de toda la pantalla se repinta en cada cuadro y se trababa.
      Ahí el botón crece con transform (lo mueve la tarjeta de video, fluido) y la pantalla nueva aparece encima. */
-  if(obLigero()){
-    /* iPhone / Safari: el recorte (clip-path) de toda la pantalla se repintaba y se trababa. Aquí crece desde el botón
-       un div con la FOTO de la pantalla nueva de fondo (quieta en su lugar) y el verde del botón encima que se
-       desvanece: se ve igual que en PC. Al llenar la pantalla aparece la nueva (idéntica) y sube el cuadro blanco. */
-    const W = old.offsetWidth, H = old.offsetHeight, bw = Math.max(1, W - l - r), bh = Math.max(1, H - t - b);
-    const bola = document.createElement('div'); bola.className = 'ob-crece';
-    const foto = img2(nu), verde = tinte.style.background;
-    let fondo = { backgroundColor:'#F3F3F1' };
-    const pre = obFondoPre[window.matchMedia('(orientation: portrait)').matches ? 'v' : 'h'];
-    const nw = (foto && foto.currentSrc && foto.naturalWidth) || (pre && pre.naturalWidth), nh = (foto && foto.currentSrc && foto.naturalHeight) || (pre && pre.naturalHeight);
-    if(nw && nh){
-      const HE = H;
-      const z = Math.max(W / nw, HE / nh), fw = nw * z, fh = nh * z;
-      fondo = { backgroundColor:'#F3F3F1', backgroundImage:`url("${foto.currentSrc || (window.matchMedia('(orientation: portrait)').matches ? OB_FONDO_V : OB_FONDO_H)}")`, backgroundRepeat:'no-repeat',
-                backgroundSize:`${fw}px ${fh}px`, _x:(W - fw) / 2, _y:(HE - fh) / 2 };
-    }
-    const fx = fondo._x || 0, fy = fondo._y || 0; delete fondo._x; delete fondo._y;
-    Object.assign(bola.style, fondo, { left:l + 'px', top:t + 'px', width:bw + 'px', height:bh + 'px', borderRadius:rad + 'px' });
-    tinte.style.background = verde; bola.appendChild(tinte);
-    layer.insertBefore(bola, nu);
-    /* la foto se queda quieta: su posición se mueve igual que la orilla del div */
-    bola.animate([{ left:l + 'px', top:t + 'px', width:bw + 'px', height:bh + 'px', borderRadius:rad + 'px', backgroundPosition:`${fx - l}px ${fy - t}px` },
-                  { left:'0px', top:'0px', width:W + 'px', height:H + 'px', borderRadius:'0px', backgroundPosition:`${fx}px ${fy}px` }],
-                 { duration:600, easing:curva, fill:'forwards' });
-    tinte.animate([{ opacity:1 }, { opacity:1, offset:.35 }, { opacity:0 }], { duration:600, easing:'ease-out', fill:'forwards' });
-    btn.animate([{ opacity:1 }, { opacity:0 }], { duration:140, fill:'forwards' });
-    const fade = nu.animate([{ opacity:0 }, { opacity:0, offset:.99 }, { opacity:1 }], { duration:600 });
-    const caja = nu.querySelector('.ob-box');
-    if(caja) caja.animate([{ opacity:0, transform:'translateY(22px) scale(.96)' }, { opacity:1, transform:'translateY(0) scale(1)' }],
-                          { duration:460, delay:600, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards' });
-    fade.onfinish = () => { old.remove(); bola.remove(); nu.classList.remove('ob-expand'); };
-    fade.oncancel = fade.onfinish;
-    return;
-  }
   const abre = nu.animate([
     { clipPath:`inset(${t}px ${r}px ${b}px ${l}px round ${rad}px)` },
     { clipPath:'inset(0px 0px 0px 0px round 0px)' }
