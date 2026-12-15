@@ -6463,15 +6463,13 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 .ob .ob-campo .ob-in{ padding-left:46px; }
 .ob-campo:focus-within .ob-campo-ic{ color:#111827; }
 
-/* Términos */
-.ob-terms{ display:flex; gap:12px; align-items:flex-start; margin-top:18px; cursor:pointer; user-select:none;
-  color:#6B7280; font-size:14px; line-height:1.45; }
-.ob-chk{ width:22px; height:22px; border-radius:7px; border:1.5px solid #D1D5DB; flex-shrink:0; margin-top:1px;
-  display:grid; place-items:center; transition:background .15s, border-color .15s; }
-.ob-chk svg{ width:14px; height:14px; color:#FFFFFF; opacity:0; }
-.ob-terms.checked .ob-chk{ background:#3A9E37; border-color:#3A9E37; }
-.ob-terms.checked .ob-chk svg{ opacity:1; }
-.ob-terms b{ color:#111827; font-weight:600; text-decoration:underline; text-underline-offset:2px; }
+/* Aviso de cookies (usa la hoja de elegir país) */
+.ob-cookies .ob-pais-sh{ align-items:center; text-align:center; padding-top:26px; padding-left:24px; padding-right:24px; padding-bottom:calc(env(safe-area-inset-bottom) + 20px); }
+.ob-ck-ic{ width:56px; height:56px; border-radius:50%; background:#EEF7EE; color:#3A9E37; display:grid; place-items:center; margin-bottom:14px; }
+.ob-ck-ic svg{ width:28px; height:28px; }
+.ob-ck-t{ font-size:20px; font-weight:700; color:#111827; }
+.ob-ck-s{ margin:8px 0 20px; font-size:14.5px; line-height:1.5; color:#6B7280; max-width:380px; }
+.ob-ck-s button{ border:0; background:none; padding:0; font:inherit; color:#111827; font-weight:600; text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
 
 /* Código */
 .ob .otp-row{ display:flex; gap:8px; justify-content:center; margin:4px 0 16px; }
@@ -17590,7 +17588,6 @@ let authState = {
   phone: '',
   email: '',           // correo con el que se crea la cuenta o se entra
   password: '',
-  terms: false,
   code: '',            // código simulado (solo en modo de prueba, sin nube)
   resendIn: 0,
   pinBuffer: '',
@@ -17619,7 +17616,7 @@ const OB_TXT = {
     choose_t:'¿Cómo quieres empezar?', have_acc:'¿Ya tienes cuenta?', no_acc:'¿No tienes cuenta?', login:'Iniciar sesión', signup:'Crear cuenta',
     login_t:'Inicia sesión', signup_t:'Crea tu cuenta', signup_s:'Te mandaremos un código para confirmar tu correo.', signup_s0:'Con tu correo basta para empezar.',
     email:'Correo electrónico', pw:'Contraseña', forgot:'¿Olvidaste tu contraseña?', show:'Ver', hide:'Ocultar',
-    terms_a:'Acepto los', terms_b:'términos y condiciones', terms_c:'y el tratamiento de mis datos.',
+    ck_t:'Usamos cookies', ck_s:'Las usamos para que VendoPlus funcione, recordar tu sesión y mejorar tu experiencia. Al aceptar, también aceptas los {t} y el tratamiento de tus datos.', ck_terms:'términos y condiciones', ck_ok:'Aceptar',
     send_code:'Enviar código', continue:'Continuar', verify:'Verificar',
     otp_t:'Revisa tu correo', otp_s:'Escribe el código de {n} dígitos que enviamos a', spam:'¿No lo ves? Revisa Spam o Promociones.',
     demo:'Versión de prueba. Tu código es', resend_in:'Puedes pedir otro código en {s} s', resend_q:'¿No te llegó?', resend:'Enviar de nuevo', other_email:'Usar otro correo',
@@ -17630,7 +17627,7 @@ const OB_TXT = {
     choose_t:'How do you want to start?', have_acc:'Already have an account?', no_acc:'Don’t have an account?', login:'Log in', signup:'Create account',
     login_t:'Log in', signup_t:'Create your account', signup_s:'We’ll send you a code to confirm your email.', signup_s0:'Your email is all you need to start.',
     email:'Email', pw:'Password', forgot:'Forgot your password?', show:'Show', hide:'Hide',
-    terms_a:'I accept the', terms_b:'terms and conditions', terms_c:'and the processing of my data.',
+    ck_t:'We use cookies', ck_s:'We use them to make VendoPlus work, remember your session and improve your experience. By accepting, you also accept the {t} and the processing of your data.', ck_terms:'terms and conditions', ck_ok:'Accept',
     send_code:'Send code', continue:'Continue', verify:'Verify',
     otp_t:'Check your email', otp_s:'Enter the {n}-digit code we sent to', spam:'Can’t find it? Check Spam or Promotions.',
     demo:'Test version. Your code is', resend_in:'You can request another code in {s} s', resend_q:'Didn’t get it?', resend:'Send again', other_email:'Use another email',
@@ -17641,7 +17638,7 @@ const OB_TXT = {
     choose_t:'Como você quer começar?', have_acc:'Já tem conta?', no_acc:'Não tem conta?', login:'Entrar', signup:'Criar conta',
     login_t:'Entrar', signup_t:'Crie sua conta', signup_s:'Vamos enviar um código para confirmar seu e-mail.', signup_s0:'Basta seu e-mail para começar.',
     email:'E-mail', pw:'Senha', forgot:'Esqueceu sua senha?', show:'Ver', hide:'Ocultar',
-    terms_a:'Aceito os', terms_b:'termos e condições', terms_c:'e o tratamento dos meus dados.',
+    ck_t:'Usamos cookies', ck_s:'Usamos cookies para o VendoPlus funcionar, lembrar sua sessão e melhorar sua experiência. Ao aceitar, você também aceita os {t} e o tratamento dos seus dados.', ck_terms:'termos e condições', ck_ok:'Aceitar',
     send_code:'Enviar código', continue:'Continuar', verify:'Verificar',
     otp_t:'Confira seu e-mail', otp_s:'Digite o código de {n} dígitos que enviamos para', spam:'Não encontrou? Veja Spam ou Promoções.',
     demo:'Versão de teste. Seu código é', resend_in:'Você pode pedir outro código em {s} s', resend_q:'Não chegou?', resend:'Enviar de novo', other_email:'Usar outro e-mail',
@@ -17652,7 +17649,7 @@ const OB_TXT = {
     choose_t:'Comment voulez-vous commencer ?', have_acc:'Vous avez déjà un compte ?', no_acc:'Pas encore de compte ?', login:'Se connecter', signup:'Créer un compte',
     login_t:'Connexion', signup_t:'Créez votre compte', signup_s:'Nous vous enverrons un code pour confirmer votre e-mail.', signup_s0:'Votre e-mail suffit pour commencer.',
     email:'E-mail', pw:'Mot de passe', forgot:'Mot de passe oublié ?', show:'Voir', hide:'Masquer',
-    terms_a:'J’accepte les', terms_b:'conditions générales', terms_c:'et le traitement de mes données.',
+    ck_t:'Nous utilisons des cookies', ck_s:'Ils permettent à VendoPlus de fonctionner, de mémoriser votre session et d’améliorer votre expérience. En acceptant, vous acceptez aussi les {t} et le traitement de vos données.', ck_terms:'conditions générales', ck_ok:'Accepter',
     send_code:'Envoyer le code', continue:'Continuer', verify:'Vérifier',
     otp_t:'Vérifiez votre e-mail', otp_s:'Saisissez le code à {n} chiffres envoyé à', spam:'Vous ne le voyez pas ? Regardez dans Spam ou Promotions.',
     demo:'Version d’essai. Votre code est', resend_in:'Vous pourrez demander un autre code dans {s} s', resend_q:'Rien reçu ?', resend:'Renvoyer', other_email:'Utiliser un autre e-mail',
@@ -17663,7 +17660,7 @@ const OB_TXT = {
     choose_t:'Wie möchtest du starten?', have_acc:'Schon ein Konto?', no_acc:'Noch kein Konto?', login:'Anmelden', signup:'Konto erstellen',
     login_t:'Anmelden', signup_t:'Erstelle dein Konto', signup_s:'Wir senden dir einen Code, um deine E-Mail zu bestätigen.', signup_s0:'Deine E-Mail reicht für den Start.',
     email:'E-Mail', pw:'Passwort', forgot:'Passwort vergessen?', show:'Zeigen', hide:'Verbergen',
-    terms_a:'Ich akzeptiere die', terms_b:'AGB', terms_c:'und die Verarbeitung meiner Daten.',
+    ck_t:'Wir verwenden Cookies', ck_s:'Damit VendoPlus funktioniert, deine Sitzung gespeichert bleibt und wir dein Erlebnis verbessern können. Mit dem Akzeptieren stimmst du auch den {t} und der Verarbeitung deiner Daten zu.', ck_terms:'AGB', ck_ok:'Akzeptieren',
     send_code:'Code senden', continue:'Weiter', verify:'Bestätigen',
     otp_t:'Prüfe deine E-Mail', otp_s:'Gib den {n}-stelligen Code ein, den wir gesendet haben an', spam:'Nicht gefunden? Schau in Spam oder Werbung nach.',
     demo:'Testversion. Dein Code ist', resend_in:'Neuen Code anfordern in {s} s', resend_q:'Nicht angekommen?', resend:'Erneut senden', other_email:'Andere E-Mail verwenden',
@@ -17674,7 +17671,7 @@ const OB_TXT = {
     choose_t:'Come vuoi iniziare?', have_acc:'Hai già un account?', no_acc:'Non hai un account?', login:'Accedi', signup:'Crea account',
     login_t:'Accedi', signup_t:'Crea il tuo account', signup_s:'Ti invieremo un codice per confermare la tua e-mail.', signup_s0:'Basta la tua e-mail per iniziare.',
     email:'E-mail', pw:'Password', forgot:'Password dimenticata?', show:'Mostra', hide:'Nascondi',
-    terms_a:'Accetto i', terms_b:'termini e condizioni', terms_c:'e il trattamento dei miei dati.',
+    ck_t:'Usiamo i cookie', ck_s:'Servono a far funzionare VendoPlus, ricordare la tua sessione e migliorare la tua esperienza. Accettando, accetti anche i {t} e il trattamento dei tuoi dati.', ck_terms:'termini e condizioni', ck_ok:'Accetta',
     send_code:'Invia codice', continue:'Continua', verify:'Verifica',
     otp_t:'Controlla la tua e-mail', otp_s:'Inserisci il codice di {n} cifre inviato a', spam:'Non lo trovi? Controlla Spam o Promozioni.',
     demo:'Versione di prova. Il tuo codice è', resend_in:'Puoi chiedere un altro codice tra {s} s', resend_q:'Non è arrivato?', resend:'Invia di nuovo', other_email:'Usa un’altra e-mail',
@@ -18061,6 +18058,7 @@ function obRender(){
     try{ const im = new Image(); im.src = (window.matchMedia('(orientation: portrait)').matches ? OB_FONDO_V : OB_FONDO_H); }catch(e){}
   }
   obFoco(s);
+  if(s === 'signup') setTimeout(() => { if(authState.screen === 'signup') obCookiesAbrir(); }, 260);
 }
 /* "Comenzar": el botón crece hasta llenar la pantalla y se abre la siguiente. */
 function obComenzar(btn){
@@ -18251,11 +18249,6 @@ function authEmailHTML(){
       ${isLogin && cloud ? `
         <div class="ob-gap">${obPwHTML('authPw', 'current-password', 'onPw(this)', 'authFieldEnter(event)')}</div>
         <button class="ob-link ob-forgot" onclick="forgotStart()">${obT('forgot')}</button>` : ''}
-      ${isLogin ? '' : `
-        <div class="ob-terms ${authState.terms ? 'checked' : ''}" id="termsRow" onclick="toggleTerms()">
-          <span class="ob-chk">${icon('check')}</span>
-          <span>${obT('terms_a')} <b onclick="event.stopPropagation(); openTerms()">${obT('terms_b')}</b> ${obT('terms_c')}</span>
-        </div>`}
     </div>
     <div class="ob-foot">
       <button class="ob-btn" id="authEmailBtn" ${ready ? '' : 'disabled'} onclick="sendCode()">${obT(isLogin ? 'login' : (conCodigo ? 'send_code' : 'continue'))}</button>
@@ -18281,7 +18274,7 @@ function togglePw(id, btn){
 function authEmailReady(){
   const ok = isEmail(authState.email);
   if(authState.mode === 'login') return ok && (!AUTH_MODE.cloud || (authState.password || '').length > 0);
-  return ok && authState.terms;
+  return ok && obCookiesOk();
 }
 function refreshEmailBtn(){
   const btn = document.getElementById('authEmailBtn');
@@ -18304,13 +18297,33 @@ function authFieldEnter(e){
   }
   const pw = document.getElementById('authPw');
   if(pw && !pw.value){ pw.focus(); return; }
-  if(authState.mode !== 'login' && !authState.terms) toast('Acepta los términos para continuar');
+  if(authState.mode !== 'login' && !obCookiesOk()) obCookiesAbrir();
 }
-function toggleTerms(){
-  authState.terms = !authState.terms;
-  const row = document.getElementById('termsRow');
-  if(row) row.classList.toggle('checked', authState.terms);
+/* ---------- Aviso de cookies (en lugar de la casilla de términos) ----------
+   Sale al llegar a "Crea tu cuenta" hasta que lo acepten; se recuerda en el aparato. */
+const OB_IC_COOKIE = '<path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3.4-3.1A3 3 0 0 1 14.1 5.6 3 3 0 0 1 12 3Z"/><path d="M8.5 9.5h.01M8 14.5h.01M12.5 13h.01M15.5 16.5h.01" stroke-width="2.6"/>';
+function obCookiesOk(){ try{ return localStorage.getItem('vp_cookies') === '1'; }catch(e){ return true; } }
+function obCookiesAbrir(){
+  const layer = document.getElementById('authLayer');
+  if(!layer || obCookiesOk() || document.getElementById('obCookies')) return;
+  const el = document.createElement('div');
+  el.id = 'obCookies'; el.className = 'ob-pais ob-cookies';
+  el.innerHTML = `<div class="ob-pais-bg"></div>
+    <div class="ob-pais-sh" role="dialog" aria-modal="true" aria-label="${escapeHtml(obT('ck_t'))}">
+      <span class="ob-ck-ic">${obIc(OB_IC_COOKIE)}</span>
+      <b class="ob-ck-t">${obT('ck_t')}</b>
+      <p class="ob-ck-s">${obT('ck_s', { t:`<button type="button" onclick="openTerms()">${obT('ck_terms')}</button>` })}</p>
+      <button class="ob-btn" onclick="obCookiesAceptar()">${obT('ck_ok')}</button>
+    </div>`;
+  layer.appendChild(el);
+}
+function obCookiesAceptar(){
+  try{ localStorage.setItem('vp_cookies', '1'); }catch(e){}
   refreshEmailBtn();
+  const el = document.getElementById('obCookies'); if(!el || el.classList.contains('out')) return;
+  if(typeof prefersLessMotion === 'function' && prefersLessMotion()){ el.remove(); return; }
+  el.classList.add('out');
+  setTimeout(() => el.remove(), 150);
 }
 
 
@@ -19858,7 +19871,7 @@ function doLogout(){
   closeUserSession();
   clearAppUnlocked();
   currentView = 'sale';
-  authState = Object.assign(authState, { screen:'welcome', mode:'login', phone:'', email:'', password:'', terms:false, code:'' });
+  authState = Object.assign(authState, { screen:'welcome', mode:'login', phone:'', email:'', password:'', code:'' });
   showAuth('welcome');
   toast('Sesión cerrada');
 }
@@ -19904,7 +19917,7 @@ function doDeleteAccount(){
   closeModal();
   currentView = 'sale';
   cart = []; delete checkout.menuOrderId;
-  authState = Object.assign(authState, { screen:'welcome', mode:'signup', phone:'', email:'', password:'', terms:false, code:'' });
+  authState = Object.assign(authState, { screen:'welcome', mode:'signup', phone:'', email:'', password:'', code:'' });
   showAuth('welcome');
   toast('Cuenta eliminada');
 }
