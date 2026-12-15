@@ -6356,7 +6356,7 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
   -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent;
 }
 /* Fondo de comida que llena cualquier pantalla sin deformarse */
-.ob-bg{ position:absolute; inset:0; display:block; overflow:hidden; background:#F3F3F1; }
+.ob-bg{ position:absolute; inset:0; display:block; overflow:hidden; background:#F3F3F1; contain:strict; }
 .ob-bg img{ display:block; width:100%; height:100%; object-fit:cover; object-position:center; }
 .ob-scroll{
   position:absolute; inset:0; overflow-y:auto; overscroll-behavior-y:contain; scrollbar-width:none;
@@ -18247,7 +18247,7 @@ function obRender(){
     const caja = layer.querySelector('.ob-box'), alto = caja.offsetHeight;
     if(alto0 && Math.abs(alto - alto0) > 2 && caja.animate){
       caja.style.overflow = 'hidden';
-      caja.animate([{ height:alto0 + 'px' }, { height:alto + 'px' }], { duration:300, easing:'cubic-bezier(.2,.8,.2,1)' })
+      caja.animate([{ height:alto0 + 'px' }, { height:alto + 'px' }], { duration:260, easing:'cubic-bezier(.2,.8,.2,1)' })
           .onfinish = () => { caja.style.overflow = ''; };
     }
     const barra = layer.querySelector('.ob-prog i');
@@ -18362,6 +18362,7 @@ function obComenzar(btn){
   const menos = typeof prefersLessMotion === 'function' && prefersLessMotion();
   if(menos || !btn || !old || !old.animate){ authGo('choose'); return; }
   if(layer.querySelector('.ob-expand')) return;
+  const curvaAbre = 'cubic-bezier(.2,.8,.2,1)';
   const lr = old.getBoundingClientRect(), br = btn.getBoundingClientRect();
   const k = (lr.width / (old.offsetWidth || lr.width)) || 1;           /* la app va con zoom */
   const t = (br.top - lr.top) / k, l = (br.left - lr.left) / k;
@@ -18374,20 +18375,20 @@ function obComenzar(btn){
   nu.classList.add('ob-expand');
   layer.appendChild(nu);
   obRgFit(nu); obFotoAbajo(nu);
-  const curva = 'cubic-bezier(.76,0,.24,1)';
-  /* iPhone / Safari: el recorte (clip-path) de toda la pantalla se repinta en cada cuadro y se trababa.
-     Ahí el botón crece con transform (lo mueve la tarjeta de video, fluido) y la pantalla nueva aparece encima. */
-  const abre = nu.animate([
-    { clipPath:`inset(${t}px ${r}px ${b}px ${l}px round ${rad}px)` },
-    { clipPath:'inset(0px 0px 0px 0px round 0px)' }
-  ], { duration:640, easing:curva });
+  /* La pantalla nueva se abre desde el botón, como una app que se abre desde su icono: crece desde el lugar del botón
+     y aparece. Antes era un recorte (clip-path), que el celular repinta en cada cuadro y se sentía tosco; ahora es solo
+     transform y opacidad (los mueve la tarjeta de video). */
+  const W = old.offsetWidth || 1, bw = Math.max(1, W - l - r);
+  const cx = l + bw / 2, cy = t + Math.max(1, (old.offsetHeight || 1) - t - b) / 2;
+  nu.style.transformOrigin = `${cx}px ${cy}px`;
+  const abre = nu.animate([{ transform:`scale(${Math.min(.72, bw / W)})`, opacity:0 }, { opacity:1, offset:.35 }, { transform:'scale(1)', opacity:1 }],
+                          { duration:600, easing:curvaAbre });
   const img = nu.querySelector('.ob-bg img');
-  if(img) img.animate([{ transform:'scale(1.12)' }, { transform:'scale(1)' }], { duration:1100, easing:'cubic-bezier(.2,.8,.2,1)' });
   const caja = nu.querySelector('.ob-box');
   if(caja) caja.animate([{ opacity:0, transform:'translateY(22px) scale(.96)' }, { opacity:1, transform:'translateY(0) scale(1)' }],
-                        { duration:460, delay:360, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards' });
+                        { duration:460, delay:300, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards' });
   btn.animate([{ opacity:1 }, { opacity:0 }], { duration:160, fill:'forwards' });
-  abre.onfinish = () => { old.remove(); nu.classList.remove('ob-expand'); };
+  abre.onfinish = () => { old.remove(); nu.classList.remove('ob-expand'); nu.style.transformOrigin = ''; };
   abre.oncancel = abre.onfinish;
 }
 

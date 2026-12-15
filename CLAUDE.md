@@ -6,8 +6,9 @@
   scroll de página (solo se desliza el documento).
 - **"Tipo de comida" = lista PROPIA** (`.ob-dd`, `obDdAbrir` / `obDdElegir` / `obDdCerrar`), no el select nativo: blanca,
   borde fino, esquinas 4px, renglones 14px y lo elegido / al pasar en gris `#E5E5E5`. Igual en PC, Android e iPhone.
-- **"Comenzar" lleva la MISMA animación en iPhone que en PC**: la pantalla nueva se abre desde el botón (recorte que
-  crece) **SIN color verde encima** (el usuario quitó el tinte `.ob-tinte`). No la cambies.
+- **"Comenzar" = la pantalla nueva se abre desde el botón como una app desde su icono** (crece de .72 a 1 con el centro
+  en el botón y aparece; 600 ms), **SIN verde**. Solo transform + opacidad (fluido en celular). El recorte con
+  clip-path se repintaba cada cuadro y se sentía tosco; con contraescala se veían huecos blancos. No regreses ninguno.
 - **Celular: franja blanca DELGADA arriba, sin logo** (`.ob-hdr`, safe-area + 6px, solo pantallas con foto, ≤699px):
   la zona de la hora se ve blanca y no del color de la foto. El html del acceso va blanco; la capa lleva el color de abajo de la foto.
 - **iPhone: en el acceso la página es un documento normal** (`html.vp-ob-foto`, puesto por `obFotoAbajo`): `#authLayer`
