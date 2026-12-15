@@ -10,15 +10,14 @@
   toda la pantalla (clip-path, se repintaba y se trababa) crece un div (`.ob-crece`) desde el botón hasta llenar la
   pantalla, con la FOTO de la pantalla nueva de fondo (quieta en su lugar, mismo tamaño que `obFotoAbajo`) y el verde del
   botón encima que se desvanece (como en PC; con verde liso el usuario lo vio feo). Luego aparece la nueva y sube el cuadro. NO la quites (el usuario la quiere, solo sin trabarse).
-- **iPhone: en el acceso la página es un documento normal** (`html.vp-ob-foto`: sin `overflow:hidden`, body
-  `min-height:100lvh + 2px`), como Rappi: así Safari deja ver la foto bajo su barra de abajo.
+- **iPhone: en el acceso la página es un documento normal** (`html.vp-ob-foto`, puesto por `obFotoAbajo`): `#authLayer`
+  deja de ser fijo (`position:absolute`) y mide `max(100lvh, 100svh + 90px)`; la foto llega hasta abajo detrás de la barra
+  de Safari y se puede deslizar un poquito (lo pidió el usuario, como Rappi). El contenido se acomoda arriba de la barra
+  (`--ob-barra` en el padding de abajo). Ya NO hay foto en el fondo del html ni se re-mide al cambiar el alto (temblaba).
 - iPhone: el fondo de `.ob`, `#authLayer` y `html` toma el color promedio de la orilla de abajo de la foto
   (`obTonoAbajo`): Safari pinta su barra con ese color en vez de blanco.
 - **Verde del acceso = `#34C85A`** en TODAS las pantallas de registro e inicio de sesión (el de "inicia sesión"); dentro del cuadro blanco los botones `.ob-btn` van como "Registrar restaurante" (48px, esquinas 8px, gris `#EDEDED` apagado). Sin barra de scroll (`.ob-scroll`).
 - **"Registra tu restaurante" cabe SIEMPRE sin deslizar** (`obRgFit`: si no cabe se achica parejo con `--rgf`, mín. .55).
-- **iPhone: en las pantallas de acceso la foto sigue debajo de la barra de Safari** (`obFotoAbajo`, clase `vp-ob-foto`
-  en `<html>`, fondo del html = la misma foto; body transparente y sin la franja `.app::after`). Al entrar a la app se
-  quita (`obFotoAbajoQuitar`) y la franja blanca de abajo de VendoPlus se queda como siempre.
 - `openTerms(doc)` abre **"VendoPlus Legal"** a pantalla completa (como la página legal que mandó el usuario):
   `vendo-legal.js` (se baja la primera vez), países arriba (se deslizan de lado, el elegido en verde), pestañas
   "Términos y Condiciones" / "Aviso de Privacidad" y el documento COMPLETO. México y España en español; los demás en

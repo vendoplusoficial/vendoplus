@@ -6528,11 +6528,17 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
   .ob-rg-2{ grid-template-columns:1fr; }
 }
 
-/* iPhone: en las pantallas de acceso la foto sigue debajo de la barra de Safari (obFotoAbajo) */
-html.vp-ob-foto body{ background:transparent !important; }
-/* La página se vuelve un documento normal (como las demás páginas): así Safari deja ver lo de atrás bajo su barra */
-html.vp-ios-scroll.vp-ob-foto{ overflow:visible !important; height:auto !important; }
-html.vp-ob-foto body, html.vp-ob-foto body.auth-open{ height:auto !important; min-height:calc(100lvh + 2px); overflow:visible !important; }
+/* iPhone (Safari): en el acceso la página es un documento normal, como cualquier página web (obFotoAbajo).
+   La capa deja de ser fija y mide la pantalla más lo que tapa la barra de Safari (mín. 90px): la foto llega
+   hasta abajo detrás de la barra y se puede deslizar un poquito. El contenido se acomoda en la parte visible. */
+html.vp-ob-foto, html.vp-ob-foto body, html.vp-ob-foto body.auth-open{ overflow:visible !important; height:auto !important; }
+html.vp-ob-foto body{ background:transparent !important; min-height:0 !important; }
+html.vp-ob-foto .auth-layer.show{ position:absolute !important; top:0; left:0; right:0; bottom:auto;
+  height:calc(max(100lvh, 100svh + 90px) / var(--z,1)); }
+html.vp-ob-foto .ob{ --ob-barra:calc(max(100lvh - 100svh, 90px) / var(--z,1)); }
+html.vp-ob-foto .ob-con-fondo .ob-scroll{ padding-bottom:calc(env(safe-area-inset-bottom) + 20px + var(--ob-barra)); }
+html.vp-ob-foto .ob-con-fondo .ob-scroll:has(.ob-rg){ padding-bottom:calc(env(safe-area-inset-bottom) + 12px + var(--ob-barra)); }
+html.vp-ob-foto .ob-inicio .ob-scroll{ padding-bottom:calc(36px + var(--ob-barra)); }
 html.vp-ob-foto .app::after{ display:none !important; }
 /* Código */
 .ob .otp-row{ display:flex; gap:8px; justify-content:center; margin:4px 0 16px; }
@@ -18270,44 +18276,32 @@ window.addEventListener('resize', () => {
   /* Con el teclado abierto (cambia solo el alto) no se achica: se quedaría chiquito mientras escriben. */
   const escribiendo = document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName);
   if(obFitW === window.innerWidth && escribiendo) return;
+  /* iPhone: al deslizar, Safari esconde o enseña su barra y cambia el alto; no volver a medir (temblaba) */
+  if(obFitW === window.innerWidth && document.documentElement.classList.contains('vp-ob-foto')) return;
   obFitW = window.innerWidth;
   obRgFit(ob); obFotoAbajo(ob);
 });
-/* iPhone (Safari): abajo, detrás de su barra, la página no llega y se veía blanco. En las pantallas de
-   acceso la foto se dibuja también en el fondo de la página (html), del mismo tamaño y lugar pero más
-   larga hacia abajo, para que detrás de la barra se vea la foto. El resto de la app sigue blanco abajo. */
-const OB_FOTO_EXTRA = 140;
+/* iPhone (Safari): en las pantallas de acceso la página es un documento normal, como cualquier página web
+   (html.vp-ob-foto): la capa ya no es fija, mide un poco más que la pantalla y la foto llega hasta abajo,
+   detrás de la barra de Safari. Se puede deslizar un poquito y se ve la foto atrás. El resto de la app no cambia. */
 function obFotoAbajoQuitar(){
   const h = document.documentElement;
   if(!h.classList.contains('vp-ob-foto')) return;
   h.classList.remove('vp-ob-foto');
-  ['background-image','background-size','background-position','background-repeat','background-color'].forEach(p => h.style.removeProperty(p));
+  h.style.removeProperty('background-color');
   const capa = document.getElementById('authLayer'); if(capa) capa.style.backgroundColor = '';
 }
 function obFotoAbajo(ob){
   const img = ob && ob.querySelector('.ob-bg img');
   if(!img || !document.documentElement.classList.contains('vp-ios-safari')){ obFotoAbajoQuitar(); return; }
-  if(!img.complete || !img.naturalWidth){ img.addEventListener('load', () => obFotoAbajo(ob), { once:true }); return; }
-  const W = window.innerWidth, H = window.innerHeight, E = OB_FOTO_EXTRA;
-  const iw = img.naturalWidth, ih = img.naturalHeight;
-  const z = Math.max(W / iw, (H + E) / ih), dw = iw * z, dh = ih * z;
-  const inicio = ob.classList.contains('ob-inicio');
-  const left = (W - dw) / 2, top = inicio ? (H + E - dh) : (H + E - dh) / 2;
-  const lr = ob.getBoundingClientRect(), k = (lr.width / (ob.offsetWidth || lr.width)) || 1;   /* la app va con zoom */
-  Object.assign(img.style, { position:'absolute', objectFit:'fill', maxWidth:'none',
-    left:(left / k) + 'px', top:(top / k) + 'px', width:(dw / k) + 'px', height:(dh / k) + 'px' });
   const h = document.documentElement;
   h.classList.add('vp-ob-foto');
-  h.style.setProperty('background-image', `url("${img.currentSrc || img.src}")`, 'important');
-  h.style.setProperty('background-size', `${dw}px ${dh}px`, 'important');
-  h.style.setProperty('background-position', `${left}px ${top}px`, 'important');
-  h.style.setProperty('background-repeat', 'no-repeat', 'important');
-  const tono = obTonoAbajo(img) || (inicio ? '#FFFFFF' : '#F3F3F1');
+  if(!img.complete || !img.naturalWidth){ img.addEventListener('load', () => obFotoAbajo(ob), { once:true }); return; }
+  /* el color de la orilla de abajo de la foto para lo que asoma al rebotar */
+  const tono = obTonoAbajo(img) || (ob.classList.contains('ob-inicio') ? '#FFFFFF' : '#F3F3F1');
   h.style.setProperty('background-color', tono, 'important');
-  /* Safari pinta su barra de abajo con el color de lo fijo que toca el borde: que sea el de la foto, no blanco */
   ob.style.backgroundColor = tono;
   const capa = document.getElementById('authLayer'); if(capa) capa.style.backgroundColor = tono;
-  const bg = ob.querySelector('.ob-bg'); if(bg) bg.style.backgroundColor = tono;
 }
 /* Color promedio de la orilla de abajo de la foto (lo que se ve junto a la barra de Safari) */
 const obTonos = {};
@@ -18375,15 +18369,10 @@ function obComenzar(btn){
     const pre = obFondoPre[window.matchMedia('(orientation: portrait)').matches ? 'v' : 'h'];
     const nw = (foto && foto.currentSrc && foto.naturalWidth) || (pre && pre.naturalWidth), nh = (foto && foto.currentSrc && foto.naturalHeight) || (pre && pre.naturalHeight);
     if(nw && nh){
-      const HE = H + (document.documentElement.classList.contains('vp-ios-safari') ? OB_FOTO_EXTRA / k : 0);   /* igual que obFotoAbajo */
+      const HE = H;
       const z = Math.max(W / nw, HE / nh), fw = nw * z, fh = nh * z;
       fondo = { backgroundColor:'#F3F3F1', backgroundImage:`url("${foto.currentSrc || (window.matchMedia('(orientation: portrait)').matches ? OB_FONDO_V : OB_FONDO_H)}")`, backgroundRepeat:'no-repeat',
                 backgroundSize:`${fw}px ${fh}px`, _x:(W - fw) / 2, _y:(HE - fh) / 2 };
-    }
-    /* en iPhone obFotoAbajo ya acomodó la foto (más larga hacia abajo): usar su mismo tamaño y lugar */
-    if(fondo.backgroundImage && foto && foto.style.width){
-      fondo.backgroundSize = `${foto.style.width} ${foto.style.height}`;
-      fondo._x = parseFloat(foto.style.left) || 0; fondo._y = parseFloat(foto.style.top) || 0;
     }
     const fx = fondo._x || 0, fy = fondo._y || 0; delete fondo._x; delete fondo._y;
     Object.assign(bola.style, fondo, { left:l + 'px', top:t + 'px', width:bw + 'px', height:bh + 'px', borderRadius:rad + 'px' });
