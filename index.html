@@ -10182,27 +10182,36 @@ function goTo(view){
    pidió la de PC. Nunca translate3d / will-change (dentro del zoom dan el brinquito).
    Respeta "menos movimiento".
 ========================================================= */
-/* Secciones: sube 14px y aparece (la de siempre; se probó abrirlas desde el cuadro y el usuario pidió regresarla).
-   desde = {t, l, r, b, rad} (rectángulo en pantalla) solo al entrar a la cuenta: la app se abre desde el botón
-   que tocaron, igual que "Comenzar" (recorte con su forma que crece). */
-function vpEntrada(el, desde){
+/* Secciones: sube 14px y aparece (la de siempre; se probó abrirlas desde el cuadro y el usuario pidió regresarla). */
+function vpEntrada(el){
   if(!el || !el.animate) return;
   try{ if(prefersLessMotion()) return; }catch(e){}
   try{
     if(el._vpEnt) el._vpEnt.cancel();
-    if(desde){
-      const r = el.getBoundingClientRect(), k = (r.width / (el.offsetWidth || r.width)) || 1;
-      const t = Math.max(0, desde.t - r.top) / k, l = Math.max(0, desde.l - r.left) / k;
-      const rr = Math.max(0, r.right - desde.r) / k, b = Math.max(0, r.bottom - desde.b) / k;
-      el._vpEnt = el.animate([
-        { clipPath:`inset(${t}px ${rr}px ${b}px ${l}px round ${desde.rad || 16}px)` },
-        { clipPath:'inset(0px 0px 0px 0px round 0px)' }
-      ], { duration:560, easing:'cubic-bezier(.76,0,.24,1)' });
-      return;
-    }
     el._vpEnt = el.animate([{ opacity:0, transform:'translateY(14px)' }, { opacity:1, transform:'none' }],
       { duration:220, easing:'cubic-bezier(.2,.8,.2,1)' });
   }catch(e){}
+}
+/* Entrada a la cuenta (15 dic 2026, lo pidió el usuario: "debe ser una animación de entrada"):
+   TODA la app entra junta: encabezado, pantalla, pedido de PC y barra de abajo aparecen y suben.
+   Antes solo #view se abría desde el botón y lo demás salía de golpe. Solo opacidad + translateY
+   en cada pieza (nunca en .app: tiene zoom y los fixed se moverían). */
+function vpEntradaApp(){
+  try{ if(prefersLessMotion()) return; }catch(e){}
+  const curva = 'cubic-bezier(.2,.8,.2,1)';
+  const piezas = [
+    ['.app > .topbar', 10, 0], ['#view', 22, 40], ['#salePanel', 22, 40],
+    ['#vpCelNav', 18, 80], ['#vpDockApps', 14, 80], ['#vpDockGear', 14, 80], ['#vp-mascota', 14, 80]
+  ];
+  piezas.forEach(([sel, dy, delay]) => {
+    const el = document.querySelector(sel);
+    if(!el || !el.animate || !el.getClientRects().length) return;
+    try{
+      if(el._vpEnt) el._vpEnt.cancel();
+      el._vpEnt = el.animate([{ opacity:0, transform:`translateY(${dy}px)` }, { opacity:1, transform:'translateY(0)' }],
+        { duration:520, delay, easing:curva, fill:'backwards' });
+    }catch(e){}
+  });
 }
 
 function render(){
@@ -18743,17 +18752,12 @@ function finishAuth(msg){
     showAuth('users');
     return;
   }
-  /* Entrada a VendoPlus (15 dic 2026, lo pidió el usuario): la pantalla de acceso se queda
-     un instante encima (copia sin toques) y se desvanece agrandándose, mientras la app se
-     abre desde el botón que tocaron, igual que "Comenzar". Solo transform + opacidad. */
+  /* Entrada a VendoPlus: la pantalla de acceso (movida a una capa aparte, con su foto ya dibujada)
+     se agranda un poquito y se desvanece mientras TODA la app entra junta (vpEntradaApp). */
   const ly = document.getElementById('authLayer');
-  let ghost = null, desde = null;
+  let ghost = null;
   try{
     if(ly && ly.querySelector('.ob') && !prefersLessMotion() && ly.animate){
-      desde = obUltimoToque && Date.now() - obUltimoToque.ts < 120000 ? obUltimoToque
-        : { t:innerHeight / 2 - 24, b:innerHeight / 2 + 24, l:innerWidth / 2 - 80, r:innerWidth / 2 + 80 };
-      /* Se MUEVE la pantalla de acceso (con su foto ya dibujada) a una capa aparte que se desvanece.
-         Antes se copiaba y la copia volvía a cargar la foto: a veces salía en blanco y no se veía la animación. */
       ghost = document.createElement('div');
       ghost.className = 'auth-layer show';
       ghost.setAttribute('aria-hidden', 'true');
@@ -18771,24 +18775,15 @@ function finishAuth(msg){
     const quita = () => { if(ghost.parentNode) ghost.remove(); };
     const ob = ghost.querySelector('.ob');
     try{
-      if(ob) ob.animate([{ transform:'scale(1)' }, { transform:'scale(1.08)' }], { duration:460, easing:'cubic-bezier(.2,.8,.2,1)', fill:'forwards' });
-      ghost.animate([{ opacity:1 }, { opacity:0 }], { duration:380, easing:'cubic-bezier(.2,.8,.2,1)', fill:'forwards' }).onfinish = quita;
+      if(ob) ob.animate([{ transform:'scale(1)' }, { transform:'scale(1.06)' }], { duration:420, easing:'cubic-bezier(.2,.8,.2,1)', fill:'forwards' });
+      ghost.animate([{ opacity:1 }, { opacity:0 }], { duration:340, easing:'cubic-bezier(.4,0,.2,1)', fill:'forwards' }).onfinish = quita;
     }catch(e){ quita(); }
     setTimeout(quita, 900);
-    const v = document.getElementById('view');
-    requestAnimationFrame(() => { try{ vpEntrada(v, desde); }catch(e){} });
+    /* Después del rAF de la entrada normal de sección (vp-dock), para reemplazarla */
+    requestAnimationFrame(() => requestAnimationFrame(() => { try{ vpEntradaApp(); }catch(e){} }));
   }
-  obUltimoToque = null;
   /* Sin aviso de "¡Bienvenido de vuelta!" al entrar (8 dic 2026, lo pidió el usuario) */
 }
-/* Último botón tocado en el acceso: de ahí se abre la app al entrar. */
-let obUltimoToque = null;
-document.addEventListener('pointerdown', e => {
-  const b = e.target && e.target.closest && e.target.closest('#authLayer .ob-btn');
-  if(!b) return;
-  const r = b.getBoundingClientRect();
-  obUltimoToque = { t:r.top, l:r.left, r:r.right, b:r.bottom, rad:parseFloat(getComputedStyle(b).borderRadius) || 8, ts:Date.now() };
-}, { capture:true, passive:true });
 
 /* ---------- Apple (aún sin conectar) ---------- */
 

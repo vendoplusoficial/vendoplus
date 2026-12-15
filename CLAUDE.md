@@ -22,11 +22,12 @@
   `OB_PREG` solo guarda la lista de "Tipo de comida" (`q_cocina`) del formulario. `OB_FLUJO = ['datos']` (respaldo).
 - Formulario → código → **`obCrearEnNube()`** (pone la contraseña, aparta el teléfono y `Cloud.afterLogin(true)` →
   `saveRegistrationName`) → entra a VendoPlus. Sin nube: `saveRegistrationName` directo. `datos` dice "Crear cuenta".
-- **Entrar a la app** (`finishAuth`): la pantalla de acceso se copia encima (sin ids ni toques), se agranda a 1.08 y se
-  desvanece (380 ms) mientras `#view` se abre desde el último botón tocado (`obUltimoToque`), igual que "Comenzar".
-  La pantalla de acceso se MUEVE a esa capa (no se copia: la copia recargaba la foto y a veces salía en blanco).
+- **Entrar a la app** (`finishAuth`, 15 dic, lo último): la pantalla de acceso se MUEVE a una capa encima (sin ids ni
+  toques), se agranda a 1.06 y se desvanece (340 ms) mientras **TODA la app entra junta** (`vpEntradaApp`): encabezado,
+  `#view`, pedido de PC, barra de abajo, cuadritos/ruedita y robot aparecen y suben (520 ms, solo opacidad + translateY
+  en cada pieza, nunca en `.app`). Ya NO se abre desde el botón (el usuario pidió "animación de entrada"; se borró `obUltimoToque`).
 - **Secciones: la entrada de SIEMPRE** (sube 14px, 220 ms). Se probó abrirlas desde el cuadro de Secciones y el
-  usuario pidió regresar la de antes: no la cambies. `vpEntrada(el, {t,l,r,b,rad})` con rectángulo solo se usa al entrar a la cuenta.
+  usuario pidió regresar la de antes: no la cambies. `vpEntrada(el)` ya no recibe rectángulo.
 - **Bienvenida (`obEntradaInicio`) espera** (máx. 4 s) a que se vaya el splash, se quite `vp-cargando` y la foto
   esté lista; mientras, foto, texto y botón van con opacidad 0. Antes usaba un retraso fijo y con internet lento no se veía.
 
