@@ -1,15 +1,10 @@
 # Notas para Claude (VendoPlus)
 
-## APP MÁS PROFESIONAL: ICONOS, COLOR, CAJAS Y LETRA (15 dic 2026, lo pidió el usuario: "se ve muy IA")
-- **Iconos = un solo juego profesional: Phosphor (MIT, licencia en `licencias/`)**, peso "bold" en `ICONS` (los 123).
-  Navegación (barra de abajo, menú, Secciones) con `iconNav(n)`: contorno y RELLENO cuando está elegida (`ICONS_F`,
-  `.ic-o` / `.ic-f` en `vp-iconos-trazo`). Si agregas un icono, sácalo de Phosphor bold, no lo dibujes a mano.
-  Los dibujos grandes (cajas vacías, promos) y el logo de Stripe NO son de este juego.
-- **Sin azul:** `--c-graphite` = `#111827` (negro). Botones principales negros; el VERDE `#16C15B` solo para
-  cobrar / lo que salió bien. Solo queda azul el "+" del dibujo de caja vacía en PC (lo pidió el usuario).
-  También se quitó el azul marino y los grises azulados del celular (`#16213E` → `#111827`, `#7C88A3` → `#6B7280`…).
+## APP MÁS PROFESIONAL: CAJAS Y LETRA (15 dic 2026, lo pidió el usuario: "se ve muy IA")
+- Se probaron iconos de Phosphor y quitar el azul / azul marino, y **el usuario pidió regresar los iconos y los
+  colores de antes**. No los vuelvas a cambiar sin que lo pida. Se quedó lo siguiente:
 - **Sin sombras en tarjetas y cajas** (`--elev-1/2`, `--shadow-card` transparentes; se borraron las sombras suaves y
-  los brillos verdes/negros debajo de botones). Solo flota con sombra lo que flota (avisos, menús, barra del carrito).
+  los brillos de color debajo de botones). Solo flota con sombra lo que flota (avisos, menús, barra del carrito).
   Listas de Inventario e Historial en celular = renglones con línea fina, sin recuadro. Cobrar: secciones separadas
   por una línea, sin cajas dentro de la hoja. Cuadritos de números (`.mdi-today`) planos en gris `#F6F7F9`.
   **Los botones conservan su borde** (el usuario rechazó botones grises sin borde el 13 dic).
