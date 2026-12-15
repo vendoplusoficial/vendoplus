@@ -1540,7 +1540,7 @@
     if (c && !c.uid) return false;
     /* La búsqueda en toda la página va al final: se repite cada 100 ms y
        con muchos productos en pantalla costaba (se sentía al deslizar). */
-    if (document.querySelector('#modal-layer .modal-overlay, #confirm-layer > *, #scan-layer > *, .vp-promo')) return false;
+    if (document.querySelector('#modal-layer .modal-overlay, #confirm-layer > *, #scan-layer > *, .vp-promo, #vpInicio:not([hidden])')) return false;
     if (c) {
       /* Mientras llega el estado de la membresía se usa el último conocido
          de esta cuenta (guardado en el aparato): así el anuncio sale al

@@ -1,5 +1,14 @@
 # Notas para Claude (VendoPlus)
 
+## "COMENZAR A VENDER" EN CADA ENTRADA (15 dic 2026, lo último; lo pidió el usuario con una foto de Clip)
+- Pantalla blanca `#vpInicio` (`.vp-inicio`, estilos `vp-inicio-css`): logo de VendoPlus (`ICONS.logo`) arriba y la
+  pastilla verde `#34C85A` "Comenzar a vender". PC y celular.
+- Sale en cada ENTRADA: al abrir la app con la sesión abierta (`vpInicioMostrar(false)` justo después de `bootApp`,
+  una vez por entrada con `sessionStorage vp_inicio_entrada`; al recargar NO sale) y al iniciar sesión o registrarse
+  (`finishAuth` → `vpInicioMostrar(true)`; la pantalla de acceso se desvanece encima). Nunca en `dm-mode` ni con el acceso abierto.
+- Al tocar el botón (`vpInicioComenzar`) se desvanece y se agranda a 1.04 (340 ms) mientras la app entra junta
+  (`vpEntradaApp`). El anuncio de Premium espera a que se quite (`promoListo` en vendo-premium.js mira `#vpInicio`).
+
 ## USUARIO CON EL MONITO, NUNCA LA LETRA, TAMBIÉN EN CELULAR (15 dic 2026, lo último; manda sobre "en celular sigue la letra")
 - Arriba (`.topbar .avatar-btn`), en Perfil (`.vpp-av`, `renderProfile`) y al elegir usuario / NIP (`.up-avatar`) va la
   foto o, si no hay, el **monito** en círculo gris `#F1F3F5` con el dibujo `#16213E`. Se quitaron de `vp-cel-original`
@@ -23,7 +32,7 @@
 - Formulario → código → **`obCrearEnNube()`** (pone la contraseña, aparta el teléfono y `Cloud.afterLogin(true)` →
   `saveRegistrationName`) → entra a VendoPlus. Sin nube: `saveRegistrationName` directo. `datos` dice "Crear cuenta".
 - **Entrar a la app** (`finishAuth`, 15 dic, lo último): la pantalla de acceso se MUEVE a una capa encima (sin ids ni
-  toques), se agranda a 1.06 y se desvanece (340 ms) mientras **TODA la app entra junta** (`vpEntradaApp`): encabezado,
+  toques), se agranda a 1.06 y se desvanece (340 ms) encima de "Comenzar a vender"; al tocarlo **TODA la app entra junta** (`vpEntradaApp`): encabezado,
   `#view`, pedido de PC, barra de abajo, cuadritos/ruedita y robot aparecen y suben (520 ms, solo opacidad + translateY
   en cada pieza, nunca en `.app`). Ya NO se abre desde el botón (el usuario pidió "animación de entrada"; se borró `obUltimoToque`).
 - **Secciones: la entrada de SIEMPRE** (sube 14px, 220 ms). Se probó abrirlas desde el cuadro de Secciones y el
