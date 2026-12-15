@@ -18383,7 +18383,6 @@ function obComenzar(btn){
   nu.style.transformOrigin = `${cx}px ${cy}px`;
   const abre = nu.animate([{ transform:`scale(${Math.min(.72, bw / W)})`, opacity:0 }, { opacity:1, offset:.35 }, { transform:'scale(1)', opacity:1 }],
                           { duration:600, easing:curvaAbre });
-  const img = nu.querySelector('.ob-bg img');
   const caja = nu.querySelector('.ob-box');
   if(caja) caja.animate([{ opacity:0, transform:'translateY(22px) scale(.96)' }, { opacity:1, transform:'translateY(0) scale(1)' }],
                         { duration:460, delay:300, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards' });
