@@ -14,6 +14,8 @@
   deja de ser fijo (`position:absolute`) y mide `max(100lvh, 100svh + 90px) + safe-area + 60px` (la foto llega hasta el fondo, sin raya de color); la foto llega hasta abajo detrás de la barra
   de Safari y se puede deslizar un poquito (lo pidió el usuario, como Rappi). El contenido se acomoda arriba de la barra
   (`--ob-barra` en el padding de abajo). Ya NO hay foto en el fondo del html ni se re-mide al cambiar el alto (temblaba).
+  **Con el teclado abierto** (`focusin` en un campo del acceso → `html.vp-ob-tecla`) la capa vuelve a ser FIJA como antes:
+  como página normal, Safari subía todo al escribir. Al cerrar el teclado regresa a página normal y arriba del todo.
 - iPhone: el fondo de `.ob`, `#authLayer` y `html` toma el color promedio de la orilla de abajo de la foto
   (`obTonoAbajo`): Safari pinta su barra con ese color en vez de blanco.
 - **Verde del acceso = `#34C85A`** en TODAS las pantallas de registro e inicio de sesión (el de "inicia sesión"); dentro del cuadro blanco los botones `.ob-btn` van como "Registrar restaurante" (48px, esquinas 8px, gris `#EDEDED` apagado). Sin barra de scroll (`.ob-scroll`).

@@ -6529,14 +6529,15 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 /* iPhone (Safari): en el acceso la página es un documento normal, como cualquier página web (obFotoAbajo).
    La capa deja de ser fija y mide la pantalla más lo que tapa la barra de Safari (mín. 90px): la foto llega
    hasta abajo detrás de la barra y se puede deslizar un poquito. El contenido se acomoda en la parte visible. */
-html.vp-ob-foto, html.vp-ob-foto body, html.vp-ob-foto body.auth-open{ overflow:visible !important; height:auto !important; }
-html.vp-ob-foto body{ background:transparent !important; min-height:0 !important; }
-html.vp-ob-foto .auth-layer.show{ position:absolute !important; top:0; left:0; right:0; bottom:auto;
+/* Con el teclado abierto (vp-ob-tecla) vuelve a ser fija como antes: si no, Safari subía toda la página al escribir */
+html.vp-ob-foto:not(.vp-ob-tecla), html.vp-ob-foto:not(.vp-ob-tecla) body, html.vp-ob-foto:not(.vp-ob-tecla) body.auth-open{ overflow:visible !important; height:auto !important; }
+html.vp-ob-foto:not(.vp-ob-tecla) body{ background:transparent !important; min-height:0 !important; }
+html.vp-ob-foto:not(.vp-ob-tecla) .auth-layer.show{ position:absolute !important; top:0; left:0; right:0; bottom:auto;
   height:calc((max(100lvh, 100svh + 90px) + env(safe-area-inset-bottom) + 60px) / var(--z,1)); }
-html.vp-ob-foto .ob{ --ob-barra:calc((max(100lvh - 100svh, 90px) + env(safe-area-inset-bottom) + 60px) / var(--z,1)); }
-html.vp-ob-foto .ob-con-fondo .ob-scroll{ padding-bottom:calc(20px + var(--ob-barra)); }
-html.vp-ob-foto .ob-con-fondo .ob-scroll:has(.ob-rg){ padding-bottom:calc(12px + var(--ob-barra)); }
-html.vp-ob-foto .ob-inicio .ob-scroll{ padding-bottom:calc(36px + var(--ob-barra)); }
+html.vp-ob-foto:not(.vp-ob-tecla) .ob{ --ob-barra:calc((max(100lvh - 100svh, 90px) + env(safe-area-inset-bottom) + 60px) / var(--z,1)); }
+html.vp-ob-foto:not(.vp-ob-tecla) .ob-con-fondo .ob-scroll{ padding-bottom:calc(20px + var(--ob-barra)); }
+html.vp-ob-foto:not(.vp-ob-tecla) .ob-con-fondo .ob-scroll:has(.ob-rg){ padding-bottom:calc(12px + var(--ob-barra)); }
+html.vp-ob-foto:not(.vp-ob-tecla) .ob-inicio .ob-scroll{ padding-bottom:calc(36px + var(--ob-barra)); }
 html.vp-ob-foto .app::after{ display:none !important; }
 /* Celular: franja blanca delgada arriba (la zona de la hora se ve blanca, no del color de la foto) */
 .ob-hdr{ display:none; }
@@ -18289,10 +18290,25 @@ window.addEventListener('resize', () => {
 /* iPhone (Safari): en las pantallas de acceso la página es un documento normal, como cualquier página web
    (html.vp-ob-foto): la capa ya no es fija, mide un poco más que la pantalla y la foto llega hasta abajo,
    detrás de la barra de Safari. Se puede deslizar un poquito y se ve la foto atrás. El resto de la app no cambia. */
+/* iPhone: mientras se escribe en el acceso la capa vuelve a ser fija (como antes); al cerrar el teclado, regresa
+   a página normal y arriba del todo. */
+document.addEventListener('focusin', e => {
+  const h = document.documentElement;
+  if(!h.classList.contains('vp-ob-foto') || !e.target.closest || !e.target.closest('#authLayer')) return;
+  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) h.classList.add('vp-ob-tecla');
+});
+document.addEventListener('focusout', () => {
+  setTimeout(() => {
+    const h = document.documentElement, a = document.activeElement;
+    if(!h.classList.contains('vp-ob-tecla') || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.closest('#authLayer'))) return;
+    h.classList.remove('vp-ob-tecla');
+    try{ document.documentElement.scrollTop = 0; document.body.scrollTop = 0; }catch(e){}
+  }, 120);
+});
 function obFotoAbajoQuitar(){
   const h = document.documentElement;
   if(!h.classList.contains('vp-ob-foto')) return;
-  h.classList.remove('vp-ob-foto');
+  h.classList.remove('vp-ob-foto', 'vp-ob-tecla');
   h.style.removeProperty('background-color');
   const capa = document.getElementById('authLayer'); if(capa) capa.style.backgroundColor = '';
 }
