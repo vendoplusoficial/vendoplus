@@ -35034,7 +35034,9 @@ printTicket = function(venta){
     if(cel){
       /* Las que ya están en la barra de abajo no se repiten en Secciones (15 dic, lo pidió el usuario) */
       all = all.filter(function(b){ return ['sale','products','history','menu'].indexOf(b.dataset.view) < 0; });
-      var aj = document.querySelector('.bottomnav .navbtn[data-view="account"]'); if(aj) all.push(aj);
+      /* Ajustes antes de Stripe: Stripe SIEMPRE al final (lo pidió el usuario) */
+      var aj = document.querySelector('.bottomnav .navbtn[data-view="account"]');
+      if(aj){ var si = all.findIndex(function(b){ return b.dataset.view === 'stripefin'; }); if(si < 0) all.push(aj); else all.splice(si, 0, aj); }
     }
     return all;
   }

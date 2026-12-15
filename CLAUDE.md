@@ -8,7 +8,7 @@
   Inventario, Historial ni Tienda digital** (ya están en la barra).
   Con Secciones abierta la barra sigue encima (z 71) y "Secciones" se marca.
 - En celular ya NO se ven los cuadritos sueltos, la ruedita ni los accesos directos (`tipoAtajos()` solo da 'pc'):
-  **Ajustes va al final de Secciones** (`navBtns`, solo celular). PC y tablet no cambian.
+  **Ajustes va al final de Secciones, justo antes de Stripe** (Stripe siempre al final; `navBtns`, solo celular). PC y tablet no cambian.
 - `--nav-h` en celular = alto de la barra + 8 (así "Ver carrito" y los avisos quedan arriba de ella).
 
 ## SIN PREGUNTAS: AL VERIFICAR EL CÓDIGO ENTRA DIRECTO + ENTRADAS QUE SE ABREN DESDE EL BOTÓN (15 dic 2026, lo último; manda sobre las notas de preguntas de abajo)
