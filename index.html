@@ -7174,7 +7174,7 @@ html.vp-ob-foto .app::after{ display:none !important; }
   background:#fff; border:1px solid #EEF0F3; border-radius:22px; padding:34px 22px 24px; box-shadow:0 4px 18px rgba(17,24,39,.05); }
 .vpp-hero::before{ content:''; position:absolute; left:0; right:0; top:0; height:78px; background:linear-gradient(180deg, #F1F3F5, rgba(241,243,245,0)); }
 .vpp-av{ position:relative; width:104px; height:104px; border-radius:50%; overflow:hidden; display:flex; align-items:center; justify-content:center;
-  background:var(--ink,#111827); color:#fff; font-size:38px; font-weight:700; box-shadow:0 0 0 5px #fff, 0 8px 22px rgba(17,24,39,.12); }
+  background:#F1F3F5; color:#16213E; font-size:38px; font-weight:700; box-shadow:0 0 0 5px #fff, 0 8px 22px rgba(17,24,39,.12); }
 .vpp-av img{ width:100%; height:100%; object-fit:cover; }
 .vpp-av svg{ width:44px; height:44px; }
 .vpp-name{ position:relative; margin-top:16px; font-size:24px; font-weight:800; letter-spacing:-.4px; color:var(--ink,#111827); max-width:100%; overflow-wrap:anywhere; }
@@ -7925,7 +7925,6 @@ html{ -webkit-text-size-adjust:100%; }
   :where(body:not([data-section="menu"])) .trial-card:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:16px; }
   :where(body:not([data-section="menu"])) .acc-ico:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:13px; }
   :where(body:not([data-section="menu"])) .trial-widget-ico:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:13px; }
-  :where(body:not([data-section="menu"])) .up-avatar:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:var(--ink); color:#fff; }
   :where(body:not([data-section="menu"])) .acc-ico img:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:13px; }
   :where(body:not([data-section="menu"])) .recover-code:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:14px; }
   :where(body:not([data-section="menu"])) .seg button.active:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ box-shadow:0 1px 3px rgba(22,33,62,0.12); }
@@ -8629,8 +8628,6 @@ html{ -webkit-text-size-adjust:100%; }
   /* Cosas nuevas (después del 2 dic) que tapaban lo de antes */
   :where(body:not([data-section="menu"])) .btn.whatsapp.cobrar:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:var(--whatsapp) !important; color:#fff !important; }
   :where(body:not([data-section="menu"])) .btn.primary.cobrar:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)), :where(body:not([data-section="menu"])) .btn.primary.cobrar:disabled:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:var(--vp-green) !important; color:#fff !important; }
-  :where(body:not([data-section="menu"])) .up-avatar .up-ini{ display:inline; }
-  :where(body:not([data-section="menu"])) .up-avatar .up-ico{ display:none; }
   :where(body:not([data-section="menu"])) .auth-screen .btn.dark{ background:var(--ink); color:#fff; box-shadow:none; }
   :where(body:not([data-section="menu"])) .auth-screen .auth-actions .btn.dark.xl{ background:var(--brand); box-shadow:0 10px 22px rgba(var(--brand-rgb),.3); }
   :where(body:not([data-section="menu"])) .pay2 .field-hint.ok{ color:var(--success); }
@@ -8638,11 +8635,10 @@ html{ -webkit-text-size-adjust:100%; }
   :where(body:not([data-section="menu"])) .sale-search:focus-within, :where(body:not([data-section="menu"])) .search-box.sale-search:focus-within{ background:#fff; border-color:var(--vp-line); box-shadow:none; }
   .topbar .user-chip, .topbar .user-chip.active{ padding:6px 16px 6px 6px; background:#fff; border:1px solid var(--vp-line); box-shadow:0 6px 18px rgba(22,33,62,.08); }
   .topbar .user-chip.active{ border-color:var(--brand); background:var(--brand-soft); }
-  .topbar .user-chip .avatar-btn{ width:38px; height:38px; background:var(--vp-navy); color:#fff; }
+  /* El usuario de arriba con el monito, nunca la letra (15 dic, lo pidió el usuario) */
+  .topbar .user-chip .avatar-btn{ width:38px; height:38px; background:#F1F3F5; color:#16213E; }
   .topbar .user-chip .avatar-btn svg{ width:19px; height:19px; }
   .topbar .user-chip .chip-name{ display:block; }
-  .topbar .avatar-btn .ini{ display:inline; }
-  .topbar .avatar-btn .av-ico{ display:none; }
   .navbtn:not(.active):not([data-view="sale"]){ color:var(--vp-navy) !important; }
   /* Historial: iconos en negro (8 dic 2026, lo pidió el usuario) */
   body[data-section="history"] #view .search-box svg{ color:#16213E; }
@@ -19002,7 +18998,9 @@ function renderProfile(){
   const me = multiUser() ? activeUser() : null;
   const soyDueno = isOwner();
   const nombre = me ? me.name : displayName();
-  const avatar = me ? userAvatar(me) : (u.photo ? `<img src="${u.photo}" alt="">` : initials());
+  /* Sin foto va el monito, nunca la letra (15 dic, lo pidió el usuario) */
+  const fotoP = me ? userPhoto(me) : u.photo;
+  const avatar = fotoP ? `<img src="${fotoP}" alt="">` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.2" r="3.8"/><path d="M4.8 20.2c.9-3.6 3.8-5.6 7.2-5.6s6.3 2 7.2 5.6"/></svg>`;
   const rol = me ? roleOf(me.role).name : 'Dueño';
   let premium = false; try{ premium = !!(window.VPPremium && VPPremium.activo && VPPremium.activo()); }catch(e){}
   let desde = ''; try{ if(u.createdAt) desde = new Date(u.createdAt).toLocaleDateString('es-MX', { day:'numeric', month:'long', year:'numeric' }); }catch(e){}

@@ -1,5 +1,10 @@
 # Notas para Claude (VendoPlus)
 
+## USUARIO CON EL MONITO, NUNCA LA LETRA, TAMBIÉN EN CELULAR (15 dic 2026, lo último; manda sobre "en celular sigue la letra")
+- Arriba (`.topbar .avatar-btn`), en Perfil (`.vpp-av`, `renderProfile`) y al elegir usuario / NIP (`.up-avatar`) va la
+  foto o, si no hay, el **monito** en círculo gris `#F1F3F5` con el dibujo `#16213E`. Se quitaron de `vp-cel-original`
+  las reglas que ponían la letra en blanco sobre azul marino. No las regreses.
+
 ## CELULAR: BARRA DE ABAJO COMO ANTES CON CARRITO EN MEDIO (15 dic 2026, lo último; manda sobre "cuadritos y ruedita" y "accesos directos" en celular)
 - En celular abajo va la barra `#vpCelNav` (`.vp-celnav`, `.vp-cn`, script `vp-dock`: `pintarCelNav`): **Historial,
   Inventario | círculo BLANCO levantado con el carrito de súper (`cart`, Nueva venta, sin texto; NUNCA verde) |
