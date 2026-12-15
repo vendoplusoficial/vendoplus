@@ -6529,15 +6529,16 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 /* iPhone (Safari): en el acceso la página es un documento normal, como cualquier página web (obFotoAbajo).
    La capa deja de ser fija y mide la pantalla más lo que tapa la barra de Safari (mín. 90px): la foto llega
    hasta abajo detrás de la barra y se puede deslizar un poquito. El contenido se acomoda en la parte visible. */
-/* Con el teclado abierto (vp-ob-tecla) vuelve a ser fija como antes: si no, Safari subía toda la página al escribir */
-html.vp-ob-foto:not(.vp-ob-tecla), html.vp-ob-foto:not(.vp-ob-tecla) body, html.vp-ob-foto:not(.vp-ob-tecla) body.auth-open{ overflow:visible !important; height:auto !important; }
-html.vp-ob-foto:not(.vp-ob-tecla) body{ background:transparent !important; min-height:0 !important; }
-html.vp-ob-foto:not(.vp-ob-tecla) .auth-layer.show{ position:absolute !important; top:0; left:0; right:0; bottom:auto;
+html.vp-ob-foto, html.vp-ob-foto body, html.vp-ob-foto body.auth-open{ overflow:visible !important; height:auto !important; }
+html.vp-ob-foto body{ background:transparent !important; min-height:0 !important; }
+html.vp-ob-foto{ scrollbar-width:none; }
+html.vp-ob-foto::-webkit-scrollbar{ display:none; }
+html.vp-ob-foto .auth-layer.show{ position:absolute !important; top:0; left:0; right:0; bottom:auto;
   height:calc((max(100lvh, 100svh + 90px) + env(safe-area-inset-bottom) + 60px) / var(--z,1)); }
-html.vp-ob-foto:not(.vp-ob-tecla) .ob{ --ob-barra:calc((max(100lvh - 100svh, 90px) + env(safe-area-inset-bottom) + 60px) / var(--z,1)); }
-html.vp-ob-foto:not(.vp-ob-tecla) .ob-con-fondo .ob-scroll{ padding-bottom:calc(20px + var(--ob-barra)); }
-html.vp-ob-foto:not(.vp-ob-tecla) .ob-con-fondo .ob-scroll:has(.ob-rg){ padding-bottom:calc(12px + var(--ob-barra)); }
-html.vp-ob-foto:not(.vp-ob-tecla) .ob-inicio .ob-scroll{ padding-bottom:calc(36px + var(--ob-barra)); }
+html.vp-ob-foto .ob{ --ob-barra:calc((max(100lvh - 100svh, 90px) + env(safe-area-inset-bottom) + 60px) / var(--z,1)); }
+html.vp-ob-foto .ob-con-fondo .ob-scroll{ padding-bottom:calc(20px + var(--ob-barra)); }
+html.vp-ob-foto .ob-con-fondo .ob-scroll:has(.ob-rg){ padding-bottom:calc(12px + var(--ob-barra)); }
+html.vp-ob-foto .ob-inicio .ob-scroll{ padding-bottom:calc(36px + var(--ob-barra)); }
 html.vp-ob-foto .app::after{ display:none !important; }
 /* Celular: franja blanca delgada arriba (la zona de la hora se ve blanca, no del color de la foto) */
 .ob-hdr{ display:none; }
@@ -18290,25 +18291,27 @@ window.addEventListener('resize', () => {
 /* iPhone (Safari): en las pantallas de acceso la página es un documento normal, como cualquier página web
    (html.vp-ob-foto): la capa ya no es fija, mide un poco más que la pantalla y la foto llega hasta abajo,
    detrás de la barra de Safari. Se puede deslizar un poquito y se ve la foto atrás. El resto de la app no cambia. */
-/* iPhone: mientras se escribe en el acceso la capa vuelve a ser fija (como antes); al cerrar el teclado, regresa
-   a página normal y arriba del todo. */
-document.addEventListener('focusin', e => {
-  const h = document.documentElement;
-  if(!h.classList.contains('vp-ob-foto') || !e.target.closest || !e.target.closest('#authLayer')) return;
-  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) h.classList.add('vp-ob-tecla');
-});
-document.addEventListener('focusout', () => {
-  setTimeout(() => {
+/* iPhone: el acceso se desliza un poquito (como cualquier página) pero al soltar REGRESA solo hasta arriba, para que
+   nada se quede movido debajo de la hora. Con el teclado abierto no se toca (Safari acomoda la casilla) y al cerrarlo
+   también regresa. */
+let obSnapT = 0, obDedo = false;
+function obSnapArriba(ms){
+  clearTimeout(obSnapT);
+  obSnapT = setTimeout(() => {
     const h = document.documentElement, a = document.activeElement;
-    if(!h.classList.contains('vp-ob-tecla') || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.closest('#authLayer'))) return;
-    h.classList.remove('vp-ob-tecla');
-    try{ document.documentElement.scrollTop = 0; document.body.scrollTop = 0; }catch(e){}
-  }, 120);
-});
+    if(!h.classList.contains('vp-ob-foto') || obDedo) return;
+    if(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+    if((window.pageYOffset || h.scrollTop || 0) > 0) window.scrollTo({ top:0, behavior:'smooth' });
+  }, ms);
+}
+window.addEventListener('scroll', () => obSnapArriba(160), { passive:true });
+document.addEventListener('touchstart', () => { obDedo = true; }, { passive:true });
+document.addEventListener('touchend', () => { obDedo = false; obSnapArriba(160); }, { passive:true });
+document.addEventListener('focusout', () => obSnapArriba(250));
 function obFotoAbajoQuitar(){
   const h = document.documentElement;
   if(!h.classList.contains('vp-ob-foto')) return;
-  h.classList.remove('vp-ob-foto', 'vp-ob-tecla');
+  h.classList.remove('vp-ob-foto');
   h.style.removeProperty('background-color');
   const capa = document.getElementById('authLayer'); if(capa) capa.style.backgroundColor = '';
 }
@@ -18320,10 +18323,9 @@ function obFotoAbajo(ob){
   if(!img.complete || !img.naturalWidth){ img.addEventListener('load', () => obFotoAbajo(ob), { once:true }); return; }
   /* el color de la orilla de abajo de la foto para lo que asoma al rebotar */
   const tono = obTonoAbajo(img) || (ob.classList.contains('ob-inicio') ? '#FFFFFF' : '#F3F3F1');
-  /* el html se queda blanco (arriba se ve blanco); la capa lleva el color de la foto por si asoma abajo */
+  /* todo blanco atrás (arriba se ve blanco); el color de la foto solo en su propio fondo por si tarda en cargar */
   h.style.setProperty('background-color', '#FFFFFF', 'important');
-  ob.style.backgroundColor = tono;
-  const capa = document.getElementById('authLayer'); if(capa) capa.style.backgroundColor = tono;
+  const bg = ob.querySelector('.ob-bg'); if(bg) bg.style.backgroundColor = tono;
 }
 /* Color promedio de la orilla de abajo de la foto (lo que se ve junto a la barra de Safari) */
 const obTonos = {};
@@ -35330,7 +35332,8 @@ printTicket = function(venta){
     var ios = /iP(hone|od|ad)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     if(!ios || natv || navigator.standalone) return;
     var de = document.documentElement, mq = window.matchMedia('(max-width:699px)');
-    function on(){ return de.classList.contains('vp-ios-scroll'); }
+    /* en el acceso (vp-ob-foto) la página es un documento normal: ahí window se desliza como siempre */
+    function on(){ return de.classList.contains('vp-ios-scroll') && !de.classList.contains('vp-ob-foto'); }
     function sync(){
       var b = document.body; if(!b) return;
       var quiero = mq.matches && !b.classList.contains('dm-mode');
