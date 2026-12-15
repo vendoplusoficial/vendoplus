@@ -1,6 +1,13 @@
 # Notas para Claude (VendoPlus)
 
 ## TÉRMINOS COMPLETOS POR PAÍS + UN TELÉFONO POR CUENTA (15 dic 2026, lo último)
+- **Los términos abren en OTRA PESTAÑA** (`openTerms` → `legal.html?pais=MX&doc=t|p`, página aparte que carga
+  `vendo-legal.js`; ya no es una capa dentro de la app ni existe `vp-legal-css` en index.html). Pantalla completa, sin
+  scroll de página (solo se desliza el documento).
+- **"Registra tu restaurante" cabe SIEMPRE sin deslizar** (`obRgFit`: si no cabe se achica parejo con `--rgf`, mín. .55).
+- **iPhone: en las pantallas de acceso la foto sigue debajo de la barra de Safari** (`obFotoAbajo`, clase `vp-ob-foto`
+  en `<html>`, fondo del html = la misma foto; body transparente y sin la franja `.app::after`). Al entrar a la app se
+  quita (`obFotoAbajoQuitar`) y la franja blanca de abajo de VendoPlus se queda como siempre.
 - `openTerms(doc)` abre **"VendoPlus Legal"** a pantalla completa (como la página legal que mandó el usuario):
   `vendo-legal.js` (se baja la primera vez), países arriba (se deslizan de lado, el elegido en verde), pestañas
   "Términos y Condiciones" / "Aviso de Privacidad" y el documento COMPLETO. México y España en español; los demás en

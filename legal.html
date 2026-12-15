@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>VendoPlus Legal · Términos y Condiciones y Aviso de Privacidad</title>
+<link rel="icon" href="favicon.ico">
+<style>
+html, body{ margin:0; height:100%; overflow:hidden; background:#fff; }
+:root{ --sans:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+.vlg{ position:fixed; inset:0; z-index:100000; display:flex; flex-direction:column; background:#FFFFFF; color:#1F1F1F;
+  font-family:var(--sans); }
+.vlg.out{ animation:vlgOut .15s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes vlgIn{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:translateY(0); } }
+@keyframes vlgOut{ to{ opacity:0; transform:translateY(10px); } }
+.vlg-top{ flex:0 0 auto; display:flex; align-items:center; gap:28px; height:88px; padding:env(safe-area-inset-top) 20px 0 30px; border-bottom:1px solid #ECECEC; background:#fff; }
+.vlg-marca{ flex:0 0 auto; font-size:27px; font-weight:700; color:#34C85A; letter-spacing:-.01em; white-space:nowrap; }
+.vlg-marca span{ font-weight:700; }
+.vlg-paises{ flex:1; min-width:0; display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.vlg-paises::-webkit-scrollbar{ display:none; }
+.vlg-paises button{ flex:0 0 auto; border:0; background:none; padding:8px 13px; font:inherit; font-size:21px; color:#2B2B2B; cursor:pointer; white-space:nowrap; }
+.vlg-paises button.on{ color:#34C85A; }
+.vlg-x{ flex:0 0 auto; width:44px; height:44px; border:0; border-radius:50%; background:#F3F4F6; color:#1F1F1F; display:grid; place-items:center; cursor:pointer; }
+.vlg-x svg{ width:22px; height:22px; }
+.vlg-scroll{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding-bottom:calc(60px + env(safe-area-inset-bottom)); }
+.vlg-docs{ display:flex; gap:8px; max-width:1420px; margin:0 auto; padding:26px 24px 0 232px; box-sizing:border-box; }
+.vlg-docs button{ border:1px solid #E0E0E0; background:#fff; border-radius:999px; padding:8px 16px; font:inherit; font-size:15px; color:#444; cursor:pointer; }
+.vlg-docs button.on{ border-color:#34C85A; color:#1F1F1F; font-weight:600; box-shadow:inset 0 0 0 1px #34C85A; }
+.vlg-main{ max-width:1420px; margin:0 auto; padding:34px 24px 0 232px; box-sizing:border-box; font-size:21px; line-height:1.75; }
+.vlg-main h1{ margin:0 0 40px; font-size:48px; line-height:1.15; font-weight:700; color:#1F1F1F; letter-spacing:-.01em; }
+.vlg-fecha{ margin:0 0 34px; color:#6B6B6B; }
+.vlg-main p{ margin:0 0 20px; }
+.vlg-main section{ margin-top:34px; }
+.vlg-main h2{ margin:0 0 4px; font-size:21px; font-weight:700; color:#1F1F1F; }
+.vlg-main ul{ margin:0 0 20px; padding-left:28px; }
+.vlg-main li{ margin:0 0 8px; }
+.vlg-main a{ color:#1F1F1F; text-decoration:underline; text-underline-offset:3px; }
+@media (max-width:1200px){
+  .vlg-docs, .vlg-main{ padding-left:48px; padding-right:48px; }
+}
+@media (max-width:699px){
+  .vlg-top{ height:auto; flex-wrap:wrap; gap:6px 10px; padding:calc(env(safe-area-inset-top) + 12px) 12px 6px 18px; }
+  .vlg-marca{ flex:1; font-size:22px; }
+  .vlg-x{ width:40px; height:40px; }
+  .vlg-paises{ order:3; flex:0 0 100%; margin:0 -12px 0 -18px; padding:0 8px; }
+  .vlg-paises button{ font-size:16px; padding:8px 10px; }
+  .vlg-docs{ padding:18px 18px 0; overflow-x:auto; scrollbar-width:none; }
+  .vlg-docs button{ flex:0 0 auto; font-size:14px; }
+  .vlg-main{ padding:24px 18px 0; font-size:16px; line-height:1.7; }
+  .vlg-main h1{ margin-bottom:18px; font-size:28px; }
+  .vlg-fecha{ margin-bottom:22px; }
+  .vlg-main h2{ font-size:16.5px; }
+  .vlg-main section{ margin-top:24px; }
+  .vlg-main ul{ padding-left:22px; }
+}
+@media (prefers-reduced-motion:reduce){ .vlg, .vlg.out{ animation:none; } }
+</style>
+</head>
+<body>
+<noscript>Activa JavaScript para ver los Términos y Condiciones. Dudas: soporte.vendoplus@gmail.com</noscript>
+<script src="vendo-legal.js?v=2"></script>
+<script>
+  /* Página propia (se abre en otra pestaña desde el registro): ?pais=MX&doc=t|p */
+  (function(){
+    var q = new URLSearchParams(location.search);
+    vpLegalAbrir(q.get('doc'), (q.get('pais') || 'MX').toUpperCase());
+  })();
+</script>
+</body>
+</html>

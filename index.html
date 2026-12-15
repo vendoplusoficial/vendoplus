@@ -6346,56 +6346,6 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
   .pme-fill .pme-pick-list, .pme-fill-list{ max-height:none; overflow:visible; }
 }
 </style>
-<style id="vp-legal-css">
-/* VendoPlus Legal (vendo-legal.js): como la página legal que mandó el usuario. Fuera del zoom de la app. */
-html.vlg-on, html.vlg-on body{ overflow:hidden; }
-.vlg{ position:fixed; inset:0; z-index:100000; display:flex; flex-direction:column; background:#FFFFFF; color:#1F1F1F;
-  font-family:var(--sans); animation:vlgIn .22s cubic-bezier(.2,.8,.2,1) both; }
-.vlg.out{ animation:vlgOut .15s cubic-bezier(.2,.8,.2,1) both; }
-@keyframes vlgIn{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:translateY(0); } }
-@keyframes vlgOut{ to{ opacity:0; transform:translateY(10px); } }
-.vlg-top{ flex:0 0 auto; display:flex; align-items:center; gap:28px; height:88px; padding:env(safe-area-inset-top) 20px 0 30px; border-bottom:1px solid #ECECEC; background:#fff; }
-.vlg-marca{ flex:0 0 auto; font-size:27px; font-weight:700; color:#34C85A; letter-spacing:-.01em; white-space:nowrap; }
-.vlg-marca span{ font-weight:700; }
-.vlg-paises{ flex:1; min-width:0; display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
-.vlg-paises::-webkit-scrollbar{ display:none; }
-.vlg-paises button{ flex:0 0 auto; border:0; background:none; padding:8px 13px; font:inherit; font-size:21px; color:#2B2B2B; cursor:pointer; white-space:nowrap; }
-.vlg-paises button.on{ color:#34C85A; }
-.vlg-x{ flex:0 0 auto; width:44px; height:44px; border:0; border-radius:50%; background:#F3F4F6; color:#1F1F1F; display:grid; place-items:center; cursor:pointer; }
-.vlg-x svg{ width:22px; height:22px; }
-.vlg-scroll{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding-bottom:calc(60px + env(safe-area-inset-bottom)); }
-.vlg-docs{ display:flex; gap:8px; max-width:1420px; margin:0 auto; padding:26px 24px 0 232px; box-sizing:border-box; }
-.vlg-docs button{ border:1px solid #E0E0E0; background:#fff; border-radius:999px; padding:8px 16px; font:inherit; font-size:15px; color:#444; cursor:pointer; }
-.vlg-docs button.on{ border-color:#34C85A; color:#1F1F1F; font-weight:600; box-shadow:inset 0 0 0 1px #34C85A; }
-.vlg-main{ max-width:1420px; margin:0 auto; padding:34px 24px 0 232px; box-sizing:border-box; font-size:21px; line-height:1.75; }
-.vlg-main h1{ margin:0 0 40px; font-size:48px; line-height:1.15; font-weight:700; color:#1F1F1F; letter-spacing:-.01em; }
-.vlg-fecha{ margin:0 0 34px; color:#6B6B6B; }
-.vlg-main p{ margin:0 0 20px; }
-.vlg-main section{ margin-top:34px; }
-.vlg-main h2{ margin:0 0 4px; font-size:21px; font-weight:700; color:#1F1F1F; }
-.vlg-main ul{ margin:0 0 20px; padding-left:28px; }
-.vlg-main li{ margin:0 0 8px; }
-.vlg-main a{ color:#1F1F1F; text-decoration:underline; text-underline-offset:3px; }
-@media (max-width:1200px){
-  .vlg-docs, .vlg-main{ padding-left:48px; padding-right:48px; }
-}
-@media (max-width:699px){
-  .vlg-top{ height:auto; flex-wrap:wrap; gap:6px 10px; padding:calc(env(safe-area-inset-top) + 12px) 12px 6px 18px; }
-  .vlg-marca{ flex:1; font-size:22px; }
-  .vlg-x{ width:40px; height:40px; }
-  .vlg-paises{ order:3; flex:0 0 100%; margin:0 -12px 0 -18px; padding:0 8px; }
-  .vlg-paises button{ font-size:16px; padding:8px 10px; }
-  .vlg-docs{ padding:18px 18px 0; overflow-x:auto; scrollbar-width:none; }
-  .vlg-docs button{ flex:0 0 auto; font-size:14px; }
-  .vlg-main{ padding:24px 18px 0; font-size:16px; line-height:1.7; }
-  .vlg-main h1{ margin-bottom:18px; font-size:28px; }
-  .vlg-fecha{ margin-bottom:22px; }
-  .vlg-main h2{ font-size:16.5px; }
-  .vlg-main section{ margin-top:24px; }
-  .vlg-main ul{ padding-left:22px; }
-}
-@media (prefers-reduced-motion:reduce){ .vlg, .vlg.out{ animation:none; } }
-</style>
 <style id="vp-onboarding-css">
 /* Registro e inicio de sesión: bienvenida blanca y lo demás en un cuadro blanco sobre la foto de comida (14 dic 2026). Banderas: img/banderas (circle-flags, MIT). */
 html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
@@ -6418,6 +6368,7 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 .ob-inicio .ob-box{ flex:1 0 auto; }
 /* El cuadro blanco en medio de la foto */
 .ob-con-fondo .ob-scroll{ padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 20px); }
+.ob-con-fondo .ob-scroll:has(.ob-rg){ padding-top:calc(env(safe-area-inset-top) + 12px); padding-bottom:calc(env(safe-area-inset-bottom) + 12px); }
 .ob-con-fondo .ob-box{
   margin:auto; max-width:460px; box-sizing:border-box; padding:20px 22px 24px;
   background:#FFFFFF; border-radius:0; box-shadow:0 24px 60px rgba(17,24,39,.18), 0 2px 8px rgba(17,24,39,.06);
@@ -6512,11 +6463,11 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 
 /* "Registra tu restaurante" igual a la imagen del usuario (formulario tipo Rappi) */
 /* Medidas exactas de la imagen: se quita el zoom de la app (--z) solo a este formulario */
-.ob-con-fondo .ob-box:has(.ob-rg){ max-width:calc(470px / var(--z,1)); padding:calc(38px / var(--z,1)) calc(38px / var(--z,1)) calc(34px / var(--z,1)); }
-.ob .ob-rg{ padding-top:0; text-align:left; zoom:calc(1 / var(--z,1)); }
+.ob-con-fondo .ob-box:has(.ob-rg){ --rgk:calc(var(--rgf,1) / var(--z,1)); max-width:calc(470px * var(--rgk)); padding:calc(38px * var(--rgk)) calc(38px * var(--rgk)) calc(34px * var(--rgk)); }
+.ob .ob-rg{ padding-top:0; text-align:left; zoom:calc(var(--rgf,1) / var(--z,1)); }
 .ob-rg-t{ margin:0; text-align:center; font-size:28px; line-height:1.25; font-weight:600; letter-spacing:-.01em; color:#000000; }
 .ob-rg-s{ margin:4px 0 22px; text-align:center; font-size:14px; color:#212121; }
-.ob-rg-s button, .ob-rg-chk button{ border:0; background:none; padding:0; font:inherit; font-weight:700; color:#34C85A; text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
+.ob-rg-s button, .ob-rg-chk button{ display:inline; text-align:left; border:0; background:none; padding:0; font:inherit; font-weight:700; color:#34C85A; text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
 .ob-rg-f{ display:flex; flex-direction:column; gap:14px; }
 .ob-rg-2, .ob-rg-tel{ display:grid; grid-template-columns:1fr 1fr; gap:9px; }
 .ob .ob-rg-in{ display:block; width:100%; height:50px; box-sizing:border-box; margin:0; padding:0 11px; border:1px solid #E0E0E0 !important; border-radius:8px;
@@ -6555,11 +6506,14 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 .ob-rg-go:active:not(:disabled){ transform:scale(.98); }
 .ob-rg-go:disabled{ background:#EDEDED; color:#9E9E9F; cursor:default; }
 @media (max-width:460px){
-  .ob-con-fondo .ob-box:has(.ob-rg){ padding:calc(30px / var(--z,1)) calc(20px / var(--z,1)) calc(26px / var(--z,1)); }
+  .ob-con-fondo .ob-box:has(.ob-rg){ padding:calc(26px * var(--rgk)) calc(20px * var(--rgk)) calc(22px * var(--rgk)); }
   .ob-rg-t{ font-size:24px; }
   .ob-rg-2{ grid-template-columns:1fr; }
 }
 
+/* iPhone: en las pantallas de acceso la foto sigue debajo de la barra de Safari (obFotoAbajo) */
+html.vp-ob-foto body{ background:transparent !important; }
+html.vp-ob-foto .app::after{ display:none !important; }
 /* Código */
 .ob .otp-row{ display:flex; gap:8px; justify-content:center; margin:4px 0 16px; }
 .ob .otp-cell{ flex:1; min-width:0; max-width:54px; height:62px; padding:0; margin:0;
@@ -18233,6 +18187,8 @@ function obRender(){
   const anim = !paso && s !== obUltima && !menos;
   obUltima = s;
   layer.innerHTML = obShellHTML(s, anim);
+  obRgFit(layer.querySelector('.ob'));
+  obFotoAbajo(layer.querySelector('.ob'));
   if(paso){
     const ob = layer.querySelector('.ob'); ob.classList.add('ob-paso', ib > ia ? 'ob-f' : 'ob-b');
     const fondo = ob.querySelector('.ob-bg'); if(fondo && fondo0) fondo.replaceWith(fondo0);
@@ -18255,6 +18211,57 @@ function obRender(){
   obFoco(s);
 }
 const OB_ORDEN = ['choose','login','forgot','otp'].concat(OB_FLUJO);
+/* "Registra tu restaurante" siempre cabe completo en la pantalla, sin deslizar (PC, celular, tablet):
+   se mide a tamaño normal y, si no cabe, se achica parejo (--rgf). */
+function obRgFit(ob){
+  if(!ob || !ob.querySelector('.ob-rg')) return;
+  const sc = ob.querySelector('.ob-scroll'), box = ob.querySelector('.ob-box');
+  ob.style.setProperty('--rgf', '1');
+  const r = sc.getBoundingClientRect(), k = (r.height / (sc.clientHeight || r.height)) || 1;
+  const cs = getComputedStyle(sc);
+  const libre = r.height - (parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)) * k;
+  const alto = box.getBoundingClientRect().height;
+  if(alto > libre) ob.style.setProperty('--rgf', String(Math.max(.55, Math.floor(libre / alto * 1000) / 1000)));
+}
+let obFitW = 0;
+window.addEventListener('resize', () => {
+  const ob = document.querySelector('#authLayer .ob'); if(!ob) return;
+  /* Con el teclado abierto (cambia solo el alto) no se achica: se quedaría chiquito mientras escriben. */
+  const escribiendo = document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName);
+  if(obFitW === window.innerWidth && escribiendo) return;
+  obFitW = window.innerWidth;
+  obRgFit(ob); obFotoAbajo(ob);
+});
+/* iPhone (Safari): abajo, detrás de su barra, la página no llega y se veía blanco. En las pantallas de
+   acceso la foto se dibuja también en el fondo de la página (html), del mismo tamaño y lugar pero más
+   larga hacia abajo, para que detrás de la barra se vea la foto. El resto de la app sigue blanco abajo. */
+const OB_FOTO_EXTRA = 140;
+function obFotoAbajoQuitar(){
+  const h = document.documentElement;
+  if(!h.classList.contains('vp-ob-foto')) return;
+  h.classList.remove('vp-ob-foto');
+  ['background-image','background-size','background-position','background-repeat','background-color'].forEach(p => h.style.removeProperty(p));
+}
+function obFotoAbajo(ob){
+  const img = ob && ob.querySelector('.ob-bg img');
+  if(!img || !document.documentElement.classList.contains('vp-ios-safari')){ obFotoAbajoQuitar(); return; }
+  if(!img.complete || !img.naturalWidth){ img.addEventListener('load', () => obFotoAbajo(ob), { once:true }); return; }
+  const W = window.innerWidth, H = window.innerHeight, E = OB_FOTO_EXTRA;
+  const iw = img.naturalWidth, ih = img.naturalHeight;
+  const z = Math.max(W / iw, (H + E) / ih), dw = iw * z, dh = ih * z;
+  const inicio = ob.classList.contains('ob-inicio');
+  const left = (W - dw) / 2, top = inicio ? (H + E - dh) : (H + E - dh) / 2;
+  const lr = ob.getBoundingClientRect(), k = (lr.width / (ob.offsetWidth || lr.width)) || 1;   /* la app va con zoom */
+  Object.assign(img.style, { position:'absolute', objectFit:'fill', maxWidth:'none',
+    left:(left / k) + 'px', top:(top / k) + 'px', width:(dw / k) + 'px', height:(dh / k) + 'px' });
+  const h = document.documentElement;
+  h.classList.add('vp-ob-foto');
+  h.style.setProperty('background-image', `url("${img.currentSrc || img.src}")`, 'important');
+  h.style.setProperty('background-size', `${dw}px ${dh}px`, 'important');
+  h.style.setProperty('background-position', `${left}px ${top}px`, 'important');
+  h.style.setProperty('background-repeat', 'no-repeat', 'important');
+  h.style.setProperty('background-color', inicio ? '#FFFFFF' : '#F3F3F1', 'important');
+}
 /* Entrada de la bienvenida: la foto aparece y se acomoda, luego sube el texto y al final el botón.
    Si todavía se ve el logo de arranque (splash), espera a que se vaya. */
 function obEntradaInicio(ob){
@@ -18290,6 +18297,7 @@ function obComenzar(btn){
   try{ tinte.style.background = getComputedStyle(btn).backgroundColor; }catch(e){}
   nu.appendChild(tinte);
   layer.appendChild(nu);
+  obRgFit(nu); obFotoAbajo(nu);
   const curva = 'cubic-bezier(.76,0,.24,1)';
   const abre = nu.animate([
     { clipPath:`inset(${t}px ${r}px ${b}px ${l}px round ${rad}px)` },
@@ -18324,6 +18332,7 @@ function hideAuth(){
   document.body.classList.remove('auth-open');
   clearInterval(authResendTimer);
   document.documentElement.classList.remove('vp-ob');
+  obFotoAbajoQuitar();
   obUltima = '';
   setThemeColor('#FFFFFF');
 }
@@ -18393,6 +18402,7 @@ function renderAuth(){
   const s = authState.screen;
   if(OB_SCREENS.indexOf(s) >= 0){ obRender(); return; }
   document.documentElement.classList.remove('vp-ob');
+  obFotoAbajoQuitar();
   obUltima = '';
   let html = '';
   if(s === 'trial') html = authTrialHTML();
@@ -18510,14 +18520,13 @@ function authFieldEnter(e){
   if(pw && pw.value.length < (authState.mode === 'login' ? 1 : 8)){ pw.focus(); return; }
 }
 /* ---------- Términos y condiciones / aviso de privacidad ----------
-   Página completa por país ("VendoPlus Legal", vendo-legal.js; se baja la primera vez que se abre). */
+   Se abren en una PESTAÑA NUEVA (legal.html, "VendoPlus Legal"), en el país elegido. */
 function openTerms(doc){
-  if(window.vpLegalAbrir){ vpLegalAbrir(doc); return; }
-  const sc = document.createElement('script');
-  sc.src = 'vendo-legal.js?v=1';
-  sc.onload = () => window.vpLegalAbrir && vpLegalAbrir(doc);
-  sc.onerror = () => toast('No se pudieron abrir los términos', { subtitle:'Revisa tu conexión a internet', icon:icon('alert') });
-  document.head.appendChild(sc);
+  let cc = 'MX';
+  try{ cc = authState.country || (currentUser() || {}).country || 'MX'; }catch(e){}
+  const url = 'legal.html?pais=' + encodeURIComponent(cc) + '&doc=' + (doc === 'p' ? 'p' : 't');
+  const w = window.open(url, '_blank');            /* siempre en otra pestaña */
+  if(w){ try{ w.opener = null; }catch(e){} }
 }
 
 /* ---------- Envío y validación del código ---------- */

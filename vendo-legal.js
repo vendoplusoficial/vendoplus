@@ -4,7 +4,7 @@
    Pantalla completa: arriba "VendoPlus Legal" y los países (se desliza de
    lado), abajo el documento completo. México y España en español; los demás
    países en inglés con su ley y su autoridad de datos.
-   Se carga solo cuando se abre (openTerms → vpLegalAbrir).
+   Es la página legal.html (se abre en otra pestaña desde el registro: openTerms).
    ========================================================================= */
 (function(){
   'use strict';
@@ -284,7 +284,7 @@
     en:{ marca:'Legal', terminos:'Terms and Conditions', privacidad:'Privacy Notice (Privacy Policy)', usuarios:'Businesses', act:'Last updated', cerrar:'Close', tab_t:'Terms and Conditions', tab_p:'Privacy Notice' }
   };
   const st = { pais:'MX', doc:'t' };
-  const uiLang = () => { try{ return (typeof obLang === 'function' && obLang()) || 'es'; }catch(e){ return 'es'; } };
+  const uiLang = () => (P[st.pais] || P.MX).lang;
 
   function documento(){
     const c = P[st.pais] || P.MX, L = TXT[c.lang], pais = nombrePais(st.pais, c.lang);
@@ -305,16 +305,14 @@
     el.querySelector('.vlg-x').setAttribute('aria-label', L.cerrar);
     const main = el.querySelector('.vlg-main');
     main.innerHTML = documento();
-    main.lang = c.lang;
+    main.lang = c.lang; document.documentElement.lang = c.lang;
+    document.title = 'VendoPlus Legal · ' + (st.doc === 't' ? L.terminos : L.privacidad);
     el.querySelector('.vlg-scroll').scrollTop = 0;
     const on = el.querySelector('.vlg-paises .on');
     if(on) on.scrollIntoView({ block:'nearest', inline:'center' });
   }
-  function teclas(e){ if(e.key === 'Escape') vpLegalCerrar(); }
 
-  window.vpLegalAbrir = function(doc){
-    let cc = 'MX';
-    try{ cc = (window.authState && authState.country) || (typeof currentUser === 'function' && (currentUser() || {}).country) || localStorage.getItem('vp_pais') || 'MX'; }catch(e){}
+  window.vpLegalAbrir = function(doc, cc){
     st.pais = P[cc] ? cc : 'MX';
     st.doc = doc === 'p' ? 'p' : 't';
     let el = document.getElementById('vpLegal');
@@ -331,18 +329,15 @@
       const nav = el.querySelector('.vlg-paises');
       nav.addEventListener('wheel', e => { if(Math.abs(e.deltaY) > Math.abs(e.deltaX)){ nav.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive:false });
     }
-    document.addEventListener('keydown', teclas);
-    document.documentElement.classList.add('vlg-on');
     pintar();
   };
+  /* La X cierra la pestaña; si el navegador no deja (no la abrió la app), regresa a VendoPlus. */
   window.vpLegalCerrar = function(){
-    const el = document.getElementById('vpLegal'); if(!el) return;
-    document.removeEventListener('keydown', teclas);
-    document.documentElement.classList.remove('vlg-on');
-    el.classList.add('out');
-    setTimeout(() => el.remove(), 150);
+    try{ window.close(); }catch(e){}
+    setTimeout(() => { if(!window.closed) location.href = './'; }, 120);
   };
-  window.vpLegalPais = function(cc){ if(P[cc]){ st.pais = cc; pintar(); } };
-  window.vpLegalDoc = function(d){ st.doc = d; pintar(); };
+  function url(){ try{ history.replaceState(null, '', '?pais=' + st.pais + '&doc=' + st.doc); }catch(e){} }
+  window.vpLegalPais = function(cc){ if(P[cc]){ st.pais = cc; url(); pintar(); } };
+  window.vpLegalDoc = function(d){ st.doc = d; url(); pintar(); };
   window.VP_LEGAL_PAISES = Object.keys(P);
 })();
