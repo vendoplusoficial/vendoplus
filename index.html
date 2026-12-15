@@ -6936,10 +6936,11 @@ html.vp-ob-foto .app::after{ display:none !important; }
   .vp-cn:active .vp-cn-ic{ transform:scale(.92); }
   /* El círculo de en medio: BLANCO (nunca verde), un poco levantado, con el carrito */
   .vp-cn-venta{ justify-content:flex-start; padding-top:0; }
-  .vp-cn-venta .vp-cn-ic{ width:58px; height:58px; margin-top:-20px; border-radius:50%; background:#fff; color:#16213E;
+  .vp-cn-venta .vp-cn-ic{ width:58px; height:58px; margin-top:-20px; border-radius:50%; background:#fff; color:inherit;
     border:1px solid #EEF0F3; box-shadow:0 6px 18px rgba(17,24,39,.14); }
   .vp-cn-venta .vp-cn-ic svg{ width:26px; height:26px; }
-  .vp-cn-venta.is-on .vp-cn-ic{ transform:none; }
+  /* El carrito va gris como los demás; solo en Nueva venta se pone oscuro */
+  .vp-cn-venta.is-on .vp-cn-ic{ transform:none; color:#16213E; }
   .vp-cn-venta:active .vp-cn-ic{ transform:scale(.94); }
   /* Con Secciones abierta la barra sigue encima: se cambia de sección o se cierra desde ahí */
   body:has(#vpAppsPop:not([hidden])) .vp-celnav{ z-index:71; }
@@ -35030,7 +35031,11 @@ printTicket = function(venta){
     function pos(b){ var i = ORDEN.indexOf(b.dataset.view); return i < 0 ? 50 : i; }
     all.sort(function(x, y){ return pos(x) - pos(y); });
     /* Celular: ya no hay ruedita abajo, Ajustes va al final de Secciones */
-    if(cel){ var aj = document.querySelector('.bottomnav .navbtn[data-view="account"]'); if(aj) all.push(aj); }
+    if(cel){
+      /* Las que ya están en la barra de abajo no se repiten en Secciones (15 dic, lo pidió el usuario) */
+      all = all.filter(function(b){ return ['sale','products','history','menu'].indexOf(b.dataset.view) < 0; });
+      var aj = document.querySelector('.bottomnav .navbtn[data-view="account"]'); if(aj) all.push(aj);
+    }
     return all;
   }
   function appsHTML(){

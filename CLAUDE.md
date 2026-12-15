@@ -4,6 +4,8 @@
 - En celular abajo va la barra `#vpCelNav` (`.vp-celnav`, `.vp-cn`, script `vp-dock`: `pintarCelNav`): **Historial,
   Inventario | círculo BLANCO levantado con el carrito de súper (`cart`, Nueva venta, sin texto; NUNCA verde) |
   Tienda digital, Secciones** (los cuadritos abren `vpAppsToggle`). La elegida va en `#16213E`, las demás gris.
+  El carrito también va GRIS y solo se pone oscuro en Nueva venta. **En Secciones (celular) NO salen Ventas,
+  Inventario, Historial ni Tienda digital** (ya están en la barra).
   Con Secciones abierta la barra sigue encima (z 71) y "Secciones" se marca.
 - En celular ya NO se ven los cuadritos sueltos, la ruedita ni los accesos directos (`tipoAtajos()` solo da 'pc'):
   **Ajustes va al final de Secciones** (`navBtns`, solo celular). PC y tablet no cambian.
