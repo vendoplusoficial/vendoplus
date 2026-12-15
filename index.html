@@ -6483,16 +6483,64 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 .ob-demo{ margin:0 0 18px; padding:12px 14px; border-radius:14px; background:#F4F5F7; color:#6B7280; font-size:14px; text-align:center; }
 .ob-demo span{ margin-left:8px; color:#111827; font-weight:700; letter-spacing:.2em; }
 
-/* Giro y equipo: 2 columnas */
-.ob-grid{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
-.ob-opt{ display:flex; align-items:center; gap:10px; min-height:60px; padding:10px 12px; border-radius:16px;
-  border:1px solid #E5E7EB; background:#FFFFFF; color:#111827; text-align:left;
-  font-size:14px; font-weight:500; line-height:1.25; cursor:pointer; transition:border-color .15s, transform .15s; }
-.ob-opt:active{ transform:scale(.98); }
-.ob-opt.on{ border-color:#3A9E37; }
-.ob-ic{ width:38px; height:38px; border-radius:12px; background:#F1F3F5; color:#111827; display:grid; place-items:center; flex-shrink:0; }
-.ob-ic svg{ width:21px; height:21px; }
-.ob-opt.on .ob-ic{ background:#3A9E37; color:#FFFFFF; }
+/* Registro: datos, preguntas en tarjetas y "Todo listo" (15 dic 2026) */
+.ob-btn svg{ width:20px; height:20px; flex-shrink:0; }
+.ob-btn svg path{ stroke-width:2.1; }
+.ob-campos{ display:flex; flex-direction:column; gap:10px; }
+.ob-ro{ display:flex; align-items:center; gap:10px; height:56px; box-sizing:border-box; padding:0 14px 0 16px;
+  border-radius:14px; background:#F6F7F9; color:#6B7280; font-size:16px; }
+.ob-ro-t{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ob-ro-ok{ display:flex; align-items:center; gap:4px; color:#3A9E37; font-size:13px; font-weight:600; flex-shrink:0; }
+.ob-ro-ok svg{ width:16px; height:16px; }
+.ob-ro-ok svg path{ stroke-width:2.4; }
+.ob-hint{ margin:-2px 0 0 4px; font-size:13.5px; color:#9CA3AF; transition:color .15s; }
+.ob-hint.mal{ color:#DC2626; }
+.ob-paso-n{ display:block; margin:0 0 8px; font-size:13px; font-weight:600; color:#3A9E37; letter-spacing:.01em; }
+.ob-medalla{ width:76px; height:76px; border-radius:50%; background:#EEF7EE; color:#3A9E37; display:grid; place-items:center; margin:6px 0 22px; }
+.ob-medalla svg{ width:34px; height:34px; }
+.ob-medalla.ob-ok{ background:#3A9E37; color:#FFFFFF; }
+.ob-medalla.ob-ok svg path{ stroke-width:2.4; }
+.ob-anim .ob-medalla, .ob-paso .ob-medalla{ animation:obPop .5s .08s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes obPop{ from{ opacity:0; transform:scale(.6); } 70%{ transform:scale(1.06); } to{ opacity:1; transform:scale(1); } }
+.ob-intro .ob-h1, .ob-listo .ob-h1{ margin-bottom:10px; }
+.ob-center .ob-sub{ max-width:360px; }
+.ob-listo .ob-sub b{ word-break:normal; }
+/* Tarjetas de las preguntas: 2 columnas */
+.ob-qs{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
+.ob-q{ position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:12px; min-height:112px;
+  padding:14px 14px 13px; border-radius:18px; border:1px solid #E5E7EB; background:#FFFFFF; color:#111827; text-align:left;
+  cursor:pointer; box-shadow:0 1px 2px rgba(17,24,39,.04);
+  transition:border-color .18s, background-color .18s, box-shadow .18s, transform .15s cubic-bezier(.2,.8,.2,1); }
+.ob-q:active{ transform:scale(.97); }
+.ob-q-ic{ width:44px; height:44px; border-radius:14px; background:#F1F3F5; color:#111827; display:grid; place-items:center; flex-shrink:0;
+  transition:background-color .18s, color .18s; }
+.ob-q-ic svg{ width:23px; height:23px; }
+.ob-q-tx{ display:flex; flex-direction:column; gap:3px; min-width:0; }
+.ob-q-tx b{ font-size:15px; font-weight:600; line-height:1.25; }
+.ob-q-tx small{ font-size:12.5px; line-height:1.3; color:#6B7280; }
+.ob-q-ok{ position:absolute; top:10px; right:10px; width:22px; height:22px; border-radius:50%; background:#3A9E37; color:#FFFFFF;
+  display:grid; place-items:center; opacity:0; transform:scale(.4); transition:opacity .18s, transform .25s cubic-bezier(.2,.8,.2,1); }
+.ob-q-ok svg{ width:14px; height:14px; }
+.ob-q-ok svg path{ stroke-width:2.8; }
+.ob-q.on{ border-color:#3A9E37; background:#F4FAF3; box-shadow:0 0 0 1px #3A9E37; }
+.ob-q.on .ob-q-ic{ background:#3A9E37; color:#FFFFFF; }
+.ob-q.on .ob-q-ok{ opacity:1; transform:scale(1); }
+.ob-qs.ob-compact .ob-q{ flex-direction:row; align-items:center; gap:10px; min-height:64px; padding:10px 34px 10px 10px; }
+.ob-qs.ob-compact .ob-q-ic{ width:40px; height:40px; border-radius:12px; }
+.ob-qs.ob-compact .ob-q-tx b{ font-size:14px; }
+.ob-qs.ob-compact .ob-q-ok{ top:50%; margin-top:-11px; }
+/* Resumen de "Todo listo" */
+.ob-resumen{ list-style:none; margin:20px 0 0; padding:6px 0; width:100%; border-top:1px solid #F1F3F5; text-align:left; }
+.ob-resumen li{ display:flex; align-items:center; gap:12px; padding:8px 0; font-size:14.5px; color:#374151; }
+.ob-resumen .ob-q-ic{ width:34px; height:34px; border-radius:10px; }
+.ob-resumen .ob-q-ic svg{ width:18px; height:18px; }
+/* Pasos del registro: el cuadro se queda y el contenido se desliza hacia donde vas */
+.ob-paso .ob-box{ animation:none !important; }
+.ob-paso.ob-f .ob-main, .ob-paso.ob-f .ob-foot{ animation:obPasoF .3s cubic-bezier(.2,.8,.2,1) both; }
+.ob-paso.ob-b .ob-main, .ob-paso.ob-b .ob-foot{ animation:obPasoB .3s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes obPasoF{ from{ opacity:0; transform:translateX(26px); } to{ opacity:1; transform:translateX(0); } }
+@keyframes obPasoB{ from{ opacity:0; transform:translateX(-26px); } to{ opacity:1; transform:translateX(0); } }
+@media (max-width:370px){ .ob-q{ min-height:104px; padding:12px; } .ob-q-tx b{ font-size:14px; } }
 
 /* Elegir país */
 .ob-pais{ position:absolute; inset:0; z-index:5; display:flex; align-items:flex-end; justify-content:center; font-family:var(--sans); }
@@ -17571,12 +17619,9 @@ const OB_TXT = {
     send_code:'Enviar código', continue:'Continuar', verify:'Verificar',
     otp_t:'Revisa tu correo', otp_s:'Escribe el código de {n} dígitos que enviamos a', spam:'¿No lo ves? Revisa Spam o Promociones.',
     demo:'Versión de prueba. Tu código es', resend_in:'Puedes pedir otro código en {s} s', resend_q:'¿No te llegó?', resend:'Enviar de nuevo', other_email:'Usar otro correo',
-    setpw_t:'Crea una contraseña', setpw_s:'Usa mínimo 8 caracteres. Con ella entrarás la próxima vez.',
     forgot_t:'Recupera tu contraseña', forgot_s1:'Te mandaremos un código a tu correo.', forgot_s2:'Escribe el código que enviamos a {e} y tu contraseña nueva.',
     code:'Código', newpw:'Contraseña nueva', change_pw:'Cambiar contraseña',
-    name_t:'¿Cómo te llamas?', name_ph:'Tu nombre', biz_t:'¿Cómo se llama tu negocio?', biz_ph:'Nombre del negocio',
-    giro_t:'¿A qué se dedica tu negocio?', team_t:'¿Cuántas personas trabajan contigo?', team_1:'Solo yo', team_2:'2 a 5', team_3:'6 a 10', team_4:'Más de 10',
-    enter:'Entrar a mi negocio', country_t:'Elige tu país', search:'Buscar país' },
+    name_ph:'Tu nombre', biz_ph:'Nombre de tu restaurante', datos_t:'Completa tus datos', datos_s:'Con esto preparamos tu cuenta.', verified:'Verificado', pw2:'Confirmar contraseña', pw_min:'Mínimo 8 caracteres.', pw_nomatch:'Las contraseñas no coinciden.', intro_t:'Ahora, unas breves preguntas sobre tu restaurante', intro_s:'Nos ayudan a preparar VendoPlus a tu medida. Solo te tomará un minuto.', intro_b:'Empezar', q_of:'Pregunta {a} de {b}', q_venta_t:'¿Cómo vendes?', q_venta_s:'Elige todas las que apliquen.', v_local:'En el local', v_local_s:'Tus clientes comen ahí', v_llevar:'Para llevar', v_llevar_s:'Pasan a recoger', v_domicilio:'A domicilio', v_domicilio_s:'Lo llevas hasta su casa', v_ghost:'Cocina fantasma', v_ghost_s:'Solo pedidos en línea', q_cocina_t:'¿Qué tipo de comida vendes?', c_mexicana:'Mexicana', c_tacos:'Tacos y antojitos', c_hamb:'Hamburguesas y alitas', c_pizza:'Pizza e italiana', c_cafe:'Café y postres', c_mariscos:'Mariscos', c_sushi:'Sushi y asiática', c_otro:'Otra', q_mesas_t:'¿Cuántas mesas tienes?', m_0:'Ninguna', m_1:'1 a 5', m_2:'6 a 15', m_3:'Más de 15', team_t:'¿Cuántas personas trabajan contigo?', team_1:'Solo yo', team_2:'2 a 5', team_3:'6 a 15', team_4:'Más de 15', q_edad_t:'¿Cuánto tiempo tiene tu restaurante?', e_0:'Estoy por abrir', e_1:'Menos de 1 año', e_2:'1 a 3 años', e_3:'Más de 3 años', listo_t:'¡Todo listo, {n}!', listo_s:'Ya tenemos lo necesario para preparar {b}. Crea tu cuenta y empieza a vender.', rs_mesas:'Mesas', rs_team:'Equipo', country_t:'Elige tu país', search:'Buscar país' },
   en:{ back:'Back', start:'Get started', welcome_t:'Run and sell your business, the easy way', welcome_s:'Manage your sales, inventory and orders from one place.',
     choose_t:'How do you want to start?', have_acc:'Already have an account?', no_acc:'Don’t have an account?', login:'Log in', signup:'Create account',
     login_t:'Log in', signup_t:'Create your account', signup_s:'We’ll send you a code to confirm your email.', signup_s0:'Your email is all you need to start.',
@@ -17585,12 +17630,9 @@ const OB_TXT = {
     send_code:'Send code', continue:'Continue', verify:'Verify',
     otp_t:'Check your email', otp_s:'Enter the {n}-digit code we sent to', spam:'Can’t find it? Check Spam or Promotions.',
     demo:'Test version. Your code is', resend_in:'You can request another code in {s} s', resend_q:'Didn’t get it?', resend:'Send again', other_email:'Use another email',
-    setpw_t:'Create a password', setpw_s:'Use at least 8 characters. You’ll use it to log in next time.',
     forgot_t:'Reset your password', forgot_s1:'We’ll send a code to your email.', forgot_s2:'Enter the code we sent to {e} and your new password.',
     code:'Code', newpw:'New password', change_pw:'Change password',
-    name_t:'What’s your name?', name_ph:'Your name', biz_t:'What’s your business called?', biz_ph:'Business name',
-    giro_t:'What does your business do?', team_t:'How many people work with you?', team_1:'Just me', team_2:'2 to 5', team_3:'6 to 10', team_4:'More than 10',
-    enter:'Go to my business', country_t:'Choose your country', search:'Search country' },
+    name_ph:'Your name', biz_ph:'Your restaurant’s name', datos_t:'Complete your details', datos_s:'We’ll use this to set up your account.', verified:'Verified', pw2:'Confirm password', pw_min:'At least 8 characters.', pw_nomatch:'Passwords don’t match.', intro_t:'Now, a few quick questions about your restaurant', intro_s:'They help us set up VendoPlus for you. It only takes a minute.', intro_b:'Start', q_of:'Question {a} of {b}', q_venta_t:'How do you sell?', q_venta_s:'Choose all that apply.', v_local:'Dine-in', v_local_s:'Guests eat on site', v_llevar:'Takeout', v_llevar_s:'They pick it up', v_domicilio:'Delivery', v_domicilio_s:'You take it to their door', v_ghost:'Ghost kitchen', v_ghost_s:'Online orders only', q_cocina_t:'What kind of food do you sell?', c_mexicana:'Mexican', c_tacos:'Tacos & street food', c_hamb:'Burgers & wings', c_pizza:'Pizza & Italian', c_cafe:'Coffee & desserts', c_mariscos:'Seafood', c_sushi:'Sushi & Asian', c_otro:'Other', q_mesas_t:'How many tables do you have?', m_0:'None', m_1:'1 to 5', m_2:'6 to 15', m_3:'More than 15', team_t:'How many people work with you?', team_1:'Just me', team_2:'2 to 5', team_3:'6 to 15', team_4:'More than 15', q_edad_t:'How long has your restaurant been open?', e_0:'About to open', e_1:'Less than 1 year', e_2:'1 to 3 years', e_3:'More than 3 years', listo_t:'All set, {n}!', listo_s:'We have everything we need to set up {b}. Create your account and start selling.', rs_mesas:'Tables', rs_team:'Team', country_t:'Choose your country', search:'Search country' },
   pt:{ back:'Voltar', start:'Começar', welcome_t:'Gerencie e venda no seu negócio, mais fácil', welcome_s:'Controle suas vendas, estoque e pedidos em um só lugar.',
     choose_t:'Como você quer começar?', have_acc:'Já tem conta?', no_acc:'Não tem conta?', login:'Entrar', signup:'Criar conta',
     login_t:'Entrar', signup_t:'Crie sua conta', signup_s:'Vamos enviar um código para confirmar seu e-mail.', signup_s0:'Basta seu e-mail para começar.',
@@ -17599,12 +17641,9 @@ const OB_TXT = {
     send_code:'Enviar código', continue:'Continuar', verify:'Verificar',
     otp_t:'Confira seu e-mail', otp_s:'Digite o código de {n} dígitos que enviamos para', spam:'Não encontrou? Veja Spam ou Promoções.',
     demo:'Versão de teste. Seu código é', resend_in:'Você pode pedir outro código em {s} s', resend_q:'Não chegou?', resend:'Enviar de novo', other_email:'Usar outro e-mail',
-    setpw_t:'Crie uma senha', setpw_s:'Use no mínimo 8 caracteres. Você vai usá-la para entrar.',
     forgot_t:'Recupere sua senha', forgot_s1:'Vamos enviar um código para seu e-mail.', forgot_s2:'Digite o código que enviamos para {e} e sua nova senha.',
     code:'Código', newpw:'Nova senha', change_pw:'Trocar senha',
-    name_t:'Qual é o seu nome?', name_ph:'Seu nome', biz_t:'Qual é o nome do seu negócio?', biz_ph:'Nome do negócio',
-    giro_t:'Qual é o ramo do seu negócio?', team_t:'Quantas pessoas trabalham com você?', team_1:'Só eu', team_2:'2 a 5', team_3:'6 a 10', team_4:'Mais de 10',
-    enter:'Entrar no meu negócio', country_t:'Escolha seu país', search:'Buscar país' },
+    name_ph:'Seu nome', biz_ph:'Nome do seu restaurante', datos_t:'Complete seus dados', datos_s:'Com isso preparamos sua conta.', verified:'Verificado', pw2:'Confirmar senha', pw_min:'Mínimo de 8 caracteres.', pw_nomatch:'As senhas não coincidem.', intro_t:'Agora, algumas perguntas rápidas sobre seu restaurante', intro_s:'Elas nos ajudam a preparar o VendoPlus do seu jeito. Leva só um minuto.', intro_b:'Começar', q_of:'Pergunta {a} de {b}', q_venta_t:'Como você vende?', q_venta_s:'Escolha todas as que se aplicam.', v_local:'No local', v_local_s:'Os clientes comem ali', v_llevar:'Para viagem', v_llevar_s:'Eles passam para buscar', v_domicilio:'Delivery', v_domicilio_s:'Você leva até a casa deles', v_ghost:'Dark kitchen', v_ghost_s:'Só pedidos online', q_cocina_t:'Que tipo de comida você vende?', c_mexicana:'Mexicana', c_tacos:'Tacos e salgados', c_hamb:'Hambúrgueres e asinhas', c_pizza:'Pizza e italiana', c_cafe:'Café e sobremesas', c_mariscos:'Frutos do mar', c_sushi:'Sushi e asiática', c_otro:'Outra', q_mesas_t:'Quantas mesas você tem?', m_0:'Nenhuma', m_1:'1 a 5', m_2:'6 a 15', m_3:'Mais de 15', team_t:'Quantas pessoas trabalham com você?', team_1:'Só eu', team_2:'2 a 5', team_3:'6 a 15', team_4:'Mais de 15', q_edad_t:'Há quanto tempo seu restaurante existe?', e_0:'Vou abrir em breve', e_1:'Menos de 1 ano', e_2:'1 a 3 anos', e_3:'Mais de 3 anos', listo_t:'Tudo pronto, {n}!', listo_s:'Já temos o necessário para preparar {b}. Crie sua conta e comece a vender.', rs_mesas:'Mesas', rs_team:'Equipe', country_t:'Escolha seu país', search:'Buscar país' },
   fr:{ back:'Retour', start:'Commencer', welcome_t:'Gérez et vendez dans votre commerce, plus facilement', welcome_s:'Suivez vos ventes, votre stock et vos commandes au même endroit.',
     choose_t:'Comment voulez-vous commencer ?', have_acc:'Vous avez déjà un compte ?', no_acc:'Pas encore de compte ?', login:'Se connecter', signup:'Créer un compte',
     login_t:'Connexion', signup_t:'Créez votre compte', signup_s:'Nous vous enverrons un code pour confirmer votre e-mail.', signup_s0:'Votre e-mail suffit pour commencer.',
@@ -17613,12 +17652,9 @@ const OB_TXT = {
     send_code:'Envoyer le code', continue:'Continuer', verify:'Vérifier',
     otp_t:'Vérifiez votre e-mail', otp_s:'Saisissez le code à {n} chiffres envoyé à', spam:'Vous ne le voyez pas ? Regardez dans Spam ou Promotions.',
     demo:'Version d’essai. Votre code est', resend_in:'Vous pourrez demander un autre code dans {s} s', resend_q:'Rien reçu ?', resend:'Renvoyer', other_email:'Utiliser un autre e-mail',
-    setpw_t:'Créez un mot de passe', setpw_s:'Au moins 8 caractères. Il vous servira à vous connecter.',
     forgot_t:'Récupérez votre mot de passe', forgot_s1:'Nous vous enverrons un code par e-mail.', forgot_s2:'Saisissez le code envoyé à {e} et votre nouveau mot de passe.',
     code:'Code', newpw:'Nouveau mot de passe', change_pw:'Changer le mot de passe',
-    name_t:'Comment vous appelez-vous ?', name_ph:'Votre nom', biz_t:'Comment s’appelle votre commerce ?', biz_ph:'Nom du commerce',
-    giro_t:'Quelle est votre activité ?', team_t:'Combien de personnes travaillent avec vous ?', team_1:'Moi seul(e)', team_2:'2 à 5', team_3:'6 à 10', team_4:'Plus de 10',
-    enter:'Entrer dans mon commerce', country_t:'Choisissez votre pays', search:'Rechercher un pays' },
+    name_ph:'Votre nom', biz_ph:'Nom de votre restaurant', datos_t:'Complétez vos informations', datos_s:'Cela nous permet de préparer votre compte.', verified:'Vérifié', pw2:'Confirmer le mot de passe', pw_min:'Au moins 8 caractères.', pw_nomatch:'Les mots de passe ne correspondent pas.', intro_t:'Maintenant, quelques questions rapides sur votre restaurant', intro_s:'Elles nous aident à adapter VendoPlus pour vous. Cela ne prend qu’une minute.', intro_b:'Commencer', q_of:'Question {a} sur {b}', q_venta_t:'Comment vendez-vous ?', q_venta_s:'Choisissez toutes les réponses qui s’appliquent.', v_local:'Sur place', v_local_s:'Les clients mangent sur place', v_llevar:'À emporter', v_llevar_s:'Ils passent récupérer', v_domicilio:'Livraison', v_domicilio_s:'Vous livrez chez eux', v_ghost:'Cuisine fantôme', v_ghost_s:'Commandes en ligne uniquement', q_cocina_t:'Quel type de cuisine vendez-vous ?', c_mexicana:'Mexicaine', c_tacos:'Tacos et street food', c_hamb:'Burgers et ailes', c_pizza:'Pizza et italienne', c_cafe:'Café et desserts', c_mariscos:'Fruits de mer', c_sushi:'Sushi et asiatique', c_otro:'Autre', q_mesas_t:'Combien de tables avez-vous ?', m_0:'Aucune', m_1:'1 à 5', m_2:'6 à 15', m_3:'Plus de 15', team_t:'Combien de personnes travaillent avec vous ?', team_1:'Moi seul(e)', team_2:'2 à 5', team_3:'6 à 15', team_4:'Plus de 15', q_edad_t:'Depuis combien de temps votre restaurant existe-t-il ?', e_0:'Ouverture prochaine', e_1:'Moins d’1 an', e_2:'1 à 3 ans', e_3:'Plus de 3 ans', listo_t:'Tout est prêt, {n} !', listo_s:'Nous avons tout pour préparer {b}. Créez votre compte et commencez à vendre.', rs_mesas:'Tables', rs_team:'Équipe', country_t:'Choisissez votre pays', search:'Rechercher un pays' },
   de:{ back:'Zurück', start:'Loslegen', welcome_t:'Verwalte und verkaufe in deinem Geschäft, ganz einfach', welcome_s:'Behalte Verkäufe, Bestand und Bestellungen an einem Ort im Blick.',
     choose_t:'Wie möchtest du starten?', have_acc:'Schon ein Konto?', no_acc:'Noch kein Konto?', login:'Anmelden', signup:'Konto erstellen',
     login_t:'Anmelden', signup_t:'Erstelle dein Konto', signup_s:'Wir senden dir einen Code, um deine E-Mail zu bestätigen.', signup_s0:'Deine E-Mail reicht für den Start.',
@@ -17627,12 +17663,9 @@ const OB_TXT = {
     send_code:'Code senden', continue:'Weiter', verify:'Bestätigen',
     otp_t:'Prüfe deine E-Mail', otp_s:'Gib den {n}-stelligen Code ein, den wir gesendet haben an', spam:'Nicht gefunden? Schau in Spam oder Werbung nach.',
     demo:'Testversion. Dein Code ist', resend_in:'Neuen Code anfordern in {s} s', resend_q:'Nicht angekommen?', resend:'Erneut senden', other_email:'Andere E-Mail verwenden',
-    setpw_t:'Erstelle ein Passwort', setpw_s:'Mindestens 8 Zeichen. Damit meldest du dich künftig an.',
     forgot_t:'Passwort zurücksetzen', forgot_s1:'Wir senden dir einen Code per E-Mail.', forgot_s2:'Gib den an {e} gesendeten Code und dein neues Passwort ein.',
     code:'Code', newpw:'Neues Passwort', change_pw:'Passwort ändern',
-    name_t:'Wie heißt du?', name_ph:'Dein Name', biz_t:'Wie heißt dein Geschäft?', biz_ph:'Name des Geschäfts',
-    giro_t:'Was macht dein Geschäft?', team_t:'Wie viele Personen arbeiten mit dir?', team_1:'Nur ich', team_2:'2 bis 5', team_3:'6 bis 10', team_4:'Mehr als 10',
-    enter:'Zu meinem Geschäft', country_t:'Wähle dein Land', search:'Land suchen' },
+    name_ph:'Dein Name', biz_ph:'Name deines Restaurants', datos_t:'Vervollständige deine Daten', datos_s:'Damit richten wir dein Konto ein.', verified:'Bestätigt', pw2:'Passwort bestätigen', pw_min:'Mindestens 8 Zeichen.', pw_nomatch:'Die Passwörter stimmen nicht überein.', intro_t:'Jetzt ein paar kurze Fragen zu deinem Restaurant', intro_s:'So richten wir VendoPlus passend für dich ein. Dauert nur eine Minute.', intro_b:'Los geht’s', q_of:'Frage {a} von {b}', q_venta_t:'Wie verkaufst du?', q_venta_s:'Wähle alles Zutreffende.', v_local:'Vor Ort', v_local_s:'Gäste essen bei dir', v_llevar:'Zum Mitnehmen', v_llevar_s:'Sie holen es ab', v_domicilio:'Lieferung', v_domicilio_s:'Du bringst es nach Hause', v_ghost:'Ghost Kitchen', v_ghost_s:'Nur Online-Bestellungen', q_cocina_t:'Welche Küche bietest du an?', c_mexicana:'Mexikanisch', c_tacos:'Tacos & Streetfood', c_hamb:'Burger & Wings', c_pizza:'Pizza & Italienisch', c_cafe:'Kaffee & Desserts', c_mariscos:'Meeresfrüchte', c_sushi:'Sushi & Asiatisch', c_otro:'Andere', q_mesas_t:'Wie viele Tische hast du?', m_0:'Keine', m_1:'1 bis 5', m_2:'6 bis 15', m_3:'Mehr als 15', team_t:'Wie viele Personen arbeiten mit dir?', team_1:'Nur ich', team_2:'2 bis 5', team_3:'6 bis 15', team_4:'Mehr als 15', q_edad_t:'Wie lange gibt es dein Restaurant schon?', e_0:'Eröffnet bald', e_1:'Weniger als 1 Jahr', e_2:'1 bis 3 Jahre', e_3:'Mehr als 3 Jahre', listo_t:'Alles bereit, {n}!', listo_s:'Wir haben alles, um {b} einzurichten. Erstelle dein Konto und leg los.', rs_mesas:'Tische', rs_team:'Team', country_t:'Wähle dein Land', search:'Land suchen' },
   it:{ back:'Indietro', start:'Inizia', welcome_t:'Gestisci e vendi nella tua attività, più facilmente', welcome_s:'Controlla vendite, magazzino e ordini da un unico posto.',
     choose_t:'Come vuoi iniziare?', have_acc:'Hai già un account?', no_acc:'Non hai un account?', login:'Accedi', signup:'Crea account',
     login_t:'Accedi', signup_t:'Crea il tuo account', signup_s:'Ti invieremo un codice per confermare la tua e-mail.', signup_s0:'Basta la tua e-mail per iniziare.',
@@ -17641,21 +17674,10 @@ const OB_TXT = {
     send_code:'Invia codice', continue:'Continua', verify:'Verifica',
     otp_t:'Controlla la tua e-mail', otp_s:'Inserisci il codice di {n} cifre inviato a', spam:'Non lo trovi? Controlla Spam o Promozioni.',
     demo:'Versione di prova. Il tuo codice è', resend_in:'Puoi chiedere un altro codice tra {s} s', resend_q:'Non è arrivato?', resend:'Invia di nuovo', other_email:'Usa un’altra e-mail',
-    setpw_t:'Crea una password', setpw_s:'Almeno 8 caratteri. La userai per accedere.',
     forgot_t:'Recupera la password', forgot_s1:'Ti invieremo un codice via e-mail.', forgot_s2:'Inserisci il codice inviato a {e} e la nuova password.',
     code:'Codice', newpw:'Nuova password', change_pw:'Cambia password',
-    name_t:'Come ti chiami?', name_ph:'Il tuo nome', biz_t:'Come si chiama la tua attività?', biz_ph:'Nome dell’attività',
-    giro_t:'Di cosa si occupa la tua attività?', team_t:'Quante persone lavorano con te?', team_1:'Solo io', team_2:'Da 2 a 5', team_3:'Da 6 a 10', team_4:'Più di 10',
-    enter:'Entra nella mia attività', country_t:'Scegli il tuo paese', search:'Cerca paese' }
+    name_ph:'Il tuo nome', biz_ph:'Nome del tuo ristorante', datos_t:'Completa i tuoi dati', datos_s:'Ci servono per preparare il tuo account.', verified:'Verificata', pw2:'Conferma password', pw_min:'Almeno 8 caratteri.', pw_nomatch:'Le password non coincidono.', intro_t:'Ora, qualche breve domanda sul tuo ristorante', intro_s:'Ci aiutano a preparare VendoPlus su misura per te. Ci vuole solo un minuto.', intro_b:'Inizia', q_of:'Domanda {a} di {b}', q_venta_t:'Come vendi?', q_venta_s:'Scegli tutte quelle che valgono.', v_local:'Al tavolo', v_local_s:'I clienti mangiano da te', v_llevar:'Da asporto', v_llevar_s:'Passano a ritirare', v_domicilio:'A domicilio', v_domicilio_s:'Lo porti a casa loro', v_ghost:'Ghost kitchen', v_ghost_s:'Solo ordini online', q_cocina_t:'Che tipo di cucina offri?', c_mexicana:'Messicana', c_tacos:'Tacos e street food', c_hamb:'Hamburger e alette', c_pizza:'Pizza e italiana', c_cafe:'Caffè e dolci', c_mariscos:'Pesce', c_sushi:'Sushi e asiatica', c_otro:'Altro', q_mesas_t:'Quanti tavoli hai?', m_0:'Nessuno', m_1:'Da 1 a 5', m_2:'Da 6 a 15', m_3:'Più di 15', team_t:'Quante persone lavorano con te?', team_1:'Solo io', team_2:'Da 2 a 5', team_3:'Da 6 a 15', team_4:'Più di 15', q_edad_t:'Da quanto tempo esiste il tuo ristorante?', e_0:'Sto per aprire', e_1:'Meno di 1 anno', e_2:'Da 1 a 3 anni', e_3:'Più di 3 anni', listo_t:'Tutto pronto, {n}!', listo_s:'Abbiamo tutto per preparare {b}. Crea il tuo account e inizia a vendere.', rs_mesas:'Tavoli', rs_team:'Squadra', country_t:'Scegli il tuo paese', search:'Cerca paese' }
 };
-const OB_GIRO_TXT = {
-  en:{ restaurante:'Restaurant / Kitchen', cafeteria:'Coffee shop', taqueria:'Fast food', bar:'Bar', panaderia:'Bakery / Pastry', abarrotes:'Grocery store', minisuper:'Mini market', ropa:'Clothing / Shoes', belleza:'Salon / Barbershop', papeleria:'Stationery', ferreteria:'Hardware store', farmacia:'Pharmacy', electronica:'Electronics / Phones', servicios:'Services / Repair shop', consultorio:'Office / Professional', mayoreo:'Wholesale / Distributor', otro:'Other' },
-  pt:{ restaurante:'Restaurante / Cozinha', cafeteria:'Cafeteria', taqueria:'Fast food', bar:'Bar', panaderia:'Padaria / Confeitaria', abarrotes:'Mercearia', minisuper:'Minimercado', ropa:'Roupas / Calçados', belleza:'Salão / Barbearia', papeleria:'Papelaria', ferreteria:'Loja de ferragens', farmacia:'Farmácia', electronica:'Eletrônicos / Celulares', servicios:'Serviços / Oficina', consultorio:'Consultório / Profissional', mayoreo:'Atacado / Distribuidora', otro:'Outro' },
-  fr:{ restaurante:'Restaurant / Cuisine', cafeteria:'Café', taqueria:'Restauration rapide', bar:'Bar', panaderia:'Boulangerie / Pâtisserie', abarrotes:'Épicerie', minisuper:'Supérette', ropa:'Vêtements / Chaussures', belleza:'Salon / Barbier', papeleria:'Papeterie', ferreteria:'Quincaillerie', farmacia:'Pharmacie', electronica:'Électronique / Téléphones', servicios:'Services / Atelier', consultorio:'Cabinet / Profession libérale', mayoreo:'Grossiste / Distributeur', otro:'Autre' },
-  de:{ restaurante:'Restaurant / Küche', cafeteria:'Café', taqueria:'Fast Food', bar:'Bar', panaderia:'Bäckerei / Konditorei', abarrotes:'Lebensmittelladen', minisuper:'Minimarkt', ropa:'Kleidung / Schuhe', belleza:'Salon / Barbier', papeleria:'Schreibwaren', ferreteria:'Baumarkt / Eisenwaren', farmacia:'Apotheke', electronica:'Elektronik / Handys', servicios:'Dienstleistungen / Werkstatt', consultorio:'Praxis / Freiberufler', mayoreo:'Großhandel / Vertrieb', otro:'Sonstiges' },
-  it:{ restaurante:'Ristorante / Cucina', cafeteria:'Caffetteria', taqueria:'Fast food', bar:'Bar', panaderia:'Panetteria / Pasticceria', abarrotes:'Alimentari', minisuper:'Minimarket', ropa:'Abbigliamento / Scarpe', belleza:'Salone / Barbiere', papeleria:'Cartoleria', ferreteria:'Ferramenta', farmacia:'Farmacia', electronica:'Elettronica / Telefoni', servicios:'Servizi / Officina', consultorio:'Studio / Professionista', mayoreo:'Ingrosso / Distributore', otro:'Altro' }
-};
-
 const OB_BUSY = {
   en:{ 'Entrando…':'Logging in…', 'Enviando código…':'Sending code…', 'Verificando…':'Verifying…', 'Creando…':'Creating…', 'Enviando…':'Sending…', 'Cambiando…':'Saving…' },
   pt:{ 'Entrando…':'Entrando…', 'Enviando código…':'Enviando código…', 'Verificando…':'Verificando…', 'Creando…':'Criando…', 'Enviando…':'Enviando…', 'Cambiando…':'Salvando…' },
@@ -17679,43 +17701,19 @@ function obFlag(cc){ return `<img class="ob-bd" src="img/banderas/${String(cc).t
 function obPaisNombre(cc){
   try{ return new Intl.DisplayNames([obLang()], { type:'region' }).of(cc) || cc; }catch(e){ return cc; }
 }
-function obGiroNombre(g){
-  const m = OB_GIRO_TXT[obLang()];
-  return (m && m[g.id]) || g.label;
-}
 
-/* Iconos del giro (trazo, 24×24). Son de VendoPlus: el usuario hará los suyos. */
-const OB_GIRO_IC = {
-  restaurante:'<path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17.5 21V3c-2.3 1.4-3.5 4-3.5 7.5V13h3.5"/>',
-  cafeteria:'<path d="M4 9h12v4.5A5.5 5.5 0 0 1 10.5 19h-1A5.5 5.5 0 0 1 4 13.5V9ZM16 10.5h1.3a2.7 2.7 0 0 1 0 5.4H15.5M8 3.5c-.7.9-.7 1.8 0 2.7M12 3.5c-.7.9-.7 1.8 0 2.7M4 21.5h12"/>',
-  taqueria:'<path d="M3 17.5a9 9 0 0 1 18 0H3ZM6.5 12.6c.9.5 1.8.4 2.5-.3.8.8 1.9.8 2.7 0 .8.8 1.9.8 2.7 0 .7.7 1.6.8 2.4.3"/>',
-  bar:'<path d="M4.5 4h15L12 12.5 4.5 4ZM12 12.5V20M8 20h8M16 4l2.2-2"/>',
-  panaderia:'<path d="M6 11.2A3.2 3.2 0 0 1 4 5.7C5.3 4.2 8.3 3 12 3s6.7 1.2 8 2.7a3.2 3.2 0 0 1-2 5.5V20H6v-8.8ZM9.5 8.5l-1 3M13 8l-1 3.5M16.5 8.5l-1 3"/>',
-  abarrotes:'<path d="M3 10h18l-1.9 8.6A2 2 0 0 1 17.1 20H6.9a2 2 0 0 1-2-1.4L3 10ZM7.5 10 11 4M16.5 10 13 4M9 13.5v3.5M12 13.5v3.5M15 13.5v3.5"/>',
-  minisuper:'<path d="M4.5 10.5V20h15v-9.5M3 7l1.6-4h14.8L21 7v.6a2.4 2.4 0 0 1-4.5 1.2 2.4 2.4 0 0 1-4.5 0 2.4 2.4 0 0 1-4.5 0A2.4 2.4 0 0 1 3 7.6V7ZM10 20v-5h4v5"/>',
-  ropa:'<path d="M8.5 3 4 5.6 2.5 10l3.2 1.2L7 9.8V21h10V9.8l1.3 1.4 3.2-1.2L20 5.6 15.5 3a3.5 3.5 0 0 1-7 0Z"/>',
-  belleza:'<circle cx="6" cy="6.5" r="2.7"/><circle cx="6" cy="17.5" r="2.7"/><path d="M8.3 8 20 18.5M8.3 16 20 5.5"/>',
-  papeleria:'<path d="M15.2 4.3l4.5 4.5L9.2 19.3H4.7v-4.5L15.2 4.3ZM12.7 6.8l4.5 4.5"/>',
-  ferreteria:'<path d="M14.6 6.6a1 1 0 0 0 0 1.4l1.4 1.4a1 1 0 0 0 1.4 0l3.4-3.4a5.6 5.6 0 0 1-7.4 7.4l-6.3 6.3a2 2 0 0 1-2.8-2.8l6.3-6.3a5.6 5.6 0 0 1 7.4-7.4l-3.4 3.4Z"/>',
-  farmacia:'<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8v8M8 12h8"/>',
-  electronica:'<rect x="6.8" y="2.5" width="10.4" height="19" rx="2.6"/><path d="M10.8 18.3h2.4"/>',
-  servicios:'<rect x="3" y="8" width="18" height="12" rx="2.2"/><path d="M9 8V5.6A1.6 1.6 0 0 1 10.6 4h2.8A1.6 1.6 0 0 1 15 5.6V8M3 13h18M10 12v2.5h4V12"/>',
-  consultorio:'<path d="M6 3.5H5v5.5a4.5 4.5 0 0 0 9 0V3.5h-1M9.5 13.5V15a5 5 0 0 0 10 0v-1.2"/><circle cx="19.5" cy="11.8" r="2"/>',
-  mayoreo:'<path d="M2.5 5.5h11V16h-11zM13.5 9h4l3.5 3.6V16h-7.5"/><circle cx="6.5" cy="17.6" r="1.9"/><circle cx="17" cy="17.6" r="1.9"/>',
-  otro:'<circle cx="6" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.6" fill="currentColor" stroke="none"/>'
-};
 function obIc(d){ return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`; }
 
 /* ---------- Pantallas que usan este diseño ---------- */
-const OB_SCREENS = ['welcome','choose','signup','login','otp','setpw','forgot','name','biz','giro','team'];
+const OB_SCREENS = ['welcome','choose','signup','login','otp','forgot','datos','intro','q_venta','q_cocina','q_mesas','q_team','q_edad','listo'];
 let obUltima = '';
 
-function obTopHTML(back, step){
+function obTopHTML(back, pct, bandera){
   const cc = authState.country;
-  const flag = step == null && back !== false;
+  const flag = pct == null && back !== false && bandera !== false;
   return `<div class="ob-top">
     ${back ? `<button class="ob-back" onclick="${back}" aria-label="${obT('back')}">${icon('chevronLeft')}</button>` : '<span class="ob-sp"></span>'}
-    ${step ? `<div class="ob-prog" aria-hidden="true"><i style="width:${step * 25}%"></i></div>` : '<span class="ob-fill"></span>'}
+    ${pct != null ? `<div class="ob-prog" aria-hidden="true"><i style="width:${pct}%"></i></div>` : '<span class="ob-fill"></span>'}
     ${flag
       ? `<button class="ob-flag" onclick="obPaisAbrir()" aria-label="${escapeHtml(obPaisNombre(cc))}">${obFlag(cc)}${icon('chevronDown')}</button>`
       : '<span class="ob-sp"></span>'}
@@ -17756,91 +17754,202 @@ function obPwVer(id, btn){
   el.focus();
 }
 
-/* ---------- Pasos de tu negocio (después de crear la cuenta) ---------- */
-function obReg(){ return authState.reg || (authState.reg = { name:'', biz:'', giro:'', team:'' }); }
-function obNameHTML(){
-  const r = obReg();
-  return `${obTopHTML(null, 1)}
-    <div class="ob-main">
-      <h1 class="ob-h1">${obT('name_t')}</h1>
-      <input id="regName" class="ob-in" type="text" autocomplete="name" maxlength="50" placeholder="${escapeHtml(obT('name_ph'))}"
-             value="${escapeHtml(r.name)}" oninput="obReg().name=this.value; obRegBtn()" onkeydown="if(event.key==='Enter'){ event.preventDefault(); obRegSig(); }">
-    </div>
-    <div class="ob-foot"><button class="ob-btn" id="regBtn" onclick="obRegSig()" ${obRegListo() ? '' : 'disabled'}>${obT('continue')}</button></div>`;
+/* ---------- Registro: datos + preguntas del restaurante (15 dic 2026) ----------
+   Nada se guarda hasta "Crear cuenta" (pantalla "listo"). Se puede regresar en
+   cualquier paso. Los iconos son de VendoPlus: el usuario hará los suyos. */
+function obReg(){
+  const r = authState.reg || (authState.reg = {});
+  return Object.assign(r, Object.assign({ name:'', biz:'', venta:[], cocina:'', mesas:'', team:'', edad:'' }, r));
 }
-function obBizHTML(){
-  const r = obReg();
-  return `${obTopHTML("authGo('name')", 2)}
-    <div class="ob-main">
-      <h1 class="ob-h1">${obT('biz_t')}</h1>
-      <input id="regBiz" class="ob-in" type="text" maxlength="60" placeholder="${escapeHtml(obT('biz_ph'))}"
-             value="${escapeHtml(r.biz)}" oninput="obReg().biz=this.value; obRegBtn()" onkeydown="if(event.key==='Enter'){ event.preventDefault(); obRegSig(); }">
-    </div>
-    <div class="ob-foot"><button class="ob-btn" id="regBtn" onclick="obRegSig()" ${obRegListo() ? '' : 'disabled'}>${obT('continue')}</button></div>`;
+const OB_PREG = {
+  q_venta:{ k:'venta', multi:true, t:'q_venta_t', s:'q_venta_s', ops:[
+    ['local','v_local','<path d="M4 20V9.5M20 20V9.5M3 6.5l1.4-3.5h15.2L21 6.5v.8a2.5 2.5 0 0 1-4.5 1.5 2.5 2.5 0 0 1-4.5 0 2.5 2.5 0 0 1-4.5 0A2.5 2.5 0 0 1 3 7.3v-.8ZM2.5 20h19M9 20v-5.5h6V20"/>'],
+    ['llevar','v_llevar','<path d="M5 8h14l-1.1 11.2A2 2 0 0 1 15.9 21H8.1a2 2 0 0 1-2-1.8L5 8ZM9 10V6.5a3 3 0 0 1 6 0V10"/>'],
+    ['domicilio','v_domicilio','<circle cx="5.5" cy="17" r="2.8"/><circle cx="18.5" cy="17" r="2.8"/><path d="M8.3 17h7.4l-2.2-6.5H9M13.5 10.5 12.4 7h3.1l3 10M3 10.5h6"/>'],
+    ['ghost','v_ghost','<path d="M5 20.5V11a7 7 0 0 1 14 0v9.5l-2.4-1.7-2.3 1.7-2.3-1.7-2.3 1.7-2.3-1.7L5 20.5Z"/><path d="M9.5 10.5v1.2M14.5 10.5v1.2"/>']] },
+  q_cocina:{ k:'cocina', compact:true, t:'q_cocina_t', ops:[
+    ['mexicana','c_mexicana','<path d="M14 7.5c3.3.4 5.5 3 5 6.8C18.4 18.6 13.6 21 7.5 21c-2 0-2.7-1.2-1.2-2.1 3.6-2.2 4.8-5.2 4.8-8.5 0-1.8 1.1-3 2.9-2.9ZM14 7.5c.1-1.8 1.2-3.3 3-4"/>'],
+    ['tacos','c_tacos','<path d="M3 17.5a9 9 0 0 1 18 0H3ZM6.5 12.6c.9.5 1.8.4 2.5-.3.8.8 1.9.8 2.7 0 .8.8 1.9.8 2.7 0 .7.7 1.6.8 2.4.3"/>'],
+    ['hamb','c_hamb','<path d="M4 10.5C4 7 7.6 4.5 12 4.5S20 7 20 10.5H4ZM3 14h18M4.5 17.5h15a2.5 2.5 0 0 1-2.5 2.5H7a2.5 2.5 0 0 1-2.5-2.5Z"/>'],
+    ['pizza','c_pizza','<path d="M12 21 3.5 6a15 15 0 0 1 17 0L12 21ZM5.2 9a12 12 0 0 1 13.6 0"/><path d="M10 12.2h.01M13.6 14.6h.01M12.6 11h.01" stroke-width="2.6"/>'],
+    ['cafe','c_cafe','<path d="M4 9h12v4.5A5.5 5.5 0 0 1 10.5 19h-1A5.5 5.5 0 0 1 4 13.5V9ZM16 10.5h1.3a2.7 2.7 0 0 1 0 5.4H15.5M8 3.5c-.7.9-.7 1.8 0 2.7M12 3.5c-.7.9-.7 1.8 0 2.7M4 21.5h12"/>'],
+    ['mariscos','c_mariscos','<path d="M3 12c2.8-4 6.6-5.8 10.5-5.8 3.6 0 6.2 2.4 7.5 5.8-1.3 3.4-3.9 5.8-7.5 5.8C9.6 17.8 5.8 16 3 12ZM3 12 1.5 8.5M3 12l-1.5 3.5"/><path d="M16.5 11h.01" stroke-width="2.6"/>'],
+    ['sushi','c_sushi','<ellipse cx="11" cy="15.5" rx="7.5" ry="4.3"/><ellipse cx="11" cy="15.5" rx="3.2" ry="1.7"/><path d="M8 3.5 21 10M12 2.5l9.5 9.2"/>'],
+    ['otro','c_otro','<path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17.5 21V3c-2.3 1.4-3.5 4-3.5 7.5V13h3.5"/>']] },
+  q_mesas:{ k:'mesas', t:'q_mesas_t', ops:[
+    ['0','m_0','<circle cx="12" cy="12" r="8.5"/><path d="M6 18 18 6"/>'],
+    ['1-5','m_1','<path d="M4 9.5h16M7 9.5V19M17 9.5V19M8 14h8"/>'],
+    ['6-15','m_2','<path d="M2.5 8h9M4.5 8v8M9.5 8v8M12.5 12h9M14.5 12v8M19.5 12v8"/>'],
+    ['15+','m_3','<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>']] },
+  q_team:{ k:'team', t:'team_t', ops:[
+    ['1','team_1','<circle cx="12" cy="8" r="3.6"/><path d="M5 20.5a7 7 0 0 1 14 0"/>'],
+    ['2-5','team_2','<circle cx="9" cy="8.5" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0M15.5 5.6a3 3 0 0 1 0 5.8M17.5 14.5A6 6 0 0 1 21 20"/>'],
+    ['6-15','team_3','<circle cx="12" cy="7.5" r="3"/><circle cx="5.5" cy="10" r="2.3"/><circle cx="18.5" cy="10" r="2.3"/><path d="M7 20a5 5 0 0 1 10 0M1.8 19a3.9 3.9 0 0 1 5-3.7M22.2 19a3.9 3.9 0 0 0-5-3.7"/>'],
+    ['15+','team_4','<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M10 21v-4h4v4"/>']] },
+  q_edad:{ k:'edad', t:'q_edad_t', ops:[
+    ['por-abrir','e_0','<path d="M5 21V4.5A1.5 1.5 0 0 1 6.5 3h8L19 6.5V21M3 21h18"/><path d="M14.5 12.5h.01" stroke-width="2.6"/>'],
+    ['<1','e_1','<path d="M12 21v-8.5M12 12.5C12 8.6 9.6 6.5 5.5 6.5c0 4 2.4 6 6.5 6ZM12 14.5c0-3.6 2.2-5.6 6.2-5.6 0 3.6-2.2 5.6-6.2 5.6Z"/>'],
+    ['1-3','e_2','<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>'],
+    ['3+','e_3','<path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20.5h7M10 17h4"/>']] }
+};
+const OB_IC_INTRO = '<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M8.5 10h7M8.5 14h7M8.5 18h4"/>';
+const OB_IC_SIG = '<path d="M5 12h14M13 6l6 6-6 6"/>';
+const OB_IC_LISTO = '<path d="M5 12.5 10 17.5 19 7"/>';
+const OB_FLUJO = ['datos','intro','q_venta','q_cocina','q_mesas','q_team','q_edad','listo'];
+/* Si no vende en el local, no se pregunta por las mesas. */
+function obPasos(){
+  const v = obReg().venta;
+  return OB_FLUJO.filter(s => s !== 'q_mesas' || !v.length || v.indexOf('local') >= 0);
 }
-function obGiroHTML(){
+function obPreguntas(){ return obPasos().filter(s => OB_PREG[s]); }
+function obSig(){
+  const p = obPasos(), i = p.indexOf(authState.screen);
+  if(i >= 0 && i < p.length - 1) authGo(p[i + 1]);
+}
+function obAtras(){
+  const p = obPasos(), i = p.indexOf(authState.screen);
+  if(i > 0) authGo(p[i - 1]);
+}
+function obBtnHTML(id, txt, ic, onclick, listo){
+  return `<button class="ob-btn" id="${id}" onclick="${onclick}" ${listo ? '' : 'disabled'}><span>${txt}</span>${obIc(ic)}</button>`;
+}
+
+/* 1) Datos: nombre, restaurante, correo (ya verificado) y contraseña. */
+function obConPw(){ return !!authState.regPw; }
+function obDatosListos(){
   const r = obReg();
-  const ops = (typeof GIROS !== 'undefined' ? GIROS : []).map(g => `
-    <button class="ob-opt${r.giro === g.id ? ' on' : ''}" onclick="obElegir('giro','${g.id}', this)">
-      <span class="ob-ic">${obIc(OB_GIRO_IC[g.id] || OB_GIRO_IC.otro)}</span><span>${escapeHtml(obGiroNombre(g))}</span>
+  if((r.name || '').trim().length < 2 || (r.biz || '').trim().length < 2) return false;
+  if(!obConPw()) return true;
+  const pw = authState.password || '';
+  return pw.length >= 8 && pw === (authState.password2 || '');
+}
+function obDatosHTML(){
+  const r = obReg();
+  const enter = "if(event.key==='Enter'){ event.preventDefault(); obDatosSig(); }";
+  const correo = authState.email || ((typeof currentUser === 'function' && currentUser()) || {}).email || '';
+  const pw = obConPw() ? `
+      <div class="ob-ro"><span class="ob-ro-t">${escapeHtml(correo)}</span><span class="ob-ro-ok">${obIc(OB_IC_LISTO)}${obT('verified')}</span></div>
+      ${obPwHTML('authPw2', 'new-password', "authState.password=this.value; obDatosBtn()", enter, obT('pw'))}
+      ${obPwHTML('authPw3', 'new-password', "authState.password2=this.value; obDatosBtn()", enter, obT('pw2'))}
+      <p class="ob-hint" id="obPwHint">${obT('pw_min')}</p>` : '';
+  return `${obTopHTML(obConPw() ? 'setPwBack()' : null, null, false)}
+    <div class="ob-main">
+      <h1 class="ob-h1">${obT('datos_t')}</h1>
+      <p class="ob-sub">${obT('datos_s')}</p>
+      <div class="ob-campos">
+        <input id="regName" class="ob-in" type="text" autocomplete="name" maxlength="50" placeholder="${escapeHtml(obT('name_ph'))}"
+               value="${escapeHtml(r.name)}" oninput="obReg().name=this.value; obDatosBtn()" onkeydown="${enter}">
+        <input id="regBiz" class="ob-in" type="text" autocomplete="organization" maxlength="60" placeholder="${escapeHtml(obT('biz_ph'))}"
+               value="${escapeHtml(r.biz)}" oninput="obReg().biz=this.value; obDatosBtn()" onkeydown="${enter}">
+        ${pw}
+      </div>
+    </div>
+    <div class="ob-foot">${obBtnHTML('regBtn', obT('continue'), OB_IC_SIG, 'obDatosSig()', obDatosListos())}</div>`;
+}
+function obDatosBtn(){
+  const b = document.getElementById('regBtn'); if(b) b.disabled = !obDatosListos();
+  const h = document.getElementById('obPwHint'); if(!h) return;
+  const pw = authState.password || '', pw2 = authState.password2 || '';
+  const mal = pw2.length > 0 && pw2.length >= Math.min(pw.length, 8) && pw2 !== pw;
+  h.textContent = mal ? obT('pw_nomatch') : obT('pw_min');
+  h.classList.toggle('mal', mal);
+}
+function obDatosSig(){ if(obDatosListos()) obSig(); }
+
+/* 2) "Ahora, unas breves preguntas…" */
+function obIntroHTML(){
+  return `${obTopHTML('obAtras()', null, false)}
+    <div class="ob-main ob-center ob-intro">
+      <span class="ob-medalla">${obIc(OB_IC_INTRO)}</span>
+      <h1 class="ob-h1">${obT('intro_t')}</h1>
+      <p class="ob-sub">${obT('intro_s')}</p>
+    </div>
+    <div class="ob-foot">${obBtnHTML('regBtn', obT('intro_b'), OB_IC_SIG, 'obSig()', true)}</div>`;
+}
+
+/* 3) Preguntas en tarjetas. "¿Cómo vendes?" se eligen varias y Continuar; las demás avanzan solas al tocarlas. */
+function obPregHTML(s){
+  const q = OB_PREG[s], r = obReg(), qs = obPreguntas(), n = qs.indexOf(s) + 1;
+  const elegido = id => q.multi ? r[q.k].indexOf(id) >= 0 : r[q.k] === id;
+  const ops = q.ops.map(o => `
+    <button class="ob-q${elegido(o[0]) ? ' on' : ''}" onclick="obPick('${s}','${o[0]}', this)" aria-pressed="${elegido(o[0])}">
+      <span class="ob-q-ic">${obIc(o[2])}</span>
+      <span class="ob-q-tx"><b>${obT(o[1])}</b>${q.multi ? `<small>${obT(o[1] + '_s')}</small>` : ''}</span>
+      <span class="ob-q-ok">${obIc(OB_IC_LISTO)}</span>
     </button>`).join('');
-  return `${obTopHTML("authGo('biz')", 3)}
+  return `${obTopHTML('obAtras()', Math.round(n / qs.length * 100))}
     <div class="ob-main">
-      <h1 class="ob-h1">${obT('giro_t')}</h1>
-      <div class="ob-grid">${ops}</div>
+      <span class="ob-paso-n">${obT('q_of', { a:n, b:qs.length })}</span>
+      <h1 class="ob-h1">${obT(q.t)}</h1>
+      ${q.s ? `<p class="ob-sub">${obT(q.s)}</p>` : ''}
+      <div class="ob-qs${q.compact ? ' ob-compact' : ''}">${ops}</div>
     </div>
-    <div class="ob-foot"><button class="ob-btn" id="regBtn" onclick="obRegSig()" ${obRegListo() ? '' : 'disabled'}>${obT('continue')}</button></div>`;
+    ${q.multi ? `<div class="ob-foot">${obBtnHTML('regBtn', obT('continue'), OB_IC_SIG, 'obSig()', r[q.k].length > 0)}</div>` : ''}`;
 }
-const OB_TEAM = [['1','team_1','<circle cx="12" cy="8" r="3.6"/><path d="M5 20.5a7 7 0 0 1 14 0"/>'],
-  ['2-5','team_2','<circle cx="9" cy="8.5" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0M15.5 5.6a3 3 0 0 1 0 5.8M17.5 14.5A6 6 0 0 1 21 20"/>'],
-  ['6-10','team_3','<circle cx="12" cy="7.5" r="3"/><circle cx="5.5" cy="10" r="2.3"/><circle cx="18.5" cy="10" r="2.3"/><path d="M7 20a5 5 0 0 1 10 0M1.8 19a3.9 3.9 0 0 1 5-3.7M22.2 19a3.9 3.9 0 0 0-5-3.7"/>'],
-  ['10+','team_4','<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M10 21v-4h4v4"/>']];
-function obTeamHTML(){
+let obPickT = 0;
+function obPick(s, id, el){
+  const q = OB_PREG[s], r = obReg();
+  if(q.multi){
+    const i = r[q.k].indexOf(id);
+    if(i >= 0) r[q.k].splice(i, 1); else r[q.k].push(id);
+    el.classList.toggle('on', i < 0); el.setAttribute('aria-pressed', i < 0);
+    const b = document.getElementById('regBtn'); if(b) b.disabled = !r[q.k].length;
+    return;
+  }
+  if(Date.now() - obPickT < 400) return;            /* un solo toque avanza */
+  obPickT = Date.now();
+  r[q.k] = id;
+  el.parentNode.querySelectorAll('.ob-q').forEach(b => { b.classList.toggle('on', b === el); b.setAttribute('aria-pressed', b === el); });
+  setTimeout(() => { if(authState.screen === s) obSig(); }, 300);
+}
+
+/* 4) Todo listo: aquí SÍ se crea la cuenta y se guarda todo. */
+function obResumen(){
+  const r = obReg(), out = [];
+  const nom = (s, v) => { const o = OB_PREG[s].ops.find(x => x[0] === v); return o ? obT(o[1]) : ''; };
+  if(r.venta.length) out.push([OB_PREG.q_venta.ops[0][2], r.venta.map(v => nom('q_venta', v)).join(' · ')]);
+  if(r.cocina) out.push([OB_PREG.q_cocina.ops.find(o => o[0] === r.cocina)[2], nom('q_cocina', r.cocina)]);
+  if(r.mesas && obPreguntas().indexOf('q_mesas') >= 0) out.push([OB_PREG.q_mesas.ops[1][2], obT('rs_mesas') + ': ' + nom('q_mesas', r.mesas)]);
+  if(r.team) out.push([OB_PREG.q_team.ops[1][2], obT('rs_team') + ': ' + nom('q_team', r.team)]);
+  if(r.edad) out.push([OB_PREG.q_edad.ops[2][2], nom('q_edad', r.edad)]);
+  return out.map(x => `<li><span class="ob-q-ic">${obIc(x[0])}</span><span>${escapeHtml(x[1])}</span></li>`).join('');
+}
+function obListoHTML(){
   const r = obReg();
-  const ops = OB_TEAM.map(t => `
-    <button class="ob-opt${r.team === t[0] ? ' on' : ''}" onclick="obElegir('team','${t[0]}', this)">
-      <span class="ob-ic">${obIc(t[2])}</span><span>${obT(t[1])}</span>
-    </button>`).join('');
-  return `${obTopHTML("authGo('giro')", 4)}
-    <div class="ob-main">
-      <h1 class="ob-h1">${obT('team_t')}</h1>
-      <div class="ob-grid">${ops}</div>
+  return `${obTopHTML('obAtras()', null, false)}
+    <div class="ob-main ob-center ob-listo">
+      <span class="ob-medalla ob-ok">${obIc(OB_IC_LISTO)}</span>
+      <h1 class="ob-h1">${obT('listo_t', { n:escapeHtml((r.name || '').trim().split(' ')[0]) })}</h1>
+      <p class="ob-sub">${obT('listo_s', { b:'<b>' + escapeHtml((r.biz || '').trim()) + '</b>' })}</p>
+      <ul class="ob-resumen">${obResumen()}</ul>
     </div>
-    <div class="ob-foot"><button class="ob-btn" id="regBtn" onclick="obRegSig()" ${obRegListo() ? '' : 'disabled'}>${obT('enter')}</button></div>`;
+    <div class="ob-foot">${obBtnHTML('regBtn', obT('signup'), OB_IC_LISTO, 'obCrearCuenta()', true)}</div>`;
 }
-function obElegir(k, v, el){
-  obReg()[k] = v;
-  const grid = el && el.parentNode;
-  if(grid) grid.querySelectorAll('.ob-opt').forEach(b => b.classList.toggle('on', b === el));
-  obRegBtn();
-}
-function obRegListo(){
-  const r = obReg(), s = authState.screen;
-  if(s === 'name') return (r.name || '').trim().length >= 2;
-  if(s === 'biz')  return (r.biz || '').trim().length >= 2;
-  if(s === 'giro') return !!r.giro;
-  if(s === 'team') return !!r.team;
-  return false;
-}
-function obRegBtn(){ const b = document.getElementById('regBtn'); if(b) b.disabled = !obRegListo(); }
-function obRegSig(){
-  if(!obRegListo()) return;
-  const sig = { name:'biz', biz:'giro', giro:'team' }[authState.screen];
-  if(sig){ authGo(sig); return; }
+function obCrearCuenta(){
+  if(!obDatosListos()){ authGo('datos'); return; }
+  if(obConPw() && typeof Cloud !== 'undefined' && Cloud.ready){
+    const pw = authState.password || '';
+    return cloudBusy('regBtn', 'Creando…', async () => {
+      const { error } = await Cloud.sb.auth.updateUser({ password:pw, data:{ vendo_pw:true } });
+      if(error) return Cloud.fail('No se pudo crear tu cuenta', cloudErr(error));
+      authState.password = ''; authState.password2 = ''; authState.regPw = false;
+      await Cloud.afterLogin(true);                 /* abre la sesión y llama a saveRegistrationName */
+    });
+  }
   saveRegistrationName();
 }
-/* Guarda todo y entra al negocio (antes era la pantalla de nombre + negocio). */
+function obRegCompleto(){ const r = authState.reg; return !!(r && (r.name || '').trim().length >= 2 && (r.biz || '').trim().length >= 2 && r.edad); }
+/* Guarda todo y entra al negocio. */
 function saveRegistrationName(){
   const r = obReg();
   const name = (r.name || '').trim(), biz = (r.biz || '').trim();
-  if(name.length < 2){ authGo('name'); return; }
-  if(biz.length < 2){ authGo('biz'); return; }
+  if(name.length < 2 || biz.length < 2){ authGo('datos'); return; }
   const u = currentUser();
   u.name = name;
   u.country = authState.country || u.country || 'MX';
-  u.business = Object.assign({ name:'', type:'', address:'', phone:'' }, u.business, { name:biz });
-  if(r.giro) u.business.giro = r.giro;
+  u.business = Object.assign({ name:'', type:'', address:'', phone:'' }, u.business, { name:biz, giro:'restaurante' });
   if(r.team) u.business.team = r.team;
+  u.business.preguntas = { venta:r.venta.slice(), cocina:r.cocina, mesas:r.mesas, edad:r.edad };
   AUTH.saveUser(u);
   ensureOwnerUser();
   syncOwnerName();
@@ -17895,8 +18004,9 @@ const OB_INICIO_V = 'img/inicio-fondo-v.webp?v=1';
 const OB_INICIO_H = 'img/inicio-fondo-h.webp?v=1';
 function obShellHTML(s, anim){
   const f = { welcome:obWelcomeHTML, choose:obChooseHTML, signup:authEmailHTML, login:authEmailHTML, otp:authOtpHTML,
-              setpw:() => authSetPwHTML(), forgot:() => forgotHTML(),
-              name:obNameHTML, biz:obBizHTML, giro:obGiroHTML, team:obTeamHTML }[s];
+              forgot:() => forgotHTML(), datos:obDatosHTML, intro:obIntroHTML, listo:obListoHTML,
+              q_venta:() => obPregHTML('q_venta'), q_cocina:() => obPregHTML('q_cocina'), q_mesas:() => obPregHTML('q_mesas'),
+              q_team:() => obPregHTML('q_team'), q_edad:() => obPregHTML('q_edad') }[s];
   const inicio = s === 'welcome';
   return `<div class="ob${inicio ? ' ob-inicio' : ' ob-con-fondo'}${anim ? ' ob-anim' : ''}" key="${s}" lang="${obLang()}">
     <picture class="ob-bg"><source media="(orientation: portrait)" srcset="${inicio ? OB_INICIO_V : OB_FONDO_V}"><img src="${inicio ? OB_INICIO_H : OB_FONDO_H}" alt="" decoding="async" fetchpriority="high"></picture>
@@ -17905,15 +18015,31 @@ function obShellHTML(s, anim){
 }
 function obFoco(s){
   const foco = { signup:'authEmail', login:(authState.email && isEmail(authState.email) && document.getElementById('authPw')) ? 'authPw' : 'authEmail',
-                 otp:'otp0', setpw:'authPw2', forgot:(authState.fstep === 2 ? 'fCode' : 'fEmail'), name:'regName', biz:'regBiz' }[s];
+                 otp:'otp0', forgot:(authState.fstep === 2 ? 'fCode' : 'fEmail'), datos:(obReg().name ? '' : 'regName') }[s];
   if(foco) vpFoco(document.getElementById(foco), 180);
 }
 function obRender(){
   const layer = document.getElementById('authLayer');
   const s = authState.screen;
-  const anim = s !== obUltima && !(typeof prefersLessMotion === 'function' && prefersLessMotion());
+  const menos = typeof prefersLessMotion === 'function' && prefersLessMotion();
+  const ia = OB_FLUJO.indexOf(obUltima), ib = OB_FLUJO.indexOf(s);
+  const paso = !menos && ia >= 0 && ib >= 0 && ia !== ib;
+  const caja0 = paso && layer.querySelector('.ob-box'), alto0 = caja0 ? caja0.offsetHeight : 0;
+  const barra0 = paso && layer.querySelector('.ob-prog i'), ancho0 = barra0 ? barra0.style.width : '';
+  const anim = !paso && s !== obUltima && !menos;
   obUltima = s;
   layer.innerHTML = obShellHTML(s, anim);
+  if(paso){
+    const ob = layer.querySelector('.ob'); ob.classList.add('ob-paso', ib > ia ? 'ob-f' : 'ob-b');
+    const caja = layer.querySelector('.ob-box'), alto = caja.offsetHeight;
+    if(alto0 && Math.abs(alto - alto0) > 2 && caja.animate){
+      caja.style.overflow = 'hidden';
+      caja.animate([{ height:alto0 + 'px' }, { height:alto + 'px' }], { duration:300, easing:'cubic-bezier(.2,.8,.2,1)' })
+          .onfinish = () => { caja.style.overflow = ''; };
+    }
+    const barra = layer.querySelector('.ob-prog i');
+    if(barra && ancho0 && barra.animate) barra.animate([{ width:ancho0 }, { width:barra.style.width }], { duration:420, easing:'cubic-bezier(.2,.8,.2,1)' });
+  }
   document.documentElement.classList.add('vp-ob');
   setThemeColor('#FFFFFF');
   /* En la bienvenida se va bajando el fondo de la siguiente pantalla. */
@@ -18241,7 +18367,8 @@ function entrarSinCodigo(){
   }
   AUTH.saveUser(newUser(authState.country, '', email));
   AUTH.openSession();
-  authGo('name');
+  authState.regPw = false;
+  authGo('datos');
 }
 
 function startResendTimer(){
@@ -30719,7 +30846,8 @@ const Cloud = {
     this.syncEmail(user);
     if(isNew || !AUTH.getUser()){
       AUTH.saveUser(newUser(authState.country, '', this.email || authState.email));
-      authGo('name');
+      if(obRegCompleto()) saveRegistrationName();               /* ya contestó todo: se guarda y entra */
+      else { authState.regPw = false; authGo('datos'); }
     }else finishAuth(msg || '¡Bienvenido de vuelta!');
   }
 };
@@ -30888,40 +31016,17 @@ verifyCode = function(){
       authStart('login');
       return Cloud.fail('Ese correo ya tiene cuenta', 'Entra con tu contraseña o toca “¿Olvidaste tu contraseña?”');
     }
-    authState.password = '';
-    authGo('setpw');
+    authState.password = ''; authState.password2 = '';
+    authState.regPw = true;                                     /* la contraseña se elige en "datos" */
+    authGo('datos');
   });
 };
 
-/* ---------- Último paso del registro: elegir contraseña y crear la cuenta ---------- */
-AUTH_SIDE.setpw = { illu:'authClave', t:'Último paso', s:'Elige una contraseña para proteger tu cuenta.' };
+/* La contraseña del registro se elige en "datos" (obDatosHTML) y la cuenta se crea en obCrearCuenta. */
 AUTH_SIDE.forgot = { illu:'authClave', t:'Recupera tu acceso', s:'Te mandamos un código a tu correo y eliges una contraseña nueva.' };
-function authSetPwHTML(){
-  return `${obTopHTML('setPwBack()', null).replace('ob-flag', 'ob-flag ob-hide')}
-    <div class="ob-main">
-      <h1 class="ob-h1">${obT('setpw_t')}</h1>
-      <p class="ob-sub">${obT('setpw_s')}</p>
-      ${obPwHTML('authPw2', 'new-password', 'onPw2(this)', "if(event.key==='Enter'){ event.preventDefault(); createAccount(); }")}
-    </div>
-    <div class="ob-foot"><button class="ob-btn" id="pwBtn" disabled onclick="createAccount()">${obT('signup')}</button></div>`;
-}
-function onPw2(el){
-  authState.password = el.value;
-  const b = document.getElementById('pwBtn'); if(b) b.disabled = el.value.length < 8;
-}
-function createAccount(){
-  const pw = authState.password || '';
-  if(pw.length < 8) return Cloud.fail('La contraseña debe tener mínimo 8 caracteres');
-  return cloudBusy('pwBtn', 'Creando…', async () => {
-    const { error } = await Cloud.sb.auth.updateUser({ password:pw });
-    if(error) return Cloud.fail('No se pudo guardar la contraseña', cloudErr(error));
-    authState.password = '';
-    await Cloud.afterLogin(true);
-  });
-}
 async function setPwBack(){
   await Cloud.salirDeSupabase();
-  authState.password = '';
+  authState.password = ''; authState.password2 = ''; authState.regPw = false;
   authStart('signup');
 }
 

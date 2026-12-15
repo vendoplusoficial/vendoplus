@@ -1,5 +1,19 @@
 # Notas para Claude (VendoPlus)
 
+## REGISTRO: DATOS + PREGUNTAS DEL RESTAURANTE (15 dic 2026, lo último; manda sobre "nombre, negocio, giro, equipo")
+- VendoPlus es SOLO para restaurantes: ya no hay pregunta de giro (se guarda `business.giro = 'restaurante'` solo).
+- Después de verificar el correo: **"Completa tus datos"** (`datos`, `obDatosHTML`): nombre, nombre del restaurante,
+  el correo SOLO para ver con "✓ Verificado", contraseña y confirmar (`authPw2`, `authPw3`; aviso si no coinciden).
+  "Continuar" NO guarda nada. Luego `intro` ("Ahora, unas breves preguntas…") y las preguntas en tarjetas de 2
+  columnas (`OB_PREG`, `obPregHTML`, `obPick`): ¿Cómo vendes? (varias + Continuar), tipo de comida, mesas (se salta
+  si no vende en el local, `obPasos`), equipo y antigüedad (estas avanzan solas al tocar). Al final `listo`
+  ("¡Todo listo, …!" + resumen) con **"Crear cuenta"** (`obCrearCuenta`): ahí se pone la contraseña en Supabase
+  (`updateUser`, `vendo_pw`), `Cloud.afterLogin(true)` ve el registro completo (`obRegCompleto`) y
+  `saveRegistrationName` guarda nombre, negocio, `team` y `business.preguntas`. Se puede regresar en todo momento.
+- Entre pasos (`OB_FLUJO`) el cuadro blanco se queda, cambia de alto suave y el contenido se desliza hacia donde
+  vas (`.ob-paso.ob-f/.ob-b`); la barrita avanza animada. Botones con icono (flecha / palomita).
+- Ya no existen `setpw`, `name`, `biz`, `giro`, `team` (pantallas), `authSetPwHTML`, `createAccount`, `OB_GIRO_*`.
+
 ## REGISTRO: FOTO DE COMIDA + CUADRO BLANCO + "COMENZAR" QUE CRECE (14 dic 2026, lo último; manda sobre la nota de abajo)
 - **Bienvenida con foto propia (14 dic, después; manda sobre "toda blanca")**: según el diseño que mandó el usuario,
   `img/inicio-fondo-v.webp` (celular) / `-h` (PC) con mucho blanco; arriba (celular, centrado) o a la izquierda (PC) el
