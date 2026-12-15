@@ -6358,12 +6358,14 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 /* Fondo de comida que llena cualquier pantalla sin deformarse */
 .ob-bg{ position:absolute; inset:0; display:block; overflow:hidden; background:#F3F3F1; }
 .ob-bg img{ display:block; width:100%; height:100%; object-fit:cover; object-position:center; }
-.ob-tinte{ position:absolute; inset:0; background:#3A9E37; pointer-events:none; }
+.ob-tinte{ position:absolute; inset:0; background:#34C85A; pointer-events:none; }
 .ob-scroll{
-  position:absolute; inset:0; overflow-y:auto; overscroll-behavior-y:contain;
+  position:absolute; inset:0; overflow-y:auto; overscroll-behavior-y:contain; scrollbar-width:none;
+
   display:flex; flex-direction:column;
   padding:calc(env(safe-area-inset-top) + 14px) 22px calc(env(safe-area-inset-bottom) + 22px);
 }
+.ob-scroll::-webkit-scrollbar{ display:none; }
 .ob-box{ width:100%; max-width:440px; margin:0 auto; display:flex; flex-direction:column; }
 .ob-inicio .ob-box{ flex:1 0 auto; }
 /* El cuadro blanco en medio de la foto */
@@ -6391,7 +6393,7 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 .ob-bd{ display:block; width:32px; height:32px; border-radius:50%; flex-shrink:0; box-shadow:0 0 0 1px rgba(17,24,39,.06); }
 .ob-flag svg{ width:15px; height:15px; color:#6B7280; }
 .ob-prog{ flex:1; height:4px; border-radius:4px; background:#E5E7EB; overflow:hidden; }
-.ob-prog i{ display:block; height:100%; border-radius:4px; background:#3A9E37; transition:width .3s cubic-bezier(.2,.8,.2,1); }
+.ob-prog i{ display:block; height:100%; border-radius:4px; background:#34C85A; transition:width .3s cubic-bezier(.2,.8,.2,1); }
 
 .ob-main{ flex:1 0 auto; display:flex; flex-direction:column; padding-top:30px; }
 .ob-main.ob-center{ align-items:center; justify-content:center; text-align:center; padding-top:0; }
@@ -6424,7 +6426,7 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 .ob-logo svg{ display:block; width:100%; height:auto; }
 
 .ob-foot{ flex-shrink:0; display:flex; flex-direction:column; gap:10px; padding-top:20px; }
-.ob-btn{ width:100%; height:56px; border:0; border-radius:999px; background:#3A9E37; color:#FFFFFF;
+.ob-btn{ width:100%; height:56px; border:0; border-radius:999px; background:#34C85A; color:#FFFFFF;
   font-size:17px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;
   transition:transform .15s cubic-bezier(.2,.8,.2,1), opacity .15s; }
 .ob-inicio .ob-btn{ height:58px; font-size:18px; font-weight:700; }
@@ -6432,6 +6434,10 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 .ob-btn.ob-blanco{ background:#FFFFFF; color:#111827; border:1px solid #D1D5DB; }
 .ob-btn:active:not(:disabled){ transform:scale(.98); }
 .ob-btn:disabled{ opacity:.4; cursor:default; }
+/* Dentro del cuadro blanco, los botones como "Registrar restaurante": 48px, esquinas 8px */
+.ob-con-fondo .ob-btn{ height:48px; border-radius:8px; font-size:15px; font-weight:600; }
+.ob-con-fondo .ob-btn:disabled{ opacity:1; background:#EDEDED; color:#9E9E9F; }
+.ob-con-fondo .ob-btn.ob-blanco{ border-color:#E0E0E0; }
 .ob-link{ align-self:center; border:0; background:none; padding:8px; color:#6B7280; font-size:15px; font-weight:500; cursor:pointer; }
 .ob-forgot{ align-self:flex-end; margin-top:6px; padding:8px 2px; }
 .ob-gap{ margin-top:12px; }
@@ -6538,10 +6544,10 @@ html.vp-ob-foto .app::after{ display:none !important; }
 .ob-ro{ position:relative; display:flex; align-items:center; gap:10px; height:56px; box-sizing:border-box; padding:0 16px 0 46px;
   border-radius:14px; background:#F6F7F9; color:#6B7280; font-size:16px; }
 .ob-ro-t{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.ob-paso-n{ display:block; margin:0 0 8px; font-size:13px; font-weight:600; color:#3A9E37; letter-spacing:.01em; }
-.ob-medalla{ width:76px; height:76px; border-radius:50%; background:#EEF7EE; color:#3A9E37; display:grid; place-items:center; margin:6px 0 22px; }
+.ob-paso-n{ display:block; margin:0 0 8px; font-size:13px; font-weight:600; color:#34C85A; letter-spacing:.01em; }
+.ob-medalla{ width:76px; height:76px; border-radius:50%; background:#EEF7EE; color:#34C85A; display:grid; place-items:center; margin:6px 0 22px; }
 .ob-medalla svg{ width:34px; height:34px; }
-.ob-medalla.ob-ok{ background:#3A9E37; color:#FFFFFF; }
+.ob-medalla.ob-ok{ background:#34C85A; color:#FFFFFF; }
 .ob-medalla.ob-ok svg path{ stroke-width:2.4; }
 .ob-anim .ob-medalla, .ob-paso .ob-medalla{ animation:obPop .5s .08s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes obPop{ from{ opacity:0; transform:scale(.6); } 70%{ transform:scale(1.06); } to{ opacity:1; transform:scale(1); } }
@@ -6561,12 +6567,12 @@ html.vp-ob-foto .app::after{ display:none !important; }
 .ob-q-tx{ display:flex; flex-direction:column; gap:3px; min-width:0; }
 .ob-q-tx b{ font-size:15px; font-weight:600; line-height:1.25; }
 .ob-q-tx small{ font-size:12.5px; line-height:1.3; color:#6B7280; }
-.ob-q-ok{ position:absolute; top:10px; right:10px; width:22px; height:22px; border-radius:50%; background:#3A9E37; color:#FFFFFF;
+.ob-q-ok{ position:absolute; top:10px; right:10px; width:22px; height:22px; border-radius:50%; background:#34C85A; color:#FFFFFF;
   display:grid; place-items:center; opacity:0; transform:scale(.4); transition:opacity .18s, transform .25s cubic-bezier(.2,.8,.2,1); }
 .ob-q-ok svg{ width:14px; height:14px; }
 .ob-q-ok svg path{ stroke-width:2.8; }
-.ob-q.on{ border-color:#3A9E37; background:#F4FAF3; box-shadow:0 0 0 1px #3A9E37; }
-.ob-q.on .ob-q-ic{ background:#3A9E37; color:#FFFFFF; }
+.ob-q.on{ border-color:#34C85A; background:#F4FAF3; box-shadow:0 0 0 1px #34C85A; }
+.ob-q.on .ob-q-ic{ background:#34C85A; color:#FFFFFF; }
 .ob-q.on .ob-q-ok{ opacity:1; transform:scale(1); }
 .ob-qs.ob-compact .ob-q{ flex-direction:row; align-items:center; gap:10px; min-height:64px; padding:10px 34px 10px 10px; }
 .ob-qs.ob-compact .ob-q-ic{ width:40px; height:40px; border-radius:12px; }
