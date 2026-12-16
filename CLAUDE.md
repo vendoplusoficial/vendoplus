@@ -1,5 +1,17 @@
 # Notas para Claude (VendoPlus)
 
+## CELULAR: CONFIGURACIÓN DE LA TIENDA DIGITAL COMO AJUSTES (16 dic 2026, lo pidió el usuario)
+- La ruedita de la Tienda digital (celular) abre DIRECTO la configuración (`mdSetCfgVisible(true)`); el link
+  (copiar / abrir / compartir) quedó en un botón aparte junto a la ruedita (`mdOpenLinkSheet`, icono `share`).
+- `mdConfigHTML` en celular = `mdConfigCelHTML` (renglones `.acc-row` como Ajustes), SOLO: Tu negocio (Nombre, WhatsApp)
+  · Apariencia (Banner, Color, Logo) · Pedidos (Tipo de servicio) · Métodos de pago (efectivo con apagador `mdSetCash`,
+  Transferencia, Pago con tarjeta) · Horario. Se quitaron ahí: tarjeta de estado/link, Productos del menú, Recibir pedidos,
+  Generar link nuevo y Desactivar. Lo que falta sale en rojo (`.md-cel-falta`). PC sigue igual.
+- **Tipo de servicio** (`mdRenderDeliveryForm`, también PC): Solo en tienda (`on:false`) | Servicio a domicilio (`on:true`)
+  | Cocina fantasma (`on:true, ghost:true`: el cliente solo ve "Servicio a domicilio"). `delivery.ghost` se publica.
+- `payments.cash` (por defecto true) se publica; con `false` el cliente no ve Efectivo (si no queda ninguna forma, sale Efectivo).
+- Celular: la casilla "¿Tu producto es un combo?" va VERDE `#16C15B` (en PC sigue azul).
+
 ## CELULAR: PERFIL = AJUSTES (16 dic 2026, lo pidió el usuario; "ahorita solo celular")
 - En celular el círculo del usuario (`vpChipClick`) abre `account` (Ajustes) y arriba dice **"Perfil"** (`vpTopName`);
   la pantalla también se titula "Perfil" y lleva el monito en círculo gris `#F1F3F5`, nunca la letra.

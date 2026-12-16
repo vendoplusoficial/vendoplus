@@ -6067,6 +6067,9 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 .pm-combo-chk{ -webkit-appearance:none; appearance:none; flex:none; width:24px; height:24px; margin:0; border:1.5px solid #C4C9D2; border-radius:7px; background:#fff no-repeat center / 15px 15px; cursor:pointer; transition:background-color .15s ease, border-color .15s ease; }
 .pm-combo-chk:checked{ background-color:#1A73E8; border-color:#1A73E8; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4.2 4.2L18.5 7.8'/%3E%3C/svg%3E"); }
 .pm-combo-chk:focus, .pm-combo-chk:focus-visible{ outline:none; box-shadow:none; }
+@media (max-width:699px){ .acc-sub.md-cel-falta{ color:#D93025; } }
+/* Celular: "¿Tu producto es un combo?" en VERDE (16 dic, lo pidió el usuario) */
+@media (max-width:699px){ .pm-combo-chk:checked{ background-color:#16C15B; border-color:#16C15B; } }
 .dm-pd-tags .dm-unit.dm-pd-cat{ background:#F1F3F5 !important; color:#6B7280 !important; box-shadow:none !important; font-weight:600; }
 /* Producto de la Tienda digital a pantalla completa */
 .dm-overlay.is-full{ align-items:stretch !important; justify-content:stretch; }
@@ -21602,7 +21605,7 @@ function mdCleanDelivery(d){
   const rates = Array.isArray(d.rates) && d.rates.length > 0 && d.rates.length <= 100 &&
     d.rates.every(value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 10000)
     ? d.rates.map(round2) : MD_DELIVERY_RATES.slice();
-  return { on: d.on === true ? true : (d.on === false ? false : null), lat: p ? p.lat : null, lng: p ? p.lng : null, rates };
+  return { on: d.on === true ? true : (d.on === false ? false : null), ghost: d.on === true && d.ghost === true, lat: p ? p.lat : null, lng: p ? p.lng : null, rates };
 }
 
 /* ---------- Mapa con el "monito" (Leaflet + OpenStreetMap) ----------
@@ -21778,6 +21781,7 @@ function mdCleanPayments(p){
      Los tokens secretos del negocio viven en Supabase y nunca llegan aquí. */
   const m = p.mp || {};
   return {
+    cash: p.cash !== false,
     card: p.card === true ? true : (p.card === false ? false : null),
     transfer: transfer,
     clabe: clabe,
@@ -21904,27 +21908,30 @@ let mdDelDraft = null;
 function mdOpenDeliveryForm(){
   if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return;
   const d = mdCfg().delivery;
-  mdDelDraft = { on:d.on, lat:d.lat, lng:d.lng, rates:d.rates.slice() };
+  mdDelDraft = { on:d.on, ghost:d.ghost, lat:d.lat, lng:d.lng, rates:d.rates.slice() };
   mdRenderDeliveryForm();
 }
 function mdRenderDeliveryForm(){
   const d = mdDelDraft; if(!d) return;
   const pin = mdValidLatLng(d.lat, d.lng);
-  const opt = (on, ico, title, sub) => `
-    <button type="button" class="md-yn-opt ${d.on === on ? 'active' : ''}" onclick="mdDelSet(${on})" aria-pressed="${d.on === on}">
+  /* Tipo de servicio (16 dic): solo en tienda, en tienda y a domicilio, o cocina fantasma (solo a domicilio) */
+  const tipo = d.on === null ? '' : (d.on ? (d.ghost ? 'ghost' : 'domicilio') : 'tienda');
+  const opt = (k, ico, title, sub) => `
+    <button type="button" class="md-yn-opt ${tipo === k ? 'active' : ''}" onclick="mdDelSet('${k}')" aria-pressed="${tipo === k}">
       <span class="md-yn-ico">${icon(ico)}</span>
       <span class="md-yn-txt"><b>${title}</b><small>${sub}</small></span>
       <span class="md-yn-radio"></span>
     </button>`;
   openModal(`
     <div class="sheet-header">
-      <h2>Servicio a domicilio</h2>
+      <h2>Tipo de servicio</h2>
       <button class="sheet-close" onclick="closeModal()">${icon('close')}</button>
     </div>
-    <p class="md-yn-q">¿Tu negocio tiene servicio a domicilio?</p>
+    <p class="md-yn-q">¿Cómo entregas tus pedidos?</p>
     <div class="md-yn">
-      ${opt(true, 'truck', 'Sí, llevamos pedidos', 'Tus clientes eligen: ir a buscar o servicio a domicilio')}
-      ${opt(false, 'shop', 'No, solo para ir a buscar', 'Tus clientes pasan por su pedido al negocio')}
+      ${opt('tienda', 'shop', 'Solo en tienda', 'Tus clientes pasan por su pedido al negocio')}
+      ${opt('domicilio', 'truck', 'Servicio a domicilio', 'Tus clientes eligen: ir a buscar o a domicilio')}
+      ${opt('ghost', 'store', 'Cocina fantasma', 'Solo a domicilio: no se atiende en el local')}
     </div>
     ${d.on === true ? `
       <div class="md-del-info">
@@ -22042,7 +22049,12 @@ function mdDelRateStep(dir){
   if(dir < 0 && rates.length > 1) rates.pop();
   document.getElementById('mdDelRates').innerHTML = mdDelRatesHTML();
 }
-function mdDelSet(on){ if(!mdDelDraft) return; mdDelDraft.on = on; vibrate(8); mdRenderDeliveryForm(); }
+function mdDelSet(k){
+  if(!mdDelDraft) return;
+  if(k === true || k === false){ mdDelDraft.on = k; mdDelDraft.ghost = false; }
+  else { mdDelDraft.on = k !== 'tienda'; mdDelDraft.ghost = k === 'ghost'; }
+  vibrate(8); mdRenderDeliveryForm();
+}
 function mdDelClear(){
   if(!mdDelDraft) return;
   mdDelDraft.lat = null; mdDelDraft.lng = null;
@@ -22112,7 +22124,7 @@ function mdDelGps(btn){
 function mdSaveDelivery(){
   if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return;
   const d = mdDelDraft;
-  if(!d || d.on === null){ toast('Elige Sí o No'); return; }
+  if(!d || d.on === null){ toast('Elige el tipo de servicio'); return; }
   if(!mdValidLatLng(d.lat, d.lng)){
     toast('Falta la ubicación de tu negocio', { icon:icon('alert'), variant:'toast-danger',
       subtitle:'Márcala en el mapa o usa "Usar mi ubicación actual"' });
@@ -22127,8 +22139,8 @@ function mdSaveDelivery(){
   mdSaveCfg(cfg);
   mdDelDraft = null;
   closeModal();
-  toast(d.on ? 'Servicio a domicilio activado' : 'Solo para ir a buscar', { icon:icon('check'), variant:'toast-success',
-    subtitle: d.on ? 'Tus clientes podrán elegir ir a buscar o a domicilio' : 'Tus clientes pasarán por su pedido al negocio' });
+  toast(d.on ? (d.ghost ? 'Cocina fantasma' : 'Servicio a domicilio activado') : 'Solo en tienda', { icon:icon('check'), variant:'toast-success',
+    subtitle: d.on ? (d.ghost ? 'Tus clientes solo podrán pedir a domicilio' : 'Tus clientes podrán elegir ir a buscar o a domicilio') : 'Tus clientes pasarán por su pedido al negocio' });
   mdRerenderIfMenu();
 }
 function mdCfg(){
@@ -22368,7 +22380,8 @@ function renderMenuDigital(){
   return `
     <div class="mdx-head">
       <div class="mdx-head-txt"><h1 class="page-title">Tienda digital</h1></div>
-      <button class="mdx-gear" onclick="mdOpenLinkSheet()" aria-label="Tu Tienda digital">${icon('gear')}</button>
+      ${mdCelCfg() ? `<button class="mdx-gear" onclick="mdOpenLinkSheet()" aria-label="Link de tu Tienda digital">${icon('share')}</button>` : ''}
+      <button class="mdx-gear" onclick="${mdCelCfg() ? 'mdSetCfgVisible(true)' : 'mdOpenLinkSheet()'}" aria-label="Configuración de la Tienda digital">${icon('gear')}</button>
     </div>
     ${mdiSectionHTML()}`;
 }
@@ -22414,7 +22427,55 @@ function mdChecklist(){
   ];
 }
 
+/* ---------- Celular: configuración como Ajustes (16 dic 2026, lo pidió el usuario) ----------
+   Solo: Tu negocio (nombre, WhatsApp) · Apariencia (banner, color, logo) · Pedidos (tipo de servicio)
+   · Métodos de pago (efectivo, transferencia, tarjeta) · Horario. Renglones .acc-row como Ajustes. */
+function mdCelCfg(){ try{ return matchMedia('(max-width:699px)').matches; }catch(e){ return false; } }
+function mdSetCash(on){
+  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')){ mdRerenderIfMenu(); return; }
+  const c = mdCfg(); c.payments.cash = !!on; mdSaveCfg(c);
+  toast(on ? 'Aceptas pago en efectivo' : 'Sin pago en efectivo');
+  mdRerenderIfMenu();
+}
+function mdConfigCelHTML(cfg){
+  const u = currentUser() || {}, b = u.business || {};
+  const puedeMenu = can('gestionarProductos'), soyDueno = isOwner();
+  const wa = mdWhatsapp(), d = cfg.delivery, pm = cfg.payments, bn = cfg.banner || {};
+  const pin = mdValidLatLng(d.lat, d.lng);
+  const trOk = pm.transfer === true && mdClabeOk(pm.clabe);
+  const tipo = d.on === null ? '' : (d.on ? (d.ghost ? 'Cocina fantasma · solo a domicilio' : 'En tienda y a domicilio') : 'Solo en tienda');
+  const G = [
+    ['Tu negocio', [
+      { ico:'store', label:'Nombre del negocio', sub:(b.name || '').trim() || 'Aparece arriba de tu menú', falta:!(b.name || '').trim(), fn:'openBusinessForm()', owner:true },
+      { ico:'whatsapp', label:'WhatsApp del negocio', sub:wa ? mdWhatsappLabel() : 'Aquí te llegan los pedidos', falta:!wa, fn:'mdOpenWhatsappForm()' } ]],
+    ['Apariencia', [
+      { ico:'image', label:'Banner', sub:bn.img ? 'Banner puesto' : 'Una imagen arriba de tu menú', fn:'mdOpenBannerForm()' },
+      { dot:cfg.color, label:'Color', sub:mdColorName(cfg.color), fn:'mdOpenColorForm()' },
+      { ico:'camera', label:'Logo', sub:b.logo ? 'Logo puesto' : 'Opcional', fn:'openBusinessForm()', owner:true } ]],
+    ['Pedidos', [
+      { ico:'truck', label:'Tipo de servicio', sub:!tipo ? 'Elige cómo entregas tus pedidos' : (pin ? tipo : tipo + ' · falta tu ubicación'), falta:!tipo || !pin, fn:'mdOpenDeliveryForm()' } ]],
+    ['Métodos de pago', [
+      { ico:'cash', label:'Pago en efectivo', sub:pm.cash !== false ? 'Sí lo aceptas' : 'No lo aceptas', sw:pm.cash !== false },
+      { ico:'transfer', label:'Transferencia', sub:pm.transfer === true ? (trOk ? 'Sí · CLABE ···' + pm.clabe.slice(-4) : 'Falta tu CLABE') : 'No la aceptas', falta:pm.transfer === true && !trOk, fn:'mdOpenTransferForm()' },
+      { ico:'card', label:'Pago con tarjeta', sub:pm.card === true ? 'Sí la aceptas' : 'No la aceptas', fn:'mdOpenCardForm()' } ]],
+    ['Horario', [
+      { ico:'clock', label:'Horario', sub:mdHoursSub(), fn:'mdOpenHoursForm()' } ]],
+  ];
+  const fila = r => {
+    const ico = r.dot ? `<span class="acc-ico"><span class="md-swatch-dot" style="background:${r.dot};margin:0"></span></span>` : `<span class="acc-ico">${icon(r.ico)}</span>`;
+    const txt = `<span class="acc-txt"><span class="acc-label">${r.label}</span><span class="acc-sub${r.falta ? ' md-cel-falta' : ''}">${escapeHtml(r.sub)}</span></span>`;
+    if(r.sw !== undefined) return `<div class="acc-row md-ro">${ico}${txt}<label class="switch"><input type="checkbox" ${r.sw ? 'checked' : ''} ${puedeMenu ? '' : 'disabled'} onchange="mdSetCash(this.checked)"><span class="track"></span></label></div>`;
+    const tap = r.owner ? soyDueno : puedeMenu;
+    return tap ? `<button class="acc-row" onclick="${r.fn}">${ico}${txt}<span class="acc-chev">${icon('chevronRight')}</span></button>` : `<div class="acc-row md-ro">${ico}${txt}</div>`;
+  };
+  const ready = mdChecklist().every(x => x.ok || x.optional);
+  return G.map(([t, rs]) => `<div class="section-title">${t}</div><div class="acc-list">${rs.map(fila).join('')}</div>`).join('') +
+    (!cfg.active && puedeMenu ? `
+      <button class="btn md-green block vp-azul" style="margin-top:18px;" onclick="mdActivate()" ${ready ? '' : 'disabled'}>${icon('check')} Activar Tienda digital</button>
+      ${ready ? '' : '<p class="md-hint">Completa lo marcado en rojo para poder activarla.</p>'}` : '');
+}
 function mdConfigHTML(cfg){
+  if(mdCelCfg()) return mdConfigCelHTML(cfg);
   const list = mdChecklist();
   const ready = list.every(x => x.ok || x.optional);
   const estado = !cfg.active ? { cls:'', txt:'Inactivo' } : (cfg.paused ? { cls:'paused', txt:'Pausado' } : (mdClosedNow(cfg) ? { cls:'paused', txt:'Cerrado' } : { cls:'on', txt:'Activo' }));
@@ -26558,7 +26619,10 @@ dmConfirmHTML = function(){
   const step = co.step === 2 ? 2 : 1;
   const check = `<span class="dm-opt-check">${icon('check')}</span>`;
   const pcfg = mdCfg().payments;
-  const payList = basicPayMethods().filter(pm => pm.id === 'efectivo' || (pm.id === 'tarjeta' && pcfg.card) || (pm.id === 'transferencia' && pcfg.transfer && mdClabeOk(pcfg.clabe)));
+  let payList = basicPayMethods().filter(pm => (pm.id === 'efectivo' && pcfg.cash !== false) || (pm.id === 'tarjeta' && pcfg.card) || (pm.id === 'transferencia' && pcfg.transfer && mdClabeOk(pcfg.clabe)));
+  if(!payList.length) payList = basicPayMethods().filter(pm => pm.id === 'efectivo');   /* nunca sin forma de pago */
+  const ghost = del && mdCfg().delivery.ghost === true;
+  if(ghost) co.svc = 'domicilio';
   if(co.pay && !payList.some(pm => pm.id === co.pay)) co.pay = null;
   if(payList.length === 1) co.pay = payList[0].id;
   const svcBtn = id => { const sv = MD_SERVICES[id]; return `
@@ -26585,7 +26649,7 @@ dmConfirmHTML = function(){
     ${step === 1 ? `
     <div class="dm-co-sec" id="dmCoSvc">
       <div class="dm-co-label">Tipo de servicio</div>
-      ${del ? `<div class="dm-opts two">${svcBtn('llevar')}${svcBtn('domicilio')}</div>` : `
+      ${ghost ? `<div class="dm-opts">${svcBtn('domicilio')}</div>` : del ? `<div class="dm-opts two">${svcBtn('llevar')}${svcBtn('domicilio')}</div>` : `
       <div class="dm-opt active static">
         <span class="dm-opt-ico">${icon('shop')}</span>
         <span class="dm-opt-txt"><b>Ir a buscar</b><small>Este negocio solo tiene servicio para ir a buscar: pasas por tu pedido al negocio.</small></span>
@@ -31724,11 +31788,11 @@ function mdPublicSnapshot(){
     v:1,
     cfg:{ paused:!!cfg.paused, color:cfg.color, design:mdValidDesign(cfg.design), hours:cfg.hours,
          /* Servicio a domicilio: si lo hay y dónde empieza el mapa del cliente */
-         delivery:{ on: cfg.delivery.on === true, lat: cfg.delivery.on === true ? cfg.delivery.lat : null, lng: cfg.delivery.on === true ? cfg.delivery.lng : null, rates:cfg.delivery.rates },
+         delivery:{ on: cfg.delivery.on === true, ghost: cfg.delivery.ghost === true, lat: cfg.delivery.on === true ? cfg.delivery.lat : null, lng: cfg.delivery.on === true ? cfg.delivery.lng : null, rates:cfg.delivery.rates },
          /* Formas de pago: la CLABE solo se publica si aceptas transferencias */
          /* El banner y las redes viajan junto con el resto del menú */
          banner: mdCleanBanner(cfg.banner),
-         payments:{ card: cfg.payments.card === true, mp:{ on: mpVisible() && cfg.payments.card === true && !!(cfg.payments.mp && cfg.payments.mp.on && cfg.payments.mp.publicKey) }, st:{ on: cfg.payments.card === true && !!(cfg.payments.st && cfg.payments.st.on && cfg.payments.st.ready) }, transfer: cfg.payments.transfer === true && mdClabeOk(cfg.payments.clabe), clabe: cfg.payments.transfer === true && mdClabeOk(cfg.payments.clabe) ? cfg.payments.clabe : '', holder: cfg.payments.transfer === true ? cfg.payments.holder : '' } },
+         payments:{ cash: cfg.payments.cash !== false, card: cfg.payments.card === true, mp:{ on: mpVisible() && cfg.payments.card === true && !!(cfg.payments.mp && cfg.payments.mp.on && cfg.payments.mp.publicKey) }, st:{ on: cfg.payments.card === true && !!(cfg.payments.st && cfg.payments.st.on && cfg.payments.st.ready) }, transfer: cfg.payments.transfer === true && mdClabeOk(cfg.payments.clabe), clabe: cfg.payments.transfer === true && mdClabeOk(cfg.payments.clabe) ? cfg.payments.clabe : '', holder: cfg.payments.transfer === true ? cfg.payments.holder : '' } },
     wa: mdWhatsappDigits(),
     biz:{ name:b.name || '', logo:b.logo || u.photo || null, giro:b.giro || '', type:b.type || '', hours:hrsClean(b.hours),
          holidays: Array.isArray(b.holidays) ? b.holidays : [], closures: Array.isArray(b.closures) ? b.closures : [],
