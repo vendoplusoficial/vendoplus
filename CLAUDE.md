@@ -1,5 +1,18 @@
 # Notas para Claude (VendoPlus)
 
+## CELULAR: BARRA BLANCA FIJA CON "<" Y EL NOMBRE EN MEDIO (16 dic 2026, lo pidió el usuario con captura de Facebook) — manda sobre "El botón < se desplaza con la pantalla"
+- **Secciones con "<"** (todas menos Nueva venta): la `.topbar` (ya sticky) queda "<" a la izquierda y el nombre EN MEDIO;
+  se esconden VendoPlus, la rayita, la campana y el usuario (siguen en Nueva venta). CSS en `vp-dock-css` (`.topbar:has(.vp-back:not([hidden]))`).
+- **Hojas a pantalla completa** (subsecciones: Cobro e IVA, Configuración de la Tienda digital, Tipo de servicio, producto, promoción…):
+  `vpHbar()` (script `vp-dock`, MutationObserver en `#modal-layer`, solo ≤699px) arregla su `.sheet-header`: le pone `.vp-hbar`
+  (sticky arriba, blanca), usa su `.sheet-back` o su `.sheet-close` como "<" (la X se cambia por `chevronLeft`, hace lo mismo
+  que antes), el título va en `.vp-hb-tit` (en medio) y lo demás en `.vp-hb-r` (derecha). Si hay back y X, la X se esconde.
+  `.modal-card` y `.vp-media` no se tocan.
+- **Pantallas aparte con su propio "<"**: gráfica grande y Estadísticas detalladas (`.vz-fs-top`, sticky), ficha del cliente
+  (`.cfx-top`, sticky, X → "<" en celular, sin el círculo de iniciales), Stripe (`.stf-top-in`, sin logo), pago de Stripe
+  (`.stpf-top`), Extras (`.pmf-top`) y formularios de usuarios de Comandas (`.cmf-top-in`): flechita sin cuadro a la
+  izquierda y título centrado. PC y tablet no cambian.
+
 ## CELULAR: CONFIGURACIÓN DE LA TIENDA DIGITAL COMO AJUSTES (16 dic 2026, lo pidió el usuario)
 - La ruedita de la Tienda digital (celular) abre DIRECTO la configuración (`mdSetCfgVisible(true)`); el link
   (copiar / abrir / compartir) quedó en un botón aparte junto a la ruedita (`mdOpenLinkSheet`, icono `share`).
@@ -1248,10 +1261,7 @@ lista de atrás siempre con `renderBgKeepModal()`.
   (Cancelar / Guardar) se va hasta abajo (`margin-top:auto`, la hoja es flex en columna).
   Con contenido largo quedan al final, como siempre. Los hijos llevan `flex-shrink:0`
   (no `flex:none`: eso rompería las pantallas de "listo" que crecen a propósito).
-- **El botón "<" se desplaza con la pantalla, como siempre.** Se probó dejarlo pegado
-  arriba (`sticky` en `.sheet-header`, en `button.cm-back` / `button.page-back`, con
-  `--vp-top-h` midiendo la `.topbar`) y **el usuario pidió regresarlo**: no lo vuelvas
-  a hacer pegado.
+- **YA NO: el "<" ahora va en una barra fija arriba** (16 dic 2026, ver "BARRA BLANCA FIJA" arriba).
 - **Texto de la pantalla de atrás asomándose:** era `#md-under`, la copia quieta de la
   Configuración de la Tienda digital que se pinta detrás de sus subsecciones. Se asomaba por
   arriba, así que en celular va `display:none`: la subsección ya tapa toda la pantalla.

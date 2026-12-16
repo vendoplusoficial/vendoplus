@@ -1810,10 +1810,16 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   body.vz-fs-open{ overflow:hidden; }
   .vz-fs-in{ max-width:760px; margin:0 auto; padding:max(14px, env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom)); }
   .vz-fs-side, .vz-fs-total.vz-fs-total-pc{ display:none; }
-  /* Celular: el "<" arriba del título, en su propio renglón, como en las demás secciones */
+  /* Celular: barra blanca fija arriba, "<" a la izquierda y el título EN MEDIO (16 dic 2026, lo pidió el usuario) */
   @media (max-width:699px){
-    .vz-fs-top{ flex-wrap:wrap; }
-    .vz-fs-top .vz-fs-back{ width:40px; height:40px; border-radius:12px; margin:0 calc(100% - 40px) 4px 0; }
+    .vz-fs-in > .vz-fs-top{ position:sticky; top:0; z-index:5; background:#fff; flex-wrap:nowrap; justify-content:center; min-height:56px;
+      margin:calc(-1 * max(14px, env(safe-area-inset-top))) -18px 14px; padding:max(8px, env(safe-area-inset-top)) 56px 8px; }
+    .vz-fs-top .vz-fs-back{ position:absolute; left:8px; bottom:7px; width:42px; height:42px; border-radius:50%; background:none; color:#16213E; margin:0; }
+    .vz-fs-top .vz-fs-back svg{ width:24px; height:24px; stroke-width:2.2; }
+    .vz-fs-top > b{ flex:0 1 auto; font-size:18px; font-weight:700; text-align:center; }
+    .vz-fs-top > .vz-fs-total{ display:none; }
+    .vz-fs-top .vz-det-t{ flex:0 1 auto; align-items:center; text-align:center; }
+    .vz-fs-top .vz-det-t b{ font-size:18px; font-weight:700; }
   }
   /* PC: la gráfica a la izquierda (sin estirarse) y a la derecha qué es cada barrita */
   @media (min-width:1100px), (min-width:900px) and (pointer:fine){
@@ -3585,7 +3591,13 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
        completa (el encabezado se va con ella, como en el resto de la app):
        aqui no se vuelve a meter relleno. */
     .modal-sheet.vp-cust{ --cfx-side:0px; }
-    .cfx-top{ padding:0 0 12px; }
+    /* Barra blanca fija: "<" a la izquierda y el nombre en medio (16 dic 2026, lo pidió el usuario) */
+    .cfx-top{ position:sticky; top:0; z-index:6; justify-content:center; min-height:56px; background:#fff;
+      margin:calc(-1 * max(14px, env(safe-area-inset-top))) -20px 0; padding:max(8px, env(safe-area-inset-top)) 56px 8px; }
+    .cfx-top .cfx-x{ position:absolute; left:8px; bottom:7px; width:42px; height:42px; border:0; border-radius:50%; background:none; color:#16213E; }
+    .cfx-top .cfx-x svg{ width:24px; height:24px; stroke-width:2.2; }
+    .cfx-top .cfx-av{ display:none; }
+    .cfx-top .cfx-id{ flex:0 1 auto; min-width:0; text-align:center; }
     .cfx-body{ padding:16px 0 0; }
     .cfx-top-acts{ display:none; }
     .cfx-col.cfx-r{ margin-top:18px; }
@@ -6742,6 +6754,47 @@ html.vp-ob-foto .app::after{ display:none !important; }
   .topbar:has(.vp-back:not([hidden])) .vp-topsep{ margin:0 10px; }
   /* El robot no se encima en la pantalla de Secciones */
   body:has(#vpAppsPop:not([hidden])) #vp-mascota{ display:none !important; }
+
+  /* ---- Barra blanca fija: "<" a la izquierda y el nombre EN MEDIO (16 dic 2026, lo pidió el usuario,
+     como Configuración de Facebook). En las secciones con "<" se quitan VendoPlus, la campana y el usuario
+     (siguen en Nueva venta). La barra ya es sticky. ---- */
+  .topbar:has(.vp-back:not([hidden])) .vp-wordmark,
+  .topbar:has(.vp-back:not([hidden])) .vp-topsep,
+  .topbar:has(.vp-back:not([hidden])) .topbar-right{ display:none !important; }
+  .topbar:has(.vp-back:not([hidden])) .brand{ position:relative; justify-content:center; min-height:44px; }
+  .topbar:has(.vp-back:not([hidden])) .vp-back{ position:absolute; left:-8px; top:50%; margin:-21px 0 0; width:42px; height:42px;
+    border:0; background:none; color:#16213E; }
+  .topbar:has(.vp-back:not([hidden])) .vp-back svg{ width:24px; height:24px; stroke-width:2.2; }
+  .topbar .vp-back + .vp-topname{ font-size:18px; padding:0 40px; text-align:center; }
+
+  /* Lo mismo en las hojas a pantalla completa (subsecciones): el encabezado lo arregla vpHbar()
+     (script vp-dock): "<" (su botón de cerrar o de regresar) | título en medio | lo demás a la derecha */
+  .modal-sheet .sheet-header.vp-hbar{ position:sticky; top:0; z-index:6; display:grid !important; flex-direction:row !important;
+    grid-template-columns:44px minmax(0,1fr) 44px; align-items:center !important; gap:4px !important; min-height:56px;
+    margin:calc(-1 * max(14px, env(safe-area-inset-top))) -20px 14px !important;
+    padding:max(8px, env(safe-area-inset-top)) 12px 8px !important; background:#fff; }
+  .modal-sheet .sheet-header.vp-hbar > .vp-hb-back{ grid-column:1; order:0; width:42px !important; height:42px !important; margin:0 !important;
+    border:0 !important; border-radius:50% !important; background:none !important; box-shadow:none !important; color:#16213E !important;
+    display:flex !important; align-items:center; justify-content:center; padding:0; position:static !important; }
+  .modal-sheet .sheet-header.vp-hbar > .vp-hb-back svg{ width:24px !important; height:24px !important; stroke-width:2.2; }
+  .modal-sheet .sheet-header.vp-hbar > .vp-hb-tit{ grid-column:2; min-width:0; display:flex; align-items:center; justify-content:center; gap:8px; text-align:center; }
+  .modal-sheet .sheet-header.vp-hbar h2{ font-size:18px !important; font-weight:700 !important; letter-spacing:-.2px; margin:0 !important; color:#16213E;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center; }
+  .modal-sheet .sheet-header.vp-hbar h2::before{ content:none !important; }
+  .modal-sheet .sheet-header.vp-hbar > .vp-hb-r{ grid-column:3; display:flex; align-items:center; justify-content:flex-end; gap:6px; min-width:0; }
+  .modal-sheet .sheet-header.vp-hbar .vp-hb-x{ display:none !important; }
+  /* Pantallas aparte con su propio "<" (Stripe, pago de Stripe, Extras, usuarios de Comandas): la misma barra */
+  .stf-top-in, .stpf-top, .pmf-top, .cmf-top-in{ position:relative; justify-content:center !important; min-height:44px; }
+  .stf-top-in > .stf-atras, .stpf-top > .stf-atras, .pmf-top > .pmf-back, .cmf-top-in > .cm-back{ position:absolute !important; left:-8px; top:50%;
+    margin:-21px 0 0 !important; width:42px !important; height:42px !important; border:0 !important; border-radius:50% !important; background:none !important;
+    box-shadow:none !important; color:#16213E !important; display:flex; align-items:center; justify-content:center; }
+  .stpf-top > .stf-atras, .pmf-top > .pmf-back{ left:8px; }
+  .stf-top-in > .stf-atras svg, .stpf-top > .stf-atras svg, .pmf-top > .pmf-back svg, .cmf-top-in > .cm-back svg{ width:24px; height:24px; stroke-width:2.2; }
+  .stf-top-in > .stf-logo{ display:none; }
+  .stf-top-in > h1, .stpf-top > h1, .pmf-top > div, .cmf-top-in > .cmf-top-t{ flex:0 1 auto !important; min-width:0; text-align:center; padding:0 40px; }
+  .stf-top-in > h1, .stpf-top > h1, .pmf-top h2, .cmf-top-t h1{ font-size:18px !important; font-weight:700 !important; }
+  .stf-top-in > .stf-actualizar{ position:absolute; right:-6px; top:50%; transform:translateY(-50%); }
+  .stpf-top > .stf-pill, .stpf-top > :last-child:not(h1):not(.stf-atras){ position:absolute; right:12px; top:50%; transform:translateY(-50%); }
 
   /* Dentro de la pantalla ya no se repite el título: ya está arriba */
   #view > h1.page-title, #view > p.page-sub{ display:none !important; }
@@ -27568,7 +27621,7 @@ function openCustomer(id){
   openModal(`
     <div class="cfx cfx-${estado}">
       <div class="cfx-top">
-        <button class="cfx-x" onclick="closeModal(); render();" aria-label="Cerrar">${icon('close')}</button>
+        <button class="cfx-x" onclick="closeModal(); render();" aria-label="Cerrar">${icon(matchMedia('(max-width:699px)').matches ? 'chevronLeft' : 'close')}</button>
         <span class="cfx-av">${escapeHtml(initialsOf(c.name))}</span>
         <div class="cfx-id">
           <h2>${escapeHtml(c.name)}</h2>
@@ -35169,6 +35222,49 @@ printTicket = function(venta){
     if(!(t.closest && t.closest('.vp-pop, #vpBell, #vpDockApps, #vpCelNav .vp-cn-apps'))) vpPopsClose();
   });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape') vpPopsClose(); });
+
+  /* ---- Celular: barra fija de las hojas a pantalla completa (16 dic 2026, lo pidió el usuario) ----
+     El encabezado de cada subsección queda "<" | título en medio | lo demás a la derecha, pegado
+     arriba al deslizar. El "<" es el mismo botón que ya tenía (regresar, o cerrar con su X cambiada
+     por la flechita), así que hace lo mismo que antes. Estilos en vp-dock-css (.vp-hbar). */
+  function vpHbar(){
+    if(!matchMedia('(max-width:699px)').matches) return;
+    document.querySelectorAll('#modal-layer .modal-sheet:not(.modal-card):not(.vp-media) > .sheet-header:not(.vp-hbar)').forEach(function(h){
+      var back = h.querySelector('.sheet-back') || h.querySelector('.sheet-close');
+      if(!back) return;
+      var cerrar = h.querySelector('.sheet-close');
+      h.classList.add('vp-hbar');
+      if(back.classList.contains('sheet-close')) back.innerHTML = ico('chevronLeft');
+      else if(cerrar) cerrar.classList.add('vp-hb-x');
+      back.classList.add('vp-hb-back');
+      back.setAttribute('aria-label', 'Regresar');
+      var h2 = h.querySelector('h2, h3');
+      var tit = h2 ? (h2.closest('.sheet-header-left') || h2) : null;
+      if(tit && tit.parentNode !== h) tit = h2;
+      var t = document.createElement('div'); t.className = 'vp-hb-tit';
+      var r = document.createElement('div'); r.className = 'vp-hb-r';
+      [].slice.call(h.childNodes).forEach(function(n){
+        if(n === back) return;
+        if(n.nodeType === 3 && !n.textContent.trim()) return;
+        if(n === tit) t.appendChild(n); else r.appendChild(n);
+      });
+      if(back.parentNode !== h) h.appendChild(back);
+      h.insertBefore(back, h.firstChild);
+      h.appendChild(t); h.appendChild(r);
+    });
+  }
+  window.vpHbar = vpHbar;
+  (function(){
+    function arranca(){
+      var ml = document.getElementById('modal-layer');
+      if(!ml) return setTimeout(arranca, 300);
+      var pend = false;
+      new MutationObserver(function(){ if(pend) return; pend = true; Promise.resolve().then(function(){ pend = false; vpHbar(); }); })
+        .observe(ml, { childList:true, subtree:true });
+      vpHbar();
+    }
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arranca); else arranca();
+  })();
 
   /* ---- "<" para regresar: SIEMPRE a Nueva venta (lo pidió el usuario), desde cualquier
      sección. En Nueva venta no se ve. ---- */
