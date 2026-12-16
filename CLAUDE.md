@@ -1,5 +1,53 @@
 # Notas para Claude (VendoPlus)
 
+## FICHA DEL CLIENTE A PANTALLA COMPLETA (16 dic 2026, lo pidió el usuario: "ponla bonita y a pantalla completa, ordenada y que se entienda")
+- `openCustomer` ya no es la hojita centrada: abre con `sheetClass:'vp-cust'` y la hoja **llena la pantalla**
+  (`.modal-sheet.vp-cust`, sin esquinas ni sombra). Estructura `.cfx`: encabezado fijo (X, círculo con las
+  iniciales, nombre y "Última compra … · N ventas") y, abajo, el cuerpo.
+- **En PC dos columnas** que llegan hasta abajo y **cada una se desliza por dentro** (la página no se mueve):
+  izquierda el **saldo grande** (verde al corriente, ámbar "Te debe", azul "Tiene a favor") con "Registrar abono",
+  los tres cuadritos (Compras / Ha comprado / Abonos), **Venderle** y **Estado de cuenta**, y los datos de
+  contacto en una tarjeta de renglones (WhatsApp se toca y abre el chat); derecha **Movimientos agrupados por mes**
+  ("ESTE MES", "NOVIEMBRE DE 2026"…). **Editar** y **Eliminar** van arriba a la derecha.
+  Encabezado y cuerpo comparten `max-width:1240px` para que todo cuadre.
+- **En celular** va en una sola columna y se desliza completa (el encabezado se va con ella, como el resto de la
+  app); **Editar y Eliminar bajan al final** (`.cfx-acts-cel`). El aire de los lados lo pone la hoja: dentro
+  `--cfx-side:0`, si no se doblaba.
+- Se borraron `.cust-info` y `.cust-balance` (y las 5 reglas de `vp-cel-original` que las pintaban): ya no existen.
+  `.cust-av`, `.cust-row` y `.mov-*` sí se quedan (los usa la lista de Clientes y Caja).
+
+## ENTRADAS: SUBEN MÁS Y SE SIENTEN FLUIDAS (16 dic 2026, lo pidió el usuario: "la animación para entrar a cada sección ya no se nota; deben ser de subida de abajo a arriba, fluidas en PC y en celular aparte") — MANDA SOBRE "ANIMACIONES MÁS RÁPIDAS Y SUAVES" (14 dic)
+- Todas las entradas salen ahora de **tokens en el primer `:root`**, uno solo para toda la app:
+  `--vp-in-dy` (cuánto sube), `--vp-in-ms` (cuánto dura), `--vp-in-ease`, y `--vp-out-*` para las salidas.
+  **Celular 24px / .38s; PC 30px / .44s** (los de PC van en el bloque `@media (min-width:1100px), (min-width:900px) and (pointer:fine)`).
+  Antes eran 14px / .22s para todo y el usuario ya no veía nada. **No las regreses a 14px / .22s.**
+- **Curva `cubic-bezier(.33,1,.68,1)`** (easeOutCubic). Se probó la exponencial `cubic-bezier(.16,1,.3,1)` y
+  **no sirve**: se come el recorrido en los primeros 100 ms y el resto es movimiento de menos de un píxel, o sea
+  se ve igual de "nada". Sin rebote (el usuario no los quiere).
+- Los usan, por los tokens: `vpEntrada` (secciones), `vpEntraPant`, `vpEntraHoja`, `vpFsIn`, `dmFullIn`, `dmEnt`,
+  `dmIn`, `obIn`, `vpRise`, el buscador de la Tienda digital (`.cgs`) y las pantallas de Stripe (`.stf-page`).
+  Si cambias las medidas, cámbialas SOLO en el `:root`.
+- **`vpEntrada` espera DOS cuadros (`delay:32`, `fill:'backwards'`)**: justo después de cambiar el HTML el
+  navegador tiene que acomodar y pintar toda la sección nueva y esos cuadros se comían el principio de la
+  animación (se veía a tirones). Con el retraso ese trabajo pasa con la pantalla todavía invisible. No lo quites.
+- **`#view{ will-change:opacity }` ya NO es solo de Apple** (`vp-webkit-css`): también en Chrome y Android la capa
+  se armaba y se tiraba en cada entrada y se sentía a tirones. Sigue siendo `opacity`, **NUNCA `transform`**
+  (eso cambia a quién se pegan los `position:fixed` de adentro y regresa el brinquito de iPhone).
+
+## EL ROBOT YA NO SE TELETRANSPORTA AL ENTRAR (16 dic 2026, lo pidió el usuario: "aparece en un lado y luego se teletransporta a otro")
+- **La causa era `#vp-mascota.vp-oculta`**: además de desvanecerlo le ponía OTRO `transform`
+  (`translateY(16px) scale(.72)`) encima del que lo coloca, así que al volver a verse la transición lo hacía
+  **viajar desde la esquina de arriba** hasta su lugar. Ahora `vp-oculta` **solo desvanece**
+  (`opacity:0; pointer-events:none`) y el `transform` del robot es SIEMPRE su posición. No le regreses el transform.
+- `pintar()` (vendo-mascota.js) se rehizo: espera a que existan `--topbar-h` y `--nav-h` (la app las mide después
+  de dibujarse; máximo 400 ms y si no se coloca con 56/76), mientras tanto va **invisible** con `vp-sincolocar`
+  (es `visibility`, no `opacity`: la entrada a la app anima la opacidad y la taparía), y la **primera** vez se
+  coloca sin transición (se lee `offsetWidth` antes de quitar la clase). Si la posición no cambió, ni se toca.
+- **El alto de la pantalla se estabiliza** (`altoEstable`): en el celular la barra del navegador aparece y
+  desaparece al deslizar y cambiaba `innerHeight` 60-120 px; antes el robot se movía solo en cada deslizada.
+  Solo se vuelve a medir si cambia el ancho o el alto cambia 140 px o más (o al girar el aparato).
+- La transición de recolocarse pasó de `.26s cubic-bezier(.34,1.3,.64,1)` (rebotaba) a `.34s cubic-bezier(.2,.8,.2,1)`.
+
 ## APP MÁS PROFESIONAL: CAJAS Y LETRA (15 dic 2026, lo pidió el usuario: "se ve muy IA")
 - Se probaron iconos de Phosphor y quitar el azul / azul marino, y **el usuario pidió regresar los iconos y los
   colores de antes**. No los vuelvas a cambiar sin que lo pida. Se quedó lo siguiente:

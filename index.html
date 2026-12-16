@@ -41,8 +41,12 @@ setTimeout(function(){ document.documentElement.classList.remove('vp-cargando');
    capa NUEVA cada vez y la pintaba un instante sin el zoom: chica, y luego crecía.
    Aquí #view tiene SU capa desde que abre la app (se crea escondida, con vp-cargando),
    así la animación ya no crea ninguna y no hay brinco. will-change:opacity (NO transform:
-   ese cambia a quién se pegan los position:fixed de adentro). Solo WebKit de Apple. */
-html.vp-webkit #view{ will-change:opacity; }
+   ese cambia a quién se pegan los position:fixed de adentro).
+   16 dic 2026: ya NO es solo de Apple. En Chrome y en Android la entrada de cada
+   sección se sentía a tirones porque la capa se armaba y se tiraba en cada
+   animación; con la capa puesta desde que abre la app, el movimiento va parejo.
+   Sigue siendo will-change:opacity, NUNCA transform. */
+#view{ will-change:opacity; }
 </style>
 <style id="vp-cargando-css">
 html.vp-cargando body > :not(#splash){ visibility:hidden !important; }
@@ -307,6 +311,19 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     --dur-fast:120ms; --dur-base:180ms; --dur-slow:240ms;
     --ease-std:cubic-bezier(.2,0,0,1);
     --ease-exit:cubic-bezier(.4,0,1,1);
+
+    /* --- ENTRADAS: TODO SUBE DE ABAJO HACIA ARRIBA (16 dic 2026, lo pidio el
+       usuario: "la animacion para entrar a cada seccion ya no se nota; deben
+       ser animaciones de subida de abajo a arriba, fluidas en PC y en celular
+       aparte"). Una sola fuente para las secciones, las pantallas y las hojas:
+         --vp-in-dy    cuanto sube
+         --vp-in-ms    cuanto dura
+         --vp-in-ease  arranca rapido y frena largo: se siente fluida y NO rebota
+       Estos son los de CELULAR (sube menos y dura menos: la pantalla es chica y
+       el aparato mas lento); mas abajo, en el bloque de PC, van los de PC.
+       No las regreses a 14px / .22s: asi no se notaban. --- */
+    --vp-in-dy:24px; --vp-in-ms:.38s; --vp-in-ease:cubic-bezier(.33,1,.68,1);
+    --vp-out-dy:12px; --vp-out-ms:.2s; --vp-out-ease:cubic-bezier(.4,0,.6,1);
 
     /* --- Estados interactivos --- */
     --hover-bg:rgba(17,24,39,.04);
@@ -1189,6 +1206,8 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
 
   @media (min-width:1100px), (min-width:900px) and (pointer:fine){
     .stat-grid{ grid-template-columns:repeat(4,1fr); }
+    /* PC: la pantalla es grande, asi que la subida se nota mas y dura un poco mas */
+    :root{ --vp-in-dy:30px; --vp-in-ms:.44s; --vp-out-dy:14px; --vp-out-ms:.22s; }
   }
 
   /* =========================================================
@@ -3467,18 +3486,128 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .cust-av.big{ width:40px; height:40px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
   .acc-ico.cust-mini{ background:var(--surface-alt); color:var(--ink); font-weight:800; font-size:13px; border-radius:50%; }
   .acc-row.picked{ background:var(--brand-soft); }
-  .cust-info{ display:flex; flex-wrap:wrap; gap:6px; margin:-4px 0 14px; }
-  .cust-info > *{ display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:700; color:var(--ink-soft); background:var(--surface); border:1px solid var(--border); border-radius:999px; padding:6px 11px; font-family:inherit; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .cust-info button{ color:var(--whatsapp-ink); background:#F1F3F5; border-color:#E2E5E9; cursor:pointer; }
-  .cust-info svg{ width:14px; height:14px; }
-  .cust-balance{ display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--success-bg); border-radius:12px; padding:14px 16px; }
-  .cust-balance span{ display:block; font-size:12.5px; font-weight:700; color:#111827; }
-  .cust-balance b{ display:block; font-size:26px; font-weight:800; color:#111827; letter-spacing:-.3px; }
-  .cust-balance small{ display:block; font-size:11.5px; font-weight:600; color:#272B33; }
-  .cust-balance.debe{ background:var(--accent-soft); }
-  .cust-balance.debe span, .cust-balance.debe small{ color:#8A6000; }
-  .cust-balance.debe b{ color:#6B4E00; }
-  .cust-balance .btn{ flex-shrink:0; }
+
+  /* ---------- Ficha del cliente a PANTALLA COMPLETA (16 dic 2026, lo pidio el usuario:
+     "ponla bonita y a pantalla completa, ordenada y que se entienda").
+     Una sola hoja .vp-cust que llena la pantalla en PC y en celular. En PC va en dos
+     columnas (izquierda: saldo, numeros, botones y datos | derecha: Movimientos, con su
+     propio scroll) y en celular una sola columna que se desliza. Reemplaza a
+     .cust-info / .cust-balance, que ya no existen. ---------- */
+  .modal-overlay:has(.vp-cust){ padding:0; align-items:stretch; }
+  .modal-sheet.vp-cust{
+    width:100%; max-width:none; margin:0; padding:0; border-radius:0; box-shadow:none;
+    height:calc(100dvh / var(--z,1)); max-height:calc(100dvh / var(--z,1));
+    background:var(--bg); overflow:hidden; display:flex; flex-direction:column;
+  }
+  .modal-sheet.vp-cust .sheet-grip{ display:none; }
+  .cfx{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+
+  /* Encabezado */
+  .cfx-top{
+    flex:none; display:flex; align-items:center; gap:12px;
+    padding:max(12px,env(safe-area-inset-top)) var(--cfx-side,20px) 12px;
+    border-bottom:1px solid var(--border); background:var(--bg);
+  }
+  .cfx-x{
+    flex:none; width:40px; height:40px; border-radius:12px; border:1px solid var(--border);
+    background:var(--surface); color:var(--ink); display:flex; align-items:center; justify-content:center;
+    cursor:pointer; font-family:inherit; -webkit-tap-highlight-color:transparent;
+  }
+  .cfx-x svg{ width:17px; height:17px; }
+  .cfx-av{
+    flex:none; width:44px; height:44px; border-radius:50%;
+    background:var(--brand-soft); color:var(--brand-ink);
+    display:flex; align-items:center; justify-content:center;
+    font-size:16px; font-weight:800; letter-spacing:-.2px;
+  }
+  .cfx-id{ min-width:0; flex:1 1 auto; }
+  .cfx-id h2{ margin:0; font-size:19px; font-weight:800; letter-spacing:-.4px; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .cfx-id small{ display:block; margin-top:2px; font-size:12.5px; font-weight:600; color:var(--ink-soft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .cfx-top-acts{ flex:none; display:flex; gap:8px; }
+  .cfx-top-acts .btn{ padding:10px 14px; font-size:13.5px; }
+
+  /* Cuerpo */
+  .cfx-body{ flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:16px var(--cfx-side,20px) calc(28px + env(safe-area-inset-bottom)); }
+  .cfx-col > * + *{ margin-top:14px; }
+
+  /* Saldo */
+  .cfx-saldo{ border-radius:16px; padding:18px 18px 16px; background:var(--success-bg); }
+  .cfx-saldo .cfx-saldo-k{ display:block; font-size:13px; font-weight:700; color:#1F7350; }
+  .cfx-saldo .cfx-saldo-n{ display:block; font-size:38px; line-height:1.05; font-weight:800; letter-spacing:-1.2px; color:#1F7350; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .cfx-saldo .cfx-saldo-s{ display:block; font-size:12.5px; font-weight:600; color:#2E7D59; margin-top:6px; }
+  .cfx-saldo .btn{ margin-top:14px; width:100%; }
+  .cfx-debe .cfx-saldo{ background:var(--accent-soft); }
+  .cfx-debe .cfx-saldo .cfx-saldo-k{ color:#8A6000; }
+  .cfx-debe .cfx-saldo .cfx-saldo-n{ color:#6B4E00; }
+  .cfx-debe .cfx-saldo .cfx-saldo-s{ color:#8A6000; }
+  .cfx-favor .cfx-saldo{ background:#EEF3FF; }
+  .cfx-favor .cfx-saldo .cfx-saldo-k, .cfx-favor .cfx-saldo .cfx-saldo-s{ color:#1A4FA3; }
+  .cfx-favor .cfx-saldo .cfx-saldo-n{ color:#13306B; }
+
+  /* Tres numeros */
+  .cfx-kpis{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .cfx-kpi{ background:#F6F7F9; border-radius:12px; padding:12px 12px 11px; min-width:0; }
+  .cfx-kpi span{ display:block; font-size:11.5px; font-weight:700; color:var(--ink-soft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .cfx-kpi b{ display:block; font-size:18px; font-weight:800; color:var(--ink); letter-spacing:-.4px; margin-top:3px; font-variant-numeric:tabular-nums; overflow:hidden; text-overflow:ellipsis; }
+  .cfx-kpi small{ display:block; font-size:11px; font-weight:600; color:var(--ink-soft); margin-top:1px; }
+
+  /* Botones */
+  .cfx-acts{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .cfx-acts .btn{ width:100%; justify-content:center; }
+  .cfx-acts .btn.cfx-wide{ grid-column:1 / -1; }
+  .cfx-acts-cel{ display:none; }   /* Editar y Eliminar: en PC van arriba, en celular al final */
+
+  /* Datos de contacto */
+  .cfx-datos{ border:1px solid var(--border); border-radius:14px; overflow:hidden; background:var(--surface); }
+  .cfx-dato{ display:flex; align-items:center; gap:11px; width:100%; padding:12px 14px; border:none; border-bottom:1px solid var(--border); background:none; text-align:left; font-family:inherit; color:var(--ink); }
+  .cfx-dato:last-child{ border-bottom:none; }
+  button.cfx-dato{ cursor:pointer; }
+  .cfx-dato-ico{ flex:none; width:30px; height:30px; border-radius:9px; background:#F1F3F5; display:flex; align-items:center; justify-content:center; color:var(--ink-soft); }
+  .cfx-dato-ico svg{ width:15px; height:15px; }
+  .cfx-dato-tx{ min-width:0; flex:1 1 auto; }
+  .cfx-dato-tx span{ display:block; font-size:11.5px; font-weight:700; color:var(--ink-soft); }
+  .cfx-dato-tx b{ display:block; font-size:14px; font-weight:700; color:var(--ink); overflow:hidden; text-overflow:ellipsis; }
+  .cfx-dato-tx.libre b{ white-space:normal; font-weight:600; }
+
+  /* Movimientos */
+  .cfx-h3{ display:flex; align-items:baseline; gap:8px; margin:0 0 10px; font-size:15.5px; font-weight:800; color:var(--ink); letter-spacing:-.2px; }
+  .cfx-h3 em{ font-style:normal; font-size:12.5px; font-weight:600; color:var(--ink-soft); }
+  .cfx-movs{ border:1px solid var(--border); border-radius:14px; overflow:hidden; background:var(--surface); }
+  .cfx-mes{ display:block; padding:9px 14px 7px; font-size:11.5px; font-weight:800; letter-spacing:.4px; text-transform:uppercase; color:var(--ink-soft); background:#F6F7F9; border-bottom:1px solid var(--border); }
+  .cfx-movs .mov-row{ padding:12px 14px; }
+  .cfx-vacio{ border:1px dashed var(--border); border-radius:14px; padding:26px 18px; text-align:center; }
+  .cfx-vacio b{ display:block; font-size:15px; font-weight:800; color:var(--ink); }
+  .cfx-vacio small{ display:block; margin-top:4px; font-size:13px; font-weight:600; color:var(--ink-soft); }
+
+  /* Celular: una sola columna; los botones de Editar / Eliminar bajan al final */
+  @media (max-width:699px){
+    /* En celular la hoja ya trae su propio aire a los lados y se desliza
+       completa (el encabezado se va con ella, como en el resto de la app):
+       aqui no se vuelve a meter relleno. */
+    .modal-sheet.vp-cust{ --cfx-side:0px; }
+    .cfx-top{ padding:0 0 12px; }
+    .cfx-body{ padding:16px 0 0; }
+    .cfx-top-acts{ display:none; }
+    .cfx-col.cfx-r{ margin-top:18px; }
+    .cfx-acts-cel{ display:grid; margin-top:16px; }
+  }
+
+  /* PC y tablet: dos columnas, cada una con su propio scroll; la pagina no se mueve */
+  @media (min-width:700px){
+    .modal-sheet.vp-cust{ --cfx-side:28px; }
+    .cfx-top{ padding-top:16px; padding-bottom:14px; }
+    .cfx-top, .cfx-body{ width:100%; max-width:1240px; margin:0 auto; }
+    .cfx-id h2{ font-size:22px; }
+    .cfx-body{
+      display:grid; grid-template-columns:minmax(320px,380px) minmax(0,1fr);
+      gap:26px; align-items:stretch; overflow:hidden; padding-bottom:0;
+    }
+    .cfx-col{ min-width:0; height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-bottom:28px; scrollbar-width:thin; scrollbar-color:#D7DBE0 transparent; }
+    .cfx-col::-webkit-scrollbar{ width:8px; }
+    .cfx-col::-webkit-scrollbar-thumb{ background:#D7DBE0; border-radius:99px; }
+    .cfx-saldo .cfx-saldo-n{ font-size:42px; }
+    .cfx-acts{ grid-template-columns:1fr; }
+  }
 
   /* ---------- Caja ---------- */
   .cash-hero{ display:flex; align-items:center; gap:14px; background:#F1F3F5; color:#111827; border-radius:16px; padding:18px; box-shadow:none; }
@@ -4239,14 +4368,14 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .vp-pf .sheet-grip{ display:none; }
 /* Agregar / editar producto: entra IGUAL que las secciones (vpEntrada: todo junto de abajo hacia
    arriba, 340 ms, sube 34px) y al salir NO tiene animación (desaparece al instante). PC y celular. */
-@keyframes vpEntraPant{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
+@keyframes vpEntraPant{ from{ opacity:0; transform:translateY(var(--vp-in-dy)); } to{ opacity:1; transform:none; } }
 /* OJO iPhone: la animación va en la HOJA y termina en translateY(0) (no "none"): así la hoja queda
    en su propia capa y Safari NO pinta su barra de abajo con el botón verde de guardar. Con la
    animación en el fondo (.modal-overlay) la barra se ponía verde. No la muevas. */
-@keyframes vpEntraHoja{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:translateY(0); } }
+@keyframes vpEntraHoja{ from{ opacity:0; transform:translateY(var(--vp-in-dy)); } to{ opacity:1; transform:translateY(0); } }
 .modal-overlay:has(.vp-pf){ animation:none !important; }
 .modal-overlay:has(.vp-pf)::before{ display:none !important; }   /* sin el fondo oscuro detrás: en iPhone teñía la barra de abajo de GRIS */
-.modal-overlay:has(.vp-pf) .modal-sheet.vp-pf{ animation:vpEntraHoja .22s cubic-bezier(.2,.8,.2,1) both !important; }
+.modal-overlay:has(.vp-pf) .modal-sheet.vp-pf{ animation:vpEntraHoja var(--vp-in-ms) var(--vp-in-ease) both !important; }
 .modal-overlay.is-swap:has(.vp-pf) .modal-sheet.vp-pf{ animation:none !important; transform:translateY(0); }
 .modal-overlay.is-closing:has(.vp-pf){ display:none !important; }
 @media (prefers-reduced-motion:reduce){ .modal-overlay:has(.vp-pf) .modal-sheet.vp-pf{ animation:none !important; transform:translateY(0); } }
@@ -4765,14 +4894,14 @@ body, button, input, select, textarea{ font-family:var(--sans); }
 /* ===== Todo fluido: pantallas completas, menú Más y hojas ===== */
 /* translateY y no translate3d: con la app en zoom, forzar capa aparte hacía
    que la hoja se dibujara un instante en otro tamaño y diera un brinquito. */
-@keyframes vpFsIn{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:translateY(0); } }
+@keyframes vpFsIn{ from{ opacity:0; transform:translateY(var(--vp-in-dy)); } to{ opacity:1; transform:translateY(0); } }
 @keyframes vpFsOut{ from{ opacity:1; transform:translateY(0); } to{ opacity:0; transform:translateY(18px); } }
 @keyframes vpSheetIn{ from{ transform:translateY(100%); } to{ transform:translateY(0); } }
 @keyframes vpSheetOut{ from{ transform:translateY(0); } to{ transform:translateY(100%); } }
 @media (max-width:699px){
   /* Pantallas completas (Pedidos de hoy, pedido, cerrar caja, corte…): suben desde abajo */
   .modal-overlay:has(.fs-marker):not(.is-swap):not(.is-closing){ animation:fadeIn .28s ease both; }
-  .modal-overlay:has(.fs-marker):not(.is-swap):not(.is-closing) .modal-sheet{ animation:vpFsIn .22s cubic-bezier(.2,.8,.2,1) both; }
+  .modal-overlay:has(.fs-marker):not(.is-swap):not(.is-closing) .modal-sheet{ animation:vpFsIn var(--vp-in-ms) var(--vp-in-ease) both; }
   .modal-overlay.is-closing:has(.fs-marker){ animation:fadeOut .24s ease both; }
   .modal-overlay.is-closing:has(.fs-marker) .modal-sheet{ animation:vpFsOut .24s ease-in both; }
   /* Hojas que suben desde abajo: un poco más lentas y suaves */
@@ -4846,7 +4975,7 @@ body.dm-srch-on #dmRoot, body.dm-srch-on .cg-safe{ visibility:hidden; }
 .cg-srch-btn:active{ transform:scale(.92); }
 body.dm-lock .cg-srch-btn, body.dm-srch-on .cg-srch-btn{ visibility:hidden; }
 .cg-srch-btn svg{ width:21px; height:21px; }
-.cgs{ position:fixed; inset:0; z-index:300; background:#fff; display:flex; flex-direction:column; opacity:0; transform:translateY(14px); transition:opacity .22s cubic-bezier(.2,.8,.2,1), transform .22s cubic-bezier(.2,.8,.2,1); }
+.cgs{ position:fixed; inset:0; z-index:300; background:#fff; display:flex; flex-direction:column; opacity:0; transform:translateY(var(--vp-in-dy)); transition:opacity var(--vp-in-ms) var(--vp-in-ease), transform var(--vp-in-ms) var(--vp-in-ease); }
 .cgs.is-in{ opacity:1; transform:none; }
 .cgs.is-out{ opacity:0; transform:translateY(20px); transition:opacity .2s ease, transform .22s ease-in; pointer-events:none; }
 .cgs-top{ flex:none; display:flex; align-items:center; gap:10px; padding:calc(12px + env(safe-area-inset-top, 0px)) 16px 12px; max-width:760px; width:100%; margin:0 auto; box-sizing:border-box; }
@@ -5353,7 +5482,7 @@ body.st-fin-lock .st-nav-lock{ display:inline-flex; }
 }
 
 /* ===== Finanzas de Stripe (pantalla completa) ===== */
-.stf-page{ position:fixed; inset:0; z-index:450; display:flex; flex-direction:column; background:var(--bg, #F8F9FB); opacity:0; transform:translateY(14px); transition:opacity .22s cubic-bezier(.2,.8,.2,1), transform .22s cubic-bezier(.2,.8,.2,1); }
+.stf-page{ position:fixed; inset:0; z-index:450; display:flex; flex-direction:column; background:var(--bg, #F8F9FB); opacity:0; transform:translateY(var(--vp-in-dy)); transition:opacity var(--vp-in-ms) var(--vp-in-ease), transform var(--vp-in-ms) var(--vp-in-ease); }
 .stf-page.on{ opacity:1; transform:none; }
 .stf-page.sale{ opacity:0; transform:translateY(24px); transition-duration:.2s; }
 @media (prefers-reduced-motion:reduce){ .stf-page, .stf-page.on, .stf-page.sale{ transition:none; transform:none; } }
@@ -5837,7 +5966,7 @@ input[type=checkbox]{ accent-color:var(--c-graphite); }
 body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 .pmf{ position:fixed; inset:0; z-index:470; background:#fff; display:flex; flex-direction:column; }
 /* El fondo blanco aparece de una vez (si se desvanecía se veía la pantalla de atrás) y solo sube el contenido. */
-.pmf > .pmf-top, .pmf > .pmf-grid, .pmf > .pmf-foot{ animation:vpEntraPant .22s cubic-bezier(.2,.8,.2,1) both; }
+.pmf > .pmf-top, .pmf > .pmf-grid, .pmf > .pmf-foot{ animation:vpEntraPant var(--vp-in-ms) var(--vp-in-ease) both; }
 .pmf > *{ zoom:var(--z,1); }
 .pmf-top{ display:flex; align-items:center; gap:14px; padding:18px 28px 14px; background:#fff; border-bottom:1px solid #EEF0F3; flex:none; }
 .pmf-top h2{ margin:0; font-size:22px; font-weight:700; color:#111827; }
@@ -5945,9 +6074,9 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 .dm-overlay.is-full .dm-sheet > *{ flex-shrink:0; }
 .dm-sheet .dmo-sec + .field{ margin-top:18px; }
 .dm-overlay.is-full .sheet-grip{ display:none; }
-@keyframes dmFullIn{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
+@keyframes dmFullIn{ from{ opacity:0; transform:translateY(var(--vp-in-dy)); } to{ opacity:1; transform:none; } }
 @keyframes dmFullOut{ from{ opacity:1; transform:none; } to{ opacity:0; transform:translateY(16px); } }
-.dm-overlay.is-full:not(.is-swap):not(.is-closing) .dm-sheet{ animation:dmFullIn .22s cubic-bezier(.2,.8,.2,1) both !important; }
+.dm-overlay.is-full:not(.is-swap):not(.is-closing) .dm-sheet{ animation:dmFullIn var(--vp-in-ms) var(--vp-in-ease) both !important; }
 .dm-overlay.is-full.is-closing .dm-sheet{ animation:dmFullOut .2s ease-in both !important; }
 .dm-overlay.is-full .dm-sheet > *{ animation:none !important; }
 @media (prefers-reduced-motion:reduce){ .dm-overlay.is-full .dm-sheet{ animation:none !important; } }
@@ -6004,8 +6133,8 @@ html.vp-ob, html.vp-ob body{ background:#FFFFFF !important; }
 }
 .ob-con-fondo .ob-main{ flex:0 0 auto; padding-top:22px; }
 .ob-con-fondo .ob-foot{ padding-top:24px; }
-.ob-inicio.ob-anim .ob-main, .ob-inicio.ob-anim .ob-foot, .ob-con-fondo.ob-anim .ob-box{ animation:obIn .22s cubic-bezier(.2,.8,.2,1) both; }
-@keyframes obIn{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:translateY(0); } }
+.ob-inicio.ob-anim .ob-main, .ob-inicio.ob-anim .ob-foot, .ob-con-fondo.ob-anim .ob-box{ animation:obIn var(--vp-in-ms) var(--vp-in-ease) both; }
+@keyframes obIn{ from{ opacity:0; transform:translateY(var(--vp-in-dy)); } to{ opacity:1; transform:translateY(0); } }
 .ob button, .ob-pais button{ font-family:var(--sans); -webkit-tap-highlight-color:transparent; }
 
 .ob-top{ display:flex; align-items:center; gap:14px; min-height:44px; flex-shrink:0; }
@@ -6206,7 +6335,7 @@ html.vp-ob-foto .app::after{ display:none !important; }
 .ob-pais-bg{ position:absolute; inset:0; background:rgba(17,24,39,.35); animation:obFade .22s both; }
 .ob-pais-sh{ position:relative; display:flex; flex-direction:column; width:100%; max-width:480px; max-height:82%;
   box-sizing:border-box; padding:18px 18px calc(env(safe-area-inset-bottom) + 12px);
-  border-radius:24px 24px 0 0; background:#FFFFFF; color:#111827; animation:obIn .22s cubic-bezier(.2,.8,.2,1) both; }
+  border-radius:24px 24px 0 0; background:#FFFFFF; color:#111827; animation:obIn var(--vp-in-ms) var(--vp-in-ease) both; }
 .ob-pais.out .ob-pais-bg{ animation:obFadeOut .15s both; }
 .ob-pais.out .ob-pais-sh{ animation:obOut .15s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes obFade{ from{ opacity:0; } }
@@ -6753,7 +6882,7 @@ html.vp-ob-foto .app::after{ display:none !important; }
 @keyframes vpPop{ from{ opacity:0; transform:scale(.6); } to{ opacity:1; transform:none; } }
 @keyframes vpFadeIn{ from{ opacity:0; } to{ opacity:1; } }
 .sp-card .cart-list, .cart-list{ overflow-x:hidden !important; }
-@keyframes vpRise{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
+@keyframes vpRise{ from{ opacity:0; transform:translateY(var(--vp-in-dy)); } to{ opacity:1; transform:none; } }
 /* Panel de la venta (PC): el total y "Cobrar" NO se animan al agregar (se desvanecían y
    el botón parpadeaba; el usuario no lo quiere). Lo de cada producto lo hace spFx. */
 .vp-fly{ position:fixed; left:0; top:0; z-index:99999; pointer-events:none; border-radius:12px; overflow:hidden; background:var(--brand,#272B33); box-shadow:0 12px 28px rgba(17,24,39,.28); will-change:transform; }
@@ -7442,9 +7571,9 @@ html{ -webkit-text-size-adjust:100%; }
 .dm-pi-copy svg{ width:13px; height:13px; }
 
 /* ===== Animaciones de entrada del menú digital (los 2 diseños) ===== */
-@keyframes dmIn{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
+@keyframes dmIn{ from{ opacity:0; transform:translateY(var(--vp-in-dy)); } to{ opacity:1; transform:none; } }
 @keyframes dmDown{ from{ opacity:0; transform:translateY(-12px); } to{ opacity:1; transform:none; } }
-@keyframes dmEnt{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
+@keyframes dmEnt{ from{ opacity:0; transform:translateY(var(--vp-in-dy)); } to{ opacity:1; transform:none; } }
 @keyframes dmPop{ from{ opacity:0; transform:scale(.94); } to{ opacity:1; transform:none; } }
 @media (prefers-reduced-motion:no-preference){
   #dmRoot:not(.dm-booted) .dm-top, #dmRoot:not(.dm-booted) .cg-top{ animation:dmDown .55s cubic-bezier(.22,1,.36,1) both; }
@@ -7457,7 +7586,7 @@ html{ -webkit-text-size-adjust:100%; }
   #dmRoot:not(.dm-booted) .dm-card:nth-child(3){ animation-delay:.42s; } #dmRoot:not(.dm-booted) .dm-card:nth-child(4){ animation-delay:.48s; }
   #dmRoot:not(.dm-booted) .dm-card:nth-child(5){ animation-delay:.54s; } #dmRoot:not(.dm-booted) .dm-card:nth-child(6){ animation-delay:.60s; }
   #dmRoot:not(.dm-booted) .dm-card:nth-child(7){ animation-delay:.66s; } #dmRoot:not(.dm-booted) .dm-card:nth-child(8){ animation-delay:.72s; }
-  body.dm-cat #dmRoot:not(.dm-booted){ animation:dmEnt .22s cubic-bezier(.2,.8,.2,1) backwards; }
+  body.dm-cat #dmRoot:not(.dm-booted){ animation:dmEnt var(--vp-in-ms) var(--vp-in-ease) backwards; }
   body.dm-cat #dmRoot:not(.dm-booted) *{ animation:none !important; }
   .dm-overlay:not(.is-swap) .dm-sheet > *:not(.sheet-grip){ animation:dmIn .45s cubic-bezier(.22,1,.36,1) both; }
   .dm-overlay:not(.is-swap) .dm-sheet > *:nth-child(2){ animation-delay:.04s; } .dm-overlay:not(.is-swap) .dm-sheet > *:nth-child(3){ animation-delay:.08s; }
@@ -7609,11 +7738,6 @@ html{ -webkit-text-size-adjust:100%; }
   :where(body:not([data-section="menu"])) .split-box:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:14px; }
   :where(body:not([data-section="menu"])) .stock-now:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:14px; }
   :where(body:not([data-section="menu"])) .ie-line:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:14px; }
-  :where(body:not([data-section="menu"])) .cust-info button:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:#E3F8EA; border-color:#BDEFD0; }
-  :where(body:not([data-section="menu"])) .cust-balance:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:18px; }
-  :where(body:not([data-section="menu"])) .cust-balance span:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:#1F7350; }
-  :where(body:not([data-section="menu"])) .cust-balance b:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:#1F7350; }
-  :where(body:not([data-section="menu"])) .cust-balance small:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:#2E7D59; }
   :where(body:not([data-section="menu"])) .cash-hero:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:#DDF3E5; color:#1F6B42; border-radius:20px; box-shadow:none; }
   :where(body:not([data-section="menu"])) .cash-hero.exp:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:linear-gradient(135deg, #2B3A5E 0%, var(--ink) 75%); box-shadow:0 12px 26px rgba(22,33,62,.18); }
   :where(body:not([data-section="menu"])) .cash-hero-ico:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:15px; background:rgba(31,107,66,.12); }
@@ -9780,14 +9904,35 @@ function goTo(view){
    pidió la de PC. Nunca translate3d / will-change (dentro del zoom dan el brinquito).
    Respeta "menos movimiento".
 ========================================================= */
-/* Secciones: sube 14px y aparece (la de siempre; se probó abrirlas desde el cuadro y el usuario pidió regresarla). */
+/* Las medidas salen de los tokens --vp-in-* (ver el :root del principio): el
+   celular y la PC tienen las suyas, así que aquí no hay números a mano. */
+function vpMovIn(){
+  const cs = getComputedStyle(document.documentElement);
+  const dy = parseFloat(cs.getPropertyValue('--vp-in-dy'));
+  const sg = parseFloat(cs.getPropertyValue('--vp-in-ms'));
+  const ez = (cs.getPropertyValue('--vp-in-ease') || '').trim();
+  return { dy: dy > 0 ? dy : 24, ms: sg > 0 ? sg * 1000 : 380, ease: ez || 'cubic-bezier(.33,1,.68,1)' };
+}
+/* Secciones: TODA la pantalla sube junta de abajo hacia arriba.
+   16 dic 2026 (lo pidió el usuario: "ya no se notan, deben ser animaciones de
+   subida de abajo a arriba... fluidas en PC y en celular aparte"):
+   · Sube --vp-in-dy (30px en PC, 22px en celular) y dura --vp-in-ms. Antes eran
+     14px / 220 ms y ya no se veía nada.
+   · El retraso de DOS cuadros con fill:'backwards' es lo que la hace fluida:
+     justo después de cambiar el HTML el navegador tiene que acomodar y pintar
+     TODA la sección nueva (cientos de renglones, fotos…) y esos primeros
+     cuadros se comían el principio de la animación: se veía a saltos. Con el
+     retraso, ese trabajo pasa mientras la pantalla todavía está invisible y el
+     movimiento empieza en cuadros limpios.
+   · La curva arranca rápido y frena largo, sin rebote. */
 function vpEntrada(el){
   if(!el || !el.animate) return;
   try{ if(prefersLessMotion()) return; }catch(e){}
+  const m = vpMovIn();
   try{
     if(el._vpEnt) el._vpEnt.cancel();
-    el._vpEnt = el.animate([{ opacity:0, transform:'translateY(14px)' }, { opacity:1, transform:'none' }],
-      { duration:220, easing:'cubic-bezier(.2,.8,.2,1)' });
+    el._vpEnt = el.animate([{ opacity:0, transform:'translateY(' + m.dy + 'px)' }, { opacity:1, transform:'none' }],
+      { duration:m.ms, delay:32, easing:m.ease, fill:'backwards' });
   }catch(e){}
 }
 /* Entrada a la cuenta (15 dic 2026, lo pidió el usuario: "debe ser una animación de entrada"):
@@ -10936,9 +11081,12 @@ function vpSalida(nodo, ghost){
   nodo.classList.add('is-swap');
   nodo.style.pointerEvents = 'none';
   [nodo, card].forEach(e => { if(e) e.style.animation = 'none'; });
-  const dur = 150;
-  nodo.animate([{ opacity:1 }, { opacity:0 }], { duration:dur, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards' });
-  if(card) card.animate([{ transform:'translateY(0)' }, { transform:'translateY(10px)' }], { duration:dur, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards' });
+  const cs = getComputedStyle(document.documentElement);
+  const dur = (parseFloat(cs.getPropertyValue('--vp-out-ms')) || .2) * 1000;
+  const baja = parseFloat(cs.getPropertyValue('--vp-out-dy')) || 12;
+  const curva = (cs.getPropertyValue('--vp-out-ease') || '').trim() || 'cubic-bezier(.4,0,.6,1)';
+  nodo.animate([{ opacity:1 }, { opacity:0 }], { duration:dur, easing:curva, fill:'forwards' });
+  if(card) card.animate([{ transform:'translateY(0)' }, { transform:'translateY(' + baja + 'px)' }], { duration:dur, easing:curva, fill:'forwards' });
   setTimeout(() => { if(nodo.parentNode === ghost) nodo.remove(); }, dur + 40);
 }
 function closeModal(){
@@ -27272,7 +27420,28 @@ function renderCustomers(){
 }
 EXTRA_VIEWS.customers = renderCustomers;
 
-/* ---------- Ficha del cliente ---------- */
+/* ---------- Ficha del cliente (16 dic 2026, lo pidio el usuario: "ponla bonita y a
+   pantalla completa, ordenada y que se entienda") ----------
+   Hoja .vp-cust que llena la pantalla. Arriba el nombre con su circulito y, en PC,
+   Editar / Eliminar. Abajo, en PC dos columnas: izquierda el saldo grande, los tres
+   numeros, los botones y los datos de contacto; derecha Movimientos agrupados por mes,
+   con su propio scroll. En celular va todo en una columna. */
+function cfxMesTxt(d){
+  try{
+    const t = new Date(d);
+    const hoy = new Date();
+    const mes = t.toLocaleDateString('es-MX', { month:'long', year:'numeric' });
+    const propio = t.getFullYear() === hoy.getFullYear() && t.getMonth() === hoy.getMonth();
+    return propio ? 'Este mes' : mes.charAt(0).toUpperCase() + mes.slice(1);
+  }catch(e){ return ''; }
+}
+function cfxDatoHTML(ic, k, v, onclick, libre){
+  const t = onclick ? 'button' : 'div';
+  return `<${t} class="cfx-dato"${onclick ? ' onclick="' + onclick + '"' : ''}>
+    <span class="cfx-dato-ico">${icon(ic)}</span>
+    <span class="cfx-dato-tx${libre ? ' libre' : ''}"><span>${k}</span><b>${v}</b></span>
+  </${t}>`;
+}
 function openCustomer(id){
   const c = customerById(id);
   if(!c){ toast('Ese cliente ya no existe'); return; }
@@ -27281,55 +27450,88 @@ function openCustomer(id){
   const pays = DB.getPayments().filter(p => p.customerId === id).sort((x, y) => new Date(y.at) - new Date(x.at));
   const activos = sales.filter(s => !s.cancelled && !saleIsReturn(s));
   const comprado = activos.reduce((a, s) => a + s.total, 0);
+  const abonado = pays.filter(p => !p.cancelled).reduce((a, p) => a + Number(p.amount), 0);
   const movs = sales.map(s => ({ kind:'sale', at:s.date, s })).concat(pays.map(p => ({ kind:'pay', at:p.at, p })))
-    .sort((x, y) => new Date(y.at) - new Date(x.at)).slice(0, 40);
-  openModal(`
-    <div class="sheet-header">
-      <div class="sheet-header-left" style="min-width:0;">
-        <span class="cust-av big">${escapeHtml(initialsOf(c.name))}</span>
-        <h2 style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(c.name)}</h2>
-      </div>
-      <button class="sheet-close" onclick="closeModal(); render();">${icon('close')}</button>
-    </div>
-    <div class="cust-info">
-      ${c.phone ? `<button onclick="openWhatsApp('${escapeHtml(c.phone)}', 'Hola ${escapeHtml((c.name || '').split(/\s+/)[0])}')">${icon('whatsapp')} ${escapeHtml(c.phone)}</button>` : ''}
-      ${c.email ? `<span>${icon('mail')}${escapeHtml(c.email)}</span>` : ''}
-      ${c.rfc ? `<span>${icon('receipt')}RFC ${escapeHtml(c.rfc)}</span>` : ''}
-      ${c.address ? `<span>${icon('pin')}${escapeHtml(c.address)}</span>` : ''}
-      ${c.notes ? `<span>${icon('note')}${escapeHtml(c.notes)}</span>` : ''}
-    </div>
-    <div class="cust-balance ${b > 0.004 ? 'debe' : ''}">
-      <div>
-        <span>${b > 0.004 ? 'Te debe' : (b < -0.004 ? 'Tiene a favor' : 'Está al corriente')}</span>
-        <b>${formatMoney(Math.abs(b))}</b>
-        ${Number(c.creditLimit) > 0 ? `<small>Límite de crédito ${formatMoney(c.creditLimit)}</small>` : ''}
-      </div>
-      ${b > 0.004 ? `<button class="btn primary" onclick="openPaymentForm('${c.id}')">${icon('card')} Registrar abono</button>` : ''}
-    </div>
-    <div class="mdi-today" style="margin-top:12px;">
-      <div><span>Compras</span><b>${activos.length}</b><small>ventas</small></div>
-      <div><span>Ha comprado</span><b>${formatMoney(comprado)}</b><small>en total</small></div>
-      <div><span>Abonos</span><b>${formatMoney(pays.filter(p => !p.cancelled).reduce((a, p) => a + Number(p.amount), 0))}</b><small>${pays.length} pago${pays.length === 1 ? '' : 's'}</small></div>
-    </div>
-    <div class="inv-actions" style="margin-top:0;">
-      <button class="btn ghost" onclick="sellToCustomer('${c.id}')">${icon('cart')} Venderle</button>
-      <button class="btn ghost" onclick="sendStatement('${c.id}')">${icon('whatsapp')} Estado de cuenta</button>
-      <button class="btn ghost" onclick="openCustomerForm('${c.id}')">${icon('edit')} Editar</button>
-      ${isOwner() ? `<button class="btn ghost" onclick="deleteCustomer('${c.id}')">${icon('trash')} Eliminar</button>` : ''}
-    </div>
-    <div class="section-title">Movimientos</div>
-    ${movs.length ? `<div class="card mov-card">${movs.map(m => m.kind === 'sale' ? `
+    .sort((x, y) => new Date(y.at) - new Date(x.at)).slice(0, 60);
+  const estado = b > 0.004 ? 'debe' : (b < -0.004 ? 'favor' : 'ok');
+  const ultima = activos.length ? activos[0].date : null;
+  const nombre1 = escapeHtml((c.name || '').split(/\s+/)[0]);
+
+  /* Datos de contacto: solo los que tiene */
+  const datos = [];
+  if(c.phone) datos.push(cfxDatoHTML('whatsapp', 'WhatsApp', escapeHtml(c.phone), `openWhatsApp('${escapeHtml(c.phone)}', 'Hola ${nombre1}')`));
+  if(c.email) datos.push(cfxDatoHTML('mail', 'Correo', escapeHtml(c.email)));
+  if(c.rfc) datos.push(cfxDatoHTML('receipt', 'RFC', escapeHtml(c.rfc)));
+  if(c.address) datos.push(cfxDatoHTML('pin', 'Dirección', escapeHtml(c.address), null, true));
+  if(c.notes) datos.push(cfxDatoHTML('note', 'Nota', escapeHtml(c.notes), null, true));
+
+  /* Movimientos agrupados por mes */
+  let mesActual = '';
+  const movsHTML = movs.map(m => {
+    const mes = cfxMesTxt(m.at);
+    const sep = mes && mes !== mesActual ? (mesActual = mes, `<span class="cfx-mes">${escapeHtml(mes)}</span>`) : '';
+    if(m.kind === 'sale') return sep + `
       <button class="mov-row ${m.s.cancelled ? 'off' : ''}" onclick="openSaleDetail('${m.s.id}')">
         <span class="mov-ico">${icon(saleIsReturn(m.s) ? 'undo' : (m.s.credit > 0 ? 'notebook' : 'receipt'))}</span>
         <span class="mov-main"><b>${saleIsReturn(m.s) ? 'Devolución ' + escapeHtml(m.s.folio || '') : 'Compra ' + orderNumberLabel(m.s.number)}${m.s.cancelled ? ' · cancelada' : ''}</b><small>${formatDateTime(m.s.date)} · ${saleIsReturn(m.s) ? escapeHtml(refundMethodName(m.s.paymentMethod)) : paymentOf(m.s.paymentMethod).name}</small></span>
         <span class="mov-amt ${m.s.credit > 0 && !m.s.cancelled ? 'warn' : ''}">${saleIsReturn(m.s) ? '−' : ''}${formatMoney(Math.abs(m.s.total))}</span>
-      </button>` : `
+      </button>`;
+    return sep + `
       <button class="mov-row ${m.p.cancelled ? 'off' : ''}" onclick="openPaymentDetail('${m.p.id}')">
         <span class="mov-ico">${icon('cash')}</span>
         <span class="mov-main"><b>Abono${m.p.cancelled ? ' · cancelado' : ''}</b><small>${formatDateTime(m.p.at)} · ${paymentOf(m.p.method).name}${m.p.note ? ' · ' + escapeHtml(m.p.note) : ''}</small></span>
         <span class="mov-amt ok">−${formatMoney(m.p.amount)}</span>
-      </button>`).join('')}</div>` : `<div class="todo-empty">Aún no hay compras ni abonos.</div>`}
-  `, { dismissible:true });
+      </button>`;
+  }).join('');
+
+  const editar = `<button class="btn white" onclick="openCustomerForm('${c.id}')">${icon('edit')} Editar</button>`;
+  const borrar = isOwner() ? `<button class="btn white" onclick="deleteCustomer('${c.id}')">${icon('trash')} Eliminar</button>` : '';
+
+  openModal(`
+    <div class="cfx cfx-${estado}">
+      <div class="cfx-top">
+        <button class="cfx-x" onclick="closeModal(); render();" aria-label="Cerrar">${icon('close')}</button>
+        <span class="cfx-av">${escapeHtml(initialsOf(c.name))}</span>
+        <div class="cfx-id">
+          <h2>${escapeHtml(c.name)}</h2>
+          <small>${activos.length ? 'Última compra ' + formatDateShort(ultima) + ' · ' + activos.length + (activos.length === 1 ? ' venta' : ' ventas') : 'Todavía no te compra'}</small>
+        </div>
+        <div class="cfx-top-acts">${editar}${borrar}</div>
+      </div>
+
+      <div class="cfx-body">
+        <div class="cfx-col cfx-l">
+          <div class="cfx-saldo">
+            <span class="cfx-saldo-k">${estado === 'debe' ? 'Te debe' : (estado === 'favor' ? 'Tiene a favor' : 'Está al corriente')}</span>
+            <span class="cfx-saldo-n">${formatMoney(Math.abs(b))}</span>
+            ${Number(c.creditLimit) > 0 ? `<span class="cfx-saldo-s">Límite de crédito ${formatMoney(c.creditLimit)}</span>` : (estado === 'ok' ? `<span class="cfx-saldo-s">No te debe nada.</span>` : '')}
+            ${estado === 'debe' ? `<button class="btn primary" onclick="openPaymentForm('${c.id}')">${icon('cash')} Registrar abono</button>` : ''}
+          </div>
+
+          <div class="cfx-kpis">
+            <div class="cfx-kpi"><span>Compras</span><b>${activos.length}</b><small>${activos.length === 1 ? 'venta' : 'ventas'}</small></div>
+            <div class="cfx-kpi"><span>Ha comprado</span><b>${formatMoney(comprado)}</b><small>en total</small></div>
+            <div class="cfx-kpi"><span>Abonos</span><b>${formatMoney(abonado)}</b><small>${pays.length} pago${pays.length === 1 ? '' : 's'}</small></div>
+          </div>
+
+          <div class="cfx-acts">
+            <button class="btn primary cfx-wide" onclick="sellToCustomer('${c.id}')">${icon('cart')} Venderle</button>
+            <button class="btn white cfx-wide" onclick="sendStatement('${c.id}')">${icon('whatsapp')} Estado de cuenta</button>
+          </div>
+
+          ${datos.length ? `<div class="cfx-datos">${datos.join('')}</div>` : ''}
+        </div>
+
+        <div class="cfx-col cfx-r">
+          <div class="cfx-h3">Movimientos ${movs.length ? `<em>${movs.length}</em>` : ''}</div>
+          ${movs.length
+            ? `<div class="cfx-movs">${movsHTML}</div>`
+            : `<div class="cfx-vacio"><b>Aún no hay movimientos</b><small>Aquí verás sus compras y sus abonos.</small></div>`}
+          <div class="cfx-acts cfx-acts-cel">${editar}${borrar}</div>
+        </div>
+      </div>
+    </div>
+  `, { dismissible:true, sheetClass:'vp-cust', grip:false });
 }
 function sellToCustomer(id){
   checkout.customerId = id;
@@ -35053,7 +35255,9 @@ printTicket = function(venta){
       vistaAnim = v;
       if(performance.now() < 1400) return;              /* al abrir la app la cubre el splash */
       if(document.body.classList.contains('dm-mode')) return;
-      /* En el siguiente cuadro (antes de pintar): para entonces goTo ya regresó arriba */
+      /* En el siguiente cuadro (antes de pintar): para entonces goTo ya regresó arriba.
+         vpEntrada se guarda sus propios dos cuadros de retraso para que el
+         acomodo de la sección nueva no se coma el principio del movimiento. */
       requestAnimationFrame(function(){ try{ vpEntrada(document.getElementById('view')); }catch(e){} });
     }
     window.render = function(){ var x = r0.apply(this, arguments); try{ puntito(); }catch(e){} try{ verVista(); }catch(e){} try{ pintarAtajos(); }catch(e){} try{ pintarCelNav(); }catch(e){} try{ historial(); }catch(e){} try{ entrada(); }catch(e){} try{ engancharRueda(); }catch(e){} return x; };
@@ -35589,7 +35793,7 @@ function cartSanitize(){
 
 <!-- ===== ASISTENTE VendoPlus (mascota + cerebro) ===== -->
 <script src="vendo-cerebro.js?v=20261202b"></script>
-<script src="vendo-mascota.js?v=20261213a"></script>
+<script src="vendo-mascota.js?v=20261216a"></script>
 
 <!-- ===== Formulario de usuario (Nuevo usuario y Nuevo cajero/mesero/cocinero) ===== -->
 <script id="uf-js">
