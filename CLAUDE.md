@@ -1,5 +1,14 @@
 # Notas para Claude (VendoPlus)
 
+## COLORES DE ANTES + PASTILLA ELEGIDA GRIS Y MÁS GRANDE (16 dic 2026, lo último; manda sobre "colores como Uber Eats")
+- El usuario pidió **regresar los colores que ya tenía** (azul en PC, azul marino y verde en celular, botones como
+  antes con su borde). Se regresaron (tokens y `vendo-premium.js`) y se quitaron de `vp-uber-css` los botones
+  negros, apagadores negros, botones grises de las esquinas y `.btn.white/.ghost` grises. **No los vuelvas a poner
+  negros.** Se quedan: iconos de línea fina (Phosphor regular), buscadores y pastillas grises sin borde, tarjetas de
+  producto sin borde, pestañas con rayita (en `--ink`) y el acomodo de POS en PC.
+- **La pastilla elegida NO va negra**: el mismo gris, **más grande** y en negritas (PC: 52px de alto, 16.5px,
+  fondo `#E8E8E8`; celular: letra 15.5px y más relleno).
+
 ## ESTILO UBER EATS + PC CON ACOMODO DE POS (16 dic 2026, lo pidió el usuario con capturas de Uber Eats; manda sobre "regresar iconos y colores")
 - El usuario eligió (pregunta del 16 dic): **colores como Uber Eats** (blanco y negro; verde solo para Cobrar y lo
   que salió bien; sin azul ni azul marino) e **iconos como Uber Eats**: Phosphor (MIT, `licencias/`) en peso
