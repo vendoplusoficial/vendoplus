@@ -170,11 +170,17 @@
   position:fixed; top:0; left:0; z-index:200; width:46px; height:52px;
   touch-action:none; -webkit-user-select:none; user-select:none; cursor:grab;
   will-change:transform; contain:layout style;
-  transition:opacity .22s ease, transform .26s cubic-bezier(.34,1.3,.64,1);
+  transition:opacity .22s ease, transform .34s cubic-bezier(.2,.8,.2,1);
   filter:drop-shadow(0 6px 14px rgba(17,24,39,.18));
 }
+/* Mientras la app no termina de medirse no se sabe donde va el robot: se queda
+   invisible y sin transicion. Antes se dibujaba con medidas de respaldo y, al
+   llegar las buenas, "se teletransportaba" de un lado al otro (16 dic 2026).
+   Es "visibility" y no "opacity" porque la entrada a la app (vpEntradaApp)
+   anima la opacidad y taparia esta regla. */
+#vp-mascota.vp-sincolocar{ visibility:hidden; pointer-events:none; transition:none !important; }
 #vp-mascota.vp-arrastrando{ cursor:grabbing; transition:none; filter:drop-shadow(0 14px 22px rgba(17,24,39,.26)); }
-#vp-mascota.vp-oculta{ opacity:0; transform:translateY(16px) scale(.72); pointer-events:none; }
+#vp-mascota.vp-oculta{ opacity:0; pointer-events:none; }
 #vp-mascota.vp-dormida{ filter:drop-shadow(0 4px 10px rgba(17,24,39,.12)); opacity:.72; }
 
 .vp-m-flota{ width:100%; height:100%; animation:vp-flotar 3.6s ease-in-out infinite; }
@@ -435,6 +441,7 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
     nodo.setAttribute('tabindex', '0');
     nodo.setAttribute('aria-label', 'Asistente de VendoPlus');
     nodo.dataset.gesto = 'normal';
+    nodo.className = 'vp-sincolocar';
     nodo.innerHTML = '<div class="vp-m-burbuja"></div><div class="vp-m-flota">' + svgMascota() + '</div>';
     document.body.appendChild(nodo);
 
@@ -486,18 +493,70 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
     pos = { x: Math.min(1, Math.max(0, p.x)), y: Math.min(1, Math.max(0, p.y)) };
     pintar();
   }
-  function pintar() {
+  /* El robot se coloca con el alto del encabezado (--topbar-h) y el de la barra
+     de abajo (--nav-h), que la app mide DESPUES de dibujarse. Antes se pintaba
+     con medidas de respaldo (56 / 76) y, al llegar las buenas, saltaba de un
+     lado a otro al abrir la app. Ahora (16 dic 2026, lo pidio el usuario:
+     "aparece en un lado y luego se teletransporta a otro"):
+       · mientras no estan las dos medidas no se ve (clase vp-sincolocar);
+       · la primera vez que se coloca va SIN transicion, ya en su lugar;
+       · en el celular, la barra del navegador al deslizar cambia el alto de la
+         pantalla 60-120 px: ese cambio se ignora para que no se mueva solo. */
+  var colocado = false, tEspera = 0, ultX = null, ultY = null, altoBase = 0, anchoBase = 0;
+
+  function medidas() {
+    var cs = getComputedStyle(document.documentElement);
+    var t = parseFloat(cs.getPropertyValue('--topbar-h'));
+    var n = parseFloat(cs.getPropertyValue('--nav-h'));
+    if (!isFinite(t) || !isFinite(n)) return null;
+    return { top: t, nav: n };
+  }
+  function esperarMedidas() {
+    if (tEspera || colocado) return;
+    var t0 = Date.now();
+    (function vuelta() {
+      tEspera = requestAnimationFrame(function () {
+        tEspera = 0;
+        if (colocado || !nodo) return;
+        if (medidas()) { pintar(); return; }
+        if (Date.now() - t0 > 400) { pintar(true); return; }    /* respaldo: nunca invisible mucho rato */
+        vuelta();
+      });
+    })();
+  }
+  /** Alto estable: en el celular Safari y Chrome esconden su barra al deslizar
+      y cambian window.innerHeight. Si solo cambio eso, se usa el alto de antes. */
+  function altoEstable() {
+    var w = window.innerWidth, h = window.innerHeight;
+    if (!altoBase || w !== anchoBase || Math.abs(h - altoBase) >= 140) { anchoBase = w; altoBase = h; }
+    return altoBase;
+  }
+  function pintar(forzar) {
     if (!nodo) return;
+    var md = medidas();
+    if (!md) {
+      if (!forzar) { esperarMedidas(); return; }
+      md = { top: 56, nav: 76 };
+    }
     var m = 10;
     var w = nodo.offsetWidth || 46, h = nodo.offsetHeight || 52;
-    var navH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 76;
     var maxX = window.innerWidth - w - m;
-    var topeAlto = (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--topbar-h')) || 56) + m;
-    var maxY = window.innerHeight - h - navH - m;
-    var x = m + pos.x * Math.max(0, maxX - m);
-    var y = topeAlto + pos.y * Math.max(0, maxY - topeAlto);
-    nodo.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,0)';
+    var topeAlto = md.top + m;
+    var maxY = altoEstable() - h - md.nav - m;
+    var x = Math.round(m + pos.x * Math.max(0, maxX - m));
+    var y = Math.round(topeAlto + pos.y * Math.max(0, maxY - topeAlto));
     nodo.classList.toggle('vp-izquierda', pos.x < 0.5);
+    if (x === ultX && y === ultY) return;      /* ya esta ahi: ni se toca */
+    ultX = x; ultY = y;
+    nodo.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+    if (!colocado) {
+      colocado = true;
+      /* vp-sincolocar trae transition:none. Se obliga al navegador a tomar la
+         posicion AHORA (leer offsetWidth) y recien despues se quita la clase:
+         asi el robot aparece ya en su lugar y no viaja desde la esquina. */
+      void nodo.offsetWidth;
+      nodo.classList.remove('vp-sincolocar');
+    }
   }
 
   /* ---------- arrastrar ---------- */
@@ -523,6 +582,7 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
       var w = nodo.offsetWidth, h = nodo.offsetHeight, m = 10;
       var x = Math.min(window.innerWidth - w - m, Math.max(m, e.clientX - dx));
       var y = Math.min(window.innerHeight - h - m, Math.max(m, e.clientY - dy));
+      ultX = ultY = null;                       /* lo movio el dedo: pintar() vuelve a calcular */
       nodo.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,0)';
     });
 
@@ -546,8 +606,8 @@ html.vp-chat-abierto, body.vp-chat-abierto{ overflow:hidden !important; overscro
     nodo.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirChat(); }
     });
-    window.addEventListener('resize', pintar);
-    window.addEventListener('orientationchange', function () { setTimeout(pintar, 220); });
+    window.addEventListener('resize', function () { pintar(); });
+    window.addEventListener('orientationchange', function () { altoBase = 0; setTimeout(function () { pintar(); }, 220); });
   }
 
   /* ---------- gestos ---------- */
