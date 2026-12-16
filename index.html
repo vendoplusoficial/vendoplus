@@ -22469,7 +22469,14 @@ function mdConfigCelHTML(cfg){
     return tap ? `<button class="acc-row" onclick="${r.fn}">${ico}${txt}<span class="acc-chev">${icon('chevronRight')}</span></button>` : `<div class="acc-row md-ro">${ico}${txt}</div>`;
   };
   const ready = mdChecklist().every(x => x.ok || x.optional);
-  return G.map(([t, rs]) => `<div class="section-title">${t}</div><div class="acc-list">${rs.map(fila).join('')}</div>`).join('') +
+  /* Al final (lo pidió el usuario): pausar pedidos y desactivar */
+  const fin = cfg.active && puedeMenu ? `
+    <div class="section-title">Tu Tienda digital</div>
+    <div class="acc-list">
+      <div class="acc-row md-ro"><span class="acc-ico">${icon('whatsapp')}</span><span class="acc-txt"><span class="acc-label">Recibir pedidos</span><span class="acc-sub">Apágalo para pausar los pedidos sin quitar tu menú</span></span><label class="switch"><input type="checkbox" ${cfg.paused ? '' : 'checked'} onchange="mdSetPaused(!this.checked)"><span class="track"></span></label></div>
+    </div>
+    <button class="btn danger block" style="margin-top:14px;" onclick="mdDeactivate()">Desactivar Tienda digital</button>` : '';
+  return G.map(([t, rs]) => `<div class="section-title">${t}</div><div class="acc-list">${rs.map(fila).join('')}</div>`).join('') + fin +
     (!cfg.active && puedeMenu ? `
       <button class="btn md-green block vp-azul" style="margin-top:18px;" onclick="mdActivate()" ${ready ? '' : 'disabled'}>${icon('check')} Activar Tienda digital</button>
       ${ready ? '' : '<p class="md-hint">Completa lo marcado en rojo para poder activarla.</p>'}` : '');
