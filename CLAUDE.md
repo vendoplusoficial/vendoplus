@@ -1,5 +1,13 @@
 # Notas para Claude (VendoPlus)
 
+## CELULAR: PERFIL = AJUSTES (16 dic 2026, lo pidió el usuario; "ahorita solo celular")
+- En celular el círculo del usuario (`vpChipClick`) abre `account` (Ajustes) y arriba dice **"Perfil"** (`vpTopName`);
+  la pantalla también se titula "Perfil" y lleva el monito en círculo gris `#F1F3F5`, nunca la letra.
+- **Secciones (celular) ya NO lleva Ajustes, Horario del negocio ni Usuarios** (`navBtns`, `cel`): quedan Caja, Clientes,
+  Promociones, Graficas, (Apps), Comandas y Stripe al final.
+- Horario del negocio y Usuarios son renglones de "Mi negocio" en Perfil (`ajFilas`, solo `!ajEsPC()` y dueño).
+  PC y tablet no cambiaron (allá sigue la sección `profile` aparte).
+
 ## SE PROBÓ EL ESTILO UBER EATS Y SE REGRESÓ (16 dic 2026, lo último)
 - Se probó un estilo tipo Uber Eats (iconos de línea fina, buscadores y pastillas grises, botones negros) y un
   acomodo tipo POS en PC para Caja, Clientes, Historial y Horario. **El usuario pidió regresar el diseño a como

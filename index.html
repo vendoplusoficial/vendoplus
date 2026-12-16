@@ -8004,7 +8004,7 @@ html{ -webkit-text-size-adjust:100%; }
   :where(body:not([data-section="menu"])) .cartbar .cartbar-sep:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:#E8E9EF; }
   :where(body:not([data-section="menu"])) .cartbar .cartbar-go:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:999px; background:var(--vp-green,#16C15B); font-weight:800; box-shadow:none; }
   :where(body:not([data-section="menu"])) .profile-hero:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:22px !important; border:1px solid #E9ECF3; box-shadow:none !important; }
-  :where(body:not([data-section="menu"])) .profile-hero .profile-avatar:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:var(--ink,#16213E); }
+  :where(body:not([data-section="menu"])) .profile-hero .profile-avatar:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:#F1F3F5; color:#16213E; }
   :where(body:not([data-section="menu"])) .profile-hero .profile-biz:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:#F1F3F8 !important; }
   :where(body:not([data-section="menu"])) .profile-hero .profile-role:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:#F1F3F8 !important; }
   :where(body:not([data-section="menu"])) .eta-slider:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:16px; background:#F3F5FA; }
@@ -9996,6 +9996,7 @@ const VP_TOPNAMES = { sale:'Nueva venta', products:'Inventario', menu:'Tienda di
 function vpTopName(){
   const el = document.querySelector('.vp-topname'); if(!el) return;
   let t = VP_TOPNAMES[currentView];
+  if(currentView === 'account' && matchMedia('(max-width:699px)').matches) t = 'Perfil';
   if(!t){
     const h = document.querySelector('#view > h1.page-title, #view h1.page-title');
     t = h ? (h.textContent || '').trim() : '';
@@ -10022,6 +10023,8 @@ function vpRenderError(el, err){
 /* El círculo con tu nombre: mesero, cocinero y cajero ven su perfil */
 function vpChipClick(){
   if(window.VPComandas && VPComandas.esSolo && VPComandas.esSolo()){ VPComandas.perfil(); return; }
+  /* Celular: Perfil y Ajustes son la misma pantalla (16 dic, lo pidió el usuario) */
+  if(window.matchMedia && matchMedia('(max-width:699px)').matches){ goTo('account'); return; }
   goTo('profile');      /* el círculo del usuario abre su PERFIL; Ajustes va con la ruedita */
 }
 async function vpReparar(){
@@ -18628,6 +18631,10 @@ function ajFilas(){
   const soyDueno = isOwner();
   const f = [];
   if(soyDueno && ajEsPC()) f.push({ g:'Tu cuenta', k:'perfil', pane:true, fn:'openEditProfile', ico:'person', cls:'', label:'Mi perfil', sub:(me ? me.name : displayName()) || '' });
+  if(soyDueno && !ajEsPC()){
+    f.push({ g:'Mi negocio', k:'horario', fn:'openBusinessHours', ico:'clock', cls:'blue', label:'Horario del negocio', sub:bizHoursSub() });
+    f.push({ g:'Mi negocio', k:'usuarios', fn:'openUsersSheet', ico:'team', cls:'violet', label:'Usuarios', sub:'Tu equipo y sus permisos' });
+  }
   if(soyDueno) f.push({ g:'Mi negocio', k:'negocio', pane:true, fn:'openBusinessForm', ico:'store', cls:'gold', label:'Información de mi negocio', sub:biz.name ? biz.name + (biz.type ? ' · ' + biz.type : '') : 'Agrega el nombre y la dirección' });
   f.push({ g:'Preferencias', k:'cobro', pane:true, fn:'openPosSettings', ico:'card', cls:'green', label:'Cobro e IVA', sub:posSettingsSub() });
   f.push({ g:'Preferencias', k:'impresion', pane:true, fn:'openPrintSettings', ico:'print', cls:'green', label:'Impresión de tickets', sub:printSubtitle(), html:true });
@@ -18744,11 +18751,11 @@ function renderAccount(){
     </div>`;
   }
   return `
-    <h1 class="page-title">Mi cuenta</h1>
+    <h1 class="page-title">Perfil</h1>
     <p class="page-sub">${soyDueno ? 'Tus datos, tu negocio y la configuración de la app.' : 'Tu usuario y la configuración de la app.'}</p>
 
     <div class="profile-hero">
-      <div class="profile-avatar">${me ? userAvatar(me) : (u.photo ? `<img src="${u.photo}" alt="">` : initials())}</div>
+      <div class="profile-avatar">${(me ? userPhoto(me) : u.photo) ? `<img src="${me ? userPhoto(me) : u.photo}" alt="">` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.2" r="3.8"/><path d="M4.8 20.2c.9-3.6 3.8-5.6 7.2-5.6s6.3 2 7.2 5.6"/></svg>`}</div>
       <div class="profile-meta">
         <div class="profile-name">${escapeHtml(me ? me.name : displayName())}</div>
         <div class="profile-phone" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(me ? (me.role === 'dueno' ? accountContact(u) : (biz.name || APP_NAME)) : accountContact(u))}</div>
@@ -34871,10 +34878,8 @@ printTicket = function(venta){
     /* Celular: ya no hay ruedita abajo, Ajustes va al final de Secciones */
     if(cel){
       /* Las que ya están en la barra de abajo no se repiten en Secciones (15 dic, lo pidió el usuario) */
-      all = all.filter(function(b){ return ['sale','products','history','menu'].indexOf(b.dataset.view) < 0; });
-      /* Ajustes antes de Stripe: Stripe SIEMPRE al final (lo pidió el usuario) */
-      var aj = document.querySelector('.bottomnav .navbtn[data-view="account"]');
-      if(aj){ var si = all.findIndex(function(b){ return b.dataset.view === 'stripefin'; }); if(si < 0) all.push(aj); else all.splice(si, 0, aj); }
+      /* Ajustes, Usuarios y Horario van dentro de Perfil (16 dic, lo pidió el usuario) */
+      all = all.filter(function(b){ return ['sale','products','history','menu','usuarios','horario'].indexOf(b.dataset.view) < 0; });
     }
     return all;
   }
