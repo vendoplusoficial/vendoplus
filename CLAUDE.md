@@ -1,33 +1,20 @@
 # Notas para Claude (VendoPlus)
 
-## COLORES DE ANTES + PASTILLA ELEGIDA GRIS Y MÁS GRANDE (16 dic 2026, lo último; manda sobre "colores como Uber Eats")
-- El usuario pidió **regresar los colores que ya tenía** (azul en PC, azul marino y verde en celular, botones como
-  antes con su borde). Se regresaron (tokens y `vendo-premium.js`) y se quitaron de `vp-uber-css` los botones
-  negros, apagadores negros, botones grises de las esquinas y `.btn.white/.ghost` grises. **No los vuelvas a poner
-  negros.** Se quedan: iconos de línea fina (Phosphor regular), buscadores y pastillas grises sin borde, tarjetas de
-  producto sin borde, pestañas con rayita (en `--ink`) y el acomodo de POS en PC.
-- **La pastilla elegida NO va negra**: el mismo gris, **más grande** y en negritas (PC: 52px de alto, 16.5px,
-  fondo `#E8E8E8`; celular: letra 15.5px y más relleno).
+## SE PROBÓ EL ESTILO UBER EATS Y SE REGRESÓ (16 dic 2026, lo último)
+- Se probó un estilo tipo Uber Eats (iconos de línea fina, buscadores y pastillas grises, botones negros) y un
+  acomodo tipo POS en PC para Caja, Clientes, Historial y Horario. **El usuario pidió regresar el diseño a como
+  estaba antes**: se quitó todo eso (commits 2aeba54 y 77cb5e2 revertidos). No lo vuelvas a poner sin que lo pida.
 
-## ESTILO UBER EATS + PC CON ACOMODO DE POS (16 dic 2026, lo pidió el usuario con capturas de Uber Eats; manda sobre "regresar iconos y colores")
-- El usuario eligió (pregunta del 16 dic): **colores como Uber Eats** (blanco y negro; verde solo para Cobrar y lo
-  que salió bien; sin azul ni azul marino) e **iconos como Uber Eats**: Phosphor (MIT, `licencias/`) en peso
-  **regular** (línea fina); en la navegación la elegida va rellena (`ICONS_F`, `iconNav`).
-- Estilo en `<style id="vp-uber-css">` (último del `<head>`): buscadores en pastilla gris `#F3F3F3` sin borde,
-  pastillas grises sin borde (la elegida NEGRA con letra blanca, también las categorías de Nueva venta),
-  pestañas `.mdi-tabs` con raya negra abajo (ya no "solo más grande"), botones principales negros con esquinas
-  8px, `.btn.white/.ghost` grises sin borde, tarjetas de producto sin borde (foto gris redondeada y texto abajo),
-  líneas `#EEEEEE`, texto secundario `#5E5E5E`, apagadores negros, botones redondos grises.
-- **PC con acomodo de POS** (Square / Toast), en el mismo bloque, solo PC; celular no cambia de estructura:
-  · **Caja** (`cashPcHTML`): debajo de la tarjeta, 4 números del turno y en dos columnas "Movimientos de efectivo"
-    (tabla Movimiento | Hora | Monto, de `cashMovesList`) | "Debe haber en la caja" (desglose + Entrada, Salida,
-    Gasto, Corte parcial).
-  · **Clientes** (`custPcHTML`): un renglón con buscador, pestañas y "Nuevo cliente"; 4 números; tabla
-    Cliente | Teléfono | Última compra | Ha comprado | Saldo.
-  · **Historial** (`histPcHead`, `.hist-bar`): buscador y periodo en un renglón, 4 números del periodo y los
-    títulos de columna UNA vez (los renglones ya no repiten "Método de pago", "Tipo de servicio", "Cobró").
-  · **Horario**: cada día en un renglón (día | abre a cierra | apagador).
-- Siguen: sin sombras en tarjetas, listas con línea fina, Cobrar sin cajas dentro, letra más grande en PC (/1700).
+## APP MÁS PROFESIONAL: CAJAS Y LETRA (15 dic 2026, lo pidió el usuario: "se ve muy IA")
+- Se probaron iconos de Phosphor y quitar el azul / azul marino, y **el usuario pidió regresar los iconos y los
+  colores de antes**. No los vuelvas a cambiar sin que lo pida. Se quedó lo siguiente:
+- **Sin sombras en tarjetas y cajas** (`--elev-1/2`, `--shadow-card` transparentes; se borraron las sombras suaves y
+  los brillos de color debajo de botones). Solo flota con sombra lo que flota (avisos, menús, barra del carrito).
+  Listas de Inventario e Historial en celular = renglones con línea fina, sin recuadro. Cobrar: secciones separadas
+  por una línea, sin cajas dentro de la hoja. Cuadritos de números (`.mdi-today`) planos en gris `#F6F7F9`.
+  **Los botones conservan su borde** (el usuario rechazó botones grises sin borde el 13 dic).
+- **Letra:** se quitó el bloque que achicaba la letra en PC ("PC: diseño más compacto") y el PC va un poco más
+  grande: `--z = screen.width / 1700` (antes 1850; mínimo .6).
 
 ## FICHA DEL CLIENTE A PANTALLA COMPLETA (16 dic 2026, lo pidió el usuario: "ponla bonita y a pantalla completa, ordenada y que se entienda")
 - `openCustomer` ya no es la hojita centrada: abre con `sheetClass:'vp-cust'` y la hoja **llena la pantalla**
