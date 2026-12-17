@@ -1809,11 +1809,12 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   @media (prefers-reduced-motion: reduce){ .vz-fs.show, .vz-fs.hiding{ animation:none; } }
   body.vz-fs-open{ overflow:hidden; }
   .vz-fs-in{ max-width:760px; margin:0 auto; padding:max(14px, env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom)); }
+  @media (max-width:699px){ .vz-fs-in:has(> .vz-fs-top){ padding-top:0; } }
   .vz-fs-side, .vz-fs-total.vz-fs-total-pc{ display:none; }
   /* Celular: barra blanca fija arriba, "<" a la izquierda y el título EN MEDIO (16 dic 2026, lo pidió el usuario) */
   @media (max-width:699px){
     .vz-fs-in > .vz-fs-top{ position:sticky; top:0; z-index:5; background:#fff; flex-wrap:nowrap; justify-content:center; min-height:56px;
-      margin:calc(-1 * max(14px, env(safe-area-inset-top))) -18px 14px; padding:max(8px, env(safe-area-inset-top)) 56px 8px; }
+      margin:0 -18px 14px; padding:max(8px, calc(env(safe-area-inset-top, 0px) / var(--z,1))) 56px 8px; }
     .vz-fs-top .vz-fs-back{ position:absolute; left:8px; bottom:7px; width:42px; height:42px; border-radius:50%; background:none; color:#16213E; margin:0; }
     .vz-fs-top .vz-fs-back svg{ width:24px; height:24px; stroke-width:2.2; }
     .vz-fs-top > b{ flex:0 1 auto; font-size:18px; font-weight:700; text-align:center; }
@@ -3590,10 +3591,10 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     /* En celular la hoja ya trae su propio aire a los lados y se desliza
        completa (el encabezado se va con ella, como en el resto de la app):
        aqui no se vuelve a meter relleno. */
-    .modal-sheet.vp-cust{ --cfx-side:0px; }
+    .modal-sheet.vp-cust{ --cfx-side:0px; padding-top:0 !important; }
     /* Barra blanca fija: "<" a la izquierda y el nombre en medio (16 dic 2026, lo pidió el usuario) */
     .cfx-top{ position:sticky; top:0; z-index:6; justify-content:center; min-height:56px; background:#fff;
-      margin:calc(-1 * max(14px, env(safe-area-inset-top))) -20px 0; padding:max(8px, env(safe-area-inset-top)) 56px 8px; }
+      margin:0 -20px 0; padding:max(8px, calc(env(safe-area-inset-top, 0px) / var(--z,1))) 56px 8px; }
     .cfx-top .cfx-x{ position:absolute; left:8px; bottom:7px; width:42px; height:42px; border:0; border-radius:50%; background:none; color:#16213E; }
     .cfx-top .cfx-x svg{ width:24px; height:24px; stroke-width:2.2; }
     .cfx-top .cfx-av{ display:none; }
@@ -6755,24 +6756,15 @@ html.vp-ob-foto .app::after{ display:none !important; }
   /* El robot no se encima en la pantalla de Secciones */
   body:has(#vpAppsPop:not([hidden])) #vp-mascota{ display:none !important; }
 
-  /* ---- Barra blanca fija: "<" a la izquierda y el nombre EN MEDIO (16 dic 2026, lo pidió el usuario,
-     como Configuración de Facebook). En las secciones con "<" se quitan VendoPlus, la campana y el usuario
-     (siguen en Nueva venta). La barra ya es sticky. ---- */
-  .topbar:has(.vp-back:not([hidden])) .vp-wordmark,
-  .topbar:has(.vp-back:not([hidden])) .vp-topsep,
-  .topbar:has(.vp-back:not([hidden])) .topbar-right{ display:none !important; }
-  .topbar:has(.vp-back:not([hidden])) .brand{ position:relative; justify-content:center; min-height:44px; }
-  .topbar:has(.vp-back:not([hidden])) .vp-back{ position:absolute; left:-8px; top:50%; margin:-21px 0 0; width:42px; height:42px;
-    border:0; background:none; color:#16213E; }
-  .topbar:has(.vp-back:not([hidden])) .vp-back svg{ width:24px; height:24px; stroke-width:2.2; }
-  .topbar .vp-back + .vp-topname{ font-size:18px; padding:0 40px; text-align:center; }
-
-  /* Lo mismo en las hojas a pantalla completa (subsecciones): el encabezado lo arregla vpHbar()
-     (script vp-dock): "<" (su botón de cerrar o de regresar) | título en medio | lo demás a la derecha */
+  /* Subsecciones (hojas a pantalla completa): barra blanca fija, "<" a la izquierda y el título EN MEDIO.
+     El encabezado lo arregla vpHbar() (script vp-dock). La hoja va SIN relleno arriba y la barra pega en 0:
+     con relleno arriba, Safari pega lo "sticky" debajo del relleno y por encima se veía pasar lo de atrás.
+     El alto de la hora se divide entre el zoom (dentro del zoom env() se encoge). */
+  .modal-sheet:not(.modal-card):not(.vp-media):has(> .sheet-header.vp-hbar){ padding-top:0 !important; }
   .modal-sheet .sheet-header.vp-hbar{ position:sticky; top:0; z-index:6; display:grid !important; flex-direction:row !important;
     grid-template-columns:44px minmax(0,1fr) 44px; align-items:center !important; gap:4px !important; min-height:56px;
-    margin:calc(-1 * max(14px, env(safe-area-inset-top))) -20px 14px !important;
-    padding:max(8px, env(safe-area-inset-top)) 12px 8px !important; background:#fff; }
+    margin:0 -20px 14px !important;
+    padding:max(8px, calc(env(safe-area-inset-top, 0px) / var(--z,1))) 12px 8px !important; background:#fff; }
   .modal-sheet .sheet-header.vp-hbar > .vp-hb-back{ grid-column:1; order:0; width:42px !important; height:42px !important; margin:0 !important;
     border:0 !important; border-radius:50% !important; background:none !important; box-shadow:none !important; color:#16213E !important;
     display:flex !important; align-items:center; justify-content:center; padding:0; position:static !important; }

@@ -1,8 +1,11 @@
 # Notas para Claude (VendoPlus)
 
-## CELULAR: BARRA BLANCA FIJA CON "<" Y EL NOMBRE EN MEDIO (16 dic 2026, lo pidió el usuario con captura de Facebook) — manda sobre "El botón < se desplaza con la pantalla"
-- **Secciones con "<"** (todas menos Nueva venta): la `.topbar` (ya sticky) queda "<" a la izquierda y el nombre EN MEDIO;
-  se esconden VendoPlus, la rayita, la campana y el usuario (siguen en Nueva venta). CSS en `vp-dock-css` (`.topbar:has(.vp-back:not([hidden]))`).
+## CELULAR: BARRA BLANCA FIJA CON "<" Y EL NOMBRE EN MEDIO, SOLO EN SUBSECCIONES (16-17 dic 2026, lo pidió el usuario con captura de Facebook)
+- **Las secciones (Clientes, Caja, Perfil…) van COMO ANTES** (17 dic, lo pidió el usuario): "VendoPlus | < Nombre", campana y usuario.
+  Se borró el bloque `.topbar:has(.vp-back…)` que las centraba. La barra fija es SOLO para subsecciones y pantallas aparte.
+- **iPhone, arriba se veía lo de atrás**: la hoja tenía relleno arriba y Safari pega lo `sticky` DEBAJO del relleno del que se
+  desliza. Ahora la hoja con barra (`:has(> .sheet-header.vp-hbar)`, `.vp-cust`, `.vz-fs-in`) va con `padding-top:0`, la barra sin
+  margen negativo, pegada en 0, y su relleno de arriba es `calc(env(safe-area-inset-top) / var(--z))` (dentro del zoom env() se encoge).
 - **Hojas a pantalla completa** (subsecciones: Cobro e IVA, Configuración de la Tienda digital, Tipo de servicio, producto, promoción…):
   `vpHbar()` (script `vp-dock`, MutationObserver en `#modal-layer`, solo ≤699px) arregla su `.sheet-header`: le pone `.vp-hbar`
   (sticky arriba, blanca), usa su `.sheet-back` o su `.sheet-close` como "<" (la X se cambia por `chevronLeft`, hace lo mismo
