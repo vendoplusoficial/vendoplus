@@ -18681,9 +18681,9 @@ function ajFilas(){
   if(soyDueno && ajEsPC()) f.push({ g:'Tu cuenta', k:'perfil', pane:true, fn:'openEditProfile', ico:'person', cls:'', label:'Mi perfil', sub:(me ? me.name : displayName()) || '' });
   if(soyDueno && !ajEsPC()){
     f.push({ g:'Mi negocio', k:'horario', fn:'openBusinessHours', ico:'clock', cls:'blue', label:'Horario del negocio', sub:bizHoursSub() });
-    f.push({ g:'Mi negocio', k:'usuarios', fn:'openUsersSheet', ico:'team', cls:'violet', label:'Usuarios', sub:'Tu equipo y sus permisos' });
   }
   if(soyDueno) f.push({ g:'Mi negocio', k:'negocio', pane:true, fn:'openBusinessForm', ico:'store', cls:'gold', label:'Información de mi negocio', sub:biz.name ? biz.name + (biz.type ? ' · ' + biz.type : '') : 'Agrega el nombre y la dirección' });
+  f.push({ g:'Preferencias', k:'caja', pane:true, fn:'openCajaSettings', ico:'cashbox', cls:'green', label:'Caja y corte', sub:cajaSub() });
   f.push({ g:'Preferencias', k:'cobro', pane:true, fn:'openPosSettings', ico:'card', cls:'green', label:'Cobro e IVA', sub:posSettingsSub() });
   f.push({ g:'Preferencias', k:'impresion', pane:true, fn:'openPrintSettings', ico:'print', cls:'green', label:'Impresión de tickets', sub:printSubtitle(), html:true });
   f.push({ g:'Preferencias', k:'lector', pane:true, fn:'openScannerSettings', ico:'barcode', cls:'blue', label:'Lector de códigos', sub:scannerSub() });
@@ -23885,7 +23885,8 @@ const MDI_REJECT_REASONS = ['Se acabó un producto', 'Estamos cerrados', 'No lle
 
 const MDI = {
   all(){ try{ const l = JSON.parse(localStorage.getItem(MDI_KEY) || '[]'); return Array.isArray(l) ? l : []; }catch(e){ return []; } },
-  save(list){ try{ localStorage.setItem(MDI_KEY, JSON.stringify(list.slice(-400))); }catch(e){ toast('No se pudo guardar el pedido', { variant:'toast-danger', icon:icon('alert') }); } },
+  save(list){ const auto = mdiAutoAcepta(list); try{ localStorage.setItem(MDI_KEY, JSON.stringify(list.slice(-400))); }catch(e){ toast('No se pudo guardar el pedido', { variant:'toast-danger', icon:icon('alert') }); }
+    if(auto.length) setTimeout(() => auto.forEach(id => { try{ const oc = MDI.get(id); if(oc){ mpArm(oc, true); stArm(oc, true); } }catch(e){} }), 0); },
   get(id){ return MDI.all().find(o => o.id === id) || null; },
   update(id, fn){
     const list = MDI.all();
@@ -23900,6 +23901,23 @@ const MDI = {
     return o;
   }
 };
+/* Sin paso de "Aceptar" (18 dic 2026, lo pidió el usuario): todo pedido que llega entra directo a
+   "Por cobrar". Se hace al guardar, así sirve para los que bajan de la nube, de otro aparato o de
+   pedidos viejos que se quedaron en "nuevo". Con tarjeta se fija el total en el servidor igual que
+   antes al aceptar (mpArm / stArm, en MDI.save). */
+function mdiAutoAcepta(list){
+  const ids = [], ahora = new Date().toISOString();
+  (list || []).forEach(o => { if(o && o.status === 'nuevo'){ o.status = 'confirmado'; delete o.pendingNext; delete o.notifiedAt; o.decidedAt = o.decidedAt || ahora; o.updatedAt = ahora; ids.push(o.id); } });
+  return ids;
+}
+/* Para avisar en los otros aparatos: ya no hay "nuevo" (entra directo a Por cobrar), así que cuenta
+   como recién llegado el que está por cobrar y entró hace menos de 10 minutos. */
+function mdiRecienLlego(o){
+  if(!o) return false;
+  if(o.status === 'nuevo') return true;
+  if(o.status !== 'confirmado' || mdiIsPaid(o) || o.saleId) return false;
+  const t = Date.parse(o.decidedAt || o.createdAt || ''); return isFinite(t) && Date.now() - t < 600000;
+}
 /* Cuándo se tocó por última vez un pedido (0 si nunca se supo). */
 function mdiStamp(o){
   if(!o) return 0;
@@ -24134,11 +24152,11 @@ function mdiSectionHTML(){
   /* Pedidos entrantes: solo los que siguen en curso (nuevos y aceptados por cobrar).
      Al aceptarlo se queda aquí y su etiqueta cambia de "Nuevo" a "Por cobrar". */
   const activos = all.filter(o => { const id = mdiStage(o).id; return id === 'nuevo' || id === 'pendiente'; });
-  const nuevos = activos.filter(o => mdiStage(o).id === 'nuevo').length;
+  const nuevos = activos.length;
   const deHoy = all.filter(o => isSameDay(new Date(o.receivedAt || o.createdAt), new Date()));
   if(!activos.length) mdiEmptyFitSoon();
   return `
-    <div class="section-title mdi-title" id="mdiSection"><span>Pedidos entrantes</span>${nuevos ? `<span class="mdi-count">${nuevos} nuevo${nuevos === 1 ? '' : 's'}</span>` : ''}
+    <div class="section-title mdi-title" id="mdiSection"><span>Pedidos entrantes</span>${nuevos ? `<span class="mdi-count">${nuevos} por cobrar</span>` : ''}
       <button type="button" class="mdi-todos-btn" onclick="mdiOpenToday()">Todos <span>${deHoy.length}</span></button></div>
     ${typeof mdiCloudStatusHTML === 'function' ? mdiCloudStatusHTML() : ''}
     ${activos.length ? `<div class="mdi-list">${activos.map(o => mdiCardSimpleHTML(o, false)).join('')}</div>` : `
@@ -26439,7 +26457,7 @@ function mdiWatch(){
     let antes = [], ahora = [];
     try{ antes = JSON.parse(e.oldValue || '[]'); }catch(x){}
     try{ ahora = JSON.parse(e.newValue || '[]'); }catch(x){}
-    const nuevos = ahora.filter(o => o.status === 'nuevo' && !antes.some(a => a.id === o.id));
+    const nuevos = ahora.filter(o => mdiRecienLlego(o) && !antes.some(a => a.id === o.id));
     mdiAnnounce(nuevos);
   });
 }
@@ -28072,7 +28090,41 @@ function cashIsStale(sess, now){
   return true;
 }
 /** ¿Se puede vender ahorita? (hay caja abierta y es la de hoy) */
-function cashReadyForSale(){ const s = cashCurrent(); return !!s && !cashIsStale(s); }
+function cashReadyForSale(){ if(cajaApagada()) return true; const s = cashCurrent(); return !!s && !cashIsStale(s); }
+/* Caja y corte se puede quitar en Ajustes / Perfil (18 dic 2026, lo pidió el usuario): sin caja se vende
+   sin abrirla, no sale el aviso de corte pendiente y "Caja" no aparece en Secciones. Se guarda en
+   la configuración de cobro del negocio (posCfg().cajaOff), que se sube a la nube. */
+function cajaApagada(){ try{ return posCfg().cajaOff === true; }catch(e){ return false; } }
+function cajaSub(){ return cajaApagada() ? 'Desactivada · vendes sin abrir caja' : 'Activada · abres caja y haces corte'; }
+function openCajaSettings(){
+  const on = !cajaApagada();
+  const dis = isOwner() ? '' : 'disabled';
+  openModal(`
+    <div class="sheet-header">
+      <h2>Caja y corte</h2>
+      <button class="sheet-close" onclick="closeModal(); render();">${icon('close')}</button>
+    </div>
+    ${isOwner() ? '' : `<div class="alert-card" style="margin-bottom:14px;"><span class="alert-ico">${icon('key')}</span><span class="alert-txt"><span class="alert-title">Solo puedes consultar</span><span class="alert-sub">Esto lo cambia el Dueño.</span></span></div>`}
+    <div class="qe-card">
+      <div class="toggle-row">
+        <span class="acc-ico green">${icon('cashbox')}</span>
+        <span class="acc-txt"><span class="acc-label">Usar caja</span><span class="acc-sub">Abrir la caja con un fondo antes de vender y hacer el corte al cerrar.</span></span>
+        <label class="switch"><input type="checkbox" ${on ? 'checked' : ''} ${dis} onchange="setCajaOn(this.checked)"><span class="track"></span></label>
+      </div>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn ghost block" onclick="closeModal(); render();">Listo</button>
+    </div>
+  `, { dismissible:true });
+}
+function setCajaOn(on){
+  if(!requireOwner('Solo el Dueño puede quitar o poner la caja')) return;
+  const c = posCfg(); c.cajaOff = !on; savePosCfg(c);
+  vibrate(8);
+  openCajaSettings();
+  toast(on ? 'Caja activada' : 'Caja desactivada', { icon:icon('check'), variant:'toast-success',
+    subtitle: on ? 'Para vender abre la caja del día' : 'Ya puedes vender sin abrir caja' });
+}
 /** "de hoy", "de ayer" o "del sábado 26 de septiembre" */
 function cashDayName(iso){
   const d = new Date(iso), now = new Date();
@@ -30503,7 +30555,7 @@ function cashLockedBodyHTML(o){
 }
 /* Caja de un día anterior sin cerrar: ocupa el lugar de los productos desde que entras */
 function cashStalePanelHTML(){
-  if(!DB.getProducts().length) return '';
+  if(cajaApagada() || !DB.getProducts().length) return '';
   const s = cashCurrent();
   if(!s || !cashIsStale(s)) return '';
   const puede = can('manejarCaja');
@@ -32971,7 +33023,7 @@ const MdiCloud = {
       remote.forEach(r => {
         if(!r || !r.id || gone.indexOf(r.id) >= 0) return;
         const l = byId[r.id];
-        if(!l){ list.push(r); byId[r.id] = r; changed = true; if(r.status === 'nuevo') nuevos.push(r); }
+        if(!l){ list.push(r); byId[r.id] = r; changed = true; if(mdiRecienLlego(r)) nuevos.push(r); }
         else if(mdiRank(r) > mdiRank(l) || (mdiRank(r) === mdiRank(l) && mdiStamp(r) > mdiStamp(l))){
           /* Gana el que va más adelante y, si van parejos, el que se tocó
              al último: así también viajan los cambios que no cambian de
@@ -34985,7 +35037,8 @@ printTicket = function(venta){
     all = all.filter(function(b){
       if(b.classList.contains('nav-dueno') && !dueno) return false;
       return b.dataset.view !== 'account' && !b.classList.contains('vp-more') && !b.classList.contains('vp-fb')
-        && (cel ? enCel(b) : getComputedStyle(b).display !== 'none');
+        && (cel ? enCel(b) : getComputedStyle(b).display !== 'none')
+        && !(b.dataset.view === 'cash' && typeof cajaApagada === 'function' && cajaApagada());
     });
     /* Mismo orden por prioridad en PC y celular (Comandas y Stripe al final) */
     var ORDEN = ['sale','cash','products','history','menu','customers','promos','stats','usuarios','horario','apps','comandas','stripefin'];
@@ -34995,7 +35048,10 @@ printTicket = function(venta){
     if(cel){
       /* Las que ya están en la barra de abajo no se repiten en Secciones (15 dic, lo pidió el usuario) */
       /* Ajustes, Usuarios y Horario van dentro de Perfil (16 dic, lo pidió el usuario) */
-      all = all.filter(function(b){ return ['sale','products','history','menu','usuarios','horario'].indexOf(b.dataset.view) < 0; });
+      /* Comandas se quitó y en su lugar va Usuarios, antes de Stripe (18 dic, lo pidió el usuario) */
+      all = all.filter(function(b){ return ['sale','products','history','menu','horario','comandas'].indexOf(b.dataset.view) < 0 && !b.classList.contains('cm-nav'); });
+      var iu = -1; all.forEach(function(b, i){ if(b.dataset.view === 'usuarios') iu = i; });
+      if(iu >= 0){ var u = all.splice(iu, 1)[0], ist = -1; all.forEach(function(b, i){ if(b.dataset.view === 'stripefin') ist = i; }); if(ist >= 0) all.splice(ist, 0, u); else all.push(u); }
     }
     return all;
   }
@@ -35144,12 +35200,13 @@ printTicket = function(venta){
     var out = [];
     try{
       var c = mdiCounts();
-      if(c.nuevo) out.push({ ico:'tienda', cls:'blue', t:plural(c.nuevo, 'pedido nuevo', 'pedidos nuevos'),
-        s:'En tu Tienda digital, por aceptar', ir:function(){ goTo('menu'); } });
+      var pc = c.nuevo + c.pendiente;
+      if(pc) out.push({ ico:'tienda', cls:'blue', t:plural(pc, 'pedido por cobrar', 'pedidos por cobrar'),
+        s:'En tu Tienda digital', ir:function(){ goTo('menu'); } });
     }catch(e){}
     try{
       var cs = cashCurrent();
-      if(cs && cashIsStale(cs)) out.push({ ico:'cashbox', cls:'warn', t:'Corte de caja pendiente',
+      if(cs && cashIsStale(cs) && !cajaApagada()) out.push({ ico:'cashbox', cls:'warn', t:'Corte de caja pendiente',
         s:'Haz el corte para poder vender hoy', ir:function(){ goTo('cash'); } });
     }catch(e){}
     try{

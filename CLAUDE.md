@@ -1,5 +1,16 @@
 # Notas para Claude (VendoPlus)
 
+## SIN "ACEPTAR" EN LA TIENDA DIGITAL + CAJA OPCIONAL + USUARIOS EN LUGAR DE COMANDAS (18 dic 2026, lo pidió el usuario)
+- **Los pedidos de la Tienda digital entran DIRECTO a "Por cobrar"** (ya no hay "Por aceptar"): `mdiAutoAcepta(list)` corre
+  dentro de `MDI.save` y pasa todo `status:'nuevo'` a `'confirmado'` (+ `mpArm`/`stArm` como al aceptar). Así aplica a los que
+  bajan de la nube, de otro aparato y a los viejos. Los otros aparatos avisan con `mdiRecienLlego` (por cobrar y de hace < 10 min).
+  La lista dice "N por cobrar" y la campana "pedidos por cobrar". `mdiConfirm` y la pantalla del pedido "nuevo" ya no se usan.
+  Ojo: sin el paso de aceptar ya no se pide el costo de envío ni el tiempo; si el envío no viene de la configuración, se cobra sin envío.
+- **Caja y corte se puede quitar** (Ajustes / Perfil → Preferencias → "Caja y corte", `openCajaSettings`, `setCajaOn`, solo el Dueño):
+  `posCfg().cajaOff`. Apagada = `cashReadyForSale()` siempre true (se vende sin abrir caja), sin aviso de corte pendiente
+  (`cashStalePanelHTML`, campana) y "Caja" no sale en Secciones (`navBtns`). PC y celular.
+- **Celular, Secciones: Comandas se quitó y en su lugar va Usuarios** (antes de Stripe). Usuarios ya no está en Perfil. PC no cambió.
+
 ## CELULAR: BARRA BLANCA FIJA CON "<" Y EL NOMBRE EN MEDIO, SOLO EN SUBSECCIONES (16-17 dic 2026, lo pidió el usuario con captura de Facebook)
 - **Las secciones (Clientes, Caja, Perfil…) van COMO ANTES** (17 dic, lo pidió el usuario): "VendoPlus | < Nombre", campana y usuario.
   Se borró el bloque `.topbar:has(.vp-back…)` que las centraba. La barra fija es SOLO para subsecciones y pantallas aparte.
@@ -33,7 +44,7 @@
   la pantalla también se titula "Perfil" y lleva el monito en círculo gris `#F1F3F5`, nunca la letra.
 - **Secciones (celular) ya NO lleva Ajustes, Horario del negocio ni Usuarios** (`navBtns`, `cel`): quedan Caja, Clientes,
   Promociones, Graficas, (Apps), Comandas y Stripe al final.
-- Horario del negocio y Usuarios son renglones de "Mi negocio" en Perfil (`ajFilas`, solo `!ajEsPC()` y dueño).
+- Horario del negocio es renglón de "Mi negocio" en Perfil (`ajFilas`, solo `!ajEsPC()` y dueño). Usuarios volvió a Secciones el 18 dic.
   PC y tablet no cambiaron (allá sigue la sección `profile` aparte).
 
 ## SE PROBÓ EL ESTILO UBER EATS Y SE REGRESÓ (16 dic 2026, lo último)
