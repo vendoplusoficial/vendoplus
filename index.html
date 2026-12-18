@@ -88,19 +88,10 @@ window.VP_IMGS = [
   'img/promo-stripe-v.webp?v=2',
   'img/stripe-conectar.webp?v=3',
   'img/stripe-menu.webp?v=1',
-  'img/vacio-caja.webp?v=3',
   'img/vacio-mesero.webp?v=2',
   'img/vacio-cocina.webp?v=2',
   'img/stripe-saldo.webp?v=1',
   'img/stripe-nfc.webp?v=1',
-  'img/comandas-caja-cel.webp?v=2',
-  'img/comandas-caja-pc.webp?v=3',
-  'img/comandas-cocina-cel.webp?v=2',
-  'img/comandas-cocina-pc.webp?v=3',
-  'img/comandas-mesero-cel.webp?v=2',
-  'img/comandas-mesero-pc.webp?v=3',
-  'img/promo-comandas-h.webp?v=1',
-  'img/promo-comandas-v.webp?v=1',
   'img/premium-corona.webp?v=1',
   'img/premium-corona-icono.webp?v=1',
   'img/premium-menu.webp?v=2',
@@ -5768,8 +5759,94 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<script src="vendo-mesas.js?v=16"></script>
-<link rel="stylesheet" href="vendo-comandas.css?v=66">
+<script src="vendo-mesas.js?v=17"></script>
+<style id="vp-usuarios-css">
+/* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
+.cm-back{ display:inline-flex; align-items:center; gap:4px; border:none; background:none; color:var(--ink-soft); font-weight:700; font-size:13px; padding:2px 0 4px; margin:0 0 2px -4px; font-family:inherit; cursor:pointer; }
+.cm-back svg{ width:16px; height:16px; }
+.cm-promo{ --r:16/9; width:min(100%, calc(var(--cm-h, 2000px) * 16 / 9)); margin:14px auto 0; border:1px solid var(--border); border-radius:16px; background:var(--surface, #fff); overflow:hidden; }
+.cm-promo-img{ display:block; width:100%; padding:0; border:0; background:#FBF4EA; cursor:pointer; line-height:0; -webkit-tap-highlight-color:transparent; }
+.cm-promo-img picture, .cm-promo-img img{ display:block; width:100%; }
+.cm-promo-img img{ height:auto; aspect-ratio:16/9; object-fit:cover; -webkit-user-select:none; user-select:none; }
+.cm-promo-foot{ display:flex; align-items:center; gap:16px; padding:14px 18px; }
+.cm-promo-txt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.cm-promo-txt b{ font-size:16px; font-weight:800; color:var(--ink); }
+.cm-promo-txt small{ font-size:13px; font-weight:600; color:var(--ink-soft); line-height:1.4; }
+.cm-promo-btn{ flex:none; height:46px !important; padding:0 24px !important; border-radius:var(--radius-btn) !important; font-size:15px !important; white-space:nowrap; }
+@media (max-width:699px){
+  h1.page-title.cm-promo-title{ display:none; }
+  .cm-promo{ width:min(100%, calc(var(--cm-h, 2000px) * 2 / 3)); margin-top:4px; border:0; border-radius:16px; background:transparent; }
+  .cm-promo-img{ border-radius:16px; overflow:hidden; }
+  .cm-promo-img img{ aspect-ratio:2/3; object-fit:contain; }
+  .cm-promo-txt{ display:none; }
+  .cm-promo-foot{ padding:12px 0 0; }
+  .cm-promo-btn{ width:100%; height:50px !important; font-size:16px !important; }
+}
+#view:has(> .cm-promo){ padding-bottom:0 !important; }
+#view.view-enter > section.cm-promo.cm-fit, #view.view-enter > h1.page-title.cm-promo-title{ animation:cmFadeIn .22s ease both !important; }
+section.cm-promo.cm-fit:not(.cm-fit-ok){ visibility:hidden; }
+.cm-promo{ position:relative; }
+.cm-promo-x{ position:absolute; top:10px; right:10px; z-index:2; width:38px; height:38px; border:0; border-radius:50%; padding:0; cursor:pointer;
+  background:rgba(255,255,255,.92); color:#111827; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,.18); -webkit-tap-highlight-color:transparent; }
+.cm-promo-x svg{ width:17px; height:17px; }
+.cm-promo-x:active{ transform:scale(.92); }
+.cmf{ position:fixed; inset:0; z-index:455; display:flex; flex-direction:column; background:#F8F9FB; opacity:0; transform:translateY(10px);
+  transition:opacity .18s ease, transform .22s cubic-bezier(.22,1,.36,1); }
+.cmf.on{ opacity:1; transform:none; }
+body.cmf-abierta{ overflow:hidden; }
+.cmf-top{ flex:none; background:#fff; border-bottom:1px solid #E2E5E9; padding:calc(10px + env(safe-area-inset-top,0px)) 16px 12px; }
+.cmf-top-in{ display:flex; align-items:center; gap:12px; max-width:640px; margin:0 auto; }
+.cmf-top .cm-back{ margin:0 !important; flex:none; }
+.cmf-top-t{ min-width:0; }
+.cmf-top-t h1{ margin:0; font-size:18px; font-weight:800; color:var(--ink,#111827); letter-spacing:-.2px; line-height:1.2; }
+.cmf-top-t p{ margin:2px 0 0; font-size:13px; font-weight:500; color:#9CA3AF; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cmf-scroll{ flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
+.cmf-in{ max-width:640px; margin:0 auto; padding:18px 16px 28px; }
+.cmf-foot{ flex:none; background:#fff; border-top:1px solid #E2E5E9; padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px)); }
+.cmf-foot-in{ display:flex; gap:10px; max-width:640px; margin:0 auto; }
+.cmf-foot-in .btn{ flex:1; height:48px; border-radius:12px; font-size:15px; }
+.cmf-foot-in .btn.primary{ flex:1.6; }
+.cmf-card{ background:#fff; border:1px solid #E2E5E9; border-radius:12px; overflow:hidden; }
+.cmf-row{ display:flex; align-items:center; gap:12px; width:100%; box-sizing:border-box; min-height:60px; padding:10px 14px; border:0; background:#fff; color:inherit; font:inherit; text-align:left; }
+.cmf-list .cmf-row + .cmf-row{ border-top:1px solid #F1F3F5; }
+button.cmf-row{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
+button.cmf-row:hover{ background:#F8F9FB; }
+.cmf-av{ flex:none; width:38px; height:38px; border-radius:50%; background:#F1F3F5; color:#272B33; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; overflow:hidden; }
+.cmf-av img{ width:100%; height:100%; object-fit:cover; }
+.cmf-av svg{ width:18px; height:18px; }
+.cmf-av-new{ background:#F1F3F5; color:#111827; }
+.cmf-row-t{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.cmf-row-t b{ font-size:15px; font-weight:700; color:var(--ink,#111827); }
+.cmf-row-t small{ font-size:12.5px; font-weight:500; color:#9CA3AF; line-height:1.35; }
+.cmf-chev{ flex:none; display:flex; color:#9CA3AF; } .cmf-chev svg{ width:18px; height:18px; }
+.cmf-tag{ flex:none; font-size:11.5px; font-weight:700; color:#8A6400; background:#FFF4DD; border-radius:6px; padding:4px 8px; }
+.cmf-add{ flex:none; height:34px; padding:0 14px; border:1px solid #E2E5E9; border-radius:8px; background:#fff; color:var(--ink,#111827); font:700 13.5px var(--sans, inherit); cursor:pointer; }
+.cmf-add:hover{ border-color:#272B33; color:#111827; background:#F1F3F5; }
+.cmf-add:active{ transform:scale(.97); }
+.cmf-sec{ display:flex; align-items:center; justify-content:space-between; margin:22px 2px 8px; font-size:12px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:#9CA3AF; }
+.cmf-sec em{ font-style:normal; font-weight:700; letter-spacing:0; text-transform:none; color:#9CA3AF; }
+.cmf-search{ display:flex; align-items:center; gap:8px; height:42px; padding:0 12px; margin:0 0 10px; border:1px solid #E2E5E9; border-radius:10px; background:#fff; color:#9CA3AF; }
+.cmf-search svg{ width:17px; height:17px; flex:none; }
+.cmf-search input{ flex:1; min-width:0; border:0; outline:none; background:transparent; font:500 15px var(--sans, inherit); color:var(--ink,#111827); }
+.cmf-empty{ padding:22px 16px; text-align:center; font-size:13.5px; font-weight:500; color:#9CA3AF; background:#fff; border:1px dashed #E2E5E9; border-radius:12px; }
+.cmf-perm{ cursor:pointer; align-items:center; }
+.cmf-perm .cmf-row-t b{ font-weight:600; }
+@media (min-width:700px){ .cmf-in{ padding-top:26px; } .cmf-top{ padding-left:24px; padding-right:24px; } }
+@media (min-width:1100px), (min-width:900px) and (pointer:fine){
+  .cmf-top-in, .cmf-in, .cmf-foot-in{ zoom:var(--z,1); }
+  .cmf-top{ padding-top:14px; padding-bottom:14px; }
+  .cmf:has(.usd-form) .cmf-top-in, .cmf:has(.usd-form) .cmf-in, .cmf:has(.usd-form) .cmf-foot-in{ max-width:1040px; }
+  .cmf .usd-form{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:28px; align-items:start; }
+  .cmf .usd-form > *{ grid-column:2; min-width:0; }
+  .cmf .usd-form > :nth-child(1){ grid-column:1; grid-row:1; }
+  .cmf .usd-form > :nth-child(2){ grid-column:1; grid-row:2 / span 4; }
+  .cmf .usd-form > :nth-child(3){ grid-row:1; margin-top:2px; }
+  .cmf-foot-in{ justify-content:flex-end; }
+  .cmf-foot-in .btn, .cmf-foot-in .btn.primary{ flex:0 0 auto; min-width:150px; padding:0 22px; height:46px; border-radius:10px; box-shadow:none; }
+  .cmf-foot-in .btn.primary{ min-width:200px; }
+}
+@keyframes cmFadeIn{ from{ opacity:0; } to{ opacity:1; } }
+</style>
 <style>
 .vp-err-card{ max-width:420px; margin:40px auto; padding:22px 20px; border:1px solid var(--border,#E2E5E9); border-radius:12px; background:#fff; display:flex; flex-direction:column; gap:10px; text-align:center; }
 .vp-err-card b{ font-size:17px; color:var(--ink,#111827); }
@@ -5779,7 +5856,156 @@ div.stf-row{ cursor:default; }
 .vp-err-bar span{ flex:1; }
 .vp-err-bar button{ border:none; border-radius:10px; padding:8px 12px; background:var(--c-graphite); color:#fff; font:600 13px system-ui, sans-serif; }
 </style>
-<script src="vendo-comandas.js?v=81b"></script>
+<script id="vp-portadas">
+/* Portadas de Premium (Tienda digital y Stripe sin Premium). Antes vivían en
+   vendo-comandas.js; Comandas se borró el 18 dic 2026 y esto se quedó aquí. */
+window.VPPortada = (function () {
+  /* Portadas de funciones Premium (misma pantalla para todas) */
+  const PORTADAS = {
+    menu: { nombre:'Tienda digital', abrir:'menu', h:'img/promo-menu-h.webp?v=2', v:'img/promo-menu-v.webp?v=2',
+      alt:'VendoPlus Premium: tu menú en internet, recibe pedidos desde ahí',
+      titulo:'La Tienda digital viene incluido en Premium', sub:'Tus clientes ven tu menú y te mandan su pedido.' },
+    stripe: { nombre:'Stripe', abrir:null, h:'img/promo-stripe-h.webp?v=2', v:'img/promo-stripe-v.webp?v=2',
+      alt:'VendoPlus Premium: cobra sin contacto con NFC y deja que tus clientes paguen con tarjeta en el menú digital',
+      titulo:'Los cobros con Stripe vienen en Premium', sub:'Cobra con NFC y recibe pagos con tarjeta en tu menú digital.' }
+  };
+  function promoHTML(o) {
+    o = o || PORTADAS.menu;
+    const arg = o.abrir ? `'${o.abrir}'` : 'null';
+    const go = `window.VPPremium && VPPremium.abrir ? VPPremium.abrir(${arg}) : toast('Esta función es de Premium')`;
+    const x = o.cerrar ? `<button type="button" class="cm-promo-x" onclick="goTo('${o.cerrar}')" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` : '';
+    return `<section class="cm-promo cm-fit" data-max="2000" data-min="200">
+      ${x}
+      <button type="button" class="cm-promo-img" onclick="${go}" aria-label="Ver Premium">
+        <picture>
+          <source media="(max-width:699px)" srcset="${o.v}">
+          <img class="cm-fit-img" src="${o.h}" alt="${o.alt}" decoding="async" fetchpriority="high" draggable="false">
+        </picture>
+      </button>
+      <div class="cm-promo-foot">
+        <span class="cm-promo-txt">
+          <b>${o.titulo}</b>
+          <small>${o.sub}</small>
+        </span>
+        <button type="button" class="btn primary cm-promo-btn vp-azul" onclick="${go}">Activar Premium</button>
+      </div>
+    </section>`;
+  }
+  /* Pantalla "portada" para Tienda digital y Stripe sin Premium */
+  let portadaClave = 'menu';
+  function portadaVista() {
+    const o = PORTADAS[portadaClave] || PORTADAS.menu;
+    fitSoon();
+    const logo = portadaClave === 'stripe' ? `<span class="sth-logo" aria-hidden="true">${icon('stripeLogo')}</span>` : '';
+    return `<h1 class="page-title cm-promo-title${logo ? ' sth-titulo' : ''}">${logo}${o.nombre}</h1>${promoHTML(o)}`;
+  }
+  /* HTML de la portada para usarlo dentro de otra sección (Tienda digital sin Premium) */
+  function portadaHTML(clave) {
+    if (PORTADAS[clave]) portadaClave = clave;
+    return portadaVista();
+  }
+  function portada(clave) {
+    if (!PORTADAS[clave]) return false;
+    portadaClave = clave;
+    if (typeof EXTRA_VIEWS !== 'undefined') EXTRA_VIEWS.portada = portadaVista;
+    goTo('portada');
+    return true;
+  }
+
+  /* Ajuste a la pantalla: se mide si la página quedó con scroll y se
+     achican las fotos (variable --cm-h) hasta que todo quepa. Se mide lo que
+     de verdad pasa en pantalla, así funciona igual en PC, Android y iPhone. */
+  /* Se mide como si la pantalla ya hubiera terminado de entrar: mientras
+     #view sube con su animación de entrada (vpEntrada) todo sale más abajo,
+     la foto se achicaba y al terminar se volvía a agrandar (el "salto"). */
+  function fitCm() {
+    const v = document.getElementById('view');
+    const an = (v && v.getAnimations) ? v.getAnimations() : [];
+    const t = an.map(a => a.currentTime);
+    an.forEach(a => { try { a.currentTime = Math.max(0, a.effect.getComputedTiming().endTime - 0.001); } catch (e) {} });
+    try { fitCmYa(); }
+    finally { an.forEach((a, i) => { try { a.currentTime = t[i]; } catch (e) {} }); }
+  }
+  function fitCmYa() {
+    const root = document.querySelector('#view .cm-fit');
+    if (!root) return;
+    if (root.dataset.pc && matchMedia('(max-width:699px)').matches) { root.style.removeProperty('--cm-h'); return; }
+    const ref = root.querySelector('.cm-fit-img');
+    if (!ref) return;
+    const max = +root.dataset.max || 2000, min = +root.dataset.min || 120;
+    if (root.classList.contains('cm-promo')) { fitPromo(root, ref, max, min); return; }
+    root.style.setProperty('--cm-h', max + 'px');
+    const se = document.scrollingElement || document.documentElement;
+    let h = max;
+    for (let i = 0; i < 6; i++) {
+      const over = se.scrollHeight - window.innerHeight;
+      if (over <= 0) break;
+      const k = (ref.getBoundingClientRect().height / (ref.offsetHeight || 1)) || 1;
+      const real = ref.offsetHeight || h;               /* alto que de verdad tiene la foto */
+      const n = Math.max(min, Math.min(h, real) - over / k - 3);
+      if (n >= Math.min(h, real) - 0.5) break;
+      h = n;
+      root.style.setProperty('--cm-h', Math.floor(h) + 'px');
+    }
+    if (h < max) try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  /* Portada sin Premium: la foto crece hasta tocar el menú de abajo (o el
+     borde de la pantalla) y a lo ancho hasta el margen, lo que pase primero.
+     No se calcula con fórmulas (la app usa zoom y cada navegador lo mide
+     distinto): se prueba con dos tamaños, se mide en pantalla cuánto
+     crece y se pone el tamaño exacto. */
+  function fitPromo(root, ref, max, min) {
+    const cel = matchMedia('(max-width:699px)').matches;
+    let piso = window.innerHeight;
+    /* El piso: lo que flota abajo (el menú viejo, la barra del carrito o los
+       botones de cuadritos y ruedita del celular) */
+    document.querySelectorAll('.bottomnav, .cartbar, #vpDockApps, #vpDockGear, #vpCelNav').forEach(b => {
+      const br = b.getBoundingClientRect();
+      if (br.height && br.height < piso / 2 && br.top > piso / 2) piso = Math.min(piso, br.top);
+    });
+    const meta = piso - (cel ? 12 : 20);
+    const set = h => root.style.setProperty('--cm-h', Math.round(h) + 'px');
+    const abajo = () => root.getBoundingClientRect().bottom;
+    /* Se va ajustando con medidas reales (el texto de abajo cambia de
+       renglones según el ancho, por eso se repite hasta quedar exacto) */
+    let h0 = 200; set(h0); let b0 = abajo();
+    let h = 300; set(h); let b = abajo();
+    let c = 1;
+    for (let i = 0; i < 8; i++) {
+      c = (b - b0) / (h - h0);
+      if (!(c > 0.01)) { if (b < meta) { h0 = h; b0 = b; h = Math.min(max, h * 1.6); set(h); b = abajo(); continue; } break; }
+      const n = Math.max(min, Math.min(max, h + (meta - b) / c));
+      if (Math.abs(n - h) < 1) break;
+      h0 = h; b0 = b; h = n; set(h); b = abajo();
+      if (Math.abs(b - meta) < 1.5) break;
+    }
+    for (let i = 0; i < 6 && abajo() > meta && h > min; i++) { h = Math.max(min, h - Math.max(2, (abajo() - meta) / (c > 0.01 ? c : 1))); set(h); }
+    /* La foto va SIEMPRE completa (2:3 en celular, 16:9 en PC): ya no se
+       estira a lo alto en celulares altos, porque eso le recortaba los lados. */
+    /* Último seguro: si la página quedó con scroll (márgenes de la app), se achica eso */
+    const se = document.scrollingElement || document.documentElement;
+    for (let i = 0; i < 4; i++) {
+      const over = se.scrollHeight - window.innerHeight;
+      if (over <= 0 || h <= min) break;
+      h = Math.max(min, h - over / (c > 0.01 ? c : 1) - 1); set(h);
+    }
+  }
+  let fitPuesto = false;
+  function fitSoon() {
+    /* Se ajusta ANTES de que se pinte (microtarea): aparece ya en su tamaño final */
+    queueMicrotask(() => { try { fitCm(); } finally { const r = document.querySelector('#view .cm-fit'); if (r) r.classList.add('cm-fit-ok'); } });
+    requestAnimationFrame(() => requestAnimationFrame(fitCm));
+    setTimeout(fitCm, 450);   /* otra vez cuando termina la animación de entrada */
+    if (!fitPuesto) {
+      fitPuesto = true;
+      let t = 0;
+      addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fitCm, 80); });
+    }
+  }
+
+  return { html: portadaHTML, abrir: portada };
+})();
+</script>
 <style>
 /* ===== LOGO NUEVO DE VendoPlus (V azul marino sobre blanco) =====
    El cuadrito del logo ahora es blanco y la V va en azul marino #111827.
@@ -8159,81 +8385,12 @@ html{ -webkit-text-size-adjust:100%; }
   /* --- vendo-mesas.css --- */
   :where(body:not([data-section="menu"])) .vp-floor:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:20px; background:var(--bg, #f4f6fa); }
   /* --- vendo-comandas.css --- */
-  :where(body:not([data-section="menu"])) .cm-area:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:20px; }
-  :where(body:not([data-section="menu"])) .cm-area-art:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:var(--bg, #F4F6FB); }
-  :where(body:not([data-section="menu"])) .cm-on:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:var(--sec-home-ink, #0F8F46); }
-  :where(body:not([data-section="menu"])) .cm-plus:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:var(--sec-home-soft, #E5FAEC); color:var(--sec-home-ink, #0F8F46); }
-  :where(body:not([data-section="menu"])) .cm-card:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:18px; }
-  body:not([data-section="menu"]).cm-mesero .vp-floor-table.cm-bill:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-color:#7C8BA8; background:#E9EDF5; }
-  body:not([data-section="menu"]).cm-mesero .vp-floor-table.cm-bill small:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:#3E4C6B; }
-  body:not([data-section="menu"]).cm-mesero .cm-legend i.cm-bill:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:#E9EDF5; border-color:#7C8BA8; }
-  :where(body:not([data-section="menu"])) .cm-ready-row:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:16px; }
-  :where(body:not([data-section="menu"])) .cm-round-tag:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:var(--brand-ink, #0F8F46); }
-  :where(body:not([data-section="menu"])) .cm-cart-prev:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:var(--surface-alt, #F1F3F7); }
-  :where(body:not([data-section="menu"])) .cm-qty:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:var(--surface-alt, #F1F3F7); }
-  :where(body:not([data-section="menu"])) .cm-size:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:var(--surface-alt, #F1F3F7); }
-  :where(body:not([data-section="menu"])) .cm-banner-bill:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border:1px solid var(--border, #E8E9EF); }
-  :where(body:not([data-section="menu"])) .cm-ronda:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:14px; }
-  :where(body:not([data-section="menu"])) .cm-hist-row:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:14px; }
-  :where(body:not([data-section="menu"])) .cm-live.on:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:var(--sec-home-ink, #0F8F46); }
-  :where(body:not([data-section="menu"])) .cm-steps:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:16px; background:var(--surface-alt, #F1F3F7); }
-  :where(body:not([data-section="menu"])) .cm-step:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:var(--ink-faint, #A3AAB5); }
-  :where(body:not([data-section="menu"])) .cm-step.done:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:var(--success, #19C15F); }
-  :where(body:not([data-section="menu"])) .cm-step.done i:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:var(--success, #19C15F); border-color:var(--success, #19C15F); }
-  :where(body:not([data-section="menu"])) .cm-step-bar.done:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:var(--success, #19C15F); }
-  :where(body:not([data-section="menu"])) .cm-step-bar:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *))::after{ background:var(--success, #19C15F); }
-  :where(body:not([data-section="menu"])) .cm-steps.cm-anim .cm-step.now i:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ animation:cm-paso .45s cubic-bezier(.34,1.56,.64,1) both; }
-  :where(body:not([data-section="menu"])) .cm-steps.cm-anim .cm-step.done:last-child i:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ animation:cm-paso .45s cubic-bezier(.34,1.56,.64,1) both; animation-name:cm-paso-fin; }
-  :where(body:not([data-section="menu"])) .cm-go:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ font-weight:800; border-radius:18px !important; }
-  :where(body:not([data-section="menu"])) .cm-go-prep:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ box-shadow:0 8px 20px rgb(36 86 200 / 25%); }
-  :where(body:not([data-section="menu"])) .cm-go-ok:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:var(--success, #19C15F); box-shadow:0 8px 20px rgb(25 193 95 / 28%); }
-  :where(body:not([data-section="menu"])) .cm-wait:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:16px; color:#1F6B49; }
-  :where(body:not([data-section="menu"])) .cm-go-bill:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:#E4E8EF; color:#16213E; font-weight:800; border-radius:16px !important; }
-  :where(body:not([data-section="menu"])) .cm-notif-row:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:14px; }
-  :where(body:not([data-section="menu"])) .cm-todo:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:16px; background:var(--surface-alt, #F1F3F7); }
-  :where(body:not([data-section="menu"])) .cm-todo-step i:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border:1px solid var(--border, #E8E9EF); }
-  :where(body:not([data-section="menu"])) .cm-tabs:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:16px; background:var(--surface-alt, #F1F3F7); }
-  :where(body:not([data-section="menu"])) .cm-tab.has:not(.on):not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:var(--brand-ink, #0F8F46); }
-  :where(body:not([data-section="menu"])) .cm-pick-card:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:18px; }
-  :where(body:not([data-section="menu"])) .cm-pick-mesa:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:14px; }
-  :where(body:not([data-section="menu"])) .cm-pick-go:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ font-weight:800; color:var(--brand-ink, #0F8F46); }
-  :where(body:not([data-section="menu"])) .vp-floor-table.cm-other:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:var(--surface-alt, #F1F3F7); }
-  :where(body:not([data-section="menu"])) .cm-legend i.cm-other:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:var(--surface-alt, #F1F3F7); }
-  :where(body:not([data-section="menu"])) .cm-other-box:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:16px; background:var(--surface-alt, #F1F3F7); }
-  :where(body:not([data-section="menu"])) .cm-go-take:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:var(--ink); font-weight:800; border-radius:16px !important; }
-  :where(body:not([data-section="menu"])) .cm-nh-prod:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:16px; }
-  :where(body:not([data-section="menu"])) .cm-nh-cant:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:16px; background:var(--surface-alt, #F1F3F7); }
-  :where(body:not([data-section="menu"])) .cm-nh-agotar:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:16px; }
-  :where(body:not([data-section="menu"])) .cm-go-no:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ box-shadow:0 8px 20px rgb(217 71 60 / 25%); }
-  :where(body:not([data-section="menu"])) .cm-nh-note:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:var(--sec-home-ink, #0F8F46); }
-  :where(body:not([data-section="menu"])) .cm-av-t:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:var(--brand-ink, #0F8F46); }
-  :where(body:not([data-section="menu"])) .cm-nohay-btn:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ font-weight:700; }
-  :where(body:not([data-section="menu"])) .cm-perfil-av:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:var(--ink, #16213E); }
-  :where(body:not([data-section="menu"])) .cm-on-card:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:18px; }
-  :where(body:not([data-section="menu"])) .cm-p2-cocina:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:var(--ink, #16213E) !important; border:1.5px solid var(--border, #E8EBF2) !important; }
-  :where(body:not([data-section="menu"])) .acc-ico.cm-chef-ico:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:var(--ink, #16213E) !important; border:1.5px solid var(--border, #E8EBF2); }
-  :where(body:not([data-section="menu"])) .ci-tag.cm-ci-cocina:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border:1px solid var(--border, #E8EBF2); color:var(--ink-soft, #8A93AC); }
-  :where(body:not([data-section="menu"])) .cm-p2-cocina.cm-p2-off:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:var(--surface-alt, #F1F3F7) !important; color:var(--ink-soft, #8A93AC) !important; }
-  :where(body:not([data-section="menu"])) .cm-area-art.cm-area-foto:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:#EEF1F6; }
-  :where(body:not([data-section="menu"])) .cm-areas.cm-fit .cm-area:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:14px; }
-  :where(body:not([data-section="menu"])) .cm-lock:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:rgba(22,33,62,.78); }
-  :where(body:not([data-section="menu"])) .cm-promo-img:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:20px; }
+                                                                                                          :where(body:not([data-section="menu"])) .acc-ico.cm-chef-ico:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:var(--ink, #16213E) !important; border:1.5px solid var(--border, #E8EBF2); }
+            :where(body:not([data-section="menu"])) .cm-promo-img:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:20px; }
   :where(body:not([data-section="menu"])) .cm-promo-btn:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:999px !important; }
   :where(body:not([data-section="menu"])) .cm-promo:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:20px; }
   :where(body:not([data-section="menu"])) .cm-promo-x:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:#16213E; }
-  :where(body:not([data-section="menu"])) .cm-ayuda:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border:1px solid #E1E5EE; color:var(--ink-soft,#6B7592); }
-  :where(body:not([data-section="menu"])) .cm-ayuda:hover:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:var(--ink,#16213E); border-color:#CDD3DF; }
-  :where(body:not([data-section="menu"])) .cm-guia:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:var(--bg, #F4F6FB); }
-  :where(body:not([data-section="menu"])) .cm-guia-top:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-bottom:1px solid var(--border,#E6E9F2); }
-  :where(body:not([data-section="menu"])) .cm-guia-top h1:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:var(--ink,#16213E); }
-  :where(body:not([data-section="menu"])) .cm-guia-intro:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:var(--ink,#16213E); }
-  :where(body:not([data-section="menu"])) .cm-guia-sec:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border:1px solid var(--border,#E6E9F2); border-radius:18px; }
-  :where(body:not([data-section="menu"])) .cm-guia-ico:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:#EAF8F0; color:#0B6F37; }
-  :where(body:not([data-section="menu"])) .cm-guia-h b:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:var(--ink,#16213E); }
-  :where(body:not([data-section="menu"])) .cm-guia-h small:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:var(--ink-soft,#6B7592); }
-  :where(body:not([data-section="menu"])) .cm-guia-sec ol:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:var(--ink,#16213E); }
-  :where(body:not([data-section="menu"])) .cm-guia-sec ol li:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *))::marker{ color:#0B6F37; }
-  :where(body:not([data-section="menu"])) .cmf:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:#F6F7F9; }
+                          :where(body:not([data-section="menu"])) .cmf:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:#F6F7F9; }
   :where(body:not([data-section="menu"])) .cmf-top:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-bottom:1px solid #E6E9EF; }
   :where(body:not([data-section="menu"])) .cmf-top-t h1:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:var(--ink,#16213E); }
   :where(body:not([data-section="menu"])) .cmf-top-t p:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:#8A93A6; }
@@ -8253,11 +8410,7 @@ html{ -webkit-text-size-adjust:100%; }
   :where(body:not([data-section="menu"])) .cmf-search:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border:1px solid #D9DEE7; border-radius:10px; color:#8A93A6; }
   :where(body:not([data-section="menu"])) .cmf-search input:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:var(--ink,#16213E); }
   :where(body:not([data-section="menu"])) .cmf-empty:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:#8A93A6; border:1px dashed #D9DEE7; border-radius:12px; }
-  :where(body:not([data-section="menu"])) .btn.cm-bill-lock:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:var(--surface-alt, #EEF0F7); color:var(--ink-soft, #8A93AC); border:1px solid var(--border, #E8E9EF); }
-  :where(body:not([data-section="menu"])) .cm-done-ico:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:var(--success, #19C15F); }
-  :where(body:not([data-section="menu"])) .cm-done.cm-anim .cm-done-ico:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ animation:cm-done-pop .5s cubic-bezier(.34,1.56,.64,1) both; }
-  :where(body:not([data-section="menu"])) .btn.cm-go-blanco:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:var(--ink, #16213E); border:1.5px solid var(--border, #E1E5EE); }
-  /* --- vendo-premium.js --- */
+          /* --- vendo-premium.js --- */
   :where(body:not([data-section="menu"])) .vp-pr-x button:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:#F1F3F7; }
   :where(body:not([data-section="menu"])) .vp-pr-x button:active:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:#E4E8EF; }
   :where(body:not([data-section="menu"])) .vp-pr-card2.is-focus:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-color:#BFE9D0; background:#FBFFFC; }
@@ -8605,7 +8758,6 @@ html body svg .ill-mas-x{ stroke:#fff !important; }
     <button class="navbtn" data-view="history" data-icon="receipt" onclick="goTo('history')"><span class="navicon"></span><span>Historial</span></button>
     <button class="navbtn" data-view="stats" data-icon="chart" onclick="goTo('stats')"><span class="navicon"></span><span>Graficas</span></button>
     <button class="navbtn nav-pc" data-view="customers" data-icon="users" onclick="goTo('customers')"><span class="navicon"></span><span>Clientes</span></button>
-    <button class="navbtn nav-pc cm-nav" data-view="comandas" data-icon="comandas" onclick="VPComandas.abrir()"><span class="navicon"></span><span>Comandas</span></button>
     <button class="navbtn nav-pc st-nav" data-view="stripefin" data-icon="stripeLogo" onclick="stAbrir()"><span class="navicon"></span><span>Stripe</span></button>
     <button class="navbtn nav-pc nav-2l st-nav" data-view="apps" data-icon="truck" onclick="if(window.VPApps) VPApps.abrir()"><span class="navicon"></span><span>Apps de delivery</span></button>
     <button class="navbtn nav-pc nav-dueno" data-view="promos" data-icon="tag" onclick="goTo('promos')"><span class="navicon"></span><span>Promociones</span></button>
@@ -10006,7 +10158,6 @@ function vpEntradaApp(){
 }
 
 function render(){
-  if(window.VPComandas) VPComandas.guard();
   document.body.dataset.section = currentView;
   document.querySelectorAll('.navbtn').forEach(b => b.classList.toggle('active', b.dataset.view === currentView));
   { const tp = document.getElementById('topPremium'); if(tp){ tp.classList.toggle('active', currentView === 'premium'); const h = tp.querySelector('.vp-top-prem-ico'); if(h && !h.firstChild) h.innerHTML = icon('vpCrown'); } }
@@ -10070,7 +10221,6 @@ function vpRenderError(el, err){
 }
 /* El círculo con tu nombre: mesero, cocinero y cajero ven su perfil */
 function vpChipClick(){
-  if(window.VPComandas && VPComandas.esSolo && VPComandas.esSolo()){ VPComandas.perfil(); return; }
   /* Celular: Perfil y Ajustes son la misma pantalla (16 dic, lo pidió el usuario) */
   if(window.matchMedia && matchMedia('(max-width:699px)').matches){ goTo('account'); return; }
   goTo('profile');      /* el círculo del usuario abre su PERFIL; Ajustes va con la ruedita */
@@ -10083,7 +10233,7 @@ async function vpReparar(){
 /* Si un archivo de la app no cargó (p. ej. Comandas), se avisa con "Reparar" */
 window.addEventListener('load', function(){
   setTimeout(function(){
-    const falta = ['VPComandas', 'VPMesas'].filter(n => !window[n]);
+    const falta = ['VPMesas'].filter(n => !window[n]);
     if(!falta.length || document.getElementById('vpFaltaArchivo')) return;
     const d = document.createElement('div');
     d.id = 'vpFaltaArchivo'; d.className = 'vp-err-bar';
@@ -10457,10 +10607,9 @@ function renderSale(){
   const totals = computeTotals();
   const cartThumbs = cart.slice(0,2).map(c => findProduct(c.productId)).filter(Boolean);
 
-  const cmMesero = !!(window.VPComandas && VPComandas.esMesero());
   return `
-    ${(cmMesero && VPComandas.saleHead()) || `<h1 class="page-title">Nueva venta</h1>
-    <p class="page-sub">Toca un producto para agregarlo al pedido</p>`}
+    <h1 class="page-title">Nueva venta</h1>
+    <p class="page-sub">Toca un producto para agregarlo al pedido</p>
     ${demoHintVisible() ? `
       <div class="alert-card" style="margin:14px 0 4px;">
         <span class="alert-ico">${icon('alert')}</span>
@@ -10486,7 +10635,7 @@ function renderSale(){
     ${typeof parkedBarHTML === 'function' ? parkedBarHTML() : ''}
     ${q ? '' : salePcHeadHTML()}
     ${chips}
-    ${(!cmMesero && typeof cashStalePanelHTML === 'function' && cashStalePanelHTML()) || grid}
+    ${(typeof cashStalePanelHTML === 'function' && cashStalePanelHTML()) || grid}
     <p class="kbd-hint no-print"><b>F2</b> buscar · <b>F4</b> carrito · <b>F8</b> venta libre · <b>F9</b> cobrar · <b>Esc</b> cerrar</p>
     ${cartCount > 0 ? `
       <div class="cartbar no-print${document.querySelector('#view .cartbar') ? ' no-pop' : ''}">
@@ -10551,7 +10700,7 @@ function saleCardHTML(p){
   const qty = inCartQty(p.id);
   const usado = cartStockUse(p.id);   // lo que de verdad se descontará (con tamaños: 0.5 L, 2 L…)
   const st = stockInfo(p);
-  const agotado = st.level === 'out' || !!(window.VPComandas && VPComandas.agotado(p.id));
+  const agotado = st.level === 'out';
   const step = frac ? productStep(p) : 1;
   const sinMas = !sized && st.control && (st.stock - usado) < step - 1e-9;   // ya no quedan libres
   const tapAction = sized ? `openSizePicker('${p.id}')` : (frac ? `openQtyPad('${p.id}')` : `addToCart('${p.id}')`);
@@ -10660,7 +10809,6 @@ function newProductWithSku(code){
 /* ---------- Agregar al carrito ---------- */
 function addToCart(productId, qtyAdd, opts){
   opts = opts || {};
-  if(window.VPComandas && VPComandas.bloqueaAgotado(productId)) return;
   const p = findProduct(productId);
   if(!p) return;
   if(hasSizes(p)){ openSizePicker(productId); return; }
@@ -10708,14 +10856,12 @@ function addToCart(productId, qtyAdd, opts){
 }
 
 function changeQtyFromGrid(productId, delta){
-  if(delta > 0 && window.VPComandas && VPComandas.bloqueaAgotado(productId)) return;
   const p = findProduct(productId);
   if(!p) return;
   const st = stockInfo(p);
   const step = isFracProduct(p) ? productStep(p) : 1;
   const lines = cart.filter(c => c.productId === productId);
   const item = lines.find(c => !c.sizeId && !c.note && !c.disc && c.manualPrice == null) || lines[lines.length - 1];
-  if(delta < 0 && item && window.VPComandas && VPComandas.bloqueaQuitar(cart.indexOf(item), r3(item.qty + delta * step))) return;   /* ya está en cocina */
   if(delta > 0 && st.control && cartStockUse(productId) + step > st.stock + 1e-9){
     vibrate(40);
     toast(st.stock <= 0 ? 'Se acabó este producto' : 'Solo te quedan ' + fmtStock(p, st.stock), {
@@ -10738,7 +10884,6 @@ function changeQtyFromGrid(productId, delta){
 /* ---------- Granel: ¿cuánto? (kilos, litros, metros) ---------- */
 let qtyPad = null;
 function openQtyPad(productId){
-  if(window.VPComandas && VPComandas.bloqueaAgotado(productId)) return;
   const p = findProduct(productId); if(!p) return;
   const u = productUnit(p);
   const step = productStep(p);
@@ -10853,7 +10998,6 @@ function computeTotals(){
 
 /* ---------- Selector de tamaño (medio litro, litro, por kilo, etc.) ---------- */
 function openSizePicker(productId){
-  if(window.VPComandas && VPComandas.bloqueaAgotado(productId)) return;
   const p = findProduct(productId);
   if(!p || !p.sizesOn || !p.sizes || !p.sizes.length) return;
   const unitWord = sizeUnitOf(p.sizeUnit).many;
@@ -10893,12 +11037,10 @@ function cartQtyForSize(productId, sizeId){
   return it ? it.qty : 0;
 }
 function changeSizeQty(productId, sizeId, delta){
-  if(delta > 0 && window.VPComandas && VPComandas.bloqueaAgotado(productId)) return;
   const p = findProduct(productId);
   const size = p && p.sizes.find(s => s.id === sizeId);
   if(!size) return;
   let item = cart.find(c => c.productId === productId && c.sizeId === sizeId);
-  if(delta < 0 && item && window.VPComandas && VPComandas.bloqueaQuitar(cart.indexOf(item), item.qty + delta)) return;   /* ya está en cocina */
   /* Con existencias, cada tamaño descuenta lo que mide (medio kilo = 0.5). */
   const stSz = stockInfo(p);
   if(delta > 0 && stSz.control){
@@ -11293,7 +11435,7 @@ function cartSheetHTML(step){
       </button>
       <div class="svc-body ${window.__vpSvcOpen ? 'open' : ''}">
       <div class="opt-grid vp-floor-services">
-        ${SERVICE_TYPES.filter(s => s.id !== 'mesa' || (window.VPMesas && !checkout.menuOrderId && (checkout.floorTableId || !window.VPComandas || !VPComandas.activas() || VPComandas.esMesero()))).map(s => `
+        ${SERVICE_TYPES.filter(s => s.id !== 'mesa' || (window.VPMesas && !checkout.menuOrderId && true)).map(s => `
           <button class="opt-card ${checkout.serviceType===s.id?'active':''}" onclick="setServiceType('${s.id}')" ${checkout.floorOrderId && s.id !== 'mesa' ? 'disabled' : ''}>
             <span class="opt-emoji">${s.id === 'mesa' ? VPMesas.tableIcon : icon(s.ico)}</span>${s.name}
           </button>
@@ -11328,15 +11470,10 @@ function cartSheetHTML(step){
       ${(totals.discount > 0 || showsTax(tax) || totals.tip > 0) ? totalRows(true) : ''}
 
       ${checkout.floorTableId ? `<button class="btn ghost block" onclick="VPMesas.park()">${VPMesas.tableIcon} ${checkout.floorOrderId ? 'Guardar cambios' : 'Dejar mesa abierta'}</button>` : ''}
-      ${window.VPComandas && VPComandas.cobroDividido && VPComandas.cobroDividido() ? `
-      <div class="p2-actions cm-p2-split" data-fx="actions">
-        ${VPComandas.botonCocinaHTML()}
-        <button class="btn whatsapp cobrar block" id="btnCobrar" onclick="confirmarCobro()">${icon('check')} Cobrar ${formatMoney(toPay)}</button>
-      </div>` : `
       <div class="p2-actions" data-fx="actions">
         <button class="btn ghost" onclick="openCartSheet('cart')">Volver</button>
         <button class="btn whatsapp cobrar block" id="btnCobrar" onclick="confirmarCobro()">${icon('check')} Cobrar ${formatMoney(toPay)}</button>
-      </div>`}
+      </div>
       </div>
       </div>
     `;
@@ -11347,7 +11484,7 @@ function cartSheetHTML(step){
   return `
     <div class="sheet-header">
       <div class="sheet-header-left">
-        <h2>${checkout.floorOrderId || (window.VPComandas && VPComandas.esMesero() && checkout.floorTableId) ? escapeHtml(checkout.table) : 'Carrito'}</h2>
+        <h2>${checkout.floorOrderId ? escapeHtml(checkout.table) : 'Carrito'}</h2>
         ${cart.length > 0 ? `
           <div class="cart-total-pill">
             <span class="ctp-icon">${icon('cart')}</span>
@@ -11363,7 +11500,7 @@ function cartSheetHTML(step){
         <div class="empty-title">${checkout.floorOrderId ? 'Mesa sin productos' : 'Carrito vacío'}</div>
         <div class="empty-text">Agrega productos desde el catálogo.</div>
       </div>
-      ${checkout.floorOrderId ? `<button class="btn ghost block" onclick="${window.VPComandas && VPComandas.esMesero() ? 'VPComandas.enviar()' : 'VPMesas.park()'}">Guardar cambios</button>` : ''}
+      ${checkout.floorOrderId ? `<button class="btn ghost block" onclick="VPMesas.park()">Guardar cambios</button>` : ''}
       ${!checkout.floorOrderId && typeof parkedCount === 'function' && parkedCount() ? `<button class="btn ghost block" onclick="openParkedList()">${icon('pause')} Ver ventas en espera (${parkedCount()})</button>` : ''}
     ` : '<i class="cart-marker" hidden></i><div class="cart-list" data-keep-scroll="cart">' + cart.map((c, i) => {
       const p = findProduct(c.productId);
@@ -11380,7 +11517,6 @@ function cartSheetHTML(step){
       else if(wholesaleApplies(c, p)) tags.push(`<span class="ci-tag ok">Mayoreo</span>`);
       if(d > 0) tags.push(`<span class="ci-tag disc">−${formatMoney(d)}${c.disc.type === 'pct' ? ' (' + fmtPct(c.disc.value) + '%)' : ''}</span>`);
       if(p.custom) tags.push(`<span class="ci-tag">Venta libre</span>`);
-      if(window.VPComandas && VPComandas.enCocinaTag){ const tc = VPComandas.enCocinaTag(c); if(tc) tags.push(tc); }
       return `
         <div class="cart-item">
           <div class="cart-item-photo" onclick="openLineEditor(${i})">
@@ -11413,14 +11549,12 @@ function cartSheetHTML(step){
           </button>` : ''}
       </div>
       ${totalRows(false)}
-      ${window.VPComandas && VPComandas.esMesero() ? VPComandas.cartActions() : `<div class="cart-actions">
+      <div class="cart-actions">
         ${checkout.floorTableId
           ? `<button class="btn ghost" onclick="VPMesas.park()">${VPMesas.tableIcon} ${checkout.floorOrderId ? 'Guardar cambios' : 'Dejar mesa abierta'}</button>`
-          : (window.VPComandas && VPComandas.esPedidoCocina && VPComandas.esPedidoCocina())
-            ? VPComandas.botonRegresarCocina()
-            : `<button class="btn ghost" onclick="parkCurrentSale()" title="Guardar para cobrar después">${icon('pause')} En espera</button>`}
+          : `<button class="btn ghost" onclick="parkCurrentSale()" title="Guardar para cobrar después">${icon('pause')} En espera</button>`}
         <button class="btn primary block cobrar" onclick="openCartSheet('checkout')">Continuar · ${formatMoney(totals.total)}</button>
-      </div>`}
+      </div>
       ${!checkout.floorOrderId ? '<button class="link-danger" onclick="clearCart()">Vaciar carrito</button>' : ''}
       </div>
     ` : ''}
@@ -11433,7 +11567,6 @@ function changeLineQty(i, dir){
   const c = cart[i]; if(!c) return;
   const p = findProduct(c.productId);
   const step = c.sizeId ? 1 : (isFracProduct(p) ? productStep(p) : 1);
-  if(dir < 0 && window.VPComandas && VPComandas.bloqueaQuitar(i, r3(c.qty - step))) return;   /* ya está en cocina */
   if(dir > 0 && p){
     const st = stockInfo(p);
     if(st.control){
@@ -11461,7 +11594,6 @@ function cartLinkCheck(){
 }
 function removeLine(i){
   const c = cart[i]; if(!c) return;
-  if(window.VPComandas && VPComandas.bloqueaQuitar(i, 0)) return;   /* ya está en cocina */
   cart.splice(i, 1);
   cartLinkCheck();
   if(isCustomId(c.productId) && !cart.some(x => x.productId === c.productId)) delete customItems[c.productId];
@@ -11470,7 +11602,6 @@ function removeLine(i){
   renderBackgroundIfSale();
 }
 function clearCart(){
-  if(window.VPComandas && VPComandas.tieneEnviado && VPComandas.tieneEnviado()){ VPComandas.cancelarTodoPedido(); return; }
   askConfirm({ title:'¿Vaciar el carrito?', text:'Se quitan todos los productos de esta venta.', ok:'Vaciar', danger:true, icon:icon('trash') }, () => {
     cart = []; customItems = {};
     if(checkout.floorOrderId) openCartSheet('cart');
@@ -11565,8 +11696,6 @@ function saveLineEditor(){
   if(!(r.q > 0)){ toast('Escribe una cantidad mayor a 0'); return; }
   if(!isFinite(r.pr) || r.pr < 0){ toast('Escribe un precio válido'); return; }
   const q = c.sizeId || !isFracProduct(p) ? Math.max(1, Math.round(r.q)) : r.q;
-  if(window.VPComandas && VPComandas.bloqueaNota && VPComandas.bloqueaNota(lineEd.i, r.note)) return;
-  if(q < c.qty && window.VPComandas && VPComandas.bloqueaQuitar(lineEd.i, q)) return;   /* ya está en cocina */
   const st = stockInfo(p);
   if(st.control){
     const otros = r3(cartStockUse(p.id) - lineStockUse(p, c));
@@ -11925,9 +12054,6 @@ function confirmarCobro(){
   const saved = DB.saveSales(sales);
   if(checkout.floorTableId && !saved){ toast('No se pudo guardar la venta'); return; }
   if(floorOrderId) DB.saveTableOrders(DB.getTableOrders().filter(p => p.id !== floorOrderId));
-  if(floorOrderId && window.VPComandas) VPComandas.cerrarOrden(floorOrderId);
-  if(checkout.cmRef && window.VPComandas) VPComandas.cerrarOrden(checkout.cmRef);
-  if(checkout.cmPedidoId && window.VPComandas) VPComandas.quitarPedido(checkout.cmPedidoId);
 
   // Se descuenta lo vendido del inventario (piezas, kilos, litros o metros).
   if(typeof invContext === 'function') invContext({ type:'venta', ref:orderNumberLabel(number) });
@@ -15279,7 +15405,6 @@ function vpResetCuenta(){
   try{ stHub.screen = 'home'; }catch(e){}
   try{ vzFsOn = false; vzDetOn = false; ['vzFs', 'vzDet'].forEach(id => { const el = document.getElementById(id); if(el) el.remove(); }); document.body.classList.remove('vz-fs-open'); }catch(e){}
   try{ vzFsType = 0; statsPeriod = 'days'; statsSel = null; statsOrigin = 'all'; reportState = { period:'today', from:'', to:'' }; }catch(e){}
-  try{ if(window.VPComandas && VPComandas.reset) VPComandas.reset(); }catch(e){}
   /* Claves del aparato que guardan algo de la cuenta (no empiezan con "mesa_") */
   ['vendo_last_cat', 'vendo_ia_cache', 'cm_sync_state2', 'vp_vz_tipo'].forEach(k => { try{ localStorage.removeItem(k); }catch(e){} });
   /* Miniaturas de las fotos de productos guardadas en el aparato */
@@ -20526,7 +20651,7 @@ function openUserForm(seguir){
   try{ closeModal(); }catch(e){}
   const d = nuDraft;
   /* Área solo si las comandas están activadas */
-  const conAreas = !!(window.VPComandas && VPComandas.activas && VPComandas.activas());
+  const conAreas = false;
   if(!conAreas) d.area = '';
   const sinCargo = d.area === 'mesero' || d.area === 'cocina';   /* mesero y cocinero no llevan cargo ni permisos */
   nuPantalla = 'form';
@@ -20726,7 +20851,7 @@ function userHeadHTML(u, sub){
     </div>`;
 }
 /* A dónde regresar al cerrar foto, NIP o turnos */
-function backToUser(id){ if(window.VPComandas && VPComandas.esSolo && VPComandas.esSolo()){ VPComandas.perfil(); return; } if(id && userById(id)) openUserDetail(id); else openUsersSheet(); }
+function backToUser(id){ if(id && userById(id)) openUserDetail(id); else openUsersSheet(); }
 
 /* Detalle de un usuario: pantalla completa (como "Nuevo usuario").
    Datos y Acceso a la vista; Permisos en su propia pantalla, que se abre
@@ -28118,7 +28243,6 @@ function cashGate(action, o){
 /** Al empezar una venta (primer producto al carrito). */
 function saleStartGate(action, o){
   if(cart.length) return true;
-  if(window.VPComandas && VPComandas.esMesero()) return true;
   return cashGate(action, Object.assign({ ok:'Abrir caja y vender', what:'vender' }, o || {}));
 }
 /** Abre la caja con el fondo que se indique. */
@@ -28783,7 +28907,6 @@ function parkedBarHTML(){
 function parkCurrentSale(){
   if(!cart.length){ toast('El carrito está vacío'); return; }
   if(checkout.floorTableId){ VPMesas.park(); return; }
-  if(checkout.cmPedidoId && window.VPComandas && VPComandas.regresarACocina){ VPComandas.regresarACocina(false); return; }
   const food = bizIsFood();
   const sug = checkout.table ? (food && checkout.serviceType === 'comer' ? 'Mesa ' + checkout.table : checkout.table) : (checkoutCustomer() ? checkoutCustomer().name : '');
   askConfirm({
@@ -28830,7 +28953,7 @@ function openParkedList(){
       <div class="acc-row parked-row">
         ${p.checkout?.cmPedidoId ? `<span class="acc-ico cm-chef-ico" title="Ya se mandó a cocina">${icon('chefHat')}</span>` : `<span class="acc-ico gold">${icon('pause')}</span>`}
         <button class="acc-txt" onclick="resumeParked('${p.id}')">
-          <span class="acc-label">${escapeHtml(p.name)}${p.checkout?.cmPedidoId && window.VPComandas && VPComandas.estadoPedidoHTML ? VPComandas.estadoPedidoHTML(p) : ''}</span>
+          <span class="acc-label">${escapeHtml(p.name)}</span>
           <span class="acc-sub">${p.units} artículo${p.units === 1 ? '' : 's'} · ${formatMoney(p.total)} · ${typeof mdiAgo === 'function' ? mdiAgo(p.at) : fmtTime(p.at)}${p.by ? ' · ' + escapeHtml(p.by) : ''}</span>
         </button>
         <button class="icon-btn" onclick="deleteParked('${p.id}')" aria-label="Borrar">${icon('trash')}</button>
@@ -28862,8 +28985,7 @@ function resumeSavedSale(id, isTableOrder){
   if(isTableOrder && checkout.floorOrderId === id){ openCartSheet('cart'); return; }
   if(cart.length){
     askConfirm({ title:'Ya tienes productos en el carrito', text:'Lo que tienes ahorita se guarda en espera y retomas "' + escapeHtml(order.name) + '".', ok:'Cambiar', icon:icon('pause') }, () => {
-      const enCocina = !checkout.floorTableId && checkout.cmPedidoId && window.VPComandas && VPComandas.regresarACocina;
-      if(enCocina ? !VPComandas.regresarACocina(true) : !parkNow(checkout.floorTableId ? checkout.table : 'Pedido ' + fmtTime(new Date().toISOString()), checkout.floorOrderId)){
+      if(!parkNow(checkout.floorTableId ? checkout.table : 'Pedido ' + fmtTime(new Date().toISOString()), checkout.floorOrderId)){
         toast('No se pudo guardar el pedido actual'); return;
       }
       doIt();
@@ -28875,7 +28997,6 @@ function resumeSavedSale(id, isTableOrder){
 function deleteParked(id){
   const p = DB.getParked().find(x => x.id === id); if(!p) return;
   askConfirm({ title:'¿Borrar "' + escapeHtml(p.name) + '"?', text:'Se descarta este pedido en espera. No afecta tus ventas.', ok:'Borrar', danger:true, icon:icon('trash') }, () => {
-    if(p.checkout?.cmRef && window.VPComandas) VPComandas.cancelarOrden(p.checkout.cmRef);
     DB.saveParked(DB.getParked().filter(x => x.id !== id));
     render();
     if(parkedCount()) openParkedList(); else closeModal();
@@ -34549,12 +34670,6 @@ window.__vpArrancar = function(){
   function moreItems(){
     var l=MORE.slice();
     try{
-      if(window.VPComandas && VPComandas.puedeAdministrar()){
-        var c=l.findIndex(function(x){return x[0]==='cash';});
-        l.splice(c<0?l.length:c+1,0,['comandas','comandas','Comandas']);
-      }
-    }catch(e){}
-    try{
       if(typeof stFinEstado==='function' && isOwner()){
         var i=l.findIndex(function(x){return x[0]==='account';});
         l.splice(i<0?l.length:i,0,['stripefin','stripeLogo','Stripe']);
@@ -34584,7 +34699,7 @@ window.__vpArrancar = function(){
   }
   function markMore(){
     var m=q('.vp-more'); if(!m) return;
-    var on=MORE.some(function(i){return i[0]===document.body.dataset.section;})||document.body.dataset.section==='comandas'||document.body.dataset.section==='stripefin';
+    var on=MORE.some(function(i){return i[0]===document.body.dataset.section;})||document.body.dataset.section==='stripefin';
     m.classList.toggle('active',on);
   }
   function emptyCta(){
@@ -34985,7 +35100,6 @@ printTicket = function(venta){
     function enCel(b){
       var v = b.dataset.view;
       if(v === 'home' || v === 'premium' || v === 'more' || v === 'feedback') return false;
-      if(b.classList.contains('cm-nav')) return bd.contains('cm-admin') && !bd.contains('cm-solo');
       if(v === 'apps') return bd.contains('st-fin-on') && document.documentElement.classList.contains('vp-apps-on');
       if(b.classList.contains('st-nav')) return bd.contains('st-fin-on');
       return true;
@@ -34995,11 +35109,10 @@ printTicket = function(venta){
       if(b.classList.contains('nav-dueno') && !dueno) return false;
       return b.dataset.view !== 'account' && !b.classList.contains('vp-more') && !b.classList.contains('vp-fb')
         && (cel ? enCel(b) : getComputedStyle(b).display !== 'none')
-        && !(b.dataset.view === 'cash' && typeof cajaApagada === 'function' && cajaApagada())
-        && b.dataset.view !== 'comandas' && !b.classList.contains('cm-nav');   /* Comandas se quitó (18 dic, PC y celular) */
+        && !(b.dataset.view === 'cash' && typeof cajaApagada === 'function' && cajaApagada());
     });
     /* Mismo orden por prioridad en PC y celular (Comandas y Stripe al final) */
-    var ORDEN = ['sale','cash','products','history','menu','customers','promos','stats','usuarios','horario','apps','comandas','stripefin'];
+    var ORDEN = ['sale','cash','products','history','menu','customers','promos','stats','usuarios','horario','apps','stripefin'];
     function pos(b){ var i = ORDEN.indexOf(b.dataset.view); return i < 0 ? 50 : i; }
     all.sort(function(x, y){ return pos(x) - pos(y); });
     /* Celular: ya no hay ruedita abajo, Ajustes va al final de Secciones */
@@ -35007,7 +35120,7 @@ printTicket = function(venta){
       /* Las que ya están en la barra de abajo no se repiten en Secciones (15 dic, lo pidió el usuario) */
       /* Ajustes, Usuarios y Horario van dentro de Perfil (16 dic, lo pidió el usuario) */
       /* Comandas se quitó y en su lugar va Usuarios, antes de Stripe (18 dic, lo pidió el usuario) */
-      all = all.filter(function(b){ return ['sale','products','history','menu','horario','comandas'].indexOf(b.dataset.view) < 0 && !b.classList.contains('cm-nav'); });
+      all = all.filter(function(b){ return ['sale','products','history','menu','horario'].indexOf(b.dataset.view) < 0; });
       var iu = -1; all.forEach(function(b, i){ if(b.dataset.view === 'usuarios') iu = i; });
       if(iu >= 0){ var u = all.splice(iu, 1)[0], ist = -1; all.forEach(function(b, i){ if(b.dataset.view === 'stripefin') ist = i; }); if(ist >= 0) all.splice(ist, 0, u); else all.push(u); }
     }
@@ -36143,7 +36256,7 @@ function stHubIr(screen){
 }
 
 function stHubView(){
-  if(stFinEstado() === 'bloqueado') return window.VPComandas && VPComandas.portadaHTML ? VPComandas.portadaHTML('stripe') : '';
+  if(stFinEstado() === 'bloqueado') return window.VPPortada ? VPPortada.html('stripe') : '';
   if(!isOwner()) return `<h1 class="page-title">Stripe</h1><p class="page-sub">Solo el Dueño puede ver esta sección.</p>`;
   const s = stCfg();
   if(!stLinked()) stHub.screen = 'home';
@@ -36306,12 +36419,10 @@ window.VP_PROMOS_IMG = {
   'menu-v': 'img/promo-menu-v.webp?v=2',
   'menu-h': 'img/promo-menu-h.webp?v=2',
   'stripe-v': 'img/promo-stripe-v.webp?v=2',
-  'stripe-h': 'img/promo-stripe-h.webp?v=2',
-  'comandas-v': 'img/promo-comandas-v.webp?v=1',
-  'comandas-h': 'img/promo-comandas-h.webp?v=1'
+  'stripe-h': 'img/promo-stripe-h.webp?v=2'
 };
 </script>
-<script src="vendo-premium.js?v=20261218a"></script>
+<script src="vendo-premium.js?v=20261218b"></script>
 <script src="vendo-apps.js?v=20261209ab"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página

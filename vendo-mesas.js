@@ -174,7 +174,7 @@ window.VPMesas = (() => {
   }
 
   function soloMeseros() {
-    try { return !!(window.VPComandas && VPComandas.activas && VPComandas.activas() && !VPComandas.esMesero()); } catch (e) { return false; }
+    return false;
   }
   function choose(id) {
     const table = layout().find(t => t.id === id);
@@ -252,9 +252,7 @@ window.VPMesas = (() => {
         customItems = {};
         checkout = newCheckout();
       }
-      if (window.VPComandas) VPComandas.cancelarOrden(id);
       closeModal();
-      if (window.VPComandas?.esMesero() || window.VPComandas?.esCajero()) { goTo('comandas'); return; }
       render();
       open('sale');
     });

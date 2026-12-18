@@ -119,7 +119,6 @@
       ico: 'camera'
     },
     usuarios: { titulo: 'Acceso para tus empleados', texto: 'Cada empleado entra con su propio NIP y solo puede usar las funciones que le permitas.', ico: 'users' },
-    comandas: { titulo: 'Comandas: caja, mesero y cocina', texto: 'El mesero toma el pedido en la mesa, cocina lo recibe al instante y la caja cobra. Todo conectado.', ico: 'comandas' },
   stats: {
       titulo: 'Reportes de ventas y ganancias',
       texto: 'Consulta cuánto vendes, cuánto ganas y cuáles son tus productos más vendidos.',
@@ -410,7 +409,6 @@
     { k: 'menu',     t: 'Tienda digital y pedidos',        basico: false },
     { k: 'chat',     t: 'Asistente con IA',              basico: false },
     { k: 'usuarios', t: 'Acceso para tus empleados',     basico: false },
-    { k: 'comandas', t: 'Comandas',                      basico: false, premium: 'Caja, mesero y cocina conectados', sub: true },
     /* Cobros con tarjeta por Stripe (solo Premium): debajo, en chiquito,
        los dos cobros que incluye (cada uno en su renglón). */
     { k: 'stripe',   t: 'Cobros con tarjeta Stripe',     basico: false, premium: 'Cobro con sensor|Cobro con tarjeta en menú digital', sub: true },
@@ -919,7 +917,7 @@
     var p = datosPortada(clave);
     if (!p || !(p.h || p.v)) { abrir(clave); return; }
     if (!p.soloX) {
-      try { if (window.VPComandas && VPComandas.portada && VPComandas.portada(clave)) return; } catch (e) {}
+      try { if (window.VPPortada && VPPortada.abrir(clave)) return; } catch (e) {}
     }
     if (document.getElementById('vp-portada')) return;
     cssPortada();
@@ -970,7 +968,7 @@
     var rmd = fn('renderMenuDigital');
     if (rmd && !rmd.__vpPr) {
       var env0 = function () {
-        if (!activo() && window.VPComandas && VPComandas.portadaHTML) return VPComandas.portadaHTML('menu');
+        if (!activo() && window.VPPortada) return VPPortada.html('menu');
         return rmd.apply(this, arguments);
       };
       env0.__vpPr = true;
@@ -1480,7 +1478,6 @@
     { vertical: IMG['asistente-v'], horizontal: IMG['asistente-h'] }   /* 1 · Asistente: "Tus ventas, en una pregunta" ($249 al mes) */
     , { vertical: IMG['menu-v'], horizontal: IMG['menu-h'] }           /* 2 · Tienda digital: "Tu menú en internet" (49 al mes) */
     , { vertical: IMG['stripe-v'], horizontal: IMG['stripe-h'] }       /* 3 · Stripe: "Cobra sin contacto con NFC" ($249 al mes) */
-    , { vertical: IMG['comandas-v'], horizontal: IMG['comandas-h'] }   /* 4 · Comandas: "Coordina caja, mesas y cocina desde el celular" ($249 al mes) */
   ].filter(function (p) { return p && (p.vertical || p.horizontal); });
   function esHorizontal() { return (window.innerWidth || 0) > (window.innerHeight || 0); }
   function srcPromo(p) {

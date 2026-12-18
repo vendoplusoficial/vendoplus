@@ -1,3 +1,14 @@
+## COMANDAS BORRADO POR COMPLETO (18 dic 2026, lo pidió el usuario: "Borrar Comandas")
+- Se borraron `vendo-comandas.js`, `vendo-comandas.css`, el botón de la sección, todas las llamadas `window.VPComandas…`
+  (venta, carrito, cobro, mesas, en espera, Premium) y las fotos `img/comandas-*`, `img/promo-comandas-*`, `img/vacio-caja.webp`
+  (también de `VP_IMGS`, `VP_PROMOS_IMG` y `sw.js`). Premium ya no anuncia Comandas (lista de planes y anuncio 4).
+- **Se quedó dentro de index.html** lo que otras pantallas usaban de ahí:
+  · `<script id="vp-portadas">` → `window.VPPortada = { html(clave), abrir(clave) }`: portadas de Premium de la Tienda digital
+    y Stripe (antes `VPComandas.portadaHTML/portada`), con `fitCm`/`fitPromo` (el piso ya cuenta `#vpCelNav`).
+  · `<style id="vp-usuarios-css">`: el CSS de los formularios de Usuarios (`.cmf*`, `.usd-form`, `.cm-back`) y de las portadas
+    (`.cm-promo*`, `.cm-fit*`). Las clases conservan su nombre `cm-`/`cmf-`. Se comprobó pixel por pixel: se ven igual.
+- Se borraron 73 reglas de CSS de clases de Comandas que ya nadie pone. Las tablas `vp_comandas_*` de Supabase NO se tocaron.
+
 # Notas para Claude (VendoPlus)
 
 ## LIMPIEZA Y SIN PARPADEO AL ENTRAR (18 dic 2026, lo pidió el usuario: "elimina lo que no sirve" y "pantallas o iconos que parpadean al entrar")
@@ -7,7 +18,7 @@
 - **Se borró lo que ya nadie usaba** (escaneo con acorn: funciones declaradas que ningún código llama, quitando comentarios):
   `refreshStatsCharts`, `setStatsPeriod`, `selectStatsBucket`, `pmMas`, `pmColor`, `pmNom`, `pmAbrirLista`, `pmFoco`, `userAvatar`,
   `usersSubtitle`, `salesPeriodFilterHTML` y en vendo-premium.js `tarjetaHTML`, `cabeceraHTML`; y las fotos `img/auth-foto-h/v.webp`
-  y `img/auth-tienda.webp`. El CSS sin usar ya se había limpiado el 15 dic. Comandas, Apps de delivery y NFC siguen en el código (apagados).
+  y `img/auth-tienda.webp`. El CSS sin usar ya se había limpiado el 15 dic. Apps de delivery y NFC siguen en el código (apagados). Comandas se borró después (ver arriba).
 
 ## SIN "ACEPTAR" EN LA TIENDA DIGITAL + CAJA OPCIONAL + USUARIOS EN LUGAR DE COMANDAS (18 dic 2026, lo pidió el usuario)
 - **Los pedidos de la Tienda digital entran DIRECTO a "Por cobrar"** (ya no hay "Por aceptar"): `mdiAutoAcepta(list)` corre
@@ -18,7 +29,7 @@
 - **Caja y corte se puede quitar** (Ajustes / Perfil → Preferencias → "Caja y corte", `openCajaSettings`, `setCajaOn`, solo el Dueño):
   `posCfg().cajaOff`. Apagada = `cashReadyForSale()` siempre true (se vende sin abrir caja), sin aviso de corte pendiente
   (`cashStalePanelHTML`, campana) y "Caja" no sale en Secciones (`navBtns`). PC y celular.
-- **Comandas se quitó de Secciones en celular Y PC** (`navBtns`); en celular Usuarios va en su lugar (antes de Stripe) y ya no está en Perfil. El código de Comandas sigue, solo no se ve.
+- **Comandas se quitó de Secciones en celular Y PC** (`navBtns`); en celular Usuarios va en su lugar (antes de Stripe) y ya no está en Perfil. Después se borró todo el código de Comandas (ver arriba).
 
 ## CELULAR: BARRA BLANCA FIJA CON "<" Y EL NOMBRE EN MEDIO, SOLO EN SUBSECCIONES (16-17 dic 2026, lo pidió el usuario con captura de Facebook)
 - **Las secciones (Clientes, Caja, Perfil…) van COMO ANTES** (17 dic, lo pidió el usuario): "VendoPlus | < Nombre", campana y usuario.
