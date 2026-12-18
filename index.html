@@ -15266,11 +15266,6 @@ function vzDeltaHTML(rows, sel){
   if(!pc) return '';
   return `<div class="chart-delta ${pc < 0 ? 'down' : 'up'}">${pc < 0 ? '↓' : '↑'} ${pc > 0 ? '+' : ''}${pc}%</div>`;
 }
-function refreshStatsCharts(){
-  const el = document.getElementById('statsCharts');
-  if(el) el.innerHTML = statsChartsHTML();
-  if(vzFsOn) vzFsPaint();
-}
 
 /* ---------- Al cerrar sesión o cambiar de cuenta ----------
    Lo que vive en la MEMORIA de la app (no en localStorage) también es de la
@@ -15506,8 +15501,6 @@ function vzLineMiniHTML(rows, sel, dims){
   document.addEventListener('keydown', e => { if(e.key === 'Escape' && vzFsOn) vzFsClose(); });
 })();
 
-function setStatsPeriod(p){ statsPeriod = p; statsSel = null; vibrate(8); refreshStatsCharts(); }
-function selectStatsBucket(i){ statsSel = i; vibrate(8); refreshStatsCharts(); }
 
 /* =========================================================
    VISTA: PRODUCTOS
@@ -16333,15 +16326,6 @@ function pmBase(){
 }
 function pmProd(id){ return DB.getProducts().find(x => x.id === id); }
 function pmThumb(src, cls){ return `<span class="${cls}">${src ? `<img src="${escapeHtml(vpThumb(src))}" alt="">` : icon('plate')}</span>`; }
-function pmMas(v){ v = Number(v) || 0; return v > 0 ? '+' + formatMoney(v) : 'Incluido'; }
-/* ---------- Vista previa (lo que ve el cliente) ----------
-   ES la hoja del producto de la Tienda digital (mismas clases dm-pd-*, dmo-*, dm-q, dm-green y
-   mismos tamaños), a lo ancho de un celular (390px), para que se vea tal cual la verá el cliente.
-   Tocar un cuadrito suma 1 y tocar su numerito quita 1, igual que en la tienda. */
-function pmColor(){
-  try{ return mdPalette((mdCfg() && mdCfg().color) || MD_DEFAULT_COLOR).main; }catch(e){ return '#111827'; }
-}
-function pmNom(o){ const p = o && o.pid ? pmProd(o.pid) : null; return p ? p.name : ((o && o.name) || ''); }
 function pmSelN(k, id, d){ const n = Math.max(0, (Number(pmSel[k][id]) || 0) + d); if(n) pmSel[k][id] = n; else delete pmSel[k][id]; pmPrevPaint(); }
 function pmTileHTML(img, name, precio, n, k, id){
   return `<button type="button" class="dmo-t ${n ? 'on' : ''}" onclick="pmSelN('${k}','${id}',1)">
@@ -16418,7 +16402,6 @@ function pmPrevVer(k){
   let suave = true; try{ suave = !prefersLessMotion(); }catch(e){}
   requestAnimationFrame(() => { try{ el.scrollIntoView({ block:'center', inline:'nearest', behavior:suave ? 'smooth' : 'auto' }); }catch(e){} });
 }
-function pmAbrirLista(clave){ pmPick = clave; pmPickQ = ''; pmPaint(); const i = document.querySelector('#pmFull .pme-pick input'); if(i){ try{ i.focus({ preventScroll:true }); }catch(e){} } }
 function pmPickerHTML(clave){
   const yo = window.__pmYo || '';
   const lista = DB.getProducts().filter(p => p && p.id !== yo);
@@ -16503,12 +16486,6 @@ function pmModsLadoHTML(){
       <div class="pme-fill-list">${n ? sec('Opciones para elegir', grupos) + sec('Extras', extras) + sec('Recomendaciones', recos)
         : '<div class="pme-vacio">Lo que agregues en medio aparecerá aquí.</div>'}</div>
     </section>`;
-}
-/* Al agregar un grupo o paso, el cursor va a su nombre */
-function pmFoco(){
-  const r = document.querySelector('#pmFull .pmf-right'); if(!r) return;
-  const vacias = Array.prototype.filter.call(r.querySelectorAll('.pme-in'), i => !i.value);
-  const i = vacias[vacias.length - 1]; if(i){ try{ i.focus({ preventScroll:true }); i.scrollIntoView({ block:'nearest' }); }catch(e){} }
 }
 /* Al guardar el producto: se limpia lo vacío */
 function pmLimpio(){
@@ -18584,13 +18561,12 @@ function finishAuth(msg){
       ghost.animate([{ opacity:1 }, { opacity:0 }], { duration:340, easing:'cubic-bezier(.4,0,.2,1)', fill:'forwards' }).onfinish = quita;
     }catch(e){ quita(); }
     setTimeout(quita, 900);
-    /* Después del rAF de la entrada normal de sección (vp-dock), para reemplazarla */
-    requestAnimationFrame(() => requestAnimationFrame(() => { try{ vpEntradaApp(); }catch(e){} }));
+    /* En el MISMO momento (18 dic 2026): antes esperaba dos cuadros y la app se pintaba completa,
+       desaparecía y volvía a aparecer (parpadeo al entrar). Reemplaza la entrada normal de #view. */
+    try{ vpEntradaApp(); }catch(e){}
   }
   /* Sin aviso de "¡Bienvenido de vuelta!" al entrar (8 dic 2026, lo pidió el usuario) */
 }
-
-/* ---------- Apple (aún sin conectar) ---------- */
 
 /* =========================================================
    VISTA: MI CUENTA
@@ -20122,10 +20098,6 @@ function userPhoto(u){
   }
   return null;
 }
-function userAvatar(u){
-  const ph = userPhoto(u);
-  return ph ? `<img src="${ph}" alt="">` : userInitials(u);
-}
 /* Elegir usuario / NIP: en PC el monito gris en lugar de la letra en negro */
 function userPickAvatar(u){
   const ph = userPhoto(u);
@@ -20368,19 +20340,6 @@ function switchUser(){
   if(resumen) toast('Turno cerrado', { subtitle: resumen, icon:icon('clock') });
 }
 
-/* =========================================================
-   CONFIGURACIÓN → USUARIOS
-   Es una opción más de Configuración, nunca una pantalla
-   obligatoria ni una sección del menú principal.
-========================================================= */
-function usersSubtitle(){
-  const n = DB.getUsers().length;
-  if(n <= 1) return 'Solo tú (Dueño) · Opcional';
-  const me = activeUser();
-  const rol = roleOf(me ? me.role : 'dueno').name;
-  if(!isOwner() && !can('verTodasVentas')) return 'Entraste como ' + rol + ' · Tu NIP y tus turnos';
-  return n + ' usuarios · Entraste como ' + rol;
-}
 
 /* USUARIOS = SECCIÓN (10 dic 2026, lo pidió el usuario): ya no es hoja. Es la sección
    `usuarios` (EXTRA_VIEWS.usuarios = renderUsuarios), con la misma entrada que las demás,
@@ -29865,8 +29824,6 @@ function periodSheetCustom(){
   closeModal(); render();
 }
 
-/* Ventas */
-function salesPeriodFilterHTML(){ return periodBarHTML(reportState.period, reportState.from, reportState.to, 'openSalesPeriod()'); }
 function openSalesPeriod(){
   openPeriodSheet({ title:'Periodo de ventas', id:reportState.period, from:reportState.from, to:reportState.to,
     apply:(id, f, t) => { reportState.period = id; if(id === 'custom'){ reportState.from = f; reportState.to = t; } statsSel = null; } });
@@ -35477,10 +35434,11 @@ printTicket = function(venta){
       vistaAnim = v;
       if(performance.now() < 1400) return;              /* al abrir la app la cubre el splash */
       if(document.body.classList.contains('dm-mode')) return;
-      /* En el siguiente cuadro (antes de pintar): para entonces goTo ya regresó arriba.
-         vpEntrada se guarda sus propios dos cuadros de retraso para que el
-         acomodo de la sección nueva no se coma el principio del movimiento. */
-      requestAnimationFrame(function(){ try{ vpEntrada(document.getElementById('view')); }catch(e){} });
+      /* En el MISMO momento en que se dibuja la sección (18 dic 2026): antes iba en el siguiente
+         cuadro y en iPhone a veces se alcanzaba a pintar la sección completa, se escondía y volvía
+         a salir (parpadeo al entrar). vpEntrada se guarda sus propios dos cuadros de retraso para
+         que el acomodo de la sección nueva no se coma el principio del movimiento. */
+      try{ vpEntrada(document.getElementById('view')); }catch(e){}
     }
     window.render = function(){ var x = r0.apply(this, arguments); try{ puntito(); }catch(e){} try{ verVista(); }catch(e){} try{ pintarAtajos(); }catch(e){} try{ pintarCelNav(); }catch(e){} try{ historial(); }catch(e){} try{ entrada(); }catch(e){} try{ engancharRueda(); }catch(e){} return x; };
   }
@@ -36353,7 +36311,7 @@ window.VP_PROMOS_IMG = {
   'comandas-h': 'img/promo-comandas-h.webp?v=1'
 };
 </script>
-<script src="vendo-premium.js?v=20261215b"></script>
+<script src="vendo-premium.js?v=20261218a"></script>
 <script src="vendo-apps.js?v=20261209ab"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página

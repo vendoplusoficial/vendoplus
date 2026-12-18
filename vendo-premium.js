@@ -390,24 +390,7 @@
     document.head.appendChild(st);
   }
 
-  /* =======================================================================
-     4.  LA PANTALLA DE PREMIUM  (completa, no una hoja)
-  ======================================================================= */
-  function tarjetaHTML(clave, foco) {
-    var f = FUNCIONES[clave];
-    var texto = String(f.texto).replace('{N}', String(GRATIS_AL_MES));
-    return '<div class="vp-pr-card2' + (foco === clave ? ' is-focus' : '') + '">' +
-             '<span class="vp-pr-ico">' + ico(f.ico) + '</span>' +
-             '<span class="vp-pr-txt"><b>' + esc(f.titulo) + '</b><span>' + esc(texto) + '</span></span>' +
-           '</div>';
-  }
 
-  function cabeceraHTML(titulo, lead) {
-    return '<div class="vp-pr-x"><button type="button" class="sheet-close" onclick="VPPremium.cerrar()" aria-label="Cerrar">' + ico('close') + '</button></div>' +
-        '<img class="vp-pr-art" src="' + CORONA + '" alt="" decoding="async">' +
-        '<h1 class="vp-pr-h1">' + titulo + '</h1>' +
-        '<p class="vp-pr-lead">' + lead + '</p>';
-  }
 
   /* Qué vista está abierta: 'principal' (las 4 tarjetas) o 'mas'
      ("Todo lo que incluye Premium", se abre con Ver más beneficios). */

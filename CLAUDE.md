@@ -1,5 +1,14 @@
 # Notas para Claude (VendoPlus)
 
+## LIMPIEZA Y SIN PARPADEO AL ENTRAR (18 dic 2026, lo pidió el usuario: "elimina lo que no sirve" y "pantallas o iconos que parpadean al entrar")
+- **Parpadeo:** la entrada de cada sección (`vpEntrada` desde el `render` de vp-dock) y la de entrar a la cuenta (`vpEntradaApp`
+  en `finishAuth`) arrancaban 1-2 cuadros DESPUÉS de dibujar (`requestAnimationFrame`): la pantalla se pintaba completa, se escondía y
+  volvía a aparecer. Ahora arrancan en el MISMO momento en que se dibuja. **No regreses el `requestAnimationFrame`.**
+- **Se borró lo que ya nadie usaba** (escaneo con acorn: funciones declaradas que ningún código llama, quitando comentarios):
+  `refreshStatsCharts`, `setStatsPeriod`, `selectStatsBucket`, `pmMas`, `pmColor`, `pmNom`, `pmAbrirLista`, `pmFoco`, `userAvatar`,
+  `usersSubtitle`, `salesPeriodFilterHTML` y en vendo-premium.js `tarjetaHTML`, `cabeceraHTML`; y las fotos `img/auth-foto-h/v.webp`
+  y `img/auth-tienda.webp`. El CSS sin usar ya se había limpiado el 15 dic. Comandas, Apps de delivery y NFC siguen en el código (apagados).
+
 ## SIN "ACEPTAR" EN LA TIENDA DIGITAL + CAJA OPCIONAL + USUARIOS EN LUGAR DE COMANDAS (18 dic 2026, lo pidió el usuario)
 - **Los pedidos de la Tienda digital entran DIRECTO a "Por cobrar"** (ya no hay "Por aceptar"): `mdiAutoAcepta(list)` corre
   dentro de `MDI.save` y pasa todo `status:'nuevo'` a `'confirmado'` (+ `mpArm`/`stArm` como al aceptar). Así aplica a los que
