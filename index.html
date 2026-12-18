@@ -35038,7 +35038,8 @@ printTicket = function(venta){
       if(b.classList.contains('nav-dueno') && !dueno) return false;
       return b.dataset.view !== 'account' && !b.classList.contains('vp-more') && !b.classList.contains('vp-fb')
         && (cel ? enCel(b) : getComputedStyle(b).display !== 'none')
-        && !(b.dataset.view === 'cash' && typeof cajaApagada === 'function' && cajaApagada());
+        && !(b.dataset.view === 'cash' && typeof cajaApagada === 'function' && cajaApagada())
+        && b.dataset.view !== 'comandas' && !b.classList.contains('cm-nav');   /* Comandas se quitó (18 dic, PC y celular) */
     });
     /* Mismo orden por prioridad en PC y celular (Comandas y Stripe al final) */
     var ORDEN = ['sale','cash','products','history','menu','customers','promos','stats','usuarios','horario','apps','comandas','stripefin'];

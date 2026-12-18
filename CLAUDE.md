@@ -9,7 +9,7 @@
 - **Caja y corte se puede quitar** (Ajustes / Perfil → Preferencias → "Caja y corte", `openCajaSettings`, `setCajaOn`, solo el Dueño):
   `posCfg().cajaOff`. Apagada = `cashReadyForSale()` siempre true (se vende sin abrir caja), sin aviso de corte pendiente
   (`cashStalePanelHTML`, campana) y "Caja" no sale en Secciones (`navBtns`). PC y celular.
-- **Celular, Secciones: Comandas se quitó y en su lugar va Usuarios** (antes de Stripe). Usuarios ya no está en Perfil. PC no cambió.
+- **Comandas se quitó de Secciones en celular Y PC** (`navBtns`); en celular Usuarios va en su lugar (antes de Stripe) y ya no está en Perfil. El código de Comandas sigue, solo no se ve.
 
 ## CELULAR: BARRA BLANCA FIJA CON "<" Y EL NOMBRE EN MEDIO, SOLO EN SUBSECCIONES (16-17 dic 2026, lo pidió el usuario con captura de Facebook)
 - **Las secciones (Clientes, Caja, Perfil…) van COMO ANTES** (17 dic, lo pidió el usuario): "VendoPlus | < Nombre", campana y usuario.
