@@ -9,6 +9,9 @@
 - **Cabe completo sin deslizar en cualquier celular**: la hoja mide `100dvh / --z` con `overflow:hidden` y las teclas,
   separaciones y el botón se adaptan al alto (`clamp(…, Ndvh / var(--z), …)`); en pantallas bajitas (≤740px) se quitan
   el icono y la nota del último corte. Probado en 360×640, 375×667, 390×844 y 430×932.
+- **Sin hueco en blanco** (lo pidió el usuario con captura de iPhone): el teclado (`.vpk`, `flex:1`) se queda con todo el
+  espacio libre y sus 4 filas crecen (`grid-template-rows:repeat(4, minmax(42px,1fr))`, tope 440px); en celulares altos
+  (≥760px) el monto también crece. **El punto "." va como borrar** (sin fondo gris, `.vpk-b`).
 - **Cerrar caja ya NO lleva el teclado propio** (lo quitó el usuario): `#ccCounted` es casilla normal con el del sistema.
 
 ## RELOJ DE LA CAJA OTRA VEZ VERDE + TECLADO DE NÚMEROS AL ABRIR CAJA (19 dic 2026, lo pidió el usuario)

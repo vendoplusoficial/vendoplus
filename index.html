@@ -7982,14 +7982,15 @@ html{ -webkit-text-size-adjust:100%; }
 <style id="vp-teclado-css">
 /* ---------- Teclado propio de VendoPlus (celular, solo Abrir caja) ---------- */
 @media (max-width:699px){
-  .vpk{ display:flex; flex-direction:column; gap:clamp(6px, calc(1.2dvh / var(--z,1)), 12px); }
-  .vpk-g{ display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(6px, calc(1dvh / var(--z,1)), 10px); }
-  .vpk-k{ height:clamp(42px, calc(7dvh / var(--z,1)), 62px); border:none; border-radius:14px; background:#F2F3F5; color:#111827; font:500 25px/1 var(--sans, inherit);
+  .vpk{ display:flex; flex-direction:column; gap:clamp(8px, calc(1.2dvh / var(--z,1)), 12px); }
+  .vpk-g{ display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(4, minmax(42px, 1fr)); gap:clamp(6px, calc(1dvh / var(--z,1)), 10px); flex:1 1 auto; min-height:0; max-height:440px; }
+  .vpk-k{ height:auto; min-height:42px; border:none; border-radius:14px; background:#F2F3F5; color:#111827; font:500 25px/1 var(--sans, inherit);
     font-variant-numeric:tabular-nums; display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer;
     -webkit-tap-highlight-color:transparent; touch-action:manipulation; user-select:none; -webkit-user-select:none; outline:none;
     transition:transform .12s cubic-bezier(.2,.8,.2,1), background-color .12s ease; }
   .vpk-k.vpk-b{ background:transparent; color:#4B5563; }
-  .vpk-k svg{ width:26px; height:26px; }
+  .vpk-k svg{ width:28px; height:28px; }
+  .vpk-k{ font-size:clamp(24px, calc(3.4dvh / var(--z,1)), 30px); }
   .vpk-k.is-on{ transform:scale(.93); background:#E3E5E9; transition-duration:.04s; }
   .vpk-k.vpk-b.is-on{ background:#F2F3F5; }
   .vpk-go{ height:clamp(46px, calc(6.4dvh / var(--z,1)), 56px); border-radius:14px; flex-shrink:0; }
@@ -7999,6 +8000,12 @@ html{ -webkit-text-size-adjust:100%; }
   .modal-sheet.vpk-hoja > .sheet-text{ margin-bottom:clamp(8px, calc(1.6dvh / var(--z,1)), 16px); }
   #confirm-layer .conf-card:has(.vpk){ overflow:hidden; }
   #confirm-layer .conf-card:has(.vpk) > *{ flex-shrink:0; }
+  /* Celulares altos: el monto también crece para que no quede hueco */
+  @media (min-height:760px){
+    .vpk-hoja .qp-big, #confirm-layer .conf-card:has(.vpk) .qp-big{ padding:14px 20px; }
+    .vpk-hoja .qp-big input, #confirm-layer .conf-card:has(.vpk) .qp-big input{ font-size:42px; }
+    .vpk-hoja .qp-big span, #confirm-layer .conf-card:has(.vpk) .qp-big span{ font-size:26px; }
+  }
   @media (max-height:740px){
     #confirm-layer .conf-card:has(.vpk) .conf-ico{ display:none; }
     #confirm-layer .conf-card:has(.vpk) .sheet-title{ margin-top:44px; }
@@ -8009,10 +8016,10 @@ html{ -webkit-text-size-adjust:100%; }
   input[data-vpk]{ caret-color:transparent; cursor:pointer; -webkit-user-select:none; user-select:none; }
   /* Abrir caja: el teclado va SIEMPRE abierto y pegado abajo, con "Abrir caja" incluido */
   .modal-sheet.vpk-hoja{ display:flex; flex-direction:column; padding-bottom:0 !important; }
-  .modal-sheet.vpk-hoja > .vpk{ margin-top:auto; position:sticky; bottom:0; background:#fff; padding:12px 0 calc(14px + env(safe-area-inset-bottom, 0px) / var(--z,1)); }
+  .modal-sheet.vpk-hoja > .vpk{ flex:1 1 auto !important; min-height:0; justify-content:flex-end; margin-top:clamp(14px, calc(3dvh / var(--z,1)), 32px); background:#fff; padding:0 0 calc(14px + env(safe-area-inset-bottom, 0px) / var(--z,1)); }
   #confirm-layer .conf-card:has(.vpk){ justify-content:flex-start; position:relative; padding-bottom:0; text-align:left; }
   #confirm-layer .conf-card:has(.vpk) > .sheet-actions{ display:none; }
-  #confirm-layer .conf-card:has(.vpk) .vpk{ margin-top:auto; position:sticky; bottom:0; background:#fff; padding:12px 0 calc(14px + env(safe-area-inset-bottom, 0px) / var(--z,1)); }
+  #confirm-layer .conf-card:has(.vpk) .vpk{ flex:1 1 auto !important; min-height:0; justify-content:flex-end; margin-top:clamp(14px, calc(3dvh / var(--z,1)), 32px); background:#fff; padding:0 0 calc(14px + env(safe-area-inset-bottom, 0px) / var(--z,1)); }
   #confirm-layer .conf-card:has(.vpk) .conf-ico{ margin-top:28px; }
   .vpk-x{ position:absolute; top:max(14px, env(safe-area-inset-top)); right:14px; width:40px; height:40px; border:none; border-radius:999px; background:#F2F3F5; color:#111827; display:flex; align-items:center; justify-content:center; -webkit-tap-highlight-color:transparent; }
   .vpk-x svg{ width:20px; height:20px; }
@@ -18422,7 +18429,7 @@ function vpPadCel(){ try{ return matchMedia('(max-width:699px)').matches; }catch
 function vpPadInput(id){ return vpPadCel() ? `readonly inputmode="none" data-vpk="${id}"` : 'inputmode="decimal"'; }
 const VPK_BORRAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17.5 9.5l-5 5M12.5 9.5l5 5"/></svg>';
 function vpPadHTML(id, btn){
-  const k = v => `<button type="button" class="vpk-k${v === 'b' ? ' vpk-b' : ''}" data-k="${v}" onpointerdown="vpPadDown(event,this,'${id}')" aria-label="${v === 'b' ? 'Borrar' : v}">${v === 'b' ? VPK_BORRAR : v}</button>`;
+  const k = v => `<button type="button" class="vpk-k${v === 'b' || v === '.' ? ' vpk-b' : ''}" data-k="${v}" onpointerdown="vpPadDown(event,this,'${id}')" aria-label="${v === 'b' ? 'Borrar' : v}">${v === 'b' ? VPK_BORRAR : v}</button>`;
   return `<div class="vpk" data-for="${id}">
     <div class="vpk-g">${['1','2','3','4','5','6','7','8','9','.','0','b'].map(k).join('')}</div>
     ${btn || ''}
