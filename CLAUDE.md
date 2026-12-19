@@ -1,3 +1,9 @@
+## CELULAR: SUBSECCIONES ENTRAN COMO LAS SECCIONES (19 dic 2026, lo pidió el usuario: "se ven toscas y el fondo se vuelve gris mientras sube")
+- Las hojas a pantalla completa (todo `.modal-sheet` que no es `.modal-card` ni `.vp-media`) ya NO suben enteras desde abajo
+  (`vpSheetIn` 100%): usan `vpFsIn` con los tokens `--vp-in-*` (aparece y sube un poco, igual que `vpEntrada`), y su capa
+  va BLANCA desde el primer cuadro (sin fondo gris ni la pantalla de atrás asomándose). La salida sigue con `vpSalida`.
+  Las de media pantalla (`.vp-media`: carrito, mesas…) siguen subiendo desde abajo con su fondo oscuro.
+
 ## CELULAR: CORTE DE CAJA Y DETALLE DE VENTA CON BOTONES PEGADOS ABAJO (19 dic 2026, lo pidió el usuario)
 - `openCutDetail` y `openSaleDetail` abren con `sheetClass:'tk-fija'`: la hoja NO se desliza; el ticket va en `.tk-scroll`
   (se desliza solo él si es largo) y los botones en `.tk-pie` pegados abajo con línea fina arriba.

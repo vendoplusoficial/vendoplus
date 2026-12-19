@@ -4967,6 +4967,13 @@ body, button, input, select, textarea{ font-family:var(--sans); }
   /* Hojas que suben desde abajo: un poco más lentas y suaves */
   .modal-sheet, .dm-sheet{ animation-name:vpSheetIn; animation-duration:.46s; }
   .modal-overlay.is-closing .modal-sheet, .dm-overlay.is-closing .dm-sheet{ animation:vpSheetOut .26s cubic-bezier(.4, 0, 1, 1) both; }
+  /* Subsecciones a pantalla completa: la MISMA entrada que las secciones (aparece y sube un poco, tokens
+     --vp-in-*), no la hoja entera desde abajo (se veía la pantalla de atrás y el fondo gris mientras subía).
+     La salida la hace vpSalida (se desvanece y baja un poco). */
+  .modal-overlay:not(.is-swap):not(.is-closing) > .modal-sheet:not(.modal-card):not(.vp-media){
+    animation:vpFsIn var(--vp-in-ms) var(--vp-in-ease) both;
+  }
+  .modal-overlay:has(> .modal-sheet:not(.modal-card):not(.vp-media)){ animation:none; background:#fff; }
 }
 /* Menú Más (3 rayitas) */
 .vp-sheet-bg.show{ animation:fadeIn .26s ease both; }
