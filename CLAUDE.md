@@ -1,5 +1,5 @@
 ## CELULAR: CAJA SIN MOVIMIENTOS Y "CERRAR CAJA" PRESIONADO (19 dic 2026, después; manda sobre la nota de abajo)
-- `.cjx` ya NO lleva "+ Movimiento". Abajo SÍ va el **historial de hoy** (`cashMovesHTML`, "Historial de hoy"; el usuario lo pidió de regreso: es distinto del botón Historial = todos los días). Arriba dice **"Tienes en caja:"** y el monto.
+- `.cjx` ya NO lleva "+ Movimiento". Abajo va **"Movimientos de hoy" PLEGADO**: renglón discreto con "Ver ⌄" que despliega/oculta `cashMovesHTML` (`cjxMovToggle`, se recuerda en `window.__cjxMovOpen`). Es distinto del botón Historial (= todos los días). Arriba dice **"Tienes en caja:"** y el monto.
 - **"Cerrar caja" se deja presionado ~0.9 s** (`cjxHold` / `cjxHoldTap`, `CJX_HOLD_MS`, `.cjx-hold` + `.cjx-fill` que se llena
   de izquierda a derecha); soltar antes no hace nada y un toque corto avisa "Mantén presionado…". Debajo va `.cjx-tip`.
 - **Hoja "Cerrar caja" en celular**: "Debe haber en efectivo" va HASTA ARRIBA (antes del aviso de caja de otro día) y sin
