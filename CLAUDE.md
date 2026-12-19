@@ -1,3 +1,15 @@
+## TECLADO PROPIO DE VENDOPLUS EN ABRIR / CERRAR CAJA (19 dic 2026, lo pidió el usuario; solo celular ≤699px)
+- El teclado del sistema ya NO sale ahí: la casilla va `readonly inputmode="none"` (`vpPadInput`, `data-vpk`) y abajo va
+  el teclado propio (`vpPadHTML`, `<style id="vp-teclado-css">`, clases `.vpk*`): 1–9, punto, 0 y borrar, teclas grises
+  sin borde que se hunden al apretar (`vpPadDown` en `pointerdown`, `.is-on` = scale .93 + gris más oscuro). Máx. 8 cifras
+  y 2 decimales; dispara `input` (así `cutDiff` sigue funcionando).
+- **Abrir caja (obligatorio)**: `openCashOpen` (`sheetClass:'vpk-hoja'`) y `cashAskOpen` (el aviso al vender, dentro de
+  askConfirm: sus botones se esconden, lleva una X arriba `.vpk-x`) traen el teclado SIEMPRE abierto y pegado abajo, con
+  el botón verde **"Abrir caja"** incluido (`.vpk-go`). No se puede cerrar.
+- **Cerrar caja (opcional)**: tocar "¿Cuánto efectivo hay?" (`#ccCounted`) sube el teclado (`vpPadFlotar`, `.vpk-flota`)
+  encima de Cancelar / Cerrar caja, sin botón de acción; se esconde con **"Listo"** o tocando fuera (`vpPadEsconder`).
+  Las casillas de billetes y monedas siguen con el teclado del sistema. PC igual que antes (casilla normal).
+
 ## RELOJ DE LA CAJA OTRA VEZ VERDE + TECLADO DE NÚMEROS AL ABRIR CAJA (19 dic 2026, lo pidió el usuario)
 - El botón del reloj (`.cash-hero-hist`, historial de cortes) regresó a su verde de antes (fondo verde clarito, dibujo verde);
   manda sobre "el reloj ya no va verde".

@@ -7979,6 +7979,42 @@ html{ -webkit-text-size-adjust:100%; }
 .dm-sheet:has(.dm-steps) .dm-pi-copy{ background:#F1F3F5; color:#111827; }
 .dm-sheet:has(.dm-steps) .dm-pi-money:focus-within, .dm-sheet:has(.dm-steps) .field input:focus{ border-color:#D1D5DB; box-shadow:none; }
 </style>
+<style id="vp-teclado-css">
+/* ---------- Teclado propio de VendoPlus (celular, Abrir / Cerrar caja) ---------- */
+@media (max-width:699px){
+  .vpk{ display:flex; flex-direction:column; gap:10px; }
+  .vpk-g{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .vpk-k{ height:56px; border:none; border-radius:14px; background:#F2F3F5; color:#111827; font:500 25px/1 var(--sans, inherit);
+    font-variant-numeric:tabular-nums; display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer;
+    -webkit-tap-highlight-color:transparent; touch-action:manipulation; user-select:none; -webkit-user-select:none; outline:none;
+    transition:transform .12s cubic-bezier(.2,.8,.2,1), background-color .12s ease; }
+  .vpk-k.vpk-b{ background:transparent; color:#4B5563; }
+  .vpk-k svg{ width:26px; height:26px; }
+  .vpk-k.is-on{ transform:scale(.93); background:#E3E5E9; transition-duration:.04s; }
+  .vpk-k.vpk-b.is-on{ background:#F2F3F5; }
+  .vpk-go{ height:52px; border-radius:14px; }
+  input[data-vpk]{ caret-color:transparent; cursor:pointer; -webkit-user-select:none; user-select:none; }
+  /* Abrir caja: el teclado va SIEMPRE abierto y pegado abajo, con "Abrir caja" incluido */
+  .modal-sheet.vpk-hoja{ display:flex; flex-direction:column; padding-bottom:0 !important; }
+  .modal-sheet.vpk-hoja > .vpk{ margin-top:auto; position:sticky; bottom:0; background:#fff; padding:12px 0 calc(14px + env(safe-area-inset-bottom, 0px) / var(--z,1)); }
+  #confirm-layer .conf-card:has(.vpk){ justify-content:flex-start; position:relative; padding-bottom:0; text-align:left; }
+  #confirm-layer .conf-card:has(.vpk) > .sheet-actions{ display:none; }
+  #confirm-layer .conf-card:has(.vpk) .vpk{ margin-top:auto; position:sticky; bottom:0; background:#fff; padding:12px 0 calc(14px + env(safe-area-inset-bottom, 0px) / var(--z,1)); }
+  #confirm-layer .conf-card:has(.vpk) .conf-ico{ margin-top:28px; }
+  .vpk-x{ position:absolute; top:max(14px, env(safe-area-inset-top)); right:14px; width:40px; height:40px; border:none; border-radius:999px; background:#F2F3F5; color:#111827; display:flex; align-items:center; justify-content:center; -webkit-tap-highlight-color:transparent; }
+  .vpk-x svg{ width:20px; height:20px; }
+  /* Cerrar caja: teclado opcional que sube desde abajo, encima de Cancelar / Cerrar caja */
+  .vpk-flota{ position:fixed; left:0; right:0; bottom:0; z-index:30; background:#fff; box-shadow:0 -1px 0 #E5E7EB, 0 -12px 28px rgba(17,24,39,.08);
+    padding:0 16px calc(14px + env(safe-area-inset-bottom, 0px) / var(--z,1)); transform:translateY(105%);
+    transition:transform .28s cubic-bezier(.32,.72,0,1); pointer-events:none; }
+  .vpk-flota.on{ transform:translateY(0); pointer-events:auto; }
+  .vpk-bar{ display:flex; justify-content:flex-end; padding:6px 0 4px; }
+  .vpk-listo{ border:none; background:none; color:#0FA84C; font:600 16px var(--sans, inherit); padding:8px 4px; -webkit-tap-highlight-color:transparent; }
+  .modal-sheet.vpk-con{ padding-bottom:330px !important; }
+  .field.vpk-activo input, .qp-big.vpk-activo{ border-color:#111827 !important; }
+}
+@media (prefers-reduced-motion:reduce){ .vpk-flota{ transition:none; } .vpk-k{ transition:none; } }
+</style>
 <style id="vp-cel-original">
 /* ================================================================
    CELULAR CON EL DISEÑO DE ANTES (8 dic 2026) — solo celular (<700px)
@@ -18375,6 +18411,65 @@ function vpTactil(){
   return false;
 }
 /** Enfoca un campo SOLO donde no hay teclado en pantalla. */
+/* ---------- Teclado propio de VendoPlus (celular): solo para el dinero de Abrir / Cerrar caja ----------
+   La casilla va readonly + inputmode="none" (el teclado del sistema nunca sale). Cada tecla actúa al
+   APRETAR (pointerdown) y se ve hundida (.is-on) un instante: se siente como un botón de verdad. */
+function vpPadCel(){ try{ return matchMedia('(max-width:699px)').matches; }catch(e){ return false; } }
+function vpPadInput(id){ return vpPadCel() ? `readonly inputmode="none" data-vpk="${id}"` : 'inputmode="decimal"'; }
+const VPK_BORRAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17.5 9.5l-5 5M12.5 9.5l5 5"/></svg>';
+function vpPadHTML(id, btn){
+  const k = v => `<button type="button" class="vpk-k${v === 'b' ? ' vpk-b' : ''}" data-k="${v}" onpointerdown="vpPadDown(event,this,'${id}')" aria-label="${v === 'b' ? 'Borrar' : v}">${v === 'b' ? VPK_BORRAR : v}</button>`;
+  return `<div class="vpk" data-for="${id}">
+    <div class="vpk-g">${['1','2','3','4','5','6','7','8','9','.','0','b'].map(k).join('')}</div>
+    ${btn || ''}
+  </div>`;
+}
+function vpPadDown(e, b, id){
+  if(e){ e.preventDefault(); }
+  const el = document.getElementById(id); if(!el) return;
+  b.classList.add('is-on');
+  const fuera = () => { setTimeout(() => b.classList.remove('is-on'), 90); ['pointerup','pointercancel','pointerleave'].forEach(n => b.removeEventListener(n, fuera)); };
+  ['pointerup','pointercancel','pointerleave'].forEach(n => b.addEventListener(n, fuera));
+  let v = String(el.value || '');
+  const k = b.dataset.k;
+  if(k === 'b') v = v.slice(0, -1);
+  else if(k === '.'){ if(!v.includes('.')) v = (v || '0') + '.'; }
+  else {
+    const dec = v.split('.')[1];
+    if(dec != null && dec.length >= 2) return;
+    if(v.replace('.', '').length >= 8) return;
+    v = (v === '0') ? k : v + k;
+  }
+  el.value = v;
+  el.dispatchEvent(new Event('input', { bubbles:true }));
+}
+/* Cerrar caja: el teclado NO es obligatorio. Sale al tocar la casilla y se esconde con "Listo" o tocando fuera. */
+function vpPadFlotar(id){
+  const el = document.getElementById(id); if(!el || !vpPadCel()) return;
+  const sh = el.closest('.modal-sheet'); if(!sh) return;
+  let pad = sh.querySelector('.vpk-flota');
+  if(!pad){
+    pad = document.createElement('div');
+    pad.className = 'vpk-flota';
+    pad.innerHTML = `<div class="vpk-bar"><button type="button" class="vpk-listo" onclick="vpPadEsconder()">Listo</button></div>` + vpPadHTML(id, '');
+    sh.appendChild(pad);
+    sh.addEventListener('pointerdown', ev => {
+      if(!pad.classList.contains('on')) return;
+      if(ev.target.closest('.vpk-flota') || ev.target.closest('[data-vpk]')) return;
+      vpPadEsconder();
+    }, true);
+  }
+  void pad.offsetWidth;
+  pad.classList.add('on');
+  el.closest('.field, .qp-big')?.classList.add('vpk-activo');
+  sh.classList.add('vpk-con');
+  setTimeout(() => { try{ el.scrollIntoView({ block:'center', behavior:'smooth' }); }catch(e){} }, 60);
+}
+function vpPadEsconder(){
+  document.querySelectorAll('.vpk-flota.on').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.vpk-activo').forEach(f => f.classList.remove('vpk-activo'));
+  document.querySelectorAll('.vpk-con').forEach(f => f.classList.remove('vpk-con'));
+}
 /* Foco OBLIGADO para casillas de dinero (Abrir caja): abre el teclado de números también en
    celular. Va en el mismo toque (iPhone solo abre el teclado si el foco llega dentro del toque). */
 function vpFocoNum(el){
@@ -28416,16 +28511,18 @@ function cashAskOpen(action, o){
     ok: o.ok || 'Abrir caja',
     icon: icon('cashbox'),
     extraHTML: `
-      <div class="qp-big"><span>$</span><input id="cgOpening" type="number" inputmode="decimal" enterkeyhint="done" min="0" step="any" value="${sug}" placeholder="0.00" aria-label="Fondo con el que empiezas"></div>
+      ${vpPadCel() ? '<button type="button" class="vpk-x" aria-label="Cerrar" onclick="document.getElementById(\'confNo\').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' : ''}
+      <div class="qp-big"><span>$</span><input id="cgOpening" type="${vpPadCel() ? 'text' : 'number'}" ${vpPadInput('cgOpening')} enterkeyhint="done" min="0" step="any" value="${sug}" placeholder="0.00" aria-label="Fondo con el que empiezas"></div>
       <div class="qp-quick">${[0, 200, 500, 1000].map(v => `<button type="button" class="filter-chip" onclick="document.getElementById('cgOpening').value=${v};">${formatMoney(v).replace('.00', '')}</button>`).join('')}</div>
-      ${last && last.keep != null ? `<p class="md-hint">En el último corte se quedaron ${formatMoney(last.keep)} en la caja.</p>` : ''}`,
+      ${last && last.keep != null ? `<p class="md-hint">En el último corte se quedaron ${formatMoney(last.keep)} en la caja.</p>` : ''}
+      ${vpPadCel() ? vpPadHTML('cgOpening', `<button type="button" class="btn primary block vpk-go" onclick="document.getElementById('confYes').click()">${icon('check')} ${o.ok || 'Abrir caja'}</button>`) : ''}`,
     validate: layer => {
       const el = layer.querySelector('#cgOpening');
       const v = el && el.value !== '' ? parseFloat(el.value) : 0;
       /* Un lector de códigos puede "escribir" un código aquí por error */
       if(!(v >= 0) || v > 1000000){
         toast('Revisa la cantidad del fondo', { icon:icon('alert'), variant:'toast-danger' });
-        if(el){ el.focus(); el.select(); }
+        if(el && !vpPadCel()){ el.focus(); el.select(); }
         return false;
       }
       return true;
@@ -28439,7 +28536,7 @@ function cashAskOpen(action, o){
     toast('Caja abierta', { icon:icon('check'), variant:'toast-success', subtitle:'Fondo ' + formatMoney(v) + ' · ya puedes vender' });
     render();
   });
-  vpFocoNum(document.getElementById('cgOpening'));
+  if(!vpPadCel()) vpFocoNum(document.getElementById('cgOpening'));
 }
 /** Corte de una caja que quedó abierta de otro día (desde Inicio o Caja). */
 /* Celular: "Cerrar caja" se deja presionado (~0.9 s); la barrita se llena mientras. Soltar antes = no pasa nada. */
@@ -28761,15 +28858,15 @@ function openCashOpen(){
       <button class="sheet-close" onclick="closeModal()">${icon('close')}</button>
     </div>
     <p class="sheet-text">¿Con cuánto efectivo empiezas? Es el "fondo" o "feria" para dar cambio.</p>
-    <div class="qp-big"><span>$</span><input id="coOpening" type="number" inputmode="decimal" enterkeyhint="done" min="0" step="any" value="${sug || ''}" placeholder="0.00"></div>
+    <div class="qp-big"><span>$</span><input id="coOpening" type="${vpPadCel() ? 'text' : 'number'}" ${vpPadInput('coOpening')} enterkeyhint="done" min="0" step="any" value="${sug || ''}" placeholder="0.00"></div>
     <div class="qp-quick">${[0, 200, 500, 1000, 2000].map(v => `<button class="filter-chip" onclick="document.getElementById('coOpening').value=${v};">${formatMoney(v).replace('.00', '')}</button>`).join('')}</div>
     ${last && last.keep != null ? `<p class="md-hint" style="text-align:center;">En el último corte se quedaron ${formatMoney(last.keep)} en la caja.</p>` : ''}
-    <div class="sheet-actions">
+    ${vpPadCel() ? vpPadHTML('coOpening', `<button class="btn primary block vpk-go" onclick="saveCashOpen()">${icon('check')} Abrir caja</button>`) : `<div class="sheet-actions">
       <button class="btn ghost block" onclick="closeModal()">Cancelar</button>
       <button class="btn primary block" onclick="saveCashOpen()">${icon('check')} Abrir caja</button>
-    </div>
-  `, { dismissible:true });
-  vpFocoNum(document.getElementById('coOpening'));
+    </div>`}
+  `, { dismissible:true, sheetClass: vpPadCel() ? 'vpk-hoja' : '' });
+  if(!vpPadCel()) vpFocoNum(document.getElementById('coOpening'));
 }
 function saveCashOpen(){
   if(!requirePerm('manejarCaja', 'No tienes permiso para abrir la caja')) return;
@@ -28865,7 +28962,7 @@ function openCashCut(kind){
     })()}
     <div class="field">
       <label for="ccCounted">¿Cuánto efectivo hay? (cuéntalo)</label>
-      <input id="ccCounted" type="number" inputmode="decimal" min="0" step="any" placeholder="0.00" oninput="cutDiff(${sum.expected})">
+      <input id="ccCounted" type="${cel ? 'text' : 'number'}" ${cel ? 'readonly inputmode="none" data-vpk="ccCounted" onclick="vpPadFlotar(\'ccCounted\')"' : 'inputmode="decimal"'} min="0" step="any" placeholder="0.00" oninput="cutDiff(${sum.expected})">
     </div>
     <details class="denoms" id="ccDenoms" ontoggle="ccDenomsAnim(this)">
       <summary>${icon('coins')} Contar billetes y monedas</summary>
@@ -28889,7 +28986,7 @@ function openCashCut(kind){
       <button class="btn ${cel ? 'primary' : 'dark'} block" onclick="saveCashClose()">${icon('check')} Cerrar caja</button>
     </div>
   `, { dismissible:true });
-  setTimeout(() => { const e = document.getElementById('ccCounted'); if(e) e.focus(); }, 560);
+  if(!cel) setTimeout(() => { const e = document.getElementById('ccCounted'); if(e) e.focus(); }, 560);
 }
 /* "Contar billetes y monedas" se despliega con animación (y sin el gris al tocarlo, ver CSS) */
 function ccDenomsAnim(d){
