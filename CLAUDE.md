@@ -1,3 +1,11 @@
+## CELULAR: CAJA ABIERTA A PANTALLA COMPLETA (19 dic 2026, lo pidió el usuario)
+- `renderCash` en celular (≤699px) con la caja abierta ya no es la tarjeta: `.cjx` = arriba SOLO el dinero ("En caja",
+  `sum.expected` grande, sin tarjeta, como "Total a cobrar"), debajo en una fila **Historial** (blanco con el reloj, abre
+  `cashHistBtn` = los cortes de TODOS los días) | **Cerrar caja** (verde), y abajo los **movimientos de esta caja**
+  (`cashMovesHTML`, renglones con línea fina). "+ Movimiento" (`openCashCutSheet`) junto al título da acceso a entrada,
+  salida, gasto y corte parcial. PC no cambió.
+- **El reloj ya no va verde** (también en la tarjeta de caja cerrada): blanco con borde, dibujo oscuro.
+
 ## CAJA PENDIENTE SIN BRINCO AL ENTRAR (19 dic 2026, lo pidió el usuario: "la caja se hace grande y chica y luego queda normal")
 - El aviso "Tienes un cierre de caja pendiente" (`cashStalePanelHTML`, `#ccStale`) se dibujaba arriba y 2 cuadros después
   `cashStaleFit` le ponía el alto y brincaba al centro; en cada redibujo (nube, render) volvía a empezar chico.

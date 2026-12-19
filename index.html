@@ -3622,7 +3622,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .cash-hero.off .cash-hero-ico{ background:var(--surface-alt); color:var(--ink-soft); }
   .cash-hero-ico svg{ width:24px; height:24px; }
   .cash-hero-txt{ min-width:0; flex:1 1 auto; }
-  .cash-hero-hist{ flex:none; width:46px; height:46px; margin-left:auto; border:none; border-radius:12px; background:var(--brand-soft, #F1F3F5); color:var(--brand, #272B33); display:flex; align-items:center; justify-content:center; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .15s ease, background .15s ease; }
+  .cash-hero-hist{ flex:none; width:46px; height:46px; margin-left:auto; border:1px solid var(--border, #E2E5E9); border-radius:12px; background:#fff; color:var(--ink, #111827); display:flex; align-items:center; justify-content:center; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .15s ease, background .15s ease; }
   .cash-hero-hist svg{ width:24px; height:24px; }
   .cash-hero-hist:active{ transform:scale(.93); }
   @media (hover:hover){ .cash-hero-hist:hover{ background:#E2E5E9; } }
@@ -4629,6 +4629,22 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .cash-hero.open .cash-hero-ico{ background:var(--surface-alt,#F1F3F5); color:var(--ink); }
 .cash-hero.open .cash-hero-txt b{ font-size:30px; }
 .cash-open-actions{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+/* Caja abierta en celular (19 dic 2026): el dinero arriba sin tarjeta, Historial | Cerrar caja y los movimientos */
+.cjx-top{ text-align:center; padding:18px 0 4px; }
+.cjx-top span{ display:block; font-size:15px; font-weight:600; color:var(--ink-soft); }
+.cjx-top b{ display:block; font-size:46px; font-weight:800; letter-spacing:-1px; line-height:1.15; color:var(--ink); font-variant-numeric:tabular-nums; }
+.cjx-top small{ display:block; font-size:13.5px; font-weight:500; color:var(--ink-soft); margin-top:2px; }
+.cjx-acts{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:20px; }
+.cjx-acts .btn{ margin:0; }
+.cjx-acts .btn:only-child{ grid-column:1 / -1; }
+.cjx-acts .btn.white svg{ color:var(--ink); }
+.cjx-h{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:26px 0 4px; }
+.cjx-h b{ font-size:16px; font-weight:700; color:var(--ink); }
+.cjx-mas{ display:inline-flex; align-items:center; gap:4px; border:0; background:none; padding:6px 0; font:inherit; font-size:14px; font-weight:600; color:var(--ink-soft); cursor:pointer; }
+.cjx-mas svg{ width:16px; height:16px; }
+.cjx .mov-card{ padding:0; border:0; background:none; box-shadow:none; border-radius:0; }
+.cjx .mov-row{ padding:13px 0; }
+.cjx .todo-empty{ padding:28px 0; text-align:center; }
 .cash-open-actions .btn{ margin:0; }
 .cash-open-actions .btn.ghost{ background:var(--surface,#fff); }
 .cash-open-actions .btn:only-child{ grid-column:1 / -1; }
@@ -8015,7 +8031,7 @@ html{ -webkit-text-size-adjust:100%; }
   :where(body:not([data-section="menu"])) .cash-hero:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:#DDF3E5; color:#1F6B42; border-radius:20px; box-shadow:none; }
   :where(body:not([data-section="menu"])) .cash-hero.exp:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:linear-gradient(135deg, #2B3A5E 0%, var(--ink) 75%); box-shadow:0 12px 26px rgba(22,33,62,.18); }
   :where(body:not([data-section="menu"])) .cash-hero-ico:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:15px; background:rgba(31,107,66,.12); }
-  :where(body:not([data-section="menu"])) .cash-hero-hist:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:15px; background:var(--brand-soft, #E4F6EA); color:var(--brand, #16C15B); }
+  :where(body:not([data-section="menu"])) .cash-hero-hist:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:15px; background:#fff; color:#16213E; }
   :where(body:not([data-section="menu"])) .denoms:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:14px; }
   :where(body:not([data-section="menu"])) .ret-list:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:14px; }
   :where(body:not([data-section="menu"])) .scan-box:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:18px; }
@@ -28419,6 +28435,29 @@ function renderCash(){
   }
   const sum = cashSummary(sess);
   const vieja = cashIsStale(sess);
+  /* Celular (19 dic 2026, lo pidió el usuario): pantalla completa. Arriba solo el dinero que hay
+     (como "Total a cobrar"), debajo Historial (todos los días) | Cerrar caja, y abajo los
+     movimientos de esta caja. */
+  if(matchMedia('(max-width:699px)').matches){
+    const hoy = isSameDay(new Date(sess.openedAt), new Date());
+    return head + `
+    <div class="cjx">
+      <div class="cjx-top">
+        <span>En caja</span>
+        <b>${formatMoney(sum.expected)}</b>
+        <small>Desde ${hoy ? 'hoy' : fmtDay(sess.openedAt)} ${fmtTime(sess.openedAt)} · fondo ${formatMoney(sum.opening)}</small>
+      </div>
+      <div class="cjx-acts">
+        <button type="button" class="btn white" onclick="cashHistBtn()"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.6 12.2a8.4 8.4 0 1 0 2.5-6L3.6 8.6M3.6 4.4v4.2h4.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7.6V12l3 1.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg> Historial</button>
+        ${puede ? `<button type="button" class="btn primary" onclick="${vieja ? 'cashCloseOld()' : "openCashCut('Z')"}">${icon('check')} Cerrar caja</button>` : ''}
+      </div>
+      <div class="cjx-h">
+        <b>${hoy ? 'Movimientos de hoy' : 'Movimientos de esta caja'}</b>
+        ${puede ? `<button type="button" class="cjx-mas" onclick="openCashCutSheet()">${icon('plus')} Movimiento</button>` : ''}
+      </div>
+      ${cashMovesHTML(sess)}
+    </div>`;
+  }
   return head + `
     <div class="cash-wrap">
     <div class="cash-hero open">
