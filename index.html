@@ -7980,11 +7980,11 @@ html{ -webkit-text-size-adjust:100%; }
 .dm-sheet:has(.dm-steps) .dm-pi-money:focus-within, .dm-sheet:has(.dm-steps) .field input:focus{ border-color:#D1D5DB; box-shadow:none; }
 </style>
 <style id="vp-teclado-css">
-/* ---------- Teclado propio de VendoPlus (celular, Abrir / Cerrar caja) ---------- */
+/* ---------- Teclado propio de VendoPlus (celular, solo Abrir caja) ---------- */
 @media (max-width:699px){
-  .vpk{ display:flex; flex-direction:column; gap:10px; }
-  .vpk-g{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-  .vpk-k{ height:56px; border:none; border-radius:14px; background:#F2F3F5; color:#111827; font:500 25px/1 var(--sans, inherit);
+  .vpk{ display:flex; flex-direction:column; gap:clamp(6px, calc(1.2dvh / var(--z,1)), 12px); }
+  .vpk-g{ display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(6px, calc(1dvh / var(--z,1)), 10px); }
+  .vpk-k{ height:clamp(42px, calc(7dvh / var(--z,1)), 62px); border:none; border-radius:14px; background:#F2F3F5; color:#111827; font:500 25px/1 var(--sans, inherit);
     font-variant-numeric:tabular-nums; display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer;
     -webkit-tap-highlight-color:transparent; touch-action:manipulation; user-select:none; -webkit-user-select:none; outline:none;
     transition:transform .12s cubic-bezier(.2,.8,.2,1), background-color .12s ease; }
@@ -7992,7 +7992,20 @@ html{ -webkit-text-size-adjust:100%; }
   .vpk-k svg{ width:26px; height:26px; }
   .vpk-k.is-on{ transform:scale(.93); background:#E3E5E9; transition-duration:.04s; }
   .vpk-k.vpk-b.is-on{ background:#F2F3F5; }
-  .vpk-go{ height:52px; border-radius:14px; }
+  .vpk-go{ height:clamp(46px, calc(6.4dvh / var(--z,1)), 56px); border-radius:14px; flex-shrink:0; }
+  /* Toda la pantalla de Abrir caja cabe sin deslizar en cualquier celular */
+  .modal-sheet.vpk-hoja{ height:calc(100dvh / var(--z,1)); max-height:calc(100dvh / var(--z,1)); overflow:hidden; }
+  .modal-sheet.vpk-hoja > *{ flex-shrink:0; }
+  .modal-sheet.vpk-hoja > .sheet-text{ margin-bottom:clamp(8px, calc(1.6dvh / var(--z,1)), 16px); }
+  #confirm-layer .conf-card:has(.vpk){ overflow:hidden; }
+  #confirm-layer .conf-card:has(.vpk) > *{ flex-shrink:0; }
+  @media (max-height:740px){
+    #confirm-layer .conf-card:has(.vpk) .conf-ico{ display:none; }
+    #confirm-layer .conf-card:has(.vpk) .sheet-title{ margin-top:44px; }
+    .modal-sheet.vpk-hoja .md-hint, #confirm-layer .conf-card:has(.vpk) .md-hint{ display:none; }
+    .vpk-hoja .qp-big, #confirm-layer .conf-card:has(.vpk) .qp-big{ padding:2px 14px; }
+    .vpk-hoja .qp-big input, #confirm-layer .conf-card:has(.vpk) .qp-big input{ font-size:26px; padding:6px 0; }
+  }
   input[data-vpk]{ caret-color:transparent; cursor:pointer; -webkit-user-select:none; user-select:none; }
   /* Abrir caja: el teclado va SIEMPRE abierto y pegado abajo, con "Abrir caja" incluido */
   .modal-sheet.vpk-hoja{ display:flex; flex-direction:column; padding-bottom:0 !important; }
@@ -8003,17 +8016,8 @@ html{ -webkit-text-size-adjust:100%; }
   #confirm-layer .conf-card:has(.vpk) .conf-ico{ margin-top:28px; }
   .vpk-x{ position:absolute; top:max(14px, env(safe-area-inset-top)); right:14px; width:40px; height:40px; border:none; border-radius:999px; background:#F2F3F5; color:#111827; display:flex; align-items:center; justify-content:center; -webkit-tap-highlight-color:transparent; }
   .vpk-x svg{ width:20px; height:20px; }
-  /* Cerrar caja: teclado opcional que sube desde abajo, encima de Cancelar / Cerrar caja */
-  .vpk-flota{ position:fixed; left:0; right:0; bottom:0; z-index:30; background:#fff; box-shadow:0 -1px 0 #E5E7EB, 0 -12px 28px rgba(17,24,39,.08);
-    padding:0 16px calc(14px + env(safe-area-inset-bottom, 0px) / var(--z,1)); transform:translateY(105%);
-    transition:transform .28s cubic-bezier(.32,.72,0,1); pointer-events:none; }
-  .vpk-flota.on{ transform:translateY(0); pointer-events:auto; }
-  .vpk-bar{ display:flex; justify-content:flex-end; padding:6px 0 4px; }
-  .vpk-listo{ border:none; background:none; color:#0FA84C; font:600 16px var(--sans, inherit); padding:8px 4px; -webkit-tap-highlight-color:transparent; }
-  .modal-sheet.vpk-con{ padding-bottom:330px !important; }
-  .field.vpk-activo input, .qp-big.vpk-activo{ border-color:#111827 !important; }
 }
-@media (prefers-reduced-motion:reduce){ .vpk-flota{ transition:none; } .vpk-k{ transition:none; } }
+@media (prefers-reduced-motion:reduce){ .vpk-k{ transition:none; } }
 </style>
 <style id="vp-cel-original">
 /* ================================================================
@@ -18411,7 +18415,7 @@ function vpTactil(){
   return false;
 }
 /** Enfoca un campo SOLO donde no hay teclado en pantalla. */
-/* ---------- Teclado propio de VendoPlus (celular): solo para el dinero de Abrir / Cerrar caja ----------
+/* ---------- Teclado propio de VendoPlus (celular): solo para el fondo de Abrir caja ----------
    La casilla va readonly + inputmode="none" (el teclado del sistema nunca sale). Cada tecla actúa al
    APRETAR (pointerdown) y se ve hundida (.is-on) un instante: se siente como un botón de verdad. */
 function vpPadCel(){ try{ return matchMedia('(max-width:699px)').matches; }catch(e){ return false; } }
@@ -18442,33 +18446,6 @@ function vpPadDown(e, b, id){
   }
   el.value = v;
   el.dispatchEvent(new Event('input', { bubbles:true }));
-}
-/* Cerrar caja: el teclado NO es obligatorio. Sale al tocar la casilla y se esconde con "Listo" o tocando fuera. */
-function vpPadFlotar(id){
-  const el = document.getElementById(id); if(!el || !vpPadCel()) return;
-  const sh = el.closest('.modal-sheet'); if(!sh) return;
-  let pad = sh.querySelector('.vpk-flota');
-  if(!pad){
-    pad = document.createElement('div');
-    pad.className = 'vpk-flota';
-    pad.innerHTML = `<div class="vpk-bar"><button type="button" class="vpk-listo" onclick="vpPadEsconder()">Listo</button></div>` + vpPadHTML(id, '');
-    sh.appendChild(pad);
-    sh.addEventListener('pointerdown', ev => {
-      if(!pad.classList.contains('on')) return;
-      if(ev.target.closest('.vpk-flota') || ev.target.closest('[data-vpk]')) return;
-      vpPadEsconder();
-    }, true);
-  }
-  void pad.offsetWidth;
-  pad.classList.add('on');
-  el.closest('.field, .qp-big')?.classList.add('vpk-activo');
-  sh.classList.add('vpk-con');
-  setTimeout(() => { try{ el.scrollIntoView({ block:'center', behavior:'smooth' }); }catch(e){} }, 60);
-}
-function vpPadEsconder(){
-  document.querySelectorAll('.vpk-flota.on').forEach(p => p.classList.remove('on'));
-  document.querySelectorAll('.vpk-activo').forEach(f => f.classList.remove('vpk-activo'));
-  document.querySelectorAll('.vpk-con').forEach(f => f.classList.remove('vpk-con'));
 }
 /* Foco OBLIGADO para casillas de dinero (Abrir caja): abre el teclado de números también en
    celular. Va en el mismo toque (iPhone solo abre el teclado si el foco llega dentro del toque). */
@@ -28962,7 +28939,7 @@ function openCashCut(kind){
     })()}
     <div class="field">
       <label for="ccCounted">¿Cuánto efectivo hay? (cuéntalo)</label>
-      <input id="ccCounted" type="${cel ? 'text' : 'number'}" ${cel ? 'readonly inputmode="none" data-vpk="ccCounted" onclick="vpPadFlotar(\'ccCounted\')"' : 'inputmode="decimal"'} min="0" step="any" placeholder="0.00" oninput="cutDiff(${sum.expected})">
+      <input id="ccCounted" type="number" inputmode="decimal" min="0" step="any" placeholder="0.00" oninput="cutDiff(${sum.expected})">
     </div>
     <details class="denoms" id="ccDenoms" ontoggle="ccDenomsAnim(this)">
       <summary>${icon('coins')} Contar billetes y monedas</summary>
@@ -28986,7 +28963,7 @@ function openCashCut(kind){
       <button class="btn ${cel ? 'primary' : 'dark'} block" onclick="saveCashClose()">${icon('check')} Cerrar caja</button>
     </div>
   `, { dismissible:true });
-  if(!cel) setTimeout(() => { const e = document.getElementById('ccCounted'); if(e) e.focus(); }, 560);
+  setTimeout(() => { const e = document.getElementById('ccCounted'); if(e) e.focus(); }, 560);
 }
 /* "Contar billetes y monedas" se despliega con animación (y sin el gris al tocarlo, ver CSS) */
 function ccDenomsAnim(d){
