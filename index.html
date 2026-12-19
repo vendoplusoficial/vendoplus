@@ -3594,6 +3594,16 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     .cfx-top-acts{ display:none; }
     .cfx-col.cfx-r{ margin-top:18px; }
     .cfx-acts-cel{ display:grid; margin-top:16px; }
+    .cfx-share{ position:absolute; right:8px; bottom:7px; width:42px; height:42px; display:grid; place-items:center; border:0; border-radius:50%; background:none; color:#16213E; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    .cfx-share svg{ width:22px; height:22px; }
+    .cfx-cel-saldo{ text-align:center; padding:22px 0 18px; }
+    .cfx-cel-saldo span{ display:block; font-size:15px; font-weight:600; color:var(--ink-soft); }
+    .cfx-cel-saldo b{ display:block; font-size:46px; font-weight:800; letter-spacing:-1px; line-height:1.15; color:var(--ink); font-variant-numeric:tabular-nums; }
+    .cfx-cel.cfx-favor .cfx-cel-saldo b{ color:#0FA84C; }
+    .cfx-cel .cfx-h3{ margin-top:6px; }
+    .cfx-cel .cfx-movs{ border:0; border-radius:0; background:none; }
+    .cfx-cel .cfx-mes{ background:none; border-bottom:1px solid #EEF0F3; padding:12px 0 6px; }
+    .cfx-cel .cfx-movs .mov-row{ padding-left:0; padding-right:0; }
   }
 
   /* PC y tablet: dos columnas, cada una con su propio scroll; la pagina no se mueve */
@@ -27720,8 +27730,11 @@ function openCustomer(id){
   const activos = sales.filter(s => !s.cancelled && !saleIsReturn(s));
   const comprado = activos.reduce((a, s) => a + s.total, 0);
   const abonado = pays.filter(p => !p.cancelled).reduce((a, p) => a + Number(p.amount), 0);
-  const movs = sales.map(s => ({ kind:'sale', at:s.date, s })).concat(pays.map(p => ({ kind:'pay', at:p.at, p })))
-    .sort((x, y) => new Date(y.at) - new Date(x.at)).slice(0, 60);
+  const cel = matchMedia('(max-width:699px)').matches;
+  /* En celular TODOS los movimientos (lo pidió el usuario); en PC los últimos 60 */
+  const movsTodos = sales.map(s => ({ kind:'sale', at:s.date, s })).concat(pays.map(p => ({ kind:'pay', at:p.at, p })))
+    .sort((x, y) => new Date(y.at) - new Date(x.at));
+  const movs = cel ? movsTodos : movsTodos.slice(0, 60);
   const estado = b > 0.004 ? 'debe' : (b < -0.004 ? 'favor' : 'ok');
   const ultima = activos.length ? activos[0].date : null;
   const nombre1 = escapeHtml((c.name || '').split(/\s+/)[0]);
@@ -27755,6 +27768,34 @@ function openCustomer(id){
 
   const editar = `<button class="btn white" onclick="openCustomerForm('${c.id}')">${icon('edit')} Editar</button>`;
   const borrar = isOwner() ? `<button class="btn white" onclick="deleteCustomer('${c.id}')">${icon('trash')} Eliminar</button>` : '';
+
+  /* Celular (19 dic 2026, lo pidió el usuario): arriba el nombre y abajo su número; compartir a la
+     derecha; el saldo GRANDE sin tarjeta (como el total de una venta: negro si debe o está al
+     corriente, VERDE si tiene a favor); abajo TODOS sus movimientos y al final Editar / Eliminar. */
+  if(cel){
+    openModal(`
+    <div class="cfx cfx-cel cfx-${estado}">
+      <div class="cfx-top">
+        <button class="cfx-x" onclick="closeModal(); render();" aria-label="Regresar">${icon('chevronLeft')}</button>
+        <div class="cfx-id">
+          <h2>${escapeHtml(c.name)}</h2>
+          <small>${c.phone ? escapeHtml(c.phone) : 'Sin número'}</small>
+        </div>
+        <button class="cfx-share" onclick="cfxCompartir('${c.id}')" aria-label="Compartir estado de cuenta">${icon('share')}</button>
+      </div>
+      <div class="cfx-cel-saldo">
+        <span>${estado === 'debe' ? 'Te debe' : (estado === 'favor' ? 'Tiene a favor' : 'Está al corriente')}</span>
+        <b>${formatMoney(Math.abs(b))}</b>
+      </div>
+      <div class="cfx-h3">Movimientos ${movs.length ? `<em>${movs.length}</em>` : ''}</div>
+      ${movs.length
+        ? `<div class="cfx-movs">${movsHTML}</div>`
+        : `<div class="cfx-vacio"><b>Aún no hay movimientos</b><small>Aquí verás sus compras y sus abonos.</small></div>`}
+      <div class="cfx-acts cfx-acts-cel">${editar}${borrar}</div>
+    </div>
+  `, { dismissible:true, sheetClass:'vp-cust', grip:false });
+    return;
+  }
 
   openModal(`
     <div class="cfx cfx-${estado}">
@@ -27801,6 +27842,13 @@ function openCustomer(id){
       </div>
     </div>
   `, { dismissible:true, sheetClass:'vp-cust', grip:false });
+}
+/* Celular: compartir el estado de cuenta con el menú de compartir del celular (sin él, por WhatsApp) */
+function cfxCompartir(id){
+  const c = customerById(id); if(!c) return;
+  const text = statementText(id);
+  if(navigator.share){ navigator.share({ title:c.name || 'Estado de cuenta', text }).catch(() => {}); return; }
+  sendStatement(id);
 }
 function sellToCustomer(id){
   checkout.customerId = id;

@@ -1,3 +1,11 @@
+## CELULAR: FICHA DEL CLIENTE SENCILLA (19 dic 2026, lo pidió el usuario; manda sobre "FICHA DEL CLIENTE" en celular)
+- `openCustomer` en celular (≤699px) arma otra hoja (`.cfx.cfx-cel`): barra de arriba igual ("<" y el nombre en medio) pero
+  debajo del nombre va **su número** (antes "Última compra…"), y a la derecha **compartir** (`.cfx-share` → `cfxCompartir`:
+  estado de cuenta con el menú de compartir; sin él, WhatsApp). Luego el **saldo GRANDE sin tarjeta** (`.cfx-cel-saldo`):
+  negro si debe o está al corriente, **verde `#0FA84C` si tiene a favor**. Abajo **TODOS** los movimientos (sin el tope
+  de 60), en renglones con línea fina, y al final **Editar / Eliminar**.
+- Se quitaron en celular: Registrar abono, los tres cuadritos, Venderle, Estado de cuenta y los datos de contacto. PC igual.
+
 ## SIN DESTELLO GRIS AL CAMBIAR DE HOJA + ROBOT SIN CUADRITO + COMPARTIR TIENDA (19 dic 2026, lo pidió el usuario)
 - **Destello gris** (p. ej. Movimientos de hoy → Historial): `vendo-escaner-ia.js` envuelve `openModal` y, cuando cambia el
   título, animaba la HOJA desde `opacity:.25` (se veía la pantalla de atrás). Ahora `vpIaPaso` anima lo de ADENTRO
