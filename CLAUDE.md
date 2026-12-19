@@ -1,3 +1,13 @@
+## SIN DESTELLO GRIS AL CAMBIAR DE HOJA + ROBOT SIN CUADRITO + COMPARTIR TIENDA (19 dic 2026, lo pidió el usuario)
+- **Destello gris** (p. ej. Movimientos de hoy → Historial): `vendo-escaner-ia.js` envuelve `openModal` y, cuando cambia el
+  título, animaba la HOJA desde `opacity:.25` (se veía la pantalla de atrás). Ahora `vpIaPaso` anima lo de ADENTRO
+  (`.modal-sheet.vp-ia-paso > :not(.sheet-grip):not(.vp-hbar)`); la hoja siempre va sólida. No vuelvas a animar la opacidad de la hoja.
+- **Robot**: `#vp-mascota` con `-webkit-tap-highlight-color:transparent; outline:none` (tiene tabindex; al tocarlo salía un cuadrito gris).
+  Con teclado (`:focus-visible`) sí lleva contorno suave.
+- **Tienda digital (celular)**: el botón junto a la ruedita **comparte directo** (`mdShareLink`, menú de compartir del celular;
+  sin él copia el link). Arriba de la configuración (`mdConfigCelHTML`, solo activa) va el link y 3 botones
+  **Compartir | Abrir tienda | Copiar link** (`.md-cel-link`, `.md-cel-acts`).
+
 ## CELULAR: CAJA SIN MOVIMIENTOS Y "CERRAR CAJA" PRESIONADO (19 dic 2026, después; manda sobre la nota de abajo)
 - `.cjx` ya NO lleva "+ Movimiento". **El botón blanco ya NO es Historial: es "Movimientos de hoy"** (`openCashMovs`, hoja con `cashMovesHTML`) y ahí, **arriba a la derecha, "Historial"** (`.cjxm-hist` → `openCashHistory(true)`, todos los cortes; su "<" regresa a Movimientos). Abajo de la caja ya no hay lista. Arriba dice **"Tienes en caja:"** y el monto.
 - **"Cerrar caja" se deja presionado ~0.9 s** (`cjxHold` / `cjxHoldTap`, `CJX_HOLD_MS`, `.cjx-hold` + `.cjx-fill` que se llena

@@ -6332,6 +6332,14 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 .pm-combo-chk:checked{ background-color:#1A73E8; border-color:#1A73E8; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4.2 4.2L18.5 7.8'/%3E%3C/svg%3E"); }
 .pm-combo-chk:focus, .pm-combo-chk:focus-visible{ outline:none; box-shadow:none; }
 @media (max-width:699px){ .acc-sub.md-cel-falta{ color:#D93025; } }
+.md-cel-link{ margin:4px 0 6px; }
+.md-cel-url{ display:flex; align-items:center; justify-content:center; gap:6px; font-size:14px; font-weight:600; color:var(--ink-soft); padding:4px 0 12px; min-width:0; }
+.md-cel-url svg{ width:17px; height:17px; flex:none; }
+.md-cel-url span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.md-cel-acts{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; }
+.md-cel-acts button{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; min-height:78px; padding:10px 6px; border:1px solid #E6E8EE; border-radius:14px; background:#fff; color:var(--ink); font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.md-cel-acts button svg{ width:23px; height:23px; }
+.md-cel-acts button:active{ transform:scale(.97); }
 /* Celular: "¿Tu producto es un combo?" en VERDE (16 dic, lo pidió el usuario) */
 @media (max-width:699px){ .pm-combo-chk:checked{ background-color:#16C15B; border-color:#16C15B; } }
 .dm-pd-tags .dm-unit.dm-pd-cat{ background:#F1F3F5 !important; color:#6B7280 !important; box-shadow:none !important; font-weight:600; }
@@ -22534,7 +22542,7 @@ function renderMenuDigital(){
   return `
     <div class="mdx-head">
       <div class="mdx-head-txt"><h1 class="page-title">Tienda digital</h1></div>
-      ${mdCelCfg() ? `<button class="mdx-gear" onclick="mdOpenLinkSheet()" aria-label="Link de tu Tienda digital">${icon('share')}</button>` : ''}
+      ${mdCelCfg() ? `<button class="mdx-gear" onclick="mdShareLink()" aria-label="Compartir tu Tienda digital">${icon('share')}</button>` : ''}
       <button class="mdx-gear" onclick="${mdCelCfg() ? 'mdSetCfgVisible(true)' : 'mdOpenLinkSheet()'}" aria-label="Configuración de la Tienda digital">${icon('gear')}</button>
     </div>
     ${mdiSectionHTML()}`;
@@ -22630,7 +22638,17 @@ function mdConfigCelHTML(cfg){
       <div class="acc-row md-ro"><span class="acc-ico">${icon('whatsapp')}</span><span class="acc-txt"><span class="acc-label">Recibir pedidos</span><span class="acc-sub">Apágalo para pausar los pedidos sin quitar tu menú</span></span><label class="switch"><input type="checkbox" ${cfg.paused ? '' : 'checked'} onchange="mdSetPaused(!this.checked)"><span class="track"></span></label></div>
     </div>
     <button class="btn danger block" style="margin-top:14px;" onclick="mdDeactivate()">Desactivar Tienda digital</button>` : '';
-  return G.map(([t, rs]) => `<div class="section-title">${t}</div><div class="acc-list">${rs.map(fila).join('')}</div>`).join('') + fin +
+  /* Arriba (19 dic 2026, lo pidió el usuario): el link con Compartir, Abrir y Copiar */
+  const link = cfg.active ? `
+    <div class="md-cel-link">
+      <div class="md-cel-url">${icon('link')}<span>${escapeHtml(mdShortLink(cfg))}</span></div>
+      <div class="md-cel-acts">
+        <button type="button" onclick="mdShareLink()">${icon('share')}<span>Compartir</span></button>
+        <button type="button" onclick="mdOpenLink()">${icon('external')}<span>Abrir tienda</span></button>
+        <button type="button" onclick="mdCopyLink()">${icon('copy')}<span>Copiar link</span></button>
+      </div>
+    </div>` : '';
+  return link + G.map(([t, rs]) => `<div class="section-title">${t}</div><div class="acc-list">${rs.map(fila).join('')}</div>`).join('') + fin +
     (!cfg.active && puedeMenu ? `
       <button class="btn md-green block vp-azul" style="margin-top:18px;" onclick="mdActivate()" ${ready ? '' : 'disabled'}>${icon('check')} Activar Tienda digital</button>
       ${ready ? '' : '<p class="md-hint">Completa lo marcado en rojo para poder activarla.</p>'}` : '');
@@ -22816,6 +22834,7 @@ function mdOpenLink(){
   window.open(url, '_blank');
 }
 function mdShareLink(){
+  if(!mdCfg().active){ toast('Activa tu Tienda digital para compartirla'); return; }
   const b = ((currentUser() || {}).business || {});
   const data = { title:(b.name || 'Nuestro menú'), text:'Mira nuestro menú y haz tu pedido por WhatsApp:', url:mdLink(mdCfg()) };
   if(typeof MenuPub !== 'undefined') MenuPub.run();
@@ -36186,11 +36205,11 @@ function cartSanitize(){
 </script>
 
 <!-- ===== ESCANER DE PRODUCTOS CON IA (Gemini 2.5 Flash-Lite) ===== -->
-<script src="vendo-escaner-ia.js?v=20261209ab"></script>
+<script src="vendo-escaner-ia.js?v=20261219a"></script>
 
 <!-- ===== ASISTENTE VendoPlus (mascota + cerebro) ===== -->
 <script src="vendo-cerebro.js?v=20261202b"></script>
-<script src="vendo-mascota.js?v=20261216a"></script>
+<script src="vendo-mascota.js?v=20261219a"></script>
 
 <!-- ===== Formulario de usuario (Nuevo usuario y Nuevo cajero/mesero/cocinero) ===== -->
 <script id="uf-js">

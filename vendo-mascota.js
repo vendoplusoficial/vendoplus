@@ -169,6 +169,9 @@
      de la página y termina encima de la barra de abajo. */
   position:fixed; top:0; left:0; z-index:200; width:46px; height:52px;
   touch-action:none; -webkit-user-select:none; user-select:none; cursor:grab;
+  /* Sin el cuadrito gris al tocarlo (19 dic 2026): el resaltado del toque de iPhone/Android
+     y el contorno de foco (tiene tabindex) se veían encima del robot. */
+  -webkit-tap-highlight-color:transparent; outline:none;
   will-change:transform; contain:layout style;
   transition:opacity .22s ease, transform .34s cubic-bezier(.2,.8,.2,1);
   filter:drop-shadow(0 6px 14px rgba(17,24,39,.18));
@@ -181,6 +184,8 @@
 #vp-mascota.vp-sincolocar{ visibility:hidden; pointer-events:none; transition:none !important; }
 #vp-mascota.vp-arrastrando{ cursor:grabbing; transition:none; filter:drop-shadow(0 14px 22px rgba(17,24,39,.26)); }
 #vp-mascota.vp-oculta{ opacity:0; pointer-events:none; }
+#vp-mascota:focus:not(:focus-visible){ outline:none; }
+#vp-mascota:focus-visible{ outline:2px solid rgba(17,24,39,.35); outline-offset:3px; border-radius:14px; }
 #vp-mascota.vp-dormida{ filter:drop-shadow(0 4px 10px rgba(17,24,39,.12)); opacity:.72; }
 
 .vp-m-flota{ width:100%; height:100%; animation:vp-flotar 3.6s ease-in-out infinite; }

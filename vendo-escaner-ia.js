@@ -144,10 +144,12 @@
       /* VendoPlus apaga toda animación en los cambios de contenido con
          ".modal-overlay.is-swap .modal-sheet{animation:none}". Hay que
          pesar más que esa regla para poder animar solo el cambio de paso. */
-      '.modal-overlay.is-swap .modal-sheet.vp-ia-paso,.modal-overlay .modal-sheet.vp-ia-paso{',
+      /* Se anima lo de ADENTRO, no la hoja: si la hoja se transparenta se ve un instante
+         la pantalla de atrás en gris (lo vio el usuario, 19 dic 2026). La barra de arriba no se mueve. */
+      '.modal-overlay .modal-sheet.vp-ia-paso > :not(.sheet-grip):not(.vp-hbar){',
         'animation:vpIaPaso .2s cubic-bezier(.33,1,.68,1);}',
-      '@media (prefers-reduced-motion: reduce){.modal-overlay.is-swap .modal-sheet.vp-ia-paso,',
-        '.modal-overlay .modal-sheet.vp-ia-paso{animation:none}}',
+      '@media (prefers-reduced-motion: reduce){',
+        '.modal-overlay .modal-sheet.vp-ia-paso > *{animation:none}}',
 
       /* ---- Producto sin foto: un punto del color de su sección ------ */
       /* El punto se dibuja con CSS, no creando elementos: con 300
