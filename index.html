@@ -3640,7 +3640,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .cash-hero.off .cash-hero-ico{ background:var(--surface-alt); color:var(--ink-soft); }
   .cash-hero-ico svg{ width:24px; height:24px; }
   .cash-hero-txt{ min-width:0; flex:1 1 auto; }
-  .cash-hero-hist{ flex:none; width:46px; height:46px; margin-left:auto; border:1px solid var(--border, #E2E5E9); border-radius:12px; background:#fff; color:var(--ink, #111827); display:flex; align-items:center; justify-content:center; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .15s ease, background .15s ease; }
+  .cash-hero-hist{ flex:none; width:46px; height:46px; margin-left:auto; border:none; border-radius:12px; background:var(--brand-soft, #F1F3F5); color:var(--brand, #272B33); display:flex; align-items:center; justify-content:center; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .15s ease, background .15s ease; }
   .cash-hero-hist svg{ width:24px; height:24px; }
   .cash-hero-hist:active{ transform:scale(.93); }
   @media (hover:hover){ .cash-hero-hist:hover{ background:#E2E5E9; } }
@@ -8097,7 +8097,7 @@ html{ -webkit-text-size-adjust:100%; }
   :where(body:not([data-section="menu"])) .cash-hero:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:#DDF3E5; color:#1F6B42; border-radius:20px; box-shadow:none; }
   :where(body:not([data-section="menu"])) .cash-hero.exp:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:linear-gradient(135deg, #2B3A5E 0%, var(--ink) 75%); box-shadow:0 12px 26px rgba(22,33,62,.18); }
   :where(body:not([data-section="menu"])) .cash-hero-ico:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:15px; background:rgba(31,107,66,.12); }
-  :where(body:not([data-section="menu"])) .cash-hero-hist:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:15px; background:#fff; color:#16213E; }
+  :where(body:not([data-section="menu"])) .cash-hero-hist:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:15px; background:var(--brand-soft, #E4F6EA); color:var(--brand, #16C15B); }
   :where(body:not([data-section="menu"])) .denoms:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:14px; }
   :where(body:not([data-section="menu"])) .ret-list:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:14px; }
   :where(body:not([data-section="menu"])) .scan-box:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:18px; }
@@ -18375,6 +18375,13 @@ function vpTactil(){
   return false;
 }
 /** Enfoca un campo SOLO donde no hay teclado en pantalla. */
+/* Foco OBLIGADO para casillas de dinero (Abrir caja): abre el teclado de números también en
+   celular. Va en el mismo toque (iPhone solo abre el teclado si el foco llega dentro del toque). */
+function vpFocoNum(el){
+  if(!el) return;
+  try{ el.focus({ preventScroll:true }); }catch(e){ try{ el.focus(); }catch(_){} }
+  setTimeout(() => { try{ if(document.activeElement !== el) el.focus({ preventScroll:true }); el.select && el.select(); }catch(e){} }, 60);
+}
 function vpFoco(el, ms, seleccionar){
   if(!el || vpTactil()) return;
   const poner = () => {
@@ -28409,7 +28416,7 @@ function cashAskOpen(action, o){
     ok: o.ok || 'Abrir caja',
     icon: icon('cashbox'),
     extraHTML: `
-      <div class="qp-big"><span>$</span><input id="cgOpening" type="number" inputmode="decimal" min="0" step="any" value="${sug}" placeholder="0.00" aria-label="Fondo con el que empiezas"></div>
+      <div class="qp-big"><span>$</span><input id="cgOpening" type="number" inputmode="decimal" enterkeyhint="done" min="0" step="any" value="${sug}" placeholder="0.00" aria-label="Fondo con el que empiezas"></div>
       <div class="qp-quick">${[0, 200, 500, 1000].map(v => `<button type="button" class="filter-chip" onclick="document.getElementById('cgOpening').value=${v};">${formatMoney(v).replace('.00', '')}</button>`).join('')}</div>
       ${last && last.keep != null ? `<p class="md-hint">En el último corte se quedaron ${formatMoney(last.keep)} en la caja.</p>` : ''}`,
     validate: layer => {
@@ -28432,6 +28439,7 @@ function cashAskOpen(action, o){
     toast('Caja abierta', { icon:icon('check'), variant:'toast-success', subtitle:'Fondo ' + formatMoney(v) + ' · ya puedes vender' });
     render();
   });
+  vpFocoNum(document.getElementById('cgOpening'));
 }
 /** Corte de una caja que quedó abierta de otro día (desde Inicio o Caja). */
 /* Celular: "Cerrar caja" se deja presionado (~0.9 s); la barrita se llena mientras. Soltar antes = no pasa nada. */
@@ -28753,7 +28761,7 @@ function openCashOpen(){
       <button class="sheet-close" onclick="closeModal()">${icon('close')}</button>
     </div>
     <p class="sheet-text">¿Con cuánto efectivo empiezas? Es el "fondo" o "feria" para dar cambio.</p>
-    <div class="qp-big"><span>$</span><input id="coOpening" type="number" inputmode="decimal" min="0" step="any" value="${sug || ''}" placeholder="0.00"></div>
+    <div class="qp-big"><span>$</span><input id="coOpening" type="number" inputmode="decimal" enterkeyhint="done" min="0" step="any" value="${sug || ''}" placeholder="0.00"></div>
     <div class="qp-quick">${[0, 200, 500, 1000, 2000].map(v => `<button class="filter-chip" onclick="document.getElementById('coOpening').value=${v};">${formatMoney(v).replace('.00', '')}</button>`).join('')}</div>
     ${last && last.keep != null ? `<p class="md-hint" style="text-align:center;">En el último corte se quedaron ${formatMoney(last.keep)} en la caja.</p>` : ''}
     <div class="sheet-actions">
@@ -28761,7 +28769,7 @@ function openCashOpen(){
       <button class="btn primary block" onclick="saveCashOpen()">${icon('check')} Abrir caja</button>
     </div>
   `, { dismissible:true });
-  setTimeout(() => { const e = document.getElementById('coOpening'); if(e){ e.focus(); e.select(); } }, 80);
+  vpFocoNum(document.getElementById('coOpening'));
 }
 function saveCashOpen(){
   if(!requirePerm('manejarCaja', 'No tienes permiso para abrir la caja')) return;

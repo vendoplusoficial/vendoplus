@@ -1,3 +1,10 @@
+## RELOJ DE LA CAJA OTRA VEZ VERDE + TECLADO DE NÚMEROS AL ABRIR CAJA (19 dic 2026, lo pidió el usuario)
+- El botón del reloj (`.cash-hero-hist`, historial de cortes) regresó a su verde de antes (fondo verde clarito, dibujo verde);
+  manda sobre "el reloj ya no va verde".
+- **Abrir caja** (`openCashOpen`, `#coOpening`) y el aviso de abrir caja al vender (`cashAskOpen`, `#cgOpening`) ponen el foco
+  en la casilla del fondo EN EL MISMO TOQUE (`vpFocoNum`): así se abre el teclado de números también en iPhone y Android
+  (`inputmode="decimal"`). `vpFoco` se salta los celulares a propósito; para esto usa `vpFocoNum`.
+
 ## CELULAR: SUBSECCIONES ENTRAN COMO LAS SECCIONES (19 dic 2026, lo pidió el usuario: "se ven toscas y el fondo se vuelve gris mientras sube")
 - Las hojas a pantalla completa (todo `.modal-sheet` que no es `.modal-card` ni `.vp-media`) ya NO suben enteras desde abajo
   (`vpSheetIn` 100%): usan `vpFsIn` con los tokens `--vp-in-*` (aparece y sube un poco, igual que `vpEntrada`), y su capa
