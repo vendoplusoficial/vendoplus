@@ -1,3 +1,13 @@
+## CARRITO: QUITAR MÁS BONITO Y SE CIERRA SOLO + CAJA SIN TEMBLOR (19 dic 2026, lo pidió el usuario)
+- **Quitar un producto del carrito** (`collapse` en el script de animaciones, lo usan `removeLine`, `changeLineQty` y
+  `changeQtyFromGrid`): en DOS tiempos, primero el renglón se desliza a la derecha, se achica a .96 y se desvanece (200 ms,
+  solo transform/opacity) y luego se cierra el hueco (220 ms). Antes todo a la vez y se veía tosco.
+- **Al quitar el último producto el carrito se cierra solo** (`cartVacioCierra`: reinicia `checkout` como "Vaciar"); las
+  mesas (`checkout.floorOrderId`) NO se cierran.
+- **"Cerrar caja" presionado sin temblor**: la barrita se llena con `transform:scaleX` (no `width`), el dedo se captura
+  (`setPointerCapture`; un movimiento chiquito ya no reinicia), `touch-action:none` y sin el "encoger al apretar" de `.btn:active`.
+- **Hoja Cerrar caja (celular)**: Cancelar / Cerrar caja PEGADOS abajo (`.sheet-actions.cc-pie`, sticky, la hoja sin relleno abajo).
+
 ## CELULAR: FICHA DEL CLIENTE SENCILLA (19 dic 2026, lo pidió el usuario; manda sobre "FICHA DEL CLIENTE" en celular)
 - `openCustomer` en celular (≤699px) arma otra hoja (`.cfx.cfx-cel`): barra de arriba igual ("<" y el nombre en medio) pero
   debajo del nombre va **su número** (antes "Última compra…"), y a la derecha **compartir** (`.cfx-share` → `cfxCompartir`:

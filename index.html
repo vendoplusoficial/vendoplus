@@ -4658,9 +4658,11 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .cjx-acts .btn:only-child{ grid-column:1 / -1; }
 .cjx-acts .btn.white svg{ color:var(--ink); }
 .cjx-acts .cjx-movbtn{ white-space:nowrap; padding-left:8px; padding-right:8px; font-size:15px; }
-.cjx-hold{ position:relative; overflow:hidden; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:manipulation; }
+.cjx-hold{ position:relative; overflow:hidden; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:none; -webkit-tap-highlight-color:transparent; }
+/* Sin el "encoger al apretar" de los botones: con el dedo encima se notaba como temblor */
+.cjx-acts .cjx-hold:active, .cjx-acts .cjx-hold:active:not(:disabled){ transform:none !important; }
 .cjx-hold > span{ position:relative; display:inline-flex; align-items:center; gap:6px; }
-.cjx-fill{ position:absolute; left:0; top:0; bottom:0; width:0; background:rgba(0,0,0,.2); pointer-events:none; }
+.cjx-fill{ position:absolute; left:0; top:0; bottom:0; width:100%; transform:scaleX(0); transform-origin:left center; background:rgba(0,0,0,.2); pointer-events:none; }
 .cjx-tip{ margin:12px 0 0; text-align:center; font-size:13px; font-weight:500; color:var(--ink-soft); }
 .cjxm .mov-card{ padding:0; border:0; background:none; box-shadow:none; border-radius:0; }
 .cjxm .mov-row{ padding:13px 0; }
@@ -4668,6 +4670,9 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .cjxm-hist{ display:inline-flex; align-items:center; gap:5px; border:0; background:none; padding:6px 2px; font:inherit; font-size:15px; font-weight:600; color:var(--ink); cursor:pointer; }
 .cjxm-hist svg{ width:18px; height:18px; }
 @media (max-width:699px){
+  /* Cancelar / Cerrar caja pegados abajo: se quedan aunque se despliegue "Contar billetes" */
+  #modal-layer .modal-sheet:has(> .sheet-actions.cc-pie){ padding-bottom:0 !important; }
+  #modal-layer .sheet-actions.cc-pie{ position:sticky; bottom:0; z-index:5; margin-top:auto; background:#fff; padding-top:12px; padding-bottom:calc(14px + env(safe-area-inset-bottom, 0px) / var(--z,1)); box-shadow:0 -1px 0 #EEF0F3; }
   #modal-layer .pay-due.cc-due{ background:none; border:0; box-shadow:none; padding:6px 0 14px; text-align:center; }
   #modal-layer .pay-due.cc-due span{ display:block; font-size:15px; }
   #modal-layer .pay-due.cc-due b{ display:block; font-size:44px; font-weight:800; letter-spacing:-1px; line-height:1.15; }
@@ -11633,6 +11638,7 @@ function changeLineQty(i, dir){
   c.qty = r3(c.qty + dir * step);
   if(c.qty < step / 2){ cart.splice(i, 1); cartLinkCheck(); }
   vibrate(10);
+  if(cartVacioCierra()) return;
   openCartSheet('cart');
   renderBackgroundIfSale();
 }
@@ -11650,8 +11656,17 @@ function removeLine(i){
   cartLinkCheck();
   if(isCustomId(c.productId) && !cart.some(x => x.productId === c.productId)) delete customItems[c.productId];
   vibrate(10);
+  if(cartVacioCierra()) return;
   openCartSheet('cart');
   renderBackgroundIfSale();
+}
+/* Al quitar el último producto el carrito se cierra solo (19 dic 2026, lo pidió el usuario).
+   Las mesas sí se quedan abiertas: su pedido sigue existiendo aunque esté vacío. */
+function cartVacioCierra(){
+  if(cart.length || checkout.floorOrderId) return false;
+  customItems = {}; checkout = newCheckout();
+  closeModal(); render();
+  return true;
 }
 function clearCart(){
   askConfirm({ title:'¿Vaciar el carrito?', text:'Se quitan todos los productos de esta venta.', ok:'Vaciar', danger:true, icon:icon('trash') }, () => {
@@ -28400,19 +28415,21 @@ function cjxHold(b, e){
   if(b._t || (e && e.button > 0)) return;
   b._listo = false;
   const fill = b.querySelector('.cjx-fill');
-  if(fill){ fill.style.transition = 'none'; fill.style.width = '0'; void fill.offsetWidth; fill.style.transition = `width ${CJX_HOLD_MS}ms linear`; fill.style.width = '100%'; }
-  const quita = () => { ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => b.removeEventListener(n, suelta)); };
+  /* Con el dedo "capturado" un movimiento chiquito ya no cuenta como soltar (antes se reiniciaba y parecía temblar) */
+  try{ if(e && e.pointerId != null) b.setPointerCapture(e.pointerId); }catch(_){}
+  if(fill){ fill.style.transition = 'none'; fill.style.transform = 'scaleX(0)'; void fill.offsetWidth; fill.style.transition = `transform ${CJX_HOLD_MS}ms linear`; fill.style.transform = 'scaleX(1)'; }
+  const quita = () => { ['pointerup', 'pointercancel'].forEach(n => b.removeEventListener(n, suelta)); };
   const suelta = () => {
     quita();
     if(!b._t) return;
     clearTimeout(b._t); b._t = null;
-    if(fill){ fill.style.transition = 'width .18s ease-out'; fill.style.width = '0'; }
+    if(fill){ fill.style.transition = 'transform .18s ease-out'; fill.style.transform = 'scaleX(0)'; }
   };
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => b.addEventListener(n, suelta));
+  ['pointerup', 'pointercancel'].forEach(n => b.addEventListener(n, suelta));
   b._t = setTimeout(() => {
     b._t = null; b._listo = true; quita();
     try{ vibrate(20); }catch(_){}
-    if(fill){ fill.style.transition = 'none'; fill.style.width = '0'; }
+    if(fill){ fill.style.transition = 'none'; fill.style.transform = 'scaleX(0)'; }
     if(b.dataset.vieja === '1') cashCloseOld(); else openCashCut('Z');
   }, CJX_HOLD_MS);
 }
@@ -28834,7 +28851,7 @@ function openCashCut(kind){
         <input id="ccNote" placeholder="Nota" type="text" maxlength="80">
       </div>
     </div>`}
-    <div class="sheet-actions">
+    <div class="sheet-actions${cel ? ' cc-pie' : ''}">
       <button class="btn ghost block" onclick="closeModal()">Cancelar</button>
       <button class="btn ${cel ? 'primary' : 'dark'} block" onclick="saveCashClose()">${icon('check')} Cerrar caja</button>
     </div>
@@ -36117,21 +36134,31 @@ function cartSanitize(){
 
   /* ---- Quitar productos del carrito con animación ---- */
   function itemEl(i){ var all = document.querySelectorAll('.cart-list .cart-item'); return all[i] || null; }
+  /* Quitar un renglón (19 dic 2026, lo pidió el usuario: "muy tosca"). Antes se encogía el alto, el
+     relleno y se movía todo al mismo tiempo (300 ms recalculando la página en cada cuadro). Ahora en
+     dos tiempos: 1) el renglón se desliza a la derecha, se achica un poco y se desvanece (solo
+     transform/opacity, fluido); 2) el hueco se cierra suave y los de abajo suben. */
   function collapse(el, done){
     if(!el || el.__out || !el.animate){ done(); return; }
-    /* Al terminar se quita la animación: el panel de PC reusa el mismo renglón para el
-       producto de abajo y, si se quedaba "invisible", ese producto desaparecía. */
-    var fin = done;
-    done = function(){ fin(); try{ a.cancel(); }catch(e){} el.style.overflow = ''; el.style.pointerEvents = ''; el.__out = false; };
+    var fin = done, a1 = null, a2 = null;
+    done = function(){ fin(); try{ a1 && a1.cancel(); a2 && a2.cancel(); }catch(e){} el.style.overflow = ''; el.style.pointerEvents = ''; el.__out = false; };
     el.__out = true;
-    var h = el.offsetHeight;
-    el.style.overflow = 'hidden'; el.style.pointerEvents = 'none';
-    var a = el.animate([
-      { height:h + 'px', opacity:1, transform:'translateX(0)', paddingTop:getComputedStyle(el).paddingTop, paddingBottom:getComputedStyle(el).paddingBottom },
-      { height:'0px', opacity:0, transform:'translateX(36px)', paddingTop:'0px', paddingBottom:'0px' }
-    ], { duration:300, easing:'cubic-bezier(.4,0,.2,1)', fill:'forwards' });
+    el.style.pointerEvents = 'none';
+    var cs = getComputedStyle(el), h = el.offsetHeight, pt = cs.paddingTop, pb = cs.paddingBottom, mt = cs.marginTop, mb = cs.marginBottom;
     var una = false; function listo(){ if(una) return; una = true; done(); }
-    a.onfinish = listo; setTimeout(listo, 420);
+    a1 = el.animate([
+      { opacity:1, transform:'translateX(0) scale(1)' },
+      { opacity:0, transform:'translateX(56px) scale(.96)' }
+    ], { duration:200, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards' });
+    a1.onfinish = function(){
+      el.style.overflow = 'hidden';
+      a2 = el.animate([
+        { height:h + 'px', paddingTop:pt, paddingBottom:pb, marginTop:mt, marginBottom:mb },
+        { height:'0px', paddingTop:'0px', paddingBottom:'0px', marginTop:'0px', marginBottom:'0px' }
+      ], { duration:220, easing:'cubic-bezier(.33,1,.68,1)', fill:'forwards' });
+      a2.onfinish = listo;
+    };
+    setTimeout(listo, 600);
   }
   function once(fn){ var d = false; return function(){ if(d) return; d = true; fn(); }; }
   var _rm = window.removeLine;
