@@ -30638,7 +30638,10 @@ function cashStalePanelHTML(){
   if(!s || !cashIsStale(s)) return '';
   const puede = can('manejarCaja');
   cashStaleFitSoon();
-  return '<div class="cc-stale" id="ccStale">' + cashLockedBodyHTML({
+  /* Sale ya con el alto que se midió la última vez: si no, en cada redibujo (al entrar, al bajar
+     los datos de la nube…) aparecía arriba y luego brincaba al centro */
+  const h = window.__ccStaleH ? ' style="min-height:' + window.__ccStaleH + 'px"' : '';
+  return '<div class="cc-stale" id="ccStale"' + h + '>' + cashLockedBodyHTML({
     title: 'Tienes un cierre de caja pendiente',
     sub: puede
       ? 'Quedó abierta la caja ' + cashDayName(s.openedAt) + '. Haz su corte y abre la de hoy para poder vender.'
@@ -30652,11 +30655,23 @@ function cashStalePanelHTML(){
 function cashStaleFit(){
   const el = document.getElementById('ccStale');
   if(!el) return;
+  /* Se mide como si #view ya hubiera terminado de entrar (vpEntrada lo sube desde más abajo) */
+  const v = document.getElementById('view');
+  const an = (v && v.getAnimations) ? v.getAnimations() : [];
+  const t = an.map(a => a.currentTime);
+  an.forEach(a => { try{ a.currentTime = Math.max(0, a.effect.getComputedTiming().endTime - 0.001); }catch(e){} });
+  try{ cashStaleFitYa(el); }
+  finally{ an.forEach((a, i) => { try{ a.currentTime = t[i]; }catch(e){} }); }
+  const mh = parseFloat(el.style.minHeight);
+  if(mh) window.__ccStaleH = Math.round(mh);
+}
+function cashStaleFitYa(el){
+  const antes = el.style.minHeight;
   el.style.minHeight = '';
   const r = el.getBoundingClientRect();
   const z = el.offsetWidth ? (r.width / el.offsetWidth) || 1 : 1;
   let bottom = 16;
-  document.querySelectorAll('.bottomnav, .cartbar').forEach(b => {
+  document.querySelectorAll('.bottomnav, .cartbar, #vpCelNav').forEach(b => {
     const br = b.getBoundingClientRect();
     if(br.height && br.height < window.innerHeight / 2 && br.top > window.innerHeight / 2)
       bottom = Math.max(bottom, window.innerHeight - br.top + 8);
@@ -30664,7 +30679,7 @@ function cashStaleFit(){
   const hint = el.nextElementSibling;
   if(hint && hint.classList.contains('kbd-hint') && hint.offsetHeight) bottom += hint.getBoundingClientRect().height + 18 * z;
   const libre = (window.innerHeight - r.top - bottom) / z;
-  if(libre <= 0) return;
+  if(libre <= 0){ el.style.minHeight = antes; return; }
   el.style.minHeight = Math.round(libre) + 'px';
   /* Si por el relleno de abajo la página quedó con scroll, se quita esa sobra */
   const se = document.scrollingElement;
@@ -30672,6 +30687,8 @@ function cashStaleFit(){
   if(sobra > 0) el.style.minHeight = Math.max(320, Math.round(libre - sobra / z)) + 'px';
 }
 function cashStaleFitSoon(){
+  /* Antes de pintar (microtarea, el HTML ya está en la pantalla) y otra vez por si algo cambió */
+  queueMicrotask(cashStaleFit);
   requestAnimationFrame(() => requestAnimationFrame(cashStaleFit));
   if(!window.__ccStaleRs){ window.__ccStaleRs = 1; window.addEventListener('resize', () => cashStaleFit()); }
 }

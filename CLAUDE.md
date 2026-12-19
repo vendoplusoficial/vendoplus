@@ -1,3 +1,10 @@
+## CAJA PENDIENTE SIN BRINCO AL ENTRAR (19 dic 2026, lo pidió el usuario: "la caja se hace grande y chica y luego queda normal")
+- El aviso "Tienes un cierre de caja pendiente" (`cashStalePanelHTML`, `#ccStale`) se dibujaba arriba y 2 cuadros después
+  `cashStaleFit` le ponía el alto y brincaba al centro; en cada redibujo (nube, render) volvía a empezar chico.
+- Ahora `cashStaleFitSoon` mide en una **microtarea** (antes de pintar), mide como si `#view` ya hubiera terminado su entrada
+  (igual que `fitCm`) y guarda el alto en `window.__ccStaleH`, que el HTML ya trae puesto en cada redibujo.
+  El piso también cuenta la barra de abajo del celular (`#vpCelNav`).
+
 ## COMANDAS BORRADO POR COMPLETO (18 dic 2026, lo pidió el usuario: "Borrar Comandas")
 - Se borraron `vendo-comandas.js`, `vendo-comandas.css`, el botón de la sección, todas las llamadas `window.VPComandas…`
   (venta, carrito, cobro, mesas, en espera, Premium) y las fotos `img/comandas-*`, `img/promo-comandas-*`, `img/vacio-caja.webp`
