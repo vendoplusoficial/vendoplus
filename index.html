@@ -7065,6 +7065,17 @@ html.vp-ob-foto .app::after{ display:none !important; }
   .modal-sheet .sheet-header.vp-hbar h2::before{ content:none !important; }
   .modal-sheet .sheet-header.vp-hbar > .vp-hb-r{ grid-column:3; display:flex; align-items:center; justify-content:flex-end; gap:6px; min-width:0; }
   .modal-sheet .sheet-header.vp-hbar .vp-hb-x{ display:none !important; }
+  .modal-sheet .sheet-header.vp-hbar-x > .vp-hb-sp{ grid-column:1; }
+  .modal-sheet .sheet-header.vp-hbar-x > .vp-hb-r .sheet-close{ width:42px !important; height:42px !important; margin:0 !important; border:0 !important;
+    border-radius:50% !important; background:none !important; box-shadow:none !important; color:#16213E !important; display:flex !important;
+    align-items:center; justify-content:center; padding:0; position:static !important; }
+  .modal-sheet .sheet-header.vp-hbar-x > .vp-hb-r .sheet-close svg{ width:24px !important; height:24px !important; stroke-width:2.2; }
+  /* Corte de caja y Detalle de venta: el ticket se desliza en medio y los botones se quedan PEGADOS abajo */
+  .modal-sheet.tk-fija{ overflow:hidden !important; padding-bottom:0 !important; display:flex !important; flex-direction:column !important; }
+  .modal-sheet.tk-fija > *{ flex-shrink:0; }
+  .modal-sheet.tk-fija > .tk-scroll{ flex:1 1 auto !important; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; margin:0 -20px; padding:0 20px 14px; }
+  .modal-sheet.tk-fija > .tk-pie{ position:static !important; margin:0 -20px !important; padding:12px 20px calc(14px + env(safe-area-inset-bottom, 0px) / var(--z,1)) !important;
+    background:#fff; border-top:1px solid #EEF0F3; }
   /* Pantallas aparte con su propio "<" (Stripe, pago de Stripe, Extras, usuarios de Comandas): la misma barra */
   .stf-top-in, .stpf-top, .pmf-top, .cmf-top-in{ position:relative; justify-content:center !important; min-height:44px; }
   .stf-top-in > .stf-atras, .stpf-top > .stf-atras, .pmf-top > .pmf-back, .cmf-top-in > .cm-back{ position:absolute !important; left:-8px; top:50%;
@@ -14730,8 +14741,8 @@ function openSaleDetail(saleId){
       <h2>${ret ? 'Devolución ' + escapeHtml(sale.folio || '') : 'Detalle de venta'}</h2>
       <button class="sheet-close" onclick="closeModal()">${icon('close')}</button>
     </div>
-    <div id="ticket-print">${ticketHTML(sale)}</div>
-    <div class="ticket-actions no-print">
+    <div class="tk-scroll"><div id="ticket-print">${ticketHTML(sale)}</div></div>
+    <div class="ticket-actions no-print tk-pie">
       <button class="btn ghost" onclick="printTicket('${sale.id}')">${icon('print')} Imprimir</button>
       <button class="btn ghost" onclick="sendTicketWhatsApp('${sale.id}')">${icon('whatsapp')} WhatsApp</button>
       ${ret && sale.refId ? `<button class="btn ghost block" onclick="openSaleDetail('${sale.refId}')">${icon('receipt')} Ver la venta original</button>` : ''}
@@ -14739,10 +14750,10 @@ function openSaleDetail(saleId){
       ${puedeDevolver ? `<button class="btn ghost block" onclick="openReturnForm('${sale.id}')">${icon('undo')} Devolución</button>` : ''}
       ${(!ret && !sale.cancelled && can('cancelarVentas') && !tieneDev) ? `<button class="btn danger block" onclick="cancelSale('${sale.id}')">Cancelar venta</button>` : ''}
       ${(sale.cancelled && isOwner()) ? `<button class="btn danger block" onclick="deleteSale('${sale.id}')">${icon('trash')} Eliminar del historial</button>` : ''}
-      <button class="btn ${matchMedia('(max-width:699px)').matches ? 'dark' : 'white'} block" onclick="closeModal()">Cerrar</button>
+      <button class="btn white block" onclick="closeModal()">Cerrar</button>
     </div>
   `;
-  openModal(html, { dismissible:true });
+  openModal(html, { dismissible:true, sheetClass:'tk-fija' });
 }
 
 /* Cuánto descuenta del inventario un artículo ya vendido (con tamaño o sin él). */
@@ -28920,20 +28931,22 @@ function openCutDetail(id, justClosed){
   const d = sess.diff || 0;
   const sigue = justClosed && !!cashGateNext && !cashCurrent();
   openModal(`
-    <div class="sheet-header">
+    <div class="sheet-header" data-x="1">
       <h2>${justClosed ? 'Caja cerrada' : 'Corte #' + String(sess.number || '').padStart(3, '0')}</h2>
-      <button class="sheet-close" onclick="cashGateNext=null; closeModal(); render();">${icon('close')}</button>
+      <button class="sheet-close" onclick="cashGateNext=null; closeModal(); render();" aria-label="Cerrar">${icon('close')}</button>
     </div>
+    <div class="tk-scroll">
     ${justClosed ? `<div class="done-box ${Math.abs(d) < 0.005 ? '' : 'warn'}"><span class="done-ico">${icon(Math.abs(d) < 0.005 ? 'check' : 'alert')}</span><span class="done-txt"><b>${Math.abs(d) < 0.005 ? '¡La caja cuadró!' : (d > 0 ? 'Sobraron ' : 'Faltaron ') + formatMoney(Math.abs(d))}</b><span>Contaste ${formatMoney(sess.counted)} · debía haber ${formatMoney(sess.expected)}</span></span></div>` : ''}
     <div class="ticket">${linesDocScreenHTML(rows)}</div>
-    <div class="ticket-actions cut-actions">
+    </div>
+    <div class="ticket-actions cut-actions tk-pie">
       <button class="btn ghost" onclick="printLinesDoc(cashDocRows(cashById('${sess.id}'), cashById('${sess.id}').summary, 'Z'), 'Corte')">${icon('print')} Imprimir</button>
       <button class="btn ghost" onclick="openWhatsApp('', linesDocText(cashDocRows(cashById('${sess.id}'), cashById('${sess.id}').summary, 'Z')))">${icon('whatsapp')} WhatsApp</button>
       ${sigue
         ? `<button class="btn primary block" onclick="cashGateResume()">${icon('cashbox')} Abrir la caja de hoy</button>`
         : `<button class="btn ghost block" onclick="closeModal(); render();">Listo</button>`}
     </div>
-  `, { dismissible:true });
+  `, { dismissible:true, sheetClass:'tk-fija' });
 }
 function cutsTabHTML(){
   const list = DB.getCash().filter(c => c.closedAt).sort((a, b) => new Date(b.closedAt) - new Date(a.closedAt));
@@ -35595,6 +35608,18 @@ printTicket = function(venta){
   function vpHbar(){
     if(!matchMedia('(max-width:699px)').matches) return;
     document.querySelectorAll('#modal-layer .modal-sheet:not(.modal-card):not(.vp-media) > .sheet-header:not(.vp-hbar)').forEach(function(h){
+      /* data-x: la X se queda a la DERECHA y no hay "<" (corte de caja, lo pidió el usuario) */
+      if(h.hasAttribute('data-x')){
+        var x = h.querySelector('.sheet-close'); if(!x) return;
+        h.classList.add('vp-hbar', 'vp-hbar-x');
+        var sp = document.createElement('span'); sp.className = 'vp-hb-sp';
+        var tx = document.createElement('div'); tx.className = 'vp-hb-tit';
+        var rx = document.createElement('div'); rx.className = 'vp-hb-r';
+        var hx = h.querySelector('h2, h3'); if(hx) tx.appendChild(hx);
+        rx.appendChild(x);
+        h.innerHTML = ''; h.appendChild(sp); h.appendChild(tx); h.appendChild(rx);
+        return;
+      }
       var back = h.querySelector('.sheet-back') || h.querySelector('.sheet-close');
       if(!back) return;
       var cerrar = h.querySelector('.sheet-close');

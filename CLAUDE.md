@@ -1,3 +1,10 @@
+## CELULAR: CORTE DE CAJA Y DETALLE DE VENTA CON BOTONES PEGADOS ABAJO (19 dic 2026, lo pidió el usuario)
+- `openCutDetail` y `openSaleDetail` abren con `sheetClass:'tk-fija'`: la hoja NO se desliza; el ticket va en `.tk-scroll`
+  (se desliza solo él si es largo) y los botones en `.tk-pie` pegados abajo con línea fina arriba.
+- **Corte de caja: X arriba a la DERECHA, sin "<"**: el encabezado lleva `data-x` y `vpHbar` lo arma como `.vp-hbar-x`
+  (hueco | título en medio | X). Úsalo en otras hojas que deban cerrar con X.
+- **"Cerrar" del Detalle de venta BLANCO** también en celular (antes azul marino).
+
 ## CELULAR: FORMULARIO DE PRODUCTO (19 dic 2026, lo pidió el usuario)
 - `pfCelLayout()` (script del formulario, la llama el envoltorio de `openProductForm`, solo ≤699px): **Precio de venta | Coste**
   en una fila (`.pf-two`; "Precio de producción" se llama **"Coste"** en celular, también en `mdOnUnitChange`), la
