@@ -3,7 +3,8 @@
   debajo del nombre va **su número** (antes "Última compra…"), y a la derecha **compartir** (`.cfx-share` → `cfxCompartir`:
   estado de cuenta con el menú de compartir; sin él, WhatsApp). Luego el **saldo GRANDE sin tarjeta** (`.cfx-cel-saldo`):
   negro si debe o está al corriente, **verde `#0FA84C` si tiene a favor**. Abajo **TODOS** los movimientos (sin el tope
-  de 60), en renglones con línea fina, y al final **Editar / Eliminar**.
+  de 60), en renglones con línea fina, y al final **Editar / Eliminar PEGADOS ABAJO**. **Solo se desliza la lista de
+  movimientos** (`.cfx-cel > .cfx-movs`, la hoja no se mueve: `.modal-sheet.vp-cust:has(> .cfx-cel)` flex con `overflow:hidden`).
 - Se quitaron en celular: Registrar abono, los tres cuadritos, Venderle, Estado de cuenta y los datos de contacto. PC igual.
 
 ## SIN DESTELLO GRIS AL CAMBIAR DE HOJA + ROBOT SIN CUADRITO + COMPARTIR TIENDA (19 dic 2026, lo pidió el usuario)

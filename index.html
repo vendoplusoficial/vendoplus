@@ -3604,6 +3604,14 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     .cfx-cel .cfx-movs{ border:0; border-radius:0; background:none; }
     .cfx-cel .cfx-mes{ background:none; border-bottom:1px solid #EEF0F3; padding:12px 0 6px; }
     .cfx-cel .cfx-movs .mov-row{ padding-left:0; padding-right:0; }
+    /* Solo se deslizan los movimientos; arriba (nombre y saldo) y abajo (Editar / Eliminar) se quedan quietos */
+    .modal-sheet.vp-cust:has(> .cfx-cel){ overflow:hidden !important; display:flex; flex-direction:column; padding-bottom:0 !important; }
+    .cfx-cel{ flex:1 1 auto !important; min-height:0 !important; display:flex; flex-direction:column; }
+    .cfx-cel > .cfx-movs, .cfx-cel > .cfx-vacio{ flex-shrink:1 !important; }
+    .cfx-cel > *{ flex:none; }
+    .cfx-cel > .cfx-movs, .cfx-cel > .cfx-vacio{ flex:1 1 auto; min-height:0; }
+    .cfx-cel > .cfx-movs{ overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
+    .cfx-cel > .cfx-acts-cel{ margin:0 -20px; padding:12px 20px calc(14px + env(safe-area-inset-bottom, 0px) / var(--z,1)); background:#fff; border-top:1px solid #EEF0F3; }
   }
 
   /* PC y tablet: dos columnas, cada una con su propio scroll; la pagina no se mueve */
