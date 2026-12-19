@@ -4642,6 +4642,11 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .cjx-hold > span{ position:relative; display:inline-flex; align-items:center; gap:6px; }
 .cjx-fill{ position:absolute; left:0; top:0; bottom:0; width:0; background:rgba(0,0,0,.2); pointer-events:none; }
 .cjx-tip{ margin:12px 0 0; text-align:center; font-size:13px; font-weight:500; color:var(--ink-soft); }
+.cjx-h{ margin:26px 0 4px; }
+.cjx-h b{ font-size:16px; font-weight:700; color:var(--ink); }
+.cjx .mov-card{ padding:0; border:0; background:none; box-shadow:none; border-radius:0; }
+.cjx .mov-row{ padding:13px 0; }
+.cjx .todo-empty{ padding:28px 0; text-align:center; }
 @media (max-width:699px){
   #modal-layer .pay-due.cc-due{ background:none; border:0; box-shadow:none; padding:6px 0 14px; text-align:center; }
   #modal-layer .pay-due.cc-due span{ display:block; font-size:15px; }
@@ -28466,7 +28471,7 @@ function renderCash(){
   const vieja = cashIsStale(sess);
   /* Celular (19 dic 2026, lo pidió el usuario): pantalla completa. Arriba "Tienes en caja:" y lo que
      debe haber (como "Total a cobrar"), debajo Historial (todos los días) | Cerrar caja. Cerrar caja
-     se deja PRESIONADO (cjxHold) para no cerrarla por accidente. Sin lista de movimientos. */
+     se deja PRESIONADO (cjxHold) para no cerrarla por accidente. Abajo el historial de hoy (cashMovesHTML), sin "+ Movimiento". */
   if(matchMedia('(max-width:699px)').matches){
     const hoy = isSameDay(new Date(sess.openedAt), new Date());
     return head + `
@@ -28481,6 +28486,8 @@ function renderCash(){
         ${puede ? `<button type="button" class="btn primary cjx-hold" data-vieja="${vieja ? 1 : 0}" onpointerdown="cjxHold(this, event)" onclick="cjxHoldTap(this)" oncontextmenu="return false"><i class="cjx-fill"></i><span>${icon('check')} Cerrar caja</span></button>` : ''}
       </div>
       ${puede ? '<p class="cjx-tip">Mantén presionado “Cerrar caja” para cerrarla</p>' : ''}
+      <div class="cjx-h"><b>${hoy ? 'Historial de hoy' : 'Historial de esta caja'}</b></div>
+      ${cashMovesHTML(sess)}
     </div>`;
   }
   return head + `
