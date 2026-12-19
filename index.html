@@ -4452,6 +4452,13 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .vp-adv-toggle svg{ width:20px; height:20px; } .vp-adv-toggle .vp-chev{ width:18px; height:18px; }
 .vp-pf .vp-save{ height:48px; font-size:15px; gap:12px; margin-top:4px; box-shadow:var(--elev-1); }
 .vp-pf .vp-save svg{ width:20px; height:20px; } .vp-pf .vp-save i{ height:20px; }
+@media (max-width:699px){
+  .vp-pf.pf-cel .pf-two{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; align-items:start; }
+  .vp-pf.pf-cel .pf-two > .field{ min-width:0; }
+  .vp-pf.pf-cel{ padding-bottom:0 !important; }
+  .vp-pf.pf-cel .pf-pie{ position:sticky; bottom:0; z-index:5; margin:auto -20px 0; padding:12px 20px calc(14px + env(safe-area-inset-bottom, 0px) / var(--z,1)); background:#fff; box-shadow:0 -1px 0 #EEF0F3; flex-shrink:0; }
+  .vp-pf.pf-cel .pf-pie .vp-save{ margin-top:0; }
+}
 .vp-pf .section-title{ font-size:14px; margin:18px 0 10px; }
 @media (max-width:699px){
   body:has(.vp-pf) .bottomnav, body:has(.vp-pf) .cartbar{ display:none !important; }
@@ -23071,7 +23078,7 @@ function mdOnUnitChange(){
     const cl = document.getElementById('pfCostLabel');
     const por = u.plain ? '' : ' por ' + u.label.toLowerCase();
     if(pl) pl.textContent = 'Precio de venta' + por;
-    if(cl) cl.textContent = 'Precio de producción' + por;
+    if(cl) cl.textContent = (matchMedia('(max-width:699px)').matches ? 'Coste' : 'Precio de producción') + por;
   }
   if(typeof updateStockFieldLabels === 'function') updateStockFieldLabels();
 }
@@ -34772,9 +34779,42 @@ window.__vpArrancar = function(){
       _vpOpen(id);
       var sh0=q('#modal-layer .modal-sheet'); if(sh0 && fs) sh0.dataset.fromSale='1';
       var d=document.getElementById('pfDescField'), adv=document.getElementById('vpAdv');
-      if(d&&adv) adv.insertBefore(d,adv.firstChild);
+      var cel=!!(window.matchMedia && matchMedia('(max-width:699px)').matches);
+      if(d&&adv&&!cel) adv.insertBefore(d,adv.firstChild);
       try{ pfPcLayout(); }catch(e){}
+      try{ if(cel) pfCelLayout(); }catch(e){}
     };
+  }
+
+  /* ---- Agregar / editar producto en CELULAR (19 dic 2026, lo pidió el usuario) ----
+     Precio de venta | Coste en una fila, la Descripción justo debajo (ya no dentro de Opciones
+     avanzadas), el botón de agregar / guardar PEGADO abajo, y al abrir Opciones avanzadas la
+     pantalla baja un poco para que se vea lo que se desplegó. */
+  function pfCelLayout(){
+    var sh=q('#modal-layer .modal-sheet.vp-pf'); if(!sh || sh.classList.contains('pf-cel')) return;
+    sh.classList.add('pf-cel');
+    var pF=document.getElementById('pfPriceField'), cF=document.getElementById('pfCostField'), dF=document.getElementById('pfDescField');
+    if(pF && cF){
+      var two=document.createElement('div'); two.className='pf-two'; pF.parentNode.insertBefore(two,pF); two.appendChild(pF); two.appendChild(cF);
+      var cl=document.getElementById('pfCostLabel'); if(cl) cl.textContent=cl.textContent.replace(/^Precio de producción/,'Coste');
+      var h=q('.vp-hint',cF); if(h) h.remove();
+      if(dF) two.parentNode.insertBefore(dF, two.nextSibling);
+    }
+    var dl=dF && q('label',dF); if(dl) dl.textContent='Descripción';
+    var save=q('.vp-save',sh);
+    if(save && !save.parentNode.classList.contains('pf-pie')){ var pie=document.createElement('div'); pie.className='pf-pie'; save.parentNode.insertBefore(pie,save); pie.appendChild(save); }
+    var tg=q('.vp-adv-toggle',sh), adv=document.getElementById('vpAdv');
+    if(tg && adv && sh.vpSetAdv){
+      var set=sh.vpSetAdv;
+      tg.onclick=function(){
+        var abrir=adv.hidden; set(abrir);
+        if(!abrir) return;
+        if(!prefersLessMotion()){ try{ adv.animate([{ opacity:0, transform:'translateY(-8px)' }, { opacity:1, transform:'translateY(0)' }], { duration:260, easing:'cubic-bezier(.33,1,.68,1)' }); }catch(e){} }
+        /* Baja la pantalla hasta dejar el botón cerca de arriba: así se ve lo que se abrió */
+        var y=tg.getBoundingClientRect().top - sh.getBoundingClientRect().top + sh.scrollTop - sh.clientHeight*0.18;
+        sh.scrollTo({ top:Math.max(0,y), behavior: prefersLessMotion() ? 'auto' : 'smooth' });
+      };
+    }
   }
 
   /* ---- Agregar / editar producto en PC: pantalla completa en dos columnas ----

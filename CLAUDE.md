@@ -1,3 +1,11 @@
+## CELULAR: FORMULARIO DE PRODUCTO (19 dic 2026, lo pidió el usuario)
+- `pfCelLayout()` (script del formulario, la llama el envoltorio de `openProductForm`, solo ≤699px): **Precio de venta | Coste**
+  en una fila (`.pf-two`; "Precio de producción" se llama **"Coste"** en celular, también en `mdOnUnitChange`), la
+  **Descripción** justo debajo (ya NO dentro de Opciones avanzadas; en PC sigue adentro) y el botón **Agregar producto /
+  Guardar cambios PEGADO abajo** (`.pf-pie`, sticky, la hoja sin relleno abajo).
+- Al abrir **Opciones avanzadas** se despliegan con animación y la pantalla **baja sola** hasta dejar el botón cerca de arriba
+  (`sh.scrollTo` suave), para que se vea lo que se abrió. El botón de abajo no se mueve.
+
 ## CARRITO: QUITAR MÁS BONITO Y SE CIERRA SOLO + CAJA SIN TEMBLOR (19 dic 2026, lo pidió el usuario)
 - **Quitar un producto del carrito** (`collapse` en el script de animaciones, lo usan `removeLine`, `changeLineQty` y
   `changeQtyFromGrid`): en DOS tiempos, primero el renglón se desliza a la derecha, se achica a .96 y se desvanece (200 ms,
