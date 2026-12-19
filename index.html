@@ -4638,19 +4638,16 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .cjx-acts .btn{ margin:0; }
 .cjx-acts .btn:only-child{ grid-column:1 / -1; }
 .cjx-acts .btn.white svg{ color:var(--ink); }
+.cjx-acts .cjx-movbtn{ white-space:nowrap; padding-left:8px; padding-right:8px; font-size:15px; }
 .cjx-hold{ position:relative; overflow:hidden; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:manipulation; }
 .cjx-hold > span{ position:relative; display:inline-flex; align-items:center; gap:6px; }
 .cjx-fill{ position:absolute; left:0; top:0; bottom:0; width:0; background:rgba(0,0,0,.2); pointer-events:none; }
 .cjx-tip{ margin:12px 0 0; text-align:center; font-size:13px; font-weight:500; color:var(--ink-soft); }
-.cjx-h{ display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; margin:22px 0 2px; padding:12px 0; border:0; border-top:1px solid #EEF0F3; background:none; font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-.cjx-h b{ font-size:15px; font-weight:600; color:var(--ink); }
-.cjx-ver{ display:inline-flex; align-items:center; gap:4px; font-size:14px; font-weight:500; color:var(--ink-soft); }
-.cjx-ver em{ font-style:normal; }
-.cjx-ver svg{ width:18px; height:18px; transition:transform .22s cubic-bezier(.33,1,.68,1); }
-.cjx-h.is-open .cjx-ver svg{ transform:rotate(180deg); }
-.cjx .mov-card{ padding:0; border:0; background:none; box-shadow:none; border-radius:0; }
-.cjx .mov-row{ padding:13px 0; }
-.cjx .todo-empty{ padding:28px 0; text-align:center; }
+.cjxm .mov-card{ padding:0; border:0; background:none; box-shadow:none; border-radius:0; }
+.cjxm .mov-row{ padding:13px 0; }
+.cjxm .todo-empty{ padding:28px 0; text-align:center; }
+.cjxm-hist{ display:inline-flex; align-items:center; gap:5px; border:0; background:none; padding:6px 2px; font:inherit; font-size:15px; font-weight:600; color:var(--ink); cursor:pointer; }
+.cjxm-hist svg{ width:18px; height:18px; }
 @media (max-width:699px){
   #modal-layer .pay-due.cc-due{ background:none; border:0; box-shadow:none; padding:6px 0 14px; text-align:center; }
   #modal-layer .pay-due.cc-due span{ display:block; font-size:15px; }
@@ -28343,17 +28340,6 @@ function cjxHold(b, e){
     if(b.dataset.vieja === '1') cashCloseOld(); else openCashCut('Z');
   }, CJX_HOLD_MS);
 }
-/* Celular: "Movimientos de hoy" se despliega y se oculta al tocar (se recuerda mientras la app esté abierta) */
-function cjxMovToggle(b){
-  const box = b.nextElementSibling; if(!box) return;
-  const abrir = box.hidden;
-  window.__cjxMovOpen = abrir;
-  box.hidden = !abrir;
-  b.classList.toggle('is-open', abrir);
-  b.setAttribute('aria-expanded', abrir ? 'true' : 'false');
-  const t = b.querySelector('.cjx-ver em'); if(t) t.textContent = abrir ? 'Ocultar' : 'Ver';
-  if(abrir && !prefersLessMotion()){ try{ box.animate([{ opacity:0, transform:'translateY(-6px)' }, { opacity:1, transform:'translateY(0)' }], { duration:220, easing:'cubic-bezier(.33,1,.68,1)' }); }catch(_){} }
-}
 function cjxHoldTap(b){
   if(b._listo){ b._listo = false; return; }
   toast('Mantén presionado para cerrar la caja');
@@ -28486,7 +28472,7 @@ function renderCash(){
   const vieja = cashIsStale(sess);
   /* Celular (19 dic 2026, lo pidió el usuario): pantalla completa. Arriba "Tienes en caja:" y lo que
      debe haber (como "Total a cobrar"), debajo Historial (todos los días) | Cerrar caja. Cerrar caja
-     se deja PRESIONADO (cjxHold) para no cerrarla por accidente. Abajo "Movimientos de hoy" plegado (cjxMovToggle), sin "+ Movimiento". */
+     se deja PRESIONADO (cjxHold) para no cerrarla por accidente. El botón blanco es "Movimientos de hoy" (openCashMovs); adentro, arriba a la derecha, Historial = todos los cortes. */
   if(matchMedia('(max-width:699px)').matches){
     const hoy = isSameDay(new Date(sess.openedAt), new Date());
     return head + `
@@ -28497,15 +28483,10 @@ function renderCash(){
         <small>Desde ${hoy ? 'hoy' : fmtDay(sess.openedAt)} ${fmtTime(sess.openedAt)} · fondo ${formatMoney(sum.opening)}</small>
       </div>
       <div class="cjx-acts">
-        <button type="button" class="btn white" onclick="cashHistBtn()"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.6 12.2a8.4 8.4 0 1 0 2.5-6L3.6 8.6M3.6 4.4v4.2h4.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7.6V12l3 1.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg> Historial</button>
+        <button type="button" class="btn white cjx-movbtn" onclick="openCashMovs()">${hoy ? 'Movimientos de hoy' : 'Movimientos'}</button>
         ${puede ? `<button type="button" class="btn primary cjx-hold" data-vieja="${vieja ? 1 : 0}" onpointerdown="cjxHold(this, event)" onclick="cjxHoldTap(this)" oncontextmenu="return false"><i class="cjx-fill"></i><span>${icon('check')} Cerrar caja</span></button>` : ''}
       </div>
       ${puede ? '<p class="cjx-tip">Mantén presionado “Cerrar caja” para cerrarla</p>' : ''}
-      <button type="button" class="cjx-h${window.__cjxMovOpen ? ' is-open' : ''}" onclick="cjxMovToggle(this)" aria-expanded="${window.__cjxMovOpen ? 'true' : 'false'}">
-        <b>${hoy ? 'Movimientos de hoy' : 'Movimientos de esta caja'}</b>
-        <span class="cjx-ver"><em>${window.__cjxMovOpen ? 'Ocultar' : 'Ver'}</em>${icon('chevronDown')}</span>
-      </button>
-      <div class="cjx-movs"${window.__cjxMovOpen ? '' : ' hidden'}>${cashMovesHTML(sess)}</div>
     </div>`;
   }
   return head + `
@@ -28615,11 +28596,24 @@ function openCashCutSheet(){
 }
 /* El botón del reloj (historial): abre SOLO el historial de cortes, en PC y en celular */
 function cashHistBtn(){ openCashHistory(); }
-function openCashHistory(){
+/* Celular (19 dic 2026): "Movimientos de hoy" de la caja abierta, con Historial (todos los cortes) arriba a la derecha */
+function openCashMovs(){
+  const sess = cashCurrent(); if(!sess){ closeModal(); render(); return; }
+  const hoy = isSameDay(new Date(sess.openedAt), new Date());
+  openModal(`
+    <div class="sheet-header">
+      <h2>${hoy ? 'Movimientos de hoy' : 'Movimientos de esta caja'}</h2>
+      <button type="button" class="cjxm-hist" onclick="openCashHistory(true)"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.6 12.2a8.4 8.4 0 1 0 2.5-6L3.6 8.6M3.6 4.4v4.2h4.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7.6V12l3 1.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Historial</button>
+      <button class="sheet-close" onclick="closeModal()" aria-label="Cerrar">${icon('close')}</button>
+    </div>
+    <div class="cjxm">${cashMovesHTML(sess)}</div>
+  `, { dismissible:true });
+}
+function openCashHistory(deMovs){
   openModal(`
     <div class="sheet-header">
       <h2>Historial de cortes</h2>
-      <button class="sheet-close" onclick="closeModal()" aria-label="Cerrar">${icon('close')}</button>
+      <button class="sheet-close" onclick="${deMovs ? 'openCashMovs()' : 'closeModal()'}" aria-label="Cerrar">${icon('close')}</button>
     </div>
     <div class="cch-body">${cutsTabHTML()}</div>
   `, { dismissible:true, sheetClass:'cch-sheet' });
