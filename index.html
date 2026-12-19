@@ -4638,13 +4638,16 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .cjx-acts .btn{ margin:0; }
 .cjx-acts .btn:only-child{ grid-column:1 / -1; }
 .cjx-acts .btn.white svg{ color:var(--ink); }
-.cjx-h{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:26px 0 4px; }
-.cjx-h b{ font-size:16px; font-weight:700; color:var(--ink); }
-.cjx-mas{ display:inline-flex; align-items:center; gap:4px; border:0; background:none; padding:6px 0; font:inherit; font-size:14px; font-weight:600; color:var(--ink-soft); cursor:pointer; }
-.cjx-mas svg{ width:16px; height:16px; }
-.cjx .mov-card{ padding:0; border:0; background:none; box-shadow:none; border-radius:0; }
-.cjx .mov-row{ padding:13px 0; }
-.cjx .todo-empty{ padding:28px 0; text-align:center; }
+.cjx-hold{ position:relative; overflow:hidden; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:manipulation; }
+.cjx-hold > span{ position:relative; display:inline-flex; align-items:center; gap:6px; }
+.cjx-fill{ position:absolute; left:0; top:0; bottom:0; width:0; background:rgba(0,0,0,.2); pointer-events:none; }
+.cjx-tip{ margin:12px 0 0; text-align:center; font-size:13px; font-weight:500; color:var(--ink-soft); }
+@media (max-width:699px){
+  #modal-layer .pay-due.cc-due{ background:none; border:0; box-shadow:none; padding:6px 0 14px; text-align:center; }
+  #modal-layer .pay-due.cc-due span{ display:block; font-size:15px; }
+  #modal-layer .pay-due.cc-due b{ display:block; font-size:44px; font-weight:800; letter-spacing:-1px; line-height:1.15; }
+  #modal-layer .pay-due.cc-due small{ display:block; font-size:13.5px; }
+}
 .cash-open-actions .btn{ margin:0; }
 .cash-open-actions .btn.ghost{ background:var(--surface,#fff); }
 .cash-open-actions .btn:only-child{ grid-column:1 / -1; }
@@ -28309,6 +28312,32 @@ function cashAskOpen(action, o){
   });
 }
 /** Corte de una caja que quedó abierta de otro día (desde Inicio o Caja). */
+/* Celular: "Cerrar caja" se deja presionado (~0.9 s); la barrita se llena mientras. Soltar antes = no pasa nada. */
+const CJX_HOLD_MS = 900;
+function cjxHold(b, e){
+  if(b._t || (e && e.button > 0)) return;
+  b._listo = false;
+  const fill = b.querySelector('.cjx-fill');
+  if(fill){ fill.style.transition = 'none'; fill.style.width = '0'; void fill.offsetWidth; fill.style.transition = `width ${CJX_HOLD_MS}ms linear`; fill.style.width = '100%'; }
+  const quita = () => { ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => b.removeEventListener(n, suelta)); };
+  const suelta = () => {
+    quita();
+    if(!b._t) return;
+    clearTimeout(b._t); b._t = null;
+    if(fill){ fill.style.transition = 'width .18s ease-out'; fill.style.width = '0'; }
+  };
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => b.addEventListener(n, suelta));
+  b._t = setTimeout(() => {
+    b._t = null; b._listo = true; quita();
+    try{ vibrate(20); }catch(_){}
+    if(fill){ fill.style.transition = 'none'; fill.style.width = '0'; }
+    if(b.dataset.vieja === '1') cashCloseOld(); else openCashCut('Z');
+  }, CJX_HOLD_MS);
+}
+function cjxHoldTap(b){
+  if(b._listo){ b._listo = false; return; }
+  toast('Mantén presionado para cerrar la caja');
+}
 function cashCloseOld(){
   if(!requirePerm('manejarCaja', 'No tienes permiso para cerrar la caja')) return;
   cashGateNext = { action:null };
@@ -28435,27 +28464,23 @@ function renderCash(){
   }
   const sum = cashSummary(sess);
   const vieja = cashIsStale(sess);
-  /* Celular (19 dic 2026, lo pidió el usuario): pantalla completa. Arriba solo el dinero que hay
-     (como "Total a cobrar"), debajo Historial (todos los días) | Cerrar caja, y abajo los
-     movimientos de esta caja. */
+  /* Celular (19 dic 2026, lo pidió el usuario): pantalla completa. Arriba "Tienes en caja:" y lo que
+     debe haber (como "Total a cobrar"), debajo Historial (todos los días) | Cerrar caja. Cerrar caja
+     se deja PRESIONADO (cjxHold) para no cerrarla por accidente. Sin lista de movimientos. */
   if(matchMedia('(max-width:699px)').matches){
     const hoy = isSameDay(new Date(sess.openedAt), new Date());
     return head + `
     <div class="cjx">
       <div class="cjx-top">
-        <span>En caja</span>
+        <span>Tienes en caja:</span>
         <b>${formatMoney(sum.expected)}</b>
         <small>Desde ${hoy ? 'hoy' : fmtDay(sess.openedAt)} ${fmtTime(sess.openedAt)} · fondo ${formatMoney(sum.opening)}</small>
       </div>
       <div class="cjx-acts">
         <button type="button" class="btn white" onclick="cashHistBtn()"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.6 12.2a8.4 8.4 0 1 0 2.5-6L3.6 8.6M3.6 4.4v4.2h4.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7.6V12l3 1.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg> Historial</button>
-        ${puede ? `<button type="button" class="btn primary" onclick="${vieja ? 'cashCloseOld()' : "openCashCut('Z')"}">${icon('check')} Cerrar caja</button>` : ''}
+        ${puede ? `<button type="button" class="btn primary cjx-hold" data-vieja="${vieja ? 1 : 0}" onpointerdown="cjxHold(this, event)" onclick="cjxHoldTap(this)" oncontextmenu="return false"><i class="cjx-fill"></i><span>${icon('check')} Cerrar caja</span></button>` : ''}
       </div>
-      <div class="cjx-h">
-        <b>${hoy ? 'Movimientos de hoy' : 'Movimientos de esta caja'}</b>
-        ${puede ? `<button type="button" class="cjx-mas" onclick="openCashCutSheet()">${icon('plus')} Movimiento</button>` : ''}
-      </div>
-      ${cashMovesHTML(sess)}
+      ${puede ? '<p class="cjx-tip">Mantén presionado “Cerrar caja” para cerrarla</p>' : ''}
     </div>`;
   }
   return head + `
@@ -28685,8 +28710,12 @@ function openCashCut(kind){
       <h2>Cerrar caja</h2>
       <button class="sheet-close" onclick="closeModal()">${icon('close')}</button>
     </div>
-    ${cashIsStale(sess) ? `<div class="doc-note warn-note">${icon('cashbox')}<span><b>Caja ${cashDayName(sess.openedAt)}</b>Cuenta el efectivo y ciérrala. Enseguida abres la caja de hoy para seguir vendiendo.</span></div>` : ''}
-    <div class="pay-due cc-due"><span>Debe haber en efectivo</span><b>${formatMoney(sum.expected)}</b><small>${sum.orders} venta${sum.orders === 1 ? '' : 's'} · vendido ${formatMoney(sum.ventas)}</small></div>
+    ${(() => {
+      const nota = cashIsStale(sess) ? `<div class="doc-note warn-note">${icon('cashbox')}<span><b>Caja ${cashDayName(sess.openedAt)}</b>Cuenta el efectivo y ciérrala. Enseguida abres la caja de hoy para seguir vendiendo.</span></div>` : '';
+      const debe = `<div class="pay-due cc-due"><span>Debe haber en efectivo</span><b>${formatMoney(sum.expected)}</b><small>${sum.orders} venta${sum.orders === 1 ? '' : 's'} · vendido ${formatMoney(sum.ventas)}</small></div>`;
+      /* Celular: lo que debe haber va HASTA ARRIBA (lo pidió el usuario) */
+      return matchMedia('(max-width:699px)').matches ? debe + nota : nota + debe;
+    })()}
     <div class="field">
       <label for="ccCounted">¿Cuánto efectivo hay? (cuéntalo)</label>
       <input id="ccCounted" type="number" inputmode="decimal" min="0" step="any" placeholder="0.00" oninput="cutDiff(${sum.expected})">

@@ -1,3 +1,10 @@
+## CELULAR: CAJA SIN MOVIMIENTOS Y "CERRAR CAJA" PRESIONADO (19 dic 2026, después; manda sobre la nota de abajo)
+- `.cjx` ya NO lleva la lista de movimientos ni "+ Movimiento" (lo quitó el usuario). Arriba dice **"Tienes en caja:"** y el monto.
+- **"Cerrar caja" se deja presionado ~0.9 s** (`cjxHold` / `cjxHoldTap`, `CJX_HOLD_MS`, `.cjx-hold` + `.cjx-fill` que se llena
+  de izquierda a derecha); soltar antes no hace nada y un toque corto avisa "Mantén presionado…". Debajo va `.cjx-tip`.
+- **Hoja "Cerrar caja" en celular**: "Debe haber en efectivo" va HASTA ARRIBA (antes del aviso de caja de otro día) y sin
+  tarjeta, número grande centrado (`#modal-layer .pay-due.cc-due` en `max-width:699px`). PC igual.
+
 ## CELULAR: CAJA ABIERTA A PANTALLA COMPLETA (19 dic 2026, lo pidió el usuario)
 - `renderCash` en celular (≤699px) con la caja abierta ya no es la tarjeta: `.cjx` = arriba SOLO el dinero ("En caja",
   `sum.expected` grande, sin tarjeta, como "Total a cobrar"), debajo en una fila **Historial** (blanco con el reloj, abre
