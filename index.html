@@ -3653,7 +3653,8 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .cash-actions .btn{ padding:12px 8px; font-size:13.5px; }
   .cash-actions .btn.ghost{ background:var(--surface); }
   .denoms{ background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:12px; }
-  .denoms summary{ display:flex; align-items:center; gap:7px; font-size:13.5px; font-weight:800; color:var(--brand-ink); cursor:pointer; list-style:none; }
+  .denoms summary{ display:flex; align-items:center; gap:7px; font-size:13.5px; font-weight:800; color:var(--brand-ink); cursor:pointer; list-style:none; -webkit-tap-highlight-color:transparent; outline:none; -webkit-user-select:none; user-select:none; }
+  .denoms summary:focus-visible{ outline:2px solid rgba(17,24,39,.3); outline-offset:3px; border-radius:6px; }
   .denoms summary::-webkit-details-marker{ display:none; }
   .denoms summary svg{ width:17px; height:17px; }
   .denom-grid{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; margin-top:10px; }
@@ -28798,6 +28799,8 @@ function openCashCut(kind){
     `, { dismissible:true });
     return;
   }
+  /* Celular (19 dic 2026, lo pidió el usuario): sin "Se queda en caja para mañana" ni Nota, y "Cerrar caja" verde */
+  const cel = matchMedia('(max-width:699px)').matches;
   openModal(`
     <i class="fs-marker" hidden></i>
     <div class="sheet-header">
@@ -28814,14 +28817,14 @@ function openCashCut(kind){
       <label for="ccCounted">¿Cuánto efectivo hay? (cuéntalo)</label>
       <input id="ccCounted" type="number" inputmode="decimal" min="0" step="any" placeholder="0.00" oninput="cutDiff(${sum.expected})">
     </div>
-    <details class="denoms" id="ccDenoms">
+    <details class="denoms" id="ccDenoms" ontoggle="ccDenomsAnim(this)">
       <summary>${icon('coins')} Contar billetes y monedas</summary>
       <div class="denom-grid">
         ${MXN_DENOMS.map(d => `<label class="denom"><span>${icx(d >= 20 ? 'cash' : 'coin')}${formatMoney(d).replace('.00', '')}</span><input type="number" inputmode="numeric" min="0" step="1" data-d="${d}" placeholder="0" oninput="denomSum(${sum.expected})"></label>`).join('')}
       </div>
     </details>
     <div class="qp-total" id="ccDiff" style="display:none;"></div>
-    <div class="two-fields" style="margin-top:14px;">
+    ${cel ? '' : `<div class="two-fields" style="margin-top:14px;">
       <div class="field">
         <label for="ccKeep">Se queda en caja para mañana</label>
         <input id="ccKeep" type="number" inputmode="decimal" min="0" step="any" value="${sum.opening || ''}" placeholder="0.00">
@@ -28830,13 +28833,19 @@ function openCashCut(kind){
         <label for="ccNote">Nota (opcional)</label>
         <input id="ccNote" placeholder="Nota" type="text" maxlength="80">
       </div>
-    </div>
+    </div>`}
     <div class="sheet-actions">
       <button class="btn ghost block" onclick="closeModal()">Cancelar</button>
-      <button class="btn dark block" onclick="saveCashClose()">${icon('check')} Cerrar caja</button>
+      <button class="btn ${cel ? 'primary' : 'dark'} block" onclick="saveCashClose()">${icon('check')} Cerrar caja</button>
     </div>
   `, { dismissible:true });
   setTimeout(() => { const e = document.getElementById('ccCounted'); if(e) e.focus(); }, 560);
+}
+/* "Contar billetes y monedas" se despliega con animación (y sin el gris al tocarlo, ver CSS) */
+function ccDenomsAnim(d){
+  if(!d.open || prefersLessMotion()) return;
+  const g = d.querySelector('.denom-grid'); if(!g) return;
+  try{ g.animate([{ opacity:0, transform:'translateY(-8px)' }, { opacity:1, transform:'translateY(0)' }], { duration:260, easing:'cubic-bezier(.33,1,.68,1)' }); }catch(_){}
 }
 function denomSum(expected){
   let t = 0;
@@ -28860,7 +28869,7 @@ function saveCashClose(){
   if(raw === '' || raw == null){ toast('Cuenta el efectivo y escribe cuánto hay'); const e = document.getElementById('ccCounted'); if(e) e.focus(); return; }
   const counted = Math.max(0, round2(parseFloat(raw) || 0));
   const keepRaw = (document.getElementById('ccKeep') || {}).value;
-  const keep = keepRaw === '' ? null : Math.max(0, Math.min(counted, round2(parseFloat(keepRaw) || 0)));
+  const keep = (keepRaw == null || keepRaw === '') ? null : Math.max(0, Math.min(counted, round2(parseFloat(keepRaw) || 0)));
   const denoms = {};
   document.querySelectorAll('#ccDenoms input[data-d]').forEach(i => { const n = parseInt(i.value, 10) || 0; if(n) denoms[i.dataset.d] = n; });
   const list = DB.getCash(); const sess = list.find(c => !c.closedAt); if(!sess) return;

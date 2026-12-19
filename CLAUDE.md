@@ -21,6 +21,9 @@
 - `.cjx` ya NO lleva "+ Movimiento". **El botón blanco ya NO es Historial: es "Movimientos de hoy"** (`openCashMovs`, hoja con `cashMovesHTML`) y ahí, **arriba a la derecha, "Historial"** (`.cjxm-hist` → `openCashHistory(true)`, todos los cortes; su "<" regresa a Movimientos). Abajo de la caja ya no hay lista. Arriba dice **"Tienes en caja:"** y el monto.
 - **"Cerrar caja" se deja presionado ~0.9 s** (`cjxHold` / `cjxHoldTap`, `CJX_HOLD_MS`, `.cjx-hold` + `.cjx-fill` que se llena
   de izquierda a derecha); soltar antes no hace nada y un toque corto avisa "Mantén presionado…". Debajo va `.cjx-tip`.
+- **Hoja "Cerrar caja" en celular** (19 dic, después): SIN "Se queda en caja para mañana" ni Nota (`keep` queda null), botón
+  "Cerrar caja" VERDE (`.btn.primary`), y "Contar billetes y monedas" sin gris al tocarlo (sin tap-highlight ni contorno)
+  y con animación al desplegarse (`ccDenomsAnim`, `ontoggle`). PC igual.
 - **Hoja "Cerrar caja" en celular**: "Debe haber en efectivo" va HASTA ARRIBA (antes del aviso de caja de otro día) y sin
   tarjeta, número grande centrado (`#modal-layer .pay-due.cc-due` en `max-width:699px`). PC igual.
 
