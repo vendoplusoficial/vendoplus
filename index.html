@@ -11973,17 +11973,26 @@ function toggleSvcTypes(){
   if(open){
     c.classList.add('open');
     const h = c.offsetHeight;
-    /* Celular: al terminar de abrirse, la hoja baja un poco sola para que se vea lo que se abrió
-       (como Opciones avanzadas del producto) */
+    /* Celular: la hoja baja AL MISMO TIEMPO que se abre (lo pidió el usuario: "al instante"),
+       siguiendo cuadro por cuadro lo que crece, hasta que se ve todo lo que se abrió */
     const sh = c.closest('.modal-sheet');
-    c.animate([{ height:'0px', opacity:0, paddingBottom:'0px' }, { height:h + 'px', opacity:1, paddingBottom:'14px' }], { duration:340, easing:ease })
-      .onfinish = () => {
-        c.style.overflow = '';
-        if(!sh || !window.__vpSvcOpen || !matchMedia('(max-width:699px)').matches) return;
-        const pie = sh.querySelector('.p2-pie'), pieH = pie ? pie.offsetHeight : 0;
-        const falta = c.getBoundingClientRect().bottom - (sh.getBoundingClientRect().bottom - pieH) + 16;
-        if(falta > 0) try{ sh.scrollTo({ top:sh.scrollTop + falta, behavior:'smooth' }); }catch(e){}
+    let meta = 0, desde = 0;
+    if(sh && matchMedia('(max-width:699px)').matches){
+      const pie = sh.querySelector('.p2-pie'), pieH = pie ? pie.offsetHeight : 0;
+      meta = c.getBoundingClientRect().bottom - (sh.getBoundingClientRect().bottom - pieH) + 16;
+      desde = sh.scrollTop;
+    }
+    const an = c.animate([{ height:'0px', opacity:0, paddingBottom:'0px' }, { height:h + 'px', opacity:1, paddingBottom:'14px' }], { duration:340, easing:ease });
+    an.onfinish = () => { c.style.overflow = ''; };
+    if(meta > 0){
+      const fin = performance.now() + 380;
+      const paso = () => {
+        if(!window.__vpSvcOpen || !sh.isConnected) return;
+        sh.scrollTop = Math.min(desde + meta, sh.scrollHeight - sh.clientHeight);
+        if(performance.now() < fin) requestAnimationFrame(paso);
       };
+      paso();
+    }
   }else{
     /* Al cerrarlo no hay animación de salida (lo pidió el usuario): solo se quita */
     c.classList.remove('open'); c.style.overflow = '';

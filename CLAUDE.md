@@ -17,7 +17,8 @@
   "Confirmar" (`promoSelConfirmar`) guarda en `promoDraft.productIds` y regresa al formulario; "<" regresa sin cambiar.
   "Crear promoción" va PEGADO abajo (`.prm-pie`). PC igual.
 - **Cobrar pedido (celular):** Volver / Cobrar y la mesa van PEGADOS abajo (`.p2-pie`, sticky; en PC `display:contents`).
-  **Tipo de servicio**: al abrirlo, al terminar la animación la hoja baja sola lo necesario; **al cerrarlo ya no hay
+  **Tipo de servicio**: al abrirlo la hoja baja AL MISMO TIEMPO que se abre (cuadro por cuadro con `requestAnimationFrame`,
+  sin esperar a que termine; lo pidió el usuario "al instante"); **al cerrarlo ya no hay
   animación** (solo se quita), `toggleSvcTypes`.
 
 ## TECLADO PROPIO DE VENDOPLUS SOLO EN ABRIR CAJA (19 dic 2026, lo pidió el usuario; solo celular ≤699px)
