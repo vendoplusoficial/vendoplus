@@ -1,7 +1,7 @@
 ## CELULAR: DETALLE DE VENTA CON ICONOS ARRIBA (20 dic 2026, lo pidió el usuario)
 - `openSaleDetail` en celular (≤699px) arma su propia hoja (`tk-fija`): arriba "<", el título en medio y a la derecha
   SOLO los iconos **Imprimir** (`printTicket`) y **Compartir** (`sendTicketWhatsApp`: menú de compartir con la imagen del
-  ticket) (`.tk-ic`); en medio el ticket (se desliza solo él) y abajo PEGADOS **Cancelar venta | Devolución en una fila**
+  ticket) (`.tk-ic`: círculos grises de 44px SEPARADOS 14px, para que se puedan tocar bien); en medio el ticket (se desliza solo él) y abajo PEGADOS **Cancelar venta | Devolución en una fila**
   (`.tk-pie-cel .tk-fila`; si solo hay uno va a lo ancho). Arriba de la fila, si aplican: Ver la venta original, Registrar
   abono, Eliminar del historial. Ya no hay Imprimir / WhatsApp / Cerrar abajo. PC igual.
 

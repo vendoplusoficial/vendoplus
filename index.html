@@ -7119,9 +7119,11 @@ html.vp-ob-foto .app::after{ display:none !important; }
   .modal-sheet.tk-fija{ overflow:hidden !important; padding-bottom:0 !important; display:flex !important; flex-direction:column !important; }
   .modal-sheet.tk-fija > *{ flex-shrink:0; }
   /* Detalle de venta (celular): iconos de Imprimir / Compartir arriba y Cancelar | Devolución en una fila abajo */
-  .modal-sheet .sheet-header.vp-hbar .tk-ic{ width:42px; height:42px; display:flex; align-items:center; justify-content:center; padding:0; margin:0;
-    border:0; border-radius:12px; background:none; color:#16213E; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-  .modal-sheet .sheet-header.vp-hbar .tk-ic svg{ width:23px; height:23px; }
+  .modal-sheet .sheet-header.vp-hbar:has(.tk-ic){ grid-template-columns:112px minmax(0,1fr) 112px; }
+  .modal-sheet .sheet-header.vp-hbar > .vp-hb-r:has(.tk-ic){ gap:14px; padding-right:10px; }
+  .modal-sheet .sheet-header.vp-hbar .tk-ic{ width:44px; height:44px; background:#F4F5F7 !important; display:flex; align-items:center; justify-content:center; padding:0; margin:0;
+    border:0; border-radius:50%; color:#16213E; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .modal-sheet .sheet-header.vp-hbar .tk-ic svg{ width:21px; height:21px; }
   .modal-sheet .sheet-header.vp-hbar .tk-ic:active{ transform:scale(.92); }
   .modal-sheet.tk-fija > .tk-pie-cel{ display:flex; flex-direction:column; gap:10px; }
   .tk-pie-cel .tk-fila{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
