@@ -7118,6 +7118,15 @@ html.vp-ob-foto .app::after{ display:none !important; }
   /* Corte de caja y Detalle de venta: el ticket se desliza en medio y los botones se quedan PEGADOS abajo */
   .modal-sheet.tk-fija{ overflow:hidden !important; padding-bottom:0 !important; display:flex !important; flex-direction:column !important; }
   .modal-sheet.tk-fija > *{ flex-shrink:0; }
+  /* Detalle de venta (celular): iconos de Imprimir / Compartir arriba y Cancelar | Devolución en una fila abajo */
+  .modal-sheet .sheet-header.vp-hbar .tk-ic{ width:42px; height:42px; display:flex; align-items:center; justify-content:center; padding:0; margin:0;
+    border:0; border-radius:12px; background:none; color:#16213E; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .modal-sheet .sheet-header.vp-hbar .tk-ic svg{ width:23px; height:23px; }
+  .modal-sheet .sheet-header.vp-hbar .tk-ic:active{ transform:scale(.92); }
+  .modal-sheet.tk-fija > .tk-pie-cel{ display:flex; flex-direction:column; gap:10px; }
+  .tk-pie-cel .tk-fila{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .tk-pie-cel .tk-fila.uno{ grid-template-columns:1fr; }
+  .tk-pie-cel .tk-fila .btn{ width:100%; margin:0; }
   .modal-sheet.tk-fija > .tk-scroll{ flex:1 1 auto !important; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; margin:0 -20px; padding:0 20px 14px; }
   .modal-sheet.tk-fija > .tk-pie{ position:static !important; margin:0 -20px !important; padding:12px 20px calc(14px + env(safe-area-inset-bottom, 0px) / var(--z,1)) !important;
     background:#fff; border-top:1px solid #EEF0F3; }
@@ -14863,6 +14872,33 @@ function openSaleDetail(saleId){
   const puedeDevolver = !ret && !sale.cancelled && can('hacerDevoluciones') && typeof returnableLeft === 'function' && returnableLeft(sale).some(x => x.left > 0);
   const debe = !ret && !sale.cancelled && sale.customerId && sale.credit > 0 && typeof customerBalance === 'function' && customerBalance(sale.customerId) > 0.004;
   const tieneDev = (sale.returns || []).length > 0;
+  const puedeCancelar = !ret && !sale.cancelled && can('cancelarVentas') && !tieneDev;
+  /* Celular (lo pidió el usuario, 20 dic): Imprimir y Compartir como iconos arriba a la derecha, el ticket
+     en medio y abajo, PEGADOS, Cancelar venta | Devolución en una fila. Sin WhatsApp ni Cerrar abajo. */
+  if(matchMedia('(max-width:699px)').matches){
+    const fila = [
+      puedeCancelar ? `<button class="btn danger" onclick="cancelSale('${sale.id}')">Cancelar venta</button>` : '',
+      puedeDevolver ? `<button class="btn ghost" onclick="openReturnForm('${sale.id}')">${icon('undo')} Devolución</button>` : ''
+    ].filter(Boolean);
+    const otros = [
+      ret && sale.refId ? `<button class="btn ghost block" onclick="openSaleDetail('${sale.refId}')">${icon('receipt')} Ver la venta original</button>` : '',
+      debe ? `<button class="btn primary block" onclick="closeModal(); openPaymentForm('${sale.customerId}')">${icon('card')} Registrar abono de ${escapeHtml((sale.customerName || '').split(/\s+/)[0] || 'cliente')}</button>` : '',
+      (sale.cancelled && isOwner()) ? `<button class="btn danger block" onclick="deleteSale('${sale.id}')">${icon('trash')} Eliminar del historial</button>` : ''
+    ].filter(Boolean);
+    openModal(`
+      <div class="sheet-header no-print">
+        <h2>${ret ? 'Devolución ' + escapeHtml(sale.folio || '') : 'Detalle de venta'}</h2>
+        <button class="tk-ic" aria-label="Imprimir" title="Imprimir" onclick="printTicket('${sale.id}')">${icon('print')}</button>
+        <button class="tk-ic" aria-label="Compartir" title="Compartir" onclick="sendTicketWhatsApp('${sale.id}')">${icon('share')}</button>
+        <button class="sheet-close" onclick="closeModal()">${icon('close')}</button>
+      </div>
+      <div class="tk-scroll"><div id="ticket-print">${ticketHTML(sale)}</div></div>
+      ${fila.length || otros.length ? `<div class="no-print tk-pie tk-pie-cel">
+        ${otros.join('')}
+        ${fila.length ? `<div class="tk-fila${fila.length === 1 ? ' uno' : ''}">${fila.join('')}</div>` : ''}
+      </div>` : ''}`, { dismissible:true, sheetClass:'tk-fija' });
+    return;
+  }
   const html = `
     <div class="sheet-header no-print">
       <h2>${ret ? 'Devolución ' + escapeHtml(sale.folio || '') : 'Detalle de venta'}</h2>
@@ -14875,7 +14911,7 @@ function openSaleDetail(saleId){
       ${ret && sale.refId ? `<button class="btn ghost block" onclick="openSaleDetail('${sale.refId}')">${icon('receipt')} Ver la venta original</button>` : ''}
       ${debe ? `<button class="btn primary block" onclick="closeModal(); openPaymentForm('${sale.customerId}')">${icon('card')} Registrar abono de ${escapeHtml((sale.customerName || '').split(/\s+/)[0] || 'cliente')}</button>` : ''}
       ${puedeDevolver ? `<button class="btn ghost block" onclick="openReturnForm('${sale.id}')">${icon('undo')} Devolución</button>` : ''}
-      ${(!ret && !sale.cancelled && can('cancelarVentas') && !tieneDev) ? `<button class="btn danger block" onclick="cancelSale('${sale.id}')">Cancelar venta</button>` : ''}
+      ${puedeCancelar ? `<button class="btn danger block" onclick="cancelSale('${sale.id}')">Cancelar venta</button>` : ''}
       ${(sale.cancelled && isOwner()) ? `<button class="btn danger block" onclick="deleteSale('${sale.id}')">${icon('trash')} Eliminar del historial</button>` : ''}
       <button class="btn white block" onclick="closeModal()">Cerrar</button>
     </div>

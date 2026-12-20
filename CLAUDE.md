@@ -1,3 +1,10 @@
+## CELULAR: DETALLE DE VENTA CON ICONOS ARRIBA (20 dic 2026, lo pidió el usuario)
+- `openSaleDetail` en celular (≤699px) arma su propia hoja (`tk-fija`): arriba "<", el título en medio y a la derecha
+  SOLO los iconos **Imprimir** (`printTicket`) y **Compartir** (`sendTicketWhatsApp`: menú de compartir con la imagen del
+  ticket) (`.tk-ic`); en medio el ticket (se desliza solo él) y abajo PEGADOS **Cancelar venta | Devolución en una fila**
+  (`.tk-pie-cel .tk-fila`; si solo hay uno va a lo ancho). Arriba de la fila, si aplican: Ver la venta original, Registrar
+  abono, Eliminar del historial. Ya no hay Imprimir / WhatsApp / Cerrar abajo. PC igual.
+
 ## SIN "APARECER DE LA NADA": BARRA DE ABAJO Y "VER CARRITO" (20 dic 2026, lo pidió el usuario)
 - **"Ver carrito" al entrar a Nueva venta**: es `fixed` DENTRO de #view; si #view sube con `transform` la barra se
   acomoda respecto a #view (queda fuera de la pantalla) y salía de golpe. Ahora, cuando hay barra, `vpEntrada(#view)`
