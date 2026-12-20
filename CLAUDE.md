@@ -1,8 +1,8 @@
 ## SIN "APARECER DE LA NADA": BARRA DE ABAJO Y "VER CARRITO" (20 dic 2026, lo pidió el usuario)
-- **"Ver carrito" al entrar a Nueva venta**: `vpEntrada(#view)` ponía `transform` en #view y la barra `fixed` de adentro
-  se acomodaba respecto a #view: hacía su entrada FUERA de la pantalla y luego salía de golpe. Ahora en #view la
-  opacidad va en #view y la subida en CADA HIJO con la propiedad `translate` (no `transform`: la barra ya usa
-  `transform:translateX(-50%)`). Los demás que usan `vpEntrada` siguen igual.
+- **"Ver carrito" al entrar a Nueva venta**: es `fixed` DENTRO de #view y mientras #view sube con `transform` se acomoda
+  respecto a #view (queda fuera de la pantalla) y luego salía de golpe. Ahora `vpEntrada(#view)` la esconde durante la
+  entrada y la hace aparecer y subir ella sola justo al terminar (260 ms). **Se probó animar cada hijo de #view por
+  separado (propiedad `translate`) y en celular TODAS las secciones temblaban** (una capa por pieza): no lo regreses.
 - **Barra de abajo del celular** (`#vpCelNav`) al cerrar una hoja a pantalla completa (cobrar, producto, venta realizada…):
   `navEntra` (script vp-dock, MutationObserver en `#modal-layer`, `#modal-ghost` y la clase del body) la hace aparecer y
   subir 18px con los tokens `--vp-in-*` cuando pasa de escondida a visible.
