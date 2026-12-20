@@ -10292,6 +10292,16 @@ function vpEntrada(el){
   const m = vpMovIn();
   try{
     if(el._vpEnt) el._vpEnt.cancel();
+    if(el.id === 'view'){
+      /* #view: la opacidad va en #view y la subida en cada hijo (propiedad `translate`). Si #view llevara
+         transform, lo `fixed` de adentro (la barra del carrito "Ver carrito") se acomodaba respecto a
+         #view: hacía su entrada FUERA de la pantalla y luego aparecía de golpe (lo vio el usuario, 20 dic). */
+      (el._vpEntH || []).forEach(a => { try{ a.cancel(); }catch(e){} });
+      el._vpEnt = el.animate([{ opacity:0 }, { opacity:1 }], { duration:m.ms, delay:32, easing:m.ease, fill:'backwards' });
+      el._vpEntH = Array.from(el.children).map(h => h.animate([{ translate:'0 ' + m.dy + 'px' }, { translate:'0 0' }],
+        { duration:m.ms, delay:32, easing:m.ease, fill:'backwards' }));
+      return;
+    }
     el._vpEnt = el.animate([{ opacity:0, transform:'translateY(' + m.dy + 'px)' }, { opacity:1, transform:'none' }],
       { duration:m.ms, delay:32, easing:m.ease, fill:'backwards' });
   }catch(e){}
@@ -35698,6 +35708,27 @@ printTicket = function(venta){
     });
   }
   window.vpPintarCelNav = pintarCelNav;
+  /* La barra de abajo se esconde con las hojas a pantalla completa (cobrar, producto, venta realizada…).
+     Al volver a verse aparecía de golpe: ahora entra suave (aparece y sube), como las secciones (20 dic). */
+  function navEntra(){
+    var nav = $('vpCelNav'); if(!nav || !nav.animate) return;
+    var vis = getComputedStyle(nav).display !== 'none';
+    if(vis && nav._vis === false){
+      try{ if(prefersLessMotion()){ nav._vis = vis; return; } }catch(e){}
+      var m = (typeof vpMovIn === 'function') ? vpMovIn() : { ms:380, ease:'cubic-bezier(.33,1,.68,1)' };
+      try{ if(nav._ent) nav._ent.cancel(); nav._ent = nav.animate([{ opacity:0, translate:'0 18px' }, { opacity:1, translate:'0 0' }], { duration:m.ms, easing:m.ease }); }catch(e){}
+    }
+    nav._vis = vis;
+  }
+  (function(){
+    var mo = new MutationObserver(navEntra);
+    function engancha(){
+      ['modal-layer', 'modal-ghost', 'confirm-layer'].forEach(function(id){ var n = $(id); if(n && !n._vpNavMo){ n._vpNavMo = 1; mo.observe(n, { childList:true }); } });
+      mo.observe(document.body, { attributes:true, attributeFilter:['class'] });
+      navEntra();
+    }
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', engancha); else engancha();
+  })();
   /* Mantener presionado (dedo o mouse) ~0.5 s. Si el dedo se mueve, no cuenta (se está deslizando). */
   var lp = null, lpHecho = 0;
   function lpFin(){ if(lp){ clearTimeout(lp.t); lp = null; } }

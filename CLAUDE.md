@@ -1,3 +1,12 @@
+## SIN "APARECER DE LA NADA": BARRA DE ABAJO Y "VER CARRITO" (20 dic 2026, lo pidió el usuario)
+- **"Ver carrito" al entrar a Nueva venta**: `vpEntrada(#view)` ponía `transform` en #view y la barra `fixed` de adentro
+  se acomodaba respecto a #view: hacía su entrada FUERA de la pantalla y luego salía de golpe. Ahora en #view la
+  opacidad va en #view y la subida en CADA HIJO con la propiedad `translate` (no `transform`: la barra ya usa
+  `transform:translateX(-50%)`). Los demás que usan `vpEntrada` siguen igual.
+- **Barra de abajo del celular** (`#vpCelNav`) al cerrar una hoja a pantalla completa (cobrar, producto, venta realizada…):
+  `navEntra` (script vp-dock, MutationObserver en `#modal-layer`, `#modal-ghost` y la clase del body) la hace aparecer y
+  subir 18px con los tokens `--vp-in-*` cuando pasa de escondida a visible.
+
 ## CELULAR SOLO VERTICAL (20 dic 2026, lo pidió el usuario)
 - El navegador no deja bloquear el giro (el manifest ya dice `portrait`, pero solo cuenta en la app instalada; también se
   intenta `screen.orientation.lock('portrait')`). Por eso un celular ACOSTADO ve `#vpGira` ("Gira tu celular", primer hijo
