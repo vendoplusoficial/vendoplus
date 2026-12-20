@@ -49,7 +49,7 @@ setTimeout(function(){ document.documentElement.classList.remove('vp-cargando');
 #view{ will-change:opacity; }
 </style>
 <style id="vp-cargando-css">
-html.vp-cargando body > :not(#splash){ visibility:hidden !important; }
+html.vp-cargando body > :not(#splash):not(#vpGira){ visibility:hidden !important; }
 html.vp-cargando, html.vp-cargando body{ background:#FFFFFF; }
 </style>
 <meta name="theme-color" content="#FFFFFF">
@@ -6699,8 +6699,25 @@ html.vp-ob-foto .app::after{ display:none !important; }
 }
 @media (prefers-reduced-motion:reduce){ .ob *, .ob-pais *{ animation:none !important; transition:none !important; } }
 </style>
+<!-- Celular SOLO vertical (lo pidió el usuario, 20 dic 2026). El navegador no deja bloquear el giro
+     (el manifest ya dice portrait, pero solo cuenta en la app instalada), así que un celular acostado
+     ve esta pantalla encima de todo hasta que lo vuelve a parar. Tablets y PC no (su alto pasa de 500px). -->
+<style id="vp-gira-css">
+#vpGira{ display:none; }
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  #vpGira{ display:flex; position:fixed; inset:0; z-index:2147483647; background:#fff; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; text-align:center; font-family:var(--sans, system-ui, sans-serif); color:#111827; touch-action:none; }
+  #vpGira svg{ width:56px; height:56px; color:#16213E; animation:vpGiraCel 1.8s cubic-bezier(.33,1,.68,1) infinite; }
+  #vpGira b{ font-size:19px; font-weight:700; }
+  #vpGira span{ font-size:15px; color:#6B7280; max-width:340px; line-height:1.4; }
+  html:has(#vpGira) body{ overflow:hidden; }
+}
+@keyframes vpGiraCel{ 0%,25%{ transform:rotate(-90deg); } 60%,100%{ transform:rotate(0deg); } }
+@media (prefers-reduced-motion:reduce){ #vpGira svg{ animation:none; } }
+</style>
 </head>
 <body>
+<div id="vpGira" role="alert" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/></svg><b>Gira tu celular</b><span>VendoPlus solo se usa con el celular vertical.</span></div>
+<script>try{ screen.orientation && screen.orientation.lock && screen.orientation.lock('portrait').catch(function(){}); }catch(e){}</script>
 <!-- Estilos de la app: van TODOS al principio para que la primera imagen ya salga
      con el diseño final (antes estaban al final y por un instante se veía el diseño
      anterior). Si agregas estilos, ponlos aquí o en el <head>, nunca al final. -->

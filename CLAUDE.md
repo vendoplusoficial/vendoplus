@@ -1,3 +1,10 @@
+## CELULAR SOLO VERTICAL (20 dic 2026, lo pidió el usuario)
+- El navegador no deja bloquear el giro (el manifest ya dice `portrait`, pero solo cuenta en la app instalada; también se
+  intenta `screen.orientation.lock('portrait')`). Por eso un celular ACOSTADO ve `#vpGira` ("Gira tu celular", primer hijo
+  del `<body>`, estilos `vp-gira-css` al final del `<head>`) encima de todo y sin poder tocar lo de atrás.
+  Solo con `(orientation:landscape) and (max-height:500px) and (pointer:coarse)`: tablets y PC no lo ven.
+  `vp-cargando` lo deja ver (`:not(#vpGira)`).
+
 ## AVISOS SIN ICONO + PROMOCIÓN NUEVA EN CELULAR + COBRAR CON BOTONES ABAJO (20 dic 2026, lo pidió el usuario)
 - **Avisos (`toast`) SIN icono** en toda la app (se ignora `opts.icon`; se borró el CSS `.toast-icon`).
   **La campana de notificaciones tampoco** (`notifHTML` del script vp-dock: renglones `.vp-nt` y "Todo al día" sin
