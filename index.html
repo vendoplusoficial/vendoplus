@@ -6860,6 +6860,12 @@ html.vp-ob-foto .app::after{ display:none !important; }
   .prm-pie .vp-save, .prm-pie .btn{ margin-top:0; }
   .prm-pie .btn.primary{ height:50px; }
   .prm-sel .prm-pick-search{ flex-shrink:0; }
+  /* Seleccionar / Confirmar productos: la hoja NO se desliza; solo la lista. Así el buscador se queda
+     pegado arriba y el botón abajo (lo pidió el usuario, 20 dic) */
+  .modal-sheet.prm-sel{ display:flex; flex-direction:column; overflow:hidden !important; height:calc(100dvh / var(--z,1)); max-height:calc(100dvh / var(--z,1)); }
+  .modal-sheet.prm-sel > *{ flex-shrink:0; }
+  .modal-sheet.prm-sel > .prm-sel-lista{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; margin:0 -20px; padding:0 20px; }
+  .modal-sheet.prm-sel > .prm-pie{ margin-top:0; }
   .prm-sel-nota{ font-size:14px; color:#6B7280; margin:0 0 8px; flex-shrink:0; }
 }
 @media (max-width:699px){

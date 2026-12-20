@@ -25,6 +25,8 @@
   otra pantalla (`promoSelAbrir`, copia en `promoSel`) → "Continuar" → **"Confirmar productos"** (`promoSelRevisar`) →
   "Confirmar" (`promoSelConfirmar`) guarda en `promoDraft.productIds` y regresa al formulario; "<" regresa sin cambiar.
   "Crear promoción" va PEGADO abajo (`.prm-pie`). PC igual.
+  En "Seleccionar / Confirmar productos" (`.modal-sheet.prm-sel`) la hoja NO se desliza: solo la lista (`.prm-sel-lista`);
+  el buscador se queda pegado arriba y el botón abajo (lo pidió el usuario).
 - **Cobrar pedido (celular):** Volver / Cobrar y la mesa van PEGADOS abajo (`.p2-pie`, sticky; en PC `display:contents`).
   **Tipo de servicio**: al abrirlo la hoja baja AL MISMO TIEMPO que se abre (cuadro por cuadro con `requestAnimationFrame`,
   sin esperar a que termine; lo pidió el usuario "al instante"); **al cerrarlo ya no hay
