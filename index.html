@@ -10305,9 +10305,13 @@ function vpEntrada(el){
     if(el.id === 'view'){
       const cb = el.querySelector('.cartbar-inner');
       if(cb){
+        /* Con "Ver carrito": #view solo aparece (opacidad, no crea el problema) y la barra sube AL MISMO
+           TIEMPO por su cuenta. Antes esperaba a que terminara #view y se sentía lenta (lo pidió el usuario). */
         if(cb._vpEnt) cb._vpEnt.cancel();
-        cb._vpEnt = cb.animate([{ opacity:0, transform:'translateY(14px)' }, { opacity:1, transform:'translateY(0)' }],
-          { duration:260, delay:32 + m.ms, easing:m.ease, fill:'backwards' });
+        cb._vpEnt = cb.animate([{ opacity:0, transform:'translateY(' + m.dy + 'px)' }, { opacity:1, transform:'translateY(0)' }],
+          { duration:m.ms, delay:32, easing:m.ease, fill:'backwards' });
+        el._vpEnt = el.animate([{ opacity:0 }, { opacity:1 }], { duration:m.ms, delay:32, easing:m.ease, fill:'backwards' });
+        return;
       }
     }
     el._vpEnt = el.animate([{ opacity:0, transform:'translateY(' + m.dy + 'px)' }, { opacity:1, transform:'none' }],
@@ -35770,13 +35774,14 @@ printTicket = function(venta){
     if(!abrir) return;
     pop.innerHTML = appsHTML();
     pop.hidden = false;
-    /* Abre fluido: el fondo aparece y los cuadros crecen suave, uno tras otro */
+    /* Entra IGUAL que las secciones (20 dic, el usuario la sentía tosca): la pantalla aparece y los
+       cuadros suben TODOS JUNTOS (antes cada cuadro crecía por su cuenta, uno tras otro). */
     try{
-      pop.animate([{ opacity:0 }, { opacity:1 }], { duration:240, easing:'ease-out' });
-      pop.querySelectorAll('.vp-app').forEach(function(t, i){
-        t.animate([{ opacity:0, transform:'translateY(16px) scale(.92)' }, { opacity:1, transform:'none' }],
-          { duration:420, delay:40 + i * 28, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards' });
-      });
+      if(!prefersLessMotion()){
+        var m = vpMovIn(), mid = pop.querySelector('.vp-apps-mid');
+        pop.animate([{ opacity:0 }, { opacity:1 }], { duration:m.ms, easing:m.ease });
+        if(mid) mid.animate([{ transform:'translateY(' + m.dy + 'px)' }, { transform:'translateY(0)' }], { duration:m.ms, easing:m.ease });
+      }
     }catch(e){}
     $('vpDockApps').classList.add('is-open');
     pintarCelNav();

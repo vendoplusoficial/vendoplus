@@ -1,8 +1,11 @@
 ## SIN "APARECER DE LA NADA": BARRA DE ABAJO Y "VER CARRITO" (20 dic 2026, lo pidió el usuario)
-- **"Ver carrito" al entrar a Nueva venta**: es `fixed` DENTRO de #view y mientras #view sube con `transform` se acomoda
-  respecto a #view (queda fuera de la pantalla) y luego salía de golpe. Ahora `vpEntrada(#view)` la esconde durante la
-  entrada y la hace aparecer y subir ella sola justo al terminar (260 ms). **Se probó animar cada hijo de #view por
+- **"Ver carrito" al entrar a Nueva venta**: es `fixed` DENTRO de #view; si #view sube con `transform` la barra se
+  acomoda respecto a #view (queda fuera de la pantalla) y salía de golpe. Ahora, cuando hay barra, `vpEntrada(#view)`
+  anima #view SOLO con opacidad y la barra (`.cartbar-inner`) aparece y sube AL MISMO TIEMPO con los tokens `--vp-in-*`.
+  Se probó esperar a que terminara #view y el usuario la sintió lenta. **Se probó animar cada hijo de #view por
   separado (propiedad `translate`) y en celular TODAS las secciones temblaban** (una capa por pieza): no lo regreses.
+- **Secciones (`vpAppsToggle`) entra como las secciones**: la pantalla aparece y `.vp-apps-mid` sube TODO JUNTO con los
+  tokens `--vp-in-*`. Antes cada cuadro crecía (scale .92) uno tras otro y el usuario la sentía tosca.
 - **Barra de abajo del celular** (`#vpCelNav`) al cerrar una hoja a pantalla completa (cobrar, producto, venta realizada…):
   `navEntra` (script vp-dock, MutationObserver en `#modal-layer`, `#modal-ghost` y la clase del body) la hace aparecer y
   subir 18px con los tokens `--vp-in-*` cuando pasa de escondida a visible.
