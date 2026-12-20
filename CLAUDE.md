@@ -1,5 +1,7 @@
 ## AVISOS SIN ICONO + PROMOCIÓN NUEVA EN CELULAR + COBRAR CON BOTONES ABAJO (20 dic 2026, lo pidió el usuario)
 - **Avisos (`toast`) SIN icono** en toda la app (se ignora `opts.icon`; se borró el CSS `.toast-icon`).
+  **La campana de notificaciones tampoco** (`notifHTML` del script vp-dock: renglones `.vp-nt` y "Todo al día" sin
+  `.vp-nt-ico`, que se borró; solo queda la flechita).
 - **Cerrar caja (celular): sin el aviso "Caja de ayer…"** (`nota` de `openCashCut` solo queda en PC).
 - **Crear / editar promoción en celular** (`promoFormPaint`, rama `!pc`, `.prm-cel`): arriba el dibujo (`promoArt`), luego
   **nombre + tipo 2x1/3x2 (`.prm-mini`) o el descuento en la MISMA fila** (`.prm-fila`), Empieza / Termina, compra mínima

@@ -6971,19 +6971,13 @@ html.vp-ob-foto .app::after{ display:none !important; }
   .vp-nt-head{ display:flex; align-items:center; justify-content:space-between; padding:10px 12px 8px; }
   .vp-nt-head b{ font-size:17px; font-weight:800; color:var(--c-ink); }
   .vp-nt-head span{ font-size:13px; font-weight:500; color:#6B7280; }
-  .vp-nt{ display:flex; align-items:center; gap:12px; width:100%; padding:12px; border:0; border-radius:14px; background:none; cursor:pointer; text-align:left; font:inherit; color:inherit; }
+  .vp-nt{ display:flex; align-items:center; gap:12px; width:100%; padding:12px 14px; border:0; border-radius:14px; background:none; cursor:pointer; text-align:left; font:inherit; color:inherit; }
 @media (hover:hover){ .vp-nt:hover{ background:#F8F9FB; } }
-  .vp-nt-ico{ flex:none; width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; background:#F1F3F5; color:#1F2937; }
-  .vp-nt-ico svg{ width:21px; height:21px; }
-  .vp-nt-ico.warn{ background:var(--warning-bg); color:var(--warning); }
-  .vp-nt-ico.bad{ background:var(--danger-bg); color:var(--danger); }
-  .vp-nt-ico.blue{ background:#E8F0FE; color:#1A73E8; }
   .vp-nt-txt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
   .vp-nt-txt b{ font-size:15px; font-weight:600; color:var(--c-ink); }
   .vp-nt-txt small{ font-size:13px; font-weight:400; color:#6B7280; line-height:1.35; }
   .vp-nt-chev{ flex:none; color:#9CA3AF; } .vp-nt-chev svg{ width:16px; height:16px; }
   .vp-nt-empty{ display:flex; flex-direction:column; align-items:center; gap:8px; padding:30px 16px 34px; text-align:center; }
-  .vp-nt-empty .vp-nt-ico{ width:52px; height:52px; border-radius:50%; }
   .vp-nt-empty b{ font-size:16px; font-weight:600; color:var(--c-ink); }
   .vp-nt-empty small{ font-size:13.5px; color:#6B7280; }
 
@@ -35756,9 +35750,9 @@ printTicket = function(venta){
   function notifHTML(){
     avisos = lista();
     var head = '<div class="vp-nt-head"><b>Notificaciones</b>' + (avisos.length ? '<span>' + avisos.length + '</span>' : '') + '</div>';
-    if(!avisos.length) return head + '<div class="vp-nt-empty"><span class="vp-nt-ico">' + ico('bell') + '</span><b>Todo al día</b><small>Aquí verás pedidos nuevos, poco stock y la caja.</small></div>';
+    if(!avisos.length) return head + '<div class="vp-nt-empty"><b>Todo al día</b><small>Aquí verás pedidos nuevos, poco stock y la caja.</small></div>';
     return head + avisos.map(function(a, i){
-      return '<button type="button" class="vp-nt" data-i="' + i + '"><span class="vp-nt-ico ' + a.cls + '">' + ico(a.ico) + '</span>' +
+      return '<button type="button" class="vp-nt" data-i="' + i + '">' +
         '<span class="vp-nt-txt"><b>' + esc(a.t) + '</b><small>' + esc(a.s) + '</small></span><span class="vp-nt-chev">' + ico('chevronRight') + '</span></button>';
     }).join('');
   }
