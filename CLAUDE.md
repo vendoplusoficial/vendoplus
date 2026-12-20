@@ -1,3 +1,16 @@
+## AVISOS SIN ICONO + PROMOCIÓN NUEVA EN CELULAR + COBRAR CON BOTONES ABAJO (20 dic 2026, lo pidió el usuario)
+- **Avisos (`toast`) SIN icono** en toda la app (se ignora `opts.icon`; se borró el CSS `.toast-icon`).
+- **Cerrar caja (celular): sin el aviso "Caja de ayer…"** (`nota` de `openCashCut` solo queda en PC).
+- **Crear / editar promoción en celular** (`promoFormPaint`, rama `!pc`, `.prm-cel`): arriba el dibujo (`promoArt`), luego
+  **nombre + tipo 2x1/3x2 (`.prm-mini`) o el descuento en la MISMA fila** (`.prm-fila`), Empieza / Termina, compra mínima
+  (valor / tienda) y el botón **"Seleccionar productos"** (`.prm-sel-btn`, dice "N productos seleccionados"). Ese botón abre
+  otra pantalla (`promoSelAbrir`, copia en `promoSel`) → "Continuar" → **"Confirmar productos"** (`promoSelRevisar`) →
+  "Confirmar" (`promoSelConfirmar`) guarda en `promoDraft.productIds` y regresa al formulario; "<" regresa sin cambiar.
+  "Crear promoción" va PEGADO abajo (`.prm-pie`). PC igual.
+- **Cobrar pedido (celular):** Volver / Cobrar y la mesa van PEGADOS abajo (`.p2-pie`, sticky; en PC `display:contents`).
+  **Tipo de servicio**: al abrirlo, al terminar la animación la hoja baja sola lo necesario; **al cerrarlo ya no hay
+  animación** (solo se quita), `toggleSvcTypes`.
+
 ## TECLADO PROPIO DE VENDOPLUS SOLO EN ABRIR CAJA (19 dic 2026, lo pidió el usuario; solo celular ≤699px)
 - El teclado del sistema ya NO sale ahí: la casilla va `readonly inputmode="none"` (`vpPadInput`, `data-vpk`) y abajo va
   el teclado propio (`vpPadHTML`, `<style id="vp-teclado-css">`, clases `.vpk*`): 1–9, punto, 0 y borrar, teclas grises
