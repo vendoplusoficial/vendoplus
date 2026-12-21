@@ -14732,7 +14732,7 @@ function histPeriodBarHTML(){
   if(historyFilters.period === 'all') return `<div class="period-bar">
     <button class="filters-trigger-btn period-btn" onclick="openHistoryPeriod()">
       <span class="fti-icon">${icon('calendar')}</span>
-      <span>Todas las fechas</span>
+      <span>Siempre</span>
       <span class="pb-chev">${icon('chevronDown')}</span>
     </button>
     <span class="period-range">Todas tus ventas</span>
@@ -14740,21 +14740,20 @@ function histPeriodBarHTML(){
   return periodBarHTML(historyFilters.period, historyFilters.from, historyFilters.to, 'openHistoryPeriod()');
 }
 function openHistoryPeriod(){
+  /* Historial: Hoy, Ayer, Esta semana, Este mes, Este año, Siempre y Otras fechas (lo pidió el usuario) */
   openPeriodSheet({ title:'Periodo de ventas', id:historyFilters.period, from:historyFilters.from, to:historyFilters.to,
-    extra:[['all', 'Todas las fechas']],
+    only:['today', 'yesterday', 'week', 'month', 'year'], extra:[['all', 'Siempre']],
     apply:(id, f, t) => { historyFilters.period = id; if(id === 'custom'){ historyFilters.from = f; historyFilters.to = t; } } });
 }
 /* Aviso de que el historial es de esta semana (se reinicia cada lunes) */
 
 const HISTORY_PERIODS = [
-  { id:'week',      label:'Esta semana' },
   { id:'today',     label:'Hoy' },
   { id:'yesterday', label:'Ayer' },
-  { id:'lastweek',  label:'Semana pasada' },
+  { id:'week',      label:'Esta semana' },
   { id:'month',     label:'Este mes' },
-  { id:'lastmonth', label:'Mes pasado' },
   { id:'year',      label:'Este año' },
-  { id:'all',       label:'Todas las fechas' },
+  { id:'all',       label:'Siempre' },
 ];
 function openHistoryFilters(){
   const html = `
@@ -30680,7 +30679,7 @@ function openPeriodSheet(o){
       <button class="sheet-close" onclick="closeModal()">${icon('close')}</button>
     </div>
     <div class="acc-list period-list">
-      ${REPORT_PERIODS.filter(x => x[0] !== 'custom').concat(p.extra || []).map(([id, t]) => `
+      ${REPORT_PERIODS.filter(x => x[0] !== 'custom' && (!p.only || p.only.indexOf(x[0]) >= 0)).concat(p.extra || []).map(([id, t]) => `
         <button class="acc-row ${p.id === id ? 'picked' : ''}" onclick="periodSheetPick('${id}')">
           <span class="acc-txt"><span class="acc-label">${t}</span><span class="acc-sub">${id === 'all' ? 'Todas tus ventas' : fmt(periodRange(id))}</span></span>
           ${p.id === id ? `<span class="tag ok">Elegido</span>` : ''}
