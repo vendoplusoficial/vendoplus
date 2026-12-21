@@ -2,7 +2,8 @@
 - `<script id="vp-busca-quieto">` (antes de `vp-sin-contornos`): mientras un buscador (`.search-box`, `.sale-search`,
   `.prm-pick-search`, `.cgs-bar`, `type=search`) tiene el foco o algo escrito, si los resultados de `#view` caben arriba
   del teclado (`visualViewport`) el `touchmove` se cancela: no se desliza a lo vacío (iPhone con teclado). Si no caben, se
-  desliza normal; las listas que se deslizan por dentro tampoco se tocan. El escucha no pasivo SOLO existe mientras se busca.
+  desliza normal; las listas que se deslizan por dentro tampoco se tocan. **Con el buscador activo y vacío la pantalla NUNCA se
+  mueve** (`vacio()`, lo pidió el usuario). El escucha no pasivo SOLO existe mientras se busca.
 
 ## PRUEBA: SIN CONTORNOS Y LETRA GRIS → NEGRA (21 dic 2026, lo pidió el usuario: "lo veo y si está bien lo dejas así")
 - TODO está en DOS bloques al final del body, justo antes de `vp-arranque-fin`: `<script id="vp-sin-contornos">` recorre las

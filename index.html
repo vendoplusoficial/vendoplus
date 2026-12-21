@@ -37413,7 +37413,9 @@ window.VP_PROMOS_IMG = {
     }
     return false;
   }
-  function inicio(e){ quieto = !seDesliza(e.target) && cabe(); }
+  /* Con el buscador activo y SIN nada escrito, la pantalla no se mueve aunque la lista no quepa (lo pidió el usuario) */
+  function vacio(){ var a = document.activeElement; return !!(a && a.matches && a.matches(SEL) && !a.value); }
+  function inicio(e){ quieto = !seDesliza(e.target) && (vacio() || cabe()); }
   function mover(e){ if(quieto && e.cancelable) e.preventDefault(); }
   function revisar(){
     var b = buscando();
