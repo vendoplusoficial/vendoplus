@@ -1,3 +1,8 @@
+## FIADO SIN CLIENTE REGRESA AL MÉTODO DE ANTES (21 dic 2026, lo pidió el usuario)
+- Al tocar Fiado sin cliente se abre "Elegir cliente"; si regresan sin elegir, el cobro vuelve SOLO al método que
+  estaba antes (`checkout.prevPm`, se revisa al pintar Cobrar) y ya NO sale el aviso rojo "Elige a quién le fías"
+  (se borró). Quitar el cliente estando en Fiado también regresa al de antes. PC y celular.
+
 ## EMPLEADOS CON ENTRADA + CARRITO SIN SOMBRA + "EN ESPERA" PRESIONADO (21 dic 2026, lo pidió el usuario)
 - Al tocar un empleado, "Agregar usuario" y "Editar" (`emfEntrada`): el fondo blanco de una vez (sin la transición de
   opacidad de `.cmf`, que dejaba ver lo de atrás) y lo de adentro (título, cuerpo y botón) aparece y sube con `--vp-in-*`.

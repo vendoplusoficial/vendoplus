@@ -11623,6 +11623,9 @@ function cartSheetHTML(step){
       </div>`;
 
   if(step === 'checkout'){
+    /* Fiado sin cliente (cerraron "Elegir cliente" sin elegir): regresa al método de antes, sin aviso
+       (lo pidió el usuario). Con cliente elegido queda en Fiado. */
+    if(checkout.paymentMethod === 'credito' && !checkout.customerId) checkout.paymentMethod = checkout.prevPm && checkout.prevPm !== 'credito' ? checkout.prevPm : 'efectivo';
     const pm = checkout.paymentMethod;
     const toPay = totals.toPay;
     const cashNum = parseFloat(checkout.cash) || 0;
@@ -11662,13 +11665,8 @@ function cartSheetHTML(step){
           <input id="payRef" placeholder="${pm === 'tarjeta' ? 'Número de autorización' : 'Referencia de la transferencia'}" type="text" maxlength="40" value="${escapeHtml(checkout.ref)}" oninput="checkout.ref=this.value">
         </div>`;
     }else if(pm === 'credito'){
-      /* Con cliente ya no sale el aviso "Se anota en la cuenta de…" (lo quitó el usuario) */
-      payBody = cust ? '' : `
-        <div class="alert-card danger" style="margin-bottom:14px;" onclick="openCustomerPicker('checkout')">
-          <span class="alert-ico">${icon('person')}</span>
-          <span class="alert-txt"><span class="alert-title">Elige a quién le fías</span><span class="alert-sub">Para fiar, la venta debe quedar a nombre de un cliente.</span></span>
-          <span class="acc-chev">${icon('chevronRight')}</span>
-        </div>`;
+      /* Sin aviso: si no eligen cliente, el cobro regresa solo al método de antes (lo pidió el usuario) */
+      payBody = '';
     }else if(pm === 'mixto'){
       payBody = splitPayHTML(toPay);
     }
@@ -12110,6 +12108,7 @@ function setPaymentMethod(id){
     if(!posCfg().creditOn){ toast('Las ventas fiadas están apagadas', { subtitle:'Actívalas en Mi cuenta › Cobro e IVA' }); return; }
     if(!requirePerm('darCredito', 'No tienes permiso para fiar')) return;
   }
+  if(id === 'credito' && checkout.paymentMethod !== 'credito') checkout.prevPm = checkout.paymentMethod;
   checkout.paymentMethod = id;
   if(id === 'mixto' && !Array.isArray(checkout.payments)){
     checkout.payments = [{ method:'efectivo', amount:'' }, { method:'tarjeta', amount:'' }];
@@ -28593,8 +28592,7 @@ function openCustomerPicker(returnTo){
 function pickCustomer(id, returnTo){
   checkout.customerId = id || null;
   custPickerSearch = '';
-  if(!id && checkout.paymentMethod === 'credito') checkout.paymentMethod = 'efectivo';
-  vibrate(10);
+  vibrate(10);   /* Fiado sin cliente: el cobro regresa solo al método de antes */
   if(returnTo === 'cart' || returnTo === 'checkout') openCartSheet(returnTo);
   else closeModal();
   renderBackgroundIfSale();
