@@ -6777,7 +6777,20 @@ html.vp-ob-foto .app::after{ display:none !important; }
 .prm-ico-btn{ width:38px; height:38px; }
 /* Horario del negocio (sección con pestañas): PC = contenido | explicación a la derecha */
 .hrs-cel-sw{ display:flex; align-items:center; gap:12px; width:max-content; margin:4px 0 14px auto; font-size:15px; font-weight:600; color:var(--ink); cursor:pointer; }
-.pm-combo-chk.hrs-chk:checked{ background-color:#16C15B; border-color:#16C15B; }
+/* Interruptor de "Usar horario": se hunde un poco al apretarlo, la bolita se estira (como iPhone) y se desliza suave */
+.hrs-sw-in{ position:absolute; opacity:0; width:1px; height:1px; pointer-events:none; }
+.hrs-sw{ position:relative; flex:none; width:52px; height:32px; border-radius:999px; background:#E5E7EB;
+  transition:background-color .28s cubic-bezier(.2,.8,.2,1), transform .18s cubic-bezier(.2,.8,.2,1); -webkit-tap-highlight-color:transparent; }
+.hrs-sw::after{ content:''; position:absolute; top:3px; left:3px; width:26px; height:26px; border-radius:999px; background:#fff;
+  box-shadow:0 2px 5px rgba(17,24,39,.22), 0 0 0 .5px rgba(17,24,39,.06);
+  transition:transform .32s cubic-bezier(.2,.8,.2,1), width .18s cubic-bezier(.2,.8,.2,1); }
+.hrs-sw-in:checked + .hrs-sw{ background:#16C15B; }
+.hrs-sw-in:checked + .hrs-sw::after{ transform:translateX(20px); }
+.hrs-cel-sw:active .hrs-sw{ transform:scale(.95); }
+.hrs-cel-sw:active .hrs-sw::after{ width:32px; }
+.hrs-cel-sw:active .hrs-sw-in:checked + .hrs-sw::after{ transform:translateX(14px); }
+.hrs-cel-sw{ -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
+@media (prefers-reduced-motion: reduce){ .hrs-sw, .hrs-sw::after{ transition:none; } }
 .hrs-off{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:6px; padding:56px 24px 24px; }
 .hrs-off-ico{ width:72px; height:72px; border-radius:50%; background:#F1F3F5; color:#6B7280; display:flex; align-items:center; justify-content:center; margin-bottom:8px; }
 .hrs-off-ico svg{ width:32px; height:32px; }
@@ -20144,10 +20157,11 @@ function renderHorario(){
     return `<div class="hrs-cel">
       <label class="hrs-cel-sw">
         <span>Usar horario</span>
-        <input class="pm-combo-chk hrs-chk" type="checkbox" ${on ? 'checked' : ''} onchange="hrsCelSw(this.checked)">
+        <input class="hrs-sw-in" type="checkbox" ${on ? 'checked' : ''} onchange="hrsCelSwTap(this.checked)">
+        <span class="hrs-sw" aria-hidden="true"></span>
       </label>
       ${on ? `${hrsEditorHTML()}
-      <div class="sheet-actions"><button class="btn white block" onclick="saveBusinessHours()">Guardar horario</button></div>` : `<div class="hrs-off">
+      <div class="biz-guardar"><button class="btn primary" onclick="saveBusinessHours()">Guardar</button></div>` : `<div class="hrs-off">
         <span class="hrs-off-ico">${icon('clock')}</span>
         <b>Sin horario</b>
         <small>Tu negocio aparece abierto todo el tiempo. Activa “Usar horario” para decir qué días y a qué hora abres.</small>
@@ -20206,6 +20220,8 @@ function renderHorario(){
 }
 EXTRA_VIEWS.horario = renderHorario;
 let hrsCelOn = false;
+/* El interruptor se desliza primero y luego cambia la pantalla (así se siente el toque). */
+function hrsCelSwTap(on){ clearTimeout(window.__hrsSwT); window.__hrsSwT = setTimeout(() => hrsCelSw(on), 230); }
 function hrsCelSw(on){
   if(on){ hrsCelOn = true; bizHrsDraft = bizHours() || hrsDefault(); render(); return; }
   hrsCelOn = false;
@@ -20261,6 +20277,10 @@ function bizFestivosRestaurar(){
 
 /* ---------- Información del negocio ---------- */
 const BUSINESS_TYPES = ['Restaurante','Cafetería','Fonda','Taquería','Bar','Tienda','Otro'];
+/* Configuración: los cambios ya se guardan al moverlos; "Guardar" (verde, en medio, como Información
+   de mi negocio) cierra y lo confirma. Reemplaza a los "Listo" de Perfil (lo pidió el usuario). */
+function ajGuardarHTML(){ return `<div class="biz-guardar"><button class="btn primary" onclick="ajGuardado()">Guardar</button></div>`; }
+function ajGuardado(){ closeModal(); render(); toast('Cambios guardados', { variant:'toast-success' }); }
 function openBusinessForm(){
   const b = (currentUser() || {}).business || {};
   openModal(`
@@ -20427,8 +20447,8 @@ function printSettingsHTML(){
 
     <div class="sheet-actions">
       <button class="btn ghost block" onclick="printTestTicket()">${icon('print')} Prueba en hoja</button>
-      <button class="btn ghost block" onclick="closeModal(); render();">Listo</button>
     </div>
+    ${ajGuardarHTML()}
     <button class="btn ghost block" style="margin-top:10px;" onclick="resetPrintPrefs()">Restablecer valores</button>
   `;
 }
@@ -20461,9 +20481,7 @@ function openNotifications(){
       </span>
       <label class="switch"><input type="checkbox" ${p.notifDaily ? 'checked':''} onchange="setPref('notifDaily', this.checked)"><span class="track"></span></label>
     </div>
-    <div class="sheet-actions">
-      <button class="btn ghost block" onclick="closeModal(); render();">Listo</button>
-    </div>
+    ${ajGuardarHTML()}
   `, { dismissible:true });
 }
 
@@ -20505,9 +20523,7 @@ function openSecurity(){
         </button>`}
     </div>
     ${AUTH_MODE.cloud ? `<p class="md-hint">Tu correo es tu usuario. Si necesitas cambiarlo, escríbenos a soporte.</p>` : ''}
-    <div class="sheet-actions">
-      <button class="btn ghost block" onclick="closeModal(); render();">Listo</button>
-    </div>
+    ${ajGuardarHTML()}
   `, { dismissible:true });
 }
 /* Solo sin nube: el correo vive en este aparato. Con la nube, el correo es el
@@ -28998,9 +29014,7 @@ function openCajaSettings(){
         <label class="switch"><input type="checkbox" ${on ? 'checked' : ''} ${dis} onchange="setCajaOn(this.checked)"><span class="track"></span></label>
       </div>
     </div>
-    <div class="sheet-actions">
-      <button class="btn ghost block" onclick="closeModal(); render();">Listo</button>
-    </div>
+    ${ajGuardarHTML()}
   `, { dismissible:true });
 }
 function setCajaOn(on){
@@ -30146,9 +30160,7 @@ function scannerSheetHTML(){
       <b>¿El código no existe?</b> Al escanearlo en Nueva venta te deja crear el producto con ese código.
     </p>
 
-    <div class="sheet-actions">
-      <button class="btn ghost block" onclick="closeModal(); render();">Listo</button>
-    </div>
+    ${ajGuardarHTML()}
   `;
 }
 function openScannerSettings(){
@@ -31405,9 +31417,7 @@ function openPosSettings(){
       <input id="pcBills" placeholder="Billetes rápidos en efectivo" type="text" value="${c.quickBills.join(', ')}" ${dis} onchange="setPosCfg('quickBills', this.value.split(/[,\\s]+/).map(Number).filter(v => v > 0).slice(0, 6))">
       <div class="field-hint" style="color:var(--ink-soft);">Salen como botones al cobrar en efectivo para calcular el cambio.</div>
     </div>
-    <div class="sheet-actions">
-      <button class="btn ghost block" onclick="closeModal(); render();">Listo</button>
-    </div>
+    ${ajGuardarHTML()}
   `, { dismissible:true });
 }
 function posToggle(key, ico, cls, label, sub, c, dis){

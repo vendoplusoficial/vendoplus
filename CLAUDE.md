@@ -1,3 +1,10 @@
+## CONFIGURACIÓN CON "GUARDAR" + INTERRUPTOR EN HORARIO (21 dic 2026, lo pidió el usuario)
+- En Perfil, los "Listo" de Cobro e IVA (`openPosSettings`), Caja y corte, Impresión de tickets, Seguridad, Notificaciones y Lector
+  ahora son **"Guardar" verde en medio** (`ajGuardarHTML()` → `ajGuardado()`: cierra, redibuja y avisa "Cambios guardados"),
+  igual que Información de mi negocio. Horario también: "Guardar" verde en medio.
+- **"Usar horario" es un INTERRUPTOR** (`.hrs-sw`, verde `#16C15B`), ya no casilla: al apretar se hunde (.95) y la bolita se estira,
+  y se desliza suave; la pantalla cambia 230 ms después (`hrsCelSwTap`) para que se vea el movimiento. Sin vibración.
+
 ## CORTES SIN ICONOS, MI NEGOCIO NUEVO, HORARIO A PERFIL, MARCO EN FOTOS, SUBSECCIONES SIN GRIS (21 dic 2026, lo pidió el usuario)
 - **Historial de cortes** (`cutsTabHTML`): renglones SIN el iconito (palomita / + / alerta).
 - **Información de mi negocio** (`openBusinessForm`, PC y celular): arriba el LOGO en círculo (`.biz-logo`, se toca; "Subir logo /
