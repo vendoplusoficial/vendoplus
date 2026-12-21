@@ -7411,6 +7411,12 @@ html.vp-ob-foto .app::after{ display:none !important; }
   .emf-perm small{ font-size:13px; color:#8A93A6; }
   .emf-perm > svg{ width:18px; height:18px; color:#B6BCC8; }
   .emf-del{ align-self:center; margin-top:14px; padding:10px 14px; background:none; border:0; font:inherit; font-size:14px; font-weight:600; color:#D93025; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .cmf-foot:has(> .cmf-foot-in:empty){ display:none; }
+  .emt-row{ display:flex; align-items:center; gap:12px; padding:13px 2px; border-bottom:1px solid #EEF0F3; }
+  .emt-t, .emt-r{ display:flex; flex-direction:column; gap:2px; }
+  .emt-t{ flex:1; min-width:0; } .emt-r{ text-align:right; }
+  .emt b{ font-size:15px; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .emt small{ font-size:13px; color:#8A93A6; }
   .emd{ display:flex; flex-direction:column; align-items:center; text-align:center; padding-top:30px; }
   .emd-av{ width:116px; height:116px; border-radius:50%; background:#F1F3F5; color:#16213E; display:flex; align-items:center; justify-content:center; overflow:hidden; }
   .emd-av img{ width:100%; height:100%; object-fit:cover; }
@@ -21103,7 +21109,7 @@ function emfPintar(){
   const on = PERMS.filter(p => d.perms[p.id]).length;
   nuPantalla = 'form';
   nuFullPaint({
-    back: edit ? `openUserDetail('${d.editId}')` : 'nuCancelar()',
+    back: edit ? `emfDir=-1; openUserDetail('${d.editId}')` : 'nuCancelar()',
     title: edit ? 'Editar usuario' : 'Nuevo usuario',
     sub: '',
     body: `<div class="emf">
@@ -21133,15 +21139,44 @@ function emfPintar(){
 }
 /* Entrada de las pantallas de empleado (lista → empleado, Agregar, Editar): como las subsecciones,
    el fondo blanco de una vez y lo de adentro aparece y sube con los tokens --vp-in-* */
+/* emfDir: 0 = entra subiendo (desde la lista); 1 = adelante (de lado, desde la derecha); -1 = regresar (desde la izquierda).
+   Entre pantallas del mismo empleado va DE LADO, como Seleccionar / Confirmar productos (lo pidió el usuario). */
+let emfDir = 0;
 function emfEntrada(){
   const full = document.getElementById('nuFull'); if(!full) return;
+  const dir = emfDir; emfDir = 0;
   full.classList.add('emf-full', 'on');
   full.style.transition = 'none';
   try{ if(prefersLessMotion()) return; }catch(e){}
-  const m = vpMovIn();
+  const m = vpMovIn(), ease = 'cubic-bezier(.33,1,.68,1)';
   full.querySelectorAll('.cmf-in, .cmf-foot-in, .cmf-top-t, .cmf-top-r').forEach(el => {
-    try{ el.animate([{ opacity:0, transform:'translateY(' + m.dy + 'px)' }, { opacity:1, transform:'translateY(0)' }], { duration:m.ms, easing:m.ease }); }catch(e){}
+    try{
+      if(!dir) el.animate([{ opacity:0, transform:'translateY(' + m.dy + 'px)' }, { opacity:1, transform:'translateY(0)' }], { duration:m.ms, easing:m.ease });
+      else if(el.classList.contains('cmf-in')) el.animate([{ opacity:0, transform:'translateX(' + (dir * 28) + 'px)' }, { opacity:1, transform:'translateX(0)' }], { duration:320, easing:ease });
+      else el.animate([{ opacity:0 }, { opacity:1 }], { duration:240, easing:ease });
+    }catch(e){}
   });
+}
+/* Celular: turnos del empleado en la MISMA pantalla, entrando de lado (antes era otra hoja que salía abajo y subía) */
+function emfTurnos(id){
+  const uo = userById(id); if(!uo) return;
+  const me = activeUser(), esYo = !!me && me.id === uo.id;
+  const shifts = visibleShifts().filter(x => x.userId === uo.id);
+  nuPantalla = 'usd-perms';
+  nuFullPaint({
+    back: `emfDir=-1; openUserDetail('${uo.id}')`,
+    title: esYo ? 'Mis turnos' : 'Turnos',
+    sub: '',
+    body: shifts.length ? `<div class="emt">${shifts.slice(0, 60).map(x => {
+        const t = shiftTotals(x);
+        return `<div class="emt-row">
+          <span class="emt-t"><b>${formatDateShort(x.start)}</b><small>${shiftClock(x.start)} → ${x.end ? shiftClock(x.end) : 'en curso'}</small></span>
+          <span class="emt-r"><b>${formatMoney(t.total)}</b><small>${t.count} venta${t.count === 1 ? '' : 's'}${x.end ? '' : ' · Abierto'}</small></span>
+        </div>`; }).join('')}</div>`
+      : `<div class="empty-state">${illustration('cricket')}<div class="empty-title">Aún no hay turnos</div><div class="empty-text">Se registran cuando entra con su NIP.</div></div>`,
+    foot: ''
+  });
+  emfDir = 1; emfEntrada();
 }
 function emfEditar(id){
   const u = userById(id); if(!u) return;
@@ -21149,6 +21184,7 @@ function emfEditar(id){
   if(!isOwner() && !(me && me.id === u.id)){ requireOwner('Solo el Dueño puede modificar usuarios'); return; }
   userEditSnap = userSnap(u);
   nuDraft = { editId:u.id, name:u.name, role:u.role, pin1:'', pin2:'', perms:Object.assign(defaultPerms(u.role), u.perms || {}), permsTocados:false, foto:userPhoto(u) };
+  emfDir = 1;
   emfPintar();
 }
 function emfGuardarEdicion(){
@@ -21195,7 +21231,7 @@ function emfDetalle(u){
     back: 'usdCerrar()',
     title: esYo ? 'Mi usuario' : 'Empleado',
     sub: '',
-    right: `<button type="button" class="emf-turnos" onclick="usdIr(() => openShiftsSheet('${u.id}'))">${esYo ? 'Mis turnos' : 'Turnos'}</button>`,
+    right: `<button type="button" class="emf-turnos" onclick="emfTurnos('${u.id}')">${esYo ? 'Mis turnos' : 'Turnos'}</button>`,
     body: `<div class="emd">
       ${emxAv(u, 'emd-av')}
       <b class="emd-n">${escapeHtml(u.name)}</b>
@@ -21305,6 +21341,7 @@ document.addEventListener('keydown', e => {
   else nuCancelar();
 });
 function openUserForm(seguir){
+  if(seguir === true && vpPadCel()) emfDir = -1;   /* regresando de Permisos: entra de lado */
   if(seguir === true && nuDraft && nuDraft.editId && vpPadCel()){ emfPintar(); return; }
   if(!requireOwner('Solo el Dueño puede agregar usuarios')) return;
   if(usersLimitReached()){ offerMoreUsers(); return; }
@@ -21394,6 +21431,7 @@ function nuAbrirPermisos(){
       </div>`,
     foot:`<button class="btn ghost" onclick="openUserForm(true)">Listo</button>`
   });
+  if(vpPadCel()){ emfDir = 1; emfEntrada(); }
 }
 
 /* ---------- Pantalla completa de "usuario creado / actualizado" ---------- */
@@ -36118,8 +36156,8 @@ printTicket = function(venta){
     try{
       if(!prefersLessMotion()){
         var m = vpMovIn(), mid = pop.querySelector('.vp-apps-mid');
-        pop.animate([{ opacity:0 }, { opacity:1 }], { duration:m.ms, easing:m.ease });
-        if(mid) mid.animate([{ transform:'translateY(' + m.dy + 'px)' }, { transform:'translateY(0)' }], { duration:m.ms, easing:m.ease });
+        /* Solo aparece: los iconos NO se mueven (lo pidió el usuario, 21 dic: "los iconos se mueven") */
+        pop.animate([{ opacity:0 }, { opacity:1 }], { duration:220, easing:m.ease });
       }
     }catch(e){}
     $('vpDockApps').classList.add('is-open');

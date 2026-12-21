@@ -1,3 +1,10 @@
+## EMPLEADOS DE LADO + TURNOS DENTRO + SECCIONES SIN MOVER LOS ICONOS (21 dic 2026, lo pidió el usuario)
+- Dentro de un empleado (detalle → Editar → Permisos, y Turnos) lo de adentro entra **DE LADO** como Seleccionar /
+  Confirmar productos (`emfDir`: 1 adelante, -1 regresar; `emfEntrada`). Desde la lista sigue entrando de abajo.
+- **"Mis turnos" / "Turnos" (celular) ya no es otra hoja** (salía abajo y luego subía): `emfTurnos` lo pinta en la
+  misma pantalla (`#nuFull`), renglones `.emt-row` (fecha, horas, total y ventas); sin turnos sale el grillo.
+- **Secciones solo aparece** (220 ms de opacidad): los cuadros e iconos ya NO suben (el usuario veía "los iconos se mueven").
+
 ## NUEVA VENTA: ESCANEAR Y VENTA LIBRE NO SE QUEDAN VERDES (21 dic 2026, lo pidió el usuario)
 - En celular el toque dejaba pegado el `:hover` verde de `.tool-btn` (regla de `vp-cel-original`) al regresar del
   escáner o de Venta libre. Se borró esa regla y `.tool-btn` va sin tap-highlight ni contorno de foco con el dedo.
