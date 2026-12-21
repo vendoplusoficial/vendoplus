@@ -37377,6 +37377,54 @@ window.VP_PROMOS_IMG = {
 </script>
 <script src="vendo-premium.js?v=20261218b"></script>
 <script src="vendo-apps.js?v=20261209ab"></script>
+<script id="vp-busca-quieto">
+/* Al BUSCAR (21 dic 2026, lo pidió el usuario): mientras un buscador tiene el foco o algo escrito, la pantalla solo
+   se puede deslizar si los resultados no caben arriba del teclado. Con pocos resultados no se mueve (en iPhone el
+   teclado dejaba deslizar hasta abajo, a lo vacío). Las listas que se deslizan por dentro (hojas) siguen igual.
+   El escucha de touchmove (no pasivo) solo existe mientras se busca. */
+(function(){
+  var SEL = '.search-box input, .sale-search input, .prm-pick-search input, .cgs-bar input, input[type=search]';
+  var activo = false, quieto = false;
+  function buscando(){
+    var a = document.activeElement;
+    if(a && a.matches && a.matches(SEL)) return true;
+    var xs = document.querySelectorAll(SEL);
+    for(var i = 0; i < xs.length; i++) if(xs[i].value && xs[i].offsetParent) return true;
+    return false;
+  }
+  function cabe(){
+    var v = document.getElementById('view'); if(!v) return true;
+    var vv = window.visualViewport, alto = vv ? vv.height + (vv.offsetTop || 0) : innerHeight;
+    var fondo = 0, els = v.querySelectorAll('*');
+    for(var i = 0; i < els.length; i++){
+      var el = els[i];
+      if(el.closest('.cartbar, .emx-pie')) continue;
+      var r = el.getBoundingClientRect();
+      if(r.height > 0 && r.bottom > fondo) fondo = r.bottom;
+    }
+    return fondo <= alto - 8;
+  }
+  function seDesliza(el){
+    while(el && el !== document.body && el !== document.documentElement){
+      if(el.id === 'view') return false;
+      var cs = getComputedStyle(el);
+      if(/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1) return true;
+      el = el.parentElement;
+    }
+    return false;
+  }
+  function inicio(e){ quieto = !seDesliza(e.target) && cabe(); }
+  function mover(e){ if(quieto && e.cancelable) e.preventDefault(); }
+  function revisar(){
+    var b = buscando();
+    if(b === activo) return;
+    activo = b;
+    if(b){ document.addEventListener('touchstart', inicio, { passive:true, capture:true }); document.addEventListener('touchmove', mover, { passive:false, capture:true }); }
+    else { document.removeEventListener('touchstart', inicio, { capture:true }); document.removeEventListener('touchmove', mover, { capture:true }); quieto = false; }
+  }
+  ['focusin', 'focusout', 'input'].forEach(function(t){ document.addEventListener(t, function(){ setTimeout(revisar, 0); }, true); });
+})();
+</script>
 <script id="vp-sin-contornos">
 /* PRUEBA (21 dic 2026, lo pidió el usuario: "quita todos los contornos y los grises ponlos negros").
    Recorre las hojas de estilo UNA vez antes de dibujar la app:
