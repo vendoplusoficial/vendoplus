@@ -4253,6 +4253,9 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .tool-btn{ width:50px; height:50px; border-radius:14px; border:1px solid var(--c-silver); background:var(--c-white); color:var(--c-ink); box-shadow:var(--elev-1); display:flex; align-items:center; justify-content:center;
   transition:background-color var(--dur-fast) var(--ease-std), transform var(--dur-fast) var(--ease-std); }
 .tool-btn:active{ background:var(--c-silver); transform:scale(.97); }
+/* Celular: al regresar del escáner o de Venta libre el botón NO se queda verde (era el :hover pegado del toque) */
+.tool-btn{ -webkit-tap-highlight-color:transparent; }
+.tool-btn:focus:not(:focus-visible){ outline:none; }
 .chip{ border-radius:999px; font-weight:700; padding:12px 22px; border:1px solid var(--c-silver); background:var(--c-white); color:var(--c-ink);
   transition:background-color var(--dur-fast) var(--ease-std), border-color var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std); }
 .chip.active{ background:var(--c-graphite); border-color:var(--c-graphite); color:#fff; box-shadow:var(--lit), var(--elev-1); }
@@ -8312,7 +8315,6 @@ html{ -webkit-text-size-adjust:100%; }
   :where(body:not([data-section="menu"])) .sale-search:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ height:52px; border-radius:999px; border:1.5px solid var(--vp-line); background:#fff; box-shadow:none; }
   :where(body:not([data-section="menu"])) .search-box.sale-search:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ height:52px; border-radius:999px; border:1.5px solid var(--vp-line); background:#fff; box-shadow:none; }
   :where(body:not([data-section="menu"])) .tool-btn:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ box-shadow:var(--shadow-card); width:52px; height:52px; border-radius:18px; border:1.5px solid var(--vp-line); background:#fff; color:var(--vp-navy); }
-  :where(body:not([data-section="menu"])) .tool-btn:hover:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-color:var(--vp-green); color:var(--vp-green-d); }
   :where(body:not([data-section="menu"])) .chip.active:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:var(--vp-green); border-color:var(--vp-green); box-shadow:0 6px 14px rgba(22,193,91,.3); }
   :where(body:not([data-section="menu"])) .btn.primary:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:var(--vp-green); border-radius:999px; }
   body:not([data-section="menu"])[data-section] .btn.primary:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:var(--vp-green); border-radius:999px; }

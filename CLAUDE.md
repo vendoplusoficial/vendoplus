@@ -1,3 +1,7 @@
+## NUEVA VENTA: ESCANEAR Y VENTA LIBRE NO SE QUEDAN VERDES (21 dic 2026, lo pidió el usuario)
+- En celular el toque dejaba pegado el `:hover` verde de `.tool-btn` (regla de `vp-cel-original`) al regresar del
+  escáner o de Venta libre. Se borró esa regla y `.tool-btn` va sin tap-highlight ni contorno de foco con el dedo.
+
 ## HISTORIAL: PERIODOS, EMPIEZA EN "HOY" Y GRILLO (21 dic 2026, lo pidió el usuario)
 - El botón de fechas del Historial (`openHistoryPeriod`) solo ofrece **Hoy, Ayer, Esta semana, Este mes, Este año,
   Siempre y Otras fechas** (`openPeriodSheet` acepta `only`). "Todas las fechas" se llama **"Siempre"** (también en
