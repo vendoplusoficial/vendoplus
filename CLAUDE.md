@@ -71,6 +71,9 @@
   "Crear promoción" va PEGADO abajo (`.prm-pie`). PC igual.
   En "Seleccionar / Confirmar productos" (`.modal-sheet.prm-sel`) la hoja NO se desliza: solo la lista (`.prm-sel-lista`);
   el buscador se queda pegado arriba y el botón abajo (lo pidió el usuario).
+  **Continuar / Confirmar van AZULES `#1A73E8`** (`.prm-azul`, 21 dic) y entre Formulario → Seleccionar → Confirmar
+  lo de adentro entra DE LADO hacia donde vas (`promoPaso(dir)`: 28px + opacidad, 320 ms; el título y el botón solo se
+  funden). Reemplaza ahí el "sube y aparece" genérico de `vp-ia-paso`.
 - **Cobrar pedido (celular):** Volver / Cobrar y la mesa van PEGADOS abajo (`.p2-pie`, sticky; en PC `display:contents`).
   **Tipo de servicio**: al abrirlo la hoja baja AL MISMO TIEMPO que se abre (cuadro por cuadro con `requestAnimationFrame`,
   sin esperar a que termine; lo pidió el usuario "al instante"); **al cerrarlo ya no hay

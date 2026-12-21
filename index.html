@@ -6878,6 +6878,9 @@ html.vp-ob-foto .app::after{ display:none !important; }
   .modal-sheet.prm-sel > .prm-sel-lista{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; margin:0 -20px; padding:0 20px; }
   .modal-sheet.prm-sel > .prm-pie{ margin-top:0; }
   .prm-sel-nota{ font-size:14px; color:#6B7280; margin:0 0 8px; flex-shrink:0; }
+  /* Continuar / Confirmar de Seleccionar y Confirmar productos: AZUL (lo pidió el usuario) */
+  .modal-sheet.prm-sel .btn.prm-azul{ background:#1A73E8 !important; border-color:#1A73E8 !important; color:#fff !important; box-shadow:none !important; }
+  .modal-sheet.prm-sel .btn.prm-azul:disabled{ background:#A9C9F5 !important; border-color:#A9C9F5 !important; opacity:1; }
 }
 @media (max-width:699px){
   .prm{ border:0; box-shadow:none; background:transparent; margin-top:0; }
@@ -19632,13 +19635,33 @@ function promoBuscar(q){
    solo al "Confirmar" pasa a promoDraft.productIds. "<" regresa sin cambiar nada. */
 let promoSel = null;
 function promoMiniSel(b){ b.parentNode.querySelectorAll('button').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); }); }
-function promoSelAbrir(){
+/* Paso a paso (Formulario → Seleccionar → Confirmar): lo de adentro entra de lado hacia donde vas
+   (adelante desde la derecha, atrás desde la izquierda) y el título cambia con un fundido. La hoja y la barra
+   de arriba no se mueven. Reemplaza el "sube y aparece" genérico entre pasos (lo pidió el usuario). */
+function promoPaso(dir){
+  const sh = document.querySelector('#modalOverlay .modal-sheet'); if(!sh) return;
+  sh.classList.remove('vp-ia-paso');
+  try{ if(prefersLessMotion()) return; }catch(e){}
+  Promise.resolve().then(() => {
+    const ease = 'cubic-bezier(.33,1,.68,1)';
+    [...sh.children].forEach(el => {
+      if(el.classList.contains('sheet-grip')) return;
+      if(el.classList.contains('vp-hbar') || el.classList.contains('sheet-header')){
+        const t = el.querySelector('.vp-hb-tit, h2'); if(t) t.animate([{ opacity:0 }, { opacity:1 }], { duration:240, easing:ease });
+        return;
+      }
+      if(el.classList.contains('prm-pie')){ el.animate([{ opacity:0 }, { opacity:1 }], { duration:240, easing:ease }); return; }
+      el.animate([{ opacity:0, transform:'translateX(' + (dir * 28) + 'px)' }, { opacity:1, transform:'translateX(0)' }], { duration:320, easing:ease });
+    });
+  });
+}
+function promoSelAbrir(dir){
   if(!promoDraft) return;
   if(!promoSel) promoSel = promoDraft.productIds.slice();
   const nm = document.getElementById('prmName'); if(nm) promoDraft.name = nm.value;
   const prods = DB.getProducts().filter(x => x && !x.demo);
   const AR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
-  openModal(`<div class="sheet-header"><button class="sheet-close" aria-label="Regresar" onclick="promoSel=null; promoFormPaint()">${AR}</button><h2>Seleccionar productos</h2></div>
+  openModal(`<div class="sheet-header"><button class="sheet-close" aria-label="Regresar" onclick="promoSel=null; promoFormPaint(); promoPaso(-1)">${AR}</button><h2>Seleccionar productos</h2></div>
     ${prods.length ? `<div class="prm-pick-search">${icon('search')}<input type="search" placeholder="Buscar producto" aria-label="Buscar producto" oninput="promoBuscar(this.value)"></div>
     <div class="prm-pick prm-sel-lista">${prods.map(x => {
       const on = promoSel.indexOf(x.id) >= 0;
@@ -19650,8 +19673,9 @@ function promoSelAbrir(){
       </button>`; }).join('')}</div>
     <div class="prm-pick-none" id="prmPickNone" hidden>Sin resultados</div>`
     : `<div class="field-hint">Todavía no tienes productos. Agrégalos en Inventario.</div>`}
-    <div class="prm-pie"><button type="button" class="btn primary block" id="prmSelSig" onclick="promoSelRevisar()" ${promoSel.length ? '' : 'disabled'}>${promoSelTxt('Continuar')}</button></div>`,
+    <div class="prm-pie"><button type="button" class="btn primary block prm-azul" id="prmSelSig" onclick="promoSelRevisar()" ${promoSel.length ? '' : 'disabled'}>${promoSelTxt('Continuar')}</button></div>`,
     { dismissible:true, grip:false, sheetClass:'vp-pf prm-pf prm-cel prm-sel' });
+  promoPaso(dir === -1 ? -1 : 1);
 }
 function promoSelTxt(t){ const n = (promoSel || []).length; return n ? `${t} · ${n} producto${n === 1 ? '' : 's'}` : t; }
 function promoSelToggle(row){
@@ -19664,19 +19688,21 @@ function promoSelRevisar(){
   if(!promoSel || !promoSel.length) return;
   const prods = DB.getProducts().filter(x => x && promoSel.indexOf(x.id) >= 0);
   const AR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
-  openModal(`<div class="sheet-header"><button class="sheet-close" aria-label="Regresar" onclick="promoSelAbrir()">${AR}</button><h2>Confirmar productos</h2></div>
+  openModal(`<div class="sheet-header"><button class="sheet-close" aria-label="Regresar" onclick="promoSelAbrir(-1)">${AR}</button><h2>Confirmar productos</h2></div>
     <p class="prm-sel-nota">Estos productos tendrán la promoción. Si falta o sobra alguno, regresa y cámbialo.</p>
     <div class="prm-pick prm-sel-lista">${prods.map(x => `<div class="prm-pick-row on">
       <span class="prm-pick-img">${x.image ? `<img src="${escapeHtml(vpThumb(x.image))}" alt="" loading="lazy" decoding="async">` : icon('plate')}</span>
       <span class="prm-pick-name">${escapeHtml(x.name)}</span>
       <span class="prm-pick-price">${formatMoney(x.price)}</span></div>`).join('')}</div>
-    <div class="prm-pie"><button type="button" class="btn primary block" onclick="promoSelConfirmar()">${promoSelTxt('Confirmar')}</button></div>`,
+    <div class="prm-pie"><button type="button" class="btn primary block prm-azul" onclick="promoSelConfirmar()">${promoSelTxt('Confirmar')}</button></div>`,
     { dismissible:true, grip:false, sheetClass:'vp-pf prm-pf prm-cel prm-sel' });
+  promoPaso(1);
 }
 function promoSelConfirmar(){
   if(promoDraft && promoSel) promoDraft.productIds = promoSel.slice();
   promoSel = null;
   promoFormPaint();
+  promoPaso(-1);
 }
 /* La tarjeta de la izquierda (PC): como la tarjeta de producto, con el dibujo de la promo en
    lugar de la foto, en el color de la Tienda digital, y los productos con su precio de promo */
