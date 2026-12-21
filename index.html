@@ -4856,14 +4856,15 @@ body{ overflow-x:clip; overscroll-behavior-x:none; }
 .pay2 .opt-card.active, .pay2 .opt-card.active:hover{ border-color:#16C15B !important; box-shadow:none !important; background:#E5FAEC !important; color:#0FA84C !important; outline:0 !important; }
 .pay2 .opt-card.active .opt-emoji{ color:inherit !important; }
 /* Celular: Método de pago y Tipo de servicio del MISMO tamaño y acomodo (2 por fila), y lo elegido
-   ya no se pone verde: se remarca en gris oscuro (lo pidió el usuario) */
+   lleva solo el icono y el nombre en verde, contorno gris (lo pidió el usuario) */
 @media (max-width:699px){
   .pay2 .opt-grid.pay-grid, .pay2 .svc-body .vp-floor-services{ grid-template-columns:repeat(2, minmax(0,1fr)) !important; gap:10px; max-width:none; }
   .pay2 .opt-grid.pay-grid .opt-card, .pay2 .vp-floor-services .opt-card{ min-height:74px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:10px 6px; }
   .pay2 .svc-body{ padding-left:0; padding-right:0; }
   .pay2 .opt-card{ transition:border-color .2s ease, box-shadow .2s ease, color .2s ease, transform .15s ease; }
-  /* Lo elegido: solo se remarca en gris oscuro (no negro puro, no crece) */
-  .pay2 .opt-card.active, .pay2 .opt-card.active:hover{ border-color:#4B5563 !important; box-shadow:inset 0 0 0 .5px #4B5563 !important; background:#fff !important; color:var(--ink) !important; transform:none; }
+  /* Lo elegido: SOLO el icono y el nombre en verde; el contorno sigue gris (lo pidió el usuario) */
+  .pay2 .opt-card.active, .pay2 .opt-card.active:hover{ border-color:var(--p2-line, #E2E5E9) !important; box-shadow:none !important; background:#fff !important; color:#0FA84C !important; transform:none; font-weight:700; }
+  .pay2 .opt-card.active .opt-emoji{ color:#0FA84C !important; }
   #cashHint:empty{ display:none; }
 }
 /* PC: lo elegido SIN fondo verde, solo el contorno (lo pidió el usuario) */
