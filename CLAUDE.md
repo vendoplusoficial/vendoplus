@@ -3,8 +3,10 @@
   8px (260 ms, `cubic-bezier(.33,1,.68,1)`) y la hoja se desliza SUAVE (`scrollTo smooth`) hasta dejarlo a la vista.
   Ya no crece de alto ni sigue el scroll cuadro por cuadro. Al cerrar sigue sin animación.
 - Celular: **Método de pago y Tipo de servicio del mismo tamaño y en el mismo acomodo** (2 por fila, mismas orillas;
-  `.svc-body` sin relleno a los lados). **Lo elegido ya NO va verde: solo crece** (`scale(1.07)`, letra más gruesa).
-  En PC sigue el contorno verde.
+  `.svc-body` sin relleno a los lados). **Lo elegido ya NO va verde ni crece: solo se remarca en gris oscuro**
+  (`#4B5563`, borde + sombra interior de .5px; se probó que creciera y el usuario no lo quiso). En PC sigue el contorno verde.
+- **Tarjeta y Transferencia: su casilla (autorización / referencia, y NFC) va ARRIBA**, donde va "Efectivo recibido"
+  (`cashFirst`). Fiado y varios métodos siguen abajo. **Sin "Si lo dejas vacío, se cobra el monto exacto"** (`cashHintText` da '').
 - La casilla "Referencia o nombre / Mesa / Dirección" SÍ lleva ejemplo (`tableFieldEjemplo`, lo pidió el usuario;
   es la excepción a "sin ejemplos").
 

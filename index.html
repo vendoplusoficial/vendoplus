@@ -4856,14 +4856,15 @@ body{ overflow-x:clip; overscroll-behavior-x:none; }
 .pay2 .opt-card.active, .pay2 .opt-card.active:hover{ border-color:#16C15B !important; box-shadow:none !important; background:#E5FAEC !important; color:#0FA84C !important; outline:0 !important; }
 .pay2 .opt-card.active .opt-emoji{ color:inherit !important; }
 /* Celular: Método de pago y Tipo de servicio del MISMO tamaño y acomodo (2 por fila), y lo elegido
-   ya no se pone verde: solo CRECE (lo pidió el usuario) */
+   ya no se pone verde: se remarca en gris oscuro (lo pidió el usuario) */
 @media (max-width:699px){
   .pay2 .opt-grid.pay-grid, .pay2 .svc-body .vp-floor-services{ grid-template-columns:repeat(2, minmax(0,1fr)) !important; gap:10px; max-width:none; }
   .pay2 .opt-grid.pay-grid .opt-card, .pay2 .vp-floor-services .opt-card{ min-height:74px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:10px 6px; }
   .pay2 .svc-body{ padding-left:0; padding-right:0; }
-  .pay2 .opt-card{ transition:transform .28s cubic-bezier(.33,1,.68,1), font-weight 0s; }
-  .pay2 .opt-card.active, .pay2 .opt-card.active:hover{ border-color:var(--p2-line, #E2E5E9) !important; background:#fff !important; color:var(--ink) !important; transform:scale(1.07); font-weight:700; z-index:1; }
-  .pay2 .opt-card.active:active{ transform:scale(1.03); }
+  .pay2 .opt-card{ transition:border-color .2s ease, box-shadow .2s ease, color .2s ease, transform .15s ease; }
+  /* Lo elegido: solo se remarca en gris oscuro (no negro puro, no crece) */
+  .pay2 .opt-card.active, .pay2 .opt-card.active:hover{ border-color:#4B5563 !important; box-shadow:inset 0 0 0 .5px #4B5563 !important; background:#fff !important; color:var(--ink) !important; transform:none; }
+  #cashHint:empty{ display:none; }
 }
 /* PC: lo elegido SIN fondo verde, solo el contorno (lo pidió el usuario) */
 @media (min-width:1100px), (min-width:900px) and (pointer:fine){
@@ -11638,8 +11639,9 @@ function cartSheetHTML(step){
           <div class="field-hint ${!cashNum || cashNum >= toPay ? 'ok' : 'warn'}" id="cashHint">${cashHintText(cashNum, toPay)}</div>
         </div>`;
     }else if(pm === 'tarjeta' && typeof stNfcCobro === 'function' && stNfcCobro()){
-      /* Premium con "Cobro con NFC" encendido (Stripe): folio a la izquierda, NFC a la derecha */
-      payBody = `
+      /* Premium con "Cobro con NFC" encendido (Stripe): folio a la izquierda, NFC a la derecha.
+         Va ARRIBA, donde va el efectivo recibido (lo pidió el usuario) */
+      cashFirst = `
         <div class="p2-nfc">
           <div class="p2-nfc-folio">
             <label for="payRef">Número de autorización <span>(opcional)</span></label>
@@ -11652,10 +11654,10 @@ function cartSheetHTML(step){
           </div>
         </div>`;
     }else if(pm === 'tarjeta' || pm === 'transferencia'){
-      payBody = `
+      cashFirst = `
         <div class="field">
           <label for="payRef">${pm === 'tarjeta' ? 'Número de autorización' : 'Referencia de la transferencia'} (opcional)</label>
-          <input id="payRef" placeholder="Número de autorización" type="text" maxlength="40" value="${escapeHtml(checkout.ref)}" oninput="checkout.ref=this.value">
+          <input id="payRef" placeholder="${pm === 'tarjeta' ? 'Número de autorización' : 'Referencia de la transferencia'}" type="text" maxlength="40" value="${escapeHtml(checkout.ref)}" oninput="checkout.ref=this.value">
         </div>`;
     }else if(pm === 'credito'){
       /* Con cliente ya no sale el aviso "Se anota en la cuenta de…" (lo quitó el usuario) */
@@ -12114,7 +12116,7 @@ function setPaymentMethod(id){
   openCartSheet('checkout');
 }
 function cashHintText(cashNum, toPay){
-  if(!cashNum) return 'Si lo dejas vacío, se cobra el monto exacto';
+  if(!cashNum) return '';   /* sin "Si lo dejas vacío…" (lo quitó el usuario) */
   return cashNum >= toPay - 1e-9 ? 'Cambio: ' + formatMoney(cashNum - toPay) : 'Falta ' + formatMoney(toPay - cashNum);
 }
 function onCashInput(val){
