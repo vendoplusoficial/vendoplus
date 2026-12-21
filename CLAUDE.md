@@ -13,7 +13,7 @@
   del registro, `business.address`) y **solo "Guardar" verde en medio** (`.biz-guardar`), sin Cancelar. Ya no se borra `business.phone` al guardar.
 - **Horario**: abierto desde Perfil (`window.__hrsDesde = 'account'`), el "<" (`vpRegresar`) y "Guardar horario" regresan a Perfil.
   Sin horario en celular sale `.hrs-off` (reloj en círculo gris, "Sin horario" y explicación).
-- **Fotos de productos con marco muy delgado** (`.pc-photo`, `.pr-photo`): `outline` 1px rgba(17,24,39,.09) (no border: la prueba sin contornos lo quitaría).
+- Fotos de productos: se probó un marco delgado y **el usuario pidió quitarlo** (sin contorno).
 - **Subsecciones (celular)**: la hoja va SÓLIDA y solo sube (`vpFsSube`); lo de ADENTRO se desvanece. Nunca opacidad en la hoja.
 - Prueba sin contornos: las casillas `.pm-combo-chk` sin marcar llevan contorno por dentro (sin borde no se veían).
 
