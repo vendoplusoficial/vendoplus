@@ -1,3 +1,15 @@
+## CORTES SIN ICONOS, MI NEGOCIO NUEVO, HORARIO A PERFIL, MARCO EN FOTOS, SUBSECCIONES SIN GRIS (21 dic 2026, lo pidió el usuario)
+- **Historial de cortes** (`cutsTabHTML`): renglones SIN el iconito (palomita / + / alerta).
+- **Información de mi negocio** (`openBusinessForm`, PC y celular): arriba el LOGO en círculo (`.biz-logo`, se toca; "Subir logo /
+  Cambiar logo" y "Quitar" en texto), Nombre, **Giro solo de comida** (`GIROS` con `food:true`; se agregaron Pizzería, Hamburguesas,
+  Mariscos, Sushi, Fonda, Antojitos, Postres, Food truck; si ya tenía uno que no es de comida, ese sigue saliendo), Dirección (viene
+  del registro, `business.address`) y **solo "Guardar" verde en medio** (`.biz-guardar`), sin Cancelar. Ya no se borra `business.phone` al guardar.
+- **Horario**: abierto desde Perfil (`window.__hrsDesde = 'account'`), el "<" (`vpRegresar`) y "Guardar horario" regresan a Perfil.
+  Sin horario en celular sale `.hrs-off` (reloj en círculo gris, "Sin horario" y explicación).
+- **Fotos de productos con marco muy delgado** (`.pc-photo`, `.pr-photo`): `outline` 1px rgba(17,24,39,.09) (no border: la prueba sin contornos lo quitaría).
+- **Subsecciones (celular)**: la hoja va SÓLIDA y solo sube (`vpFsSube`); lo de ADENTRO se desvanece. Nunca opacidad en la hoja.
+- Prueba sin contornos: las casillas `.pm-combo-chk` sin marcar llevan contorno por dentro (sin borde no se veían).
+
 ## AL BUSCAR LA PANTALLA SOLO SE DESLIZA SI HACE FALTA (21 dic 2026, lo pidió el usuario)
 - `<script id="vp-busca-quieto">` (antes de `vp-sin-contornos`): mientras un buscador (`.search-box`, `.sale-search`,
   `.prm-pick-search`, `.cgs-bar`, `type=search`) tiene el foco o algo escrito, si los resultados de `#view` caben arriba

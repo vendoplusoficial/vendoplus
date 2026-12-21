@@ -557,6 +557,9 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     display:flex; align-items:center; justify-content:center; overflow:hidden;
   }
   .product-card .pc-photo img{ width:100%; height:100%; display:block; }
+  /* Marco muy delgado en la foto (con o sin foto). Es outline y no border a propósito: va encima de la
+     imagen y la prueba "sin contornos" (vp-sin-contornos) no lo quita. Lo pidió el usuario. */
+  .product-card .pc-photo, .prod-row .pr-photo{ outline:1px solid rgba(17,24,39,.09); outline-offset:-1px; }
   .product-card .pc-photo.is-placeholder svg{ width:34px; height:34px; }
   .product-card .pc-inner{ padding:12px 13px 4px; display:flex; flex-direction:column; }
   .product-card .pc-name{
@@ -2425,22 +2428,20 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .profile-avatar{ background:#fff; color:#111827; }
 
   /* ---------- Información del negocio: logo y comprobante ---------- */
-  .biz-logo-row{
-    display:flex; gap:14px; align-items:center; margin-bottom:18px;
-    background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px;
-  }
+  .biz-logo-row{ display:flex; flex-direction:column; align-items:center; gap:10px; margin:6px 0 22px; }
   .biz-logo{
-    width:80px; height:80px; border-radius:12px; border:1.5px dashed var(--ink-faint); background:var(--surface-alt);
-    display:flex; align-items:center; justify-content:center; color:var(--ink-soft); overflow:hidden; flex-shrink:0; cursor:pointer;
+    width:104px; height:104px; border-radius:50%; background:#F1F3F5; border:1px solid #E5E7EB;
+    display:flex; align-items:center; justify-content:center; color:#6B7280; overflow:hidden; flex-shrink:0; cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
   }
-  .biz-logo svg{ width:26px; height:26px; }
-  .biz-logo.has-image{ border-style:solid; border-color:var(--border); background:#fff; }
+  .biz-logo svg{ width:30px; height:30px; }
+  .biz-logo.has-image{ background:#fff; }
   .biz-logo img{ width:100%; height:100%; object-fit:contain; }
-  .biz-logo-txt{ min-width:0; }
-  .biz-logo-txt b{ display:block; font-size:14.5px; }
-  .biz-logo-txt > span{ display:block; font-size:12px; color:var(--ink-soft); font-weight:600; line-height:1.4; margin-top:2px; }
-  .biz-logo-actions{ display:flex; gap:6px; margin-top:8px; }
-  .biz-logo-actions .btn{ padding:8px 12px; font-size:12.5px; }
+  .biz-logo-actions{ display:flex; gap:18px; align-items:center; }
+  .biz-logo-link{ background:none; border:0; padding:4px 2px; font:inherit; font-size:14px; font-weight:600; color:#111827; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .biz-logo-link.rojo{ color:#DC2626; }
+  .biz-guardar{ display:flex; justify-content:center; margin-top:auto; padding-top:18px; }
+  .biz-guardar .btn{ min-width:200px; width:auto; }
 
   /* ---------- Aviso de pedidos en Inicio y en el menú inferior ---------- */
   .navbtn{ position:relative; }
@@ -2766,7 +2767,6 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     .opt-grid{ gap:7px; margin-bottom:12px; }
     .opt-card{ padding:9px 6px; border-radius:11px; }
     .opt-card .opt-emoji{ margin-bottom:3px; }
-    .biz-logo{ width:64px; height:64px; border-radius:12px; }
     .chip, .filter-chip{ padding:7px 12px; }
     .search-box{ padding:9px 13px; margin-bottom:12px; }
     .filters-trigger-btn{ padding:7px 13px; }
@@ -4973,6 +4973,7 @@ body, button, input, select, textarea{ font-family:var(--sans); }
 /* translateY y no translate3d: con la app en zoom, forzar capa aparte hacía
    que la hoja se dibujara un instante en otro tamaño y diera un brinquito. */
 @keyframes vpFsIn{ from{ opacity:0; transform:translateY(var(--vp-in-dy)); } to{ opacity:1; transform:translateY(0); } }
+@keyframes vpFsSube{ from{ transform:translateY(var(--vp-in-dy)); } to{ transform:translateY(0); } }
 @keyframes vpFsOut{ from{ opacity:1; transform:translateY(0); } to{ opacity:0; transform:translateY(18px); } }
 @keyframes vpSheetIn{ from{ transform:translateY(100%); } to{ transform:translateY(0); } }
 @keyframes vpSheetOut{ from{ transform:translateY(0); } to{ transform:translateY(100%); } }
@@ -4988,8 +4989,13 @@ body, button, input, select, textarea{ font-family:var(--sans); }
   /* Subsecciones a pantalla completa: la MISMA entrada que las secciones (aparece y sube un poco, tokens
      --vp-in-*), no la hoja entera desde abajo (se veía la pantalla de atrás y el fondo gris mientras subía).
      La salida la hace vpSalida (se desvanece y baja un poco). */
+  /* La HOJA va siempre sólida (blanca) y solo sube; lo que se desvanece es lo de ADENTRO.
+     Así en iPhone nunca se ve gris ni la pantalla de atrás mientras entra (lo pidió el usuario). */
   .modal-overlay:not(.is-swap):not(.is-closing) > .modal-sheet:not(.modal-card):not(.vp-media){
-    animation:vpFsIn var(--vp-in-ms) var(--vp-in-ease) both;
+    animation:vpFsSube var(--vp-in-ms) var(--vp-in-ease) both; background:#fff;
+  }
+  .modal-overlay:not(.is-swap):not(.is-closing) > .modal-sheet:not(.modal-card):not(.vp-media) > *{
+    animation:fadeIn var(--vp-in-ms) var(--vp-in-ease) both;
   }
   .modal-overlay:has(> .modal-sheet:not(.modal-card):not(.vp-media)){ animation:none; background:#fff; }
 }
@@ -6772,6 +6778,11 @@ html.vp-ob-foto .app::after{ display:none !important; }
 /* Horario del negocio (sección con pestañas): PC = contenido | explicación a la derecha */
 .hrs-cel-sw{ display:flex; align-items:center; gap:12px; width:max-content; margin:4px 0 14px auto; font-size:15px; font-weight:600; color:var(--ink); cursor:pointer; }
 .pm-combo-chk.hrs-chk:checked{ background-color:#16C15B; border-color:#16C15B; }
+.hrs-off{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:6px; padding:56px 24px 24px; }
+.hrs-off-ico{ width:72px; height:72px; border-radius:50%; background:#F1F3F5; color:#6B7280; display:flex; align-items:center; justify-content:center; margin-bottom:8px; }
+.hrs-off-ico svg{ width:32px; height:32px; }
+.hrs-off b{ font-size:17px; font-weight:700; color:#111827; }
+.hrs-off small{ font-size:14px; line-height:1.45; color:#6B7280; max-width:290px; }
 .hrs-wrap{ display:grid; grid-template-columns:minmax(0,1fr); gap:28px; align-items:start; }   /* sin cuadros de explicación a la derecha (los quitó el usuario) */
 .hrs-sec .hrs-list{ border:1px solid #EEF0F3; border-radius:14px; padding:2px 14px; margin:0 0 12px; }
 .hrs-acts{ display:flex; justify-content:flex-end; gap:10px; margin-top:6px; }
@@ -8234,8 +8245,6 @@ html{ -webkit-text-size-adjust:100%; }
   :where(body:not([data-section="menu"])) .cart-total-pill .ctp-icon:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:var(--brand); }
   :where(body:not([data-section="menu"])) .doc-note:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:13px; }
   :where(body:not([data-section="menu"])) .profile-avatar:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:#16213E; }
-  :where(body:not([data-section="menu"])) .biz-logo-row:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:16px; }
-  :where(body:not([data-section="menu"])) .biz-logo:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:18px; }
   .nav-badge{ animation:cartbarPop .3s cubic-bezier(.34,1.56,.64,1); }
   :where(body:not([data-section="menu"])) .auth-actions .btn.dark.xl:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:var(--brand); box-shadow:none; }
   :where(body:not([data-section="menu"])) .auth-actions .btn.outline:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-color:var(--brand); color:var(--brand-ink); }
@@ -20108,6 +20117,8 @@ function bizGuardar(cambios){
 function openBusinessHours(tab){
   hrsTab = HRS_TABS.includes(tab) ? tab : 'semana';
   bizHrsDraft = null;
+  /* Desde Perfil el "<" y "Guardar horario" regresan a Perfil (lo pidió el usuario) */
+  window.__hrsDesde = (typeof currentView !== 'undefined' && currentView === 'account') ? 'account' : null;
   if(document.querySelector('#modal-layer .modal-sheet')) closeModal();
   goTo('horario');
 }
@@ -20136,7 +20147,11 @@ function renderHorario(){
         <input class="pm-combo-chk hrs-chk" type="checkbox" ${on ? 'checked' : ''} onchange="hrsCelSw(this.checked)">
       </label>
       ${on ? `${hrsEditorHTML()}
-      <div class="sheet-actions"><button class="btn white block" onclick="saveBusinessHours()">Guardar horario</button></div>` : ''}
+      <div class="sheet-actions"><button class="btn white block" onclick="saveBusinessHours()">Guardar horario</button></div>` : `<div class="hrs-off">
+        <span class="hrs-off-ico">${icon('clock')}</span>
+        <b>Sin horario</b>
+        <small>Tu negocio aparece abierto todo el tiempo. Activa “Usar horario” para decir qué días y a qué hora abres.</small>
+      </div>`}
     </div>`;
   }
   const fest = bizFestivos();
@@ -20202,7 +20217,7 @@ function saveBusinessHours(){
   bizGuardar({ hours: days });
   bizHrsDraft = null;
   hrsCelOn = false;
-  goTo('sale');   /* se guarda y regresa a Nueva venta (lo pidió el usuario) */
+  goTo(window.__hrsDesde === 'account' ? 'account' : 'sale');   /* se guarda y regresa a Nueva venta, o a Perfil si de ahí se vino */
   toast('Horario del negocio guardado', { subtitle: hrsSummary(days), variant:'toast-success', icon:icon('check') });
 }
 function clearBusinessHours(){
@@ -24489,6 +24504,14 @@ const GIROS = [
   { id:'taqueria',    label:'Taquería / Comida rápida',   food:true },
   { id:'bar',         label:'Bar',                        food:true },
   { id:'panaderia',   label:'Panadería / Pastelería',     food:true },
+  { id:'pizzeria',    label:'Pizzería',                   food:true },
+  { id:'hamburguesas',label:'Hamburguesas / Alitas',      food:true },
+  { id:'mariscos',    label:'Mariscos',                   food:true },
+  { id:'sushi',       label:'Sushi / Comida asiática',    food:true },
+  { id:'fonda',       label:'Fonda / Cocina económica',   food:true },
+  { id:'antojitos',   label:'Antojitos mexicanos',        food:true },
+  { id:'postres',     label:'Postres / Heladería',        food:true },
+  { id:'foodtruck',   label:'Food truck',                 food:true },
   { id:'abarrotes',   label:'Tienda / Abarrotes',         },
   { id:'minisuper',   label:'Minisúper',                  },
   { id:'ropa',        label:'Ropa / Calzado',             },
@@ -24584,13 +24607,9 @@ openBusinessForm = function(){
       <div class="biz-logo ${bizFormLogo ? 'has-image' : ''}" id="bizLogoBox" onclick="document.getElementById('bizLogoInput').click()">
         ${bizFormLogo ? `<img src="${escapeHtml(bizFormLogo)}" alt="">` : icon('camera')}
       </div>
-      <div class="biz-logo-txt">
-        <b>Logo del negocio</b>
-        <span>Se ve arriba en la app y en tu Tienda digital.</span>
-        <div class="biz-logo-actions">
-          <button type="button" class="btn ghost" onclick="document.getElementById('bizLogoInput').click()">${icon('camera')} ${bizFormLogo ? 'Cambiar' : 'Subir logo'}</button>
-          <button type="button" class="btn ghost" id="bizLogoRemove" style="${bizFormLogo ? '' : 'display:none'}" onclick="removeBizLogo()">${icon('trash')}</button>
-        </div>
+      <div class="biz-logo-actions">
+        <button type="button" class="biz-logo-link" id="bizLogoCambiar" onclick="document.getElementById('bizLogoInput').click()">${bizFormLogo ? 'Cambiar logo' : 'Subir logo'}</button>
+        <button type="button" class="biz-logo-link rojo" id="bizLogoRemove" style="${bizFormLogo ? '' : 'display:none'}" onclick="removeBizLogo()">Quitar</button>
       </div>
       <input id="bizLogoInput" type="file" accept="image/*" style="display:none" onchange="onBizLogoSelected(this)">
     </div>
@@ -24604,7 +24623,7 @@ openBusinessForm = function(){
       <label for="bizGiro">Giro del negocio</label>
       <select id="bizGiro">
         <option value="">Selecciona uno</option>
-        ${GIROS.map(x => `<option value="${x.id}" ${g && g.id === x.id ? 'selected' : ''}>${x.label}</option>`).join('')}
+        ${GIROS.filter(x => x.food || (g && g.id === x.id)).map(x => `<option value="${x.id}" ${g && g.id === x.id ? 'selected' : ''}>${x.label}</option>`).join('')}
       </select>
     </div>
     <div class="field">
@@ -24612,9 +24631,8 @@ openBusinessForm = function(){
       <input id="bizAddress" placeholder="Dirección" type="text" value="${escapeHtml(b.address || '')}">
     </div>
 
-    <div class="sheet-actions">
-      <button class="btn ghost block" onclick="closeModal()">Cancelar</button>
-      <button class="btn white block" onclick="saveBusinessForm()">Guardar</button>
+    <div class="biz-guardar">
+      <button class="btn primary" onclick="saveBusinessForm()">Guardar</button>
     </div>
   `, { dismissible:true });
 };
@@ -24637,6 +24655,7 @@ function onBizLogoSelected(input){
       const box = document.getElementById('bizLogoBox');
       if(box){ box.classList.add('has-image'); box.innerHTML = `<img src="${bizFormLogo}" alt="">`; }
       const rm = document.getElementById('bizLogoRemove'); if(rm) rm.style.display = '';
+      const cb = document.getElementById('bizLogoCambiar'); if(cb) cb.textContent = 'Cambiar logo';
     };
     img.src = e.target.result;
   };
@@ -24647,6 +24666,7 @@ function removeBizLogo(){
   const box = document.getElementById('bizLogoBox');
   if(box){ box.classList.remove('has-image'); box.innerHTML = icon('camera'); }
   const rm = document.getElementById('bizLogoRemove'); if(rm) rm.style.display = 'none';
+  const cb = document.getElementById('bizLogoCambiar'); if(cb) cb.textContent = 'Subir logo';
 }
 saveBusinessForm = function(){
   const old = bizData();
@@ -24660,7 +24680,7 @@ saveBusinessForm = function(){
     address: val('bizAddress'),
     logo: bizFormLogo
   });
-  delete nuevo.docMode; delete nuevo.kind; delete nuevo.fiscal; delete nuevo.phone;
+  delete nuevo.docMode; delete nuevo.kind; delete nuevo.fiscal;
   updateUser({ business: nuevo });
   applyGiroLabels();
   closeModal();
@@ -29605,7 +29625,6 @@ function cutsTabHTML(){
   return list.slice(0, 60).map(s => {
     const d = s.diff || 0;
     return `<button class="sale-row" onclick="openCutDetail('${s.id}')">
-      <div class="sale-row-badge ${Math.abs(d) < 0.005 ? 'cut-ok' : 'cut-off'}">${icon(Math.abs(d) < 0.005 ? 'check' : (d > 0 ? 'plus' : 'alert'))}</div>
       <div class="sale-row-main">
         <div class="sale-row-num">Corte #${String(s.number || '').padStart(3, '0')} · ${fmtDay(s.closedAt)}</div>
         <div class="sale-row-meta">${fmtTime(s.openedAt)} → ${fmtTime(s.closedAt)}${s.closedBy ? ' · ' + escapeHtml(s.closedBy) : ''}</div>
@@ -36349,6 +36368,10 @@ printTicket = function(venta){
   }
   window.vpRegresar = function(){
     vpPopsClose();
+    /* Horario abierto desde Perfil: el "<" regresa a Perfil, como las demás opciones de Perfil */
+    if(typeof currentView !== 'undefined' && currentView === 'horario' && window.__hrsDesde === 'account'){
+      try{ goTo('account'); return; }catch(e){}
+    }
     var btn = document.querySelector('.bottomnav .navbtn[data-view="sale"]');
     try{ if(btn) btn.click(); else goTo('sale'); }catch(e){ try{ goTo('sale'); }catch(e2){} }
   };
@@ -37497,6 +37520,8 @@ window.VP_PROMOS_IMG = {
   /* Buscadores, escanear, venta libre, botones blancos y el usuario de arriba: SIN gris (lo pidió el usuario) */
   .search-box, .sale-search, .search-box input, .sale-search input, .qp-big input, .pay-due input, .otp-box input, #userPinInput,
   .btn.white, .btn.ghost, .tool-btn, .topbar .avatar-btn, .topbar .user-chip .avatar-btn, .vp-app-ico{ background-color:transparent !important; }
+  /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
+  input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
