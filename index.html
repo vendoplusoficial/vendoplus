@@ -37442,10 +37442,11 @@ window.VP_PROMOS_IMG = {
 </script>
 <style id="vp-sin-contornos-css">
   /* Sin contorno, lo que es para escribir se distingue con un fondo gris clarito */
-  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([data-vpk]),
-  textarea, select, .search-box, .sale-search, .ob-dd-btn{ background-color:#F3F4F6 !important; }
-  .search-box input, .sale-search input, .qp-big input, .pay-due input, .otp-box input, #userPinInput{ background-color:transparent !important; }
-  .btn.white, .btn.ghost, .tool-btn{ background-color:#F3F4F6 !important; }
+  :where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([data-vpk]),
+  textarea, select, .ob-dd-btn){ background-color:#F3F4F6 !important; }
+  /* Buscadores, escanear, venta libre, botones blancos y el usuario de arriba: SIN gris (lo pidió el usuario) */
+  .search-box, .sale-search, .search-box input, .sale-search input, .qp-big input, .pay-due input, .otp-box input, #userPinInput,
+  .btn.white, .btn.ghost, .tool-btn, .topbar .avatar-btn, .topbar .user-chip .avatar-btn{ background-color:transparent !important; }
 </style>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
