@@ -2999,6 +2999,13 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .qty-btn:active:not(:disabled), .dm-q button:active:not(:disabled){ transform:scale(.86); }
   .navbtn:active{ transform:scale(.93); }
   .sale-row:active, .prod-row:active, .mdi-card:active, .acc-row:active{ transform:scale(.99); }
+  /* Con el dedo (Perfil y listas): se achica SUAVE y con un instante de espera. Antes saltaba de golpe y, al deslizar,
+     el :active se prendía y apagaba solo y los renglones/botones "temblaban" (lo pidió el usuario). */
+  @media (hover:none){
+    .acc-row, .sale-row, .prod-row{ transition:transform .24s cubic-bezier(.2,.8,.2,1); }
+    .acc-row:active, .sale-row:active, .prod-row:active{ transform:scale(.985); transition:transform .16s cubic-bezier(.2,.8,.2,1) .06s; }
+    .btn:active:not(:disabled){ transition:transform .16s cubic-bezier(.2,.8,.2,1) .06s; }
+  }
   .product-card .pc-tap:active{ opacity:.92; }
   .product-card:has(.pc-tap:active){ transform:scale(.975); }
   .btn:disabled{ cursor:not-allowed; }

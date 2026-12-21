@@ -1,3 +1,7 @@
+## PERFIL SIN TEMBLOR AL TOCAR (21 dic 2026, lo pidió el usuario)
+- Con el dedo (`@media (hover:none)`), `.acc-row`, `.sale-row`, `.prod-row` y `.btn` se achican SUAVE (.16 s) y con 60 ms de espera
+  al presionar, y regresan en .24 s. Antes saltaban de golpe y al deslizar el `:active` se prendía y apagaba (temblaban).
+
 ## SUBSECCIONES DE PERFIL IGUALES Y SIN "GUARDAR" (21 dic 2026, lo pidió el usuario; manda sobre "Guardar en lugar de Listo")
 - Cobro e IVA, Caja y corte, Impresión, Seguridad, Notificaciones, Lector y Asistente se guardan SOLOS al moverlos: **sin botón abajo**
   (se quitó `ajGuardarHTML`), se sale con el "<". Solo **Información de mi negocio** lleva "Guardar" verde en medio.
