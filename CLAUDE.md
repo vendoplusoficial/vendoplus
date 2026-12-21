@@ -1,9 +1,12 @@
-## CONFIGURACIÓN CON "GUARDAR" + INTERRUPTOR EN HORARIO (21 dic 2026, lo pidió el usuario)
-- En Perfil, los "Listo" de Cobro e IVA (`openPosSettings`), Caja y corte, Impresión de tickets, Seguridad, Notificaciones y Lector
-  ahora son **"Guardar" verde en medio** (`ajGuardarHTML()` → `ajGuardado()`: cierra, redibuja y avisa "Cambios guardados"),
-  igual que Información de mi negocio. Horario también: "Guardar" verde en medio.
-- **"Usar horario" es un INTERRUPTOR** (`.hrs-sw`, verde `#16C15B`), ya no casilla: al apretar se hunde (.95) y la bolita se estira,
-  y se desliza suave; la pantalla cambia 230 ms después (`hrsCelSwTap`) para que se vea el movimiento. Sin vibración.
+## SUBSECCIONES DE PERFIL IGUALES Y SIN "GUARDAR" (21 dic 2026, lo pidió el usuario; manda sobre "Guardar en lugar de Listo")
+- Cobro e IVA, Caja y corte, Impresión, Seguridad, Notificaciones, Lector y Asistente se guardan SOLOS al moverlos: **sin botón abajo**
+  (se quitó `ajGuardarHTML`), se sale con el "<". Solo **Información de mi negocio** lleva "Guardar" verde en medio.
+- `vpHbar` también arma el encabezado con "<" en las hojas que solo traían `h3.sheet-title` (Seguridad, Asistente…): todas iguales.
+  En celular el "Listo" del Asistente se esconde (`#vpAjustesOk`).
+- **Horario en celular = hoja / subsección** (`hrsCelAbrir`, `#hrsCelBody`, `hrsCelHTML`): "<" y título en medio, interruptor
+  "Usar horario" (`.hrs-sw`, se hunde y se desliza; `hrsCelSwTap` espera 230 ms) y **se guarda solo** cada cambio
+  (`hrsAutoGuardar` en `hrsToggleDay` / `hrsSetTime`, si queda al menos un día abierto). Prenderlo guarda el horario de siempre;
+  apagarlo lo quita. PC sigue con la sección Horario y su "Guardar horario".
 
 ## CORTES SIN ICONOS, MI NEGOCIO NUEVO, HORARIO A PERFIL, MARCO EN FOTOS, SUBSECCIONES SIN GRIS (21 dic 2026, lo pidió el usuario)
 - **Historial de cortes** (`cutsTabHTML`): renglones SIN el iconito (palomita / + / alerta).

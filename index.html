@@ -6788,6 +6788,8 @@ html.vp-ob-foto .app::after{ display:none !important; }
 .hrs-cel-sw:active .hrs-sw-in:checked + .hrs-sw::after{ transform:translateX(14px); }
 .hrs-cel-sw{ -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
 @media (prefers-reduced-motion: reduce){ .hrs-sw, .hrs-sw::after{ transition:none; } }
+/* Celular: el Asistente ya tiene "<" arriba (como las demás subsecciones); sin "Listo" abajo */
+@media (max-width:699px){ #modal-layer .modal-sheet .sheet-actions:has(> #vpAjustesOk:only-child){ display:none; } }
 .hrs-off{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:6px; padding:56px 24px 24px; }
 .hrs-off-ico{ width:72px; height:72px; border-radius:50%; background:#F1F3F5; color:#6B7280; display:flex; align-items:center; justify-content:center; margin-bottom:8px; }
 .hrs-off-ico svg{ width:32px; height:32px; }
@@ -20040,8 +20042,8 @@ function hrsListHTML(){
     }).join('')}</div>`;
 }
 function hrsRepaint(){ const el = document.getElementById('hrsList'); if(el) el.outerHTML = hrsListHTML(); }
-function hrsToggleDay(d, on){ hrsDraft[d].open = !!on; vibrate(8); hrsRepaint(); }
-function hrsSetTime(d, k, v){ if(hrsValidTime(v)) hrsDraft[d][k] = v; }
+function hrsToggleDay(d, on){ hrsDraft[d].open = !!on; vibrate(8); hrsRepaint(); hrsAutoGuardar(); }
+function hrsSetTime(d, k, v){ if(hrsValidTime(v)){ hrsDraft[d][k] = v; hrsAutoGuardar(); } }
 
 /* ---------- Horario del negocio ---------- */
 function bizHours(){ return hrsClean((((currentUser() || {}).business) || {}).hours); }
@@ -20127,6 +20129,7 @@ function bizGuardar(cambios){
 function openBusinessHours(tab){
   hrsTab = HRS_TABS.includes(tab) ? tab : 'semana';
   bizHrsDraft = null;
+  if(window.matchMedia && matchMedia('(max-width:699px)').matches){ hrsCelAbrir(); return; }
   /* Desde Perfil el "<" y "Guardar horario" regresan a Perfil (lo pidió el usuario) */
   window.__hrsDesde = (typeof currentView !== 'undefined' && currentView === 'account') ? 'account' : null;
   if(document.querySelector('#modal-layer .modal-sheet')) closeModal();
@@ -20150,20 +20153,7 @@ function renderHorario(){
   /* Celular: empieza SIN horario y con un apagador se pone o se quita (lo pidió el usuario);
      sigue siendo sección con el "<" de arriba. Festivos y cierres solo en PC. */
   if(window.matchMedia && matchMedia('(max-width:699px)').matches){
-    const on = !!bizHours() || hrsCelOn;
-    return `<div class="hrs-cel">
-      <label class="hrs-cel-sw">
-        <span>Usar horario</span>
-        <input class="hrs-sw-in" type="checkbox" ${on ? 'checked' : ''} onchange="hrsCelSwTap(this.checked)">
-        <span class="hrs-sw" aria-hidden="true"></span>
-      </label>
-      ${on ? `${hrsEditorHTML()}
-      <div class="biz-guardar"><button class="btn primary" onclick="saveBusinessHours()">Guardar</button></div>` : `<div class="hrs-off">
-        <span class="hrs-off-ico">${icon('clock')}</span>
-        <b>Sin horario</b>
-        <small>Tu negocio aparece abierto todo el tiempo. Activa “Usar horario” para decir qué días y a qué hora abres.</small>
-      </div>`}
-    </div>`;
+    return hrsCelHTML();
   }
   const fest = bizFestivos();
   const cuenta = { semana:0, festivos:fest.length };
@@ -20217,11 +20207,54 @@ function renderHorario(){
 }
 EXTRA_VIEWS.horario = renderHorario;
 let hrsCelOn = false;
+/* Celular: Horario es una SUBSECCIÓN como las demás de Perfil (hoja con "<" y el título en medio) y se
+   guarda SOLO, sin botón (lo pidió el usuario). */
+function hrsCelHTML(){
+  if(!bizHrsDraft) bizHrsDraft = bizHours() || hrsDefault();
+  hrsDraft = bizHrsDraft;
+  const on = !!bizHours() || hrsCelOn;
+  return `<div class="hrs-cel">
+      <label class="hrs-cel-sw">
+        <span>Usar horario</span>
+        <input class="hrs-sw-in" type="checkbox" ${on ? 'checked' : ''} onchange="hrsCelSwTap(this.checked)">
+        <span class="hrs-sw" aria-hidden="true"></span>
+      </label>
+      ${on ? hrsEditorHTML() : `<div class="hrs-off">
+        <span class="hrs-off-ico">${icon('clock')}</span>
+        <b>Sin horario</b>
+        <small>Tu negocio aparece abierto todo el tiempo. Activa “Usar horario” para decir qué días y a qué hora abres.</small>
+      </div>`}
+    </div>`;
+}
+function hrsCelPaint(){ const el = document.getElementById('hrsCelBody'); if(el){ el.innerHTML = hrsCelHTML(); return true; } return false; }
+function hrsCelAbrir(){
+  bizHrsDraft = null; hrsCelOn = false;
+  openModal(`
+    <div class="sheet-header"><h2>Horario del negocio</h2><button class="sheet-close" onclick="closeModal()">${icon('close')}</button></div>
+    <div id="hrsCelBody">${hrsCelHTML()}</div>`, { dismissible:true });
+}
+/* Guarda solo cada cambio de la hoja (si queda al menos un día abierto). */
+function hrsAutoGuardar(){
+  if(!document.getElementById('hrsCelBody')) return;
+  const days = hrsClean(hrsDraft);
+  if(days && days.some(x => x.open)) bizGuardar({ hours: days });
+}
 /* El interruptor se desliza primero y luego cambia la pantalla (así se siente el toque). */
 function hrsCelSwTap(on){ clearTimeout(window.__hrsSwT); window.__hrsSwT = setTimeout(() => hrsCelSw(on), 230); }
 function hrsCelSw(on){
-  if(on){ hrsCelOn = true; bizHrsDraft = bizHours() || hrsDefault(); render(); return; }
+  const hoja = !!document.getElementById('hrsCelBody');
+  if(on){
+    hrsCelOn = true; bizHrsDraft = bizHours() || hrsDefault();
+    if(hoja){ hrsDraft = bizHrsDraft; hrsAutoGuardar(); hrsCelPaint(); } else render();
+    return;
+  }
   hrsCelOn = false;
+  if(hoja){
+    const u = currentUser() || newUser('MX','');
+    const b = Object.assign({}, u.business || {}); delete b.hours;
+    updateUser({ business: b }); bizHrsDraft = null; hrsCelPaint();
+    return;
+  }
   if(bizHours()) clearBusinessHours(); else render();
 }
 function saveBusinessHours(){
@@ -20274,10 +20307,6 @@ function bizFestivosRestaurar(){
 
 /* ---------- Información del negocio ---------- */
 const BUSINESS_TYPES = ['Restaurante','Cafetería','Fonda','Taquería','Bar','Tienda','Otro'];
-/* Configuración: los cambios ya se guardan al moverlos; "Guardar" (verde, en medio, como Información
-   de mi negocio) cierra y lo confirma. Reemplaza a los "Listo" de Perfil (lo pidió el usuario). */
-function ajGuardarHTML(){ return `<div class="biz-guardar"><button class="btn primary" onclick="ajGuardado()">Guardar</button></div>`; }
-function ajGuardado(){ closeModal(); render(); toast('Cambios guardados', { variant:'toast-success' }); }
 function openBusinessForm(){
   const b = (currentUser() || {}).business || {};
   openModal(`
@@ -20445,7 +20474,6 @@ function printSettingsHTML(){
     <div class="sheet-actions">
       <button class="btn ghost block" onclick="printTestTicket()">${icon('print')} Prueba en hoja</button>
     </div>
-    ${ajGuardarHTML()}
     <button class="btn ghost block" style="margin-top:10px;" onclick="resetPrintPrefs()">Restablecer valores</button>
   `;
 }
@@ -20478,7 +20506,6 @@ function openNotifications(){
       </span>
       <label class="switch"><input type="checkbox" ${p.notifDaily ? 'checked':''} onchange="setPref('notifDaily', this.checked)"><span class="track"></span></label>
     </div>
-    ${ajGuardarHTML()}
   `, { dismissible:true });
 }
 
@@ -20520,7 +20547,6 @@ function openSecurity(){
         </button>`}
     </div>
     ${AUTH_MODE.cloud ? `<p class="md-hint">Tu correo es tu usuario. Si necesitas cambiarlo, escríbenos a soporte.</p>` : ''}
-    ${ajGuardarHTML()}
   `, { dismissible:true });
 }
 /* Solo sin nube: el correo vive en este aparato. Con la nube, el correo es el
@@ -29011,7 +29037,6 @@ function openCajaSettings(){
         <label class="switch"><input type="checkbox" ${on ? 'checked' : ''} ${dis} onchange="setCajaOn(this.checked)"><span class="track"></span></label>
       </div>
     </div>
-    ${ajGuardarHTML()}
   `, { dismissible:true });
 }
 function setCajaOn(on){
@@ -30157,7 +30182,6 @@ function scannerSheetHTML(){
       <b>¿El código no existe?</b> Al escanearlo en Nueva venta te deja crear el producto con ese código.
     </p>
 
-    ${ajGuardarHTML()}
   `;
 }
 function openScannerSettings(){
@@ -31414,7 +31438,6 @@ function openPosSettings(){
       <input id="pcBills" placeholder="Billetes rápidos en efectivo" type="text" value="${c.quickBills.join(', ')}" ${dis} onchange="setPosCfg('quickBills', this.value.split(/[,\\s]+/).map(Number).filter(v => v > 0).slice(0, 6))">
       <div class="field-hint" style="color:var(--ink-soft);">Salen como botones al cobrar en efectivo para calcular el cambio.</div>
     </div>
-    ${ajGuardarHTML()}
   `, { dismissible:true });
 }
 function posToggle(key, ico, cls, label, sub, c, dis){
@@ -36306,6 +36329,18 @@ printTicket = function(venta){
      por la flechita), así que hace lo mismo que antes. Estilos en vp-dock-css (.vp-hbar). */
   function vpHbar(){
     if(!matchMedia('(max-width:699px)').matches) return;
+    /* Hojas que solo traen un título suelto (Seguridad, Asistente…): se les arma el encabezado con "<"
+       para que sean IGUAL que las demás subsecciones (lo pidió el usuario). */
+    document.querySelectorAll('#modal-layer .modal-sheet:not(.modal-card):not(.vp-media)').forEach(function(sh){
+      if(sh.querySelector(':scope > .sheet-header')) return;
+      var t = sh.querySelector(':scope > h3.sheet-title'); if(!t) return;
+      var h = document.createElement('div'); h.className = 'sheet-header';
+      var h2 = document.createElement('h2'); h2.textContent = t.textContent;
+      var x = document.createElement('button'); x.type = 'button'; x.className = 'sheet-close';
+      x.onclick = function(){ try{ closeModal(); }catch(e){} };
+      h.appendChild(h2); h.appendChild(x);
+      sh.replaceChild(h, t);
+    });
     document.querySelectorAll('#modal-layer .modal-sheet:not(.modal-card):not(.vp-media) > .sheet-header:not(.vp-hbar)').forEach(function(h){
       /* data-x: la X se queda a la DERECHA y no hay "<" (corte de caja, lo pidió el usuario) */
       if(h.hasAttribute('data-x')){
