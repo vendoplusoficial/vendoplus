@@ -4855,6 +4855,16 @@ body{ overflow-x:clip; overscroll-behavior-x:none; }
 /* Lo elegido (método de pago y tipo de servicio): contorno VERDE delgado con su fondo verde clarito (PC y celular) */
 .pay2 .opt-card.active, .pay2 .opt-card.active:hover{ border-color:#16C15B !important; box-shadow:none !important; background:#E5FAEC !important; color:#0FA84C !important; outline:0 !important; }
 .pay2 .opt-card.active .opt-emoji{ color:inherit !important; }
+/* Celular: Método de pago y Tipo de servicio del MISMO tamaño y acomodo (2 por fila), y lo elegido
+   ya no se pone verde: solo CRECE (lo pidió el usuario) */
+@media (max-width:699px){
+  .pay2 .opt-grid.pay-grid, .pay2 .svc-body .vp-floor-services{ grid-template-columns:repeat(2, minmax(0,1fr)) !important; gap:10px; max-width:none; }
+  .pay2 .opt-grid.pay-grid .opt-card, .pay2 .vp-floor-services .opt-card{ min-height:74px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:10px 6px; }
+  .pay2 .svc-body{ padding-left:0; padding-right:0; }
+  .pay2 .opt-card{ transition:transform .28s cubic-bezier(.33,1,.68,1), font-weight 0s; }
+  .pay2 .opt-card.active, .pay2 .opt-card.active:hover{ border-color:var(--p2-line, #E2E5E9) !important; background:#fff !important; color:var(--ink) !important; transform:scale(1.07); font-weight:700; z-index:1; }
+  .pay2 .opt-card.active:active{ transform:scale(1.03); }
+}
 /* PC: lo elegido SIN fondo verde, solo el contorno (lo pidió el usuario) */
 @media (min-width:1100px), (min-width:900px) and (pointer:fine){
   .pay2 .opt-card.active, .pay2 .opt-card.active:hover{ background:#fff !important; }
@@ -11570,6 +11580,12 @@ function tableFieldLabel(){
   if(checkout.serviceType === 'comer' && bizIsFood()) return 'Mesa (opcional)';
   return 'Referencia o nombre (opcional)';
 }
+/* Ejemplo dentro de la casilla (lo pidió el usuario para esta casilla) */
+function tableFieldEjemplo(){
+  if(checkout.serviceType === 'domicilio') return 'Ej. Calle Juárez 12, casa azul';
+  if(checkout.serviceType === 'comer' && bizIsFood()) return 'Ej. Mesa 4';
+  return 'Ej. Juan, el de la gorra roja';
+}
 function checkoutCustomer(){
   return checkout.customerId && typeof customerById === 'function' ? customerById(checkout.customerId) : null;
 }
@@ -11706,7 +11722,7 @@ function cartSheetHTML(step){
       <div class="two-fields co-extra">
         <div class="field">
           <label for="coTable">${checkout.floorTableId ? 'Mesa asignada' : tableFieldLabel()}</label>
-          <input id="coTable" type="text" maxlength="60" value="${escapeHtml(checkout.table)}" oninput="checkout.table=this.value" ${checkout.floorTableId ? 'readonly' : ''}>
+          <input id="coTable" type="text" maxlength="60" placeholder="${checkout.floorTableId ? '' : tableFieldEjemplo()}" value="${escapeHtml(checkout.table)}" oninput="checkout.table=this.value" ${checkout.floorTableId ? 'readonly' : ''}>
         </div>
         <div class="field">
           <label>Cliente (opcional)</label>
@@ -12068,31 +12084,17 @@ function toggleSvcTypes(){
   const b = document.querySelector('.svc-toggle'), c = document.querySelector('.svc-body');
   if(b){ b.classList.toggle('open', open); b.setAttribute('aria-expanded', open ? 'true' : 'false'); }
   if(!c) return;
-  const ease = 'cubic-bezier(.22,1,.36,1)';
   if(!c.animate){ c.classList.toggle('open', open); return; }
-  c.style.overflow = 'hidden';
   if(open){
-    c.classList.add('open');
-    const h = c.offsetHeight;
-    /* Celular: la hoja baja AL MISMO TIEMPO que se abre (lo pidió el usuario: "al instante"),
-       siguiendo cuadro por cuadro lo que crece, hasta que se ve todo lo que se abrió */
+    /* Se despliega como "Opciones avanzadas" del producto (lo pidió el usuario): lo de adentro aparece bajando
+       un poco y la hoja se desliza suave hasta dejarlo a la vista */
+    c.classList.add('open'); c.style.overflow = '';
+    if(!prefersLessMotion()){ try{ c.animate([{ opacity:0, transform:'translateY(-8px)' }, { opacity:1, transform:'translateY(0)' }], { duration:260, easing:'cubic-bezier(.33,1,.68,1)' }); }catch(e){} }
     const sh = c.closest('.modal-sheet');
-    let meta = 0, desde = 0;
     if(sh && matchMedia('(max-width:699px)').matches){
       const pie = sh.querySelector('.p2-pie'), pieH = pie ? pie.offsetHeight : 0;
-      meta = c.getBoundingClientRect().bottom - (sh.getBoundingClientRect().bottom - pieH) + 16;
-      desde = sh.scrollTop;
-    }
-    const an = c.animate([{ height:'0px', opacity:0, paddingBottom:'0px' }, { height:h + 'px', opacity:1, paddingBottom:'14px' }], { duration:340, easing:ease });
-    an.onfinish = () => { c.style.overflow = ''; };
-    if(meta > 0){
-      const fin = performance.now() + 380;
-      const paso = () => {
-        if(!window.__vpSvcOpen || !sh.isConnected) return;
-        sh.scrollTop = Math.min(desde + meta, sh.scrollHeight - sh.clientHeight);
-        if(performance.now() < fin) requestAnimationFrame(paso);
-      };
-      paso();
+      const falta = c.getBoundingClientRect().bottom - (sh.getBoundingClientRect().bottom - pieH) + 16;
+      if(falta > 0) sh.scrollTo({ top:Math.min(sh.scrollTop + falta, sh.scrollHeight - sh.clientHeight), behavior: prefersLessMotion() ? 'auto' : 'smooth' });
     }
   }else{
     /* Al cerrarlo no hay animación de salida (lo pidió el usuario): solo se quita */

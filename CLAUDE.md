@@ -1,3 +1,13 @@
+## CELULAR: COBRAR, TIPO DE SERVICIO COMO OPCIONES AVANZADAS + LO ELEGIDO CRECE (21 dic 2026, lo pidió el usuario)
+- **Tipo de servicio** (`toggleSvcTypes`) se abre como "Opciones avanzadas" del producto: lo de adentro aparece bajando
+  8px (260 ms, `cubic-bezier(.33,1,.68,1)`) y la hoja se desliza SUAVE (`scrollTo smooth`) hasta dejarlo a la vista.
+  Ya no crece de alto ni sigue el scroll cuadro por cuadro. Al cerrar sigue sin animación.
+- Celular: **Método de pago y Tipo de servicio del mismo tamaño y en el mismo acomodo** (2 por fila, mismas orillas;
+  `.svc-body` sin relleno a los lados). **Lo elegido ya NO va verde: solo crece** (`scale(1.07)`, letra más gruesa).
+  En PC sigue el contorno verde.
+- La casilla "Referencia o nombre / Mesa / Dirección" SÍ lleva ejemplo (`tableFieldEjemplo`, lo pidió el usuario;
+  es la excepción a "sin ejemplos").
+
 ## CELULAR: EMPLEADOS (21 dic 2026, lo pidió el usuario; PC igual)
 - La sección `usuarios` se llama **"Empleados"** (botón de Secciones y `VP_TOPNAMES`, también en PC).
 - Celular (`emxHTML`): sin el texto "funciona con un solo usuario", renglones con la foto o el monito en CÍRCULO (`.emx-av`)
