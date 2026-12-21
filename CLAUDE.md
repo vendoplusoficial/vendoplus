@@ -1,7 +1,11 @@
-## HISTORIAL: PERIODOS (21 dic 2026, lo pidió el usuario)
+## HISTORIAL: PERIODOS, EMPIEZA EN "HOY" Y GRILLO (21 dic 2026, lo pidió el usuario)
 - El botón de fechas del Historial (`openHistoryPeriod`) solo ofrece **Hoy, Ayer, Esta semana, Este mes, Este año,
   Siempre y Otras fechas** (`openPeriodSheet` acepta `only`). "Todas las fechas" se llama **"Siempre"** (también en
   `HISTORY_PERIODS`). Estadísticas no cambió (sigue con Semana pasada y Mes pasado).
+- **Historial SIEMPRE empieza en "Hoy"** al entrar (`goTo` lo pone si vienes de otra sección; `historyFilters` y
+  `clearHistoryFilters` también arrancan en 'today').
+- **Sin ventas en el periodo** = dibujo de un **grillo** (`ILLUSTRATIONS.cricket`, ya no la lupa), "Sin ventas hoy /
+  ayer / esta semana / este mes / este año" y el botón **"Ver todas las fechas"**. Al BUSCAR sin resultados sigue la lupa.
 
 ## FIADO SIN CLIENTE REGRESA AL MÉTODO DE ANTES (21 dic 2026, lo pidió el usuario)
 - Al tocar Fiado sin cliente se abre "Elegir cliente"; si regresan sin elegir, el cobro vuelve SOLO al método que

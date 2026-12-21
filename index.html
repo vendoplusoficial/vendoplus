@@ -9706,6 +9706,22 @@ const ILLUSTRATIONS = {
     <path d="M113.5 42l1.8 1.8 3.2-3.6" stroke="#272B33" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>`,
 
+  // Sin ventas en el periodo: un grillo (como las apps profesionales: "aquí solo se oyen los grillos")
+  cricket: `
+  <svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="88" cy="136" rx="48" ry="6" fill="#F1F3F5"/>
+    <path d="M41 86C33 62 46 36 80 24" stroke="#111827" stroke-width="2" stroke-linecap="round"/>
+    <path d="M46 85C47 62 64 44 98 36" stroke="#111827" stroke-width="2" stroke-linecap="round"/>
+    <path d="M64 106l-6 14-7 4M84 107l-3 15-8 4" stroke="#111827" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M130 66l12 58h9" stroke="#111827" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 99C58 84 98 80 124 90C132 94 130 106 120 107L64 109C55 109 50 105 52 99Z" fill="#F1F3F5" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M62 97C80 85 110 85 130 95L120 101C102 96 80 96 64 101Z" fill="#E2E5E9" stroke="#111827" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M98 102C102 86 118 66 128 62C134 60 136 66 132 72C124 86 114 100 108 106C104 110 97 108 98 102Z" fill="#FFFFFF" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
+    <circle cx="46" cy="97" r="12" fill="#FFFFFF" stroke="#111827" stroke-width="2.4"/>
+    <circle cx="42" cy="94" r="3" fill="#111827"/>
+    <path d="M136 30c3 2 3 6 0 8M142 26c5 4 5 12 0 16" stroke="#C4C8CF" stroke-width="2" stroke-linecap="round"/>
+</svg>`,
+
   // Sin resultados de búsqueda
   searchEmpty: `
   <svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -10222,7 +10238,7 @@ let saleCategoryFilter = 'todos';
 let saleActiveCat = null;   // categoría resaltada en el índice de Nueva venta
 /* El historial empieza en ESTA SEMANA y se reinicia cada lunes; nada se borra:
    lo anterior se ve con Filtros › Periodo. */
-let historyFilters = { search:'', period:'week', from:'', to:'', service:'all', payment:'all', status:'all' };
+let historyFilters = { search:'', period:'today', from:'', to:'', service:'all', payment:'all', status:'all' };
 let productFormImage = null; // dataURL temporal mientras se edita el formulario de producto
 
 /* ---------- Helpers ---------- */
@@ -10344,6 +10360,8 @@ function goTo(view){
   if(view === 'reports') view = 'stats';          /* Reportes ahora vive dentro de Ventas */
   if(view === 'premium'){ if(window.VPPremium){ if(VPPremium.funciones) VPPremium.funciones(); else VPPremium.abrir(); } return; }  /* Funciones premium = pantalla "Todo lo que incluye Premium" */
   const antes = currentView;
+  /* Historial SIEMPRE empieza en "Hoy" al entrar (lo pidió el usuario) */
+  if(view === 'history' && antes !== 'history'){ historyFilters.period = 'today'; historyFilters.from = ''; historyFilters.to = ''; }
   currentView = view;
   render.fresh = true;
   render();
@@ -14806,7 +14824,7 @@ function openHistoryFilters(){
 }
 
 function clearHistoryFilters(){
-  historyFilters.period = 'week';
+  historyFilters.period = 'today';
   historyFilters.status = 'all';
   historyFilters.service = 'all';
   historyFilters.payment = 'all';
@@ -14883,19 +14901,18 @@ function renderHistoryList(){
         <div class="empty-title">Aún no hay historial</div>
         <div class="empty-text">Cuando registres tu primera venta, aparecerá aquí.</div>
       </div>
-    ` : historyFilters.period === 'week' ? `
+    ` : historyFilters.search ? `
       <div class="empty-state">
         ${illustration('searchEmpty')}
-        <div class="empty-title">${historyFilters.search ? 'Sin resultados esta semana' : 'Aún no hay ventas esta semana'}</div>
-        <div class="empty-text">El historial se reinicia cada lunes. Tus ventas anteriores siguen guardadas.</div>
-        <button class="btn white" style="margin-top:14px;" onclick="setHistoryFilter('period','all')">${icon('search')} ${historyFilters.search ? 'Buscar en todas las fechas' : 'Ver ventas anteriores'}</button>
+        <div class="empty-title">Sin resultados</div>
+        <div class="empty-text">No hay ventas que coincidan en este periodo.</div>
+        ${historyFilters.period !== 'all' ? `<button class="btn white" style="margin-top:14px;" onclick="setHistoryFilter('period','all')">${icon('search')} Buscar en todas las fechas</button>` : ''}
       </div>
     ` : `
       <div class="empty-state">
-        ${illustration('searchEmpty')}
-        <div class="empty-title">${historyFilters.search ? 'Sin resultados' : 'Sin ventas en este periodo'}</div>
-        <div class="empty-text">${historyFilters.search ? 'No hay ventas que coincidan en este periodo.' : 'Elige otro periodo para ver tus ventas.'}</div>
-        ${historyFilters.period !== 'all' ? `<button class="btn white" style="margin-top:14px;" onclick="setHistoryFilter('period','all')">${icon('search')} ${historyFilters.search ? 'Buscar en todas las fechas' : 'Ver todas las fechas'}</button>` : ''}
+        ${illustration('cricket')}
+        <div class="empty-title">Sin ventas ${({ today:'hoy', yesterday:'ayer', week:'esta semana', lastweek:'la semana pasada', month:'este mes', lastmonth:'el mes pasado', year:'este año', all:'todavía' })[historyFilters.period] || 'en estas fechas'}</div>
+        ${historyFilters.period !== 'all' ? `<button class="btn white" style="margin-top:14px;" onclick="setHistoryFilter('period','all')">Ver todas las fechas</button>` : ''}
       </div>
     `
   ) : histFirstPage(sales);
