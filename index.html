@@ -1475,7 +1475,8 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     padding:15px 16px; text-align:left; color:var(--ink);
   }
   .acc-row:last-child{ border-bottom:none; }
-  .acc-row:active{ background:var(--surface-alt); }
+  .acc-row{ -webkit-tap-highlight-color:transparent; }
+  .acc-row:focus:not(:focus-visible){ outline:none; }
   .acc-ico{
     width:40px; height:40px; border-radius:12px; flex-shrink:0;
     display:flex; align-items:center; justify-content:center;
@@ -6210,7 +6211,6 @@ input:autofill{ background-color:var(--surface, #fff) !important; }
     transition:box-shadow var(--dur-base) var(--ease-std), border-color var(--dur-base) var(--ease-std), background-color var(--dur-fast) var(--ease-std);
   }
   .product-card:hover, .mdi-card:hover{ box-shadow:var(--elev-2); border-color:var(--hover-border); }
-  .acc-row:hover{ background:var(--hover-bg); }
   .navbtn{ transition:background-color var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std); }
 }
 

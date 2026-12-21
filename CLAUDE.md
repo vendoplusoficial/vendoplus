@@ -1,3 +1,7 @@
+## RENGLONES SIN GRIS AL TOCARLOS (21 dic 2026, lo pidió el usuario)
+- `.acc-row` (Perfil, Ajustes, listas de hojas) ya NO se pone gris al tocar ni al pasar el mouse: se borraron
+  `.acc-row:active{background}` y `.acc-row:hover{background}`, y va sin tap-highlight ni contorno de foco con el dedo.
+
 ## CELULAR: PERFIL / CONFIGURACIÓN ORDENADA (21 dic 2026, lo pidió el usuario; PC igual)
 - `ajFilas` en celular: **sin Lector de códigos ni Notificaciones** y en este orden: Membresía · Mi negocio (Información,
   Horario) · Ventas y cobro (Cobro e IVA, Caja y corte, Impresión de tickets) · Cuenta (Seguridad + Asistente, que mete
