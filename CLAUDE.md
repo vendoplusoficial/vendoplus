@@ -1,3 +1,8 @@
+## CELULAR: PERFIL / CONFIGURACIÓN ORDENADA (21 dic 2026, lo pidió el usuario; PC igual)
+- `ajFilas` en celular: **sin Lector de códigos ni Notificaciones** y en este orden: Membresía · Mi negocio (Información,
+  Horario) · Ventas y cobro (Cobro e IVA, Caja y corte, Impresión de tickets) · Cuenta (Seguridad + Asistente, que mete
+  vendo-mascota.js antes de Sesión) · Sesión. Las funciones `openScannerSettings` / `openNotifications` siguen (PC las usa).
+
 ## EMPLEADO: TODA SU INFORMACIÓN (21 dic 2026, lo pidió el usuario)
 - `emfDetalle` (celular) debajo de foto, nombre y cargo lleva `emdInfoHTML(u)`: renglones finos `.emd-fila` (NIP, Permisos
   N de 10 o "Todos", Estado trabajando / fuera de turno, Último turno, Turnos, Ha vendido, Desde). Sin cajas ni iconos.

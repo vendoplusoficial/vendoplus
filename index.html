@@ -19173,16 +19173,22 @@ function ajFilas(){
   const soyDueno = isOwner();
   const f = [];
   if(soyDueno && ajEsPC()) f.push({ g:'Tu cuenta', k:'perfil', pane:true, fn:'openEditProfile', ico:'person', cls:'', label:'Mi perfil', sub:(me ? me.name : displayName()) || '' });
-  if(soyDueno && !ajEsPC()){
-    f.push({ g:'Mi negocio', k:'horario', fn:'openBusinessHours', ico:'clock', cls:'blue', label:'Horario del negocio', sub:bizHoursSub() });
-  }
+  const pc = ajEsPC();
+  /* Celular (21 dic 2026, lo pidió el usuario): sin Lector de códigos ni Notificaciones y en este orden:
+     Mi negocio (Información, Horario) · Ventas y cobro (Cobro e IVA, Caja y corte, Impresión) · Cuenta (Seguridad;
+     el Asistente lo mete vendo-mascota.js justo antes de Sesión) · Sesión. PC sigue igual. */
   if(soyDueno) f.push({ g:'Mi negocio', k:'negocio', pane:true, fn:'openBusinessForm', ico:'store', cls:'gold', label:'Información de mi negocio', sub:biz.name ? biz.name + (biz.type ? ' · ' + biz.type : '') : 'Agrega el nombre y la dirección' });
-  f.push({ g:'Preferencias', k:'caja', pane:true, fn:'openCajaSettings', ico:'cashbox', cls:'green', label:'Caja y corte', sub:cajaSub() });
-  f.push({ g:'Preferencias', k:'cobro', pane:true, fn:'openPosSettings', ico:'card', cls:'green', label:'Cobro e IVA', sub:posSettingsSub() });
-  f.push({ g:'Preferencias', k:'impresion', pane:true, fn:'openPrintSettings', ico:'print', cls:'green', label:'Impresión de tickets', sub:printSubtitle(), html:true });
-  f.push({ g:'Preferencias', k:'lector', pane:true, fn:'openScannerSettings', ico:'barcode', cls:'blue', label:'Lector de códigos', sub:scannerSub() });
-  f.push({ g:'Preferencias', k:'notif', pane:true, fn:'openNotifications', ico:'bell', cls:'violet', label:'Notificaciones', sub:notifOn + ' de 3 activadas' });
-  if(soyDueno) f.push({ g:'Preferencias', k:'seguridad', pane:true, fn:'openSecurity', ico:'shield', cls:'gold', label:'Seguridad', sub:AUTH_MODE.cloud ? 'Tu correo y tu contraseña' : 'Tu correo de acceso' });
+  if(soyDueno && !pc) f.push({ g:'Mi negocio', k:'horario', fn:'openBusinessHours', ico:'clock', cls:'blue', label:'Horario del negocio', sub:bizHoursSub() });
+  const gv = pc ? 'Preferencias' : 'Ventas y cobro';
+  if(pc) f.push({ g:gv, k:'caja', pane:true, fn:'openCajaSettings', ico:'cashbox', cls:'green', label:'Caja y corte', sub:cajaSub() });
+  f.push({ g:gv, k:'cobro', pane:true, fn:'openPosSettings', ico:'card', cls:'green', label:'Cobro e IVA', sub:posSettingsSub() });
+  if(!pc) f.push({ g:gv, k:'caja', pane:true, fn:'openCajaSettings', ico:'cashbox', cls:'green', label:'Caja y corte', sub:cajaSub() });
+  f.push({ g:gv, k:'impresion', pane:true, fn:'openPrintSettings', ico:'print', cls:'green', label:'Impresión de tickets', sub:printSubtitle(), html:true });
+  if(pc){
+    f.push({ g:'Preferencias', k:'lector', pane:true, fn:'openScannerSettings', ico:'barcode', cls:'blue', label:'Lector de códigos', sub:scannerSub() });
+    f.push({ g:'Preferencias', k:'notif', pane:true, fn:'openNotifications', ico:'bell', cls:'violet', label:'Notificaciones', sub:notifOn + ' de 3 activadas' });
+  }
+  if(soyDueno) f.push({ g:pc ? 'Preferencias' : 'Cuenta', k:'seguridad', pane:true, fn:'openSecurity', ico:'shield', cls:'gold', label:'Seguridad', sub:AUTH_MODE.cloud ? 'Tu correo y tu contraseña' : 'Tu correo de acceso' });
   /* El Asistente (vendo-mascota.js) se mete solo en celular; en PC va aquí para quedar dentro de la tarjeta */
   if(ajEsPC() && window.VPMascota && VPMascota.ajustes) f.push({ g:'Preferencias', k:'asistente', fn:'ajAsistente', label:'Asistente', sub:'' });
   if(me) f.push({ g:'Sesión', k:'cambiar', fn:'switchUser', ico:'swap', cls:'', label:'Cambiar de usuario', sub:'Cierra tu turno y vuelve a la selección' });
