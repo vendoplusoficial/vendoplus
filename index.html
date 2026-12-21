@@ -37377,6 +37377,76 @@ window.VP_PROMOS_IMG = {
 </script>
 <script src="vendo-premium.js?v=20261218b"></script>
 <script src="vendo-apps.js?v=20261209ab"></script>
+<script id="vp-sin-contornos">
+/* PRUEBA (21 dic 2026, lo pidió el usuario: "quita todos los contornos y los grises ponlos negros").
+   Recorre las hojas de estilo UNA vez antes de dibujar la app:
+   · Contornos: si una regla pone borde en los 4 lados con un gris (o var(--border/--line/--c-silver…)),
+     el borde se vuelve transparente (no cambia el tamaño). Bordes de color (verde, azul, rojo) y las
+     rayitas de un solo lado (divisores de listas) se quedan.
+   · Letra gris (var(--ink-soft), #6B7280, #9CA3AF…) → negro #111827. Placeholders y deshabilitados no.
+   · Casillas, buscadores y botones blancos que se quedaban sin contorno llevan fondo gris clarito para verse.
+   Para regresar todo: borrar este <script>. */
+(function(){
+  var BVAR = /var\(--(border|line|vp-line|c-silver|hairline|hover-border|vp-borde|p2-line)\b/i;
+  var TVAR = /var\(--(ink-soft|ink-faint|vp-mute|p2-mute|c-slate|c-steel|muted|ink-mute)\b/i;
+  function rgb(v){
+    v = String(v || '').trim().toLowerCase(); var m;
+    if((m = v.match(/^#([0-9a-f]{3})$/))) return m[1].split('').map(function(c){ return parseInt(c + c, 16); });
+    if((m = v.match(/^#([0-9a-f]{6})/))) return [0, 2, 4].map(function(i){ return parseInt(m[1].substr(i, 2), 16); });
+    if((m = v.match(/^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/))) return [+m[1], +m[2], +m[3]];
+    return null;
+  }
+  function gris(v, min, max){
+    var c = rgb(v); if(!c) return false;
+    var hi = Math.max.apply(null, c), lo = Math.min.apply(null, c), l = (hi + lo) / 510;
+    return (hi - lo) <= 26 && l >= min && l <= max;
+  }
+  function bordeGris(v){ return !!v && (BVAR.test(v) || gris(v, .55, .985)); }
+  function letraGris(v){ return !!v && (TVAR.test(v) || gris(v, .3, .8)); }
+  var LADOS = ['top', 'right', 'bottom', 'left'];
+  function regla(r){
+    var st = r.style, sel = (r.selectorText || '').replace(/:not\(:where\([^)]*\)\)/g, '');
+    if(/placeholder|disabled|#vp-mascota|\.vp-ch|leaflet|\.dm-|\.dmx|\.cg-|\.vz-|#vzFs|#vzDet/i.test(sel)) return;
+    /* Bordes: shorthand con var() deja los lados vacíos; se lee el texto */
+    var sh = st.getPropertyValue('border') || st.getPropertyValue('border-color'), caja = false;
+    if(sh && !/^\s*(0|none)\b/i.test(sh) && bordeGris((sh.match(/(var\([^)]*\)|#[0-9a-f]{3,8}|rgba?\([^)]*\))/i) || [])[0])) caja = true;
+    else {
+      var cs = LADOS.map(function(l){ return st.getPropertyValue('border-' + l + '-color'); });
+      if(cs.every(function(c){ return bordeGris(c); })) caja = true;
+    }
+    if(caja){
+      var imp = st.getPropertyPriority('border') || st.getPropertyPriority('border-top-color');
+      st.setProperty('border-color', 'transparent', imp);
+    }
+    var c = st.getPropertyValue('color');
+    if(letraGris(c)) st.setProperty('color', '#111827', st.getPropertyPriority('color'));
+  }
+  function recorrer(rules){
+    for(var i = 0; i < rules.length; i++){
+      var r = rules[i];
+      if(r.style && r.selectorText) regla(r);
+      else if(r.cssRules) recorrer(r.cssRules);
+    }
+  }
+  function todo(){
+    for(var i = 0; i < document.styleSheets.length; i++){
+      var sh = document.styleSheets[i];
+      if(sh.__vpSc) continue;
+      try{ recorrer(sh.cssRules); sh.__vpSc = 1; }catch(e){}
+    }
+  }
+  todo();
+  window.addEventListener('load', todo);
+  try{ new MutationObserver(function(){ todo(); }).observe(document.head, { childList:true }); }catch(e){}
+})();
+</script>
+<style id="vp-sin-contornos-css">
+  /* Sin contorno, lo que es para escribir se distingue con un fondo gris clarito */
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([data-vpk]),
+  textarea, select, .search-box, .sale-search, .ob-dd-btn{ background-color:#F3F4F6 !important; }
+  .search-box input, .sale-search input, .qp-big input, .pay-due input, .otp-box input, #userPinInput{ background-color:transparent !important; }
+  .btn.white, .btn.ghost, .tool-btn{ background-color:#F3F4F6 !important; }
+</style>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */

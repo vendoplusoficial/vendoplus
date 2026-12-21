@@ -1,3 +1,12 @@
+## PRUEBA: SIN CONTORNOS Y LETRA GRIS → NEGRA (21 dic 2026, lo pidió el usuario: "lo veo y si está bien lo dejas así")
+- TODO está en DOS bloques al final del body, justo antes de `vp-arranque-fin`: `<script id="vp-sin-contornos">` recorre las
+  hojas de estilo antes de dibujar: borde gris en los 4 lados (o `var(--border/--line/--vp-line/--c-silver…)`) → `border-color:
+  transparent`; letra gris (`var(--ink-soft/--ink-faint…)`, #6B7280, #9CA3AF…) → `#111827`. Se quedan los bordes de color
+  (verde/azul/rojo), los divisores de un solo lado, placeholders y deshabilitados; se salta Tienda digital del cliente,
+  gráficas, robot y Leaflet. `<style id="vp-sin-contornos-css">`: casillas, buscadores, `.btn.white/.ghost` y `.tool-btn`
+  con fondo gris `#F3F4F6` para que se sigan viendo. PC y celular.
+- **Si el usuario NO lo quiere: borrar esos dos bloques y ya.** Si lo aprueba, conviene pasarlo a las reglas originales.
+
 ## RENGLONES SIN GRIS AL TOCARLOS (21 dic 2026, lo pidió el usuario)
 - `.acc-row` (Perfil, Ajustes, listas de hojas) ya NO se pone gris al tocar ni al pasar el mouse: se borraron
   `.acc-row:active{background}` y `.acc-row:hover{background}`, y va sin tap-highlight ni contorno de foco con el dedo.
