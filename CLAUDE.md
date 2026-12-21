@@ -13,7 +13,9 @@
 ## CELULAR: EMPLEADOS (21 dic 2026, lo pidió el usuario; PC igual)
 - La sección `usuarios` se llama **"Empleados"** (botón de Secciones y `VP_TOPNAMES`, también en PC).
 - Celular (`emxHTML`): sin el texto "funciona con un solo usuario", renglones con la foto o el monito en CÍRCULO (`.emx-av`)
-  y **"Agregar usuario" pegado abajo** (`.emx-pie` sticky arriba de `#vpCelNav`, pastilla de 999px, no a lo ancho).
+  y **"Agregar usuario" pegado abajo** (pastilla de 999px, no a lo ancho). `.emx-pie` es `fixed` con la MISMA cuenta que
+  `#vpCelNav` (`64px + env(safe-area-inset-bottom) + 14px`): con `sticky` en iPhone quedaba DEBAJO de la barra (captura del
+  usuario). `vpEntrada` la anima junto con #view como "Ver carrito" (`.cartbar-inner, .emx-add`).
 - **Nuevo / Editar usuario** (`emfPintar`, `#nuFull.emf-full`, fondo blanco sin cajas grises): foto en círculo (se toca
   para elegirla, `nuDraft.foto`), Nombre, Cargo, **NIP en una fila** (dos casillas), Permisos (renglón → `nuAbrirPermisos`)
   y abajo **"Crear usuario" / "Modificar" que se deja presionado** (`emfHold`, 0.9 s, misma barrita que Cerrar caja).

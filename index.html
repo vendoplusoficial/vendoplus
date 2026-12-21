@@ -7356,8 +7356,7 @@ html.vp-ob-foto .app::after{ display:none !important; }
 .usr-sec .sheet-text{ margin-top:0; }
 /* Celular: Empleados (lista, nuevo / editar usuario y su detalle) */
 @media (max-width:699px){
-  .emx{ display:flex; flex-direction:column; min-height:calc(100dvh / var(--z,1) - var(--topbar-h,56px) - var(--nav-h,80px) - 24px); }
-  .emx-lista{ flex:1 0 auto; }
+  .emx{ padding-bottom:84px; }
   .emx-row{ display:flex; align-items:center; gap:14px; width:100%; padding:12px 2px; background:none; border:0; border-bottom:1px solid #EEF0F3; border-radius:0;
     text-align:left; font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .emx-row:disabled{ opacity:1; cursor:default; }
@@ -7369,7 +7368,8 @@ html.vp-ob-foto .app::after{ display:none !important; }
   .emx-t small{ font-size:13px; font-weight:500; color:#8A93A6; }
   .emx-chev{ display:flex; color:#B6BCC8; }
   .emx-chev svg{ width:18px; height:18px; }
-  .emx-pie{ position:sticky; bottom:calc(var(--nav-h,80px) + 4px); display:flex; justify-content:center; margin-top:auto; padding:16px 0 6px; pointer-events:none; }
+  /* Fijo arriba de la barra de abajo, con la MISMA cuenta que ella (en iPhone el sticky quedaba debajo de la barra) */
+  .emx-pie{ position:fixed; left:0; right:0; bottom:calc(64px + env(safe-area-inset-bottom) + 14px); z-index:39; display:flex; justify-content:center; pointer-events:none; }
   .emx-add{ pointer-events:auto; width:auto; min-width:210px; height:48px; padding:0 28px; border-radius:999px; box-shadow:none; }
   .emx-add svg{ width:18px; height:18px; }
 
@@ -10393,7 +10393,7 @@ function vpEntrada(el){
        y sube ella sola justo al terminar (si no, salía de golpe; lo vio el usuario, 20 dic). NO animes
        cada hijo de #view por separado: crea una capa por pieza y en celular las secciones temblaban. */
     if(el.id === 'view'){
-      const cb = el.querySelector('.cartbar-inner');
+      const cb = el.querySelector('.cartbar-inner, .emx-add');
       if(cb){
         /* Con "Ver carrito": #view solo aparece (opacidad, no crea el problema) y la barra sube AL MISMO
            TIEMPO por su cuenta. Antes esperaba a que terminara #view y se sentía lenta (lo pidió el usuario). */
