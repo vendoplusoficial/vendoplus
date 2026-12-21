@@ -1,10 +1,18 @@
+## EMPLEADOS CON ENTRADA + CARRITO SIN SOMBRA + "EN ESPERA" PRESIONADO (21 dic 2026, lo pidió el usuario)
+- Al tocar un empleado, "Agregar usuario" y "Editar" (`emfEntrada`): el fondo blanco de una vez (sin la transición de
+  opacidad de `.cmf`, que dejaba ver lo de atrás) y lo de adentro (título, cuerpo y botón) aparece y sube con `--vp-in-*`.
+- **Carrito sin la sombra encima de los botones** (`.cart-foot` sin `box-shadow`, también se borró la de `vp-cel-original`).
+- **"En espera" del carrito se deja presionado** (0.9 s, barrita gris) antes de abrir "Poner en espera". Botón genérico
+  `vpHold(b, e, accion)` / `vpHoldTap(b, msg)`; `emfHold` lo usa también.
+
 ## CELULAR: COBRAR, TIPO DE SERVICIO COMO OPCIONES AVANZADAS + LO ELEGIDO CRECE (21 dic 2026, lo pidió el usuario)
 - **Tipo de servicio** (`toggleSvcTypes`) se abre como "Opciones avanzadas" del producto: lo de adentro aparece bajando
   8px (260 ms, `cubic-bezier(.33,1,.68,1)`) y la hoja se desliza SUAVE (`scrollTo smooth`) hasta dejarlo a la vista.
   Ya no crece de alto ni sigue el scroll cuadro por cuadro. Al cerrar sigue sin animación.
 - Celular: **Método de pago y Tipo de servicio del mismo tamaño y en el mismo acomodo** (2 por fila, mismas orillas;
-  `.svc-body` sin relleno a los lados). **Lo elegido: SOLO el icono y el nombre en verde `#0FA84C`, contorno gris
-  y fondo blanco** (se probó que creciera y que se remarcara en gris oscuro; el usuario eligió esto). En PC sigue el contorno verde.
+  `.svc-body` sin relleno a los lados). **Lo elegido va COMO SIEMPRE: contorno verde con fondo verde
+  clarito** (se probó que creciera, que se remarcara en gris oscuro y que solo el icono y el nombre fueran verdes; el
+  usuario pidió regresar al verde con fondito).
 - **Tarjeta y Transferencia: su casilla (autorización / referencia, y NFC) va ARRIBA**, donde va "Efectivo recibido"
   (`cashFirst`). Fiado y varios métodos siguen abajo. **Sin "Si lo dejas vacío, se cobra el monto exacto"** (`cashHintText` da '').
 - La casilla "Referencia o nombre / Mesa / Dirección" SÍ lleva ejemplo (`tableFieldEjemplo`, lo pidió el usuario;

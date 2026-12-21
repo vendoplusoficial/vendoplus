@@ -4660,6 +4660,8 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 .cjx-hold{ position:relative; overflow:hidden; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:none; -webkit-tap-highlight-color:transparent; }
 /* Sin el "encoger al apretar" de los botones: con el dedo encima se notaba como temblor */
 .cjx-acts .cjx-hold:active, .cjx-acts .cjx-hold:active:not(:disabled){ transform:none !important; }
+.cart-actions .cjx-hold:active, .cart-actions .cjx-hold:active:not(:disabled){ transform:none !important; }
+.btn.ghost.cjx-hold .cjx-fill{ background:rgba(0,0,0,.08); }
 .cjx-hold > span{ position:relative; display:inline-flex; align-items:center; gap:6px; }
 .cjx-fill{ position:absolute; left:0; top:0; bottom:0; width:100%; transform:scaleX(0); transform-origin:left center; background:rgba(0,0,0,.2); pointer-events:none; }
 .cjx-tip{ margin:12px 0 0; text-align:center; font-size:13px; font-weight:500; color:var(--ink-soft); }
@@ -4759,7 +4761,7 @@ body{ overflow-x:clip; overscroll-behavior-x:none; }
 .modal-sheet:has(.cart-marker){ display:flex; flex-direction:column; overflow:hidden; }
 .modal-sheet:has(.cart-marker) > .sheet-grip, .modal-sheet:has(.cart-marker) > .sheet-header{ flex:none; }
 .cart-list{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; margin:0 -6px; padding:0 6px; }
-.cart-foot{ flex:none; background:var(--bg); padding-top:4px; box-shadow:0 -10px 14px -14px rgba(17,24,39,.35); position:relative; }
+.cart-foot{ flex:none; background:var(--bg); padding-top:4px; position:relative; }   /* sin sombra encima (la quitó el usuario) */
 .cart-foot .cart-opts{ margin-top:10px; }
 
 /* ===== Mensajes y opiniones ===== */
@@ -4856,15 +4858,12 @@ body{ overflow-x:clip; overscroll-behavior-x:none; }
 .pay2 .opt-card.active, .pay2 .opt-card.active:hover{ border-color:#16C15B !important; box-shadow:none !important; background:#E5FAEC !important; color:#0FA84C !important; outline:0 !important; }
 .pay2 .opt-card.active .opt-emoji{ color:inherit !important; }
 /* Celular: Método de pago y Tipo de servicio del MISMO tamaño y acomodo (2 por fila), y lo elegido
-   lleva solo el icono y el nombre en verde, contorno gris (lo pidió el usuario) */
+   va como siempre: contorno verde con su fondo verde clarito (lo pidió el usuario) */
 @media (max-width:699px){
   .pay2 .opt-grid.pay-grid, .pay2 .svc-body .vp-floor-services{ grid-template-columns:repeat(2, minmax(0,1fr)) !important; gap:10px; max-width:none; }
   .pay2 .opt-grid.pay-grid .opt-card, .pay2 .vp-floor-services .opt-card{ min-height:74px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:10px 6px; }
   .pay2 .svc-body{ padding-left:0; padding-right:0; }
   .pay2 .opt-card{ transition:border-color .2s ease, box-shadow .2s ease, color .2s ease, transform .15s ease; }
-  /* Lo elegido: SOLO el icono y el nombre en verde; el contorno sigue gris (lo pidió el usuario) */
-  .pay2 .opt-card.active, .pay2 .opt-card.active:hover{ border-color:var(--p2-line, #E2E5E9) !important; box-shadow:none !important; background:#fff !important; color:#0FA84C !important; transform:none; font-weight:700; }
-  .pay2 .opt-card.active .opt-emoji{ color:#0FA84C !important; }
   #cashHint:empty{ display:none; }
 }
 /* PC: lo elegido SIN fondo verde, solo el contorno (lo pidió el usuario) */
@@ -8361,7 +8360,6 @@ html{ -webkit-text-size-adjust:100%; }
   :where(body:not([data-section="menu"])) .ud-line b small:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:var(--ink-soft,#6B7592); }
   :where(body:not([data-section="menu"])) .hist-more:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:var(--ink-soft,#6B7592); }
   :where(body:not([data-section="menu"])) .btn.ud-ok:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ border-radius:999px; }
-  :where(body:not([data-section="menu"])) .cart-foot:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ box-shadow:0 -10px 14px -14px rgba(22,33,62,.35); }
   :where(body:not([data-section="menu"])) .fb-card:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ background:#F5F7FB; border:1px solid #E6EAF3; border-radius:20px; }
   :where(body:not([data-section="menu"])) .fb-photo:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ box-shadow:0 4px 14px rgba(22,33,62,.18); }
   :where(body:not([data-section="menu"])) .fb-kicker:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *, #vp-mascota, #vp-mascota *)){ color:var(--ink-soft,#6B7592); }
@@ -11835,7 +11833,7 @@ function cartSheetHTML(step){
       <div class="cart-actions">
         ${checkout.floorTableId
           ? `<button class="btn ghost" onclick="VPMesas.park()">${VPMesas.tableIcon} ${checkout.floorOrderId ? 'Guardar cambios' : 'Dejar mesa abierta'}</button>`
-          : `<button class="btn ghost" onclick="parkCurrentSale()" title="Guardar para cobrar después">${icon('pause')} En espera</button>`}
+          : `<button class="btn ghost cjx-hold" onpointerdown="vpHold(this, event, parkCurrentSale)" onclick="vpHoldTap(this, 'Mantén presionado para poner en espera')" oncontextmenu="return false" title="Mantén presionado para guardar y cobrar después"><i class="cjx-fill"></i><span>${icon('pause')} En espera</span></button>`}
         <button class="btn primary block cobrar" onclick="openCartSheet('checkout')">Continuar · ${formatMoney(totals.total)}</button>
       </div>
       ${!checkout.floorOrderId ? '<button class="link-danger" onclick="clearCart()">Vaciar carrito</button>' : ''}
@@ -21017,7 +21015,8 @@ function emxHTML(){
 
 /* ===== Celular: crear / modificar usuario (foto, nombre, cargo, NIP en una fila, permisos; botón que se deja presionado) ===== */
 const EMF_HOLD_MS = 900;
-function emfHold(b, e){
+/* Botón que se deja presionado (0.9 s, barrita que se llena): lo usan crear/modificar usuario y "En espera" */
+function vpHold(b, e, accion){
   if(b._t || (e && e.button > 0)) return;
   b._listo = false;
   const fill = b.querySelector('.cjx-fill');
@@ -21035,8 +21034,15 @@ function emfHold(b, e){
     b._t = null; b._listo = true; quita();
     try{ vibrate(20); }catch(_){}
     if(fill){ fill.style.transition = 'none'; fill.style.transform = 'scaleX(0)'; }
-    if(nuDraft && nuDraft.editId) emfGuardarEdicion(); else saveNewUser();
+    accion();
   }, EMF_HOLD_MS);
+}
+function vpHoldTap(b, msg){
+  if(b._listo){ b._listo = false; return; }
+  toast(msg);
+}
+function emfHold(b, e){
+  vpHold(b, e, () => { if(nuDraft && nuDraft.editId) emfGuardarEdicion(); else saveNewUser(); });
 }
 function emfHoldTap(b){
   if(b._listo){ b._listo = false; return; }
@@ -21077,7 +21083,19 @@ function emfPintar(){
     </div>`,
     foot: `<button type="button" class="btn primary cjx-hold emf-go" onpointerdown="emfHold(this, event)" onclick="emfHoldTap(this)" oncontextmenu="return false"><i class="cjx-fill"></i><span>${edit ? 'Modificar' : 'Crear usuario'}</span></button>`
   });
-  const full = document.getElementById('nuFull'); if(full) full.classList.add('emf-full');
+  emfEntrada();
+}
+/* Entrada de las pantallas de empleado (lista → empleado, Agregar, Editar): como las subsecciones,
+   el fondo blanco de una vez y lo de adentro aparece y sube con los tokens --vp-in-* */
+function emfEntrada(){
+  const full = document.getElementById('nuFull'); if(!full) return;
+  full.classList.add('emf-full', 'on');
+  full.style.transition = 'none';
+  try{ if(prefersLessMotion()) return; }catch(e){}
+  const m = vpMovIn();
+  full.querySelectorAll('.cmf-in, .cmf-foot-in, .cmf-top-t, .cmf-top-r').forEach(el => {
+    try{ el.animate([{ opacity:0, transform:'translateY(' + m.dy + 'px)' }, { opacity:1, transform:'translateY(0)' }], { duration:m.ms, easing:m.ease }); }catch(e){}
+  });
 }
 function emfEditar(id){
   const u = userById(id); if(!u) return;
@@ -21139,7 +21157,7 @@ function emfDetalle(u){
     </div>`,
     foot: `<button type="button" class="btn primary emf-go" onclick="emfEditar('${u.id}')">${icon('edit')} Editar</button>`
   });
-  const full = document.getElementById('nuFull'); if(full) full.classList.add('emf-full');
+  emfEntrada();
 }
 
 /* ---------- Agregar usuario ---------- */
