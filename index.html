@@ -3736,6 +3736,9 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .period-range{ font-size:13px; font-weight:700; color:var(--ink-soft); }
   .period-list .acc-row{ padding-top:12px; padding-bottom:12px; }
   .period-list .acc-sub{ white-space:normal; }
+  /* Periodo elegido: sin verde, solo la etiqueta "Elegido" en gris (lo pidió el usuario) */
+  .period-list .acc-row.picked{ background:transparent !important; }
+  .period-list .tag.ok{ background:#F1F3F5 !important; color:#374151 !important; border-color:transparent !important; }
   .period-dates{ margin-top:14px; }
   .catmgr-color{ width:14px; height:14px; border-radius:50%; display:block; }
   .tool-tile b{ line-height:1.2; }
