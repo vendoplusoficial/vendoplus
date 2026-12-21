@@ -4,7 +4,7 @@
   transparent`; letra gris (`var(--ink-soft/--ink-faint…)`, #6B7280, #9CA3AF…) → `#111827`. Se quedan los bordes de color
   (verde/azul/rojo), los divisores de un solo lado, placeholders y deshabilitados; se salta Tienda digital del cliente,
   gráficas, robot y Leaflet. `<style id="vp-sin-contornos-css">`: casillas de formularios con fondo gris `#F3F4F6`;
-  buscadores, escanear / venta libre (`.tool-btn`), `.btn.white/.ghost` y el usuario de arriba SIN fondo (transparentes, lo pidió el usuario). PC y celular.
+  buscadores, escanear / venta libre (`.tool-btn`), `.btn.white/.ghost`, el usuario de arriba y los iconos de Secciones (`.vp-app-ico`) SIN fondo (transparentes, lo pidió el usuario). PC y celular.
 - **Si el usuario NO lo quiere: borrar esos dos bloques y ya.** Si lo aprueba, conviene pasarlo a las reglas originales.
 
 ## RENGLONES SIN GRIS AL TOCARLOS (21 dic 2026, lo pidió el usuario)
