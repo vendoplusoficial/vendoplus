@@ -7423,6 +7423,10 @@ html.vp-ob-foto .app::after{ display:none !important; }
   .emd-av svg{ width:54px; height:54px; }
   .emd-n{ margin-top:16px; font-size:22px; font-weight:700; color:var(--ink); line-height:1.25; }
   .emd-r{ margin-top:4px; font-size:14.5px; font-weight:500; color:#8A93A6; }
+  .emd-info{ width:100%; margin-top:26px; border-top:1px solid #EEF0F3; text-align:left; }
+  .emd-fila{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 2px; border-bottom:1px solid #EEF0F3; font-size:14.5px; }
+  .emd-fila span{ color:#8A93A6; font-weight:500; }
+  .emd-fila b{ color:var(--ink); font-weight:600; text-align:right; }
 }
 /* Celulares bajitos: todo cabe sin deslizar */
 @media (max-width:699px) and (max-height:760px){
@@ -21223,6 +21227,27 @@ function emfGuardarEdicion(){
   userDoneScreen(u, { title:'Se ha actualizado con éxito tu usuario', linesTitle:'Lo que cambió', lines, back:"openUserDetail('" + u.id + "')" });
 }
 /* Celular: al elegir un usuario, su foto, nombre y cargo; arriba a la derecha sus turnos y abajo "Editar" */
+/* Datos del empleado debajo de su nombre: renglones finos, sin cajas (lo pidió el usuario) */
+function emdInfoHTML(u){
+  const esDueno = u.role === 'owner';
+  const perms = Object.assign(defaultPerms(u.role), u.perms || {});
+  const on = PERMS.filter(p => perms[p.id]).length;
+  const shifts = visibleShifts().filter(x => x.userId === u.id);
+  const ab = shifts.find(x => !x.end);
+  const ult = shifts.slice().sort((a, b) => String(b.start).localeCompare(String(a.start)))[0];
+  let vendido = 0, ventas = 0;
+  shifts.forEach(x => { const t = shiftTotals(x); vendido += t.total || 0; ventas += t.count || 0; });
+  const filas = [
+    ['NIP', u.pin ? 'Tiene NIP' : 'Sin NIP'],
+    ['Permisos', esDueno ? 'Todos' : on + ' de ' + PERMS.length],
+    ['Estado', ab ? 'Trabajando ahora' : 'Fuera de turno'],
+    ['Último turno', ult ? formatDateShort(ult.start) + ' · ' + shiftClock(ult.start) : 'Aún no entra'],
+    ['Turnos', String(shifts.length)],
+    ['Ha vendido', formatMoney(vendido) + ' · ' + ventas + ' venta' + (ventas === 1 ? '' : 's')],
+    ['Desde', u.createdAt ? formatDateShort(u.createdAt) : '—']
+  ];
+  return `<div class="emd-info">${filas.map(([k, v]) => `<div class="emd-fila"><span>${k}</span><b>${escapeHtml(v)}</b></div>`).join('')}</div>`;
+}
 function emfDetalle(u){
   const me = activeUser();
   const esYo = !!me && me.id === u.id;
@@ -21236,7 +21261,7 @@ function emfDetalle(u){
       ${emxAv(u, 'emd-av')}
       <b class="emd-n">${escapeHtml(u.name)}</b>
       <span class="emd-r">${roleOf(u.role).name}</span>
-    </div>`,
+    </div>${emdInfoHTML(u)}`,
     foot: `<button type="button" class="btn primary emf-go" onclick="emfEditar('${u.id}')">${icon('edit')} Editar</button>`
   });
   emfEntrada();

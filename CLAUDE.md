@@ -1,3 +1,7 @@
+## EMPLEADO: TODA SU INFORMACIÓN (21 dic 2026, lo pidió el usuario)
+- `emfDetalle` (celular) debajo de foto, nombre y cargo lleva `emdInfoHTML(u)`: renglones finos `.emd-fila` (NIP, Permisos
+  N de 10 o "Todos", Estado trabajando / fuera de turno, Último turno, Turnos, Ha vendido, Desde). Sin cajas ni iconos.
+
 ## EMPLEADOS DE LADO + TURNOS DENTRO + SECCIONES SIN MOVER LOS ICONOS (21 dic 2026, lo pidió el usuario)
 - Dentro de un empleado (detalle → Editar → Permisos, y Turnos) lo de adentro entra **DE LADO** como Seleccionar /
   Confirmar productos (`emfDir`: 1 adelante, -1 regresar; `emfEntrada`). Desde la lista sigue entrando de abajo.
