@@ -7343,6 +7343,74 @@ html.vp-ob-foto .app::after{ display:none !important; }
 /* ---- Perfil (renderProfile): tarjeta de arriba con la foto y "Editar perfil", y "Tus datos" ---- */
 .usr-sec{ max-width:620px; margin:4px auto 0; }
 .usr-sec .sheet-text{ margin-top:0; }
+/* Celular: Empleados (lista, nuevo / editar usuario y su detalle) */
+@media (max-width:699px){
+  .emx{ display:flex; flex-direction:column; min-height:calc(100dvh / var(--z,1) - var(--topbar-h,56px) - var(--nav-h,80px) - 24px); }
+  .emx-lista{ flex:1 0 auto; }
+  .emx-row{ display:flex; align-items:center; gap:14px; width:100%; padding:12px 2px; background:none; border:0; border-bottom:1px solid #EEF0F3; border-radius:0;
+    text-align:left; font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .emx-row:disabled{ opacity:1; cursor:default; }
+  .emx-av{ width:46px; height:46px; border-radius:50%; background:#F1F3F5; color:#16213E; display:flex; align-items:center; justify-content:center; overflow:hidden; flex:none; }
+  .emx-av img{ width:100%; height:100%; object-fit:cover; }
+  .emx-av svg{ width:24px; height:24px; }
+  .emx-t{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .emx-t b{ font-size:15.5px; font-weight:600; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .emx-t small{ font-size:13px; font-weight:500; color:#8A93A6; }
+  .emx-chev{ display:flex; color:#B6BCC8; }
+  .emx-chev svg{ width:18px; height:18px; }
+  .emx-pie{ position:sticky; bottom:calc(var(--nav-h,80px) + 4px); display:flex; justify-content:center; margin-top:auto; padding:16px 0 6px; pointer-events:none; }
+  .emx-add{ pointer-events:auto; width:auto; min-width:210px; height:48px; padding:0 28px; border-radius:999px; box-shadow:none; }
+  .emx-add svg{ width:18px; height:18px; }
+
+  .cmf.emf-full{ background:#fff; }
+  .cmf.emf-full .cmf-foot{ border-top:0; }
+  .cmf.emf-full .cmf-in{ padding-top:22px; }
+  .cmf-top-in:has(.cmf-top-r) > .cmf-top-t{ padding:0 100px; }
+  .cmf-top-r{ position:absolute; right:-6px; top:50%; transform:translateY(-50%); }
+  .emf-turnos{ border:0; background:none; font:inherit; font-size:14.5px; font-weight:600; color:#16213E; padding:10px 6px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .cmf.emf-full .cmf-foot-in .emf-go{ flex:1; height:52px; border-radius:999px; font-size:16px; box-shadow:none; }
+  .cmf.emf-full .cmf-foot-in .emf-go svg{ width:18px; height:18px; }
+  .emf-go.cjx-hold:active{ transform:none !important; }
+  .emf{ display:flex; flex-direction:column; position:relative; }
+  .emf-foto{ align-self:center; width:96px; height:96px; padding:0; border-radius:50%; border:0; background:#F1F3F5; color:#16213E; display:flex; align-items:center; justify-content:center;
+    overflow:hidden; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .emf-foto img{ width:100%; height:100%; object-fit:cover; }
+  .emf-foto svg{ width:44px; height:44px; }
+  .emf-foto-mas{ position:absolute; top:66px; left:calc(50% + 20px); width:32px; height:32px; border-radius:50%; background:#fff; border:1px solid #E2E5E9; color:#16213E;
+    display:flex; align-items:center; justify-content:center; pointer-events:none; }
+  .emf-foto-mas svg{ width:16px; height:16px; }
+  .emf-l{ display:block; font-size:13px; font-weight:600; color:#6B7280; margin:16px 2px 6px; }
+  .emf > .emf-l:first-of-type{ margin-top:22px; }
+  .emf .uf-pick{ min-height:50px; }
+  .emf-fijo{ display:flex; align-items:center; color:var(--ink); font-weight:600; }
+  .emf-h{ font-size:12.5px; color:#8A93A6; margin:6px 2px 0; }
+  .emf-perm{ display:flex; align-items:center; gap:10px; width:100%; margin-top:18px; padding:14px 2px; background:none; border:0; border-top:1px solid #EEF0F3; border-bottom:1px solid #EEF0F3;
+    border-radius:0; font:inherit; color:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .emf-perm > span{ flex:1; display:flex; flex-direction:column; gap:2px; }
+  .emf-perm b{ font-size:15px; font-weight:600; color:var(--ink); }
+  .emf-perm small{ font-size:13px; color:#8A93A6; }
+  .emf-perm > svg{ width:18px; height:18px; color:#B6BCC8; }
+  .emf-del{ align-self:center; margin-top:14px; padding:10px 14px; background:none; border:0; font:inherit; font-size:14px; font-weight:600; color:#D93025; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .emd{ display:flex; flex-direction:column; align-items:center; text-align:center; padding-top:30px; }
+  .emd-av{ width:116px; height:116px; border-radius:50%; background:#F1F3F5; color:#16213E; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .emd-av img{ width:100%; height:100%; object-fit:cover; }
+  .emd-av svg{ width:54px; height:54px; }
+  .emd-n{ margin-top:16px; font-size:22px; font-weight:700; color:var(--ink); line-height:1.25; }
+  .emd-r{ margin-top:4px; font-size:14.5px; font-weight:500; color:#8A93A6; }
+}
+/* Celulares bajitos: todo cabe sin deslizar */
+@media (max-width:699px) and (max-height:760px){
+  .cmf.emf-full .cmf-in{ padding-top:12px; padding-bottom:12px; }
+  .emf-foto{ width:78px; height:78px; }
+  .emf-foto svg{ width:36px; height:36px; }
+  .emf-foto-mas{ top:52px; left:calc(50% + 14px); width:28px; height:28px; }
+  .emf-l{ margin:10px 2px 5px; }
+  .emf > .emf-l:first-of-type{ margin-top:14px; }
+  .emf .uf-box{ height:44px; }
+  .emf .uf-pick{ min-height:46px; padding-top:5px; padding-bottom:5px; }
+  .emf-perm{ margin-top:12px; padding:10px 2px; }
+  .emf-del{ margin-top:6px; padding:8px 14px; }
+}
 .vpp{ display:flex; flex-direction:column; gap:16px; max-width:620px; margin:4px auto 0; }
 .vpp-hero{ position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; overflow:hidden;
   background:#fff; border:1px solid #EEF0F3; border-radius:22px; padding:34px 22px 24px; box-shadow:none; }
@@ -8940,7 +9008,7 @@ html body svg .ill-mas-x{ stroke:#fff !important; }
     <button class="navbtn nav-pc nav-2l st-nav" data-view="apps" data-icon="truck" onclick="if(window.VPApps) VPApps.abrir()"><span class="navicon"></span><span>Apps de delivery</span></button>
     <button class="navbtn nav-pc nav-dueno" data-view="promos" data-icon="tag" onclick="goTo('promos')"><span class="navicon"></span><span>Promociones</span></button>
     <button class="navbtn nav-pc nav-dueno" data-view="horario" data-icon="clock" onclick="openBusinessHours()"><span class="navicon"></span><span>Horario del negocio</span></button>
-    <button class="navbtn nav-pc" data-view="usuarios" data-icon="team" onclick="openUsersSheet()"><span class="navicon"></span><span>Usuarios</span></button>
+    <button class="navbtn nav-pc" data-view="usuarios" data-icon="team" onclick="openUsersSheet()"><span class="navicon"></span><span>Empleados</span></button>
     <button class="navbtn" data-view="account" data-icon="gear" onclick="goTo('account')"><span class="navicon"></span><span>Ajustes</span></button>
   </nav>
 
@@ -10385,7 +10453,7 @@ function render(){
    coincidan; Nueva venta se llama así (el menú dice "Ventas"). */
 const VP_TOPNAMES = { sale:'Nueva venta', products:'Inventario', menu:'Tienda digital', cash:'Caja',
   history:'Historial', stats:'Graficas', customers:'Clientes', comandas:'Comandas',
-  stripefin:'Stripe', apps:'Apps de delivery', account:'Ajustes', profile:'Perfil', promos:'Promociones', horario:'Horario del negocio', usuarios:'Usuarios' };
+  stripefin:'Stripe', apps:'Apps de delivery', account:'Ajustes', profile:'Perfil', promos:'Promociones', horario:'Horario del negocio', usuarios:'Empleados' };
 function vpTopName(){
   const el = document.querySelector('.vp-topname'); if(!el) return;
   let t = VP_TOPNAMES[currentView];
@@ -20843,6 +20911,7 @@ function openUsersSheet(){
 }
 function renderUsuarios(){
   if(typeof userEditSnap !== 'undefined') userEditSnap = null;
+  if(vpPadCel()) return emxHTML();
   const me = activeUser();
   const list = DB.getUsers();
   const multi = multiUser();
@@ -20910,6 +20979,163 @@ function renderUsuarios(){
   </div>`;
 }
 EXTRA_VIEWS.usuarios = renderUsuarios;
+
+/* ===== Celular: Empleados (lista con foto en círculo y "Agregar usuario" pegado abajo) ===== */
+function emxAv(u, cls){
+  const f = userPhoto(u);
+  return `<span class="${cls || 'emx-av'}">${f ? `<img src="${f}" alt="">` : icon('person')}</span>`;
+}
+function emxHTML(){
+  const me = activeUser();
+  const soyDueno = isOwner();
+  const list = (soyDueno || can('verTodasVentas')) ? DB.getUsers() : (me ? [me] : []);
+  const filas = list.map(u => {
+    const esYo = me && u.id === me.id;
+    const ok = soyDueno || esYo;
+    return `<button type="button" class="emx-row" ${ok ? `onclick="openUserDetail('${u.id}')"` : 'disabled'}>
+      ${emxAv(u)}
+      <span class="emx-t"><b>${escapeHtml(u.name)}</b><small>${roleOf(u.role).name}${esYo ? ' · Tú' : ''}${u.pin ? '' : ' · sin NIP'}</small></span>
+      ${ok ? `<span class="emx-chev">${icon('chevronRight')}</span>` : ''}
+    </button>`;
+  }).join('');
+  return `<div class="emx">
+    <div class="emx-lista">${filas}
+      ${multiUser() ? `<button type="button" class="emx-row emx-cambiar" onclick="switchUser()">
+        <span class="emx-av">${icon('swap')}</span>
+        <span class="emx-t"><b>Cambiar de usuario</b><small>Cierra tu turno y vuelve a la selección</small></span>
+        <span class="emx-chev">${icon('chevronRight')}</span>
+      </button>` : ''}
+    </div>
+    ${soyDueno ? `<div class="emx-pie"><button type="button" class="btn primary emx-add" onclick="${usersLimitReached() ? "VPPremium.abrir('usuarios')" : 'startAddUser()'}">${icon('plus')} Agregar usuario</button></div>` : ''}
+  </div>`;
+}
+
+/* ===== Celular: crear / modificar usuario (foto, nombre, cargo, NIP en una fila, permisos; botón que se deja presionado) ===== */
+const EMF_HOLD_MS = 900;
+function emfHold(b, e){
+  if(b._t || (e && e.button > 0)) return;
+  b._listo = false;
+  const fill = b.querySelector('.cjx-fill');
+  try{ if(e && e.pointerId != null) b.setPointerCapture(e.pointerId); }catch(_){}
+  if(fill){ fill.style.transition = 'none'; fill.style.transform = 'scaleX(0)'; void fill.offsetWidth; fill.style.transition = `transform ${EMF_HOLD_MS}ms linear`; fill.style.transform = 'scaleX(1)'; }
+  const quita = () => { ['pointerup', 'pointercancel'].forEach(n => b.removeEventListener(n, suelta)); };
+  const suelta = () => {
+    quita();
+    if(!b._t) return;
+    clearTimeout(b._t); b._t = null;
+    if(fill){ fill.style.transition = 'transform .18s ease-out'; fill.style.transform = 'scaleX(0)'; }
+  };
+  ['pointerup', 'pointercancel'].forEach(n => b.addEventListener(n, suelta));
+  b._t = setTimeout(() => {
+    b._t = null; b._listo = true; quita();
+    try{ vibrate(20); }catch(_){}
+    if(fill){ fill.style.transition = 'none'; fill.style.transform = 'scaleX(0)'; }
+    if(nuDraft && nuDraft.editId) emfGuardarEdicion(); else saveNewUser();
+  }, EMF_HOLD_MS);
+}
+function emfHoldTap(b){
+  if(b._listo){ b._listo = false; return; }
+  toast(nuDraft && nuDraft.editId ? 'Mantén presionado para modificar' : 'Mantén presionado para crear el usuario');
+}
+function emfPintar(){
+  const d = nuDraft; if(!d) return;
+  const edit = !!d.editId;
+  const u = edit ? userById(d.editId) : null;
+  const esDueno = !!(u && u.role === 'dueno');
+  const dueno = isOwner();
+  const on = PERMS.filter(p => d.perms[p.id]).length;
+  nuPantalla = 'form';
+  nuFullPaint({
+    back: edit ? `openUserDetail('${d.editId}')` : 'nuCancelar()',
+    title: edit ? 'Editar usuario' : 'Nuevo usuario',
+    sub: '',
+    body: `<div class="emf">
+      <button type="button" class="emf-foto ${d.foto ? 'has-image' : ''}" id="userPhotoBox" onclick="document.getElementById('userPhotoInput').click()" aria-label="Foto">
+        ${d.foto ? `<img src="${d.foto}" alt="">` : icon('person')}
+      </button>
+      <span class="emf-foto-mas" aria-hidden="true">${icon('camera')}</span>
+      <input id="userPhotoInput" type="file" accept="image/*" style="display:none" onchange="onUserPhotoSelected(this)">
+      ${dueno ? `<label class="emf-l" for="nuName">Nombre</label>
+      <input id="nuName" class="uf-box" type="text" maxlength="40" autocomplete="off" placeholder="Nombre" value="${escapeHtml(d.name)}" oninput="nuDraft.name=this.value">
+      <span class="emf-l">Cargo</span>
+      ${esDueno ? `<div class="uf-box emf-fijo">Dueño</div>` : ufSelHTML('nuRole', '', '', 'Cargo', UF_ROLES(), d.role, 'nuSetRole')}` : ''}
+      <span class="emf-l">${edit ? 'NIP nuevo' : 'NIP de 4 dígitos'}</span>
+      <div class="uf-pins">
+        <input id="nuPin1" class="uf-box pin" type="tel" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off" value="${escapeHtml(d.pin1)}" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,4); nuDraft.pin1=this.value" aria-label="NIP">
+        <input id="nuPin2" class="uf-box pin" type="tel" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off" value="${escapeHtml(d.pin2)}" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,4); nuDraft.pin2=this.value" aria-label="Repite el NIP">
+      </div>
+      ${edit ? `<span class="emf-h">Déjalo vacío para no cambiarlo.</span>` : ''}
+      ${dueno && !esDueno ? `<button type="button" class="emf-perm" onclick="nuAbrirPermisos()">
+        <span><b>Permisos</b><small data-perm-n>${on} de ${PERMS.length} permisos activados</small></span>${icon('chevronRight')}
+      </button>` : ''}
+      ${edit && dueno && !esDueno ? `<button type="button" class="emf-del" onclick="usdIr(() => confirmDeleteUser('${d.editId}'))">Eliminar usuario</button>` : ''}
+    </div>`,
+    foot: `<button type="button" class="btn primary cjx-hold emf-go" onpointerdown="emfHold(this, event)" onclick="emfHoldTap(this)" oncontextmenu="return false"><i class="cjx-fill"></i><span>${edit ? 'Modificar' : 'Crear usuario'}</span></button>`
+  });
+  const full = document.getElementById('nuFull'); if(full) full.classList.add('emf-full');
+}
+function emfEditar(id){
+  const u = userById(id); if(!u) return;
+  const me = activeUser();
+  if(!isOwner() && !(me && me.id === u.id)){ requireOwner('Solo el Dueño puede modificar usuarios'); return; }
+  userEditSnap = userSnap(u);
+  nuDraft = { editId:u.id, name:u.name, role:u.role, pin1:'', pin2:'', perms:Object.assign(defaultPerms(u.role), u.perms || {}), permsTocados:false, foto:userPhoto(u) };
+  emfPintar();
+}
+function emfGuardarEdicion(){
+  const d = nuDraft; if(!d || !d.editId) return;
+  const list = DB.getUsers();
+  const u = list.find(x => x.id === d.editId); if(!u) return;
+  const me = activeUser();
+  const dueno = isOwner();
+  if(!dueno && !(me && me.id === u.id)){ requireOwner('Solo el Dueño puede modificar usuarios'); return; }
+  const name = (d.name || '').trim();
+  const a = String(d.pin1 || ''), b = String(d.pin2 || '');
+  if(dueno && name.length < 2){ toast('Escribe el nombre'); return; }
+  if(a || b){
+    if(a.length !== 4){ toast('El NIP debe tener 4 dígitos'); return; }
+    if(a !== b){ toast('Los dos NIP no son iguales'); return; }
+  }
+  const lines = [];
+  if(dueno && name !== u.name){ lines.push({ label:'Nombre', value:escapeHtml(u.name) + ' → ' + escapeHtml(name) }); u.name = name; }
+  if(dueno && u.role !== 'dueno'){
+    const rol = d.role === 'admin' ? 'admin' : 'empleado';
+    const antes = Object.assign(defaultPerms(u.role), u.perms || {});
+    if(rol !== u.role){ lines.push({ label:'Cargo', value:roleOf(u.role).name + ' → ' + roleOf(rol).name }); u.role = rol; }
+    const ahora = d.permsTocados ? Object.assign(defaultPerms(rol), d.perms) : (lines.some(l => l.label === 'Cargo') ? defaultPerms(rol) : antes);
+    PERMS.forEach(pm => { if(!!antes[pm.id] !== !!ahora[pm.id]) lines.push({ label: ahora[pm.id] ? 'Permiso activado' : 'Permiso quitado', value: pm.label }); });
+    u.perms = ahora;
+  }
+  if((u.photo || userPhoto(u) || null) !== (d.foto || null)){ lines.push({ label:'Foto', value: d.foto ? 'Foto nueva' : 'Se quitó la foto' }); u.photo = d.foto || null; }
+  if(a){ lines.push({ label:'NIP', value:'NIP nuevo de 4 dígitos' }); u.pin = a; }
+  DB.saveUsers(list);
+  if(u.role === 'dueno'){ const acc = currentUser(); if(acc) updateUser({ name:u.name, photo:u.photo || null }); }
+  nuDraft = null; userEditSnap = null; userFormPhoto = null;
+  nuFullClose();
+  paintChrome();
+  render();
+  if(!lines.length){ toast('No hubo cambios'); openUserDetail(u.id); return; }
+  userDoneScreen(u, { title:'Se ha actualizado con éxito tu usuario', linesTitle:'Lo que cambió', lines, back:"openUserDetail('" + u.id + "')" });
+}
+/* Celular: al elegir un usuario, su foto, nombre y cargo; arriba a la derecha sus turnos y abajo "Editar" */
+function emfDetalle(u){
+  const me = activeUser();
+  const esYo = !!me && me.id === u.id;
+  nuPantalla = 'usd';
+  nuFullPaint({
+    back: 'usdCerrar()',
+    title: esYo ? 'Mi usuario' : 'Empleado',
+    sub: '',
+    right: `<button type="button" class="emf-turnos" onclick="usdIr(() => openShiftsSheet('${u.id}'))">${esYo ? 'Mis turnos' : 'Turnos'}</button>`,
+    body: `<div class="emd">
+      ${emxAv(u, 'emd-av')}
+      <b class="emd-n">${escapeHtml(u.name)}</b>
+      <span class="emd-r">${roleOf(u.role).name}</span>
+    </div>`,
+    foot: `<button type="button" class="btn primary emf-go" onclick="emfEditar('${u.id}')">${icon('edit')} Editar</button>`
+  });
+  const full = document.getElementById('nuFull'); if(full) full.classList.add('emf-full');
+}
 
 /* ---------- Agregar usuario ---------- */
 /* Agregar usuarios (empleados) es SOLO de Premium. En el plan Básico no se
@@ -20984,10 +21210,12 @@ function nuFullPaint(parts){
     document.body.classList.add('cmf-abierta');
   }
   el.setAttribute('aria-label', parts.title);
+  el.classList.remove('emf-full');
   el.innerHTML = `
     <header class="cmf-top"><div class="cmf-top-in">
       <button type="button" class="cm-back" onclick="${parts.back}" aria-label="Regresar">${icon('chevronLeft')}</button>
-      <div class="cmf-top-t"><h1>${parts.title}</h1><p>${parts.sub}</p></div>
+      <div class="cmf-top-t"><h1>${parts.title}</h1>${parts.sub ? `<p>${parts.sub}</p>` : ''}</div>
+      ${parts.right ? `<div class="cmf-top-r">${parts.right}</div>` : ''}
     </div></header>
     <div class="cmf-scroll"><div class="cmf-in">${parts.body}</div></div>
     <footer class="cmf-foot"><div class="cmf-foot-in">${parts.foot}</div></footer>`;
@@ -21008,10 +21236,12 @@ document.addEventListener('keydown', e => {
   else nuCancelar();
 });
 function openUserForm(seguir){
+  if(seguir === true && nuDraft && nuDraft.editId && vpPadCel()){ emfPintar(); return; }
   if(!requireOwner('Solo el Dueño puede agregar usuarios')) return;
   if(usersLimitReached()){ offerMoreUsers(); return; }
-  if(seguir !== true || !nuDraft) nuDraft = { name:'', area:'', role:'empleado', pin1:'', pin2:'', perms:defaultPerms('empleado'), permsTocados:false };
+  if(seguir !== true || !nuDraft || nuDraft.editId){ nuDraft = { name:'', area:'', role:'empleado', pin1:'', pin2:'', perms:defaultPerms('empleado'), permsTocados:false, foto:null }; userFormPhoto = null; }
   try{ closeModal(); }catch(e){}
+  if(vpPadCel()){ emfPintar(); return; }
   const d = nuDraft;
   /* Área solo si las comandas están activadas */
   const conAreas = false;
@@ -21162,10 +21392,11 @@ function saveNewUser(){
     country: (currentUser() || {}).country || 'MX',
     perms: (d.area === 'mesero' || d.area === 'cocina') ? defaultPerms('empleado') : Object.assign(defaultPerms(role), d.perms || {}),
     area: d.area || undefined,
+    photo: d.foto || null,
     createdAt: new Date().toISOString()
   });
   DB.saveUsers(list);
-  nuDraft = null;
+  nuDraft = null; userFormPhoto = null;
   nuFullClose();
 
   // El Dueño que estaba usando Mesa sigue siendo el usuario activo.
@@ -21232,6 +21463,7 @@ function openUserDetail(id){
   if(!u) return;
   const me = activeUser();
   try{ closeModal(); }catch(e){}
+  if(vpPadCel() && (isOwner() || (me && me.id === u.id))){ nuDraft = null; emfDetalle(u); return; }
   if(!isOwner()){
     /* Cada quien ve solo su propio usuario */
     if(!me || me.id !== u.id){ requireOwner('Solo el Dueño puede ver otros usuarios'); return; }
@@ -21447,6 +21679,7 @@ function onUserPhotoSelected(input){
       ctx.fillRect(0,0,size,size);
       ctx.drawImage(img, (size-w)/2, (size-h)/2, w, h);
       userFormPhoto = canvas.toDataURL('image/jpeg', 0.85);
+      if(nuDraft && document.querySelector('#nuFull .emf')) nuDraft.foto = userFormPhoto;
       const box = document.getElementById('userPhotoBox');
       if(box){
         box.classList.add('has-image');

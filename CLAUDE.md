@@ -1,3 +1,15 @@
+## CELULAR: EMPLEADOS (21 dic 2026, lo pidió el usuario; PC igual)
+- La sección `usuarios` se llama **"Empleados"** (botón de Secciones y `VP_TOPNAMES`, también en PC).
+- Celular (`emxHTML`): sin el texto "funciona con un solo usuario", renglones con la foto o el monito en CÍRCULO (`.emx-av`)
+  y **"Agregar usuario" pegado abajo** (`.emx-pie` sticky arriba de `#vpCelNav`, pastilla de 999px, no a lo ancho).
+- **Nuevo / Editar usuario** (`emfPintar`, `#nuFull.emf-full`, fondo blanco sin cajas grises): foto en círculo (se toca
+  para elegirla, `nuDraft.foto`), Nombre, Cargo, **NIP en una fila** (dos casillas), Permisos (renglón → `nuAbrirPermisos`)
+  y abajo **"Crear usuario" / "Modificar" que se deja presionado** (`emfHold`, 0.9 s, misma barrita que Cerrar caja).
+  Sin Cancelar (está el "<"). Editar: NIP vacío = no se cambia; "Eliminar usuario" en rojo, chico. Cabe sin deslizar
+  (probado 360×640, 375×667, 390×844; en ≤760px de alto se compacta).
+- **Al tocar un empleado** (`emfDetalle`): foto grande, nombre y cargo; arriba a la derecha **"Mis turnos" / "Turnos"**
+  (`nuFullPaint` acepta `right`) y abajo **Editar** (`emfEditar`). `emfGuardarEdicion` guarda y enseña lo que cambió.
+
 ## CELULAR: DETALLE DE VENTA CON ICONOS ARRIBA (20 dic 2026, lo pidió el usuario)
 - `openSaleDetail` en celular (≤699px) arma su propia hoja (`tk-fija`): arriba "<", el título en medio y a la derecha
   SOLO los iconos **Imprimir** (`printTicket`) y **Compartir** (`sendTicketWhatsApp`: menú de compartir con la imagen del
