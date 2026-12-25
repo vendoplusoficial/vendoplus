@@ -62,6 +62,7 @@ const FLUIDA = bez(.7, 0, .16, 1);
 const FORMA = {
   lleno:  () => [0, 0, 0, H * 1.02, H * 1.02, H * 1.02],
   curva:  () => [0, 0, 0, H * .251, H * .415, H * .0975],     /* la curva de la captura */
+  tecla:  () => [0, 0, 0, H * .232, H * .385, H * .15],       /* con el teclado abierto: se recoge y queda más plana */
   abajo:  () => [H * 1.02, H * 1.02, H * 1.02, H * 1.3, H * 1.3, H * 1.3]
 };
 let puntos = [0, 0, 0, 9999, 9999, 9999], vueltaManto = 0;
@@ -69,7 +70,7 @@ function pintaManto(){
   const [a, b, c, d, e, f] = puntos.map(n => +n.toFixed(2));
   manto.setAttribute('d', `M0 ${a}Q${W * .5} ${b} ${W} ${c}L${W} ${f}Q${W * .533} ${e} 0 ${d}Z`);
 }
-function mover(meta, dur, retrasos){
+function mover(meta, dur, retrasos, curva = FLUIDA){
   const ini = puntos.slice(), mia = ++vueltaManto, t0 = performance.now();
   if(calma){ puntos = meta; pintaManto(); return Promise.resolve(); }
   const total = dur + Math.max(...retrasos);
@@ -77,7 +78,7 @@ function mover(meta, dur, retrasos){
     const paso = ahora => {
       if(mia !== vueltaManto) return fin();
       const t = ahora - t0;
-      puntos = ini.map((p, i) => p + (meta[i] - p) * FLUIDA((t - retrasos[i]) / dur));
+      puntos = ini.map((p, i) => p + (meta[i] - p) * curva((t - retrasos[i]) / dur));
       pintaManto();
       if(t < total) requestAnimationFrame(paso); else fin();
     };
@@ -86,6 +87,14 @@ function mover(meta, dur, retrasos){
 }
 const subirNegro  = () => mover(FORMA.curva(), 1050, [0, 0, 0, 70, 150, 0]);
 const cubrir      = () => mover(FORMA.lleno(), 760, [0, 0, 0, 40, 0, 110]);
+/* Lo negro también se mueve al abrir y cerrar el teclado, al mismo paso que la pantalla (.56 s en duet.css) */
+const PASO = bez(.4, 0, .1, 1);
+let recogido = false, cubriendo = false;
+function recoger(si){
+  if(si === recogido) return;
+  recogido = si;
+  if(!cubriendo) mover(si ? FORMA.tecla() : FORMA.curva(), 560, si ? [0, 0, 0, 0, 90, 40] : [0, 0, 0, 40, 130, 0], PASO);
+}
 const bajarNegro  = () => mover(FORMA.abajo(), 900, [70, 130, 0, 0, 0, 0]);
 
 /* Todo entra desde la izquierda y se va hacia la derecha */
@@ -186,6 +195,7 @@ async function ir(n){
 }
 /* El negro sube, queda la curva y todo aparece desde la izquierda */
 async function abrirAcceso(n, error){
+  cubriendo = recogido = false;
   preparar(n); vista = n;
   $$('.vista').forEach(f => f.hidden = f !== formulario(n));
   $('#sub').textContent = formulario(n).dataset.sub;
@@ -198,6 +208,7 @@ async function abrirAcceso(n, error){
 }
 /* El negro lo cubre todo y se va hacia abajo dejando ver la pantalla nueva */
 async function abrirFin(usuario, aviso){
+  cubriendo = true;                                            /* cerrar el teclado ya no debe mover lo negro */
   if(document.activeElement) document.activeElement.blur();
   if(!$('#acceso').hidden){
     irse($$('#marca > *'), 30).then(as => { marca.hidden = true; as.forEach(a => a.cancel()); });
@@ -414,21 +425,32 @@ function conTeclado(i = casilla()){
    visualViewport no las descuenta: lo que quede ahí abajo no se ve. */
 const IPHONE = CSS.supports('-webkit-touch-callout', 'none') || /iPhone|iPod/.test(navigator.userAgent);
 const FLOTA = !IPHONE ? 0 : +((/Version\/(\d+)/.exec(navigator.userAgent) || [])[1] || 0) >= 26 ? 100 : 50;
-let parte = .62, yaViene = 0;      /* qué parte de la pantalla deja libre el teclado / "ya se va a abrir" */
+let parte = +lee('duet_tec') || (IPHONE ? .657 : .62), yaViene = 0, fijo = null;      /* qué parte de la pantalla deja libre el teclado / "ya se va a abrir" */
 const libre = () => (altoVisto - visto() > 110 ? visto() : altoVisto * parte) - FLOTA;
+/* Lo que sube la pantalla (con animación) */
 function correr(px){
   if(Math.abs(px - corrido) < 1) return;
   corrido = px; app.style.transform = px ? `translateY(${-px}px)` : '';
 }
+/* Lo que el celular la mueve por su cuenta: se le quita AL INSTANTE (sin animación), si no tiembla */
+let quitado = 0;
+function enderezar(){
+  if(scrollY) scrollTo(0, 0);
+  if(vv && vv.scale > 1.01) return;
+  const mio = new DOMMatrix(getComputedStyle(app).transform).m42;
+  const n = Math.round((vv ? vv.offsetTop : 0) - (app.getBoundingClientRect().top - mio - quitado));
+  if(n !== quitado){ quitado = n; app.style.translate = n ? `0 ${n}px` : ''; }
+}
 function camara(i = casilla()){
   const html = document.documentElement;
   if(!conTeclado(i)){
-    if(html.classList.contains('tecla')){ html.classList.remove('tecla'); }
-    if(scrollY) scrollTo(0, 0);
-    correr(0); return;
+    if(html.classList.contains('tecla')){
+      html.classList.remove('tecla');
+      try{ localStorage.setItem('duet_tec', parte.toFixed(3)); }catch(e){}      /* la próxima vez ya sabe cuánto mide el teclado */
+    }
+    fijo = null; recoger(false); correr(0); enderezar(); return;
   }
   html.classList.add('tecla');
-  if(scrollY) scrollTo(0, 0);
   /* Posiciones SIN lo que ya está corrido (la animación puede ir a la mitad) */
   const base = app.getBoundingClientRect().top;
   const f = i.form, hueco = libre(), aire = 14, cajas = $$('.campo,.codigo', f).filter(c => c.offsetParent);
@@ -444,9 +466,15 @@ function camara(i = casilla()){
   if(!IPHONE && fin + aire > hueco) y = fin + aire - hueco;    /* Android: que quepa hasta el botón… */
   if(arriba - aire < y) y = Math.max(0, arriba - aire);        /* …sin esconder la casilla */
   if(abajo + aire > y + hueco) y = abajo + aire - hueco;       /* iPhone: solo lo justo para ver las casillas (el usuario lo pidió poquito) */
-  /* dónde está la página sin nuestro movimiento: el celular a veces ya la movió solo */
-  const mio = new DOMMatrix(getComputedStyle(app).transform).m42;
-  correr(Math.round(base - mio - (vv ? vv.offsetTop : 0) + y));
+  y = Math.round(y);
+  /* Ya abierto se queda QUIETA (el teclado de la contraseña mide un poco distinto y la hacía temblar): solo se
+     vuelve a mover si la casilla donde escribes no se ve. */
+  if(fijo && fijo.f === f && Math.abs(y - fijo.y) < 60){
+    const c = i.closest('.campo,.codigo'), [a, b] = pone(c, c);
+    if(y <= fijo.y + 14 || (fijo.medido && IPHONE && a >= fijo.y && b + 4 <= fijo.y + hueco)) y = fijo.y;
+  }
+  fijo = { f, y, medido:altoVisto - visto() > 110 };           /* medido: el teclado ya abrió de verdad */
+  recoger(true); correr(y); enderezar();
 }
 const camaraYa = () => { cancelAnimationFrame(tCam); tCam = requestAnimationFrame(() => camara()); };
 /* Unos celulares avisan el teclado antes, otros después: se revisa varias veces */
@@ -465,13 +493,17 @@ app.addEventListener('touchend', e => {
   yaViene = performance.now() + 900;
   camara(i);
   const final = app.style.transform;
+  /* Solo durante el foco (no se alcanza a pintar) la casilla queda a media pantalla: así Safari no la empuja */
+  const r = i.getBoundingClientRect(), medio = (vv ? vv.offsetTop : 0) + libre() * .5;
+  app.style.transform = `translateY(${Math.round(medio - r.bottom - corrido)}px)`;
   i.focus({ preventScroll:true });
   app.style.transform = antes; app.getBoundingClientRect();
   app.style.transition = ''; app.style.transform = final;
 }, { passive:false });
 document.addEventListener('focusin', camaraLuego);
 document.addEventListener('focusout', camaraLuego);
-if(vv){ vv.addEventListener('resize', camaraYa); vv.addEventListener('scroll', camaraYa); }
+/* enderezar va EN el aviso, no un cuadro después: si no, se alcanza a ver el brinco */
+if(vv) for(const ev of ['resize', 'scroll']) vv.addEventListener(ev, () => { enderezar(); camaraYa(); });
 document.addEventListener('touchmove', e => {
   if(e.cancelable) e.preventDefault();                         /* ni deslizar, ni jalar para recargar, en ningún momento */
 }, { passive:false });
@@ -489,7 +521,7 @@ if(PRUEBA){
     const n = [Math.round(visto()), Math.round(vv ? vv.offsetTop : 0), Math.round(scrollY), Math.round(app.getBoundingClientRect().top), Math.round(corrido), (casilla() || {}).id || '-'].join(' ');
     if(n !== antes){ antes = n; filas.push(((performance.now() - t0) / 1000).toFixed(2) + ' ' + n); if(filas.length > 14) filas.shift(); }
     d.style.top = (vv ? vv.offsetTop : 0) + 'px';
-    d.textContent = 'v6 ' + innerWidth + 'x' + innerHeight + ' H' + Math.round(H) + ' tapa' + FLOTA + ' max' + Math.round(altoVisto) +
+    d.textContent = 'v7 ' + innerWidth + 'x' + innerHeight + ' H' + Math.round(H) + ' tapa' + FLOTA + ' max' + Math.round(altoVisto) +
       '\nseg visto pan scroll app corrido casilla\n' + filas.join('\n');
     requestAnimationFrame(mira);
   };
