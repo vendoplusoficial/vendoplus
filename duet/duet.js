@@ -400,41 +400,72 @@ const vv = window.visualViewport;
 let altoVisto = 0, anchoVisto = 0, corrido = 0, tCam = 0;
 const casilla = () => { const e = document.activeElement; return e && e.tagName === 'INPUT' && app.contains(e) ? e : null; };
 const visto = () => vv ? vv.height : innerHeight;
-function conTeclado(){
+function conTeclado(i = casilla()){
   if(anchoVisto !== innerWidth){ anchoVisto = innerWidth; altoVisto = 0; }
   altoVisto = Math.max(altoVisto, visto());
-  return !!casilla() && altoVisto - visto() > 110;
+  const abierto = !!i && altoVisto - visto() > 110;
+  if(abierto){ parte = visto() / altoVisto; yaViene = 0; }
+  return abierto || (!!i && performance.now() < yaViene);
 }
+/* iPhone: Safari 26 pone la dirección y las flechitas FLOTANDO encima de la página, arriba del teclado, y
+   visualViewport no las descuenta: lo que quede ahí abajo no se ve. */
+const IPHONE = CSS.supports('-webkit-touch-callout', 'none') || /iPhone|iPod/.test(navigator.userAgent);
+const FLOTA = !IPHONE ? 0 : +((/Version\/(\d+)/.exec(navigator.userAgent) || [])[1] || 0) >= 26 ? 112 : 56;
+let parte = .62, yaViene = 0;      /* qué parte de la pantalla deja libre el teclado / "ya se va a abrir" */
+const libre = () => (altoVisto - visto() > 110 ? visto() : altoVisto * parte) - FLOTA;
 function correr(px){
   if(Math.abs(px - corrido) < 1) return;
   corrido = px; app.style.transform = px ? `translateY(${-px}px)` : '';
 }
-function camara(){
-  const i = casilla(), html = document.documentElement;
-  if(!conTeclado()){
-    if(html.classList.contains('tecla')){ html.classList.remove('tecla'); scrollTo(0, 0); }
+function camara(i = casilla()){
+  const html = document.documentElement;
+  if(!conTeclado(i)){
+    if(html.classList.contains('tecla')){ html.classList.remove('tecla'); }
+    if(scrollY) scrollTo(0, 0);
     correr(0); return;
   }
   html.classList.add('tecla');
+  if(scrollY) scrollTo(0, 0);
   /* Posiciones SIN lo que ya está corrido (la animación puede ir a la mitad) */
   const base = app.getBoundingClientRect().top;
-  const caja = i.closest('.campo,.codigo') || i, f = i.form;
-  const lab = caja.previousElementSibling, btn = $('.btn', f);
-  const arriba = (lab && lab.tagName === 'LABEL' ? lab : caja).getBoundingClientRect().top - base;
-  const abajo = caja.getBoundingClientRect().bottom - base, fin = btn.getBoundingClientRect().bottom - base;
-  const hueco = visto(), aire = 14;
+  const f = i.form, hueco = libre(), aire = 14, cajas = $$('.campo,.codigo', f).filter(c => c.offsetParent);
+  const pone = (a, b) => {                                     /* de la etiqueta de la casilla a, al final de la casilla b */
+    const lab = a.previousElementSibling;
+    return [(lab && lab.tagName === 'LABEL' ? lab : a).getBoundingClientRect().top - base, b.getBoundingClientRect().bottom - base];
+  };
+  /* Si caben todas las casillas juntas, la pantalla se queda quieta al pasar de una a otra */
+  let [arriba, abajo] = pone(cajas[0], cajas[cajas.length - 1]);
+  if(abajo - arriba + aire * 2 > hueco){ const c = i.closest('.campo,.codigo'); [arriba, abajo] = pone(c, c); }
+  const fin = $('.btn', f).getBoundingClientRect().bottom - base;
   let y = 0;
   if(fin + aire > hueco) y = fin + aire - hueco;               /* que quepa hasta el botón… */
   if(arriba - aire < y) y = Math.max(0, arriba - aire);        /* …sin esconder la casilla */
   if(abajo + aire > y + hueco) y = abajo + aire - hueco;
-  y = Math.min(y, Math.max(0, app.offsetHeight - hueco));      /* nunca más abajo del final */
   /* dónde está la página sin nuestro movimiento: el celular a veces ya la movió solo */
   const mio = new DOMMatrix(getComputedStyle(app).transform).m42;
   correr(Math.round(base - mio - (vv ? vv.offsetTop : 0) + y));
 }
-const camaraYa = () => { cancelAnimationFrame(tCam); tCam = requestAnimationFrame(camara); };
+const camaraYa = () => { cancelAnimationFrame(tCam); tCam = requestAnimationFrame(() => camara()); };
 /* Unos celulares avisan el teclado antes, otros después: se revisa varias veces */
-const camaraLuego = () => [0, 90, 260, 450, 700].forEach(ms => setTimeout(camaraYa, ms));
+const camaraLuego = () => [0, 90, 260, 450, 700, 1000].forEach(ms => setTimeout(camaraYa, ms));
+/* Tocar una casilla: PRIMERO se acomoda la pantalla y luego se abre el teclado. Si no, el iPhone la mueve él solo
+   (de golpe) y se iba subiendo cada vez que cambiabas entre correo y contraseña. El foco se da con la pantalla ya
+   en su lugar final, se regresa sin que se pinte y de ahí se desliza suave. */
+let toque = null;
+app.addEventListener('touchstart', e => { const t = e.touches[0]; toque = e.touches.length === 1 ? [t.clientX, t.clientY] : null; }, { passive:true });
+app.addEventListener('touchend', e => {
+  const i = e.target.closest('input'), t = e.changedTouches[0];
+  if(!i || !toque || i === document.activeElement || ocupado || Math.hypot(t.clientX - toque[0], t.clientY - toque[1]) > 12) return;
+  e.preventDefault();
+  const antes = getComputedStyle(app).transform;
+  app.style.transition = 'none';
+  yaViene = performance.now() + 900;
+  camara(i);
+  const final = app.style.transform;
+  i.focus({ preventScroll:true });
+  app.style.transform = antes; app.getBoundingClientRect();
+  app.style.transition = ''; app.style.transform = final;
+}, { passive:false });
 document.addEventListener('focusin', camaraLuego);
 document.addEventListener('focusout', camaraLuego);
 if(vv){ vv.addEventListener('resize', camaraYa); vv.addEventListener('scroll', camaraYa); }

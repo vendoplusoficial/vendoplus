@@ -10,7 +10,9 @@
   pudo leer la nube NO se estrena cuenta vacía (`duet-sin-red`, regresa a Duet y avisa). Se apaga con `window.VP_DUET = false`. NO: PC / tablet, app de Android, sin internet, buscadores, links con #.
 - **Las pantallas de Duet NUNCA se deslizan ni se recargan jalando** (body fijo, `touchmove` cancelado siempre): `ajustar()` achica parejo (`--k`) la
   pantalla que no quepa. Barras del navegador con `barras(arriba, abajo)` (`--a`, `--b`, `#orillaA/B`): **abajo BLANCO en el acceso, nunca negro**.
-- **Teclado abierto**: `camara()` mueve `#app` para que se vean la casilla y el botón (usa `visualViewport`); al cerrarlo regresa a su lugar.
+- **Teclado abierto**: `camara()` mueve `#app` SUAVE para que se vean la casilla y el botón (usa `visualViewport`); al cerrarlo regresa a su lugar.
+  Al tocar una casilla primero se acomoda y luego se da el foco (`touchend`), si no el iPhone la mueve de golpe y se iba subiendo. Al pasar de
+  correo a contraseña NO se mueve. `FLOTA` = lo que tapan la dirección y las flechitas de Safari 26 (112px). Arriba siempre NEGRO (sombra de `#app`).
 - Cuentas: el MISMO Supabase y la MISMA sesión que VendoPlus (`LLAVE_SES`). Correo → código → contraseña (`vendo_pw`). Si el correo
   ya tenía cuenta entra a la misma. Google y Facebook (sin Apple) se prenden en Supabase; mientras, avisan que no están activados.
 - `sw.js` ignora `/duet/`. Al cambiar duet.js / duet.css súbeles `?v=` en `duet/index.html`.

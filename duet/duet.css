@@ -8,9 +8,11 @@
 /* Color de las barras del navegador: --a = arriba, --b = abajo (los cambia barras() en duet.js) */
 html{ --a:#000; --b:#000; background:var(--b); -webkit-text-size-adjust:100%; }
 /* La página NO se desliza ni se recarga jalando: todo cabe en la pantalla (ver ajustar() en duet.js) */
-html, body{ height:100%; overflow:hidden; overscroll-behavior:none; touch-action:none; }
+html{ overflow:hidden; } html, body{ height:100%; overscroll-behavior:none; touch-action:none; }
 body{ position:fixed; inset:0; background:var(--b); color:var(--tinta); font:400 14px/1.45 Jakarta, system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
-#orillaA, #orillaB{ position:fixed; left:0; right:0; height:5px; z-index:0; pointer-events:none; }
+#orillaA, #orillaB{ position:fixed; left:0; right:0; height:5px; z-index:8; pointer-events:none; }
+/* Escribiendo: la zona de la hora sigue NEGRA aunque la pantalla suba (abajo lo tapa el teclado) */
+html.tecla, html.tecla body{ background:var(--a); }
 #orillaA{ top:0; background:var(--a); } #orillaB{ bottom:0; background:var(--b); }
 #gira{ display:none; }
 @media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
@@ -20,7 +22,8 @@ button,input{ font:inherit; color:inherit; }
 button{ background:none; border:0; padding:0; cursor:pointer; touch-action:manipulation; }
 #app{ position:relative; width:100%; max-width:430px; min-height:100vh; min-height:100svh; margin:0 auto; overflow:hidden; background:#000; }
 #app.claro{ background:#fff; }
-#app{ transition:transform .34s cubic-bezier(.22,1,.36,1); }
+/* Lo que queda descubierto al moverla: arriba negro, abajo blanco */
+#app{ transition:transform .34s cubic-bezier(.22,1,.36,1); box-shadow:0 -400px 0 var(--a), 0 400px 0 var(--b); }
 
 /* ---------- Lo negro ---------- */
 #manto{ position:absolute; inset:0; width:100%; height:100%; z-index:2; pointer-events:none; }
