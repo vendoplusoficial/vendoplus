@@ -1,0 +1,385 @@
+/* Duet UI · acceso. Animaciones + cuentas (Supabase de VendoPlus). */
+(() => {
+'use strict';
+const URL_SB = 'https://yacmyrpluhjaphvrbqno.supabase.co';
+const LLAVE  = 'sb_publishable_uxy6ZYubuYn6Q2LPwuElpg_qYwwWinX';      /* clave PÚBLICA */
+const $ = (s, d) => (d || document).querySelector(s);
+const $$ = (s, d) => [...(d || document).querySelectorAll(s)];
+const espera = ms => new Promise(r => setTimeout(r, ms));
+const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* storageKey propio: la sesión de Duet no se mezcla con la de VendoPlus en el mismo celular. */
+const sb = window.supabase && window.supabase.createClient(URL_SB, LLAVE, {
+  auth:{ storageKey:'duet-sesion', flowType:'pkce', persistSession:true, autoRefreshToken:true, detectSessionInUrl:true }
+});
+
+/* =================== MOVIMIENTO =================== */
+const app = $('#app'), manto = $('#manto path'), marca = $('#marca');
+let W = 390, H = 780;
+function medir(){
+  document.documentElement.style.setProperty('--h', '0px');
+  W = app.clientWidth; H = app.clientHeight;
+  H = Math.max(H, 560);
+  document.documentElement.style.setProperty('--h', H + 'px');
+}
+
+/* Curvas de aceleración */
+const bez = (x1, y1, x2, y2) => x => {
+  if(x <= 0) return 0; if(x >= 1) return 1;
+  let a = 0, b = 1, t = x;
+  for(let i = 0; i < 24; i++){ const v = 3*(1-t)*(1-t)*t*x1 + 3*(1-t)*t*t*x2 + t*t*t; if(v < x) a = t; else b = t; t = (a + b) / 2; }
+  return 3*(1-t)*(1-t)*t*y1 + 3*(1-t)*t*t*y2 + t*t*t;
+};
+const FLUIDA = bez(.7, 0, .16, 1);
+
+/* El manto negro: orilla de arriba (a,b,c) y de abajo (d,e,f) = izquierda, centro, derecha.
+   Cada punto se mueve con su propio retraso: por eso se siente como tela y no como un bloque. */
+const FORMA = {
+  lleno:  () => [0, 0, 0, H * 1.02, H * 1.02, H * 1.02],
+  curva:  () => [0, 0, 0, H * .251, H * .415, H * .0975],     /* la curva de la captura */
+  abajo:  () => [H * 1.02, H * 1.02, H * 1.02, H * 1.3, H * 1.3, H * 1.3]
+};
+let puntos = [0, 0, 0, 9999, 9999, 9999], vueltaManto = 0;
+function pintaManto(){
+  const [a, b, c, d, e, f] = puntos.map(n => +n.toFixed(2));
+  manto.setAttribute('d', `M0 ${a}Q${W * .5} ${b} ${W} ${c}L${W} ${f}Q${W * .533} ${e} 0 ${d}Z`);
+}
+function mover(meta, dur, retrasos){
+  const ini = puntos.slice(), mia = ++vueltaManto, t0 = performance.now();
+  if(calma){ puntos = meta; pintaManto(); return Promise.resolve(); }
+  const total = dur + Math.max(...retrasos);
+  return new Promise(fin => {
+    const paso = ahora => {
+      if(mia !== vueltaManto) return fin();
+      const t = ahora - t0;
+      puntos = ini.map((p, i) => p + (meta[i] - p) * FLUIDA((t - retrasos[i]) / dur));
+      pintaManto();
+      if(t < total) requestAnimationFrame(paso); else fin();
+    };
+    requestAnimationFrame(paso);
+  });
+}
+const subirNegro  = () => mover(FORMA.curva(), 1050, [0, 0, 0, 70, 150, 0]);
+const cubrir      = () => mover(FORMA.lleno(), 760, [0, 0, 0, 40, 0, 110]);
+const bajarNegro  = () => mover(FORMA.abajo(), 900, [70, 130, 0, 0, 0, 0]);
+
+/* Todo entra desde la izquierda y se va hacia la derecha */
+function entrar(els, retraso = 0, cada = 55){
+  return Promise.all(els.map((el, i) => el.animate(
+    [{ opacity:0, transform:calma ? 'none' : 'translateX(-44px)' }, { opacity:1, transform:'none' }],
+    { duration:calma ? 150 : 760, delay:retraso + i * cada, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards' }).finished.catch(() => {})));
+}
+function irse(els, cada = 16){
+  return Promise.all(els.map((el, i) => {
+    const a = el.animate([{ opacity:1, transform:'none' }, { opacity:0, transform:calma ? 'none' : 'translateX(44px)' }],
+      { duration:calma ? 80 : 240, delay:i * cada, easing:'cubic-bezier(.5,0,.9,.5)', fill:'both' });
+    return a.finished.catch(() => {}).then(() => a);
+  }));
+}
+
+async function intro(){
+  const els = $$('#intro > *');
+  if(calma){ els.forEach(e => e.style.opacity = 1); await espera(700); els.forEach(e => e.style.opacity = 0); return; }
+  const lejos = Math.min(H * .2, 170);
+  await Promise.all(els.map((el, i) => el.animate(
+    [{ opacity:0, transform:`translateY(${lejos}px)` }, { opacity:1, offset:.55 }, { opacity:1, transform:'none' }],
+    { duration:1050, delay:200 + i * 110, easing:'cubic-bezier(.16,1,.3,1)', fill:'both' }).finished));
+  await espera(420);
+  await Promise.all(els.map((el, i) => el.animate(
+    [{ opacity:1, transform:'none' }, { opacity:1, offset:.45 }, { opacity:0, transform:`translateX(${W * .62}px)` }],
+    { duration:620, delay:i * 70, easing:'cubic-bezier(.7,0,.84,.3)', fill:'both' }).finished));
+}
+
+/* ---------- Las 2 bolitas ----------
+   La chica va y viene; al pasar por el centro la grande crece. Entre las dos hay un cuello
+   líquido (metaball) calculado, no un filtro: se ve nítido y corre igual en cualquier celular. */
+const NS = 'http://www.w3.org/2000/svg';
+function cuello(x1, r1, x2, r2, tope){
+  const d = Math.abs(x2 - x1);
+  if(d <= Math.abs(r1 - r2) + .4 || d >= tope) return '';
+  const dir = x2 > x1 ? 0 : Math.PI, v = .5 - .36 * Math.min(1, d / tope);
+  const ac = n => Math.acos(Math.max(-1, Math.min(1, n)));
+  const u1 = d < r1 + r2 ? ac((r1*r1 + d*d - r2*r2) / (2*r1*d)) : 0;
+  const u2 = d < r1 + r2 ? ac((r2*r2 + d*d - r1*r1) / (2*r2*d)) : 0;
+  const ms = ac((r1 - r2) / d);
+  const a1 = u1 + (ms - u1) * v, a2 = Math.PI - u2 - (Math.PI - u2 - ms) * v;
+  const pt = (x, r, a) => [x + r * Math.cos(dir + a), r * Math.sin(dir + a)];
+  const p1 = pt(x1, r1, a1), p2 = pt(x1, r1, -a1), p3 = pt(x2, r2, a2), p4 = pt(x2, r2, -a2);
+  const l = Math.min(v * 2.4, Math.hypot(p1[0]-p3[0], p1[1]-p3[1]) / (r1 + r2)) * Math.min(1, d * 2 / (r1 + r2));
+  const h = (p, r, a) => [p[0] + r * l * Math.cos(dir + a), p[1] + r * l * Math.sin(dir + a)];
+  const q = Math.PI / 2, s = p => p[0].toFixed(2) + ' ' + p[1].toFixed(2);
+  return `M${s(p1)}C${s(h(p1, r1, a1 - q))} ${s(h(p3, r2, a2 + q))} ${s(p3)}L${s(p4)}C${s(h(p4, r2, -a2 - q))} ${s(h(p2, r1, -a1 + q))} ${s(p2)}Z`;
+}
+function bolitas(btn){
+  const g = document.createElementNS(NS, 'svg'); g.setAttribute('class', 'bolas'); g.setAttribute('viewBox', '-50 -20 100 40'); g.setAttribute('aria-hidden', 'true');
+  const [neck, grande, chica] = ['path', 'circle', 'circle'].map(t => { const e = document.createElementNS(NS, t); e.setAttribute('fill', '#F1F0EC'); g.append(e); return e; });
+  btn.append(g);
+  let vivo = true; const t0 = performance.now();
+  const paso = ahora => {
+    if(!vivo) return;
+    const x = -30 * Math.cos((ahora - t0) / 1080 * Math.PI * 2);            /* ida y vuelta en ~1.1 s */
+    const cerca = Math.max(0, 1 - Math.abs(x) / 21), s = cerca * cerca * (3 - 2 * cerca);
+    const R = 10.4 + 3.6 * s, r = 6.6 - .8 * s;
+    grande.setAttribute('r', R.toFixed(2)); chica.setAttribute('r', r.toFixed(2)); chica.setAttribute('cx', x.toFixed(2));
+    neck.setAttribute('d', cuello(x, r, 0, R, 33));
+    requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
+  return () => { vivo = false; g.remove(); };
+}
+
+/* =================== PANTALLAS =================== */
+let vista = null, cambiando = false, ocupado = false;
+const est = { correo:'', para:'crear', reloj:0, falta:0 };
+const formulario = n => $('#v-' + n);
+const piezas = n => $$('[data-in]', formulario(n));
+function preparar(n){
+  const f = formulario(n);
+  $('.error', f).textContent = '';
+  const c = $('input[name=email]', f); if(c && est.correo) c.value = est.correo;
+  if(n === 'codigo'){
+    const p = $('#codNota'); p.textContent = est.para === 'olvide' ? 'Si hay una cuenta con ' : 'Lo mandamos a ';
+    const b = document.createElement('b'); b.textContent = est.correo; p.append(b, est.para === 'olvide' ? ', ahí te llegó un código. Revisa también Spam.' : '. Revisa también Spam.');
+    $('#cod').value = ''; pintaCodigo();
+  }
+  if(n === 'clave'){ $('#kCorreo').value = est.correo; $('#kPw').value = ''; $('#kTxt').textContent = est.para === 'olvide' ? 'Guardar contraseña' : 'Crear cuenta'; }
+}
+async function ir(n){
+  if(cambiando || vista === n) return;
+  cambiando = true;
+  if(document.activeElement) document.activeElement.blur();
+  const antes = vista, sub = $('#sub');
+  let viejas = [];
+  if(antes) viejas = await irse([...piezas(antes), sub], 12);
+  if(antes) formulario(antes).hidden = true;
+  preparar(n); sub.textContent = formulario(n).dataset.sub;
+  formulario(n).hidden = false; vista = n; scrollTo(0, 0);
+  viejas.forEach(a => a.cancel());
+  entrar([sub], 0); entrar(piezas(n), 40);
+  cambiando = false;
+  const foco = { codigo:'#cod', clave:'#kPw' }[n]; if(foco) $(foco).focus({ preventScroll:true });
+}
+/* El negro sube, queda la curva y todo aparece desde la izquierda */
+async function abrirAcceso(n, error){
+  preparar(n); vista = n;
+  $$('.vista').forEach(f => f.hidden = f !== formulario(n));
+  $('#sub').textContent = formulario(n).dataset.sub;
+  $('#acceso').hidden = false; $('#fin').hidden = true; app.classList.add('claro');
+  if(error) $('.error', formulario(n)).textContent = error;
+  marca.hidden = false;
+  entrar($$('#marca > *'), 480, 90); entrar(piezas(n), 560);
+  await subirNegro();
+}
+/* El negro lo cubre todo y se va hacia abajo dejando ver la pantalla nueva */
+async function abrirFin(usuario, aviso){
+  scrollTo({ top:0 });
+  if(document.activeElement) document.activeElement.blur();
+  if(!$('#acceso').hidden){
+    irse($$('#marca > *'), 30).then(as => { marca.hidden = true; as.forEach(a => a.cancel()); });
+    await cubrir();
+  }
+  clearInterval(est.reloj);
+  $('#acceso').hidden = true; vista = null; $$('input').forEach(i => i.value = '');
+  $('#finPie').textContent = aviso || (usuario && usuario.email) || 'Sesión iniciada';
+  $('#fin').hidden = false;
+  entrar($$('#fin [data-in]'), 420, 80);
+  await bajarNegro();
+  app.classList.remove('claro');
+}
+async function salirAlAcceso(n){
+  puntos = [H * 1.02, H * 1.02, H * 1.02, H * 1.02, H * 1.02, H * 1.02];
+  await mover(FORMA.lleno(), 760, [0, 0, 110, 0, 0, 0]);
+  await abrirAcceso(n || 'login');
+}
+
+/* =================== CUENTAS =================== */
+const limpio = v => String(v || '').trim().toLowerCase();
+const esCorreo = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+function limite(p, ms = 25000){ let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error('timeout')), ms); })]).finally(() => clearTimeout(t)); }
+const sinRed = e => !navigator.onLine || /timeout|failed to fetch|network|load failed/i.test(e && e.message || '') || (e && e.name === 'AuthRetryableFetchError');
+function texto(e){
+  const c = e && e.code || '', m = e && e.message || '';
+  if(e && e.propio) return e.propio;
+  if(sinRed(e)) return 'Sin conexión. Revisa tu internet e inténtalo otra vez.';
+  if(c === 'invalid_credentials' || /invalid login credentials/i.test(m)) return 'Correo o contraseña incorrectos.';
+  if(c === 'otp_expired' || /token.*(expired|invalid)/i.test(m)) return 'Ese código no es correcto o ya venció.';
+  if(e && e.status === 429 || /rate_limit/.test(c)) return 'Fueron muchos intentos. Espera un minuto y vuelve a probar.';
+  if(c === 'weak_password') return 'Esa contraseña es muy fácil de adivinar. Prueba con otra.';
+  if(c === 'same_password') return 'Esa ya era tu contraseña. Escribe una distinta.';
+  if(c === 'email_address_invalid' || c === 'validation_failed') return 'Revisa que tu correo esté bien escrito.';
+  if(c === 'user_banned') return 'Esta cuenta está suspendida.';
+  return 'Algo salió mal. Inténtalo otra vez.';
+}
+const propio = t => Object.assign(new Error(t), { propio:t });
+const pide = async p => { const r = await limite(p); if(r.error) throw r.error; return r.data; };
+
+/* Un botón, una sola petición a la vez, y las bolitas mínimo ~1 segundo.
+   Lo que regresa la función es lo que sigue DESPUÉS de las bolitas. */
+async function conBolitas(btn, fn){
+  if(ocupado || cambiando) return;
+  ocupado = true;
+  const caja = btn.closest('form') || document, err = $('.error', caja);
+  if(err) err.textContent = '';
+  if(document.activeElement) document.activeElement.blur();
+  btn.classList.add('cargando'); btn.setAttribute('aria-busy', 'true');
+  const parar = bolitas(btn);
+  let sigue = null, falla = null;
+  try{
+    if(!sb) throw propio('No se pudo cargar la conexión. Recarga la página.');
+    [sigue] = await Promise.all([fn(), espera(1150)]);
+  }catch(e){ falla = e; }
+  const soltar = () => { btn.classList.remove('cargando'); btn.removeAttribute('aria-busy'); parar(); };
+  try{
+    if(falla){ soltar(); if(err) err.textContent = texto(falla); }
+    else if(sigue){ await sigue(); soltar(); }
+    else soltar();
+  }finally{ ocupado = false; }
+}
+
+/* ¿Confirmó su correo pero le falta elegir contraseña? (con Google / Facebook no hace falta) */
+async function faltaClave(u){
+  const meta = u.user_metadata || {}, prov = (u.app_metadata || {}).providers || [];
+  if(meta.vendo_pw || prov.some(p => p !== 'email')) return false;
+  const { data, error } = await limite(sb.from('user_data').select('key').eq('key', 'mesa_user').limit(1), 9000);
+  return !error && !(data && data.length);          /* las cuentas de antes de VendoPlus ya tienen datos */
+}
+
+function correoDe(f){
+  const v = limpio($('input[name=email]', f).value);
+  if(!esCorreo(v)) throw propio('Escribe un correo válido.');
+  est.correo = v; return v;
+}
+async function mandarCodigo(correo, para){
+  const r = await limite(sb.auth.signInWithOtp({ email:correo, options:{ shouldCreateUser:para === 'crear' } }));
+  /* Al recuperar no se dice si el correo existe o no: nadie puede averiguar quién tiene cuenta. */
+  if(r.error && !(para === 'olvide' && (/^(otp_disabled|user_not_found|signup_disabled)$/.test(r.error.code || '') || /signups not allowed/i.test(r.error.message || '')))) throw r.error;
+  est.para = para; cuenta();
+}
+function cuenta(){
+  clearInterval(est.reloj); est.falta = 60;
+  const b = $('#reenviar'), p = () => { b.disabled = est.falta > 0; b.textContent = est.falta > 0 ? `Otro en ${est.falta} s` : 'Enviar de nuevo'; };
+  p(); est.reloj = setInterval(() => { est.falta--; p(); if(est.falta <= 0) clearInterval(est.reloj); }, 1000);
+}
+
+const ACCION = {
+  login: f => async () => {
+    const email = correoDe(f), password = $('#lPw').value;
+    if(!password) throw propio('Escribe tu contraseña.');
+    const d = await pide(sb.auth.signInWithPassword({ email, password }));
+    return () => abrirFin(d.user);
+  },
+  crear: f => async () => { await mandarCodigo(correoDe(f), 'crear'); return () => ir('codigo'); },
+  olvide: f => async () => { await mandarCodigo(correoDe(f), 'olvide'); return () => ir('codigo'); },
+  codigo: () => async () => {
+    const token = $('#cod').value;
+    if(token.length !== 6) throw propio('Escribe los 6 dígitos del código.');
+    let d;
+    try{ d = await pide(sb.auth.verifyOtp({ email:est.correo, token, type:'email' })); }
+    catch(e){ $('#cod').value = ''; pintaCodigo(); throw e; }
+    clearInterval(est.reloj);
+    if(est.para === 'olvide') return () => ir('clave');
+    /* Ese correo ya tenía cuenta: entra a la MISMA, no se crea otra. */
+    if(!(await faltaClave(d.user))) return () => abrirFin(d.user, 'Ya tenías cuenta: entraste a la misma');
+    return () => ir('clave');
+  },
+  clave: () => async () => {
+    const password = $('#kPw').value;
+    if(password.length < 8) throw propio('Usa mínimo 8 caracteres.');
+    const d = await pide(sb.auth.updateUser({ password, data:{ vendo_pw:true } }));
+    return () => abrirFin(d.user);
+  }
+};
+Object.keys(ACCION).forEach(n => formulario(n).addEventListener('submit', e => { e.preventDefault(); conBolitas($('.btn', e.target), ACCION[n](e.target)); }));
+
+/* Google y Facebook: Supabase une solo el correo ya verificado a la cuenta que exista. */
+async function conRed(provider, nombre, btn){
+  conBolitas(btn, async () => {
+    const r = await limite(fetch(URL_SB + '/auth/v1/settings', { headers:{ apikey:LLAVE } }), 9000);
+    const s = r.ok ? await r.json() : null;
+    if(!s) throw propio('No se pudo conectar. Inténtalo otra vez.');
+    if(!(s.external && s.external[provider])) throw propio(`Entrar con ${nombre} todavía no está activado. Usa tu correo.`);
+    await pide(sb.auth.signInWithOAuth({ provider, options:{ redirectTo:location.origin + location.pathname, queryParams:provider === 'google' ? { prompt:'select_account' } : undefined } }));
+    await espera(8000);                                        /* la página ya se está yendo */
+  });
+}
+
+/* =================== PIEZAS =================== */
+const FB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#0866FF" d="M24 12a12 12 0 1 0-13.9 11.85v-8.38H7.08V12h3.02V9.36c0-3.01 1.8-4.67 4.54-4.67 1.32 0 2.69.23 2.69.23v2.96h-1.52c-1.49 0-1.95.93-1.95 1.87V12h3.32l-.53 3.47h-2.79v8.38A12 12 0 0 0 24 12z"/></svg>';
+const GG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.57-5.17 3.57-8.81z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.88-3a7.2 7.2 0 0 1-10.72-3.79H1.33v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.34 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.33a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.77c1.76 0 3.35.6 4.6 1.8l3.43-3.44A12 12 0 0 0 1.33 6.6l4.01 3.1A7.15 7.15 0 0 1 12 4.77z"/></svg>';
+const OJO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.9"/><path class="raya" d="M3.5 20.5l17-17"/></svg>';
+
+$$('.redes').forEach(r => {
+  r.innerHTML = `<div class="o">o continúa con</div><div class="f"><button type="button" aria-label="Continuar con Facebook">${FB}</button><button type="button" aria-label="Continuar con Google">${GG}</button></div>`;
+  const [f, g] = $$('button', r), b = $('.btn', r.closest('form'));
+  f.onclick = () => conRed('facebook', 'Facebook', b);
+  g.onclick = () => conRed('google', 'Google', b);
+});
+$$('.ojo').forEach(b => {
+  b.innerHTML = OJO;
+  b.onclick = () => { const i = b.previousElementSibling, v = i.type === 'password'; i.type = v ? 'text' : 'password'; b.setAttribute('aria-pressed', v); b.setAttribute('aria-label', v ? 'Ocultar contraseña' : 'Ver contraseña'); };
+});
+$$('[data-ir]').forEach(b => b.onclick = () => {
+  if(ocupado) return;
+  const c = $('input[name=email]', formulario(vista)); if(c) est.correo = limpio(c.value);
+  ir(b.dataset.ir);
+});
+function pintaCodigo(){
+  const v = $('#cod').value; $$('.codigo i').forEach((c, i) => { c.textContent = v[i] || ''; c.classList.toggle('aqui', i === Math.min(v.length, 5)); });
+}
+$('#cod').addEventListener('input', e => {
+  e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); pintaCodigo();
+  if(e.target.value.length === 6) formulario('codigo').requestSubmit();
+});
+$('#reenviar').onclick = async () => {
+  if(ocupado || est.falta > 0) return;
+  const err = $('.error', formulario('codigo')); err.textContent = '';
+  $('#reenviar').disabled = true;
+  try{ await mandarCodigo(est.correo, est.para); }catch(e){ err.textContent = texto(e); $('#reenviar').disabled = false; }
+};
+$('#otroCorreo').onclick = () => { if(!ocupado) ir(est.para === 'olvide' ? 'olvide' : 'crear'); };
+/* scope local: solo sale de este celular */
+const cerrar = () => limite(sb.auth.signOut({ scope:'local' }), 6000).catch(() => {});
+$('#cancelar').onclick = async () => { if(ocupado) return; ocupado = true; await cerrar(); ocupado = false; est.correo = ''; ir('login'); };
+$('#salir').onclick = async () => { if(ocupado) return; ocupado = true; try{ await cerrar(); est.correo = ''; await salirAlAcceso(); }finally{ ocupado = false; } };
+$('#finBtn').onclick = e => conBolitas(e.currentTarget, async () => () => { $('#finPie').textContent = 'Muy pronto: aquí sigue tu tienda'; });
+
+/* =================== ARRANQUE =================== */
+async function quienEs(){
+  if(!sb) return {};
+  const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1));
+  const falloRed = q.get('error') || h.get('error'), volvia = q.has('code');
+  let ses = null;
+  try{ ses = (await limite(sb.auth.getSession(), 12000)).data.session; }catch(e){}
+  if(falloRed || volvia) history.replaceState(null, '', location.pathname);
+  if(falloRed) return { error:falloRed === 'access_denied' ? 'Cancelaste la entrada. Puedes intentarlo otra vez.' : 'No se pudo entrar con esa cuenta. Prueba con tu correo.' };
+  if(!ses) return volvia ? { error:'No se pudo terminar de entrar. Inténtalo otra vez.' } : {};
+  /* El servidor confirma de quién es la sesión; no basta con lo guardado en el celular. */
+  let u = ses.user;
+  try{
+    const r = await limite(sb.auth.getUser(), 9000);
+    if(r.error) throw r.error;
+    u = r.data.user;
+  }catch(e){ if(!sinRed(e)){ await cerrar(); return {}; } }
+  let falta = false; try{ falta = await faltaClave(u); }catch(e){}
+  return { u, falta };
+}
+let ancho = 0;
+addEventListener('resize', () => {                             /* el teclado cambia el alto: eso no cuenta */
+  const escribe = /INPUT/.test((document.activeElement || {}).tagName || '');
+  if(innerWidth === ancho && escribe) return;
+  ancho = innerWidth; medir();
+  if(!$('#acceso').hidden && !ocupado){ vueltaManto++; puntos = FORMA.curva(); pintaManto(); }
+  else if($('#fin').hidden){ puntos = FORMA.lleno(); pintaManto(); }
+});
+(async () => {
+  ancho = innerWidth; medir(); puntos = FORMA.lleno(); pintaManto();
+  const quien = quienEs();
+  await Promise.race([Promise.all([document.fonts.load('500 27px Jakarta'), document.fonts.load('italic 700 28px Playfair')]).catch(() => {}), espera(1500)]);
+  await intro();
+  const { u, falta, error } = await quien;
+  $('#intro').hidden = true;
+  if(u && falta){ est.correo = u.email || ''; est.para = 'crear'; return abrirAcceso('clave'); }
+  if(u) return abrirFin(u);
+  abrirAcceso('login', error);
+})();
+})();

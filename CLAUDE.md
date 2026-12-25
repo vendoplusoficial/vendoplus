@@ -1,3 +1,13 @@
+## DUET UI = APP NUEVA, SOLO CELULAR (25 dic 2026, lo pidió el usuario)
+- Vive en `duet/` (index.html, duet.css, duet.js), aparte de VendoPlus. Será para **tiendas digitales / menús digitales** (comida, ropa…),
+  reusando funciones de VendoPlus con otro diseño. **Las reglas de diseño de abajo (minimalista, verde…) NO aplican en `duet/`.** Nada de PC ni tablet.
+- Orden del acceso: negro con "DUET" / "UI/UX" (sube de abajo, se va a la DERECHA) → el negro sube y queda la curva → todo entra desde la
+  IZQUIERDA → al entrar, bolitas (`bolitas`, mín. ~1 s) → el negro cubre todo y se va hacia ABAJO (`cubrir`, `bajarNegro`) → pantalla `#fin`
+  (blanco difuminado donde irá la foto; Playfair cursiva; botón azul `#4695FE`). Letra: Plus Jakarta Sans.
+- Cuentas: el MISMO Supabase de VendoPlus, sesión aparte (`storageKey:'duet-sesion'`). Correo → código → contraseña (`vendo_pw`). Si el correo
+  ya tenía cuenta entra a la misma. Google y Facebook (sin Apple) se prenden en Supabase; mientras, avisan que no están activados.
+- `sw.js` ignora `/duet/`. Al cambiar duet.js / duet.css súbeles `?v=` en `duet/index.html`.
+
 ## PERFIL SIN TEMBLOR AL TOCAR (21 dic 2026, lo pidió el usuario)
 - Con el dedo (`@media (hover:none)`), `.acc-row`, `.sale-row`, `.prod-row` y `.btn` se achican SUAVE (.16 s) y con 60 ms de espera
   al presionar, y regresan en .24 s. Antes saltaban de golpe y al deslizar el `:active` se prendía y apagaba (temblaban).

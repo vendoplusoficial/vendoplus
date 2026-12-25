@@ -81,6 +81,8 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== self.location.origin) return;
+  /* Duet UI (duet/) es otra app: va directo, para no revolver ni borrar la copia de VendoPlus */
+  if (url.pathname.indexOf('/duet/') >= 0) return;
   if (req.mode === 'navigate') { e.respondWith(pagina(e, req)); return; }
   /* Fotos, librería fija y el código publicado en app/<huella>.js: nunca cambian
      (si cambia el contenido, cambia el nombre), así que la copia primero */

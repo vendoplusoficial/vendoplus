@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://yacmyrpluhjaphvrbqno.supabase.co; form-action 'self'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#000000">
+<meta name="format-detection" content="telephone=no">
+<title>Duet UI</title>
+<link rel="preload" href="fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/playfair-700i.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://yacmyrpluhjaphvrbqno.supabase.co" crossorigin>
+<link rel="stylesheet" href="duet.css?v=1">
+</head>
+<body>
+<div id="app">
+
+  <!-- Pantalla de después de entrar (atrás de todo hasta que el negro baja) -->
+  <main id="fin" hidden>
+    <div class="fin-foto" aria-hidden="true"></div>
+    <div class="fin-txt">
+      <h1 data-in>Tu tienda. Lista para vender.</h1>
+      <p class="fin-sub" data-in>Comida, ropa o lo que tú vendas: muestra tu catálogo y recibe pedidos en un solo lugar.</p>
+      <button type="button" class="fin-btn" id="finBtn" data-in><span class="btn-t">Comenzar</span></button>
+      <p class="fin-pie" data-in><span id="finPie" role="status"></span> · <button type="button" id="salir">Cerrar sesión</button></p>
+    </div>
+  </main>
+
+  <!-- Acceso: todas las pantallas comparten las mismas piezas -->
+  <main id="acceso" hidden>
+    <form class="vista" id="v-login" data-sub="¡Bienvenido! Inicia sesión para continuar." novalidate hidden>
+      <h2 data-in>Iniciar sesión</h2>
+      <label data-in for="lCorreo">Correo electrónico</label>
+      <div class="campo" data-in><input id="lCorreo" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="Tu correo"></div>
+      <label data-in for="lPw">Contraseña</label>
+      <div class="campo con-ojo" data-in><input id="lPw" name="password" type="password" autocomplete="current-password" maxlength="72" placeholder="••••••••"><button type="button" class="ojo" aria-label="Ver contraseña" aria-pressed="false"></button></div>
+      <button type="button" class="olvido" data-in data-ir="olvide">¿Olvidaste tu contraseña?</button>
+      <p class="error" role="alert"></p>
+      <button class="btn" data-in><span class="btn-t">Iniciar sesión</span></button>
+      <div class="redes" data-in></div>
+      <p class="pie" data-in>¿No tienes cuenta? <button type="button" data-ir="crear">Crear cuenta</button></p>
+    </form>
+
+    <form class="vista" id="v-crear" data-sub="Crea tu cuenta y abre tu tienda digital." novalidate hidden>
+      <h2 data-in>Crear cuenta</h2>
+      <label data-in for="cCorreo">Correo electrónico</label>
+      <div class="campo" data-in><input id="cCorreo" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="Tu correo"></div>
+      <p class="nota" data-in>Te mandamos un código de 6 dígitos para confirmar que es tuyo.</p>
+      <p class="error" role="alert"></p>
+      <button class="btn" data-in><span class="btn-t">Enviar código</span></button>
+      <div class="redes" data-in></div>
+      <p class="legal" data-in>Al crear tu cuenta aceptas los <a href="../legal.html?doc=t" target="_blank" rel="noopener">Términos</a> y el <a href="../legal.html?doc=p" target="_blank" rel="noopener">Aviso de Privacidad</a>.</p>
+      <p class="pie" data-in>¿Ya tienes cuenta? <button type="button" data-ir="login">Iniciar sesión</button></p>
+    </form>
+
+    <form class="vista" id="v-olvide" data-sub="Recupera el acceso a tu cuenta." novalidate hidden>
+      <h2 data-in>Recuperar acceso</h2>
+      <label data-in for="oCorreo">Correo electrónico</label>
+      <div class="campo" data-in><input id="oCorreo" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="Tu correo"></div>
+      <p class="nota" data-in>Te mandamos un código y eliges una contraseña nueva.</p>
+      <p class="error" role="alert"></p>
+      <button class="btn" data-in><span class="btn-t">Enviar código</span></button>
+      <p class="pie" data-in>¿Ya la recordaste? <button type="button" data-ir="login">Iniciar sesión</button></p>
+    </form>
+
+    <form class="vista" id="v-codigo" data-sub="Ya casi. Revisa tu correo." novalidate hidden>
+      <h2 data-in>Escribe el código</h2>
+      <p class="nota arriba" data-in id="codNota"></p>
+      <div class="codigo" data-in>
+        <input id="cod" name="code" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" aria-label="Código de 6 dígitos">
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <p class="reenvio" data-in>¿No te llegó? <button type="button" id="reenviar">Enviar de nuevo</button></p>
+      <p class="error" role="alert"></p>
+      <button class="btn" data-in><span class="btn-t">Confirmar</span></button>
+      <p class="pie" data-in>¿Te equivocaste? <button type="button" id="otroCorreo">Cambiar correo</button></p>
+    </form>
+
+    <form class="vista" id="v-clave" data-sub="Último paso: protege tu cuenta." novalidate hidden>
+      <h2 data-in>Tu contraseña</h2>
+      <input class="sr" id="kCorreo" name="username" type="email" autocomplete="username" tabindex="-1" aria-hidden="true" readonly>
+      <label data-in for="kPw">Contraseña nueva</label>
+      <div class="campo con-ojo" data-in><input id="kPw" name="password" type="password" autocomplete="new-password" maxlength="72" placeholder="••••••••"><button type="button" class="ojo" aria-label="Ver contraseña" aria-pressed="false"></button></div>
+      <p class="nota" data-in>Mínimo 8 caracteres.</p>
+      <p class="error" role="alert"></p>
+      <button class="btn" data-in><span class="btn-t" id="kTxt">Crear cuenta</span></button>
+      <p class="pie" data-in>¿No es tu cuenta? <button type="button" id="cancelar">Salir</button></p>
+    </form>
+  </main>
+
+  <svg id="manto" aria-hidden="true"><path/></svg>
+
+  <header id="marca" hidden>
+    <div class="logo">DUET UI</div>
+    <p id="sub"></p>
+  </header>
+
+  <div id="intro" aria-hidden="true"><div class="logo">DUET</div><p>UI/UX</p></div>
+</div>
+<noscript>Duet UI necesita JavaScript para funcionar.</noscript>
+<script src="../vendor/supabase-2.119.0.js"></script>
+<script src="duet.js?v=1"></script>
+</body>
+</html>
