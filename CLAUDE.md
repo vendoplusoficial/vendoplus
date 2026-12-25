@@ -15,7 +15,7 @@
   correo a contraseña NO se mueve ni tiembla (`fijo`; lo que empuja Safari se quita al instante con `translate`, `enderezar`). Lo negro se
   recoge y regresa con animación junto con la pantalla (`recoger`, `FORMA.tecla`, .56 s).
   La rayita de escribir se esconde mientras se mueve (`html.mueve`). Detrás de la zona de la hora todo va negro (`#orillaA`, fondo de `html`): sin raya blanca.
-  **Face ID** esconde el teclado un momento con la casilla activa: `camara()` espera quieta hasta 2.5 s (`seFue`). El usuario ya aprobó cómo se mueve todo: no lo cambies. `FLOTA` = lo que tapan la dirección y las flechitas de Safari 26 (100px).
+  **Face ID** esconde el teclado un momento con la casilla activa: `camara()` espera quieta hasta 2.5 s (`seFue`); si Face ID sale al TOCAR la casilla, espera al teclado hasta 5 s (`yaViene`). El usuario ya aprobó cómo se mueve todo: no lo cambies. `FLOTA` = lo que tapan la dirección y las flechitas de Safari 26 (100px).
   **En iPhone sube POQUITO: solo lo justo para ver las casillas, no el botón** (con el botón "se iba muy arriba"). Arriba siempre NEGRO (sombra de `#app`).
   Fondo de `html`/`body` BLANCO fijo desde que abre: si empieza negro, Safari deja negra la zona de abajo. `duet/?prueba` = medidas en pantalla (quitar al terminar).
 - Cuentas: el MISMO Supabase y la MISMA sesión que VendoPlus (`LLAVE_SES`). Correo → código → contraseña (`vendo_pw`). Si el correo
