@@ -32162,6 +32162,12 @@ const Cloud = {
       toast('Entraste sin conexión', { subtitle:'Tus datos se sincronizan solos en cuanto haya internet', icon:icon('alert') });
       setTimeout(() => this.hydrateSoon(), 1500);
     }
+    /* No se pudo ver si la cuenta ya tiene datos: NO se estrena una vacía (taparía la suya en la nube) */
+    if(vacia === null && !isNew && !AUTH.getUser()){
+      this.gen++; this.uid = null;
+      if(window.__vpSinDuet) throw new Error('duet-sin-red');
+      return;
+    }
     if(vacia === true){ initDB(); this.queueAll(); }            /* migra lo que tenías en el navegador */
     this.refreshSub().catch(() => {});                          /* el plan no detiene la entrada */
     AUTH.openSession();
@@ -32169,11 +32175,7 @@ const Cloud = {
     if(isNew || !AUTH.getUser()){
       AUTH.saveUser(newUser(authState.country, '', this.email || authState.email));
       if(obRegCompleto()) saveRegistrationName();               /* ya contestó todo: se guarda y entra */
-      else {
-        authState.regPw = false;
-        authState.regDatos = true;
-        authGo('datos');
-      }
+      else vpEstrenarCuenta(user);                              /* sin "Completa tus datos" (25 dic 2026) */
     }else finishAuth(msg || '¡Bienvenido de vuelta!');
   }
 };
@@ -32681,6 +32683,19 @@ Cloud.sesionPerdida = function(){
 
 /* Viene de Duet UI ("Comenzar") con la sesión ya abierta: se hace lo mismo que al entrar con correo y
    contraseña aquí (afterLogin: limpia si había OTRA cuenta, baja sus datos y abre). true = ya quedó. */
+/* Cuenta nueva que entra directo, sin preguntarle nada: el nombre sale de Google / Facebook o de su correo.
+   El nombre del negocio lo pone cuando quiera en Perfil → Información de mi negocio. */
+function vpEstrenarCuenta(user){
+  const m = (user && user.user_metadata) || {}, u = currentUser();
+  const deCorreo = String((user && user.email) || '').split('@')[0].replace(/[._\-+\d]+/g, ' ').trim();
+  const n = String(m.full_name || m.name || deCorreo || 'Mi cuenta').trim().slice(0, 60);
+  u.name = n.charAt(0).toUpperCase() + n.slice(1);
+  AUTH.saveUser(u);
+  ensureOwnerUser();
+  syncOwnerName();
+  authState.reg = null;
+  acceptTrialAndEnter();
+}
 async function vpEntrarDesdeDuet(){
   let s = null;
   try{ s = (await conLimiteCloud(Cloud.sb.auth.getSession(), 9000)).data.session; }catch(e){}
@@ -32690,7 +32705,13 @@ async function vpEntrarDesdeDuet(){
   window.__vpSinDuet = true;                 /* si algo falla se queda el acceso de aquí, sin dar vueltas */
   authState.email = s.user.email || '';
   _bootApp();
-  await Cloud.afterLogin(false);
+  try{ await Cloud.afterLogin(false); }
+  catch(e){
+    if(!e || e.message !== 'duet-sin-red') throw e;
+    try{ sessionStorage.setItem('duet_aviso', 'Sin conexión. Toca Comenzar otra vez'); }catch(x){}
+    location.replace('duet/');
+    return new Promise(() => {});                             /* la página ya se está yendo */
+  }
   window.__vpSinDuet = false;
   Cloud.gate();
   return true;

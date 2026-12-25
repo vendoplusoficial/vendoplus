@@ -24,8 +24,25 @@ let W = 390, H = 780;
 function medir(){
   document.documentElement.style.setProperty('--h', '0px');
   W = app.clientWidth; H = app.clientHeight;
-  H = Math.max(H, 560);
+  H = Math.max(H, 420);
   document.documentElement.style.setProperty('--h', H + 'px');
+}
+
+/* Que TODO quepa sin deslizar en cualquier celular: si a la pantalla le falta alto (celular chico, letra grande,
+   mensaje de error…) se achica parejo, solo lo necesario. */
+function ajustar(){
+  const f = vista && formulario(vista); if(!f || f.hidden) return;
+  let k = 1; f.style.setProperty('--k', 1);
+  for(let i = 0; i < 6; i++){
+    const alto = f.getBoundingClientRect().height;
+    if(alto <= H + 1) break;
+    k = Math.max(.62, k * Math.min(.985, H / alto)); f.style.setProperty('--k', k.toFixed(4));
+  }
+}
+/* Color de las barras del navegador, arriba y abajo */
+function barras(a, b){
+  const s = document.documentElement.style; s.setProperty('--a', a); s.setProperty('--b', b);
+  $('meta[name=theme-color]').content = a;
 }
 
 /* Curvas de aceleración */
@@ -158,7 +175,7 @@ async function ir(n){
   if(antes) viejas = await irse([...piezas(antes), sub], 12);
   if(antes) formulario(antes).hidden = true;
   preparar(n); sub.textContent = formulario(n).dataset.sub;
-  formulario(n).hidden = false; vista = n; scrollTo(0, 0);
+  formulario(n).hidden = false; vista = n; ajustar();
   viejas.forEach(a => a.cancel());
   entrar([sub], 0); entrar(piezas(n), 40);
   cambiando = false;
@@ -171,27 +188,30 @@ async function abrirAcceso(n, error){
   $('#sub').textContent = formulario(n).dataset.sub;
   $('#acceso').hidden = false; $('#fin').hidden = true; app.classList.add('claro');
   if(error) $('.error', formulario(n)).textContent = error;
+  ajustar(); setTimeout(() => barras('#000000', '#FFFFFF'), calma ? 0 : 260);      /* cuando el negro despega de abajo */
   marca.hidden = false;
   entrar($$('#marca > *'), 480, 90); entrar(piezas(n), 560);
   await subirNegro();
 }
 /* El negro lo cubre todo y se va hacia abajo dejando ver la pantalla nueva */
 async function abrirFin(usuario, aviso){
-  scrollTo({ top:0 });
   if(document.activeElement) document.activeElement.blur();
   if(!$('#acceso').hidden){
     irse($$('#marca > *'), 30).then(as => { marca.hidden = true; as.forEach(a => a.cancel()); });
+    setTimeout(() => barras('#000000', '#000000'), 420);
     await cubrir();
   }
   clearInterval(est.reloj);
   $('#acceso').hidden = true; vista = null; $$('input').forEach(i => i.value = '');
-  $('#finPie').textContent = aviso || (usuario && usuario.email) || 'Sesión iniciada';
-  $('#fin').hidden = false;
+  const av = lee('duet_aviso', sessionStorage); try{ sessionStorage.removeItem('duet_aviso'); }catch(e){}
+  $('#finPie').textContent = aviso || av || (usuario && usuario.email) || 'Sesión iniciada';
+  $('#fin').hidden = false; barras('#FFFFFF', '#131116');
   entrar($$('#fin [data-in]'), 420, 80);
   await bajarNegro();
   app.classList.remove('claro');
 }
 async function salirAlAcceso(n){
+  setTimeout(() => barras('#000000', '#000000'), 420);
   puntos = [H * 1.02, H * 1.02, H * 1.02, H * 1.02, H * 1.02, H * 1.02];
   await mover(FORMA.lleno(), 760, [0, 0, 110, 0, 0, 0]);
   await abrirAcceso(n || 'login');
@@ -235,7 +255,7 @@ async function conBolitas(btn, fn){
   }catch(e){ falla = e; }
   const soltar = () => { btn.classList.remove('cargando'); btn.removeAttribute('aria-busy'); parar(); };
   try{
-    if(falla){ soltar(); if(err) err.textContent = texto(falla); }
+    if(falla){ soltar(); if(err) err.textContent = texto(falla); ajustar(); }
     else if(sigue){ await sigue(); soltar(); }
     else soltar();
   }finally{ ocupado = false; }
@@ -402,13 +422,15 @@ function camara(){
   const lab = caja.previousElementSibling, btn = $('.btn', f);
   const arriba = (lab && lab.tagName === 'LABEL' ? lab : caja).getBoundingClientRect().top - base;
   const abajo = caja.getBoundingClientRect().bottom - base, fin = btn.getBoundingClientRect().bottom - base;
-  const pagina = Math.max(0, scrollY), hueco = visto(), desde = (vv ? vv.offsetTop : 0) + pagina, aire = 14;
+  const hueco = visto(), aire = 14;
   let y = 0;
   if(fin + aire > hueco) y = fin + aire - hueco;               /* que quepa hasta el botón… */
   if(arriba - aire < y) y = Math.max(0, arriba - aire);        /* …sin esconder la casilla */
   if(abajo + aire > y + hueco) y = abajo + aire - hueco;
   y = Math.min(y, Math.max(0, app.offsetHeight - hueco));      /* nunca más abajo del final */
-  correr(Math.round(y - desde));                               /* descuenta lo que el celular ya movió solo */
+  /* dónde está la página sin nuestro movimiento: el celular a veces ya la movió solo */
+  const mio = new DOMMatrix(getComputedStyle(app).transform).m42;
+  correr(Math.round(base - mio - (vv ? vv.offsetTop : 0) + y));
 }
 const camaraYa = () => { cancelAnimationFrame(tCam); tCam = requestAnimationFrame(camara); };
 /* Unos celulares avisan el teclado antes, otros después: se revisa varias veces */
@@ -417,7 +439,7 @@ document.addEventListener('focusin', camaraLuego);
 document.addEventListener('focusout', camaraLuego);
 if(vv){ vv.addEventListener('resize', camaraYa); vv.addEventListener('scroll', camaraYa); }
 document.addEventListener('touchmove', e => {
-  if(e.touches.length === 1 && document.documentElement.classList.contains('tecla') && e.cancelable) e.preventDefault();
+  if(e.cancelable) e.preventDefault();                         /* ni deslizar, ni jalar para recargar, en ningún momento */
 }, { passive:false });
 /* Tocar fuera de la casilla cierra el teclado */
 app.addEventListener('click', e => { const i = casilla(); if(i && !e.target.closest('input,button,a,label')) i.blur(); });
@@ -429,7 +451,7 @@ addEventListener('resize', () => {
   tMed = setTimeout(() => {
     camara();
     if(innerWidth === ancho && (casilla() || altoVisto - visto() > 110)) return;
-    ancho = innerWidth; medir();
+    ancho = innerWidth; medir(); ajustar();
     if(!$('#acceso').hidden && !ocupado){ vueltaManto++; puntos = FORMA.curva(); pintaManto(); }
     else if($('#fin').hidden && $('#acceso').hidden){ puntos = FORMA.lleno(); pintaManto(); }
   }, 140);
@@ -442,7 +464,7 @@ addEventListener('resize', () => {
   let { u, falta, error } = await quien;
   /* VendoPlus perdió la sesión de este negocio: se pide otra vez la contraseña, con el correo ya puesto */
   const aviso = lee('duet_aviso', sessionStorage);
-  if(aviso){ try{ sessionStorage.removeItem('duet_aviso'); }catch(e){} if(!u){ error = error || aviso; est.correo = limpio(lee('vp_ultimo_correo')); } }
+  if(aviso && !u){ try{ sessionStorage.removeItem('duet_aviso'); }catch(e){} { error = error || aviso; est.correo = limpio(lee('vp_ultimo_correo')); } }
   $('#intro').hidden = true;
   if(u && falta){ est.correo = u.email || ''; est.para = 'crear'; return abrirAcceso('clave'); }
   if(u) return abrirFin(u);

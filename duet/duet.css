@@ -5,15 +5,22 @@
 :root{ --negro:#000; --tinta:#0B0B0C; --gris:#8D8D92; --suave:#F6F6F7; --rojo:#C4281C; --azul:#4695FE; --noche:#131116; --lado:24px; }
 *{ box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent; }
 [hidden]{ display:none !important; }
-html{ background:#000; -webkit-text-size-adjust:100%; }
-body{ background:#000; color:var(--tinta); font:400 14px/1.45 Jakarta, system-ui, sans-serif; -webkit-font-smoothing:antialiased; overscroll-behavior:none; }
+/* Color de las barras del navegador: --a = arriba, --b = abajo (los cambia barras() en duet.js) */
+html{ --a:#000; --b:#000; background:var(--b); -webkit-text-size-adjust:100%; }
+/* La página NO se desliza ni se recarga jalando: todo cabe en la pantalla (ver ajustar() en duet.js) */
+html, body{ height:100%; overflow:hidden; overscroll-behavior:none; touch-action:none; }
+body{ position:fixed; inset:0; background:var(--b); color:var(--tinta); font:400 14px/1.45 Jakarta, system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+#orillaA, #orillaB{ position:fixed; left:0; right:0; height:5px; z-index:0; pointer-events:none; }
+#orillaA{ top:0; background:var(--a); } #orillaB{ bottom:0; background:var(--b); }
+#gira{ display:none; }
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  #gira{ display:grid; place-items:center; position:fixed; inset:0; z-index:9; background:#000; color:#fff; font-size:16px; font-weight:500; }
+}
 button,input{ font:inherit; color:inherit; }
 button{ background:none; border:0; padding:0; cursor:pointer; touch-action:manipulation; }
 #app{ position:relative; width:100%; max-width:430px; min-height:100vh; min-height:100svh; margin:0 auto; overflow:hidden; background:#000; }
 #app.claro{ background:#fff; }
 #app{ transition:transform .34s cubic-bezier(.22,1,.36,1); }
-/* Con el teclado abierto: sin deslizar */
-html.tecla, html.tecla body{ overflow:hidden; background:#fff; touch-action:none; }
 
 /* ---------- Lo negro ---------- */
 #manto{ position:absolute; inset:0; width:100%; height:100%; z-index:2; pointer-events:none; }
@@ -25,10 +32,11 @@ html.tecla, html.tecla body{ overflow:hidden; background:#fff; touch-action:none
 #marca{ position:absolute; z-index:3; left:var(--lado); right:var(--lado); top:calc(var(--h) * .118); color:#fff; pointer-events:none; }
 #marca .logo{ font-size:29px; }
 #marca p{ margin-top:13px; font-size:13px; color:#97979C; }
+@media (max-height:520px){ #marca{ top:calc(var(--h) * .085); } #marca .logo{ font-size:25px; } #marca p{ margin-top:9px; font-size:11px; } }
 
 /* ---------- Acceso ---------- */
 #acceso{ position:relative; z-index:1; background:#fff; }
-.vista{ display:flex; flex-direction:column; min-height:var(--h); padding:calc(var(--h) * .322) var(--lado) calc(22px + env(safe-area-inset-bottom)); }
+.vista{ --k:1; zoom:var(--k); display:flex; flex-direction:column; min-height:calc(var(--h) / var(--k)); padding:calc(var(--h) * var(--cae, .322) / var(--k)) var(--lado) calc(22px + env(safe-area-inset-bottom)); }
 .vista h2{ font-size:28px; font-weight:500; letter-spacing:-.03em; line-height:1.25; margin-bottom:12px; }
 .vista label{ font-size:12.5px; font-weight:600; margin-bottom:7px; }
 .campo{ position:relative; margin-bottom:14px; }
@@ -95,7 +103,7 @@ html.tecla, html.tecla body{ overflow:hidden; background:#fff; touch-action:none
 
 /* Pantallas bajitas: todo cabe sin apretarse */
 @media (max-height:700px){
-  .vista{ padding-top:calc(var(--h) * .312); }
+  .vista{ --cae:.312; }
   .vista h2{ font-size:25px; margin-bottom:8px; }
   .campo{ margin-bottom:10px; }
   .olvido{ margin-top:-9px; }

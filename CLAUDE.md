@@ -5,10 +5,12 @@
   IZQUIERDA → al entrar, bolitas (`bolitas`, mín. ~1 s) → el negro cubre todo y se va hacia ABAJO (`cubrir`, `bajarNegro`) → pantalla `#fin`
   (blanco difuminado donde irá la foto; Playfair cursiva; botón azul `#4695FE`). Letra: Plus Jakarta Sans.
 - **Es el inicio de sesión de VendoPlus en CELULAR** (25 dic, lo pidió el usuario): sin sesión, `/` manda a `duet/` (`vp-duet-pre`, `vpDuetToca`,
-  `vpIrADuet` en `showAuth('welcome')`); "Comenzar" regresa a `/` con `sessionStorage duet_entrar` y `vpEntrarDesdeDuet` hace `afterLogin`. Cuenta nueva →
-  sigue saliendo "Completa tus datos" (`datos`). Se apaga con `window.VP_DUET = false`. NO: PC / tablet, app de Android, sin internet, buscadores, links con #.
-- **Teclado abierto**: sin deslizar (`html.tecla`, touchmove cancelado) y `camara()` mueve `#app` para que se vean la casilla y el botón
-  (usa `visualViewport`); al cerrarlo regresa a su lugar.
+  `vpIrADuet` en `showAuth('welcome')`); "Comenzar" regresa a `/` con `sessionStorage duet_entrar` y `vpEntrarDesdeDuet` hace `afterLogin`. **Cuenta nueva entra directo, SIN
+  "Completa tus datos"** (lo quitó el usuario): `vpEstrenarCuenta` toma el nombre de Google / Facebook o del correo; el negocio se pone en Perfil. Si no se
+  pudo leer la nube NO se estrena cuenta vacía (`duet-sin-red`, regresa a Duet y avisa). Se apaga con `window.VP_DUET = false`. NO: PC / tablet, app de Android, sin internet, buscadores, links con #.
+- **Las pantallas de Duet NUNCA se deslizan ni se recargan jalando** (body fijo, `touchmove` cancelado siempre): `ajustar()` achica parejo (`--k`) la
+  pantalla que no quepa. Barras del navegador con `barras(arriba, abajo)` (`--a`, `--b`, `#orillaA/B`): **abajo BLANCO en el acceso, nunca negro**.
+- **Teclado abierto**: `camara()` mueve `#app` para que se vean la casilla y el botón (usa `visualViewport`); al cerrarlo regresa a su lugar.
 - Cuentas: el MISMO Supabase y la MISMA sesión que VendoPlus (`LLAVE_SES`). Correo → código → contraseña (`vendo_pw`). Si el correo
   ya tenía cuenta entra a la misma. Google y Facebook (sin Apple) se prenden en Supabase; mientras, avisan que no están activados.
 - `sw.js` ignora `/duet/`. Al cambiar duet.js / duet.css súbeles `?v=` en `duet/index.html`.
