@@ -440,7 +440,7 @@ function sinRaya(){
   clearTimeout(tRaya); tRaya = setTimeout(() => document.documentElement.classList.remove('mueve'), 660);
 }
 /* Lo que el celular la mueve por su cuenta: se le quita AL INSTANTE (sin animación), si no tiembla */
-let quitado = 0, tRaya = 0;
+let quitado = 0, tRaya = 0, seFue = 0, tFue = 0;
 function enderezar(){
   if(scrollY) scrollTo(0, 0);
   if(vv && vv.scale > 1.01) return;
@@ -452,8 +452,19 @@ function enderezar(){
   if(o.style.translate !== m) o.style.translate = m;
 }
 function camara(i = casilla()){
-  const html = document.documentElement;
-  if(!conTeclado(i)){
+  const html = document.documentElement, abierto = conTeclado(i);
+  /* FACE ID (iPhone): al poner la contraseña guardada esconde el teclado un momento, pero la casilla SIGUE activa.
+     No es que lo hayan cerrado: todo se queda quieto hasta 2.5 s. Con la palomita la casilla se suelta y cierra igual que siempre. */
+  if(abierto) seFue = 0;
+  else if(IPHONE && i && fijo && fijo.medido){
+    const ahora = performance.now();
+    if(!seFue) seFue = ahora;
+    if(ahora - seFue < 2500){
+      enderezar(); clearTimeout(tFue); tFue = setTimeout(camaraYa, 2520 - (ahora - seFue)); return;
+    }
+  }
+  if(!abierto){
+    seFue = 0;
     if(html.classList.contains('tecla')){
       html.classList.remove('tecla');
       try{ localStorage.setItem('duet_tec', parte.toFixed(3)); }catch(e){}      /* la próxima vez ya sabe cuánto mide el teclado */
@@ -529,11 +540,11 @@ if(PRUEBA){
   d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99;margin:0;padding:4px 6px;font:10px/1.3 monospace;color:#7CFF9B;background:rgba(0,0,0,.72);pointer-events:none;white-space:pre-wrap';
   document.body.appendChild(d);
   const mira = () => {
-    const n = [Math.round(visto()), Math.round(vv ? vv.offsetTop : 0), Math.round(scrollY), Math.round(app.getBoundingClientRect().top), Math.round(corrido), (casilla() || {}).id || '-'].join(' ');
+    const n = [Math.round(visto()), Math.round(vv ? vv.offsetTop : 0), Math.round(scrollY), Math.round(app.getBoundingClientRect().top), Math.round(corrido), (casilla() || {}).id || '-', document.hasFocus() ? 'si' : 'NO'].join(' ');
     if(n !== antes){ antes = n; filas.push(((performance.now() - t0) / 1000).toFixed(2) + ' ' + n); if(filas.length > 14) filas.shift(); }
     d.style.top = (vv ? vv.offsetTop : 0) + 'px';
-    d.textContent = 'v8 ' + innerWidth + 'x' + innerHeight + ' H' + Math.round(H) + ' tapa' + FLOTA + ' max' + Math.round(altoVisto) +
-      '\nseg visto pan scroll app corrido casilla\n' + filas.join('\n');
+    d.textContent = 'v9 ' + innerWidth + 'x' + innerHeight + ' H' + Math.round(H) + ' tapa' + FLOTA + ' max' + Math.round(altoVisto) +
+      '\nseg visto pan scroll app corrido casilla activa\n' + filas.join('\n');
     requestAnimationFrame(mira);
   };
   mira();
@@ -546,7 +557,9 @@ addEventListener('resize', () => {
   tMed = setTimeout(() => {
     camara();
     if(innerWidth === ancho && (casilla() || altoVisto - visto() > 110)) return;
+    const w = W, h = H;
     ancho = innerWidth; medir(); ajustar();
+    if(w === W && h === H) return;                             /* no cambió nada: lo negro no se toca */
     if(!$('#acceso').hidden && !ocupado){ vueltaManto++; puntos = FORMA.curva(); pintaManto(); }
     else if($('#fin').hidden && $('#acceso').hidden){ puntos = FORMA.lleno(); pintaManto(); }
   }, 140);
