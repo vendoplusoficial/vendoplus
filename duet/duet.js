@@ -5,6 +5,7 @@ const URL_SB = 'https://yacmyrpluhjaphvrbqno.supabase.co';
 const LLAVE  = 'sb_publishable_uxy6ZYubuYn6Q2LPwuElpg_qYwwWinX';      /* clave PÚBLICA */
 const $ = (s, d) => (d || document).querySelector(s);
 const $$ = (s, d) => [...(d || document).querySelectorAll(s)];
+const PRUEBA = /[?&]prueba\b/.test(location.search);
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -42,6 +43,8 @@ function ajustar(){
 /* Color de las barras del navegador, arriba y abajo */
 function barras(a, b){
   const s = document.documentElement.style; s.setProperty('--a', a); s.setProperty('--b', b);
+  /* Safari no se entera si solo cambia el color: hay que ponerle una pieza NUEVA */
+  for(const id of ['orillaA', 'orillaB']){ const v = document.getElementById(id), n = v.cloneNode(); v.replaceWith(n); }
   $('meta[name=theme-color]').content = a;
 }
 
@@ -410,7 +413,7 @@ function conTeclado(i = casilla()){
 /* iPhone: Safari 26 pone la dirección y las flechitas FLOTANDO encima de la página, arriba del teclado, y
    visualViewport no las descuenta: lo que quede ahí abajo no se ve. */
 const IPHONE = CSS.supports('-webkit-touch-callout', 'none') || /iPhone|iPod/.test(navigator.userAgent);
-const FLOTA = !IPHONE ? 0 : +((/Version\/(\d+)/.exec(navigator.userAgent) || [])[1] || 0) >= 26 ? 112 : 56;
+const FLOTA = !IPHONE ? 0 : +((/Version\/(\d+)/.exec(navigator.userAgent) || [])[1] || 0) >= 26 ? 100 : 50;
 let parte = .62, yaViene = 0;      /* qué parte de la pantalla deja libre el teclado / "ya se va a abrir" */
 const libre = () => (altoVisto - visto() > 110 ? visto() : altoVisto * parte) - FLOTA;
 function correr(px){
@@ -438,9 +441,9 @@ function camara(i = casilla()){
   if(abajo - arriba + aire * 2 > hueco){ const c = i.closest('.campo,.codigo'); [arriba, abajo] = pone(c, c); }
   const fin = $('.btn', f).getBoundingClientRect().bottom - base;
   let y = 0;
-  if(fin + aire > hueco) y = fin + aire - hueco;               /* que quepa hasta el botón… */
+  if(!IPHONE && fin + aire > hueco) y = fin + aire - hueco;    /* Android: que quepa hasta el botón… */
   if(arriba - aire < y) y = Math.max(0, arriba - aire);        /* …sin esconder la casilla */
-  if(abajo + aire > y + hueco) y = abajo + aire - hueco;
+  if(abajo + aire > y + hueco) y = abajo + aire - hueco;       /* iPhone: solo lo justo para ver las casillas (el usuario lo pidió poquito) */
   /* dónde está la página sin nuestro movimiento: el celular a veces ya la movió solo */
   const mio = new DOMMatrix(getComputedStyle(app).transform).m42;
   correr(Math.round(base - mio - (vv ? vv.offsetTop : 0) + y));
@@ -474,6 +477,24 @@ document.addEventListener('touchmove', e => {
 }, { passive:false });
 /* Tocar fuera de la casilla cierra el teclado */
 app.addEventListener('click', e => { const i = casilla(); if(i && !e.target.closest('input,button,a,label')) i.blur(); });
+
+/* MODO DE PRUEBA: duet/?prueba escribe en pantalla lo que hace el celular con el teclado (solo medidas,
+   nunca lo que se escribe). Se quita cuando el teclado quede bien en iPhone. */
+if(PRUEBA){
+  const d = document.createElement('pre'), filas = [], t0 = performance.now(); let antes = '';
+  d.id = 'prueba';
+  d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99;margin:0;padding:4px 6px;font:10px/1.3 monospace;color:#7CFF9B;background:rgba(0,0,0,.72);pointer-events:none;white-space:pre-wrap';
+  document.body.appendChild(d);
+  const mira = () => {
+    const n = [Math.round(visto()), Math.round(vv ? vv.offsetTop : 0), Math.round(scrollY), Math.round(app.getBoundingClientRect().top), Math.round(corrido), (casilla() || {}).id || '-'].join(' ');
+    if(n !== antes){ antes = n; filas.push(((performance.now() - t0) / 1000).toFixed(2) + ' ' + n); if(filas.length > 14) filas.shift(); }
+    d.style.top = (vv ? vv.offsetTop : 0) + 'px';
+    d.textContent = 'v6 ' + innerWidth + 'x' + innerHeight + ' H' + Math.round(H) + ' tapa' + FLOTA + ' max' + Math.round(altoVisto) +
+      '\nseg visto pan scroll app corrido casilla\n' + filas.join('\n');
+    requestAnimationFrame(mira);
+  };
+  mira();
+}
 
 /* Girar o cambiar de tamaño (el teclado NO cuenta) */
 let ancho = 0, tMed = 0;

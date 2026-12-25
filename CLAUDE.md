@@ -12,7 +12,9 @@
   pantalla que no quepa. Barras del navegador con `barras(arriba, abajo)` (`--a`, `--b`, `#orillaA/B`): **abajo BLANCO en el acceso, nunca negro**.
 - **Teclado abierto**: `camara()` mueve `#app` SUAVE para que se vean la casilla y el botón (usa `visualViewport`); al cerrarlo regresa a su lugar.
   Al tocar una casilla primero se acomoda y luego se da el foco (`touchend`), si no el iPhone la mueve de golpe y se iba subiendo. Al pasar de
-  correo a contraseña NO se mueve. `FLOTA` = lo que tapan la dirección y las flechitas de Safari 26 (112px). Arriba siempre NEGRO (sombra de `#app`).
+  correo a contraseña NO se mueve. `FLOTA` = lo que tapan la dirección y las flechitas de Safari 26 (100px).
+  **En iPhone sube POQUITO: solo lo justo para ver las casillas, no el botón** (con el botón "se iba muy arriba"). Arriba siempre NEGRO (sombra de `#app`).
+  Fondo de `html`/`body` BLANCO fijo desde que abre: si empieza negro, Safari deja negra la zona de abajo. `duet/?prueba` = medidas en pantalla (quitar al terminar).
 - Cuentas: el MISMO Supabase y la MISMA sesión que VendoPlus (`LLAVE_SES`). Correo → código → contraseña (`vendo_pw`). Si el correo
   ya tenía cuenta entra a la misma. Google y Facebook (sin Apple) se prenden en Supabase; mientras, avisan que no están activados.
 - `sw.js` ignora `/duet/`. Al cambiar duet.js / duet.css súbeles `?v=` en `duet/index.html`.
