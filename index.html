@@ -5870,6 +5870,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
+<link rel="stylesheet" href="vendo-duet.css?v=1">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -7107,33 +7108,23 @@ html.vp-ob-foto .app::after{ display:none !important; }
   body.dm-mode .vp-dock-btn, body:has(.vp-pf) .vp-dock-btn, body:has(.fs-marker) .vp-dock-btn, body.auth-open .vp-dock-btn,
   body.dm-mode .vp-pins, body:has(.vp-pf) .vp-pins, body:has(.fs-marker) .vp-pins, body.auth-open .vp-pins, body.cm-solo .vp-pins,
   body.cm-solo .vp-dock-btn, body.dm-mode .app::after, body.auth-open .app::after, body.cm-solo .app::after{ display:none !important; }
-  /* BARRA DE ABAJO COMO ANTES (15 dic 2026, lo pidió el usuario): Historial, Inventario, círculo BLANCO con el
-     carrito (Nueva venta), Tienda digital y Secciones. Reemplaza a los cuadritos, la ruedita y los accesos
-     directos sueltos (Ajustes va al final de Secciones). */
   .vp-dock-apps, .vp-dock-gear, .vp-pins{ display:none !important; }
-  .app::after{ height:calc(64px + env(safe-area-inset-bottom)); }
-  .vp-celnav{ display:grid; grid-template-columns:repeat(5,1fr); align-items:end; position:fixed; left:0; right:0; bottom:0; z-index:40;
-    height:calc(64px + env(safe-area-inset-bottom)); padding:0 6px env(safe-area-inset-bottom); background:#fff;
-    box-shadow:0 -1px 0 #EEF0F3, 0 -8px 24px -14px rgba(17,24,39,.12); }
-  .vp-cn{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; height:64px; min-width:0;
-    padding:0 2px; border:0; background:none; color:#8A93A3; cursor:pointer; -webkit-tap-highlight-color:transparent; font-family:inherit; }
-  .vp-cn-ic{ display:flex; align-items:center; justify-content:center; width:24px; height:24px; transition:transform var(--dur-fast) var(--ease-std); }
-  .vp-cn-ic svg{ width:23px; height:23px; }
-  .vp-cn-t{ font-size:11px; font-weight:600; letter-spacing:.1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
-  .vp-cn.is-on{ color:#16213E; }
-  .vp-cn.is-on .vp-cn-t{ font-weight:700; }
-  .vp-cn.is-on .vp-cn-ic{ transform:scale(1.06); }
-  .vp-cn:active .vp-cn-ic{ transform:scale(.92); }
-  /* El círculo de en medio: BLANCO (nunca verde), un poco levantado, con el carrito */
-  .vp-cn-venta{ justify-content:flex-start; padding-top:0; }
-  .vp-cn-venta .vp-cn-ic{ width:58px; height:58px; margin-top:-20px; border-radius:50%; background:#fff; color:inherit;
-    border:1px solid #EEF0F3; box-shadow:0 6px 18px rgba(17,24,39,.14); }
-  .vp-cn-venta .vp-cn-ic svg{ width:26px; height:26px; }
-  /* El carrito va gris como los demás; solo en Nueva venta se pone oscuro */
-  .vp-cn-venta.is-on .vp-cn-ic{ transform:none; color:#16213E; }
-  .vp-cn-venta:active .vp-cn-ic{ transform:scale(.94); }
-  /* Con Secciones abierta la barra sigue encima: se cambia de sección o se cierra desde ahí */
-  body:has(#vpAppsPop:not([hidden])) .vp-celnav{ z-index:71; }
+  /* BARRA DE DUET UI (25 dic 2026, lo pidió el usuario con captura): pastilla negra que flota, solo iconos y la bolita
+     blanca en la elegida. Mide 78px + orilla: lo usan "Ver carrito" (--nav-h) y .emx-pie. */
+  .app::after{ display:none; }
+  .vp-celnav{ display:flex; justify-content:center; align-items:flex-start; position:fixed; left:0; right:0; bottom:0; z-index:40; pointer-events:none;
+    height:calc(78px + env(safe-area-inset-bottom)); background:linear-gradient(to top, #fff 38%, rgba(255,255,255,0)); }
+  body[data-section="inicio"] .vp-celnav{ background:none; }
+  .vp-cn-p{ position:relative; display:flex; padding:6px; border-radius:999px; background:#0B0B0C; box-shadow:0 12px 28px -8px rgba(11,11,12,.45); pointer-events:auto; }
+  .vp-cn{ position:relative; display:flex; align-items:center; justify-content:center; width:54px; height:50px; padding:0; border:0; background:none;
+    color:#DADAE0; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:color .25s; }
+  .vp-cn[hidden]{ display:none; }
+  .vp-cn svg{ width:23px; height:23px; transition:transform .18s cubic-bezier(.33,1,.68,1); }
+  .vp-cn:active svg{ transform:scale(.88); }
+  .vp-cn.is-on{ color:#0B0B0C; }
+  .vp-cn-bola{ position:absolute; top:6px; left:8px; width:50px; height:50px; border-radius:50%; background:#fff; opacity:0;
+    transform:translateX(calc(var(--n, 0) * 54px)); transition:transform .42s cubic-bezier(.3,1.050,.4,1), opacity .2s; }
+  .vp-cn-bola.ve{ opacity:1; }
   .vp-apps-pop{ padding-bottom:calc(84px + env(safe-area-inset-bottom)) !important; }
   body.dm-mode .vp-celnav, body:has(.vp-pf) .vp-celnav, body:has(.fs-marker) .vp-celnav, body.auth-open .vp-celnav,
   body.cm-solo .vp-celnav, body:has(.vp-done-sheet) .vp-celnav{ display:none !important; }
@@ -9093,15 +9084,16 @@ html body svg .ill-mas-x{ stroke:#fff !important; }
   <button type="button" class="vp-dock-btn vp-dock-gear no-print" id="vpDockGear" onclick="vpPopsClose(); goTo('account')" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
   <!-- Accesos directos (los pone el usuario manteniendo presionada una sección), entre los cuadritos y la ruedita -->
   <div class="vp-pins no-print" id="vpDockPins" hidden></div>
-  <!-- Celular: barra de abajo (15 dic 2026, lo pidió el usuario): Historial, Inventario | carrito en círculo blanco
-       (Nueva venta) | Tienda digital, Secciones. Los iconos los pone pintarCelNav (script vp-dock). -->
-  <nav class="vp-celnav no-print" id="vpCelNav" aria-label="Menú">
-    <button type="button" class="vp-cn" data-view="history" onclick="vpPopsClose(); goTo('history')"><span class="vp-cn-ic" data-ic="receipt"></span><span class="vp-cn-t">Historial</span></button>
-    <button type="button" class="vp-cn" data-view="products" onclick="vpPopsClose(); goTo('products')"><span class="vp-cn-ic" data-ic="box"></span><span class="vp-cn-t">Inventario</span></button>
-    <button type="button" class="vp-cn vp-cn-venta" data-view="sale" onclick="vpPopsClose(); goTo('sale')" aria-label="Nueva venta"><span class="vp-cn-ic" data-ic="cart"></span></button>
-    <button type="button" class="vp-cn" data-view="menu" onclick="vpPopsClose(); goTo('menu')"><span class="vp-cn-ic" data-ic="tienda"></span><span class="vp-cn-t">Tienda digital</span></button>
-    <button type="button" class="vp-cn vp-cn-apps" onclick="vpAppsToggle(event)"><span class="vp-cn-ic" data-ic="apps"></span><span class="vp-cn-t">Secciones</span></button>
-  </nav>
+  <!-- Celular: barra de Duet UI (25 dic 2026): pastilla negra que flota. Casa, Historial, Stripe, Tienda digital y Perfil;
+       la bolita blanca se desliza a la elegida (pintarCelNav, script vp-dock). -->
+  <nav class="vp-celnav no-print" id="vpCelNav" aria-label="Menú"><div class="vp-cn-p">
+    <i class="vp-cn-bola" aria-hidden="true"></i>
+    <button type="button" class="vp-cn" data-view="inicio" onclick="vpPopsClose(); goTo('inicio')" aria-label="Inicio"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.6 3.1a2.2 2.2 0 0 1 2.8 0l5.9 4.8c.6.5.9 1.2.9 2v8.3a2.6 2.6 0 0 1-2.6 2.6H6.4a2.6 2.6 0 0 1-2.6-2.6V9.900c0-.8.3-1.500.9-2Zm.5 11.300v2.700a.9.900 0 0 0 1.800 0v-2.700a.9.900 0 0 0-1.800 0Z" fill-rule="evenodd"/></svg></button>
+    <button type="button" class="vp-cn" data-view="history" onclick="vpPopsClose(); goTo('history')" aria-label="Historial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16l-4.500-4.500M20 14H4l4.500 4.500"/></svg></button>
+    <button type="button" class="vp-cn" data-view="stripefin" onclick="vpPopsClose(); stAbrir()" aria-label="Stripe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.200" y="5" width="17.600" height="14" rx="3"/><path d="M3.200 9.800h17.600M7 15h3.500"/></svg></button>
+    <button type="button" class="vp-cn" data-view="menu" onclick="vpPopsClose(); goTo('menu')" aria-label="Tienda digital"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.300 3h11.400c1 0 1.900.7 2.200 1.700l1.300 4.500c.5 1.900-.9 3.600-2.700 3.600-1.400 0-2.600-1-2.800-2.300a.36.36 0 0 0-.7 0 3.060 3.060 0 0 1-6 0 .36.36 0 0 0-.7 0 2.850 2.850 0 0 1-2.800 2.300c-1.800 0-3.200-1.700-2.700-3.600l1.300-4.500C4.400 3.700 5.300 3 6.300 3Z"/><path d="M4.300 14.300c1.500.3 3-.1 4.100-1.100a5.100 5.100 0 0 0 7.200 0c1.100 1 2.600 1.400 4.100 1.100v3.900a2.800 2.800 0 0 1-2.800 2.800h-1.500v-1.700a3.400 3.400 0 0 0-6.800 0V21H7.100a2.800 2.800 0 0 1-2.800-2.800Z"/></svg></button>
+    <button type="button" class="vp-cn" data-view="account" onclick="vpPopsClose(); goTo('account')" aria-label="Perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.800 20c.5-3.700 3.500-5.800 7.200-5.800s6.700 2.100 7.200 5.800"/></svg></button>
+  </div></nav>
   <div class="vp-pop vp-apps-pop no-print" id="vpAppsPop" hidden></div>
   <div class="vp-pop vp-notif-pop no-print" id="vpNotifPop" hidden></div>
 </div>
@@ -10418,8 +10410,10 @@ try{ Object.defineProperty(navigator, 'vibrate', { value:function(){ return fals
    función de pintado. En el celular se abren desde Inicio; en PC también
    tienen su botón en el menú lateral. */
 const EXTRA_VIEWS = {};
+/* DUET UI (25 dic 2026): en CELULAR la pantalla principal es Inicio ('inicio', vendo-duet.js); en PC y tablet, Nueva venta. */
+function vpCasa(){ return window.VP_DUET_APP !== false && EXTRA_VIEWS.inicio && matchMedia('(max-width:699px)').matches ? 'inicio' : 'sale'; }
 function goTo(view){
-  if(view === 'home') view = 'sale';              /* Inicio ya no existe: se abre Nueva venta */
+  if(view === 'home' || (view === 'inicio' && vpCasa() !== 'inicio')) view = vpCasa();
   if(view === 'reports') view = 'stats';          /* Reportes ahora vive dentro de Ventas */
   if(view === 'premium'){ if(window.VPPremium){ if(VPPremium.funciones) VPPremium.funciones(); else VPPremium.abrir(); } return; }  /* Funciones premium = pantalla "Todo lo que incluye Premium" */
   const antes = currentView;
@@ -10468,6 +10462,7 @@ function vpMovIn(){
 function vpEntrada(el){
   if(!el || !el.animate) return;
   try{ if(prefersLessMotion()) return; }catch(e){}
+  if(el.id === 'view' && currentView === 'inicio' && window.duEntra){ duEntra(); return; }
   const m = vpMovIn();
   try{
     if(el._vpEnt) el._vpEnt.cancel();
@@ -10545,7 +10540,7 @@ function render(){
 /* Nombre de la sección que va en el encabezado, junto a "VendoPlus".
    Es el mismo nombre que trae el botón del menú lateral, para que siempre
    coincidan; Nueva venta se llama así (el menú dice "Ventas"). */
-const VP_TOPNAMES = { sale:'Nueva venta', products:'Inventario', menu:'Tienda digital', cash:'Caja',
+const VP_TOPNAMES = { inicio:'Inicio', sale:'Nueva venta', products:'Inventario', menu:'Tienda digital', cash:'Caja',
   history:'Historial', stats:'Graficas', customers:'Clientes', comandas:'Comandas',
   stripefin:'Stripe', apps:'Apps de delivery', account:'Ajustes', profile:'Perfil', promos:'Promociones', horario:'Horario del negocio', usuarios:'Empleados' };
 function vpTopName(){
@@ -20639,7 +20634,7 @@ function doLogout(){
   closeOpenShifts();
   closeUserSession();
   clearAppUnlocked();
-  currentView = 'sale';
+  currentView = vpCasa();
   authState = Object.assign(authState, { screen:'welcome', mode:'login', phone:'', email:'', password:'', code:'' });
   showAuth('welcome');
   toast('Sesión cerrada');
@@ -20684,7 +20679,7 @@ function doDeleteAccount(){
     ['mesa_users','mesa_active_user','mesa_user_session','mesa_shifts'].forEach(k => localStorage.removeItem(k));
   }
   closeModal();
-  currentView = 'sale';
+  currentView = vpCasa();
   cart = []; delete checkout.menuOrderId;
   authState = Object.assign(authState, { screen:'welcome', mode:'signup', phone:'', email:'', password:'', code:'' });
   showAuth('welcome');
@@ -21029,7 +21024,7 @@ function enterAsUser(u){
   hideAuth();
   closeModal();
   cart = []; delete checkout.menuOrderId;
-  currentView = 'sale';
+  currentView = vpCasa();
   paintChrome();
   render.fresh = true;
   render();
@@ -21052,7 +21047,7 @@ function switchUser(){
   closeModal();
   cart = [];
   checkout = newCheckout(); customItems = {};
-  currentView = 'sale';
+  currentView = vpCasa();
   authState.pickedUser = null;
   window.scrollTo(0, 0);
   showAuth('users');
@@ -35436,7 +35431,7 @@ function mdSaveDesign(abrir){
 
 <script id="vp-native-loader-app">
 /* Dentro de la app de Android: Google Play, botón Atrás e impresora nativa. */
-if(window.VendoNative && window.VendoApp && !window.__vpAppLoaded){ document.write('<script src="vendo-app.js?v=20261208a"><\/script>'); }
+if(window.VendoNative && window.VendoApp && !window.__vpAppLoaded){ document.write('<script src="vendo-app.js?v=20261225a"><\/script>'); }
 </script>
 <script>
 /* =========================================================================
@@ -36168,7 +36163,7 @@ printTicket = function(venta){
       /* Las que ya están en la barra de abajo no se repiten en Secciones (15 dic, lo pidió el usuario) */
       /* Ajustes, Usuarios y Horario van dentro de Perfil (16 dic, lo pidió el usuario) */
       /* Comandas se quitó y en su lugar va Usuarios, antes de Stripe (18 dic, lo pidió el usuario) */
-      all = all.filter(function(b){ return ['sale','products','history','menu','horario'].indexOf(b.dataset.view) < 0; });
+      all = all.filter(function(b){ return ['history','menu','stripefin','horario'].indexOf(b.dataset.view) < 0; });
       var iu = -1; all.forEach(function(b, i){ if(b.dataset.view === 'usuarios') iu = i; });
       if(iu >= 0){ var u = all.splice(iu, 1)[0], ist = -1; all.forEach(function(b, i){ if(b.dataset.view === 'stripefin') ist = i; }); if(ist >= 0) all.splice(ist, 0, u); else all.push(u); }
     }
@@ -36252,19 +36247,26 @@ printTicket = function(venta){
     }
   }
   window.vpPintarAtajos = pintarAtajos;
-  /* Barra de abajo del celular: iconos (una vez) y la sección elegida */
-  var APPS_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>';
+  /* Barra de abajo del celular: la sección elegida */
   function pintarCelNav(){
     var nav = $('vpCelNav'); if(!nav) return;
-    nav.querySelectorAll('.vp-cn-ic[data-ic]').forEach(function(s){
-      if(s.firstChild) return;
-      s.innerHTML = s.dataset.ic === 'apps' ? APPS_IC : ico(s.dataset.ic);
-    });
-    var v = (typeof currentView !== 'undefined') ? currentView : '';
-    var abierto = !!($('vpAppsPop') && !$('vpAppsPop').hidden);
+    var v = (typeof currentView !== 'undefined') ? currentView : '', n = -1, k = 0;
+    var dueno = true; try{ dueno = isOwner(); }catch(e){}
     nav.querySelectorAll('.vp-cn').forEach(function(b){
-      b.classList.toggle('is-on', b.classList.contains('vp-cn-apps') ? abierto : (!abierto && b.dataset.view === v));
+      b.hidden = b.dataset.view === 'stripefin' && !dueno;
+      if(b.hidden) return;
+      var si = b.dataset.view === v;
+      b.classList.toggle('is-on', si);
+      if(si){ n = k; b.setAttribute('aria-current', 'page'); } else b.removeAttribute('aria-current');
+      k++;
     });
+    /* La bolita: si venía escondida aparece en su lugar, si no se desliza */
+    var bola = nav.querySelector('.vp-cn-bola'); if(!bola) return;
+    if(n >= 0){
+      if(!bola.classList.contains('ve')){ bola.style.transition = 'opacity .2s'; bola.style.setProperty('--n', n); void bola.offsetWidth; bola.style.transition = ''; }
+      bola.style.setProperty('--n', n);
+    }
+    bola.classList.toggle('ve', n >= 0);
   }
   window.vpPintarCelNav = pintarCelNav;
   /* La barra de abajo se esconde con las hojas a pantalla completa (cobrar, producto, venta realizada…).
@@ -36496,7 +36498,7 @@ printTicket = function(venta){
         nm.parentNode.insertBefore(bk, nm);
       }
     }
-    if(bk) bk.hidden = (vista === 'sale');
+    if(bk) bk.hidden = (vista === vpCasa());
   }
   window.vpRegresar = function(){
     vpPopsClose();
@@ -36504,6 +36506,7 @@ printTicket = function(venta){
     if(typeof currentView !== 'undefined' && currentView === 'horario' && window.__hrsDesde === 'account'){
       try{ goTo('account'); return; }catch(e){}
     }
+    if(vpCasa() === 'inicio'){ try{ goTo('inicio'); return; }catch(e){} }
     var btn = document.querySelector('.bottomnav .navbtn[data-view="sale"]');
     try{ if(btn) btn.click(); else goTo('sale'); }catch(e){ try{ goTo('sale'); }catch(e2){} }
   };
@@ -36523,14 +36526,14 @@ printTicket = function(venta){
   var natv = !!window.VendoNative, ultVista = null;
   function puedeRegresar(){
     var bd = document.body.classList;
-    if(typeof currentView === 'undefined' || currentView === 'sale') return false;
+    if(typeof currentView === 'undefined' || currentView === vpCasa()) return false;
     if(bd.contains('dm-mode') || bd.contains('auth-open') || bd.contains('cm-solo')) return false;
     return true;
   }
   function historial(){
     if(natv || typeof currentView === 'undefined') return;
     var v = currentView, antes = ultVista; ultVista = v;
-    if(v !== 'sale' || antes === 'sale') return;
+    if(v !== vpCasa() || antes === v) return;
     var bd = document.body.classList;
     if(bd.contains('dm-mode') || bd.contains('auth-open') || bd.contains('cm-solo')) return;
     var st = history.state || {};
@@ -37611,7 +37614,7 @@ window.VP_PROMOS_IMG = {
   var LADOS = ['top', 'right', 'bottom', 'left'];
   function regla(r){
     var st = r.style, sel = (r.selectorText || '').replace(/:not\(:where\([^)]*\)\)/g, '');
-    if(/placeholder|disabled|#vp-mascota|\.vp-ch|leaflet|\.dm-|\.dmx|\.cg-|\.vz-|#vzFs|#vzDet/i.test(sel)) return;
+    if(/placeholder|disabled|#vp-mascota|\.vp-ch|leaflet|\.dm-|\.dmx|\.cg-|\.vz-|#vzFs|#vzDet|\.du-/i.test(sel)) return;
     /* Bordes: shorthand con var() deja los lados vacíos; se lee el texto */
     var sh = st.getPropertyValue('border') || st.getPropertyValue('border-color'), caja = false;
     if(sh && !/^\s*(0|none)\b/i.test(sh) && bordeGris((sh.match(/(var\([^)]*\)|#[0-9a-f]{3,8}|rgba?\([^)]*\))/i) || [])[0])) caja = true;
@@ -37655,6 +37658,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
+<script src="vendo-duet.js?v=1"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */

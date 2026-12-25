@@ -1,0 +1,87 @@
+/* DUET UI dentro de la app (25 dic 2026). Inicio, solo celular. */
+@font-face{ font-family:Jakarta; src:url(duet/fonts/jakarta.woff2) format('woff2'); font-weight:200 800; font-display:swap; }
+@font-face{ font-family:PlayfairD; src:url(duet/fonts/playfair-700.woff2) format('woff2'); font-weight:400 900; font-display:swap; }
+
+/* ================= INICIO ================= */
+@media (max-width:699px){
+  html.du-ini, html.du-ini.vp-ios-scroll{ background:#fff linear-gradient(#000, #000) top / 100% 45% no-repeat; }
+  html.du-ini body, html.du-ini .app{ background:transparent; }
+  html.du-ini body{ overflow:hidden !important; }
+  html.du-ini .topbar, html.du-ini #vp-mascota{ display:none !important; }
+  html.du-ini #view.view{ padding:0 !important; margin:0; max-width:none; }
+  #duOrilla{ position:fixed; left:0; right:0; top:-300px; height:312px; background:#000; z-index:0; pointer-events:none; }
+  html.du-ini .app{ position:relative; z-index:1; }
+}
+.du{ display:flex; flex-direction:column; height:calc(100vh / var(--z, 1)); height:calc(100dvh / var(--z, 1)); overflow:hidden; background:#000; font-family:Jakarta, system-ui, sans-serif; color:#0B0B0C;
+  -webkit-user-select:none; user-select:none; }
+.du button{ font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.du-negro{ flex:none; padding:calc(env(safe-area-inset-top) + 20px) 24px 24px; color:#fff; }
+.du-top{ display:flex; align-items:center; gap:10px; }
+.du-top h1{ flex:1; min-width:0; margin:0; font-size:23px; font-weight:500; letter-spacing:-.03em; line-height:1.2; color:#fff; }
+.du .du-red{ flex:none; width:46px; height:46px; border-radius:50%; background:#1C1C1F; color:#fff; display:grid; place-items:center; transition:transform .16s cubic-bezier(.33,1,.68,1), background .16s; }
+.du .du-red:active{ transform:scale(.92); background:#2B2B30; }
+.du-red svg{ width:21px; height:21px; }
+.du .du-din{ display:block; text-align:left; margin-top:20px; }
+.du-din small{ display:block; font-size:13px; color:#97979C; }
+.du-din b{ display:block; margin:3px 0 4px; font-size:42px; font-weight:500; letter-spacing:-.045em; line-height:1.15; color:#fff; font-variant-numeric:tabular-nums; }
+.du-hoja{ flex:1; min-height:0; display:flex; flex-direction:column; background:#fff; border-radius:32px 32px 0 0; padding-bottom:calc(env(safe-area-inset-bottom) + 92px); box-shadow:0 200px 0 #fff; }
+.du-tipos{ flex:none; display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding:22px 24px 8px; touch-action:pan-x; overscroll-behavior-x:contain; }
+.du-tipos::-webkit-scrollbar{ display:none; }
+.du .du-tipo{ flex:none; height:42px; padding:0 18px; border-radius:999px; background:#F1F0F5; color:#5D5C66; font-size:13.5px; font-weight:500; transition:background .25s, color .25s, transform .16s; }
+.du .du-tipo:active{ transform:scale(.96); }
+.du .du-tipo.on{ background:#0B0B0C; color:#fff; }
+.du-baraja{ position:relative; flex:1; min-height:0; margin:56px 24px 0; }
+.du-carta{ position:absolute; inset:0; display:flex; flex-direction:column; padding:16px; background:#fff; border-radius:28px; box-shadow:0 0 0 1px #E9E8EE, 0 14px 30px -18px rgba(24,20,48,.28);
+  transform-origin:50% 100%; will-change:transform; cursor:pointer; }
+.du-c-top{ flex:none; display:flex; gap:12px; justify-content:space-between; padding:2px 0 14px 6px; }
+.du-carta h2{ margin:0 0 5px; font:700 24px/1.15 PlayfairD, Georgia, serif; letter-spacing:-.01em; color:#0B0B0C; }
+.du-carta p{ margin:0; font-size:13px; line-height:1.45; color:#6E6D78; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.du .du-azul{ flex:none; width:52px; height:52px; border-radius:50%; background:#4695FE; display:grid; place-items:center; transition:transform .16s cubic-bezier(.33,1,.68,1); }
+.du .du-azul:active{ transform:scale(.92); }
+.du-azul svg{ width:32px; height:32px; }
+.du-c-foto{ position:relative; flex:1; min-height:0; border-radius:20px; background:#F1F0F5; overflow:hidden; }
+.du-c-foto .du-tel{ position:absolute; top:16px; bottom:0; left:19%; right:19%; border-radius:20px 20px 0 0; }
+.du-tel{ overflow:hidden; background:#fff; box-shadow:0 0 0 1px rgba(24,20,48,.07), 0 10px 26px -12px rgba(24,20,48,.3); }
+@media (max-height:700px){
+  .du-negro{ padding-top:calc(env(safe-area-inset-top) + 14px); padding-bottom:18px; } .du .du-din{ margin-top:10px; } .du-din b{ font-size:34px; margin:0; }
+  .du-tipos{ padding-top:16px; padding-bottom:4px; } .du .du-tipo{ height:38px; } .du-baraja{ margin-top:44px; }
+}
+@media (max-width:350px){ .du-top h1{ font-size:19px; } }
+
+/* ---------- Un diseño por dentro y la lupa ---------- */
+.du-fs{ position:fixed; inset:0; z-index:90; background:#fff; color:#0B0B0C; font-family:Jakarta, system-ui, sans-serif; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; }
+.du-fs::-webkit-scrollbar{ display:none; }
+.du-fs button{ font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.du-fs-in{ min-height:100%; display:flex; flex-direction:column; align-items:flex-start; padding:0 24px calc(env(safe-area-inset-bottom) + 28px); box-sizing:border-box; }
+.du-fs-top{ position:sticky; top:0; z-index:3; align-self:stretch; margin:0 -24px; padding:calc(env(safe-area-inset-top) + 12px) 16px 8px; background:#fff; }
+.du-fs .du-atras{ flex:none; width:44px; height:44px; border-radius:50%; background:#F1F0F5; display:grid; place-items:center; transition:transform .16s; }
+.du-fs :focus-visible, .du :focus-visible{ outline:2px solid #4695FE !important; outline-offset:2px; box-shadow:none !important; }
+.du-b-top input:focus-visible{ outline:0 !important; }
+.du-atras:active{ transform:scale(.92); } .du-atras svg{ width:22px; height:22px; }
+.du-fs h1{ margin:12px 0 16px; font:700 38px/1.1 PlayfairD, Georgia, serif; letter-spacing:-.015em; color:#0B0B0C; }
+.du-acc{ display:flex; align-items:center; gap:18px; }
+.du-fs .du-usar{ display:inline-flex; align-items:center; justify-content:center; gap:7px; height:50px; min-width:136px; padding:0 28px; border-radius:999px; background:#4695FE; color:#fff; font-size:15.5px; font-weight:600; transition:transform .16s cubic-bezier(.33,1,.68,1); }
+.du-fs .du-usar:active{ transform:scale(.96); }
+.du-desc{ margin:20px 0 0; font-size:15px; line-height:1.6; color:#55545E; max-width:46ch; }
+.du-fotos{ align-self:stretch; display:flex; gap:14px; margin:26px -24px 0; padding:2px 24px 24px; overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding:0 24px; scrollbar-width:none; overscroll-behavior-x:contain; }
+.du-fotos::-webkit-scrollbar{ display:none; }
+.du-fotos .du-tel{ flex:none; width:min(62vw, 250px); aspect-ratio:9 / 18; border-radius:26px; scroll-snap-align:start; }
+.du-term{ margin-top:12px; font-size:12.5px; line-height:1.6; color:#6E6D78; }
+.du-term b{ color:#0B0B0C; font-weight:600; font-size:13px; } .du-term p{ margin:5px 0 0; }
+.du-marca{ align-self:center; margin-top:auto; padding-top:40px; text-align:center; }
+.du-marca b{ display:block; font-size:19px; font-weight:500; letter-spacing:.15em; margin-right:-.15em; } .du-marca span{ display:block; margin-top:6px; font-size:11px; letter-spacing:.06em; color:#6E6D78; }
+.du-tinte{ position:absolute; inset:0; z-index:9; background:#4695FE; pointer-events:none; }
+.du-busca{ display:flex; flex-direction:column; overflow:hidden; }
+.du-b-top{ flex:none; display:flex; gap:10px; padding:calc(env(safe-area-inset-top) + 12px) 16px 10px; }
+.du-b-top label{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; height:44px; padding:0 16px; border-radius:999px; background:#F1F0F5; }
+.du-b-top label svg{ flex:none; width:19px; height:19px; color:#6E6D78; }
+.du-b-top input{ flex:1; min-width:0; border:0; outline:0; background:transparent !important; font:400 16px/1.2 Jakarta, system-ui, sans-serif; color:#0B0B0C; -webkit-appearance:none; appearance:none; }
+.du-b-top input::-webkit-search-cancel-button{ display:none; }
+.du-b-res{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:4px 24px calc(env(safe-area-inset-bottom) + 24px); }
+.du-b-res h2{ margin:18px 0 4px; font-size:13px; font-weight:500; color:#6E6D78; }
+.du-fs .du-b-fila{ display:flex; align-items:center; gap:14px; width:100%; min-height:54px; padding:7px 0; text-align:left; border-bottom:1px solid #F1F0F5; }
+.du-b-fila span{ flex:1; min-width:0; } .du-b-fila b{ display:block; font-size:15px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .du-b-fila small{ font-size:12.5px; color:#6E6D78; }
+.du-b-fila > svg{ flex:none; width:16px; height:16px; color:#B6B5BF; }
+.du-b-pic{ flex:none; width:42px; height:42px; border-radius:12px; background:#F1F0F5; overflow:hidden; display:grid; place-items:center; color:#B6B5BF; } .du-b-pic img{ width:100%; height:100%; object-fit:cover; } .du-b-pic svg{ width:20px; height:20px; }
+.du-b-nada{ margin-top:60px; text-align:center; font-size:15px; color:#6E6D78; }
+
