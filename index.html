@@ -8,6 +8,26 @@
 if(window.VendoNative && !window.VendoApp){ document.write('<script src="vendo-bridge.js?v=20261202b"><\/script>'); }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<script id="vp-duet-pre">
+/* DUET UI = INICIO DE SESIÓN EN CELULAR (25 dic 2026). Quien no tiene sesión entra por duet/.
+   Para regresar al acceso de antes: window.VP_DUET = false y ya.
+   NO aplica: PC / tablet, app de Android, sin internet, buscadores (Google debe leer esta página),
+   ni links con # o ? (tienda digital, pagos, pedidos). */
+window.VP_DUET = true;
+window.vpDuetToca = function(){
+  try{
+    return window.VP_DUET && !window.VendoNative && !window.__vpSinDuet && navigator.onLine !== false && location.protocol !== 'file:' &&
+      Math.min(screen.width, screen.height) < 600 && matchMedia('(pointer:coarse)').matches &&
+      !/bot|crawl|spider|slurp|google|bing|lighthouse|facebookexternalhit|whatsapp/i.test(navigator.userAgent) &&
+      !/^#(menu|pago|pagar|pedido)\//.test(location.hash);
+  }catch(e){ return false; }
+};
+/* Sin nada guardado: se va desde aquí, sin esperar a que cargue toda la app */
+try{
+  if(!location.hash && !location.search && localStorage.getItem('mesa_session') !== '1' &&
+     !localStorage.getItem('sb-yacmyrpluhjaphvrbqno-auth-token') && window.vpDuetToca()) location.replace('duet/');
+}catch(e){}
+</script>
 <script id="vp-ios-scroll-pre">
 /* iPhone (Safari): el body es el que se desliza (ver vp-dock). Se pone desde aquí, antes de
    pintar nada: si esperaba al script de abajo, al recargar se veía un instante lo de atrás
@@ -18622,7 +18642,24 @@ authState.country = obPaisInicial();
 let authResendTimer = null;
 let accountFormPhoto = null;   // foto temporal mientras se edita el perfil
 
+/* Tapa negra (el color de Duet) mientras se cambia de una pantalla a la otra */
+function vpTapaDuet(on){
+  let t = document.getElementById('vpTapaDuet');
+  if(!on){ if(t) t.remove(); return; }
+  if(t) return;
+  t = document.createElement('div'); t.id = 'vpTapaDuet';
+  t.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#000;visibility:visible';
+  document.body.appendChild(t);
+}
+/* Celular sin sesión: el acceso es Duet UI (ver vp-duet-pre) */
+function vpIrADuet(){
+  if(!window.vpDuetToca || !window.vpDuetToca()) return false;
+  vpTapaDuet(true);
+  setTimeout(() => location.replace('duet/'), 0);      /* después de lo que falte por limpiar al cerrar sesión */
+  return true;
+}
 function showAuth(screen){
+  if(screen === 'welcome' && vpIrADuet()) return;
   authState.screen = screen || authState.screen;
   document.getElementById('authLayer').classList.add('show');
   document.body.classList.add('auth-open');
@@ -32637,10 +32674,27 @@ Cloud.sesionPerdida = function(){
   if(!AUTH.isLogged()) return;
   AUTH.closeSession();
   try{ authState.email = correo; authState.password = ''; }catch(e){}
+  try{ if(window.vpDuetToca && window.vpDuetToca()) sessionStorage.setItem('duet_aviso', 'Por seguridad, vuelve a escribir tu contraseña. Tus datos siguen guardados.'); }catch(e){}
   try{ showAuth('welcome'); if(correo){ authState.mode = 'login'; authStart('login'); } }catch(e){}
   try{ toast('Confirma tu contraseña', { subtitle:'Por seguridad, vuelve a escribirla. Tus datos siguen guardados.', icon:icon('lock'), duration:5200 }); }catch(e){}
 };
 
+/* Viene de Duet UI ("Comenzar") con la sesión ya abierta: se hace lo mismo que al entrar con correo y
+   contraseña aquí (afterLogin: limpia si había OTRA cuenta, baja sus datos y abre). true = ya quedó. */
+async function vpEntrarDesdeDuet(){
+  let s = null;
+  try{ s = (await conLimiteCloud(Cloud.sb.auth.getSession(), 9000)).data.session; }catch(e){}
+  if(!s || !s.user) return false;
+  /* La misma cuenta de este aparato: el arranque normal ya la abre (y primero sube lo pendiente) */
+  if(localStorage.getItem('mesa_cloud_uid') === s.user.id && AUTH.getUser()){ AUTH.openSession(); return false; }
+  window.__vpSinDuet = true;                 /* si algo falla se queda el acceso de aquí, sin dar vueltas */
+  authState.email = s.user.email || '';
+  _bootApp();
+  await Cloud.afterLogin(false);
+  window.__vpSinDuet = false;
+  Cloud.gate();
+  return true;
+}
 const _bootApp = bootApp;
 bootApp = async function(){
   if(!Cloud.ready) return _bootApp();
@@ -32701,6 +32755,14 @@ bootApp = async function(){
     window.addEventListener('online', reintentar);
     /* Y un reintento tranquilo cada minuto mientras falte la sesión */
     setInterval(reintentar, 60000);
+  }
+  let delDuet = false;
+  try{ delDuet = sessionStorage.getItem('duet_entrar') === '1'; sessionStorage.removeItem('duet_entrar'); }catch(e){}
+  if(delDuet && !AUTH.isLogged()){
+    vpTapaDuet(true);
+    try{ if(await vpEntrarDesdeDuet()) return; }
+    catch(e){ console.error('[duet]', e); }
+    finally{ vpTapaDuet(false); }
   }
   const tuvoSesion = localStorage.getItem('mesa_session') === '1';
   let vencida = false;

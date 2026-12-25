@@ -4,7 +4,12 @@
 - Orden del acceso: negro con "DUET" / "UI/UX" (sube de abajo, se va a la DERECHA) → el negro sube y queda la curva → todo entra desde la
   IZQUIERDA → al entrar, bolitas (`bolitas`, mín. ~1 s) → el negro cubre todo y se va hacia ABAJO (`cubrir`, `bajarNegro`) → pantalla `#fin`
   (blanco difuminado donde irá la foto; Playfair cursiva; botón azul `#4695FE`). Letra: Plus Jakarta Sans.
-- Cuentas: el MISMO Supabase de VendoPlus, sesión aparte (`storageKey:'duet-sesion'`). Correo → código → contraseña (`vendo_pw`). Si el correo
+- **Es el inicio de sesión de VendoPlus en CELULAR** (25 dic, lo pidió el usuario): sin sesión, `/` manda a `duet/` (`vp-duet-pre`, `vpDuetToca`,
+  `vpIrADuet` en `showAuth('welcome')`); "Comenzar" regresa a `/` con `sessionStorage duet_entrar` y `vpEntrarDesdeDuet` hace `afterLogin`. Cuenta nueva →
+  sigue saliendo "Completa tus datos" (`datos`). Se apaga con `window.VP_DUET = false`. NO: PC / tablet, app de Android, sin internet, buscadores, links con #.
+- **Teclado abierto**: sin deslizar (`html.tecla`, touchmove cancelado) y `camara()` mueve `#app` para que se vean la casilla y el botón
+  (usa `visualViewport`); al cerrarlo regresa a su lugar.
+- Cuentas: el MISMO Supabase y la MISMA sesión que VendoPlus (`LLAVE_SES`). Correo → código → contraseña (`vendo_pw`). Si el correo
   ya tenía cuenta entra a la misma. Google y Facebook (sin Apple) se prenden en Supabase; mientras, avisan que no están activados.
 - `sw.js` ignora `/duet/`. Al cambiar duet.js / duet.css súbeles `?v=` en `duet/index.html`.
 

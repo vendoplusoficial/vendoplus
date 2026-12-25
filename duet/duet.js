@@ -8,9 +8,14 @@ const $$ = (s, d) => [...(d || document).querySelectorAll(s)];
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* storageKey propio: la sesión de Duet no se mezcla con la de VendoPlus en el mismo celular. */
+/* La MISMA sesión que VendoPlus (misma llave): se entra aquí y VendoPlus abre ya con tu cuenta. */
+const LLAVE_SES = 'sb-yacmyrpluhjaphvrbqno-auth-token';
+const lee = (k, d) => { try{ return (d || localStorage).getItem(k); }catch(e){ return null; } };
+/* Ya hay un negocio abierto en este celular: directo a VendoPlus */
+if(lee('mesa_session') === '1' && lee('mesa_user') && lee(LLAVE_SES)){ location.replace('../'); return; }
+try{ localStorage.removeItem('duet-sesion'); }catch(e){}
 const sb = window.supabase && window.supabase.createClient(URL_SB, LLAVE, {
-  auth:{ storageKey:'duet-sesion', flowType:'pkce', persistSession:true, autoRefreshToken:true, detectSessionInUrl:true }
+  auth:{ storageKey:LLAVE_SES, flowType:'pkce', persistSession:true, autoRefreshToken:true, detectSessionInUrl:true }
 });
 
 /* =================== MOVIMIENTO =================== */
@@ -341,7 +346,11 @@ $('#otroCorreo').onclick = () => { if(!ocupado) ir(est.para === 'olvide' ? 'olvi
 const cerrar = () => limite(sb.auth.signOut({ scope:'local' }), 6000).catch(() => {});
 $('#cancelar').onclick = async () => { if(ocupado) return; ocupado = true; await cerrar(); ocupado = false; est.correo = ''; ir('login'); };
 $('#salir').onclick = async () => { if(ocupado) return; ocupado = true; try{ await cerrar(); est.correo = ''; await salirAlAcceso(); }finally{ ocupado = false; } };
-$('#finBtn').onclick = e => conBolitas(e.currentTarget, async () => () => { $('#finPie').textContent = 'Muy pronto: aquí sigue tu tienda'; });
+$('#finBtn').onclick = e => conBolitas(e.currentTarget, async () => {
+  /* VendoPlus lee esta marca, baja los datos de la cuenta y abre (vpEntrarDesdeDuet en index.html) */
+  try{ sessionStorage.setItem('duet_entrar', '1'); }catch(e){}
+  return async () => { location.replace('../'); await espera(6000); };
+});
 
 /* =================== ARRANQUE =================== */
 async function quienEs(){
@@ -363,20 +372,77 @@ async function quienEs(){
   let falta = false; try{ falta = await faltaClave(u); }catch(e){}
   return { u, falta };
 }
-let ancho = 0;
-addEventListener('resize', () => {                             /* el teclado cambia el alto: eso no cuenta */
-  const escribe = /INPUT/.test((document.activeElement || {}).tagName || '');
-  if(innerWidth === ancho && escribe) return;
-  ancho = innerWidth; medir();
-  if(!$('#acceso').hidden && !ocupado){ vueltaManto++; puntos = FORMA.curva(); pintaManto(); }
-  else if($('#fin').hidden){ puntos = FORMA.lleno(); pintaManto(); }
+/* ---------- TECLADO ----------
+   Con el teclado abierto la pantalla NO se desliza con el dedo y la "cámara" se mueve sola para que
+   se vea la casilla donde escribes (y, si cabe, también el botón). Al cerrarlo todo regresa a su lugar.
+   Se mide con visualViewport (lo que de verdad se ve), así da igual el celular o el teclado. */
+const vv = window.visualViewport;
+let altoVisto = 0, anchoVisto = 0, corrido = 0, tCam = 0;
+const casilla = () => { const e = document.activeElement; return e && e.tagName === 'INPUT' && app.contains(e) ? e : null; };
+const visto = () => vv ? vv.height : innerHeight;
+function conTeclado(){
+  if(anchoVisto !== innerWidth){ anchoVisto = innerWidth; altoVisto = 0; }
+  altoVisto = Math.max(altoVisto, visto());
+  return !!casilla() && altoVisto - visto() > 110;
+}
+function correr(px){
+  if(Math.abs(px - corrido) < 1) return;
+  corrido = px; app.style.transform = px ? `translateY(${-px}px)` : '';
+}
+function camara(){
+  const i = casilla(), html = document.documentElement;
+  if(!conTeclado()){
+    if(html.classList.contains('tecla')){ html.classList.remove('tecla'); scrollTo(0, 0); }
+    correr(0); return;
+  }
+  html.classList.add('tecla');
+  /* Posiciones SIN lo que ya está corrido (la animación puede ir a la mitad) */
+  const base = app.getBoundingClientRect().top;
+  const caja = i.closest('.campo,.codigo') || i, f = i.form;
+  const lab = caja.previousElementSibling, btn = $('.btn', f);
+  const arriba = (lab && lab.tagName === 'LABEL' ? lab : caja).getBoundingClientRect().top - base;
+  const abajo = caja.getBoundingClientRect().bottom - base, fin = btn.getBoundingClientRect().bottom - base;
+  const pagina = Math.max(0, scrollY), hueco = visto(), desde = (vv ? vv.offsetTop : 0) + pagina, aire = 14;
+  let y = 0;
+  if(fin + aire > hueco) y = fin + aire - hueco;               /* que quepa hasta el botón… */
+  if(arriba - aire < y) y = Math.max(0, arriba - aire);        /* …sin esconder la casilla */
+  if(abajo + aire > y + hueco) y = abajo + aire - hueco;
+  y = Math.min(y, Math.max(0, app.offsetHeight - hueco));      /* nunca más abajo del final */
+  correr(Math.round(y - desde));                               /* descuenta lo que el celular ya movió solo */
+}
+const camaraYa = () => { cancelAnimationFrame(tCam); tCam = requestAnimationFrame(camara); };
+/* Unos celulares avisan el teclado antes, otros después: se revisa varias veces */
+const camaraLuego = () => [0, 90, 260, 450, 700].forEach(ms => setTimeout(camaraYa, ms));
+document.addEventListener('focusin', camaraLuego);
+document.addEventListener('focusout', camaraLuego);
+if(vv){ vv.addEventListener('resize', camaraYa); vv.addEventListener('scroll', camaraYa); }
+document.addEventListener('touchmove', e => {
+  if(e.touches.length === 1 && document.documentElement.classList.contains('tecla') && e.cancelable) e.preventDefault();
+}, { passive:false });
+/* Tocar fuera de la casilla cierra el teclado */
+app.addEventListener('click', e => { const i = casilla(); if(i && !e.target.closest('input,button,a,label')) i.blur(); });
+
+/* Girar o cambiar de tamaño (el teclado NO cuenta) */
+let ancho = 0, tMed = 0;
+addEventListener('resize', () => {
+  clearTimeout(tMed);
+  tMed = setTimeout(() => {
+    camara();
+    if(innerWidth === ancho && (casilla() || altoVisto - visto() > 110)) return;
+    ancho = innerWidth; medir();
+    if(!$('#acceso').hidden && !ocupado){ vueltaManto++; puntos = FORMA.curva(); pintaManto(); }
+    else if($('#fin').hidden && $('#acceso').hidden){ puntos = FORMA.lleno(); pintaManto(); }
+  }, 140);
 });
 (async () => {
-  ancho = innerWidth; medir(); puntos = FORMA.lleno(); pintaManto();
+  ancho = innerWidth; medir(); conTeclado(); puntos = FORMA.lleno(); pintaManto();      /* conTeclado: aprende el alto sin teclado */
   const quien = quienEs();
   await Promise.race([Promise.all([document.fonts.load('500 27px Jakarta'), document.fonts.load('italic 700 28px Playfair')]).catch(() => {}), espera(1500)]);
   await intro();
-  const { u, falta, error } = await quien;
+  let { u, falta, error } = await quien;
+  /* VendoPlus perdió la sesión de este negocio: se pide otra vez la contraseña, con el correo ya puesto */
+  const aviso = lee('duet_aviso', sessionStorage);
+  if(aviso){ try{ sessionStorage.removeItem('duet_aviso'); }catch(e){} if(!u){ error = error || aviso; est.correo = limpio(lee('vp_ultimo_correo')); } }
   $('#intro').hidden = true;
   if(u && falta){ est.correo = u.email || ''; est.para = 'crear'; return abrirAcceso('clave'); }
   if(u) return abrirFin(u);
