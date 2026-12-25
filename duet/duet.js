@@ -431,15 +431,25 @@ const libre = () => (altoVisto - visto() > 110 ? visto() : altoVisto * parte) - 
 function correr(px){
   if(Math.abs(px - corrido) < 1) return;
   corrido = px; app.style.transform = px ? `translateY(${-px}px)` : '';
+  /* La rayita de escribir se esconde mientras la pantalla se desliza: el iPhone la pinta aparte, ya en el lugar
+     final, y se veía irse para arriba y regresar */
+  sinRaya();
+}
+function sinRaya(){
+  document.documentElement.classList.add('mueve');
+  clearTimeout(tRaya); tRaya = setTimeout(() => document.documentElement.classList.remove('mueve'), 660);
 }
 /* Lo que el celular la mueve por su cuenta: se le quita AL INSTANTE (sin animación), si no tiembla */
-let quitado = 0;
+let quitado = 0, tRaya = 0;
 function enderezar(){
   if(scrollY) scrollTo(0, 0);
   if(vv && vv.scale > 1.01) return;
   const mio = new DOMMatrix(getComputedStyle(app).transform).m42;
   const n = Math.round((vv ? vv.offsetTop : 0) - (app.getBoundingClientRect().top - mio - quitado));
   if(n !== quitado){ quitado = n; app.style.translate = n ? `0 ${n}px` : ''; }
+  /* la orilla negra de arriba también se queda en su lugar */
+  const o = document.getElementById('orillaA'), m = vv && vv.offsetTop ? `0 ${Math.round(vv.offsetTop)}px` : '';
+  if(o.style.translate !== m) o.style.translate = m;
 }
 function camara(i = casilla()){
   const html = document.documentElement;
@@ -493,10 +503,11 @@ app.addEventListener('touchend', e => {
   yaViene = performance.now() + 900;
   camara(i);
   const final = app.style.transform;
-  /* Solo durante el foco (no se alcanza a pintar) la casilla queda a media pantalla: así Safari no la empuja */
-  const r = i.getBoundingClientRect(), medio = (vv ? vv.offsetTop : 0) + libre() * .5;
-  app.style.transform = `translateY(${Math.round(medio - r.bottom - corrido)}px)`;
+  /* Solo durante el foco (no se alcanza a pintar), si la casilla queda pegada al teclado se sube tantito: así Safari no la empuja */
+  const sobra = i.getBoundingClientRect().bottom - (vv ? vv.offsetTop : 0) - (libre() - 40);
+  if(sobra > 0) app.style.transform = `translateY(${Math.round(-corrido - sobra)}px)`;
   i.focus({ preventScroll:true });
+  if(antes !== getComputedStyle(app).transform) sinRaya();
   app.style.transform = antes; app.getBoundingClientRect();
   app.style.transition = ''; app.style.transform = final;
 }, { passive:false });
@@ -521,7 +532,7 @@ if(PRUEBA){
     const n = [Math.round(visto()), Math.round(vv ? vv.offsetTop : 0), Math.round(scrollY), Math.round(app.getBoundingClientRect().top), Math.round(corrido), (casilla() || {}).id || '-'].join(' ');
     if(n !== antes){ antes = n; filas.push(((performance.now() - t0) / 1000).toFixed(2) + ' ' + n); if(filas.length > 14) filas.shift(); }
     d.style.top = (vv ? vv.offsetTop : 0) + 'px';
-    d.textContent = 'v7 ' + innerWidth + 'x' + innerHeight + ' H' + Math.round(H) + ' tapa' + FLOTA + ' max' + Math.round(altoVisto) +
+    d.textContent = 'v8 ' + innerWidth + 'x' + innerHeight + ' H' + Math.round(H) + ' tapa' + FLOTA + ' max' + Math.round(altoVisto) +
       '\nseg visto pan scroll app corrido casilla\n' + filas.join('\n');
     requestAnimationFrame(mira);
   };
