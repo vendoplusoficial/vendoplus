@@ -1,3 +1,7 @@
+## DUET UI · SIN CAJA EN CELULAR (28 dic 2026, lo pidió el usuario; lo último, manda sobre lo de abajo)
+- En celular la caja no existe: `cajaApagada()` siempre da true (se vende sin abrir caja, sin avisos de corte) y se quitó "Caja y corte" de Perfil.
+  En Estadísticas e Historial el origen "En caja" dice "En tu local". No se borró ningún corte guardado. **PC sigue con su caja.**
+
 ## DUET UI · ELEGIR DISEÑO → PASOS → TIENDA ACTIVA, VENTA LIBRE, LUPA Y PRODUCTOS (28 dic 2026, lo pidió el usuario; celular; lo último, manda sobre lo de abajo)
 - **La Tienda digital ya NO se activa desde su sección**: en Inicio, un diseño → "Usar" (`duUsar`, se guarda en `mdCfg().du`) → sin activar abre
   **"Activa tu tienda"** (vista `pasos`, `renderPasos`): cuadros blancos Datos del restaurante / Productos / Activar, cada uno con su línea de
