@@ -44,6 +44,10 @@ function renderInicio(){
 }
 EXTRA_VIEWS.inicio = renderInicio;
 
+/* Historial vive dentro de Estadísticas (lo pidió el usuario): en lo negro, Resumen | Historial. Solo celular */
+const DU_PEST = { stats:'Resumen', history:'Historial' };
+window.duPestanas = () => vpCasa() !== 'inicio' ? '' : `<div class="du-cab du-pest"><div class="du-seg${currentView === 'history' ? ' dos' : ''}"><i aria-hidden="true"></i>${Object.entries(DU_PEST).map(([v, n]) => `<button type="button" aria-pressed="${v === currentView}" onclick="if(currentView !== '${v}') goTo('${v}')">${n}</button>`).join('')}</div></div>`;
+
 /* ---------- Entradas ----------
    Lo negro está arriba, así que entra DE ARRIBA HACIA ABAJO, completo (el nombre y su dato van en la misma pieza: por eso no se
    abre ninguna raya blanca en medio). Los nombres llegan desde la izquierda y lo de la hoja sube. NO uses la curva del
@@ -59,7 +63,7 @@ function duAnima(el, cuadros, ms, delay, ease){
 }
 /* TODO entra de lado (27 dic, lo pidió el usuario): si vas a una sección de más a la derecha en la barra, desde la IZQUIERDA;
    si regresas a una de más a la izquierda, desde la DERECHA. Junto y sin esperar: así la hoja nunca se ve vacía. */
-const DU_ORDEN = { inicio:0, history:1, stripefin:2, menu:3, portada:3, products:4, stats:5, account:6, horario:7 };
+const DU_ORDEN = { inicio:0, stripefin:1, menu:2, portada:2, products:3, stats:4, history:5, account:6, horario:7 };
 let duLado = -1;
 const duDeLado = els => { for(const n of els) if(n.offsetHeight && n.getBoundingClientRect().top < innerHeight * 1.5) duAnima(n, [{ opacity:0, transform:`translateX(${duLado * 38}vw)` }, { opacity:1, offset:.6 }, { opacity:1, transform:'none' }], 520); };
 const DU_BAJA = 'cubic-bezier(.3,.9,.25,1)';
@@ -101,8 +105,13 @@ function duTinta(de, a, piso){
 }
 /* antes = hasta dónde llegaba lo negro en la sección anterior. Lo negro NO vuelve a empezar: solo se completa o se recoge
    lo que falte, y si mide igual no se mueve. Únicamente baja completo si la pantalla no tenía nada de negro. */
-function duEntra(primera, antes){
+function duEntra(primera, antes, de){
   if(duCalma()) return;
+  if(DU_PEST[de] && DU_PEST[currentView]){                       /* Resumen <-> Historial: lo negro quieto, la pastilla se desliza */
+    const c = document.querySelector('#view > .du-pest');
+    duAnima(c.querySelector('i'), [{ transform:`translateX(${currentView === 'history' ? 0 : 100}%)` }, { transform:`translateX(${currentView === 'history' ? 100 : 0}%)` }], 380);
+    return duDeLado([...c.parentElement.children].filter(h => h !== c));
+  }
   const nav = document.getElementById('vpCelNav');
   const sube = [{ opacity:0, transform:'translateY(40px)' }, { opacity:1, transform:'none' }];
   const desde = px => [{ transform:`translateY(${px.toFixed(1)}px)` }, { transform:'none' }];
@@ -431,7 +440,7 @@ function duBarra(){
       if(si) duArma();
       if(app && currentView === 'stripefin') duStripe();
       if(app && !si) duTelaPon();
-      if(vista !== currentView){ duLado = (DU_ORDEN[currentView] || 0) < (DU_ORDEN[vista] || 0) ? 1 : -1; vista = currentView; if(app && !h.classList.contains('du-carga')) duEntra(false, antes); }
+      if(vista !== currentView){ duLado = (DU_ORDEN[currentView] || 0) < (DU_ORDEN[vista] || 0) ? 1 : -1; const de1 = vista; vista = currentView; if(app && !h.classList.contains('du-carga')) duEntra(false, antes, de1); }
     }catch(e){ console.error('[inicio]', e); }
     return x;
   };

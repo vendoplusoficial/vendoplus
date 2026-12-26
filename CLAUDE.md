@@ -1,3 +1,9 @@
+## DUET UI · HISTORIAL DENTRO DE ESTADÍSTICAS, BARRA DE 5 (27 dic 2026, lo pidió el usuario; celular; lo último, manda sobre lo de abajo)
+- **Barra: Inicio, Stripe, Tienda digital, Estadísticas, Perfil.** Se quitaron Historial e Inventario. **Inventario no tiene entrada en celular**
+  (sigue en PC); no se la regreses sin que lo pida.
+- **Historial** va en Estadísticas: pastilla **Resumen | Historial** en lo negro (`duPestanas`, `.du-seg`; por dentro siguen siendo las vistas
+  `stats` y `history`). Entre las dos lo negro no se mueve: se desliza la pastilla y lo de abajo entra de lado (`duEntra`).
+
 ## DUET UI · ARREGLOS DEL 26 DIC (lo último; celular; manda sobre lo de abajo)
 - **Cambiar de sección: TODO entra de lado** (`duDeLado`, `DU_ORDEN`): hacia una de más a la derecha en la barra, desde la izquierda; de regreso, desde la derecha.
 - **Lo negro de las secciones es UNA SOLA pieza** (`#duTela`, detrás de #view; `duTelaPon`): nunca se crea de nuevo, solo se mueve desde donde iba (`duBorde`).

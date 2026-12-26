@@ -68,6 +68,15 @@
   .du-app #view .mdi-card-foot b{ font-size:20px; font-weight:600; letter-spacing:-.03em; }
   .du-app #view .mdi-pill{ background:#EAF3FF; color:#1C6FDB; }
 
+  /* Estadísticas: Resumen | Historial en lo negro (duPestanas) */
+  .du-app .du-cab.du-pest{ padding-bottom:50px !important; }
+  .du-app .du-pest + *, .du-app .du-pest ~ .page-title + .page-sub + *{ margin-top:0; }
+  .du-seg{ position:relative; display:flex; padding:4px; border-radius:999px; background:#1C1C1F; }
+  .du-seg > i{ position:absolute; top:4px; bottom:4px; left:4px; width:calc(50% - 4px); border-radius:999px; background:#fff; }
+  .du-seg.dos > i{ transform:translateX(100%); }
+  .du-seg button{ position:relative; flex:1; height:44px; padding:0; border:0; background:none; color:#97979C; font:500 15.5px/1 Jakarta, system-ui, sans-serif; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .du-seg button[aria-pressed="true"]{ color:#0B0B0C; }
+
   /* Perfil en lo negro */
   .du-app .profile-hero.du-cab{ align-items:center !important; text-align:center; }
   .du-app .du-cab .profile-name{ color:#fff !important; font-weight:500; letter-spacing:-.03em; }
