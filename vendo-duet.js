@@ -556,8 +556,8 @@ function duProductosHTML(){
   };
   /* Todavía sin productos: como la de Shopify (captura del usuario), sin buscador ni categorías */
   if(!todos.length) return `<section class="du-prs du-pr-cero"><img src="duet/comida/primero.webp" alt="" width="620" height="516"><h2>${edita ? 'Agrega tu primer producto' : 'Todavía no hay productos'}</h2>${edita ? `<p>Comienza a llenar tu menú con platillos que a tus clientes les encantarán</p>
-    ${typeof vpIaAbrir === 'function' ? `<button type="button" onclick="vpIaAbrir()"><img src="duet/comida/escanear.webp" alt="" width="202" height="240"><span><b>Escanear con IA</b><small>Tómale foto a tu menú y se llena solo</small></span>${ICONS.chevronRight}</button>` : ''}
-    <button type="button" onclick="openProductForm()"><img src="duet/comida/escribir.webp" alt="" width="217" height="240"><span><b>Agregar manualmente</b><small>Escribe cada platillo con su foto y precio</small></span>${ICONS.chevronRight}</button>` : ''}</section>`;
+    ${typeof vpIaAbrir === 'function' ? `<button type="button" onclick="vpIaAbrir()"><img src="duet/comida/escanear.webp?v=2" alt="" width="202" height="240"><span><b>Escanear con IA</b><small>Tómale foto a tu menú y se llena solo</small></span>${ICONS.chevronRight}</button>` : ''}
+    <button type="button" onclick="openProductForm()"><img src="duet/comida/escribir.webp?v=2" alt="" width="217" height="240"><span><b>Agregar manualmente</b><small>Escribe cada platillo con su foto y precio</small></span>${ICONS.chevronRight}</button>` : ''}</section>`;
   const nada = `<div class="empty-state"><div class="empty-title">${q ? 'Sin resultados' : 'No hay productos aquí'}</div><div class="empty-text">${q ? `No hay productos que coincidan con “${escapeHtml(q)}”.` : 'Todavía no agregas productos a esta categoría.'}</div></div>`;
   return `<section class="du-prs"><div class="du-pr-fijo">
     <div class="du-pr-busca"><span>${DU_IC.lupa}</span><input type="search" id="productsSearch" placeholder="Buscar" aria-label="Buscar productos" autocomplete="off" enterkeyhint="search" value="${escapeHtml(productsSearch)}" oninput="onProductsSearch(this.value); duProdSube()"></div>

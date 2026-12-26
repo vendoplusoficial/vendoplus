@@ -17,7 +17,7 @@
 - **Deslizar en Inicio**: `du.va` solo corrige si la sección quedó AL REVÉS de como se jaló; mientras se mueve no se redibuja (`du.debe`). Corregir de más la regresaba o la mandaba a otra "de la nada".
 - **Productos** (`duProductosHTML`, solo celular) parte de la de Shopify (captura del usuario): página BLANCA, (+) y 3 puntitos (Categorías, Escanear). Buscador y pastillas **Todos + sus categorías** FIJOS al bajar (`position:fixed`, nunca `sticky`: temblaban en iPhone);
   la lista va dividida por categoría. **Sin ordenar, filtrar ni pestañas de estado (los quitó)**: el estado (activo / borrador / `p.archived`) se cambia en el puntito de cada renglón. Menú chico: `duMenu`.
-  Sin productos (`.du-pr-cero`): comida 3D (`primero.webp`), "Agrega tu primer producto" y 2 tarjetas con icono 3D: **Escanear con IA** (`escanear.webp`) y **Agregar manualmente** (`escribir.webp`).
+  Sin productos (`.du-pr-cero`): comida 3D (`primero.webp`), "Agrega tu primer producto" y 2 tarjetas con icono 3D: **Escanear con IA** (`escanear.webp`) y **Agregar manualmente** (`escribir.webp`). Celular NEGRO de pantalla blanca y tabla CAFÉ con hojas blancas, sin morado (lo pidió).
 - **3 puntitos = SOLO guardar y compartir la sección** (`duPuntos`; link `?seccion=id`). Lo guardado va en `mesa_du_guardado` (de cada cuenta).
 - **Barra** (`#vpCelNav`, cristal): Inicio, Tienda, Productos, **3 rayitas** (`renderMas`: Estadísticas, Historial, Stripe, Perfil) y a la derecha, en su círculo, **Sucursales** (pin con tiendita).
 - **Sucursales** (`renderSucursales`) solo enseña la tienda principal: falta que el usuario diga cómo funcionan las demás. No lo inventes.

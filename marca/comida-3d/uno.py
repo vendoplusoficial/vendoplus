@@ -331,7 +331,7 @@ def chispa(pos, r, m):
 
 def escanear():
     """celular que reconoce una hamburguesa"""
-    mo = mat('mo', '#5433EB', rough=.22, coat=.8, coat_r=.06); bl = mat('bl', '#FFFFFF', rough=.3, coat=.4); pa = mat('pa', '#DCD4FF', rough=.35, coat=.5, coat_r=.05); ne = mat('ne', '#3A2AA8', rough=.3)
+    mo = mat('mo', '#17171A', rough=.24, coat=.8, coat_r=.06); bl = mat('bl', '#1C1C20', rough=.3, coat=.4); pa = mat('pa', '#FFFFFF', rough=.35, coat=.5, coat_r=.05); ne = mat('ne', '#17171A', rough=.3)
     placa('cel', 1.62, 2.75, .22, .30, mo, bis=.07); placa('pan', 1.44, 2.57, .03, .22, pa, (0, -.112, 0), bis=.012); placa('isla', .42, .10, .02, .05, ne, (0, -.133, 1.14), bis=.008)
     mete(hamburguesa, .90, (-.17, -.52, -.42), .2)
     L = .27; e = .085; X = .60; Z = .74; z0 = .02
@@ -346,14 +346,14 @@ def escanear():
 
 def escribir():
     """el menu y un lapiz"""
-    pap = mat('pap', '#FFFFFF', rough=.55); mo = mat('mo', '#5433EB', rough=.3, coat=.6, coat_r=.1); li = mat('li', '#C9C2E8', rough=.5); cl = mat('cl', '#8F79FF', rough=.3, coat=.5)
+    pap = mat('pap', '#FFFFFF', rough=.55); mo = mat('mo', '#8A5630', rough=.5, coat=.35, coat_r=.2, bump=.05, bs=40); ti = mat('ti', '#3B2A1E', rough=.5); li = mat('li', '#CFCBC6', rough=.5); cl = mat('cl', '#D5D8DE', rough=.22, metal=1)
     placa('tab', 1.98, 2.62, .14, .24, mo, (0, .10, 0), bis=.05); placa('hoja', 1.72, 2.32, .05, .15, pap, (0, 0, -.06), bis=.015)
     placa('clip', .80, .26, .16, .10, cl, (0, -.05, 1.20), bis=.05)
-    placa('tit', .86, .13, .03, .065, mo, (-.24, -.04, .74), bis=.012)
+    placa('tit', .86, .13, .03, .065, ti, (-.24, -.04, .74), bis=.012)
     for k, c in enumerate(('#FF7A45', '#FFC93C', '#3DBE6C')):
         z = .32 - k * .52; placa('f', .36, .36, .07, .10, mat('c', c, rough=.3, coat=.6, coat_r=.08), (-.50, -.05, z), bis=.03)
         placa('l', .76, .09, .03, .045, li, (.20, -.04, z + .08), bis=.012); placa('l2', .46, .08, .03, .04, li, (.05, -.04, z - .10), bis=.012)
-    am = mat('am', '#FFB81F', rough=.28, coat=.7, coat_r=.08); ma = mat('ma', '#F3CFA0', rough=.6); pu = mat('pu', '#4426C9', rough=.4); me = mat('me', '#D9DCE4', rough=.22, metal=1); go = mat('go', '#FF6F91', rough=.45, sss=.2)
+    am = mat('am', '#FFB81F', rough=.28, coat=.7, coat_r=.08); ma = mat('ma', '#F3CFA0', rough=.6); pu = mat('pu', '#26262A', rough=.4); me = mat('me', '#D9DCE4', rough=.22, metal=1); go = mat('go', '#FF6F91', rough=.45, sss=.2)
     obs0 = set(bpy.context.scene.objects); hx = lambda r: (lambda u, z: Vector((r * cos(u * tau) * (1 / cos(((u * 6) % 1 - .5) * pi / 3)) * .92, r * sin(u * tau) * (1 / cos(((u * 6) % 1 - .5) * pi / 3)) * .92, z)))
     q = hx(.20); sup('cu', lambda u, v: q(u, .42 + 1.62 * v), 96, 4, am, cu=True)
     torno('pu', [(.0, -.02), (.012, 0), (.062, .13)], pu, 60, 20); torno('ma', [(.060, .125), (.13, .28), (.196, .425), (.19, .46)], ma, 60, 24)
