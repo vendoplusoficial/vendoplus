@@ -1,3 +1,8 @@
+## REGLA FIJA: NADA DE FONDOS GRISES (26 dic 2026, lo pidió el usuario y NO quiere repetirlo; celular; manda sobre todo lo de abajo)
+- **Todas las secciones, subsecciones, hojas y cuadros que se abren van sobre BLANCO PURO `#FFFFFF`** (también detrás de la hora y abajo). Nada de `#FCFCFC`, `#F3F3F3`, gris clarito ni gris café de fondo. Las tarjetas se distinguen con su filito, no con fondo gris.
+- **Las pantallas que suben (Precio, Descripción, Categoría, Nueva categoría) no oscurecen lo de atrás.** Solo los avisos y cuadros chicos (Estado del producto, Sucursales, Cerrar sesión) llevan lo de atrás oscurecido.
+- **Categoría y Nueva categoría** del producto = pantalla completa (`duPfCategoria`, `duPfCatNueva`); la nueva se abre encima, con el teclado y sin deslizarse. Cancelar y Guardar aparecen y se van con animación (`m.toco`).
+
 ## SHOP UI · 3 RAYITAS COMO SHOPIFY (26 dic 2026, lo pidió el usuario con captura; celular; lo último)
 - **3 rayitas** (`renderMas`, `.du-mz`) = menú a pantalla completa como el de Shopify pero BLANCO: Inicio, Pedidos, Productos, Clientes, Descuentos (promociones), Finanzas (Stripe), Informes y estadísticas y
   **Negocio** (Tienda en línea, Información de negocio), todos cerrados al entrar y sin título "Canales de venta" (lo quitó). CON animación al entrar (`duMzEntra`: la lista sube, la ruedita entra desde la izquierda y la X desde la derecha, TODO al mismo tiempo y con el mismo desvanecido) y al desplegar (`duMzAbre`): la pidió. Sin Crecimiento, Contenido ni Mercados (los quitó). El renglón abre la sección y la flechita despliega. En lugar de la barra: ruedita (Cuenta) y X (sin Venta rápida, la quitó; sigue en el + de Tienda).
@@ -51,7 +56,7 @@
   **"Dominio" = el nombre de su link** (`mdCfg().id`, 4 a 30 letras, NUNCA con "_"); un .com propio no se puede todavía.
   **Botón + arriba**: **Venta rápida** (`duVentaAbre`, un monto → Cobrar) y **Crear pedido** (vista `sale` con diseño nuevo y el menú de la sucursal elegida). Manda sobre "SIN VENTA LIBRE EN CELULAR". Al cobrar regresa a Tienda digital.
 - **Sin anuncios al entrar** (los quitó el usuario, celular y PC): se borró todo el bloque de `vendo-premium.js`. Las fotos `promo-*` siguen porque son las portadas de Premium. No los regreses.
-- **YA NO HAY NEGRO** (lo pidió el usuario): todas las secciones van como Inicio: fondo casi blanco `#FCFCFC` (medido en la captura de Shop; el `#F3F3F3` de antes le pareció muy marcado) y las tarjetas blancas con un filito (también detrás de la hora y abajo), nombre grande, botones blancos
+- **YA NO HAY NEGRO** (lo pidió el usuario): todas las secciones van como Inicio: fondo BLANCO `#FFFFFF` y las tarjetas blancas con un filito (también detrás de la hora y abajo), nombre grande, botones blancos
   que flotan, listas en tarjetas blancas de 24px, y lo principal (`.du-cab`) en tarjeta vino (verde en "Activa tu tienda"). Se borraron `#duTela` y las curvas negras.
   **Letra Instrument Sans** (`Instrument`, la libre más parecida a la de Shop, medida contra las capturas; ya no Figtree) con los TAMAÑOS medidos en sus capturas (captura de 738px = 402 de ancho; se divide entre 1.836). Pantallas nuevas: mide igual. Y **morado `#5433EB` en lugar del azul** (botones, interruptores, gráfica, Premium, círculo al abrir un diseño). Las hojas de adentro van blancas.
 

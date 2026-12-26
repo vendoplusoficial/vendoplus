@@ -1075,15 +1075,15 @@ function duBarra(){
       if(h.classList.contains('du-hondo') !== (app && h.classList.contains('vp-ios-safari'))){ h.classList.toggle('du-hondo'); if(window.vpIosSync) vpIosSync(); }
       if(si && vista !== 'inicio') duSubeYa();
       if(si){ const d = document.querySelector('.du'); duDesliza(d); d._pinta(); }
-      const blanca = si || ['products', 'sale', 'mas'].includes(currentView), orilla = !app ? '' : blanca ? '#FFFFFF' : '#FCFCFC';
+      const blanca = si || ['products', 'sale', 'mas'].includes(currentView), orilla = !app ? '' : blanca ? '#FFFFFF' : '#FFFFFF';
       if(negro !== orilla){
         negro = orilla; h.classList.toggle('du-app', app);
-        /* Detrás de la hora: blanco en Inicio, gris clarito en las demás secciones, blanco en lo demás. El elemento se cambia por otro para que Safari lo note */
+        /* Detrás de la hora: blanco en Inicio, también blanco en las demás secciones, blanco en lo demás. El elemento se cambia por otro para que Safari lo note */
         const o = document.getElementById('duOrilla'); if(o) o.remove();
         if(app){ const n = document.createElement('div'); n.id = 'duOrilla'; document.body.appendChild(n); }
         const m = document.querySelector('meta[name="theme-color"]'); if(m) m.content = orilla || '#FFFFFF';
       }
-      const f = !app ? '' : blanca ? '#FFFFFF' : '#FCFCFC';
+      const f = !app ? '' : blanca ? '#FFFFFF' : '#FFFFFF';
       if(fondo !== f){                                            /* también se cambia la pieza, para que Safari lo note */
         fondo = f; h.style.setProperty('--du-f', f || '#FFFFFF');
         const piso = duPiso(); if(!f) piso.remove();
@@ -1258,17 +1258,17 @@ document.getElementById('vpCelNav').addEventListener('click', e => {
 
 /* Hoja de vidrio que sube desde abajo (captura del usuario) */
 /* alta = función de Guardar: hoja que llena la pantalla, como las de Shopify. La X se vuelve "Cancelar | Guardar" cuando algo cambió (m.toco) */
-function duHoja(titulo, html, alta){
-  if(document.querySelector('.du-hj')) return;
+function duHoja(titulo, html, alta, encima){
+  if(document.querySelector('.du-hj') && !encima) return;
   const pf = document.querySelector('#modal-layer .du-pf'); if(pf && pf._suelta) pf._suelta();
   const m = document.createElement('div'), calma = duCalma(), vv = window.visualViewport; m.className = 'du-hj' + (alta ? ' alta' : ''); const yIni = window.pageYOffset;
   m.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${titulo}">${alta ? `<div class="du-hj-v"><i></i><header><button type="button" class="x" aria-label="Cerrar">${icon('close')}</button><h2>${titulo}</h2><button type="button" class="ok" hidden>Guardar</button></header>${html}</div>` : `<i></i><h2>${titulo}</h2>${html}`}</div>`;
   const hondo = document.documentElement.classList.contains('du-hondo'), alto = Math.max(document.documentElement.scrollHeight, window.pageYOffset + innerHeight + 240);
   if(hondo) m.style.height = alto + 'px';
   document.body.appendChild(m);
-  const c = m.firstElementChild; let osc = null; if(alta){ osc = document.createElement('i'); osc.className = 'du-hj-s'; const y = hondo ? yIni : 0; osc.style.background = `linear-gradient(rgba(0,0,0,0) ${y}px, rgba(0,0,0,.2) ${y + 48}px)`; m.insertBefore(osc, c); }
+  const c = m.firstElementChild; 
   const abajo = calma ? { opacity:0 } : { transform:`translateY(calc(100% + ${hondo ? 260 : 20}px))` }, bien = calma ? { opacity:1 } : { transform:'translateY(0)' };
-  if(osc) osc.animate([{ opacity:0 }, { opacity:1 }], { duration:240 }); else m.animate([{ backgroundColor:'rgba(0,0,0,0)' }, { backgroundColor:'rgba(0,0,0,.2)' }], { duration:240 }); c.animate([abajo, bien], { duration:340, easing:'cubic-bezier(.32,.72,0,1)' });
+  if(!alta) m.animate([{ backgroundColor:'rgba(0,0,0,0)' }, { backgroundColor:'rgba(0,0,0,.2)' }], { duration:240 }); c.animate([abajo, bien], { duration:340, easing:'cubic-bezier(.32,.72,0,1)' });
   /* Con el teclado abierto la hoja queda justo arriba de él */
   let lleno = 0, tq = 0, cae = 0;      /* cae: el teclado se está yendo (Safari avisa hasta que terminó; si se le espera, la barra baja tarde) */
   /* iPhone: al abrir el teclado Safari empuja la página. La hoja NO la persigue (eso era lo que temblaba): se queda donde está y, ya que se calma, la página regresa a su lugar */
@@ -1300,8 +1300,8 @@ function duHoja(titulo, html, alta){
   if(vv){ vv.addEventListener('resize', alCambiar); vv.addEventListener('scroll', alMover); } if(alta && hondo) window.addEventListener('scroll', quieto, { passive:true });
   let ya = false;
   m.cierra = () => {
-    if(ya) return; ya = true; document.removeEventListener('keydown', esc); if(vv){ vv.removeEventListener('resize', alCambiar); vv.removeEventListener('scroll', alMover); } window.removeEventListener('scroll', quieto); clearTimeout(tq); m.style.pointerEvents = 'none'; if(m.contains(document.activeElement)) document.activeElement.blur();
-    if(osc) osc.animate([{ opacity:osc.style.opacity || 1 }, { opacity:0 }], { duration:220, fill:'forwards' }); else m.animate([{ backgroundColor:'rgba(0,0,0,.2)' }, { backgroundColor:'rgba(0,0,0,0)' }], { duration:200, fill:'forwards' });
+    if(ya) return; ya = true; document.removeEventListener('keydown', esc, true); if(vv){ vv.removeEventListener('resize', alCambiar); vv.removeEventListener('scroll', alMover); } window.removeEventListener('scroll', quieto); clearTimeout(tq); m.style.pointerEvents = 'none'; if(m.contains(document.activeElement)) document.activeElement.blur();
+    if(!alta) m.animate([{ backgroundColor:'rgba(0,0,0,.2)' }, { backgroundColor:'rgba(0,0,0,0)' }], { duration:200, fill:'forwards' });
     if(alta && hondo && window.pageYOffset !== yIni) window.scrollTo(0, yIni);
     const fin = () => m.remove(), dedo = dy > 0; c.animate([dedo ? { transform:`translateY(${dy}px)` } : bien, abajo], { duration:dedo ? 260 : 200, easing:dedo ? 'cubic-bezier(.32,.72,0,1)' : 'cubic-bezier(.4,0,1,1)', fill:'forwards' }).onfinish = fin; setTimeout(fin, 320);
   };
@@ -1313,8 +1313,13 @@ function duHoja(titulo, html, alta){
     x.onclick = () => m.cierra(); ok.onclick = () => { if(alta() !== false) m.cierra(); };
     /* Si lo que se cambió vuelve a quedar como estaba, regresa la X y se quita Guardar */
     m.toco = () => {
-      const si = !m.estado || m.estado() !== m.estado0; if(si === sucia) return; sucia = si; ok.hidden = !si;
+      const si = !m.estado || m.estado() !== m.estado0; if(si === sucia) return; sucia = si; const de = x.offsetWidth, op = getComputedStyle(ok).opacity, vio = !ok.hidden; [x, ok].forEach(b => b.getAnimations().forEach(a => a.cancel()));
       if(si){ x.textContent = 'Cancelar'; x.removeAttribute('aria-label'); } else { x.innerHTML = icon('close'); x.setAttribute('aria-label', 'Cerrar'); }
+      ok.style.pointerEvents = si ? '' : 'none'; if(si) ok.hidden = false; if(calma){ ok.hidden = !si; return; }
+      /* La X se estira hasta ser Cancelar y Guardar crece desde su orilla; al regresar se recogen igual */
+      const t = { duration:si ? 300 : 220, easing:'cubic-bezier(.32,.72,0,1)' }, chico = { opacity:0, transform:'scale(.7)' }, bien = { opacity:1, transform:'none' };
+      x.animate([{ width:de + 'px', color:'transparent' }, { color:'transparent', offset:.3 }, { width:x.offsetWidth + 'px', color:'#0B0B0C' }], t);
+      ok.animate(si ? [vio ? { opacity:op } : chico, bien] : [{ opacity:op, transform:'none' }, chico], t).onfinish = () => { ok.hidden = !sucia; };
     };
     m.addEventListener('focusin', () => { cae = 0; setTimeout(sube, 60); }); m.addEventListener('focusout', sinTecla);
     /* Las casillas las enfoca la app y no Safari, que al tocarlas las subía y luego regresaban; la que quedaría debajo del teclado se acomoda ANTES de abrirlo */
@@ -1325,12 +1330,11 @@ function duHoja(titulo, html, alta){
       e.preventDefault(); if(de > 0){ if(!m.classList.contains('tecla')) l.classList.add('sitio'); suave(() => { l.scrollTop += de; }); if(!calma) return duPuente(i, m, (hondo ? yIni : 0) + 110, () => i.focus({ preventScroll:true })); } i.focus({ preventScroll:true });
     });
   }
-  const esc = e => { if(e.key === 'Escape' && !document.querySelector('.du-al')){ e.stopPropagation(); quita(); } }; document.addEventListener('keydown', esc);
+  const esc = e => { if(e.key === 'Escape' && !document.querySelector('.du-al') && [...document.querySelectorAll('.du-hj')].pop() === m){ e.stopPropagation(); quita(); } }; document.addEventListener('keydown', esc, true);
   /* Se cierra tocando afuera o jalándola hacia abajo; lo de atrás no se mueve */
   /* Con ahorro de energía (o un celular lento) el dedo solo avisa 30 veces por segundo: entre aviso y aviso lo mueve el celular, y se ve parejo */
   const arrastra = d => {
     dy = d; c.style.transition = 'transform .08s linear'; c.style.transform = `translate3d(0,${d.toFixed(1)}px,0)`;
-    if(osc){ osc.style.transition = 'opacity .08s linear'; osc.style.opacity = Math.max(0, 1 - d / (innerHeight * .7)).toFixed(3); }      /* lo oscuro se aclara con el dedo */
   };
   let y0 = null, dy = 0, yT = 0, tT = 0, fijo = null, vel = 0, uY = 0, uT = 0;
   m.addEventListener('touchstart', e => { yT = uY = e.touches[0].clientY; tT = uT = e.timeStamp; fijo = null; vel = 0; const l = e.target.closest('.du-hj-l'); y0 = l && (alta || l.scrollTop > 0) ? null : e.touches[0].clientY; dy = 0; }, { passive:true });
@@ -1358,7 +1362,7 @@ function duHoja(titulo, html, alta){
     if(va) m.cierra();
     else {
       c.style.transform = ''; c.animate([{ transform:`translateY(${dy}px)` }, { transform:'translateY(0)' }], { duration:260, easing:'cubic-bezier(.32,.72,0,1)' });
-      if(osc){ osc.style.transition = ''; osc.animate([{ opacity:osc.style.opacity || 1 }, { opacity:1 }], { duration:240 }); osc.style.opacity = ''; } if(m.enfoca && !sucia) m.enfoca();
+      if(m.enfoca && !sucia) m.enfoca();
     }
     dy = 0;
   });
@@ -1470,15 +1474,25 @@ function duPfPrecio(){
   if(!tam) m.querySelector('.du-cu button').onclick = e => { const b = e.currentTarget; duLista(b, Object.keys(VP_MEDIDAS).map(k => ({ n:k, si:k === u })), o => { u = o.n; b.firstElementChild.textContent = u; m.toco(); pinta(); }); };
   pinta();
 }
+/* Pantalla completa como Precio y Descripción (lo pidió el usuario) */
 function duPfCategoria(){
   const s = duPfE('pfCategory'), ops = [...s.options].filter(o => o.value);
-  const m = duHoja('Categoría', `<div class="du-hj-l">${ops.map(o => duHojaOp(escapeHtml(o.textContent), '', o.value === s.value)).join('')}</div>
-    <form class="du-hj-n"><input type="text" maxlength="40" autocomplete="off" placeholder="Nueva categoría" aria-label="Nueva categoría"><button type="submit">Agregar</button></form>`); if(!m) return;
+  const m = duHoja('Categoría', `<div class="du-hj-l"><div class="du-hj-m"><button type="button" class="du-hj-o mas">${DU_PF_IC.mas}<span><b>Agregar categoría</b></span>${DU_PF_IC.fl}</button>${ops.map(o => duHojaOp(escapeHtml(o.textContent), '', o.value === s.value)).join('')}</div></div>`, () => {}); if(!m) return;
   const elige = v => { s.value = v; duPfToco(); m.cierra(); };
-  m.querySelectorAll('.du-hj-o').forEach((b, i) => b.onclick = () => elige(ops[i].value));
-  m.querySelector('form').onsubmit = e => {
-    e.preventDefault(); const n = e.target.firstElementChild.value.trim(); if(!n) return e.target.firstElementChild.focus();
-    const l = DB.getCategories(), ya = l.find(c => c.name.trim().toLowerCase() === n.toLowerCase()); if(ya) return elige(ya.id);
+  m.querySelectorAll('.du-hj-o:not(.mas)').forEach((b, i) => b.onclick = () => elige(ops[i].value));
+  m.querySelector('.mas').onclick = () => duPfCatNueva(s, elige);
+}
+/* Nueva categoría: se abre encima, con el teclado listo; no se desliza */
+function duPfCatNueva(s, elige){
+  const m = duHoja('Nueva categoría', '<div class="du-hj-l"><label class="du-cp"><span>Nombre de la categoría</span><div><input type="text" maxlength="40" autocomplete="off" enterkeyhint="done"></div></label></div>', () => {
+    const n = i.value.trim(); if(!n) return false;
+    const l = DB.getCategories(), ya = l.find(c => c.name.trim().toLowerCase() === n.toLowerCase()); if(ya){ elige(ya.id); return; }
     const c = { id:'cat' + Date.now(), name:n, emoji:'', color:'#EFDDB8' }; l.push(c); DB.saveCategories(l); s.add(new Option(n, c.id)); elige(c.id);
-  };
+  }, true); if(!m) return;
+  const i = m.querySelector('input'); m.fija = true; m.estado = () => i.value.trim(); m.estado0 = ''; i.oninput = () => m.toco();
+  i.onkeydown = e => { if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); if(i.value.trim()) m.querySelector('header .ok').click(); } };
+  m.enfoca = () => i.focus({ preventScroll:true });
+  m.addEventListener('touchend', e => { if(document.activeElement === i || e.target.closest('button, .du-cp') || !e.target.closest('.du-hj-l')) return; e.preventDefault(); m.enfoca(); });
+  if(!document.documentElement.classList.contains('du-hondo') || duCalma()) return m.enfoca();
+  duPuente(i, m, window.pageYOffset + 110, m.enfoca);
 }
