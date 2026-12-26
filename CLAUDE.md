@@ -25,7 +25,9 @@
 - **3 puntitos = SOLO guardar y compartir la sección** (`duPuntos`; link `?seccion=id`). Lo guardado va en `mesa_du_guardado` (de cada cuenta).
 - **Barra** (`#vpCelNav`, cristal): Inicio, Tienda, Productos, **3 rayitas** (`renderMas`: Estadísticas, Historial, Stripe, Perfil) y a la derecha, en su círculo, **Sucursales** (pin con tiendita).
 - **Sucursales** (`duSucursales`, captura del usuario): ya no es sección. El pin abre un cuadro blanco que CRECE desde ese botón (abajo a la derecha) con lo de atrás oscurecido; de abajo hacia arriba: Sucursal 1 (y las demás), Agregar sucursal, Editar sucursal (la elegida).
-  Se guardan en `mesa_sucursales`. **Por ahora comparten menú y pedidos** (lo dice el formulario): falta que el usuario diga si cada una lleva los suyos. No lo inventes.
+  Se guardan en `mesa_sucursales`. **Cada una tiene su propio menú** (lo pidió el usuario): al agregarla se COPIA el de la principal (`duSucCopia`) y luego cambiarlo no afecta a las demás.
+  La principal usa las claves de siempre; las otras `mesa_products__<id>`, `mesa_categories__<id>`, `mesa_inv_moves__<id>`. Solo Productos en celular lee la elegida (`duSucKey`); PC, link publicado, pedidos y cobros usan SIEMPRE la principal (`duSucFuera`).
+  La elegida (`vp_suc_on`) es de cada celular. **Falta que el usuario diga si cada sucursal lleva su propio link, pedidos y ventas** (`public_menus` acepta varias filas por cuenta, pero `MenuPub.run` borra las que no son `cfg.id`).
 - **YA NO HAY NEGRO** (lo pidió el usuario): todas las secciones van como Inicio: fondo casi blanco `#FCFCFC` (medido en la captura de Shop; el `#F3F3F3` de antes le pareció muy marcado) y las tarjetas blancas con un filito (también detrás de la hora y abajo), nombre grande, botones blancos
   que flotan, listas en tarjetas blancas de 24px, y lo principal (`.du-cab`) en tarjeta vino (verde en "Activa tu tienda"). Se borraron `#duTela` y las curvas negras.
   Letra Figtree en todo y **morado `#5433EB` en lugar del azul** (botones, interruptores, gráfica, Premium, círculo al abrir un diseño). Las hojas de adentro van blancas.
