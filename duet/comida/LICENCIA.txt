@@ -1,0 +1,1 @@
+Comidas 3D hechas para Duet UI (modeladas y renderizadas en Blender). Los guiones estan en marca/comida-3d/.

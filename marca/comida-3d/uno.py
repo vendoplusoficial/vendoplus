@@ -1,0 +1,262 @@
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import *
+OUT = os.environ.get('OUT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out/')
+PX = int(os.environ.get('PX', 420)); MU = int(os.environ.get('MU', 48))
+R = random.Random(4)
+
+def hoja_ondas(nombre, r0, z, m, amp=.09, n=11, seed=0, c1='#8FC24A', c2='#4E9A2E', cae=.10):
+    def f(u, v):
+        a = u * tau; w = v ** 2.2
+        r = r0 * (.35 + .65 * v) * (1 + .05 * sin(a * 3 + seed) + .035 * w * sin(a * n * 2.1 + seed))
+        h = w * amp * (sin(a * n + seed) + .5 * sin(a * (n * 1.9) + 1.3 * seed)) - cae * w
+        return (r * cos(a), r * sin(a), z + h)
+    return sup(nombre, f, 420, 26, m, cu=True, col=lambda p, u, v: mix(lin('#D6E59A'), mix(lin(c1), lin(c2), nz(p, 3) + .55), ss(.45, .95, v)), grosor=.018)
+
+def hamburguesa():
+    pan = mat('pan', rough=.36, sss=.25, escala=.06, radio=(1, .5, .25), coat=.25, coat_r=.25, bump=.06, bs=14, bump2=.05, bs2=90)
+    def cp(p, u, v):
+        t = nz(p, 2.2, 4, 1); alto = ss(.0, .42, p.z - .52)
+        c = mix(lin('#F2CB86'), lin('#D88A35'), alto + t * .35); return mix(c, lin('#B9641F'), ss(.5, 1, alto + t * .5) * .55)
+    def dp(p, u, v): return p * (1 + .018 * nz(p, 1.6, 3, 2))
+    torno('panA', [(0, .50), (.55, .50), (.93, .505), (1.03, .56), (1.045, .68), (.97, .87), (.78, 1.06), (.45, 1.2), (.15, 1.245), (0, 1.25)], pan, dis=dp, col=cp).location = (0, 0, .07)
+    def cb(p, u, v): return mix(lin('#F0C67E'), lin('#D48A3A'), ss(.35, 1, 1 - abs(p.z + .52) * 4 + nz(p, 3) * .6))
+    torno('panB', [(0, -.68), (.6, -.68), (.9, -.665), (1.0, -.58), (1.01, -.47), (.95, -.39), (.6, -.37), (0, -.37)], pan, dis=dp, col=cb)
+    aj = mat('ajo', '#F7E7C0', rough=.45, sss=.3, escala=.02)
+    def fs(u, v):
+        t = v * pi; r = sin(t) * (1 - .25 * cos(t)); return (.026 * r * cos(u * tau), .017 * r * sin(u * tau), .045 * cos(t))
+    s = sup('sem', fs, 16, 12, aj, cu=True); s.location = (0, 0, .9)
+    P = []
+    while len(P) < 95:
+        a, q = R.random() * tau, sqrt(R.random()) * .82
+        p = (q * cos(a), q * sin(a))
+        if min([math.dist(p, k) for k in P] or [9]) < .105: continue
+        P.append(p)
+    def alt(x, y):
+        q = sqrt(x * x + y * y); lo, hi = .3, 1
+        perf = [(1.045, .68), (.97, .87), (.78, 1.06), (.45, 1.2), (.15, 1.245), (0, 1.25)]
+        for k in range(120):
+            w = spline([(a, b, 0) for a, b in perf], k / 119)
+            if w[0] <= q: return w[1]
+        return 1.25
+    for x, y in P:
+        z = alt(x, y); q = Vector((x, y, 0)); n = Vector((x, y, .8 + (1 - q.length) * 1.1)).normalized()
+        t = Matrix.Rotation(R.random() * tau, 3, n) @ n.orthogonal(); rot = t.to_track_quat('Z', 'Y')
+        copia(s, Vector((x, y, z)) * (1 + .018 * nz((x, y, z), 1.6, 3, 2)) + n * .006 + Vector((0, 0, .07)), rot, .9 + R.random() * .25)
+    lech = mat('lech', rough=.38, sss=.35, escala=.05, radio=(.4, 1, .2), coat=.2)
+    hoja_ondas('l1', 1.13, .50, lech, amp=.06, n=9, seed=1, cae=.06); hoja_ondas('l2', 1.08, .53, lech, amp=.055, n=11, seed=4, cae=.04)
+    tom = mat('tom', rough=.16, sss=.35, escala=.08, radio=(1, .2, .1), coat=.6, coat_r=.05)
+    for x, y, g in ((-.42, -.36, .03), (.42, -.34, -.03), (0, .44, 0)):
+        o = torno('t', [(0, -.045), (.5, -.045), (.60, -.04), (.625, 0), (.60, .04), (.5, .045), (0, .045)], tom, col=lambda p, u, v: mix(lin('#E8432C'), lin('#C81E14'), ss(.5, .6, sqrt(p.x ** 2 + p.y ** 2))))
+        o.location = (x, y, .29 + abs(x) * .06); o.rotation_euler = (g, g, 0)
+    que = mat('que', '#F7A81B', rough=.3, sss=.3, escala=.08, radio=(1, .6, .2), coat=.3, coat_r=.15)
+    def fq(u, v):
+        x, y = (u - .5) * 2.0, (v - .5) * 2.0; a = pi / 4; X, Y = x * cos(a) - y * sin(a), x * sin(a) + y * cos(a); q = sqrt(X * X + Y * Y)
+        k = max(0, q - .93); return (X * (1 - k * .32), Y * (1 - k * .32), .178 - k * .72 - .6 * k * k + .008 * nz((X, Y, 0), 3))
+    sup('q', fq, 90, 90, que, grosor=.035)
+    car = mat('car', rough=.5, coat=.35, coat_r=.3, bump=.75, bs=11, bd=10, bump2=.5, bs2=45)
+    def dc(p, u, v): return p * (1 + .06 * nz(p, 4, 5, 3) + .02 * nz(p, 14, 3))
+    torno('c', [(0, -.3), (.6, -.3), (.93, -.28), (1.05, -.17), (1.055, -.04), (.97, .09), (.6, .125), (0, .125)], car, nu=260, nv=140, dis=dc, col=lambda p, u, v: mix(lin('#4A2413'), lin('#8A4B28'), .5 + 1.3 * nz(p, 5, 5, 6)))
+    hoja_ondas('l3', 1.08, -.31, lech, amp=.045, n=10, seed=7, cae=.05)
+    render(OUT + 'hamburguesa.png', rot=(0, .0, .35), elev=13, px=PX, muestras=MU)
+
+def dona():
+    masa = mat('masa', rough=.55, sss=.25, escala=.05, radio=(1, .5, .25), bump=.12, bs=25, bump2=.1, bs2=120)
+    RR, r = .72, .40
+    def fd(u, v):
+        a, b = u * tau, v * tau; q = Vector(((RR + r * cos(b)) * cos(a), (RR + r * cos(b)) * sin(a), r * .8 * sin(b)))
+        return q * (1 + .012 * nz(q, 2, 3))
+    sup('d', fd, 200, 90, masa, cu=True, cv=True, col=lambda p, u, v: mix(mix(lin('#C98237'), lin('#B06A28'), nz(p, 4) + .5), lin('#F3D596'), exp(-((p.z - .0) / .07) ** 2) * .85))
+    gl = mat('gl', '#F27DA6', rough=.16, sss=.35, escala=.06, radio=(1, .4, .5), coat=.7, coat_r=.06)
+    def borde(a, s): return .16 + .15 * (nz((cos(a) * 1.6, sin(a) * 1.6, s), 1.5, 2, s) * 2 + .28 * sin(a * 7 + s) + .2 * sin(a * 12 + 2 * s))
+    def fg(u, v):
+        a = u * tau; b0, b1 = .42 - borde(a, 3) * 1.1, pi + borde(a, 9); b = b0 + (b1 - b0) * v
+        e = .034 * (1 - abs(2 * v - 1) ** 9) + .02 * exp(-((min(v, 1 - v) - .045) / .035) ** 2) - .012 * (1 if v in (0, 1) else 0)
+        q = Vector(((RR + (r + e) * cos(b)) * cos(a), (RR + (r + e) * cos(b)) * sin(a), (r + e) * .8 * sin(b) + e * .2)); return q * (1 + .012 * nz(q, 2, 3))
+    sup('g', fg, 300, 90, gl, cu=True)
+    cols = [mat('c%d' % i, c, rough=.25, sss=.15, coat=.4) for i, c in enumerate(['#FFFFFF', '#FFD23F', '#3BB4E5', '#7A4BD0', '#FF5A36', '#3FBF6A'])]
+    base = [tubo('s', [(0, 0, -.05), (0, 0, -.02), (0, 0, .02), (0, 0, .05)], romo(.0165, .3), m, nu=12, nv=16) for m in cols]
+    for b in base: b.location = (0, RR, 0)
+    P = []; n = 0
+    while len(P) < 130 and n < 9000:
+        n += 1; a, b = R.random() * tau, .25 + R.random() * (pi - .5)
+        nn = Vector((cos(b) * cos(a), cos(b) * sin(a), sin(b) * 1.2)).normalized(); p = Vector(((RR + (r + .036) * cos(b)) * cos(a), (RR + (r + .036) * cos(b)) * sin(a), (r + .036) * .8 * sin(b) + .007)); p = p * (1 + .012 * nz(p, 2, 3))
+        if min([(p - k).length for k in P] or [9]) < .1: continue
+        P.append(p); t = Matrix.Rotation(R.random() * tau, 3, nn) @ nn.orthogonal(); copia(R.choice(base), p + nn * .008, t.to_track_quat('Z', 'Y'))
+    render(OUT + 'dona.png', rot=(.75, .12, .3), elev=22, px=PX, muestras=MU)
+
+def sushi():
+    arr = mat('arroz', '#FFFDF6', rough=.4, sss=.12, escala=.05, radio=(1, .95, .9), coat=.15)
+    def nuc(u, v):
+        a, t = u * tau, v * pi; f = lambda c, e: abs(c) ** e * (1 if c > 0 else -1)
+        return Vector((1.0 * f(cos(a), .6) * f(sin(t), .5), .42 * f(sin(a), .6) * f(sin(t), .5), .30 * f(cos(t), .7)))
+    sup('n', lambda u, v: nuc(u, v) * .97, 80, 50, arr, cu=True)
+    g = tubo('g', [(-.07, 0, 0), (-.025, 0, .006), (.025, 0, .006), (.07, 0, 0)], romo(.034, .42), arr, nu=12, nv=14)
+    for _ in range(1500):
+        u, v = R.random(), math.acos(1 - 2 * R.random()) / pi; p = nuc(u, v); n = Vector((p.x, p.y * 5, p.z * 7)).normalized()
+        t = Matrix.Rotation(R.random() * tau, 3, n) @ n.orthogonal(); copia(g, p + n * R.uniform(-.012, .016), t.to_track_quat('X', 'Z'), R.uniform(.85, 1.1))
+    sal = mat('sal', rough=.2, sss=.4, escala=.1, radio=(1, .3, .15), coat=.6, coat_r=.08, bump=.05, bs=20)
+    def fs(u, v):
+        a = u * tau; f = lambda c, e: abs(c) ** e * (1 if c > 0 else -1); x = (v - .5) * 2.62; k = sqrt(max(0, 1 - abs(x / 1.31) ** 7))
+        y = .53 * k * f(cos(a), .75); zz = .115 * k * f(sin(a), .8)
+        z = .40 - .20 * (abs(x) / 1.2) ** 3.2 - .42 * abs(y) ** 2.3 + zz + .012 * nz((x, y, 0), 2.5)
+        return (x, y, z)
+    def cs(p, u, v):
+        x = p.x * 1.0 + p.y * .75 + .10 * sin(p.y * 5) + .05 * nz(p, 3); w = abs((x * 5.2) % 1 - .5) * 2
+        c = mix(lin('#F4742F'), lin('#EE5A20'), nz(p, 4) + .5); return mix(c, lin('#FFD9B8'), ss(.74, .95, w) * .85)
+    sup('s', fs, 150, 320, sal, cu=True, col=cs)
+    render(OUT + 'sushi.png', rot=(0, 0, .5), elev=24, relleno=100, px=PX, muestras=MU)
+
+def cafe():
+    pap = mat('pap', '#F4F1EA', rough=.55, sss=.1, bump=.03, bs2=200); neg = mat('neg', '#1B1A1C', rough=.33, coat=.15)
+    kra = mat('kra', '#B9824F', rough=.8, bump=.12, bs=90, bump2=.15, bs2=260)
+    torno('vaso', [(0, -1.2), (.5, -1.2), (.56, -1.21), (.575, -1.17), (.63, -.6), (.70, .1), (.78, .92), (.79, .97), (.78, .99)], pap)
+    def rr(z): return .575 + (z + 1.17) / 2.09 * .205
+    def manga(u, v):
+        a = u * tau; z = -.62 + v * .98; return ((rr(z) + .022 + .004 * abs(sin(a * 45))) * cos(a), (rr(z) + .022 + .004 * abs(sin(a * 45))) * sin(a), z)
+    sup('m', manga, 720, 10, kra, cu=True, grosor=.022)
+    torno('tapa', [(.80, .90), (.835, .90), (.85, .925), (.85, .985), (.835, 1.005), (.79, 1.02), (.765, 1.06), (.745, 1.16), (.725, 1.19), (.69, 1.195), (.665, 1.17), (.65, 1.12), (.6, 1.105), (.3, 1.105), (0, 1.105)], neg, nv=160)
+    caja('b', (.2, .06, .02), mat('h', '#050505', rough=.8), .012, (0, -.55, 1.112), (0, 0, 0))
+    render(OUT + 'cafe.png', rot=(.0, .16, .5), elev=24, px=PX, muestras=MU)
+
+def helado():
+    cono = mat('cono', rough=.5, sss=.15, escala=.03, radio=(1, .5, .2), bump=.08, bs=60)
+    def fc(u, v):
+        a = u * tau; z = -1.75 + v * 1.75; r0 = .035 + .50 * v ** .96
+        d1 = abs(((u * 9 + v * 4.2) % 1) - .5) * 2; d2 = abs(((u * 9 - v * 4.2) % 1) - .5) * 2
+        e = max(ss(.68, .93, d1), ss(.68, .93, d2)); q = r0 + .028 * e * min(1, v * 6); return (q * cos(a), q * sin(a), z)
+    def cc(p, u, v):
+        d1 = abs(((u * 9 + v * 4.2) % 1) - .5) * 2; d2 = abs(((u * 9 - v * 4.2) % 1) - .5) * 2
+        return mix(lin('#C27F35'), lin('#E9B467'), max(ss(.6, .95, d1), ss(.6, .95, d2)) + nz(p, 4) * .5)
+    sup('c', fc, 540, 260, cono, cu=True, col=cc)
+    torno('aro', [(.50, -.10), (.565, -.10), (.60, -.06), (.605, .03), (.585, .07), (.55, .06), (.50, .02)], cono, col=lambda p, u, v: mix(lin('#D99B4C'), lin('#C27F35'), nz(p, 5) + .5))
+    def bola(n, c1, c2, z, R0, seed, chispas=None):
+        m = mat(n, rough=.42, sss=.4, escala=.08, radio=(1, .7, .6), coat=.15, coat_r=.3, bump=.35, bs=9, bd=9, bump2=.25, bs2=40)
+        def f(u, v):
+            a, t = u * tau, v * pi; d = Vector((sin(t) * cos(a), sin(t) * sin(a), cos(t))); base = ss(-.35, -.75, d.z)
+            falda = exp(-((d.z + .52) / .13) ** 2) * (.10 + .10 * nz((cos(a) * 2, sin(a) * 2, seed), 1.7, 3, seed))
+            q = R0 * (1 + .035 * nz(d, 2.5, 4, seed) + .025 * nz(d * 1, 9, 3, seed) + falda); p = d * q; p.z = max(p.z, -R0 * .62 + .03 * nz(p, 4, 2, seed)); return p + Vector((0, 0, z))
+        sup(n, f, 260, 160, m, cu=True, col=lambda p, u, v: mix(lin(c1), lin(c2), nz(p, 3.5, 4, seed) * 1.4 + .5))
+    bola('b1', '#F58FAE', '#EE7396', .34, .60, 2); bola('b2', '#FFF3D6', '#F7E3B4', 1.08, .55, 5)
+    sal = mat('choc', '#3A1C10', rough=.14, sss=.1, coat=.8, coat_r=.05)
+    def ch(u, v):
+        a = u * tau; lim = .95 + .34 * nz((cos(a) * 1.5, sin(a) * 1.5, 3), 1.6, 2, 3) * 2 + .16 * sin(a * 6 + 1); t = v * lim
+        d = Vector((sin(t) * cos(a), sin(t) * sin(a), cos(t))); q = .53 * (1 + .035 * nz(d, 2.5, 4, 5)) + .03 * (1 - v ** 9) + .02 * exp(-((v - .93) / .05) ** 2); return d * q + Vector((0, 0, 1.12))
+    sup('ch', ch, 300, 90, sal, cu=True)
+    cer = mat('cer', '#C4101F', rough=.1, sss=.3, escala=.05, radio=(1, .1, .1), coat=1, coat_r=.03)
+    torno('ce', [(0, -.15), (.09, -.14), (.17, -.04), (.17, .06), (.10, .135), (.03, .12), (0, .10)], cer).location = (0, 0, 1.80)
+    tubo('ra', [(0, 0, 1.90), (.02, 0, 2.05), (.08, 0, 2.18), (.17, .02, 2.28)], .013, mat('r', '#5B7A2A', rough=.5), nv=30)
+    render(OUT + 'helado.png', rot=(0, .13, .6), elev=10, px=PX, muestras=MU)
+
+def papas():
+    rojo = mat('rojo', '#E3261F', rough=.42, coat=.2, coat_r=.3, bump=.02, bs=80); bla = mat('bl', '#F7F3EA', rough=.55)
+    pp = mat('pp', rough=.42, sss=.35, escala=.06, radio=(1, .7, .3), coat=.12, bump=.18, bs=22, bump2=.2, bs2=110)
+    H = 1.35
+    def sec(t, w, d, v, k=0):  # contorno redondeado
+        a = t * tau; f = lambda c, e: abs(c) ** e * (1 if c > 0 else -1); return (w * f(cos(a), .42), d * f(sin(a), .55))
+    def cj(u, v):
+        fr = sin(u * tau); at = ss(-.15, .5, fr); curva = ss(.0, 1, abs(cos(u * tau)) ** 2.2)
+        top = (.62 + .42 * curva) * (1 - at) + (1.22 - .16 * abs(cos(u * tau)) ** 3) * at
+        z = v * top * H; w = .56 + .24 * z / H; d = .25 + .11 * z / H; x, y = sec(u, w, d, v); return (x, y, z - .9)
+    sup('caja', cj, 360, 60, rojo, cu=True, grosor=.024)
+    sup('fondo', lambda u, v: tuple(q * v for q in sec(u, .56, .25, 0)) + (-.89,), 120, 4, rojo, cu=True)
+    def franja(u, v):
+        a = .5 + (u) * .5; x0, y0 = 0, 0
+        z = (.12 + .30 * v) * H; w = .56 + .24 * z / H; d = .25 + .11 * z / H; x, y = sec(a, w + .014, d + .014, v); return (x, y, z - .9)
+    sup('fr', franja, 200, 10, bla)
+    def papa(l, seed):
+        def f(u, v):
+            a = u * tau; g = lambda c, e: abs(c) ** e * (1 if c > 0 else -1); t = (v - .5) * l; e = min(1, (min(v, 1 - v) * l / .03)); k = sqrt(1 - (1 - e) ** 2) if e < 1 else 1
+            p = Vector((.066 * k * g(cos(a), .42), .066 * k * g(sin(a), .42), t)); p.x += .02 * sin(v * 3.1 + seed) + .008 * nz(p, 6, 3, seed); p.y += .008 * nz(p, 6, 3, seed + 4); return p
+        return sup('p', f, 48, 90, pp, cu=True, col=lambda p, u, v: mix(mix(lin('#FFD766'), lin('#F6BC3D'), nz(p, 5, 3, seed) + .5), lin('#C97F22'), ss(.42, .5, abs(v - .5)) * .65 + max(0, nz(p, 9, 2, seed)) * .5))
+    for i in range(50):
+        fx, fy = R.uniform(-1, 1), (i % 5 - 2) / 2; l = R.uniform(1.25, 1.6); o = papa(l, i)
+        A = Vector((fx * .40, fy * .13, -.72)); B = Vector((fx * .60 + R.uniform(-.07, .07), fy * .20 + R.uniform(-.02, .02), .35)); d = (B - A).normalized()
+        o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = d.to_track_quat('Z', 'Y') @ Euler((0, 0, R.choice((0, pi)))).to_quaternion()
+        o.location = A + d * (l / 2 + R.uniform(0, .38) + .16 * (fy + 1) / 2 - .16 * fx * fx)
+    render(OUT + 'papas.png', rot=(0, .0, .38), elev=16, px=PX, muestras=MU)
+
+def pizza():
+    AN = .43
+    qu = mat('queso', rough=.27, sss=.35, escala=.07, radio=(1, .6, .2), coat=.45, coat_r=.12, bump=.22, bs=7, bd=5)
+    ma = mat('masa', rough=.6, sss=.2, escala=.05, radio=(1, .5, .25), bump=.25, bs=16, bump2=.15, bs2=80)
+    def alt(x, y): return .05 * nz((x, y, 0), 2.6, 4, 2) + .02 * nz((x, y, 0), 8, 2, 5)
+    def P(u, v): q = .02 + v * 1.98; a = (u - .5) * 2 * AN; return q * sin(a), -q * cos(a) + 1.0, q
+    def goteo(u): return max(0, abs(u - .5) * 2 - .93) / .07
+    def ft(u, v):
+        x, y, q = P(u, v); g = goteo(u); return (x * (1 + .012 * g), y, .06 + alt(x, y) * (1 - g) - .07 * g * (1 + 1.2 * nz((x, y, 0), 3, 2, 8)))
+    def ct(p, u, v):
+        n = nz(p, 3.2, 5, 4) + .5; c = mix(lin('#FFD777'), lin('#F6A72E'), n * 1.1 - .1); c = mix(c, lin('#D9481C'), ss(.62, .9, nz(p, 4.5, 3, 9) + .5) * .75); return mix(c, lin('#B9581C'), ss(.86, 1, v) * .6)
+    sup('q', ft, 200, 260, qu, col=ct)
+    def fb(u, v):  # masa de abajo, cerrada
+        a = u * tau; x = cos(a); s = sin(a); q = .0 + v * 2.0; A = (AN * q) * .985; X = A * max(-1, min(1, x * 1.25)); an = X / max(q, 1e-3)
+        return (q * sin(an), -q * cos(an) + 1.0, -.045 + .075 * max(-1, min(1, s * 1.6)) + .012 * nz((X, q, s), 5))
+    sup('b', fb, 120, 160, ma, cu=True, col=lambda p, u, v: mix(lin('#EDC27C'), lin('#B97A33'), nz(p, 6) + .45 + (.25 if p.z < -.08 else 0)))
+    def cor(t): a = (t - .5) * 2 * (AN + .012); return (2.06 * sin(a), -2.06 * cos(a) + 1.0, .075)
+    tubo('c', [cor(k / 14) for k in range(15)], lambda t: romo(.185, .035)(t) * (1 + .10 * nz((t * 5, 0, 0), 1.7, 3, 3)), ma, nu=60, nv=260,
+         dis=lambda p, u, v: Vector((p.x, p.y, .075 + (p.z - .075) * .92)) * (1 + .010 * nz(p, 6, 4)), col=lambda p, u, v: mix(mix(lin('#EDBE74'), lin('#C98238'), nz(p, 4) * 1.2 + .3 + p.z * 1.6), lin('#7A3E14'), ss(.68, .92, nz(p, 5, 3, 6) + .5) * .8))
+    pe = mat('pep', rough=.42, sss=.2, escala=.04, radio=(1, .2, .1), coat=.25, coat_r=.25, bump=.3, bs=22, bump2=.3, bs2=60)
+    for i, (x, y, g) in enumerate(((.0, .30, .06), (-.27, -.18, -.08), (.31, -.28, .06), (-.03, -.66, .0))):
+        o = torno('pe', [(0, .028), (.14, .024), (.215, .034), (.245, .058), (.262, .05), (.262, .015), (.24, -.02), (0, -.02)], pe, nu=140, nv=70, dis=lambda p, u, v, i=i: p * (1 + .03 * nz(p, 5, 3, i)), col=lambda p, u, v, i=i: mix(mix(lin('#C6301C'), lin('#9C1D12'), nz(p, 9, 4, i) * 1.5 + .5), lin('#6E130C'), ss(.21, .26, sqrt(p.x ** 2 + p.y ** 2)) * .7))
+        o.location = (x, y, .085 + alt(x, y)); o.rotation_euler = (.05 * (i % 2), g, i)
+    al = mat('alb', rough=.35, sss=.25, escala=.03, radio=(.4, 1, .2), coat=.3)
+    for x, y, r0, e in ((.20, .07, .6, .9), (-.46, -.60, 2.6, .95), (-.03, .66, 1.7, .6)):
+        o = sup('al', lambda u, v: (.10 * sin(v * pi) ** .8 * (u - .5) * 2, (v - .5) * .34, .035 * cos((u - .5) * 3) + .03 * sin(v * 5) - .018 * exp(-((u - .5) / .06) ** 2)), 30, 50, al, col=lambda p, u, v: mix(lin('#4F9A2C'), lin('#2F6E1C'), abs(u - .5) * 2 + nz(p, 12)), grosor=.008)
+        o.location = (x, y, .10 + alt(x, y)); o.rotation_euler = (.05, .1, r0); o.scale = (e, e, e)
+    render(OUT + 'pizza.png', rot=(.62, .0, -.42), elev=30, px=PX, muestras=MU)
+
+def taco():
+    tor = mat('tor', rough=.55, sss=.25, escala=.05, radio=(1, .6, .2), bump=.2, bs=18, bump2=.18, bs2=90)
+    # tortilla doblada: arco en U
+    def ft(u, v):
+        a = (u - .5) * pi * 1.0; q = v; x = sin(a) * 1.12 ; h = cos(a) * 1.0; return x, h
+    def f(u, v):  # u a lo largo, v por el perfil de lado a lado
+        s = (v - .5) * 2; X = (u - .5) * 2; alto = 1.02 * sqrt(max(0, 1 - abs(X) ** 2.3)); L = .30 + alto; d = abs(s) * L; rr = .24
+        if d < rr * pi / 2: y, z = rr * sin(d / rr), rr * (1 - cos(d / rr))
+        else: k = d - rr * pi / 2; y, z = rr + k * .17, rr + k * .985
+        p = Vector((X * 1.12, y * (1 if s > 0 else -1), z)); return p + Vector((0, 1, .3)) * .035 * nz(p, 2.2, 3, 3)
+    sup('t', f, 220, 220, tor, col=lambda p, u, v: mix(mix(lin('#F8D27A'), lin('#E9AE45'), nz(p, 3) * 1.2 + .5), lin('#A8641F'), ss(.66, .86, nz(p, 6, 3, 8) + .5) * .7), grosor=.035)
+    def borde(x): return .30 + 1.02 * sqrt(max(0, 1 - abs(x / 1.12) ** 2.3))
+    car = mat('car', rough=.42, coat=.4, coat_r=.2, bump=.8, bs=14, bd=9, bump2=.4, bs2=60)
+    def bolita(seed, m, c1, c2, r, asp=.35):
+        def g(u, v):
+            a, t = u * tau, v * pi; d = Vector((sin(t) * cos(a), sin(t) * sin(a), cos(t))); return d * r * (1 + asp * nz(d, 1.8, 4, seed) * 2)
+        return sup('b', g, 40, 26, m, cu=True, col=lambda p, u, v: mix(lin(c1), lin(c2), nz(p, 9, 3, seed) * 1.3 + .5))
+    cs = [bolita(i, car, '#8C4A22', '#53260F', .1) for i in range(6)]
+    for b in cs: b.location = (0, 0, .7)
+    for i in range(210):
+        x = R.uniform(-1.0, 1.0); z = R.uniform(.42, max(.45, borde(x) - .28)); copia(cs[i % 6], (x, R.uniform(-.15, .15) * (.5 + z * .5), z), (R.random() * 6, R.random() * 6, R.random() * 6), R.uniform(.8, 1.3))
+    lech = mat('lech', rough=.36, sss=.35, escala=.04, radio=(.4, 1, .2), coat=.25)
+    for i in range(70):
+        x = R.uniform(-.98, .98); L = R.uniform(.3, .5); s0 = R.random() * 9
+        o = sup('l', lambda u, v: ((v - .5) * L, (u - .5) * .085 + .03 * sin(v * 7 + s0), .05 * sin(v * 8 + s0) + .02 * sin(u * 5)), 6, 34, lech, col=lambda p, u, v: mix(lin('#CFE58A'), lin('#5FA834'), nz(p, 5, 2, i) + .35 + abs(u - .5)), grosor=.012)
+        o.location = (x, R.uniform(-.27, .27), borde(x) - .17 + R.uniform(-.06, .10)); o.rotation_euler = (R.uniform(-.8, .8), R.uniform(-.6, .6), R.random() * 6)
+    tom = mat('tom', '#DB2A1B', rough=.15, sss=.35, escala=.06, radio=(1, .15, .1), coat=.7, coat_r=.05); que = mat('que', '#FFC23A', rough=.35, sss=.3, escala=.05, radio=(1, .7, .2)); crema = mat('cre', '#FFFDF7', rough=.22, sss=.4, escala=.06, coat=.4)
+    for i in range(24):
+        x = -.95 + 1.9 * i / 23 + R.uniform(-.04, .04); caja('to', (.17, .15, .13), tom, .03, (x, R.uniform(-.2, .2), borde(x) - .05 + R.uniform(-.03, .06)), (R.random() * 3, R.random() * 3, R.random() * 3))
+    for i in range(60):
+        x = R.uniform(-.95, .95); caja('qu', (R.uniform(.2, .34), .032, .032), que, .009, (x, R.uniform(-.24, .24), borde(x) + R.uniform(-.03, .06)), (R.uniform(-.4, .4), R.uniform(-.5, .5), R.random() * 6), seg=2)
+    render(OUT + 'taco.png', rot=(.16, 0, .42), elev=20, px=PX, muestras=MU)
+
+def hotdog():
+    pan = mat('pan', rough=.38, sss=.25, escala=.06, radio=(1, .5, .25), coat=.2, coat_r=.3, bump=.06, bs=14, bump2=.05, bs2=90)
+    g = lambda c, e: abs(c) ** e * (1 if c > 0 else -1)
+    def lado(sg):
+        def f(u, v):
+            a, t = u * tau, v * pi; x = 1.32 * g(cos(t), .62); k = sin(t) ** .42 if 0 < v < 1 else 0
+            p = Vector((x, sg * .33 + .31 * k * cos(a), .36 * k * sin(a) - .03)); return p * (1 + .015 * nz(p, 1.8, 3, sg + 2))
+        def c(p, u, v):
+            mi = ss(.05, -.16, sg * p.y - .2); return mix(mix(lin('#F0C27A'), lin('#C9782C'), ss(-.2, .32, p.z + nz(p, 2.4) * .25)), lin('#FBE6B8'), mi)
+        sup('p', f, 120, 160, pan, cu=True, col=c)
+    lado(1); lado(-1)
+    sup('u', lambda u, v: (1.22 * g(cos(v * pi), .62) , .4 * (sin(v * pi) ** .42 if 0 < v < 1 else 0) * cos(u * tau), -.2 + .18 * (sin(v * pi) ** .42 if 0 < v < 1 else 0) * sin(u * tau)), 80, 90, pan, cu=True, col=lambda p, u, v: lin('#DDA252'))
+    sal = mat('sal', rough=.2, sss=.25, escala=.05, radio=(1, .25, .12), coat=.6, coat_r=.08, bump=.05, bs=30)
+    tubo('s', [(-1.55, 0, .26), (-.8, 0, .20), (0, 0, .18), (.8, 0, .20), (1.55, 0, .26)], romo(.235, .075), sal, nu=70, nv=260, col=lambda p, u, v: mix(lin('#C5452A'), lin('#96281A'), nz(p, 3.5) * 1.3 + .45 + ss(1.3, 1.56, abs(p.x)) * .5))
+    mo = mat('mo', '#FFC21A', rough=.18, sss=.3, escala=.05, radio=(1, .6, .1), coat=.6, coat_r=.06)
+    n = 15; C = [(-1.25 + 2.5 * k / (n - 1), .125 * (1 if k % 2 else -1) * (0.4 if k in (0, n - 1) else 1), 0) for k in range(n)]
+    def z(x, y): return .20 + .035 * abs(x) ** 2 * .7 + sqrt(max(0, .235 ** 2 - y * y))
+    tubo('m', [(x, y, z(x, y) + .018) for x, y, _ in C], romo(.052, .02), mo, nu=24, nv=420)
+    render(OUT + 'hotdog.png', rot=(.32, .0, .62), elev=32, px=PX, muestras=MU)
+
+for n in sys.argv[1:]:
+    limpia(); R.seed(4); globals()[n]()

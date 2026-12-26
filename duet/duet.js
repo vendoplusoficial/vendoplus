@@ -70,6 +70,7 @@ const PIEZA = {
 const FORMA = {
   lleno: () => [1.181, 1.345, 1.0275],
   curva: () => [.251, .415, .0975],
+  arriba: () => [-.219, -.055, -.3725],                        /* escondido arriba de la pantalla, con la misma curva */
   tecla: () => [.232, .385, .15],                              /* con el teclado abierto: se recoge y queda más plana */
   tapa:  () => [0, -.3, 0],
   fuera: () => [1.32, 1.02, 1.32]
@@ -136,18 +137,53 @@ function irse(els, cada = 16){
   }));
 }
 
-async function intro(){
-  const els = $$('#intro > *');
-  if(calma){ els.forEach(e => e.style.opacity = 1); await espera(700); els.forEach(e => e.style.opacity = 0); return; }
-  const lejos = Math.min(H * .2, 170);
-  await Promise.all(els.map((el, i) => el.animate(
-    [{ opacity:0, transform:`translateY(${lejos}px)` }, { opacity:1, offset:.55 }, { opacity:1, transform:'none' }],
-    { duration:1050, delay:200 + i * 110, easing:'cubic-bezier(.16,1,.3,1)', fill:'both' }).finished));
-  await espera(420);
-  await Promise.all(els.map((el, i) => el.animate(
-    [{ opacity:1, transform:'none' }, { opacity:1, offset:.45 }, { opacity:0, transform:`translateX(${W * .62}px)` }],
-    { duration:620, delay:i * 70, easing:'cubic-bezier(.7,0,.84,.3)', fill:'both' }).finished));
+/* ---------- BIENVENIDA ----------
+   Las comidas dan la vuelta alrededor de la frase, todas al mismo paso y separadas parejo. Cada una lleva su propia
+   animación del navegador (solo transform): va fluido con ahorro de energía. */
+const hola = $('#hola'), ronda = $('#ronda'), platos = $$('#ronda i');
+const VUELTA = 64000, TAM = [.24, .225, .25, .2, .24, .24, .245, .235, .25], GIRO = [-6, 4, 0, 0, 0, 8, 4, -6, 0];
+let girando = [], nacio = 0;
+function rondar(){
+  const w = ronda.clientWidth, h = ronda.clientHeight, u = Math.min(w, h * .92);
+  girando.forEach(a => a.cancel());
+  platos.forEach((p, i) => { const t = TAM[i] * u; Object.assign(p.style, { width:t + 'px', height:t + 'px', margin:`${-t / 2}px 0 0 ${-t / 2}px` }); });
+  const rx = w * .485, ry = Math.min(h / 2 - u * .118 - 6, rx * 1.18);
+  /* puntos separados por la misma distancia sobre el óvalo */
+  const M = 720, P = [], L = [0];
+  for(let k = 0; k <= M; k++){ const a = k / M * Math.PI * 2; P.push([rx * Math.sin(a), -ry * Math.cos(a)]); if(k) L.push(L[k - 1] + Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1])); }
+  const N = 90, pts = []; for(let n = 0, k = 0; n <= N; n++){ while(k < M && L[k] < L[M] * n / N) k++; pts.push(P[k]); }
+  const va = calma ? 0 : performance.now() - nacio;
+  girando = platos.map((p, i) => {
+    const an = p.animate(pts.map(([x, y], n) => ({ transform:`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(GIRO[i] + 5 * Math.sin(n / N * Math.PI * 4)).toFixed(2)}deg)` })),
+      { duration:VUELTA, iterations:Infinity, delay:-((i / platos.length + .04) * VUELTA + va) });
+    if(calma) an.pause();
+    return an;
+  });
 }
+async function abrirHola(){
+  hola.hidden = false; nacio = performance.now(); rondar();
+  const fotos = $$('img', ronda); fotos.forEach(f => f.style.opacity = 0);
+  await Promise.race([Promise.all(fotos.map(f => f.decode().catch(() => {}))), espera(3000)]);
+  fotos.forEach((f, i) => {
+    f.style.opacity = '';
+    f.animate([{ opacity:0, transform:calma ? 'none' : 'scale(.7)' }, { opacity:1, transform:'none' }],
+      { duration:calma ? 200 : 620, delay:calma ? 0 : i * 45, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards' });
+  });
+}
+/* Empezar: la comida se aparta, lo negro baja desde arriba con su curva y entra el acceso */
+let yendo = false;
+async function irAlAcceso(error){
+  if(yendo) return; yendo = true;
+  if(!hola.hidden){
+    const o = { duration:calma ? 120 : 200, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards' };
+    await Promise.all([$('.plato').animate([{ opacity:1, transform:'none' }, { opacity:0, transform:calma ? 'none' : 'scale(1.18)' }], o),
+      ...$$('#hola > *:not(#ronda), #ronda h1').map(e => e.animate([{ opacity:1 }, { opacity:0 }], o))].map(a => a.finished.catch(() => {})));
+    girando.forEach(a => a.cancel()); hola.hidden = true;
+  }
+  poner('A', FORMA.arriba());
+  await abrirAcceso('login', error, true);
+}
+$('#holaBtn').onclick = () => irAlAcceso();
 
 /* ---------- Las 2 bolitas ----------
    La chica va y viene; al pasar por el centro la grande crece. Entre las dos hay un cuello
@@ -219,17 +255,17 @@ async function ir(n){
   const foco = { codigo:'#cod', clave:'#kPw' }[n]; if(foco) $(foco).focus({ preventScroll:true });
 }
 /* El negro sube, queda la curva y todo aparece desde la izquierda */
-async function abrirAcceso(n, error){
+async function abrirAcceso(n, error, arriba){                  /* arriba: lo negro baja desde arriba (viene de la bienvenida) */
   cubriendo = recogido = false;
   preparar(n); vista = n;
   $$('.vista').forEach(f => f.hidden = f !== formulario(n));
   $('#sub').textContent = formulario(n).dataset.sub;
   $('#acceso').hidden = false; $('#fin').hidden = true; app.classList.add('claro');
   if(error) $('.error', formulario(n)).textContent = error;
-  ajustar(); setTimeout(() => barras('#000000', '#FFFFFF'), calma ? 0 : 260);      /* cuando el negro despega de abajo */
+  ajustar(); setTimeout(() => barras('#000000', '#FFFFFF'), calma || arriba ? 0 : 260);      /* cuando el negro despega de abajo */
   marca.hidden = false;
-  entrar($$('#marca > *'), 480, 90); entrar(piezas(n), 560);
-  await subirNegro();
+  entrar($$('#marca > *'), arriba ? 200 : 480, 90); entrar(piezas(n), arriba ? 120 : 560, arriba ? 35 : 55);
+  await (arriba ? mover('A', FORMA.curva(), 720, [40, 90, 0], bez(.22, 1, .36, 1)) : subirNegro());
 }
 /* El negro lo cubre todo y se va hacia abajo dejando ver la pantalla nueva */
 async function abrirFin(usuario, aviso){
@@ -246,7 +282,7 @@ async function abrirFin(usuario, aviso){
   $('#finPie').textContent = aviso || av || (usuario && usuario.email) || 'Sesión iniciada';
   $('#fin').hidden = false; barras('#FFFFFF', '#131116');
   entrar($$('#fin [data-in]'), 420, 80);
-  await bajarNegro();
+  if(PIEZA.A.el.style.visibility === 'visible') await bajarNegro();      /* si ya había sesión se abre directo, sin negro */
   app.classList.remove('claro');
 }
 async function salirAlAcceso(n){
@@ -606,7 +642,7 @@ if(PRUEBA){
     const n = [Math.round(visto()), Math.round(vv ? vv.offsetTop : 0), Math.round(scrollY), Math.round(app.getBoundingClientRect().top), Math.round(corrido), (casilla() || {}).id || '-', document.hasFocus() ? 'si' : 'NO'].join(' ');
     if(n !== antes){ antes = n; filas.push(((performance.now() - t0) / 1000).toFixed(2) + ' ' + n); if(filas.length > 14) filas.shift(); }
     d.style.top = (vv ? vv.offsetTop : 0) + 'px';
-    d.textContent = 'v17 ' + innerWidth + 'x' + innerHeight + ' H' + Math.round(H) + ' tapa' + FLOTA + ' max' + Math.round(altoVisto) +
+    d.textContent = 'v18 ' + innerWidth + 'x' + innerHeight + ' H' + Math.round(H) + ' tapa' + FLOTA + ' max' + Math.round(altoVisto) +
       '\nseg visto pan scroll app corrido casilla activa\n' + filas.join('\n');
     requestAnimationFrame(mira);
   };
@@ -624,21 +660,21 @@ addEventListener('resize', () => {
     ancho = innerWidth; medir(); ajustar(); armaManto();
     if(w === W && h === H) return;                             /* no cambió nada: lo negro no se toca */
     if(!$('#acceso').hidden && !ocupado) poner('A', FORMA.curva());
-    else if($('#fin').hidden && $('#acceso').hidden) poner('A', FORMA.lleno());
+    else if(!hola.hidden) rondar();
   }, 140);
 });
 (async () => {
-  ancho = innerWidth; medir(); armaManto(); conTeclado(); poner('A', FORMA.lleno());      /* conTeclado: aprende el alto sin teclado */
-  const quien = quienEs();
-  await Promise.race([Promise.all([document.fonts.load('500 27px Jakarta'), document.fonts.load('italic 700 28px Playfair')]).catch(() => {}), espera(1500)]);
-  await intro();
-  let { u, falta, error } = await quien;
+  ancho = innerWidth; medir(); armaManto(); conTeclado(); barras('#FFFFFF', '#FFFFFF');      /* conTeclado: aprende el alto sin teclado */
   /* VendoPlus perdió la sesión de este negocio: se pide otra vez la contraseña, con el correo ya puesto */
   const aviso = lee('duet_aviso', sessionStorage);
+  const nuevo = !aviso && !lee(LLAVE_SES) && !/[?&#](code|error)=/.test(location.search + location.hash);
+  const letras = Promise.race([Promise.all([document.fonts.load('700 22px Figtree'), document.fonts.load('500 27px Jakarta')]).catch(() => {}), espera(1500)]);
+  if(nuevo){ await letras; return abrirHola(); }
+  let [{ u, falta, error }] = await Promise.all([quienEs(), letras]);
   if(aviso && !u){ try{ sessionStorage.removeItem('duet_aviso'); }catch(e){} { error = error || aviso; est.correo = limpio(lee('vp_ultimo_correo')); } }
-  $('#intro').hidden = true;
-  if(u && falta){ est.correo = u.email || ''; est.para = 'crear'; return abrirAcceso('clave'); }
+  if(u && falta){ est.correo = u.email || ''; est.para = 'crear'; poner('A', FORMA.arriba()); return abrirAcceso('clave', '', true); }
   if(u) return abrirFin(u);
-  abrirAcceso('login', error);
+  if(error) return irAlAcceso(error);
+  abrirHola();
 })();
 })();

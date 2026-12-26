@@ -1,24 +1,25 @@
 <!DOCTYPE html>
-<html lang="es" class="negro">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://yacmyrpluhjaphvrbqno.supabase.co; form-action 'self'; base-uri 'none'">
 <link rel="canonical" href="https://vendoplusoficial.com/">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="format-detection" content="telephone=no">
 <title>Duet UI</title>
 <link rel="preload" href="fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/playfair-700i.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://yacmyrpluhjaphvrbqno.supabase.co" crossorigin>
-<link rel="stylesheet" href="duet.css?v=14">
+<link rel="stylesheet" href="duet.css?v=15">
 </head>
 <body>
 <!-- De aquí toma Safari el color de sus barras (arriba / abajo) -->
 <div id="orillaA" aria-hidden="true"></div><div id="orillaB" aria-hidden="true"></div>
 <div id="gira"><p>Gira tu celular</p></div>
-<div id="app">
+<div id="app" class="claro">
 
   <!-- Pantalla de después de entrar (atrás de todo hasta que el negro baja) -->
   <main id="fin" hidden>
@@ -101,10 +102,19 @@
     <p id="sub"></p>
   </header>
 
-  <div id="intro" aria-hidden="true"><div class="logo">DUET</div><p>UI/UX</p></div>
+  <!-- Bienvenida (sin sesión): comidas girando alrededor de la frase. Hechas en Blender: marca/comida-3d/ -->
+  <main id="hola" hidden>
+    <p class="hola-marca">Con diseño de <b>DUET UI</b></p>
+    <div id="ronda">
+      <div class="plato" aria-hidden="true"><i><img src="comida/hamburguesa.webp" alt="" decoding="async"></i><i><img src="comida/cafe.webp" alt="" decoding="async"></i><i><img src="comida/taco.webp" alt="" decoding="async"></i><i><img src="comida/dona.webp" alt="" decoding="async"></i><i><img src="comida/sushi.webp" alt="" decoding="async"></i><i><img src="comida/pizza.webp" alt="" decoding="async"></i><i><img src="comida/helado.webp" alt="" decoding="async"></i><i><img src="comida/papas.webp" alt="" decoding="async"></i><i><img src="comida/hotdog.webp" alt="" decoding="async"></i></div>
+      <h1>Crea tu menú digital<br>y recibe pedidos<br>en un solo lugar</h1>
+    </div>
+    <button type="button" id="holaBtn">Empezar</button>
+    <p class="hola-legal">Si continúas usando Duet UI, aceptas nuestros <a href="../legal.html?doc=t" target="_blank" rel="noopener">Términos del servicio</a> y la <a href="../legal.html?doc=p" target="_blank" rel="noopener">política de privacidad</a>.</p>
+  </main>
 </div>
 <noscript>Duet UI necesita JavaScript para funcionar.</noscript>
 <script src="../vendor/supabase-2.119.0.js"></script>
-<script src="duet.js?v=17"></script>
+<script src="duet.js?v=18"></script>
 </body>
 </html>

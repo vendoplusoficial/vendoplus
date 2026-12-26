@@ -1,6 +1,7 @@
 /* Duet UI · acceso (solo celular). Medidas tomadas de las capturas del usuario. */
 @font-face{ font-family:Jakarta; src:url(fonts/jakarta.woff2) format('woff2'); font-weight:200 800; font-display:block; }
 @font-face{ font-family:Playfair; src:url(fonts/playfair-700i.woff2) format('woff2'); font-weight:700; font-style:italic; font-display:block; }
+@font-face{ font-family:Figtree; src:url(fonts/figtree.woff2) format('woff2'); font-weight:300 900; font-display:block; }
 
 :root{ --negro:#000; --tinta:#0B0B0C; --gris:#8D8D92; --suave:#F6F6F7; --rojo:#C4281C; --azul:#4695FE; --noche:#131116; --lado:24px; }
 *{ box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent; }
@@ -8,7 +9,7 @@
 /* Color de las barras del navegador: --a = arriba, --b = abajo (los cambia barras() en duet.js) */
 /* El fondo de la página va BLANCO desde el principio y NUNCA cambia: Safari pinta la zona de abajo con él */
 /* …y la mitad de arriba lleva detrás el color de arriba: así nunca se asoma una raya blanca junto a la hora */
-html{ --a:#000; --b:#000; background:#fff linear-gradient(var(--a), var(--a)) top / 100% 40% no-repeat; -webkit-text-size-adjust:100%; }
+html{ --a:#fff; --b:#fff; background:#fff linear-gradient(var(--a), var(--a)) top / 100% 40% no-repeat; -webkit-text-size-adjust:100%; }
 html.negro{ background:#000; }
 /* La página NO se desliza ni se recarga jalando: todo cabe en la pantalla (ver ajustar() en duet.js) */
 html{ overflow:hidden; } html, body{ height:100%; overscroll-behavior:none; touch-action:none; }
@@ -31,14 +32,25 @@ button{ background:none; border:0; padding:0; cursor:pointer; touch-action:manip
 /* ---------- Lo negro ---------- */
 .manto{ position:absolute; left:0; width:100%; z-index:2; pointer-events:none; visibility:hidden; will-change:transform; }
 .logo{ font-weight:500; letter-spacing:.15em; line-height:1; white-space:nowrap; }
-#intro{ position:absolute; inset:0; z-index:4; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; pointer-events:none; }
-#intro .logo{ font-size:27px; margin-right:-.15em; }
-#intro p{ margin-top:13px; font-size:12.5px; letter-spacing:.06em; color:var(--gris); }
-#intro > *{ opacity:0; }
 #marca{ position:absolute; z-index:3; left:var(--lado); right:var(--lado); top:calc(var(--h) * .118); color:#fff; pointer-events:none; }
 #marca .logo{ font-size:29px; }
 #marca p{ margin-top:13px; font-size:13px; color:#97979C; }
 @media (max-height:520px){ #marca{ top:calc(var(--h) * .085); } #marca .logo{ font-size:25px; } #marca p{ margin-top:9px; font-size:11px; } }
+
+/* ---------- Bienvenida (medidas de la captura del usuario) ---------- */
+#hola{ position:absolute; inset:0; z-index:1; display:flex; flex-direction:column; align-items:center; height:var(--h); padding:calc(var(--h) * .055 + env(safe-area-inset-top)) 15px calc(var(--h) * .035 + env(safe-area-inset-bottom)); background:#fff; font-family:Figtree, system-ui, sans-serif; text-align:center; overflow:hidden; }
+.hola-marca{ font-size:13.5px; line-height:1.3; }
+.hola-marca b{ font-weight:800; letter-spacing:.02em; }
+#ronda{ position:relative; flex:1; align-self:stretch; min-height:0; margin:0 -15px; display:grid; place-items:center; }
+.plato{ position:absolute; inset:0; pointer-events:none; }
+.plato i{ position:absolute; left:50%; top:50%; will-change:transform; }
+.plato img{ display:block; width:100%; height:100%; object-fit:contain; }
+#ronda h1{ position:relative; font-size:clamp(19px, min(6.5vw, 3.7vh), 28px); font-weight:700; line-height:1.3; letter-spacing:-.018em; }
+#holaBtn{ flex:none; width:100%; height:48px; border-radius:24px; background:#5433EB; color:#fff; font-size:16px; font-weight:600; transition:transform .16s cubic-bezier(.23,1,.32,1); }
+#holaBtn:active{ transform:scale(.975); }
+.hola-legal{ margin-top:14px; max-width:320px; font-size:13px; line-height:1.4; color:#5C5C61; text-wrap:balance; }
+.hola-legal a{ color:#5433EB; text-decoration:none; }
+#hola :focus-visible{ outline:2px solid #5433EB; outline-offset:3px; }
 
 /* ---------- Acceso ---------- */
 #acceso{ position:relative; z-index:1; background:#fff; }
