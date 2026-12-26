@@ -1,6 +1,6 @@
 ## SHOP UI · 3 RAYITAS COMO SHOPIFY (26 dic 2026, lo pidió el usuario con captura; celular; lo último)
-- **3 rayitas** (`renderMas`, `.du-mz`) = menú a pantalla completa como el de Shopify pero BLANCO: Inicio, Pedidos, Productos, Clientes, Descuentos (promociones), Finanzas (Stripe), Informes y estadísticas; abajo
-  **Canales de venta → Negocio** (Tienda en línea, Información de negocio). Sin Crecimiento, Contenido ni Mercados (los quitó). El renglón abre la sección y la flechita despliega. En lugar de la barra: ruedita (Cuenta), Venta rápida y X.
+- **3 rayitas** (`renderMas`, `.du-mz`) = menú a pantalla completa como el de Shopify pero BLANCO: Inicio, Pedidos, Productos, Clientes, Descuentos (promociones), Finanzas (Stripe), Informes y estadísticas y
+  **Negocio** (Tienda en línea, Información de negocio), todos cerrados al entrar y sin título "Canales de venta" (lo quitó). CON animación al entrar (`duMzEntra`) y al desplegar (`duMzAbre`): la pidió. Sin Crecimiento, Contenido ni Mercados (los quitó). El renglón abre la sección y la flechita despliega. En lugar de la barra: ruedita (Cuenta), Venta rápida y X.
   Con esto **Clientes y Descuentos ya tienen acceso en celular** (por dentro con su acomodo de antes). Cuenta ya no lleva "Información de mi negocio", Horario, Cobro e IVA ni Premium; lleva Notificaciones (`openNotifications`). Manda sobre `renderMas` de abajo.
 - **Los 4 pasos**: productos, **Información de tu tienda** (`openBusinessForm`: logo, nombre, giro, dirección), diseño, dominio.
 

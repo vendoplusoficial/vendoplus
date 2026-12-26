@@ -211,10 +211,10 @@ const DU_BAJA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 function duPedidoNuevo(){ if(duSoloRapida()) cart = []; goTo('sale'); }
 function duTiendaLinea(){ if(mdCfg().active) mdSetCfgVisible(true); else goTo('menu'); }      /* sin activar: los pasos */
 function renderMas(){
-  const dueno = isOwner(), prod = can('gestionarProductos'), abre = du.mz || (du.mz = { negocio:true });
+  const dueno = isOwner(), prod = can('gestionarProductos'), abre = du.mz || (du.mz = {});
   const fila = (k, n, ir, sub) => {
     sub = (sub || []).filter(Boolean); const si = !!abre[k], t = `${DU_MIC[k]}<b>${n}</b>`, f = `duMzAbre('${k}')`;
-    return `<li${si ? ' class="ab"' : ''} data-k="${k}"><div><button type="button" class="du-mz-ir" onclick="${ir || f}"${ir ? '' : ` aria-expanded="${si}"`}>${t}</button>${sub.length ? `<button type="button" class="du-mz-v" onclick="${f}" aria-expanded="${si}" aria-label="Ver lo de ${n}">${DU_BAJA}</button>` : ''}</div>
+    return `<li${si ? ' class="ab gira"' : ''} data-k="${k}"><div><button type="button" class="du-mz-ir" onclick="${ir || f}"${ir ? '' : ` aria-expanded="${si}"`}>${t}</button>${sub.length ? `<button type="button" class="du-mz-v" onclick="${f}" aria-expanded="${si}" aria-label="Ver lo de ${n}">${DU_BAJA}</button>` : ''}</div>
       ${sub.length ? `<div class="du-mz-sub">${sub.map(([a, b]) => `<button type="button" onclick="${b}">${a}</button>`).join('')}</div>` : ''}</li>`;
   };
   return `<section class="du-mz"><ul>
@@ -223,13 +223,29 @@ function renderMas(){
     ${prod ? fila('productos', 'Productos', "goTo('products')", [['Agregar producto', "goTo('products'); openProductForm()"], ['Categorías', 'openCategoryManager()'], typeof vpIaAbrir === 'function' && ['Escanear con IA', 'vpIaAbrir()']]) : ''}
     ${fila('clientes', 'Clientes', "custFilter='todos'; goTo('customers')", [['Agregar cliente', "custFilter='todos'; goTo('customers'); openCustomerForm()"], ['Con deuda', "custFilter='deben'; goTo('customers')"]])}
     ${dueno ? fila('descuentos', 'Descuentos', "goTo('promos')") + fila('finanzas', 'Finanzas', 'stAbrir()') : ''}
-    ${fila('informes', 'Informes y estadísticas', "goTo('stats')")}</ul>
-    ${dueno ? `<h2>Canales de venta</h2><ul>${fila('negocio', 'Negocio', '', [['Tienda en línea', 'duTiendaLinea()'], ['Información de negocio', 'openBusinessForm()']])}</ul>` : ''}
+    ${fila('informes', 'Informes y estadísticas', "goTo('stats')")}
+    ${dueno ? fila('negocio', 'Negocio', '', [['Tienda en línea', 'duTiendaLinea()'], ['Información de negocio', 'openBusinessForm()']]) : ''}</ul>
     <div class="du-mz-pie"><button type="button" onclick="duCuenta()" aria-label="Cuenta y configuración">${icon('gear')}</button><button type="button" class="vr" onclick="duVentaAbre()">${DU_PIC.toque}Venta rápida</button><button type="button" onclick="goTo(du.masDe || 'inicio')" aria-label="Cerrar">${icon('close')}</button></div></section>`;
 }
+/* Desplegar: lo de adentro aparece y los renglones de abajo se recorren (solo transform y opacity, para que vaya fluido) */
 function duMzAbre(k){
   const l = document.querySelector(`.du-mz li[data-k="${k}"]`), si = du.mz[k] = !du.mz[k]; if(!l) return;
-  l.classList.toggle('ab', si); l.querySelectorAll('[aria-expanded]').forEach(b => b.setAttribute('aria-expanded', si));
+  if(du.mzFin) du.mzFin();
+  l.querySelectorAll('[aria-expanded]').forEach(b => b.setAttribute('aria-expanded', si));
+  const sub = l.querySelector('.du-mz-sub'), abajo = []; for(let n = l.nextElementSibling; n; n = n.nextElementSibling) abajo.push(n);
+  l.classList.toggle('gira', si); if(si) l.classList.add('ab');
+  if(duCalma()) return void l.classList.toggle('ab', si);
+  const h = sub.getBoundingClientRect().height, op = { duration:si ? 300 : 230, easing:'cubic-bezier(.32,.72,0,1)', fill:'both' }, va = (a, b) => si ? [a, b] : [b, a];
+  const an = abajo.map(x => x.animate(va({ transform:`translateY(${-h}px)` }, { transform:'none' }), op)).concat(sub.animate(va({ opacity:0, transform:'translateY(-10px)' }, { opacity:1, transform:'none' }), op));
+  const fin = du.mzFin = () => { if(du.mzFin !== fin) return; du.mzFin = null; l.classList.toggle('ab', si); an.forEach(a => a.cancel()); };
+  an[an.length - 1].onfinish = fin; setTimeout(fin, 420);
+}
+/* Al entrar a las 3 rayitas: la lista sube y aparece, y los botones de abajo aparecen (sin bajar: en iPhone nada fijo puede tocar la orilla) */
+function duMzEntra(){
+  const l = document.querySelector('.du-mz ul'), pie = document.querySelector('.du-mz-pie'); if(!l || duCalma()) return;
+  const op = { duration:380, easing:'cubic-bezier(.32,.72,0,1)', fill:'backwards' };
+  l.animate([{ opacity:0, transform:'translateY(36px)' }, { opacity:1, transform:'none' }], op);
+  pie.animate([{ opacity:0, transform:'scale(.92)' }, { opacity:1, transform:'none' }], op);
 }
 EXTRA_VIEWS.mas = renderMas;
 if(matchMedia('(max-width:699px)').matches) VP_TOPNAMES.promos = 'Descuentos';
@@ -910,6 +926,7 @@ function duBarra(){
   window.render = render = function(){
     if(currentView === 'inicio' && vista === 'inicio' && du.mueve && document.querySelector('.du')){ du.debe = true; return; }
     if(['inicio', 'menu', 'products'].includes(currentView)) du.masDe = currentView;      /* a dónde regresa la X de las 3 rayitas */
+    if(currentView === 'mas' && vista !== 'mas') du.mz = {};      /* siempre se entra con todo cerrado */
     const x = r0.apply(this, arguments);
     const cl = document.body.classList, app = vpCasa() === 'inicio' && DU_VISTAS.includes(currentView) && !cl.contains('dm-mode') && !cl.contains('auth-open');
     const h = document.documentElement, si = app && currentView === 'inicio';
@@ -931,6 +948,7 @@ function duBarra(){
         fondo = f; h.style.setProperty('--du-f', f || '#FFFFFF');
         const piso = duPiso(); if(!f) piso.remove();
       }
+      if(app && currentView === 'mas' && vista !== 'mas') duMzEntra();
       if(app) duBarra();
       if(app && currentView === 'stripefin') duStripe();
       /* Historial: al elegir otras fechas, todas las ventas entran JUNTAS de izquierda a derecha, rápido y sin esperar */
