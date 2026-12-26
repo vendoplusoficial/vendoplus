@@ -1,17 +1,7 @@
-## DUET UI · FORMA DE RAPPI EN TODO EL CELULAR (29 dic 2026, lo pidió el usuario; lo último, manda sobre TODO lo de abajo en celular)
-- El usuario vio el estilo App Store y NO lo quiso ("parece IA"). Pidió su Inicio como lo tenía y lo demás **muy parecido a Rappi**, con sus secciones.
-  Referencia: las 8 capturas oficiales de Rappi en Google Play (www.rappi.com.mx rechaza visitas automáticas). **Nunca** uses su logo, fotos, letra ni archivos:
-  los iconos y los objetos 3D (`img/duet/`, three.js) son propios.
-- **SIEMPRE claro** (Rappi no tiene modo oscuro): se borraron `duTema`, `du-osc` y la barra de cristal.
-- Colores (variables al inicio de `vendo-duet.css`): naranja `--du-marca` #FF441F (botones, sección elegida, gráfica), negro #0F1114 (pestaña / chip elegido),
-  verde `--du-verde` (interruptores, "+", listo), crema y menta (cuadros), gris `--du-gris2` (botones secundarios). Letra **Albert Sans** (`duet/fonts/albert-sans.woff2`),
-  peso 500-600, nunca 800.
-- **Inicio** (pantalla "Turbo"): negro con saludo y ganancia (`.du-neg`), buscador montado en la orilla que se queda pegado al deslizar (`.du-buscar`, `duPega`),
-  pestañas con icono (`.du-tipos`; filtran, 2 por fila) y un renglón de diseños por tipo con "Ver más". Las fotos siguen EN BLANCO (solo su color).
-- Tienda: cuadros "Pedidos de hoy" y "Venta libre" (`.du-cuadro`) y abajo "N pedidos por cobrar". Productos: buscador, chips de categoría (`duChips`) y tarjetas de 2
-  (`duProducto`). Estadísticas: pestañas Resumen / Historial con icono. Perfil: renglones planos con icono de línea. Stripe: saldo en naranja.
-- **Nueva venta ya lleva el diseño nuevo** (`'sale'` en `DU_VISTAS`), con "+" verde. Barra de abajo blanca a todo lo ancho, contorno / llena en naranja.
-- `duArriba(color)` pinta detrás de la hora (negro en Inicio, blanco al deslizar y en lo demás). PC, tablet, acceso (`duet/`) y la Tienda del cliente no cambiaron.
+## DUET UI · SE PROBARON APP STORE Y RAPPI Y SE REGRESÓ A LA VERSIÓN NEGRA (29 dic 2026, lo pidió el usuario; lo último)
+- Manda el diseño NEGRO de abajo (negro arriba, hoja blanca, azul, barra negra). El estilo App Store (commit cebe7b3) y el de Rappi (el siguiente)
+  se quitaron completos: no los regreses sin que los pida. Las versiones `?v=` de vendo-duet.js / .css siguen desde 17 / 15 (las anteriores ya se usaron).
+- Al abrir la app la hoja blanca solo aparece en su lugar: lo negro ya no se recoge de abajo hacia arriba.
 
 ## DUET UI · YA NO SALE "DUET / UI/UX" AL VOLVER A LA APP (28 dic 2026, lo pidió el usuario; manda sobre lo de abajo)
 - Se borró `#duNombre`, `du-vuelve` y `duSalida`: al salirse y volver, la app sigue tal cual donde iba. Al abrir de cero o recargar siguen las bolitas.
