@@ -83,13 +83,13 @@ setTimeout(function(){ document.documentElement.classList.remove('vp-cargando');
 html.vp-cargando body > :not(#splash):not(#vpGira):not(#duCarga):not(#duAbajo){ visibility:hidden !important; }
 html.vp-cargando, html.vp-cargando body{ background:#FFFFFF; }
 html.duet-cel #splash{ display:none !important; }
-html.du-carga, html.du-carga body{ background:var(--dc, #000) !important; }
+html.du-carga, html.du-carga body{ background:var(--dc, #5433EB) !important; }
 /* …y lo de atrás ni se dibuja: en iPhone se alcanzaba a ver debajo de la dirección */
 /* Mientras salen las bolitas, negro hasta la orilla de abajo (dirección de Safari); luego regresa al color de la sección (duPiso) */
-html.du-carga #duAbajo{ position:fixed; left:0; right:0; bottom:0; height:12px; background:var(--dc, #000) !important; z-index:2147483002 !important; pointer-events:none; }
+html.du-carga #duAbajo{ position:fixed; left:0; right:0; bottom:0; height:12px; background:var(--dc, #5433EB) !important; z-index:2147483002 !important; pointer-events:none; }
 html.du-carga body > :not(#duCarga):not(#duAbajo):not(#vpGira), html.du-carga body > :not(#duCarga):not(#duAbajo):not(#vpGira) *{ visibility:hidden !important; }
 #duCarga{ display:none; }
-html.du-carga #duCarga{ display:block; position:fixed; inset:-300px 0; z-index:2147483000; background:var(--dc, #000); touch-action:none; }
+html.du-carga #duCarga{ display:block; position:fixed; inset:-300px 0; z-index:2147483000; background:var(--dc, #5433EB); touch-action:none; }
 /* Las bolitas de aquí van solo con transform: se mueven aunque el celular esté ocupado abriendo la app */
 #duCarga i{ position:absolute; left:50%; top:50%; border-radius:50%; background:var(--db, #F1F0EC); }
 #duCarga i:first-child{ width:21px; height:21px; margin:-10.5px; animation:duCrece .54s linear infinite; }
@@ -5893,7 +5893,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=18">
+<link rel="stylesheet" href="vendo-duet.css?v=19">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */

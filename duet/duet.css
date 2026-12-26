@@ -32,7 +32,7 @@ button{ background:none; border:0; padding:0; cursor:pointer; touch-action:manip
 .manto{ fill:var(--negro); position:absolute; left:0; width:100%; z-index:2; pointer-events:none; visibility:hidden; will-change:transform; }
 .logo{ font-weight:500; letter-spacing:.15em; line-height:1; white-space:nowrap; }
 #marca{ position:absolute; z-index:3; left:var(--lado); right:var(--lado); top:calc(var(--h) * .118); color:#fff; pointer-events:none; }
-#marca .logo{ font-size:29px; }
+#marca .logo{ font-size:29px; font-weight:800; }
 #marca p{ margin-top:13px; font-size:13px; color:rgba(255,255,255,.78); }
 @media (max-height:520px){ #marca{ top:calc(var(--h) * .085); } #marca .logo{ font-size:25px; } #marca p{ margin-top:9px; font-size:11px; } }
 

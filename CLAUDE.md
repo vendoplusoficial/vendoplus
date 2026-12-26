@@ -1,5 +1,5 @@
 ## DUET UI · REDISEÑO DESDE CERO, POR PARTES (dic 2026, lo pidió el usuario; celular; lo último, manda sobre lo de abajo)
-- Va en la rama de trabajo, **NO en `main`**: se publica todo junto cuando el usuario diga que ya quedó. **Solo comida** (ya no ropa ni belleza).
+- El acceso nuevo (bienvenida, crear cuenta, iniciar sesión, pantalla blanca) YA se publicó (lo pidió el usuario). Falta rediseñar lo de adentro. La carga (bolitas) también va morada, ya no negra. **Solo comida** (ya no ropa ni belleza).
 - **Bienvenida nueva en `duet/`** (`#hola`, copia de la app Shop): blanca, 9 comidas que giran despacio alrededor de la frase (`rondar`, solo transform),
   botón morado `#5433EB` "Empezar" y términos. Reemplaza el DUET negro del principio. "Empezar" → lo negro baja DESDE ARRIBA y entra el acceso de siempre (sin tocar).
   Solo sale sin sesión; si la sesión ya existe o regresa de Google con error, no sale.

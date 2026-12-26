@@ -210,7 +210,7 @@
 .du-term{ margin-top:12px; font-size:12.5px; line-height:1.6; color:#6E6D78; }
 .du-term b{ color:#0B0B0C; font-weight:600; font-size:13px; } .du-term p{ margin:5px 0 0; }
 .du-marca{ align-self:center; margin-top:auto; padding-top:40px; text-align:center; }
-.du-marca b{ display:block; font-size:19px; font-weight:500; letter-spacing:.15em; margin-right:-.15em; } .du-marca span{ display:block; margin-top:6px; font-size:11px; letter-spacing:.06em; color:#6E6D78; }
+.du-marca b{ display:block; font-size:19px; font-weight:800; color:#5433EB; letter-spacing:.15em; margin-right:-.15em; }
 
 /* ---------- La lupa ---------- */
 .du-b-top input:focus-visible{ outline:0 !important; }

@@ -157,7 +157,7 @@ function duAbrir(id, desde){
     <p class="du-desc">${escapeHtml(d.desc)}</p>
     <div class="du-fotos" role="group" aria-label="Fotos del diseño">${'<div class="du-tel"></div>'.repeat(3)}</div>
     <div class="du-term"><b>Términos y condiciones</b><p>Al usar este diseño cambia cómo ven tus clientes tu Tienda digital. Tus productos y precios no se modifican.</p></div>
-    <div class="du-marca"><b>SHOP</b><span>UI</span></div>
+    <div class="du-marca"><b>SHOP UI</b></div>
   </div>`;
   document.body.appendChild(p); du.abierto = p;
   document.body.classList.add('du-fs-on');
