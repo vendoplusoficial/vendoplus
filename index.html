@@ -5870,7 +5870,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=2">
+<link rel="stylesheet" href="vendo-duet.css?v=3">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -19224,6 +19224,7 @@ function confirmMembershipPay(){
 }
 
 /* ---------- Ajustes: renglones (los mismos en celular y PC) ---------- */
+function openInventario(){ goTo('products'); }
 function ajFilas(){
   const u = currentUser() || newUser('MX','');
   const prefs = userPrefs();
@@ -19239,6 +19240,8 @@ function ajFilas(){
      el Asistente lo mete vendo-mascota.js justo antes de Sesión) · Sesión. PC sigue igual. */
   if(soyDueno) f.push({ g:'Mi negocio', k:'negocio', pane:true, fn:'openBusinessForm', ico:'store', cls:'gold', label:'Información de mi negocio', sub:biz.name ? biz.name + (biz.type ? ' · ' + biz.type : '') : 'Agrega el nombre y la dirección' });
   if(soyDueno && !pc) f.push({ g:'Mi negocio', k:'horario', fn:'openBusinessHours', ico:'clock', cls:'blue', label:'Horario del negocio', sub:bizHoursSub() });
+  /* Celular: Inventario se abre desde aquí y desde la lupa mientras el usuario manda su diseño (26 dic 2026) */
+  if(window.vpCasa && vpCasa() === 'inicio' && can('gestionarProductos')) f.push({ g:'Mi negocio', k:'inventario', fn:'openInventario', ico:'box', cls:'', label:'Inventario', sub:'' });
   const gv = pc ? 'Preferencias' : 'Ventas y cobro';
   if(pc) f.push({ g:gv, k:'caja', pane:true, fn:'openCajaSettings', ico:'cashbox', cls:'green', label:'Caja y corte', sub:cajaSub() });
   f.push({ g:gv, k:'cobro', pane:true, fn:'openPosSettings', ico:'card', cls:'green', label:'Cobro e IVA', sub:posSettingsSub() });
@@ -37664,7 +37667,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=2"></script>
+<script src="vendo-duet.js?v=3"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */

@@ -13,8 +13,9 @@
 - Diseño nuevo **SOLO** en Inicio, **Historial, Stripe, Tienda digital y Perfil** (con las hojas que se abren desde ellas): `DU_VISTAS` en
   `vendo-duet.js` pone `html.du-app`; estilos en `vendo-duet.css`. Encabezado negro con "<" en círculo, hoja blanca de esquinas redondas, Jakarta,
   azul `#4695FE`, pastillas `#F1F0F5`. Perfil y Tienda digital llevan su dato en lo negro (`.du-cab`).
-- **Las demás (Inventario, Caja, Clientes, Graficas, Promociones, Empleados) NO se rediseñan y NO tienen acceso en celular** hasta que el usuario
-  diga cómo van (la lupa solo trae las 4). **Nueva venta sigue con su diseño viejo** y se abre con el "+". No hagas pantallas nuevas. PC no se toca.
+- **Inventario** (diseño viejo) sí tiene entrada en celular: renglón en Perfil → Mi negocio (`openInventario`) y en la lupa, mientras el usuario manda su diseño.
+- **Las demás (Caja, Clientes, Graficas, Promociones, Empleados) NO se rediseñan y NO tienen acceso en celular** hasta que el usuario
+  diga cómo van (la lupa solo trae las 4 e Inventario). **Nueva venta sigue con su diseño viejo** y se abre con el "+". No hagas pantallas nuevas. PC no se toca.
 - **Tienda digital no va toda blanca**: arriba negro con cuántos pedidos hay por cobrar, abajo fondo lila `#F1F0F5` y pedidos en tarjetas blancas;
   compartir y la ruedita van arriba en lo negro (`duBarra`). **Sin campanita ni usuario arriba** en celular.
 

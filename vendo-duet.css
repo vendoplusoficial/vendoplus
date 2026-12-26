@@ -82,6 +82,7 @@
   .du-app :is(.acc-sub, .sale-row small, .profile-phone, .mdi-items, .mdi-time, .mdi-card-foot span, .page-sub, .field label, .field-hint){ color:#6E6D78; }
   .du-app .btn:is(.primary, .dark):not(.danger){ background:#4695FE; }
   .du-app .btn.vp-azul:not(:disabled){ background:#4695FE !important; }
+  .du-app .vp-pr-cuenta-btn{ background:#EAF3FF !important; color:#1C6FDB !important; }
   /* Stripe: el nombre ya va en lo negro */
   .du-app #view .sth-titulo{ display:none; } .du-app #view .sth-head{ justify-content:flex-end; }
   .du-app #view .sth-head + p.page-sub{ margin-left:0; }

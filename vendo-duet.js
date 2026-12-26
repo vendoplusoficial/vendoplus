@@ -211,10 +211,10 @@ function duAtras(){ if(du.busca){ duBuscaCierra(true); return true; } if(du.abie
 /* Todavía no hay nada que poner: cuando lleguen los diseños, aquí se guarda el elegido en la Tienda digital */
 function duUsar(){ toast('Este diseño todavía no está listo'); }
 
-/* ---------- La lupa: las secciones de la barra ---------- */
+/* ---------- La lupa: las secciones de la barra e Inventario ---------- */
 function duSecLista(){
-  return [['history', 'Historial'], ['stripefin', 'Stripe'], ['menu', 'Tienda digital'], ['account', 'Perfil']]
-    .filter(x => x[0] !== 'stripefin' || isOwner()).map(([v, n]) => ({ v, n }));
+  return [['history', 'Historial'], ['stripefin', 'Stripe'], ['menu', 'Tienda digital'], ['products', 'Inventario'], ['account', 'Perfil']]
+    .filter(x => (x[0] !== 'stripefin' || isOwner()) && (x[0] !== 'products' || can('gestionarProductos'))).map(([v, n]) => ({ v, n }));
 }
 function duBuscar(){
   if(du.busca) return;
