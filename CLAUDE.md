@@ -1,3 +1,8 @@
+## DUET UI · TIENDA DIGITAL BLANCA Y PERIODO DE VENTAS DESDE ABAJO (27 dic 2026, lo pidió el usuario; celular; lo último, manda sobre lo de abajo)
+- **Todas las secciones llevan fondo BLANCO**, también Tienda digital (ya no el lila `#F1F0F5`); sus pedidos van en tarjetas con borde fino.
+- **Historial**: al cambiar de fechas todas las ventas suben JUNTAS y rápido (360 ms, en `render` de vendo-duet.js), nunca una por una.
+- **Periodo de ventas** (Historial y Estadísticas) = hoja que sube desde abajo y se guarda hacia abajo (`.vp-media.du-per`); PC igual que antes.
+
 ## DUET UI · HISTORIAL DENTRO DE ESTADÍSTICAS, BARRA DE 5 (27 dic 2026, lo pidió el usuario; celular; lo último, manda sobre lo de abajo)
 - **Barra: Inicio, Stripe, Tienda digital, Estadísticas, Perfil.** Se quitaron Historial e Inventario. **Inventario no tiene entrada en celular**
   (sigue en PC); no se la regreses sin que lo pida.

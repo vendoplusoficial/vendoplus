@@ -5902,7 +5902,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=9">
+<link rel="stylesheet" href="vendo-duet.css?v=10">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -11629,10 +11629,11 @@ function vpSalida(nodo, ghost){
   nodo.style.pointerEvents = 'none';
   [nodo, card].forEach(e => { if(e) e.style.animation = 'none'; });
   const cs = getComputedStyle(document.documentElement);
-  const dur = (parseFloat(cs.getPropertyValue('--vp-out-ms')) || .2) * 1000;
-  const baja = parseFloat(cs.getPropertyValue('--vp-out-dy')) || 12;
+  const per = card && card.classList.contains('du-per');      /* Periodo de ventas en celular: se guarda completa hacia abajo */
+  const dur = per ? 260 : (parseFloat(cs.getPropertyValue('--vp-out-ms')) || .2) * 1000;
+  const baja = per ? card.offsetHeight : parseFloat(cs.getPropertyValue('--vp-out-dy')) || 12;
   const curva = (cs.getPropertyValue('--vp-out-ease') || '').trim() || 'cubic-bezier(.4,0,.6,1)';
-  nodo.animate([{ opacity:1 }, { opacity:0 }], { duration:dur, easing:curva, fill:'forwards' });
+  nodo.animate([{ opacity:1 }, { opacity:0 }], Object.assign({ duration:dur, easing:curva, fill:'forwards' }, per ? { pseudoElement:'::before' } : {}));      /* .du-per va sólida: solo se aclara lo de atrás */
   if(card) card.animate([{ transform:'translateY(0)' }, { transform:'translateY(' + baja + 'px)' }], { duration:dur, easing:curva, fill:'forwards' });
   setTimeout(() => { if(nodo.parentNode === ghost) nodo.remove(); }, dur + 40);
 }
@@ -25088,7 +25089,7 @@ function mdiSectionHTML(){
   const nuevos = activos.length;
   const deHoy = all.filter(o => isSameDay(new Date(o.receivedAt || o.createdAt), new Date()));
   if(!activos.length) mdiEmptyFitSoon();
-  /* Celular (Duet): lo de arriba en negro, con cuántos hay por cobrar en grande, y los pedidos en tarjetas sobre gris lila */
+  /* Celular (Duet): lo de arriba en negro, con cuántos hay por cobrar en grande, y los pedidos en tarjetas sobre blanco */
   const cab = vpCasa() === 'inicio' ? `
     <div class="du-cab du-ped" id="mdiSection"><div><span>Pedidos entrantes</span><b>${nuevos}</b><small>por cobrar</small></div>
       <button type="button" class="du-todos" onclick="mdiOpenToday()">Todos <span>${deHoy.length}</span></button></div>` : '';
@@ -30866,6 +30867,8 @@ function periodBarHTML(id, from, to, openFn){
 }
 let periodSheet = null;   // { title, id, from, to, custom, apply(id, from, to) }
 function openPeriodSheet(o){
+  /* Celular: hoja que sube desde abajo (.du-per; al cerrar se guarda hacia abajo, vpSalida). Con "Otras fechas" crece suave */
+  const cel = vpCasa() === 'inicio', va = document.querySelector('#modal-layer .du-per'), alto = va ? va.offsetHeight : 0;
   periodSheet = o;
   const p = periodSheet;
   const fmt = r => reportRangeLabel(r);
@@ -30891,7 +30894,9 @@ function openPeriodSheet(o){
         <div class="field"><label for="psTo">Hasta</label><input id="psTo" type="date" value="${p.to || p.from || dayKey(new Date())}"></div>
       </div>
       <button class="btn white block" onclick="periodSheetCustom()">${icon('check')} Ver estas fechas</button>` : ''}
-  `, { dismissible:true });
+  `, { dismissible:true, sheetClass:cel ? 'vp-media du-per' : '' });
+  const ya = alto && document.querySelector('#modal-layer .du-per');
+  if(ya && ya.animate && !prefersLessMotion()) ya.animate([{ transform:`translateY(${ya.offsetHeight - alto}px)` }, { transform:'translateY(0)' }], { duration:340, easing:'cubic-bezier(.22,1,.36,1)' });
 }
 function periodSheetPick(id){
   const p = periodSheet; if(!p) return;
@@ -37676,7 +37681,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=9"></script>
+<script src="vendo-duet.js?v=10"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */

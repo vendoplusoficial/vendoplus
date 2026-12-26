@@ -94,15 +94,6 @@ function duPiso(){
   const v = document.getElementById('duAbajo'); if(v) v.remove();
   const n = document.createElement('div'); n.id = 'duAbajo'; document.body.appendChild(n); return n;
 }
-/* El fondo pasa suave de blanco a lila (Tienda digital) y de regreso: de golpe se veía como un parpadeo gris */
-function duTinta(de, a, piso){
-  if(!de || de === a || duCalma()) return;
-  const s = document.querySelector('.app').style;
-  piso.animate([{ backgroundColor:de }, { backgroundColor:a }], { duration:260, easing:'ease-out' });
-  s.transition = 'none'; s.setProperty('background-color', de, 'important'); document.querySelector('.app').offsetWidth;
-  s.transition = 'background-color .26s ease-out'; s.removeProperty('background-color');
-  clearTimeout(duTinta.t); duTinta.t = setTimeout(() => { s.transition = ''; }, 320);
-}
 /* antes = hasta dónde llegaba lo negro en la sección anterior. Lo negro NO vuelve a empezar: solo se completa o se recoge
    lo que falte, y si mide igual no se mueve. Únicamente baja completo si la pantalla no tenía nada de negro. */
 function duEntra(primera, antes, de){
@@ -415,7 +406,7 @@ function duBarra(){
 
 /* ---------- Después de dibujar: armar la baraja y el negro de arriba ---------- */
 (function(){
-  const r0 = window.render; let vista = null, fondo = '';
+  const r0 = window.render; let vista = null, fondo = '', fechas = '';
   window.render = render = function(){
     const de = document.documentElement.classList, antes = de.contains('du-app') && !de.contains('du-carga') ? duBorde() : 0;
     const x = r0.apply(this, arguments);
@@ -430,16 +421,19 @@ function duBarra(){
         if(app){ const n = document.createElement('div'); n.id = 'duOrilla'; document.body.appendChild(n); }
         const m = document.querySelector('meta[name="theme-color"]'); if(m) m.content = app ? '#000000' : '#FFFFFF';
       }
-      const f = !app ? '' : document.querySelector('#view .du-ped') ? '#F1F0F5' : '#FFFFFF';
+      const f = !app ? '' : '#FFFFFF';
       if(fondo !== f){                                            /* también se cambia la pieza, para que Safari lo note */
-        const de0 = fondo; fondo = f; h.style.setProperty('--du-f', f || '#FFFFFF');
+        fondo = f; h.style.setProperty('--du-f', f || '#FFFFFF');
         const piso = duPiso(); if(!f) piso.remove();
-        else if(vista !== currentView && !h.classList.contains('du-carga')) duTinta(de0, f, piso);
       }
       if(app) duBarra();
       if(si) duArma();
       if(app && currentView === 'stripefin') duStripe();
       if(app && !si) duTelaPon();
+      /* Historial: al elegir otras fechas, todas las ventas suben juntas (rápido, mientras se guarda la hoja del periodo) */
+      const f1 = historyFilters.period + historyFilters.from + historyFilters.to;
+      if(app && vista === 'history' && currentView === 'history' && f1 !== fechas && !duCalma()) document.querySelectorAll('.period-bar, #historyList').forEach(n => duAnima(n, [{ opacity:0, transform:'translateY(44px)' }, { opacity:1, offset:.6 }, { opacity:1, transform:'none' }], 360, document.getElementById('modal-ghost').firstElementChild ? 70 : 0));
+      fechas = f1;
       if(vista !== currentView){ duLado = (DU_ORDEN[currentView] || 0) < (DU_ORDEN[vista] || 0) ? 1 : -1; const de1 = vista; vista = currentView; if(app && !h.classList.contains('du-carga')) duEntra(false, antes, de1); }
     }catch(e){ console.error('[inicio]', e); }
     return x;

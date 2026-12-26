@@ -11,7 +11,7 @@
   /* La campanita y el usuario de arriba ya no van (tampoco en Nueva venta) */
   .topbar .vp-bell, .topbar .user-chip, #vpNotifPop{ display:none !important; }
   html.du-app body, html.du-ini .app{ background:transparent !important; }
-  html.du-app:not(.du-ini) .app{ background:#fff !important; } html.du-app:not(.du-ini) .app:has(.du-ped){ background:#F1F0F5 !important; }
+  html.du-app:not(.du-ini) .app{ background:#fff !important; }
   html.du-ini body{ overflow:hidden !important; }
   html.du-ini .topbar{ display:none !important; }
   html.du-ini #view.view{ padding:0 !important; margin:0; max-width:none; }
@@ -58,12 +58,12 @@
   .du-app .du-cab span, .du-app .du-cab small{ display:block; font-size:14px; font-weight:400; color:#97979C; }
   .du-app .du-cab b{ display:block; margin:3px 0 4px; font-size:46px; font-weight:500; letter-spacing:-.045em; line-height:1.15; color:#fff; font-variant-numeric:tabular-nums; }
 
-  /* Tienda digital: hoja gris lila y cada pedido en su tarjeta blanca */
+  /* Tienda digital: cada pedido en su tarjeta, sobre blanco como las demás */
   .du-app .du-ped{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
   .du-app .du-ped .du-todos{ flex:none; display:flex; align-items:center; gap:8px; height:44px; padding:0 18px; border:0; border-radius:999px; background:#1C1C1F; color:#fff; font:500 14.5px/1 Jakarta, system-ui, sans-serif; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .du-app .du-todos span{ font-size:14.5px !important; }
   .du-app #view .mdi-list{ gap:12px; }
-  .du-app #view .mdi-card{ border:0; border-radius:24px; padding:18px 20px; box-shadow:0 14px 30px -22px rgba(24,20,48,.35); }
+  .du-app #view .mdi-card{ border:1px solid #E9E8EE; border-radius:24px; padding:18px 20px; box-shadow:none; }
   .du-app #view .mdi-name{ font-size:18px; letter-spacing:-.02em; }
   .du-app #view .mdi-card-foot b{ font-size:20px; font-weight:600; letter-spacing:-.03em; }
   .du-app #view .mdi-pill{ background:#EAF3FF; color:#1C6FDB; }
@@ -76,6 +76,8 @@
   .du-seg.dos > i{ transform:translateX(100%); }
   .du-seg button{ position:relative; flex:1; height:44px; padding:0; border:0; background:none; color:#97979C; font:500 15.5px/1 Jakarta, system-ui, sans-serif; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .du-seg button[aria-pressed="true"]{ color:#0B0B0C; }
+
+  .du-app .du-per .period-dates + .btn{ margin-top:14px; }
 
   /* Perfil en lo negro */
   .du-app .profile-hero.du-cab{ align-items:center !important; text-align:center; }
@@ -118,7 +120,6 @@
   .du-app #view .sth-head + p.page-sub{ margin-left:0; }
   .du-app .stf-top .stf-actualizar{ width:36px; height:36px; padding:0; display:grid; place-items:center; right:0; } .du-app .stf-top .stf-actualizar svg{ width:18px; height:18px; color:#fff; stroke:#fff; }
   .du-app .quick-cash .filter-chip{ justify-content:center; text-align:center; }
-  html.du-app body[data-section="menu"]:has(.du-ped) .vp-celnav{ background:linear-gradient(rgba(241,240,245,0), #F1F0F5 60%); }
   /* El pedido abierto y Filtros traen el encabezado adentro de otra caja: el mismo negro */
   .du-app .modal-sheet:not(.modal-card):not(.vp-media) > div > .sheet-header:not(.vp-hbar), .du-app .mdi-sheet .mdi-dmain > .sheet-header{ position:relative; margin:-14px -20px 0 !important; padding:calc(env(safe-area-inset-top) / var(--z, 1) + 14px) 20px 40px !important; background:#000 !important; }
   .du-app .modal-sheet:not(.modal-card):not(.vp-media) > div > .sheet-header:not(.vp-hbar)::after, .du-app .mdi-sheet .mdi-dmain > .sheet-header::after{ content:''; position:absolute; left:0; right:0; bottom:-1px; height:28px; background:#fff; border-radius:28px 28px 0 0; }
