@@ -241,12 +241,12 @@ function duMzAbre(k){
   const fin = du.mzFin = () => { if(du.mzFin !== fin) return; du.mzFin = null; l.classList.toggle('ab', si); an.forEach(a => a.cancel()); };
   an[an.length - 1].onfinish = fin; setTimeout(fin, 420);
 }
-/* Al entrar a las 3 rayitas: la lista sube y aparece, y los botones de abajo aparecen (sin bajar: en iPhone nada fijo puede tocar la orilla) */
+/* Al entrar a las 3 rayitas: la lista sube y aparece, y abajo la ruedita entra desde la izquierda y la X desde la derecha (lo pidió el usuario; nunca desde abajo: en iPhone nada fijo puede tocar la orilla) */
 function duMzEntra(){
-  const l = document.querySelector('.du-mz ul'), pie = document.querySelector('.du-mz-pie'); if(!l || duCalma()) return;
+  const l = document.querySelector('.du-mz ul'), pie = document.querySelectorAll('.du-mz-pie button'); if(!l || duCalma()) return;
   const op = { duration:380, easing:'cubic-bezier(.32,.72,0,1)', fill:'backwards' };
   l.animate([{ opacity:0, transform:'translateY(36px)' }, { opacity:1, transform:'none' }], op);
-  pie.animate([{ opacity:0, transform:'scale(.92)' }, { opacity:1, transform:'none' }], op);
+  pie.forEach((b, i) => b.animate([{ transform:`translateX(${i ? '' : '-'}55vw)` }, { transform:'none' }], { ...op, duration:460 }));
 }
 EXTRA_VIEWS.mas = renderMas;
 if(matchMedia('(max-width:699px)').matches) VP_TOPNAMES.promos = 'Descuentos';
