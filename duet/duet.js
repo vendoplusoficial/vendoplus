@@ -693,7 +693,7 @@ addEventListener('resize', () => {
   const aviso = lee('duet_aviso', sessionStorage);
   const red = /[?&]code=/.test(location.search);
   const nuevo = !aviso && !lee(LLAVE_SES) && !/[?&#](code|error)=/.test(location.search + location.hash);
-  const letras = Promise.race([Promise.all([document.fonts.load('700 22px Figtree'), document.fonts.load('500 27px Jakarta')]).catch(() => {}), espera(1500)]);
+  const letras = Promise.race([Promise.all([document.fonts.load('700 22px Figtree'), document.fonts.load('500 27px Jakarta'), document.fonts.load('800 34px Marca')]).catch(() => {}), espera(1500)]);
   if(nuevo){ await letras; return abrirHola(); }
   let [{ u, falta, error }] = await Promise.all([quienEs(), letras]);
   if(aviso) try{ sessionStorage.removeItem('duet_aviso'); }catch(e){}
