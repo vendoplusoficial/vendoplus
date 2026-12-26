@@ -35777,7 +35777,7 @@ window.__vpArrancar = function(){
   function emptyCta(){
     all('.empty-state').forEach(function(es){
       var t=q('.empty-title',es);
-      if(!t||t.textContent.trim()!=='Sin productos aquí'||q('.vp-empty-cta',es)) return;
+      if(!t||t.textContent.trim()!=='Sin productos aquí'||q('.vp-empty-cta, .du-pr-nuevo',es)) return;
       var btn=document.createElement('button'); btn.className='vp-empty-cta';
       btn.innerHTML=ICONS.vpPlus+'<i></i><span>Agregar nuevos productos</span>';
       btn.onclick=function(){ window.vpFromSale=true; openProductForm(); };
