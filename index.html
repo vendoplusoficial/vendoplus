@@ -5893,7 +5893,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=37">
+<link rel="stylesheet" href="vendo-duet.css?v=38">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -19255,7 +19255,8 @@ function ajFilas(){
   }
   if(soyDueno) f.push({ g:pc ? 'Preferencias' : 'Cuenta', k:'seguridad', pane:true, fn:'openSecurity', ico:'shield', cls:'gold', label:'Seguridad', sub:AUTH_MODE.cloud ? 'Tu correo y tu contraseña' : 'Tu correo de acceso' });
 
-  if(me) f.push({ g:'Sesión', k:'cambiar', fn:'switchUser', ico:'swap', cls:'', label:'Cambiar de usuario', sub:'Cierra tu turno y vuelve a la selección' });
+  /* Celular: sin usuarios (26 dic 2026, lo pidió el usuario). Solo el empleado que ya estaba dentro conserva cómo salirse */
+  if(me && (pc || vpCasa() !== 'inicio' || !soyDueno)) f.push({ g:'Sesión', k:'cambiar', fn:'switchUser', ico:'swap', cls:'', label:vpCasa() === 'inicio' ? 'Salir' : 'Cambiar de usuario', sub:'Cierra tu turno y vuelve a la selección' });
   if(soyDueno) f.push({ g:'Sesión', k:'salir', fn:'confirmLogout', ico:'logout', cls:'', label:'Cerrar sesión', sub:'Tus ventas y productos se quedan guardados' });
   return f;
 }
@@ -37562,7 +37563,7 @@ window.VP_PROMOS_IMG = {
   'stripe-h': 'img/promo-stripe-h.webp?v=2'
 };
 </script>
-<script src="vendo-premium.js?v=20261227b"></script>
+<script src="vendo-premium.js?v=20261226u"></script>
 <script src="vendo-apps.js?v=20261209ab"></script>
 <script id="vp-busca-quieto">
 /* Al BUSCAR (21 dic 2026, lo pidió el usuario): mientras un buscador tiene el foco o algo escrito, la pantalla solo

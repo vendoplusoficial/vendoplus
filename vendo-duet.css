@@ -296,8 +296,8 @@ html.du-vt::view-transition-group(root){ background:#000; }
 html.du-vt::view-transition-group(du-barra){ animation:none; } html.du-vt::view-transition-old(du-barra){ display:none; } html.du-vt::view-transition-new(du-barra){ animation:none; }
 html.du-vt::view-transition-image-pair(root){ isolation:auto; }
 html.du-vt:is(.du-entra, .du-sale)::view-transition-old(root), html.du-vt:is(.du-entra, .du-sale)::view-transition-new(root){ mix-blend-mode:normal; animation-duration:.5s; animation-timing-function:cubic-bezier(.32,.72,0,1); animation-fill-mode:both; }
-html.du-vt.du-entra::view-transition-old(root){ animation-name:duVtAtras; } html.du-vt.du-entra::view-transition-new(root){ animation-name:duVtEntra; border-radius:34px 0 0 0; }
-html.du-vt.du-sale::view-transition-old(root){ z-index:1; animation-name:duVtSale; border-radius:34px 0 0 0; } html.du-vt.du-sale::view-transition-new(root){ animation-name:duVtFrente; }
+html.du-vt.du-entra::view-transition-old(root){ animation-name:duVtAtras; } html.du-vt.du-entra::view-transition-new(root){ animation-name:duVtEntra; }
+html.du-vt.du-sale::view-transition-old(root){ z-index:1; animation-name:duVtSale; } html.du-vt.du-sale::view-transition-new(root){ animation-name:duVtFrente; }
 @keyframes duVtEntra{ from{ transform:translateX(100%); } } @keyframes duVtSale{ to{ transform:translateX(100%); } }
 @keyframes duVtAtras{ to{ transform:translateX(-30%); opacity:.86; } } @keyframes duVtFrente{ from{ transform:translateX(-30%); opacity:.86; } }
 

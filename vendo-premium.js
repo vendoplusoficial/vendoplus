@@ -393,6 +393,8 @@
 
   /* Pantalla principal: comparación clásica de planes, Básico vs Premium,
      lado a lado. Cada fila: palomita (incluido) o tache (no incluido). */
+  /* Celular (Shop UI): sin usuarios ni empleados (26 dic 2026, lo pidió el usuario) */
+  function vaAqui(k) { return !(k === 'usuarios' && vpCasa() === 'inicio'); }
   var PLAN_FILAS = [
     { k: 'ventas',   t: 'Ventas y cobros',               basico: 'Hasta 300 al mes', premium: 'Ilimitadas' },
     { k: 'tickets',  t: 'Tickets e impresora',           basico: true },
@@ -423,7 +425,7 @@
   }
 
   function planesHTML(clave, esDueno, precio) {
-    var filas = function (plan) { return PLAN_FILAS.filter(function (f) { return f.k !== 'apps' || window.VP_APPS_ACTIVO; }).map(function (f) { return planFila(f, plan, clave); }).join(''); };
+    var filas = function (plan) { return PLAN_FILAS.filter(function (f) { return vaAqui(f.k) && (f.k !== 'apps' || window.VP_APPS_ACTIVO); }).map(function (f) { return planFila(f, plan, clave); }).join(''); };
     var monto = String(precio).replace(/\s*MXN\s*$/i, '');
     var boton = esDueno
       ? '<button type="button" class="vp-pl-btn" id="payBtn" onclick="VPPremium.pagar()">Contratar</button>'
@@ -1816,7 +1818,7 @@
   }
 
   function tarjetasImagenHTML() {
-    return ORDEN_SECCION.map(function (k) {
+    return ORDEN_SECCION.filter(vaAqui).map(function (k) {
       var f = FUNCIONES[k];
       return '<button type="button" class="vp-prf-card" onclick="VPPremium.irA(\'' + k + '\')">' +
         '<span class="vp-prf-img">' + IMAGENES[k] + '</span>' +
@@ -1845,7 +1847,7 @@
         '<div class="vp-prf-banner-txt"><b>' + esc(precioTxt()) + ' al mes</b><span>Cancela cuando quieras</span></div>' +
         '<button type="button" onclick="VPPremium.abrir()">Contratar</button></div>';
     }
-    var tarjetas = ORDEN_SECCION.map(function (k) {
+    var tarjetas = ORDEN_SECCION.filter(vaAqui).map(function (k) {
       var f = FUNCIONES[k];
       return '<button type="button" class="vp-prf-card" onclick="VPPremium.irA(\'' + k + '\')">' +
         '<span class="vp-prf-img">' + IMAGENES[k] + '</span>' +
@@ -2116,7 +2118,7 @@
           '<div class="vp-pg-fila total"><span>Total hoy</span><span><b data-vp-pg-monto>' + total + '</b> <small>MXN</small></span></div>' +
         '</div>' +
         '<div class="vp-pg-incluye"><div class="vp-pg-lbl">Incluye</div><ul>' +
-          ['Tienda digital y pedidos', 'Productos con una foto, sin límite', 'Acceso para tus empleados', 'Comandas: caja, mesero y cocina']
+          ['Tienda digital y pedidos', 'Productos con una foto, sin límite', 'Acceso para tus empleados', 'Comandas: caja, mesero y cocina'].slice(0, vpCasa() === 'inicio' ? 2 : 4)
             .map(function (t) { return '<li>' + SVG_SI + '<span>' + esc(t) + '</span></li>'; }).join('') +
         '</ul></div>' +
        '</div></div>' +
