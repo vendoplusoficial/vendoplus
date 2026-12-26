@@ -246,7 +246,7 @@ function duMzEntra(){
   const l = document.querySelector('.du-mz ul'), pie = document.querySelectorAll('.du-mz-pie button'); if(!l || duCalma()) return;
   const op = { duration:380, easing:'cubic-bezier(.32,.72,0,1)', fill:'backwards' };
   l.animate([{ opacity:0, transform:'translateY(36px)' }, { opacity:1, transform:'none' }], op);
-  pie.forEach((b, i) => b.animate([{ transform:`translateX(${i ? '' : '-'}55vw)` }, { transform:'none' }], { ...op, duration:460 }));
+  pie.forEach((b, i) => b.animate([{ opacity:0, transform:`translateX(${i ? '' : '-'}72px)` }, { opacity:1, transform:'none' }], op));      /* mismo tiempo y mismo desvanecido que la lista: todo junto */
 }
 EXTRA_VIEWS.mas = renderMas;
 if(matchMedia('(max-width:699px)').matches) VP_TOPNAMES.promos = 'Descuentos';
