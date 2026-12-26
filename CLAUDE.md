@@ -26,8 +26,11 @@
 - **Barra** (`#vpCelNav`, cristal): Inicio, Tienda, Productos, **3 rayitas** (`renderMas`: Estadísticas, Historial, Stripe, Perfil) y a la derecha, en su círculo, **Sucursales** (pin con tiendita).
 - **Sucursales** (`duSucursales`, captura del usuario): ya no es sección. El pin abre un cuadro blanco que CRECE desde ese botón (abajo a la derecha) con lo de atrás oscurecido; de abajo hacia arriba: Sucursal 1 (y las demás), Agregar sucursal, Editar sucursal (la elegida).
   Se guardan en `mesa_sucursales`. **Cada una tiene su propio menú** (lo pidió el usuario): al agregarla se COPIA el de la principal (`duSucCopia`) y luego cambiarlo no afecta a las demás.
-  La principal usa las claves de siempre; las otras `mesa_products__<id>`, `mesa_categories__<id>`, `mesa_inv_moves__<id>`. Solo Productos en celular lee la elegida (`duSucKey`); PC, link publicado, pedidos y cobros usan SIEMPRE la principal (`duSucFuera`).
-  La elegida (`vp_suc_on`) es de cada celular. **UN SOLO LINK para todas (lo decidió el usuario)**: no hagas un link por sucursal. Hoy ese link enseña el menú de la principal; falta que diga si el cliente elige sucursal al abrirlo.
+  La principal usa las claves de siempre; las otras `mesa_products__<id>`, `mesa_categories__<id>`, `mesa_inv_moves__<id>`. Solo Productos en celular lee la elegida (`duSucKey`); PC usa la principal.
+  La elegida (`vp_suc_on`) es de cada celular.
+  **UN SOLO LINK para todas y el CLIENTE ELIGE la sucursal al abrirlo** (lo decidió el usuario; no hagas un link por sucursal): `dmSucEntra` / `dmSucElige`, pastilla "Cambiar" (`.dm-suc`). Con una sola sucursal no se pregunta nada.
+  Se publica el link de siempre (principal, con la lista `sucs`) y una fila por sucursal `<cfg.id>_<sucursal>` (`duSucFilas`); el pedido trae `menu_id` y de ahí sale `o.suc`. Todo lo que se hace con ese pedido (precios, existencias, cobro, cancelar)
+  corre con el menú de SU sucursal (`duSucEn`, lista `envuelve`): si agregas una función que use productos de un pedido, agrégala ahí. Son comunes: horario, WhatsApp, promociones, formas de pago, costo de envío (se mide desde la principal) y ventas.
 - **YA NO HAY NEGRO** (lo pidió el usuario): todas las secciones van como Inicio: fondo casi blanco `#FCFCFC` (medido en la captura de Shop; el `#F3F3F3` de antes le pareció muy marcado) y las tarjetas blancas con un filito (también detrás de la hora y abajo), nombre grande, botones blancos
   que flotan, listas en tarjetas blancas de 24px, y lo principal (`.du-cab`) en tarjeta vino (verde en "Activa tu tienda"). Se borraron `#duTela` y las curvas negras.
   Letra Figtree en todo y **morado `#5433EB` en lugar del azul** (botones, interruptores, gráfica, Premium, círculo al abrir un diseño). Las hojas de adentro van blancas.

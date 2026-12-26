@@ -316,8 +316,10 @@ function duSucsPon(g){
    de siempre; las demás en mesa_products__<id>, mesa_categories__<id> y mesa_inv_moves__<id>. SOLO la sección Productos del celular lee
    y guarda la elegida: la PC, el link de la tienda, los pedidos y los cobros usan SIEMPRE la principal (duSucFuera). */
 const DU_SUC_K = ['mesa_products', 'mesa_categories', 'mesa_inv_moves'];
-let duSucNo = 0;
-function duSucFuera(f){ duSucNo++; try{ return f(); }finally{ duSucNo--; } }
+let duSucForz = '';
+/* Todo lo que corra dentro de f usa el menú de esa sucursal (si ya no existe, el de la principal) */
+function duSucEn(id, f){ const antes = duSucForz; duSucForz = id && id !== '1' && duSucHay(id) ? id : '1'; try{ return f(); }finally{ duSucForz = antes; } }
+function duSucFuera(f){ return duSucEn('1', f); }
 function duSucHay(id){ try{ return localStorage.getItem('mesa_products__' + id) !== null; }catch(e){ return false; } }
 function duSucCopia(id){
   return duSucFuera(() => {
@@ -329,17 +331,80 @@ function duSucCopia(id){
 function duSucBorra(id){ DU_SUC_K.forEach(k => Store.remove(k + '__' + id)); }
 function duSucPrin(){ const g = duSucs(); if(g.on !== '1'){ g.on = '1'; duSucsPon(g); } }
 function duSucKey(k){
-  if(duSucNo || DU_SUC_K.indexOf(k) < 0 || currentView !== 'products' || DMR.on || !matchMedia('(max-width:699px)').matches) return k;
-  const on = duSucs().on; return on !== '1' && duSucHay(on) ? k + '__' + on : k;
+  if(DU_SUC_K.indexOf(k) < 0 || DMR.on) return k;
+  let id = duSucForz;
+  if(!id && currentView === 'products' && matchMedia('(max-width:699px)').matches) id = duSucs().on;
+  if(!id && checkout && checkout.menuOrderId){ const o = MDI.get(checkout.menuOrderId); id = o && o.suc; }     /* se está cobrando un pedido de esa sucursal */
+  return id && id !== '1' && duSucHay(id) ? k + '__' + id : k;
 }
-{ const lee = Store.peek, pon = Store.set;
+const duSucFoto = mdPublicSnapshot;     /* sin envolver: publica el menú de la sucursal en turno */
+{ const lee = Store.peek, pon = Store.set, cambia = Store._changed;
   Store.peek = function(k, f){ return lee.call(this, duSucKey(k), f); };
   Store.set = function(k, v){ return pon.call(this, duSucKey(k), v); };
-  /* Lo que puede pasar solo mientras se está en Productos (publicar, recibir y cobrar pedidos) va con la principal */
-  ['initDB', 'mdPublicSnapshot', 'mdiFromCloud', 'mdiReceive', 'mdiChargeNow', 'mdiCancelOrderNow', 'confirmarCobro'].forEach(n => {
+  Store._changed = function(k){ cambia.call(this, k); if(k === DU_SUC || /^mesa_(products|categories)__/.test(k)) MenuPub.schedule(); };
+  const envuelve = (l, de) => l.forEach(n => {
     const antes = window[n]; if(typeof antes !== 'function') return console.warn('Sucursales: falta', n);
-    window[n] = function(){ return duSucFuera(() => antes.apply(this, arguments)); };
+    window[n] = function(){ return duSucEn(de.apply(this, arguments), () => antes.apply(this, arguments)); };
   });
+  envuelve(['initDB', 'mdPublicSnapshot', 'mdiReceive'], () => '1');
+  /* Un pedido usa SIEMPRE el menú de su sucursal: precios, existencias y cambios */
+  const suya = x => { const o = x && typeof x === 'object' ? x : MDI.get(x); return (o && o.suc) || '1'; };
+  envuelve(['mdiDetailHTML', 'mdiMissing', 'mdiItemsText', 'mdiEditLine', 'mdiStepLine', 'mdiUseCatalogPrice', 'mdiRestore', 'mdiConfirm', 'mdiCharge', 'mdiChargeNow', 'mdiCancelOrder', 'mdiCancelOrderNow', 'mdiNotify'], suya);
+  envuelve(['mdiRenderLineEditor', 'mdiLeProduct', 'mdiLeSize', 'mdiSaveLine'], () => mdiLe ? suya(mdiLe.id) : '1');
+  envuelve(['confirmarCobro'], () => checkout.menuOrderId ? suya(checkout.menuOrderId) : '1');
+  const nube = mdiFromCloud;
+  mdiFromCloud = function(row){
+    const suc = String((row && row.menu_id) || '').split('_')[1] || '';      /* id del menú = <link>_<sucursal> */
+    if(!suc) return duSucFuera(() => nube(row));
+    /* Si su menú todavía no baja a este aparato, se respetan los precios que ya puso el servidor */
+    const antes = duSucForz; duSucForz = duSucHay(suc) ? suc : '1';
+    const lee2 = findProduct; if(duSucForz === '1') findProduct = () => undefined;
+    let o; try{ o = nube(row); }finally{ findProduct = lee2; duSucForz = antes; }
+    if(o){ o.suc = suc; const x = duSucs().l.find(y => y.id === suc); if(x) o.sucN = x.n; }
+    return o;
+  };
+}
+/* De qué sucursal es un pedido (vacío si solo hay una) */
+function duSucNom(o){
+  const l = duSucs().l, x = l.find(y => y.id === ((o && o.suc) || '1')), n = o && o.suc ? (x ? x.n : o.sucN || '') : l.length > 1 ? x.n : '';
+  return o && o.suc && !n ? 'Otra sucursal' : n && !/^sucursal/i.test(n) ? 'Sucursal ' + n : n;
+}
+
+/* ---- UN SOLO LINK para todas (lo pidió el usuario): el cliente elige la sucursal al abrirlo ----
+   La principal se publica en el link de siempre (public_menus.id = cfg.id) con la lista `sucs`; cada una de las demás en su propia
+   fila `<cfg.id>_<sucursal>`, que abre esa misma página. Así el servidor valida y cobra con los precios de esa sucursal sin cambiarlo. */
+function duSucFilas(base){
+  const cfg = mdCfg(), l = duSucs().l.filter(x => x.id === '1' || duSucHay(x.id)); if(l.length < 2) return [{ id:cfg.id, data:base }];
+  const fila = id => id === '1' ? cfg.id : cfg.id + '_' + id, dir = x => cfg.delivery.ghost === true ? '' : String(x.d || '').slice(0, 160);
+  base.sucs = l.map(x => ({ f:fila(x.id), n:String(x.n).slice(0, 40), d:dir(x) })); base.suc = { id:'1', n:base.sucs[0].n };
+  return [{ id:cfg.id, data:base }].concat(l.filter(x => x.id !== '1').map(x => {
+    const m = duSucEn(x.id, duSucFoto); m.raiz = cfg.id; m.suc = { id:x.id, n:String(x.n).slice(0, 40) }; return { id:fila(x.id), data:m };
+  }));
+}
+/* Página del cliente: pregunta la sucursal y regresa { row, id } de la elegida */
+async function dmSucEntra(r, id){
+  const l = r.row.data && Array.isArray(r.row.data.sucs) ? r.row.data.sucs : []; if(l.length < 2) return { r, id };
+  const k = 'vp_suc_' + id; let f = ''; try{ f = sessionStorage.getItem(k) || ''; }catch(e){}
+  if(!l.some(x => x.f === f)){ f = await dmSucElige(r.row.data, l); try{ sessionStorage.setItem(k, f); }catch(e){} }
+  if(f === id) return { r, id };
+  dmrBootScreen('loading');
+  let x = await dmrFetch(f); if(x.status === 'error') x = await dmrUntilLoaded(f);
+  dmrBootScreen(null);
+  if(x.status !== 'ok') try{ sessionStorage.removeItem(k); }catch(e){}
+  return { r:x, id:f };
+}
+function dmSucElige(d, l){
+  return new Promise(listo => {
+    const m = document.createElement('main'), b = d.biz || {}; m.className = 'dm-suc-el';
+    m.innerHTML = `<section>${b.logo ? `<img src="${escapeHtml(b.logo)}" alt="">` : ''}<p>${escapeHtml(b.name || 'Nuestro menú')}</p><h1>¿En qué sucursal quieres pedir?</h1>
+      ${l.map((x, i) => `<button type="button" data-i="${i}"><i>${icon('pin')}</i><span><b>${escapeHtml(x.n)}</b>${x.d ? `<small>${escapeHtml(x.d)}</small>` : ''}</span>${ICONS.chevronRight}</button>`).join('')}</section>`;
+    m.addEventListener('click', e => { const t = e.target.closest('button'); if(t){ m.remove(); window.scrollTo(0, 0); listo(l[t.dataset.i].f); } });
+    document.title = (b.name || 'Nuestro menú') + ' · Tienda digital'; document.body.appendChild(m);
+  });
+}
+function dmSucCambia(){
+  const raiz = DMR.raiz || dm.id; dmCartSave(); try{ sessionStorage.removeItem('vp_suc_' + raiz); }catch(e){}
+  history.replaceState(history.state, '', '#menu/' + encodeURIComponent(raiz)); location.reload();
 }
 function duSucursales(){
   if(document.querySelector('.du-suc')) return;
@@ -380,7 +445,7 @@ function duSucForm(id){
   openModal(`<div class="sheet-header"><h2>${x ? 'Editar sucursal' : 'Agregar sucursal'}</h2><button class="sheet-close" onclick="closeModal()" aria-label="Cerrar">${icon('close')}</button></div>
     <div class="field"><label>Nombre</label><input id="sucNom" type="text" maxlength="40" autocomplete="off" placeholder="Nombre de la sucursal" value="${escapeHtml(x ? x.n : 'Sucursal ' + k)}"></div>
     <div class="field"><label>Dirección</label><input id="sucDir" type="text" maxlength="160" autocomplete="off" placeholder="Dirección" value="${escapeHtml(x ? x.d || '' : '')}"></div>
-    <p class="du-nota">${x ? '' : `Empieza con el mismo menú de ${escapeHtml(g.l.find(y => y.id === '1').n)}. Después puedes cambiar sus productos sin afectar a las demás. `}${x && x.id === '1' ? 'El link de tu tienda y los pedidos son de esta sucursal.' : `Por ahora el link de tu tienda y los pedidos son los de ${escapeHtml(g.l.find(y => y.id === '1').n)}.`}</p>
+    <p class="du-nota">${x ? '' : `Empieza con el mismo menú de ${escapeHtml(g.l.find(y => y.id === '1').n)}. Después puedes cambiar sus productos sin afectar a las demás. `}${x && g.l.length < 2 ? '' : 'Tu tienda usa un solo link: tus clientes eligen ahí la sucursal.'}</p>
     <button type="button" class="btn primary block" onclick="duSucGuarda('${x ? escapeHtml(x.id) : ''}')">${x ? 'Guardar' : 'Agregar sucursal'}</button>
     ${x && x.id !== '1' ? `<button type="button" class="btn white block du-suc-del" onclick="duSucQuita('${escapeHtml(x.id)}')">Eliminar sucursal</button>` : ''}`, { dismissible:true, sheetClass:'vp-media du-suc-f' });
 }
@@ -399,6 +464,7 @@ function duSucGuarda(id){
 }
 function duSucQuita(id){
   const x = duSucs().l.find(y => y.id === id); if(!x || id === '1') return;
+  if(MDI.all().some(o => o.suc === id && (o.status === 'nuevo' || o.status === 'confirmado') && !o.saleId)) return toast('Esta sucursal tiene pedidos por cobrar', { subtitle:'Cóbralos o cancélalos antes de eliminarla' });
   askConfirm({ title:`¿Eliminar ${escapeHtml(x.n)}?`, text:'Se borra su menú. El de tus otras sucursales y tus pedidos no cambian.', ok:'Eliminar', danger:true }, () => {
     const g = duSucs(); g.l = g.l.filter(y => y.id !== id); if(g.on === id) g.on = '1'; duSucsPon(g); duSucBorra(id); closeModal(); toast('Sucursal eliminada');
   });

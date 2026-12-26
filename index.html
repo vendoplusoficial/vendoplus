@@ -5893,7 +5893,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=39">
+<link rel="stylesheet" href="vendo-duet.css?v=40">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -15135,7 +15135,7 @@ function cancelSale(saleId){
     toast('Esta venta ya tiene devoluciones', { icon:icon('alert'), subtitle:'Para regresar lo demás usa Devolución' });
     return;
   }
-  const conStock = saleTookStock(s0);
+  const conStock = duSucEn(s0.suc, () => saleTookStock(s0));
   const credito = s0.credit > 0 && s0.customerName;
   askConfirm({
     title:'¿Cancelar la venta ' + orderNumberLabel(s0.number) + '?',
@@ -15164,7 +15164,7 @@ function cancelSale(saleId){
     DB.saveSales(sales);
     if(restock){
       if(typeof invContext === 'function') invContext({ type:'cancelacion', ref:orderNumberLabel(sale.number) });
-      restockItems(sale.items);
+      duSucEn(sale.suc, () => restockItems(sale.items));
       if(typeof invContext === 'function') invContext(null);
     }
     vibrate([15, 60, 15]);
@@ -24949,7 +24949,8 @@ function mdiBuildFromCart(cartLines, customerName, extra){
     status: 'nuevo',
     source: 'menu',
     service: customer.service || 'llevar',
-    payment: customer.payment || 'efectivo'
+    payment: customer.payment || 'efectivo',
+    suc: DMR.on && DMR.suc && DMR.suc.id !== '1' ? DMR.suc.id : undefined, sucN: DMR.on && DMR.suc ? DMR.suc.n : undefined
   };
 }
 /* Mensaje que el cliente manda por WhatsApp: SOLO su número de pedido.
@@ -24958,7 +24959,7 @@ function mdiBuildFromCart(cartLines, customerName, extra){
    pedido y el total desde ahí. */
 function mdiMessage(o){
   return 'Hola, acabo de hacer un pedido en su Tienda digital.\n\n' +
-         'Mi número de pedido es: *' + o.code + '*\n\n' +
+         'Mi número de pedido es: *' + o.code + '*\n' + (o.sucN ? 'Sucursal: ' + o.sucN + '\n' : '') + '\n' +
          'Quedo en espera de que me confirmen el pedido y el total. ¡Gracias!';
 }
 
@@ -25191,6 +25192,7 @@ function mdiCardSimpleHTML(o, enHoy){
           <span class="mdi-time">${mdiAgo(o.receivedAt || o.createdAt)}</span>
         </div>
         <div class="mdi-name">${icon('person')} ${escapeHtml(cu.name || 'Cliente sin nombre')}</div>
+        ${duSucNom(o) ? `<div class="mdi-name mdi-suc">${icon('pin')} ${escapeHtml(duSucNom(o))}</div>` : ''}
         <div class="mdi-items">${mdiItemsText(o) || '—'}</div>
         <div class="mdi-card-foot"><span>${n} producto${n === 1 ? '' : 's'}</span><b>${formatMoney(mdiOrderTotal(o))}</b></div>
       </button>`;
@@ -25527,6 +25529,7 @@ function mdiDetailHTML(o){
     </div>
     <div class="mdi-meta">
       <span>${icon('person')} <b>${escapeHtml((o.customer && o.customer.name) || 'Cliente sin nombre')}</b></span>
+      ${duSucNom(o) ? `<span>${icon('pin')} <b>${escapeHtml(duSucNom(o))}</b></span>` : ''}
       <span>${icon('clock')} ${formatDateTime(o.createdAt)} · ${srcTxt}</span>
     </div>
 
@@ -27345,8 +27348,10 @@ function mdiNotify(id){
       /* La ubicación del negocio se manda SOLO aquí: cuando ya confirmaste el
          pedido y le estás avisando al cliente que pase a recogerlo. Antes de
          eso no se le da a nadie. */
-      const pin = (typeof mdBizPin === 'function') ? mdBizPin() : null;
-      if(pin){
+      const pin = (typeof mdBizPin === 'function') ? mdBizPin() : null, suc = o.suc ? duSucs().l.find(x => x.id === o.suc) : null;
+      if(o.suc){      /* de otra sucursal: su dirección, nunca el mapa de la principal */
+        if(suc) extra.push('Sucursal ' + suc.n.replace(/^sucursal\s+/i, '') + (suc.d ? ': ' + suc.d : ''));
+      }else if(pin){
         const dir = (b.address || '').trim();
         extra.push('Aquí estamos' + (dir ? ' (' + dir + ')' : '') + ': ' + mdiMapsUrl(pin));
       }
@@ -28185,6 +28190,7 @@ function muRealCobro(){
       sale.origin = 'menu';
       sale.menuOrderId = o.id;
       sale.menuCode = o.code;
+      if(o.suc) sale.suc = o.suc;
       sale.orderedAt = o.createdAt;
       sale.menuModified = mdiIsModified(o);
       if(!sale.customerName && o.customer && o.customer.name) sale.customerName = o.customer.name;
@@ -30516,7 +30522,7 @@ function saveReturn(){
   DB.saveSales(sales);
   if(d.restock){
     invContext({ type:'devolucion', ref:folio + ' de ' + orderNumberLabel(sale.number) });
-    restockItems(calc.items.map(it => Object.assign({}, it, { qty:Math.abs(it.qty) })));
+    duSucEn(sale.suc, () => restockItems(calc.items.map(it => Object.assign({}, it, { qty:Math.abs(it.qty) }))));
     invContext(null);
   }
   retDraft = null;
@@ -33108,14 +33114,15 @@ const MenuPub = {
         /* Las fotos se suben a Storage: solo viajan links. Se compara ya con los
            links, así no se vuelve a publicar cuando una foto del aparato se
            cambia por su link de Storage (es la misma foto). */
-        const data = await Cloud.photos(mdPublicSnapshot());
-        const sig = cfg.id + '|' + JSON.stringify(data);
+        /* Con sucursales van varias filas: el link de siempre y una por sucursal (duSucFilas) */
+        const filas = await Cloud.photos(duSucFilas(mdPublicSnapshot()));
+        const sig = cfg.id + '|' + JSON.stringify(filas);
         if(sig === this.sig && !force){ this.set('ok'); return true; }
         const now = new Date().toISOString();
-        const { error } = await Cloud.sb.from(MENU_TABLE).upsert({ id:cfg.id, user_id:Cloud.uid, data, updated_at:now });
+        const { error } = await Cloud.sb.from(MENU_TABLE).upsert(filas.map(f => ({ id:f.id, user_id:Cloud.uid, data:f.data, updated_at:now })));
         if(error) throw error;
         /* Si se generó un link nuevo, el anterior deja de abrir */
-        await Cloud.sb.from(MENU_TABLE).delete().eq('user_id', Cloud.uid).neq('id', cfg.id);
+        await Cloud.sb.from(MENU_TABLE).delete().eq('user_id', Cloud.uid).not('id', 'in', '(' + filas.map(f => '"' + f.id + '"').join(',') + ')');
         this.sig = sig; this.at = now; this.err = null;
         this.set('ok');
         return true;
@@ -33222,6 +33229,7 @@ function dmrApply(row){
   DMR.biz = (row && d.biz) || {};
   DMR.wa = String(d.wa || '').replace(/\D/g, '');
   DMR.season = (row && d.season) || {};
+  DMR.suc = d.suc || null; DMR.raiz = d.raiz || '';      /* sucursal elegida */
   DMR.over = {
     mesa_products: Array.isArray(d.prods) ? d.prods : [],
     mesa_categories: Array.isArray(d.cats) ? d.cats : [],
@@ -33331,6 +33339,7 @@ function dmrStartPoll(id){
     let r = await dmrFetch(route.id);
     if(r.status === 'error' && !localOk) r = await dmrUntilLoaded(route.id);
     dmrBootScreen(null);
+    if(r.status === 'ok'){ const s = await dmSucEntra(r, route.id); r = s.r; route = { id:s.id }; }
 
     if(r.status === 'ok'){
       dmrApply(r.row); dmrInstall(sameBiz); bootLocal(route); dmrStartPoll(route.id);
@@ -34093,7 +34102,7 @@ const MdiCloud = {
            (y los marcó como recibidos), este también los tiene que ver. Lo que ya está aquí no se duplica. */
         const desde = new Date(Date.now() - 3 * 86400000).toISOString();
         const { data, error } = await mdiTimeout(Cloud.sb.from(MDI_TABLE)
-          .select('id,code,data,created_at,charge_status,received_at').or('received_at.is.null,created_at.gte.' + desde)
+          .select('id,menu_id,code,data,created_at,charge_status,received_at').or('received_at.is.null,created_at.gte.' + desde)
           .order('created_at', { ascending:true }).limit(150), 20000);
         if(error) throw error;
         await this.merge(force);
@@ -35035,7 +35044,7 @@ function cgRender(d){
     <button type="button" class="cg-srch-btn" id="cgSrchBtn" onclick="cgSearchOpen()" aria-label="Buscar producto">${icon('search')}</button>
     <div class="cg-head ${d.cfg.banner && mdCleanBanner(d.cfg.banner).img ? 'has-banner' : ''}" id="cgHead">
       ${mdBannerHTML(d.cfg.banner)}
-      <div class="cg-hero"><h1 class="cg-title">Catálogo</h1></div>
+      <div class="cg-hero"><h1 class="cg-title">Catálogo</h1>${DMR.on && DMR.suc ? `<button type="button" class="dm-suc" onclick="dmSucCambia()">${icon('pin')}<b>${escapeHtml(DMR.suc.n)}</b><span>Cambiar</span></button>` : ''}</div>
     </div>
     <header class="cg-top" id="dmTop">
       <nav class="cg-rail" id="cgRail" aria-label="Categorías">
@@ -37689,7 +37698,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=40"></script>
+<script src="vendo-duet.js?v=41"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */
