@@ -1,3 +1,7 @@
+## DUET UI · SIN VENTA LIBRE EN CELULAR (29 dic 2026, lo pidió el usuario; lo último)
+- Se quitó "Venta libre" de Tienda digital (`.du-libre`) y de la lupa: Nueva venta (POS) ya no tiene acceso en celular. PC sigue igual.
+- **La ruedita de Tienda digital sale SIEMPRE**, también sin activar (`duBarra`); compartir solo con la tienda activa. Se activa desde Inicio, no desde la configuración.
+
 ## DUET UI · SE PROBARON APP STORE Y RAPPI Y SE REGRESÓ A LA VERSIÓN NEGRA (29 dic 2026, lo pidió el usuario; lo último)
 - Manda el diseño NEGRO de abajo (negro arriba, hoja blanca, azul, barra negra). El estilo App Store (commit cebe7b3) y el de Rappi (el siguiente)
   se quitaron completos: no los regreses sin que los pida. Las versiones `?v=` de vendo-duet.js / .css siguen desde 17 / 15 (las anteriores ya se usaron).

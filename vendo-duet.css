@@ -82,12 +82,6 @@
 
   .du-app .du-per .period-dates + .btn{ margin-top:14px; }
 
-  /* Tienda digital: Venta libre (abre Nueva venta) */
-  .du-app .du-libre{ display:flex; align-items:center; gap:14px; width:100%; margin:0 0 14px; padding:14px 18px 14px 14px; border:0; border-radius:24px; background:#F1F0F5; color:#0B0B0C; text-align:left; font-family:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .16s; }
-  .du-app .du-libre:active{ transform:scale(.98); }
-  .du-libre i{ flex:none; display:grid; place-items:center; width:46px; height:46px; border-radius:50%; background:#0B0B0C; color:#fff; } .du-libre i svg{ width:21px; height:21px; }
-  .du-libre span{ flex:1; min-width:0; } .du-libre b{ display:block; font-size:16px; font-weight:600; letter-spacing:-.01em; } .du-libre small{ display:block; margin-top:2px; font-size:13px; color:#6E6D78; }
-  .du-libre > svg{ flex:none; width:18px; height:18px; color:#6E6D78; }
 
   /* Activa tu tienda: cuadros blancos con su línea de 2 puntitos (renderPasos) */
   .du-app .du-cab.du-pasos-cab b{ font-size:34px; }

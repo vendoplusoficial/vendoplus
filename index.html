@@ -5890,7 +5890,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=15">
+<link rel="stylesheet" href="vendo-duet.css?v=16">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -23440,7 +23440,7 @@ function mdConfigCelHTML(cfg){
       </div>
     </div>` : '';
   return link + G.map(([t, rs]) => `<div class="section-title">${t}</div><div class="acc-list">${rs.map(fila).join('')}</div>`).join('') + fin +
-    (!cfg.active && puedeMenu ? `
+    (!cfg.active && puedeMenu && vpCasa() !== 'inicio' ? `
       <button class="btn md-green block vp-azul" style="margin-top:18px;" onclick="mdActivate()" ${ready ? '' : 'disabled'}>${icon('check')} Activar Tienda digital</button>
       ${ready ? '' : '<p class="md-hint">Completa lo marcado en rojo para poder activarla.</p>'}` : '');
 }
@@ -25082,8 +25082,7 @@ function mdiSectionHTML(){
   /* Celular (Duet): lo de arriba en negro, con cuántos hay por cobrar en grande, y los pedidos en tarjetas sobre blanco */
   const cab = vpCasa() === 'inicio' ? `
     <div class="du-cab du-ped" id="mdiSection"><div><span>Pedidos entrantes</span><b>${nuevos}</b><small>por cobrar</small></div>
-      <button type="button" class="du-todos" onclick="mdiOpenToday()">Todos <span>${deHoy.length}</span></button></div>
-    <button type="button" class="du-libre" onclick="goTo('sale')"><i>${icon('cart')}</i><span><b>Venta libre</b><small>Cobra una venta en tu local</small></span>${icon('chevronRight')}</button>` : '';
+      <button type="button" class="du-todos" onclick="mdiOpenToday()">Todos <span>${deHoy.length}</span></button></div>` : '';
   return (cab || `
     <div class="section-title mdi-title" id="mdiSection"><span>Pedidos entrantes</span>${nuevos ? `<span class="mdi-count">${nuevos} por cobrar</span>` : ''}
       <button type="button" class="mdi-todos-btn" onclick="mdiOpenToday()">Todos <span>${deHoy.length}</span></button></div>`) + `
@@ -27486,7 +27485,7 @@ function mdUnderSync(){
     const t = sh ? sheetTitleOf(sh) : '';
     let k = '';
     if(sh && t !== MD_CFG_TITLE && t !== MD_SETUP_TITLE && currentView === 'menu'){
-      if(mdCfgSheetOn && mdCfg().active) k = 'cfg';
+      if(mdCfgSheetOn && mdCfgSePuede()) k = 'cfg';
       else if(mdSetupOn && !mdCfg().active) k = 'setup';
     }
     if(!k){ mdUnderClear(); return; }
@@ -27498,8 +27497,10 @@ function mdUnderSync(){
     if(c && y){ c.scrollTop = y; requestAnimationFrame(() => { if(c.isConnected) c.scrollTop = y; }); }
   }catch(e){ mdUnderClear(); }
 }
+/* En celular la configuración también se abre con la tienda sin activar (se activa desde Inicio) */
+function mdCfgSePuede(){ return mdCfg().active || vpCasa() === 'inicio'; }
 function mdOpenCfgSheet(regreso){
-  if(!mdCfg().active){ mdCfgSheetOn = false; return; }
+  if(!mdCfgSePuede()){ mdCfgSheetOn = false; return; }
   mdCfgSheetOn = true;
   /* De regreso de una subsección la configuración ya estaba atrás: aparece
      sin volver a deslizarse y el formulario se desvanece encima. */
@@ -27527,7 +27528,7 @@ function mdCfgSheetSync(){
     }else if(mdSetupShowing()) openModal(mdSetupHTML(), { dismissible:true });
   }
   if(!mdCfgSheetOn) return;
-  if(currentView !== 'menu' || !mdCfg().active){
+  if(currentView !== 'menu' || !mdCfgSePuede()){
     mdCfgSheetOn = false;
     mdCfgScrollY = 0;   /* se salió de la configuración: la próxima vez, desde arriba */
     if(mdCfgSheetShowing()) _mdCloseModalBase();
@@ -27546,7 +27547,7 @@ closeModal = function(){
   /* se cerró un formulario que estaba sobre la configuración inicial */
   if(mdSetupOn && currentView === 'menu' && !mdCfg().active){ mdOpenSetup(true); return; }
   /* se cerró un formulario o confirmación que estaba sobre la configuración */
-  if(mdCfgSheetOn && currentView === 'menu' && mdCfg().active){ mdOpenCfgSheet(true); return; }
+  if(mdCfgSheetOn && currentView === 'menu' && mdCfgSePuede()){ mdOpenCfgSheet(true); return; }
   mdUnderClear();
 };
 /* Cualquier cierre directo (la ✕ de la configuración, salir de la
@@ -36274,7 +36275,7 @@ printTicket = function(venta){
     nav.querySelectorAll('.vp-cn').forEach(function(b){
       b.hidden = (b.dataset.view === 'stripefin' && !dueno) || (b.dataset.view === 'products' && !can('gestionarProductos'));
       if(b.hidden) return;
-      var si = b.dataset.view === (({ history:'stats', sale:'menu', pasos:'inicio' })[v] || v);      /* Historial va en Estadísticas; Nueva venta se abre desde Tienda digital */
+      var si = b.dataset.view === (({ history:'stats', sale:'menu', pasos:'inicio' })[v] || v);      /* Historial va en Estadísticas */
       b.classList.toggle('is-on', si);
       if(si){ n = k; b.setAttribute('aria-current', 'page'); } else b.removeAttribute('aria-current');
       k++;
@@ -37674,7 +37675,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=17"></script>
+<script src="vendo-duet.js?v=18"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */
