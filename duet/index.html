@@ -8,28 +8,27 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="format-detection" content="telephone=no">
-<title>Duet UI</title>
+<title>Shop UI</title>
 <link rel="preload" href="fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/playfair-700i.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://yacmyrpluhjaphvrbqno.supabase.co" crossorigin>
-<link rel="stylesheet" href="duet.css?v=15">
+<link rel="stylesheet" href="duet.css?v=16">
 </head>
 <body>
 <!-- De aquí toma Safari el color de sus barras (arriba / abajo) -->
 <div id="orillaA" aria-hidden="true"></div><div id="orillaB" aria-hidden="true"></div>
 <div id="gira"><p>Gira tu celular</p></div>
 <div id="app" class="claro">
+  <i id="gota" hidden></i>
 
-  <!-- Pantalla de después de entrar (atrás de todo hasta que el negro baja) -->
+  <!-- Solo al CREAR cuenta: blanca, con tarjetas que pasan despacio. VAN EN BLANCO: el usuario mandará los diseños de los menús (cada <b> será su <img>) -->
   <main id="fin" hidden>
-    <div class="fin-foto" aria-hidden="true"></div>
-    <div class="fin-txt">
-      <h1 data-in>Tu tienda. Lista para vender.</h1>
-      <p class="fin-sub" data-in>Comida, ropa o lo que tú vendas: muestra tu catálogo y recibe pedidos en un solo lugar.</p>
-      <button type="button" class="fin-btn" id="finBtn" data-in><span class="btn-t">Comenzar</span></button>
-      <p class="fin-pie" data-in><span id="finPie" role="status"></span> · <button type="button" id="salir">Cerrar sesión</button></p>
-    </div>
+    <div class="fin-logo logo" data-in>SHOP UI</div>
+    <h1 data-in>Crea tu menú rápido.<br>Vende más pronto.</h1>
+    <div id="carrete" aria-hidden="true"><div class="rueda"><div class="col dos"><b></b><b></b></div><div class="col cel"><b></b></div><div class="col alta"><b></b></div><div class="col cel"><b></b></div><div class="col dos"><b></b><b></b></div><div class="col cel"><b></b></div></div></div>
+    <p class="fin-aviso" id="finAviso" role="status"></p>
+    <button type="button" class="fin-btn" id="finBtn" data-in>Continuar</button>
+    <button type="button" id="salir" hidden>Cerrar sesión</button>
   </main>
 
   <!-- Acceso: todas las pantallas comparten las mismas piezas -->
@@ -47,7 +46,7 @@
       <p class="pie" data-in>¿No tienes cuenta? <button type="button" data-ir="crear">Crear cuenta</button></p>
     </form>
 
-    <form class="vista" id="v-crear" data-sub="Crea tu cuenta y abre tu tienda digital." novalidate hidden>
+    <form class="vista" id="v-crear" data-sub="Crea tu cuenta y abre tu menú digital." novalidate hidden>
       <h2 data-in>Crear cuenta</h2>
       <label data-in for="cCorreo">Correo electrónico</label>
       <div class="campo" data-in><input id="cCorreo" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="Tu correo"></div>
@@ -98,23 +97,22 @@
   <svg class="manto" id="mantoB" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
 
   <header id="marca" hidden>
-    <div class="logo">DUET UI</div>
+    <div class="logo">SHOP UI</div>
     <p id="sub"></p>
   </header>
 
   <!-- Bienvenida (sin sesión): comidas girando alrededor de la frase. Hechas en Blender: marca/comida-3d/ -->
   <main id="hola" hidden>
-    <p class="hola-marca">Con diseño de <b>DUET UI</b></p>
     <div id="ronda">
       <div class="plato" aria-hidden="true"><i><img src="comida/hamburguesa.webp" alt="" decoding="async"></i><i><img src="comida/cafe.webp" alt="" decoding="async"></i><i><img src="comida/taco.webp" alt="" decoding="async"></i><i><img src="comida/dona.webp" alt="" decoding="async"></i><i><img src="comida/sushi.webp" alt="" decoding="async"></i><i><img src="comida/pizza.webp" alt="" decoding="async"></i><i><img src="comida/helado.webp" alt="" decoding="async"></i><i><img src="comida/papas.webp" alt="" decoding="async"></i><i><img src="comida/hotdog.webp" alt="" decoding="async"></i></div>
       <h1>Crea tu menú digital<br>y recibe pedidos<br>en un solo lugar</h1>
     </div>
     <button type="button" id="holaBtn">Empezar</button>
-    <p class="hola-legal">Si continúas usando Duet UI, aceptas nuestros <a href="../legal.html?doc=t" target="_blank" rel="noopener">Términos del servicio</a> y la <a href="../legal.html?doc=p" target="_blank" rel="noopener">política de privacidad</a>.</p>
+    <p class="hola-legal">Si continúas usando Shop UI, aceptas nuestros <a href="../legal.html?doc=t" target="_blank" rel="noopener">Términos del servicio</a> y la <a href="../legal.html?doc=p" target="_blank" rel="noopener">política de privacidad</a>.</p>
   </main>
 </div>
-<noscript>Duet UI necesita JavaScript para funcionar.</noscript>
+<noscript>Shop UI necesita JavaScript para funcionar.</noscript>
 <script src="../vendor/supabase-2.119.0.js"></script>
-<script src="duet.js?v=18"></script>
+<script src="duet.js?v=19"></script>
 </body>
 </html>

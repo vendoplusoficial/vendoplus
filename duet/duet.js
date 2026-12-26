@@ -1,8 +1,9 @@
-/* Duet UI · acceso. Animaciones + cuentas (Supabase de VendoPlus). */
+/* Shop UI (antes Duet UI) · acceso. Animaciones + cuentas (Supabase de VendoPlus). */
 (() => {
 'use strict';
 const URL_SB = 'https://yacmyrpluhjaphvrbqno.supabase.co';
 const LLAVE  = 'sb_publishable_uxy6ZYubuYn6Q2LPwuElpg_qYwwWinX';      /* clave PÚBLICA */
+const MORADO = '#5433EB';
 const $ = (s, d) => (d || document).querySelector(s);
 const $$ = (s, d) => [...(d || document).querySelectorAll(s)];
 const PRUEBA = /[?&]prueba\b/.test(location.search);
@@ -43,7 +44,7 @@ function ajustar(){
 /* Color de las barras del navegador, arriba y abajo */
 function barras(a, b){
   const s = document.documentElement.style; s.setProperty('--a', a); s.setProperty('--b', b);
-  document.documentElement.classList.toggle('negro', b === '#000000');      /* con DUET todo negro hasta la dirección; luego blanco */
+  document.documentElement.classList.toggle('lleno', b === MORADO);      /* todo morado hasta la dirección; luego blanco */
   /* Safari no se entera si solo cambia el color: hay que ponerle una pieza NUEVA */
   for(const id of ['orillaA', 'orillaB']){ const v = document.getElementById(id), n = v.cloneNode(); v.replaceWith(n); }
   $('meta[name=theme-color]').content = a;
@@ -70,7 +71,6 @@ const PIEZA = {
 const FORMA = {
   lleno: () => [1.181, 1.345, 1.0275],
   curva: () => [.251, .415, .0975],
-  arriba: () => [-.219, -.055, -.3725],                        /* escondido arriba de la pantalla, con la misma curva */
   tecla: () => [.232, .385, .15],                              /* con el teclado abierto: se recoge y queda más plana */
   tapa:  () => [0, -.3, 0],
   fuera: () => [1.32, 1.02, 1.32]
@@ -111,8 +111,7 @@ function mover(q, meta, dur, ret, curva = FLUIDA){
   z.va = va; z.p = meta; z.el.style.visibility = 'visible'; z.el.style.transform = comoTransform(z, meta);
   return anim.finished.then(() => { if(z.va === va){ z.va = null; anim.cancel(); } }, () => {});
 }
-const subirNegro  = () => mover('A', FORMA.curva(), 1050, [70, 150, 0]);
-const cubrir      = () => mover('A', FORMA.lleno(), 760, [40, 0, 110]);
+const subirNegro  = () => mover('A', FORMA.curva(), 900, [60, 130, 0]);
 /* Lo negro también se mueve al abrir y cerrar el teclado, al mismo paso que la pantalla (.56 s en duet.css) */
 const PASO = bez(.4, 0, .1, 1);
 let recogido = false, cubriendo = false;
@@ -170,20 +169,23 @@ async function abrirHola(){
       { duration:calma ? 200 : 620, delay:calma ? 0 : i * 45, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards' });
   });
 }
-/* Empezar: la comida se aparta, lo negro baja desde arriba con su curva y entra el acceso */
+/* Empezar: el morado crece DESDE EL BOTÓN hasta llenar la pantalla, luego se recoge hacia arriba, queda su curva y entra "Crear cuenta" */
 let yendo = false;
-async function irAlAcceso(error){
+async function irAlAcceso(n, error){
   if(yendo) return; yendo = true;
-  if(!hola.hidden){
-    const o = { duration:calma ? 120 : 200, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards' };
-    await Promise.all([$('.plato').animate([{ opacity:1, transform:'none' }, { opacity:0, transform:calma ? 'none' : 'scale(1.18)' }], o),
-      ...$$('#hola > *:not(#ronda), #ronda h1').map(e => e.animate([{ opacity:1 }, { opacity:0 }], o))].map(a => a.finished.catch(() => {})));
-    girando.forEach(a => a.cancel()); hola.hidden = true;
+  if(!hola.hidden && !calma){
+    const b = $('#holaBtn'), q = b.getBoundingClientRect(), a = app.getBoundingClientRect(), g = $('#gota');
+    const x = q.left - a.left + q.width / 2, y = q.top - a.top + q.height / 2, d = 2 * Math.ceil(Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) + 40);
+    Object.assign(g.style, { width:d + 'px', height:d + 'px', left:x - d / 2 + 'px', top:y - d / 2 + 'px' }); g.hidden = false;
+    b.animate([{ color:'#fff' }, { color:'transparent' }], { duration:140, fill:'forwards' });
+    setTimeout(() => barras('#FFFFFF', MORADO), 170); setTimeout(() => barras(MORADO, MORADO), 360);
+    await g.animate([{ transform:`scale(${(q.height - 4) / d})` }, { transform:'none' }], { duration:560, easing:'cubic-bezier(.6,0,.2,1)', fill:'both' }).finished.catch(() => {});
   }
-  poner('A', FORMA.arriba());
-  await abrirAcceso('login', error, true);
+  poner('A', FORMA.lleno()); barras(MORADO, MORADO);
+  girando.forEach(a => a.cancel()); hola.hidden = true; $('#gota').hidden = true;
+  await abrirAcceso(n, error);
 }
-$('#holaBtn').onclick = () => irAlAcceso();
+$('#holaBtn').onclick = () => irAlAcceso('crear');
 
 /* ---------- Las 2 bolitas ----------
    La chica va y viene; al pasar por el centro la grande crece. Entre las dos hay un cuello
@@ -255,42 +257,70 @@ async function ir(n){
   const foco = { codigo:'#cod', clave:'#kPw' }[n]; if(foco) $(foco).focus({ preventScroll:true });
 }
 /* El negro sube, queda la curva y todo aparece desde la izquierda */
-async function abrirAcceso(n, error, arriba){                  /* arriba: lo negro baja desde arriba (viene de la bienvenida) */
+async function abrirAcceso(n, error){
   cubriendo = recogido = false;
   preparar(n); vista = n;
   $$('.vista').forEach(f => f.hidden = f !== formulario(n));
   $('#sub').textContent = formulario(n).dataset.sub;
   $('#acceso').hidden = false; $('#fin').hidden = true; app.classList.add('claro');
   if(error) $('.error', formulario(n)).textContent = error;
-  ajustar(); setTimeout(() => barras('#000000', '#FFFFFF'), calma || arriba ? 0 : 260);      /* cuando el negro despega de abajo */
+  ajustar(); setTimeout(() => barras(MORADO, '#FFFFFF'), calma ? 0 : 400);      /* cuando el negro despega de abajo */
   marca.hidden = false;
-  entrar($$('#marca > *'), arriba ? 200 : 480, 90); entrar(piezas(n), arriba ? 120 : 560, arriba ? 35 : 55);
-  await (arriba ? mover('A', FORMA.curva(), 720, [40, 90, 0], bez(.22, 1, .36, 1)) : subirNegro());
+  entrar($$('#marca > *'), 380, 80); entrar(piezas(n), 420, 45);
+  await subirNegro();
 }
-/* El negro lo cubre todo y se va hacia abajo dejando ver la pantalla nueva */
-async function abrirFin(usuario, aviso){
-  cubriendo = true;                                            /* cerrar el teclado ya no debe mover lo negro */
+/* ---------- CUENTA NUEVA: los menús pasan despacio, como en una rueda ----------
+   Cada columna gira sobre el mismo eje (solo transform). Tarjetas en blanco hasta que el usuario mande los menús. */
+const fin = $('#fin'), carrete = $('#carrete'), cols = $$('#carrete .col'), ANCHO = { dos:.455, alta:.455, cel:.40 };
+let rodando = [];
+function rodar(){
+  const w = Math.min(carrete.clientWidth, carrete.clientHeight / 1.02), R = w * 1.75, aire = w * .056, g = 180 / Math.PI;
+  rodando.forEach(a => a.cancel());
+  carrete.style.perspective = w * 2.6 + 'px'; carrete.style.setProperty('--w', w + 'px');
+  const anchos = cols.map(c => ANCHO[c.classList[1]] * w), vuelta = anchos.reduce((a, b) => a + b + aire, 0); let x = 0;
+  rodando = cols.map((c, i) => {
+    c.style.width = anchos[i] + 'px'; c.style.marginLeft = -anchos[i] / 2 + 'px';
+    const centro = x + anchos[i] / 2; x += anchos[i] + aire;
+    const gira = d => `translateZ(${-R}px) rotateY(${(d / R * g).toFixed(3)}deg) translateZ(${R}px)`;
+    const an = c.animate([{ transform:gira(vuelta / 2) }, { transform:gira(-vuelta / 2) }], { duration:46000, iterations:Infinity, delay:-(1 - ((centro - anchos[0] / 2) / vuelta + .5) % 1) * 46000 });
+    if(calma) an.pause();
+    return an;
+  });
+}
+/* Lo morado lo cubre todo y se va hacia abajo dejando ver la pantalla nueva */
+async function cubrirTodo(dur){
+  cubriendo = true;                                            /* cerrar el teclado ya no debe mover lo morado */
   if(document.activeElement) document.activeElement.blur();
-  if(!$('#acceso').hidden){
-    irse($$('#marca > *'), 30).then(as => { marca.hidden = true; as.forEach(a => a.cancel()); });
-    setTimeout(() => barras('#000000', '#000000'), 420);
-    await cubrir();
-  }
+  if($('#acceso').hidden) return;
+  irse($$('#marca > *'), 20).then(as => { marca.hidden = true; as.forEach(a => a.cancel()); });
+  setTimeout(() => barras(MORADO, MORADO), dur * .55);
+  await mover('A', FORMA.lleno(), dur, [30, 0, 80]);
+}
+async function abrirFin(aviso){
+  await cubrirTodo(640);
   clearInterval(est.reloj);
   $('#acceso').hidden = true; vista = null; $$('input').forEach(i => i.value = '');
-  const av = lee('duet_aviso', sessionStorage); try{ sessionStorage.removeItem('duet_aviso'); }catch(e){}
-  $('#finPie').textContent = aviso || av || (usuario && usuario.email) || 'Sesión iniciada';
-  $('#fin').hidden = false; barras('#FFFFFF', '#131116');
-  entrar($$('#fin [data-in]'), 420, 80);
-  if(PIEZA.A.el.style.visibility === 'visible') await bajarNegro();      /* si ya había sesión se abre directo, sin negro */
-  app.classList.remove('claro');
+  $('#finAviso').textContent = aviso || ''; $('#salir').hidden = !aviso;
+  const tapado = PIEZA.A.el.style.visibility === 'visible';
+  fin.hidden = false; rodar(); barras('#FFFFFF', tapado ? MORADO : '#FFFFFF');
+  entrar($$('#fin [data-in]'), 300, 70);
+  if(!calma) carrete.animate([{ opacity:0, transform:'translateY(40px)' }, { opacity:1, transform:'none' }], { duration:760, delay:340, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards' });
+  if(tapado){ setTimeout(() => barras('#FFFFFF', '#FFFFFF'), 640); await bajarNegro(); }
 }
+/* A la app. VendoPlus lee la marca, baja los datos de la cuenta y abre (vpEntrarDesdeDuet en index.html); el color es el que
+   se ve mientras carga, para que no cambie de golpe */
+function alaApp(color){
+  try{ sessionStorage.setItem('duet_entrar', '1'); sessionStorage.setItem('duet_color', color); }catch(e){}
+  location.replace('../');
+}
+/* Iniciar sesión: sin la pantalla de los menús, directo a la app */
+async function entrarYa(){ if(!$('#acceso').hidden){ await cubrirTodo(520); alaApp(MORADO); } else alaApp('#FFFFFF'); }
 async function salirAlAcceso(n){
-  setTimeout(() => barras('#000000', '#000000'), 420);
+  setTimeout(() => barras(MORADO, MORADO), 420);
   poner('B', FORMA.fuera());
   await mover('B', FORMA.tapa(), 760, [0, 0, 110]);
   poner('A', FORMA.lleno()); quitar('B');
-  await abrirAcceso(n || 'login');
+  $('#fin').hidden = true; await abrirAcceso(n || 'login');
 }
 
 /* =================== CUENTAS =================== */
@@ -367,7 +397,7 @@ const ACCION = {
     const email = correoDe(f), password = $('#lPw').value;
     if(!password) throw propio('Escribe tu contraseña.');
     const d = await pide(sb.auth.signInWithPassword({ email, password }));
-    return () => abrirFin(d.user);
+    return entrarYa;
   },
   crear: f => async () => { await mandarCodigo(correoDe(f), 'crear'); return () => ir('codigo'); },
   olvide: f => async () => { await mandarCodigo(correoDe(f), 'olvide'); return () => ir('codigo'); },
@@ -380,14 +410,14 @@ const ACCION = {
     clearInterval(est.reloj);
     if(est.para === 'olvide') return () => ir('clave');
     /* Ese correo ya tenía cuenta: entra a la MISMA, no se crea otra. */
-    if(!(await faltaClave(d.user))) return () => abrirFin(d.user, 'Ya tenías cuenta: entraste a la misma');
+    if(!(await faltaClave(d.user))) return entrarYa;
     return () => ir('clave');
   },
   clave: () => async () => {
     const password = $('#kPw').value;
     if(password.length < 8) throw propio('Usa mínimo 8 caracteres.');
     const d = await pide(sb.auth.updateUser({ password, data:{ vendo_pw:true } }));
-    return () => abrirFin(d.user);
+    return est.para === 'olvide' ? entrarYa : () => abrirFin();      /* la pantalla de los menús solo sale al CREAR la cuenta */
   }
 };
 Object.keys(ACCION).forEach(n => formulario(n).addEventListener('submit', e => { e.preventDefault(); conBolitas($('.btn', e.target), ACCION[n](e.target)); }));
@@ -442,13 +472,7 @@ $('#otroCorreo').onclick = () => { if(!ocupado) ir(est.para === 'olvide' ? 'olvi
 const cerrar = () => limite(sb.auth.signOut({ scope:'local' }), 6000).catch(() => {});
 $('#cancelar').onclick = async () => { if(ocupado) return; ocupado = true; await cerrar(); ocupado = false; est.correo = ''; ir('login'); };
 $('#salir').onclick = async () => { if(ocupado) return; ocupado = true; try{ await cerrar(); est.correo = ''; await salirAlAcceso(); }finally{ ocupado = false; } };
-/* Comenzar: entra directo, sin bolitas ni animación (29 dic, lo pidió el usuario) */
-$('#finBtn').onclick = () => {
-  if(ocupado) return;
-  /* VendoPlus lee esta marca, baja los datos de la cuenta y abre (vpEntrarDesdeDuet en index.html) */
-  try{ sessionStorage.setItem('duet_entrar', '1'); }catch(e){}
-  location.replace('../');
-};
+$('#finBtn').onclick = () => { if(!ocupado) alaApp('#FFFFFF'); };
 
 /* =================== ARRANQUE =================== */
 async function quienEs(){
@@ -642,7 +666,7 @@ if(PRUEBA){
     const n = [Math.round(visto()), Math.round(vv ? vv.offsetTop : 0), Math.round(scrollY), Math.round(app.getBoundingClientRect().top), Math.round(corrido), (casilla() || {}).id || '-', document.hasFocus() ? 'si' : 'NO'].join(' ');
     if(n !== antes){ antes = n; filas.push(((performance.now() - t0) / 1000).toFixed(2) + ' ' + n); if(filas.length > 14) filas.shift(); }
     d.style.top = (vv ? vv.offsetTop : 0) + 'px';
-    d.textContent = 'v18 ' + innerWidth + 'x' + innerHeight + ' H' + Math.round(H) + ' tapa' + FLOTA + ' max' + Math.round(altoVisto) +
+    d.textContent = 'v19 ' + innerWidth + 'x' + innerHeight + ' H' + Math.round(H) + ' tapa' + FLOTA + ' max' + Math.round(altoVisto) +
       '\nseg visto pan scroll app corrido casilla activa\n' + filas.join('\n');
     requestAnimationFrame(mira);
   };
@@ -660,21 +684,26 @@ addEventListener('resize', () => {
     ancho = innerWidth; medir(); ajustar(); armaManto();
     if(w === W && h === H) return;                             /* no cambió nada: lo negro no se toca */
     if(!$('#acceso').hidden && !ocupado) poner('A', FORMA.curva());
-    else if(!hola.hidden) rondar();
+    else if(!hola.hidden) rondar(); else if(!fin.hidden) rodar();
   }, 140);
 });
 (async () => {
   ancho = innerWidth; medir(); armaManto(); conTeclado(); barras('#FFFFFF', '#FFFFFF');      /* conTeclado: aprende el alto sin teclado */
   /* VendoPlus perdió la sesión de este negocio: se pide otra vez la contraseña, con el correo ya puesto */
   const aviso = lee('duet_aviso', sessionStorage);
+  const red = /[?&]code=/.test(location.search);
   const nuevo = !aviso && !lee(LLAVE_SES) && !/[?&#](code|error)=/.test(location.search + location.hash);
   const letras = Promise.race([Promise.all([document.fonts.load('700 22px Figtree'), document.fonts.load('500 27px Jakarta')]).catch(() => {}), espera(1500)]);
   if(nuevo){ await letras; return abrirHola(); }
   let [{ u, falta, error }] = await Promise.all([quienEs(), letras]);
-  if(aviso && !u){ try{ sessionStorage.removeItem('duet_aviso'); }catch(e){} { error = error || aviso; est.correo = limpio(lee('vp_ultimo_correo')); } }
-  if(u && falta){ est.correo = u.email || ''; est.para = 'crear'; poner('A', FORMA.arriba()); return abrirAcceso('clave', '', true); }
-  if(u) return abrirFin(u);
-  if(error) return irAlAcceso(error);
+  if(aviso) try{ sessionStorage.removeItem('duet_aviso'); }catch(e){}
+  if(u && falta){ est.correo = u.email || ''; est.para = 'crear'; return irAlAcceso('clave'); }
+  /* No se pudo abrir la app (sin internet): se queda aquí para volver a intentar, sin dar vueltas solo */
+  if(u && aviso) return abrirFin(aviso);
+  /* Con Google / Facebook: si la cuenta se acaba de crear, primero la pantalla de los menús */
+  if(u) return red && Date.now() - Date.parse(u.created_at) < 180000 ? abrirFin() : entrarYa();
+  if(aviso) est.correo = limpio(lee('vp_ultimo_correo'));
+  if(error || aviso) return irAlAcceso('login', error || aviso);
   abrirHola();
 })();
 })();

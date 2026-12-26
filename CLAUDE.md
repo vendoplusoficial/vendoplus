@@ -3,6 +3,12 @@
 - **Bienvenida nueva en `duet/`** (`#hola`, copia de la app Shop): blanca, 9 comidas que giran despacio alrededor de la frase (`rondar`, solo transform),
   botón morado `#5433EB` "Empezar" y términos. Reemplaza el DUET negro del principio. "Empezar" → lo negro baja DESDE ARRIBA y entra el acceso de siempre (sin tocar).
   Solo sale sin sesión; si la sesión ya existe o regresa de Google con error, no sale.
+- **La app se llama "Shop UI"** (antes Duet UI). Por dentro todo sigue con `duet` / `du-` y la carpeta `duet/`. Morado `#5433EB` en lugar del negro en todo el acceso.
+- **Orden**: bienvenida → el morado crece desde el botón "Empezar" (`#gota`), se recoge y queda su curva → **Crear cuenta** (no iniciar sesión) → código → contraseña →
+  **pantalla blanca de tarjetas** (`#fin`, `#carrete`, `rodar`: columnas que pasan como en una rueda) → "Continuar" → la app. Esa pantalla SOLO sale al crear cuenta;
+  iniciar sesión, recuperar contraseña o un correo que ya existía entran directo (`entrarYa`). Con Google cuenta como nueva si se creó hace menos de 3 min.
+- **Las tarjetas de `#carrete` van EN BLANCO**: se hicieron menús de muestra y el usuario pidió quitarlos; los manda él. No inventes menús.
+- `sessionStorage duet_color` = color que se ve mientras carga la app (`--dc` en `#duCarga`), para que no brinque de morado o blanco a negro.
 - **Las comidas son 3D REALISTAS** (el usuario rechazó fotos reales y 3D tipo emoji). Hechas en Blender: `marca/comida-3d/` (`pip install bpy`,
   `PX=720 MU=56 python uno.py taco`), en `duet/comida/`. Si hacen falta más, háganse igual, con la misma luz.
 

@@ -36,7 +36,7 @@ if(window.VP_DUET_APP !== false && !/^#\w+\//.test(location.hash) && matchMedia(
   document.documentElement.classList.add('duet-cel', 'du-carga');
   setTimeout(function(){ document.documentElement.classList.remove('du-carga'); }, 12000);
   /* Viene de "Comenzar": sin animación. Las bolitas solo salen si la cuenta tarda más de 2.5 s, para que no parezca trabada */
-  try{ if(sessionStorage.getItem('duet_entrar') === '1'){ document.documentElement.classList.add('du-directo'); setTimeout(function(){ document.documentElement.classList.remove('du-directo'); }, 2500); } }catch(e){}
+  try{ if(sessionStorage.getItem('duet_entrar') === '1'){ document.documentElement.classList.add('du-directo'); var dc = sessionStorage.getItem('duet_color'); if(/^#[0-9A-F]{6}$/.test(dc || '')){ document.documentElement.style.setProperty('--dc', dc); if(dc === '#FFFFFF') document.documentElement.style.setProperty('--db', '#5433EB'); } setTimeout(function(){ document.documentElement.classList.remove('du-directo'); }, 2500); } }catch(e){}
 }
 </script>
 <script id="vp-ios-scroll-pre">
@@ -83,15 +83,15 @@ setTimeout(function(){ document.documentElement.classList.remove('vp-cargando');
 html.vp-cargando body > :not(#splash):not(#vpGira):not(#duCarga):not(#duAbajo){ visibility:hidden !important; }
 html.vp-cargando, html.vp-cargando body{ background:#FFFFFF; }
 html.duet-cel #splash{ display:none !important; }
-html.du-carga, html.du-carga body{ background:#000 !important; }
+html.du-carga, html.du-carga body{ background:var(--dc, #000) !important; }
 /* …y lo de atrás ni se dibuja: en iPhone se alcanzaba a ver debajo de la dirección */
 /* Mientras salen las bolitas, negro hasta la orilla de abajo (dirección de Safari); luego regresa al color de la sección (duPiso) */
-html.du-carga #duAbajo{ position:fixed; left:0; right:0; bottom:0; height:12px; background:#000 !important; z-index:2147483002 !important; pointer-events:none; }
+html.du-carga #duAbajo{ position:fixed; left:0; right:0; bottom:0; height:12px; background:var(--dc, #000) !important; z-index:2147483002 !important; pointer-events:none; }
 html.du-carga body > :not(#duCarga):not(#duAbajo):not(#vpGira), html.du-carga body > :not(#duCarga):not(#duAbajo):not(#vpGira) *{ visibility:hidden !important; }
 #duCarga{ display:none; }
-html.du-carga #duCarga{ display:block; position:fixed; inset:-300px 0; z-index:2147483000; background:#000; touch-action:none; }
+html.du-carga #duCarga{ display:block; position:fixed; inset:-300px 0; z-index:2147483000; background:var(--dc, #000); touch-action:none; }
 /* Las bolitas de aquí van solo con transform: se mueven aunque el celular esté ocupado abriendo la app */
-#duCarga i{ position:absolute; left:50%; top:50%; border-radius:50%; background:#F1F0EC; }
+#duCarga i{ position:absolute; left:50%; top:50%; border-radius:50%; background:var(--db, #F1F0EC); }
 #duCarga i:first-child{ width:21px; height:21px; margin:-10.5px; animation:duCrece .54s linear infinite; }
 #duCarga i:last-child{ width:13px; height:13px; margin:-6.5px; animation:duVa .54s cubic-bezier(.37,0,.63,1) infinite alternate; }
 html.du-directo #duCarga i{ display:none; }
@@ -32721,7 +32721,7 @@ async function vpEntrarDesdeDuet(){
   try{ await Cloud.afterLogin(false); }
   catch(e){
     if(!e || e.message !== 'duet-sin-red') throw e;
-    try{ sessionStorage.setItem('duet_aviso', 'Sin conexión. Toca Comenzar otra vez'); }catch(x){}
+    try{ sessionStorage.setItem('duet_aviso', 'Sin conexión. Toca Continuar otra vez.'); }catch(x){}
     location.replace('duet/');
     return new Promise(() => {});                             /* la página ya se está yendo */
   }
@@ -32799,7 +32799,7 @@ bootApp = async function(){
       /* No se pudo: de regreso a Duet con el aviso, nunca a la pantalla de antes */
       console.error('[duet]', e); window.__vpSinDuet = false;
       if(vpDuetToca()){
-        try{ sessionStorage.setItem('duet_aviso', 'No se pudo abrir. Toca Comenzar otra vez'); }catch(x){}
+        try{ sessionStorage.setItem('duet_aviso', 'No se pudo abrir. Toca Continuar otra vez.'); }catch(x){}
         location.replace('duet/'); return new Promise(() => {});
       }
     }
@@ -37680,7 +37680,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=20"></script>
+<script src="vendo-duet.js?v=21"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */
