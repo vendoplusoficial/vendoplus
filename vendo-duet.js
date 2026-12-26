@@ -1132,18 +1132,19 @@ const DU_PF_IC = {
   new MutationObserver(() => { if(duPf && duPf.foto !== productFormImage) duPfToco(); }).observe(duPfE('pfPhotoBox'), { childList:true });      /* ya se leyó la foto elegida */
   duPfPinta(); duPfEntra(sh.parentNode, y, sola);
 }; }
-/* Entra subiendo desde abajo, encima de Productos, y al cerrar baja. Mientras se mueve va flotando (html.du-pf-va); al llegar, la página ya es el formulario */
+/* Entra de lado, desde la derecha, como Cuenta, y al cerrar se va a la derecha (subiendo desde abajo se veía gris atrás y no le gustó al usuario): blanca y SIN sombra. Mientras se mueve va flotando (html.du-pf-va); al llegar, la página ya es el formulario */
 function duPfEntra(ov, y, sola){
   const h = document.documentElement, fin = () => { if(!h.classList.contains('du-pf-va') || !ov.isConnected) return; h.classList.remove('du-pf-va'); ov.style.top = ''; window.scrollTo(0, 0); };
   if(!sola || duCalma()) return window.scrollTo(0, 0);
   h.classList.add('du-pf-va'); if(h.classList.contains('du-hondo')) ov.style.top = y / (ov.currentCSSZoom || 1) + 'px';
-  ov.animate([{ transform:'translateY(100%)' }, { transform:'translateY(0)' }], { duration:360, easing:'cubic-bezier(.32,.72,0,1)' }).onfinish = fin; setTimeout(fin, 520);
+  /* Se mueve la hoja DENTRO de su caja, que la recorta: si se saliera de la pantalla, el celular haría la página más ancha */
+  ov.querySelector('.du-pf').animate([{ transform:'translateX(100%)' }, { transform:'translateX(0)' }], { duration:420, easing:'cubic-bezier(.32,.72,0,1)' }).onfinish = fin; setTimeout(fin, 580);
 }
 function duPfBaja(sh, sy, y){
   const hondo = document.documentElement.classList.contains('du-hondo'), g = document.createElement('div'); g.className = 'du-pf-gh'; g.inert = true;
   if(hondo) g.style.cssText = `position:absolute;top:${y}px;height:${innerHeight + 240}px`;
-  sh.style.setProperty('margin-top', -sy + 'px', 'important'); g.appendChild(sh); document.body.appendChild(g);
-  const fin = () => g.remove(); g.animate([{ transform:'translateY(0)' }, { transform:'translateY(100%)' }], { duration:280, easing:'cubic-bezier(.4,0,.7,.2)', fill:'forwards' }).onfinish = fin; setTimeout(fin, 420);
+  sh.style.setProperty('margin-top', -sy + 'px', 'important'); g.appendChild(sh); sh.querySelector('.du-pf-top').style.top = sy + 'px'; document.body.appendChild(g);
+  const fin = () => g.remove(); sh.animate([{ transform:'translateX(0)' }, { transform:'translateX(100%)' }], { duration:380, easing:'cubic-bezier(.32,.72,0,1)', fill:'forwards' }).onfinish = fin; setTimeout(fin, 520);
 }
 function duPfCantidad(v){ const on = v !== ''; duPfE('pfStockOn').checked = on; duPfE('pfStock').value = on ? Math.max(0, Number(v) || 0) : ''; duPfToco(); }
 /* Vacío = "Sin límite" (no se lleva la cuenta). Bajar de 0 lo regresa a "Sin límite" */

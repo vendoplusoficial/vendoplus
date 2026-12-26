@@ -7,7 +7,7 @@
 - **Cerrar sesión y Eliminar cuenta** enseñan la pantalla blanca con bolitas mínimo 1.5 s (`duEspera`). También al ENTRAR y al SALIR de la pantalla Eliminar cuenta (`duBorraSale`), que es una página normal (`.du-bo-h`), no fija.
   Las hojas (`duHoja`) en iPhone van `absolute` dentro de lo oscuro: si algo fijo toca la orilla de abajo, aunque sea al ir subiendo, Safari la deja blanca. **La ruedita de Tienda digital sale SOLO con la tienda activa** (manda sobre lo de abajo).
 - **Fluidez en lo que se desliza** (Cuenta, lo de adentro y el producto; lo pidió el usuario, usa ahorro de batería): encabezado `fixed`, SIN `backdrop-filter` ni `sticky`, solo degradado. `duMide` vuelve a medir al cambiar de sección. No cambies clases del body al deslizar.
-- **Animaciones que SÍ van** (las pidió): menús del + y los 3 puntitos crecen desde su botón (`duMenuSale`), Venta rápida y el producto suben desde abajo, y el producto baja al cerrar (`duPfEntra`, `duPfBaja`).
+- **Animaciones que SÍ van** (las pidió): menús del + y los 3 puntitos crecen desde su botón (`duMenuSale`), Venta rápida sube desde abajo, y agregar / editar producto entra y sale DE LADO como Cuenta, blanco y sin sombra (`duPfEntra`, `duPfBaja`; subiendo se veía gris atrás y no le gustó).
 - **Los 4 pasos**: productos, **Información de tu tienda** (`openBusinessForm`: logo, nombre, giro, dirección), diseño, dominio.
 
 ## SHOP UI · INICIO COMO LA APP SHOP (26 dic 2026, lo pidió el usuario con captura; celular; lo último, manda sobre lo de abajo)
