@@ -3,7 +3,7 @@
 - **Los BOTONES tampoco van grises** (Eliminar / Cancelar, flechitas, filtros…): blancos con filito finito (`inset 0 0 0 1px rgba(20,16,40,.1)`).
 - **Las pantallas que suben (Precio, Descripción, Categoría, Nueva categoría) no oscurecen lo de atrás.** Solo los avisos y cuadros chicos (Estado del producto, Sucursales, Cerrar sesión) llevan lo de atrás oscurecido.
 - **Dejar presionado** un producto o una categoría (pastillas, títulos y la pantalla Categoría) saca "Eliminar" (`duBorraProd`, `duBorraCat`, `duAlerta`); tocar normal sigue igual.
-- **Categoría y Nueva categoría** del producto = pantalla completa (`duPfCategoria`, `duPfCatNueva`); la nueva se abre encima, con el teclado y sin deslizarse. Cancelar y Guardar aparecen y se van con animación (`m.toco`).
+- **Categoría y Nueva categoría** del producto = pantalla completa (`duPfCategoria`, `duCatForm`); **Categorías** (3 puntitos de Productos, `duCats`) lleva la misma pantalla: tocar = nombre, presionar = eliminar, rayitas = orden. La vieja (`openCategoryManager`) queda solo en PC; la nueva se abre encima, con el teclado y sin deslizarse. Cancelar y Guardar aparecen y se van con animación (`m.toco`).
 
 ## SHOP UI · 3 RAYITAS COMO SHOPIFY (26 dic 2026, lo pidió el usuario con captura; celular; lo último)
 - **3 rayitas** (`renderMas`, `.du-mz`) = menú a pantalla completa como el de Shopify pero BLANCO: Inicio, Pedidos, Productos, Clientes, Descuentos (promociones), Finanzas (Stripe), Informes y estadísticas y

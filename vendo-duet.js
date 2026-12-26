@@ -1526,18 +1526,63 @@ function duPfCategoria(){
     b.dataset.cat = ops[i].value; b.onclick = () => elige(ops[i].value);
     b._borrada = () => { const limpio = !duPf.toco; if(s.value === ops[i].value) s.value = ''; ops[i].remove(); if(limpio) duPf.firma = duPfFirma(); duPfToco(); duSeVa([b], () => b.remove()); render(); };
   });
-  m.querySelector('.mas').onclick = () => duPfCatNueva(s, elige);
+  m.querySelector('.mas').onclick = () => duCatForm(null, (id, n, nueva) => { if(nueva) s.add(new Option(n, id)); elige(id); });
 }
-/* Nueva categoría: se abre encima, con el teclado listo; no se desliza */
-function duPfCatNueva(s, elige){
-  const m = duHoja('Nueva categoría', '<div class="du-hj-l"><label class="du-cp"><span>Nombre de la categoría</span><div><input type="text" maxlength="40" autocomplete="off" enterkeyhint="done"></div></label></div>', () => {
+/* ---------- Categorías (3 puntitos de Productos y 3 rayitas): pantalla completa como la del producto (lo pidió el usuario) ----------
+   Tocar una cambia su nombre, dejarla presionada la elimina y de las rayitas de la derecha se arrastra para cambiar el orden. */
+function duCats(){
+  if(!requirePerm('gestionarProductos', 'No tienes permiso para administrar productos')) return;
+  const m = duHoja('Categorías', '<div class="du-hj-l"><div class="du-hj-m"></div></div>', () => {}); if(!m) return;
+  const caja = m.querySelector('.du-hj-m'), lista = m.querySelector('.du-hj-l');
+  const pinta = () => {
+    const l = DB.getCategories(), ps = DB.getProducts(), n = id => ps.filter(p => p.category === id).length, cuantos = x => x ? `${x} producto${x === 1 ? '' : 's'}` : 'Sin productos';
+    caja.innerHTML = `<button type="button" class="du-hj-o mas">${DU_PF_IC.mas}<span><b>Agregar categoría</b></span>${DU_PF_IC.fl}</button>${l.map(c => `<div class="du-ct" data-id="${escapeHtml(c.id)}"><button type="button" class="du-hj-o" data-cat="${escapeHtml(c.id)}"><span><b>${escapeHtml(c.name)}</b><small>${cuantos(n(c.id))}</small></span></button>${l.length > 1 ? `<button type="button" class="du-ct-g" aria-label="Arrastrar ${escapeHtml(c.name)} para cambiar el orden">${duTr('<path d="M5 9h14M5 15h14"/>')}</button>` : ''}</div>`).join('')}`;
+    caja.querySelector('.mas').onclick = () => duCatForm(null, listo);
+    caja.querySelectorAll('.du-ct').forEach(f => {
+      const b = f.firstElementChild, g = f.querySelector('.du-ct-g'); b.onclick = () => { const c = DB.getCategories().find(x => x.id === f.dataset.id); if(c) duCatForm(c, listo); }; b._borrada = () => { duSeVa([f], pinta); render(); }; if(g) g.onpointerdown = e => duCtArrastra(e, f, lista);
+    });
+  };
+  const listo = () => { pinta(); render(); };
+  pinta();
+}
+/* Cambiar el orden: la que se arrastra va pegada al dedo y las demás le hacen lugar */
+function duCtArrastra(e, f, lista){
+  if(e.pointerType === 'mouse' && e.button) return; e.preventDefault();
+  const g = e.currentTarget, filas = [...f.parentNode.querySelectorAll('.du-ct')], de = filas.indexOf(f), alto = f.offsetHeight, y0 = e.clientY, s0 = lista.scrollTop, ease = 'cubic-bezier(.32,.72,0,1)'; let a = de, y = y0, raf = 0, ya = false;
+  try{ g.setPointerCapture(e.pointerId); }catch(_){} f.classList.add('va'); try{ navigator.vibrate && navigator.vibrate(8); }catch(_){}
+  const va = (x, k) => { const v = duCorrido(x); x.getAnimations().forEach(n => n.cancel()); x.style.transform = k ? `translateY(${k}px)` : ''; if(!duCalma()) x.animate([{ transform:`translateY(${v}px)` }, { transform:`translateY(${k}px)` }], { duration:200, easing:ease }); };
+  const mueve = () => {
+    const d = Math.max(-de * alto - 12, Math.min((filas.length - 1 - de) * alto + 12, y - y0 + lista.scrollTop - s0)), n = Math.max(0, Math.min(filas.length - 1, Math.round(de + d / alto)));
+    f.style.transform = `translateY(${d}px)`; if(n === a) return; a = n;
+    filas.forEach((x, i) => { if(x === f) return; const k = i > de && i <= a ? -alto : i < de && i >= a ? alto : 0; if((x._k || 0) !== k){ x._k = k; va(x, k); } });
+  };
+  /* En las orillas la lista se desliza sola */
+  const orilla = () => { if(ya) return; const r = lista.getBoundingClientRect(), fin = Math.min(r.bottom, innerHeight) - 90, v = y < r.top + 110 ? -7 : y > fin ? 7 : 0; if(v){ const s = lista.scrollTop; lista.scrollTop += v; if(lista.scrollTop !== s) mueve(); } raf = requestAnimationFrame(orilla); };
+  const pm = x => { if(x.pointerId !== e.pointerId) return; y = x.clientY; mueve(); };
+  const fin = x => {
+    if(ya || x && x.pointerId !== e.pointerId) return; ya = true; cancelAnimationFrame(raf); ['pointermove', 'pointerup', 'pointercancel'].forEach(k => g.removeEventListener(k, k === 'pointermove' ? pm : fin));
+    va(f, (a - de) * alto);
+    setTimeout(() => {
+      filas.forEach(q => { q.getAnimations().forEach(n => n.cancel()); q.style.transform = ''; q._k = 0; }); f.classList.remove('va'); if(a === de) return;
+      const o = filas.filter(q => q !== f); o.splice(a, 0, f); o.forEach(q => f.parentNode.appendChild(q)); const ids = o.map(q => q.dataset.id), l = DB.getCategories(); DB.saveCategories(ids.map(id => l.find(c => c.id === id)).filter(Boolean).concat(l.filter(c => !ids.includes(c.id)))); render();
+    }, duCalma() ? 0 : 210);
+  };
+  g.addEventListener('pointermove', pm); g.addEventListener('pointerup', fin); g.addEventListener('pointercancel', fin); raf = requestAnimationFrame(orilla);
+}
+{ const antes = openCategoryManager; window.openCategoryManager = openCategoryManager = function(){ return vpCasa() === 'inicio' ? duCats() : antes.apply(this, arguments); }; }
+/* Nueva categoría / Editar categoría: se abre encima, con el teclado listo; no se desliza. c = la que se edita; listo(id, nombre, nueva) */
+function duCatForm(c, listo){
+  const m = duHoja(c ? 'Editar categoría' : 'Nueva categoría', `<div class="du-hj-l"><label class="du-cp"><span>Nombre de la categoría</span><div><input type="text" maxlength="40" autocomplete="off" enterkeyhint="done" value="${c ? escapeHtml(c.name) : ''}"></div></label></div>`, () => {
     const n = i.value.trim(); if(!n) return false;
-    const l = DB.getCategories(), ya = l.find(c => c.name.trim().toLowerCase() === n.toLowerCase()); if(ya){ elige(ya.id); return; }
-    const c = { id:'cat' + Date.now(), name:n, emoji:'', color:'#EFDDB8' }; l.push(c); DB.saveCategories(l); s.add(new Option(n, c.id)); elige(c.id);
+    const l = DB.getCategories(), ya = l.find(x => x.name.trim().toLowerCase() === n.toLowerCase() && (!c || x.id !== c.id));
+    if(ya && c){ toast('Ya tienes una categoría con ese nombre'); return false; }
+    if(ya){ listo(ya.id, ya.name, false); return; }
+    if(c){ const x = l.find(y => y.id === c.id); if(x) x.name = n; DB.saveCategories(l); listo(c.id, n, false); return; }
+    const x = { id:'cat' + Date.now(), name:n, emoji:'', color:'#EFDDB8' }; l.push(x); DB.saveCategories(l); rememberProductCategory(x.id); listo(x.id, n, true);
   }, true); if(!m) return;
-  const i = m.querySelector('input'); m.fija = true; m.estado = () => i.value.trim(); m.estado0 = ''; i.oninput = () => m.toco();
+  const i = m.querySelector('input'); m.fija = true; m.estado = () => i.value.trim() || (c ? c.name : ''); m.estado0 = m.estado(); i.oninput = () => m.toco();
   i.onkeydown = e => { if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); if(i.value.trim()) m.querySelector('header .ok').click(); } };
-  m.enfoca = () => i.focus({ preventScroll:true });
+  m.enfoca = () => { const yo = document.activeElement === i; i.focus({ preventScroll:true }); if(!yo) i.setSelectionRange(i.value.length, i.value.length); };
   m.addEventListener('touchend', e => { if(document.activeElement === i || e.target.closest('button, .du-cp') || !e.target.closest('.du-hj-l')) return; e.preventDefault(); m.enfoca(); });
   if(!document.documentElement.classList.contains('du-hondo') || duCalma()) return m.enfoca();
   duPuente(i, m, window.pageYOffset + 110, m.enfoca);
