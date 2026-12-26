@@ -5893,7 +5893,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=24">
+<link rel="stylesheet" href="vendo-duet.css?v=25">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -36591,15 +36591,16 @@ printTicket = function(venta){
     if(!ios || natv || navigator.standalone) return;
     var de = document.documentElement, mq = window.matchMedia('(max-width:699px)');
     /* en el acceso (vp-ob-foto) la página es un documento normal: ahí window se desliza como siempre */
-    function on(){ return de.classList.contains('vp-ios-scroll') && !de.classList.contains('vp-ob-foto') && !de.classList.contains('du-hondo'); }
+    function on(){ return de.classList.contains('vp-ios-scroll') && !de.classList.contains('vp-ob-foto'); }
     function sync(){
       var b = document.body; if(!b) return;
-      var quiero = mq.matches && !b.classList.contains('dm-mode');
+      var quiero = mq.matches && !b.classList.contains('dm-mode') && !de.classList.contains('du-hondo');      /* du-hondo: Shop UI en iPhone, vendo-duet.js */
       if(quiero === on()) return;
       var y = quiero ? (window.pageYOffset || de.scrollTop || 0) : b.scrollTop;
       de.classList.toggle('vp-ios-scroll', quiero);
       if(quiero){ b.scrollTop = y; } else { b.scrollTop = 0; oTo.call(window, 0, y); }
     }
+    window.vpIosSync = sync;
     var oTo = window.scrollTo, oBy = window.scrollBy;
     window.scrollTo = function(a, b){
       if(!on()) return oTo.apply(window, arguments);
@@ -37683,7 +37684,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=26"></script>
+<script src="vendo-duet.js?v=27"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */

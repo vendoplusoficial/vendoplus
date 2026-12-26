@@ -128,7 +128,7 @@ function duMide(){
 setTimeout(duMide, 1800);
 document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(duMide, 600); });
 /* iPhone: en Inicio la página mide más que la pantalla para que el color llegue detrás de la dirección (html.du-hondo); si se mueve, regresa */
-window.addEventListener('scroll', () => { if(document.documentElement.classList.contains('du-hondo') && window.pageYOffset > 0) window.scrollTo(0, 0); }, { passive:true });
+window.addEventListener('scroll', () => { const c = document.documentElement.classList; if(c.contains('du-hondo') && c.contains('du-ini') && window.pageYOffset > 0) window.scrollTo(0, 0); }, { passive:true });
 function duCampana(e){
   vpNotifToggle(e);
   const z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1;
@@ -431,7 +431,8 @@ function duBarra(){
     const h = document.documentElement, si = app && currentView === 'inicio';
     try{
       h.classList.toggle('du-ini', si);
-      h.classList.toggle('du-hondo', si && h.classList.contains('vp-ios-scroll'));
+      /* iPhone: en todas las secciones la página es un documento normal, para que se vea detrás de la dirección */
+      if(h.classList.contains('du-hondo') !== (app && h.classList.contains('vp-ios-safari'))){ h.classList.toggle('du-hondo'); if(window.vpIosSync) vpIosSync(); }
       if(si){ const d = document.querySelector('.du'); duDesliza(d); d._pinta(); }
       const orilla = !app ? '' : si ? '#FFFFFF' : '#F3F3F3';
       if(negro !== orilla){

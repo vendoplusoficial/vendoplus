@@ -5,6 +5,8 @@
 - **Se desliza JUSTO como el video de Shop que mandó el usuario**: una sección a la vez (deslizamiento PROPIO del celular con `scroll-snap`, para que vaya fluido con ahorro de batería; nunca con touchmove de JavaScript; `duMide` pone `html.du-lento` y quita el vidrio en celulares lentos), tarjeta completa con sus 4 esquinas entre
   el encabezado y la barra; la siguiente SOLO se asoma detrás de la barra y se difumina a blanco; la que se va se desvanece bajo el encabezado de vidrio. En iPhone la que sigue y su
   difuminado llegan detrás de la dirección (`html.du-hondo`: la página mide `--hondo` más).
+- **iPhone: la página se ve detrás de la dirección en TODAS las secciones** (capturas del usuario, como shop.com): `html.du-hondo` quita `vp-ios-scroll` (`vpIosSync`) y la página se desliza como documento normal.
+  **Nada `fixed` / `sticky` puede tocar los últimos 10px de abajo** (ni transparente): Safari 26 taparía esa zona con un color liso. Por eso la barra flota con `bottom` y su alto exacto. Manda sobre "se desliza el BODY" de abajo.
 - **3 puntitos = SOLO guardar y compartir la sección** (`duPuntos`; link `?seccion=id`). Lo guardado va en `mesa_du_guardado` (de cada cuenta).
 - **Barra** (`#vpCelNav`, cristal): Inicio, Tienda, Productos, **3 rayitas** (`renderMas`: Estadísticas, Historial, Stripe, Perfil) y a la derecha, en su círculo, **Sucursales** (pin con tiendita).
 - **Sucursales** (`renderSucursales`) solo enseña la tienda principal: falta que el usuario diga cómo funcionan las demás. No lo inventes.

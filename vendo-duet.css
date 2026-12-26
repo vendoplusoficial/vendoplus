@@ -16,7 +16,9 @@
   html.du-ini body{ overflow:hidden !important; }
   /* iPhone: el color de la sección llega hasta abajo, detrás de la dirección. Safari solo pinta ahí si la página es un documento normal que mide más */
   html.du-app.du-ini.du-hondo, html.du-app.du-ini.du-hondo body{ overflow:visible !important; height:auto !important; min-height:0 !important; scrollbar-width:none; }
-  html.du-app.du-ini.du-hondo{ background:#fff; } html.du-hondo #duAbajo{ display:none; }
+  html.du-app.du-ini.du-hondo{ background:#fff; }
+  /* NADA fijo puede tocar la orilla de abajo: si algo la toca (aunque sea transparente), Safari 26 tapa la zona de la dirección con un color liso */
+  html.du-hondo #duAbajo{ display:none; } html.du-hondo .vp-celnav{ bottom:calc(env(safe-area-inset-bottom) + 18px); height:60px; }
   html.du-hondo .du{ --hondo:calc(max(100lvh - 100svh, 90px) + env(safe-area-inset-bottom) + 60px); }
   html.du-ini .vp-celnav, html.du-ini .vp-celnav *{ touch-action:none; }
   html.du-ini .topbar{ display:none !important; }
