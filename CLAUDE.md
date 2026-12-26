@@ -1,5 +1,6 @@
 ## REGLA FIJA: NADA DE FONDOS GRISES (26 dic 2026, lo pidió el usuario y NO quiere repetirlo; celular; manda sobre todo lo de abajo)
 - **Todas las secciones, subsecciones, hojas y cuadros que se abren van sobre BLANCO PURO `#FFFFFF`** (también detrás de la hora y abajo). Nada de `#FCFCFC`, `#F3F3F3`, gris clarito ni gris café de fondo. Las tarjetas se distinguen con su filito, no con fondo gris.
+- **Los BOTONES tampoco van grises** (Eliminar / Cancelar, flechitas, filtros…): blancos con filito finito (`inset 0 0 0 1px rgba(20,16,40,.1)`).
 - **Las pantallas que suben (Precio, Descripción, Categoría, Nueva categoría) no oscurecen lo de atrás.** Solo los avisos y cuadros chicos (Estado del producto, Sucursales, Cerrar sesión) llevan lo de atrás oscurecido.
 - **Dejar presionado** un producto o una categoría (pastillas, títulos y la pantalla Categoría) saca "Eliminar" (`duBorraProd`, `duBorraCat`, `duAlerta`); tocar normal sigue igual.
 - **Categoría y Nueva categoría** del producto = pantalla completa (`duPfCategoria`, `duPfCatNueva`); la nueva se abre encima, con el teclado y sin deslizarse. Cancelar y Guardar aparecen y se van con animación (`m.toco`).

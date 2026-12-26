@@ -1309,7 +1309,8 @@ function duHoja(titulo, html, alta, encima){
   document.body.appendChild(m);
   const c = m.firstElementChild;
   /* Blanco detrás de la orilla de arriba: por el huequito y las esquinas se asomaba cortado lo del producto ("Multimedia") */
-  let tapa = null; if(alta){ tapa = document.createElement('i'); tapa.className = 'du-hj-w'; if(hondo) tapa.style.top = yIni + 'px'; m.insertBefore(tapa, c); if(!calma) tapa.animate([{ opacity:0 }, { opacity:0, offset:.6 }, { opacity:1 }], { duration:340 }); }
+  let tapa = null; if(alta){ tapa = document.createElement('i'); tapa.className = 'du-hj-w'; if(hondo) tapa.style.top = yIni - 160 + 'px';      /* más arriba: Safari enseña lo de la página detrás de la hora */
+    m.insertBefore(tapa, c); if(!calma) tapa.animate([{ opacity:0 }, { opacity:0, offset:.6 }, { opacity:1 }], { duration:340 }); }
 
   const abajo = calma ? { opacity:0 } : { transform:`translateY(calc(100% + ${hondo ? 260 : 20}px))` }, bien = calma ? { opacity:1 } : { transform:'translateY(0)' };
   if(!alta) m.animate([{ backgroundColor:'rgba(0,0,0,0)' }, { backgroundColor:'rgba(0,0,0,.2)' }], { duration:240 }); c.animate([abajo, bien], { duration:340, easing:'cubic-bezier(.32,.72,0,1)' });
