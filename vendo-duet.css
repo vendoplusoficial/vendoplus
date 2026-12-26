@@ -299,16 +299,18 @@ html.du-vt.du-sale::view-transition-old(root){ z-index:1; animation-name:duVtSal
 /* ---------- Productos, como los de Shopify (captura del usuario, 26 dic 2026) ---------- */
 @media (max-width:699px){
   html.du-app body[data-section="products"] :is(.app, #duOrilla){ background:#fff !important; }
-  html.du-app body[data-section="products"] .app > .topbar{ background:linear-gradient(#fff 78%, rgba(255,255,255,0)) !important; }
   html.du-app body[data-section="products"] .topbar .vp-topname{ display:block; line-height:46px; max-width:52vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .du-pr-ac{ display:flex; padding:0 4px; border-radius:999px; background:#fff; box-shadow:0 4px 22px rgba(20,16,40,.10); } .du-pr-ac button{ display:grid; place-items:center; width:48px; height:46px; padding:0; border:0; background:none; color:#0B0B0C; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .14s; } .du-pr-ac button:active{ transform:scale(.9); } .du-pr-ac svg{ width:24px; height:24px; }
   .du-prs{ zoom:calc(1 / var(--z, 1)); font-family:Figtree, system-ui, sans-serif; color:#0B0B0C; } .du-prs button{ font:inherit; color:inherit; border:0; padding:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
   .du-prs .du-pr-nuevo{ min-height:52px; margin-top:18px; padding:0 30px; border-radius:999px; background:#5433EB; color:#fff; font-size:16.5px; font-weight:600; } .du-prs .ill-mas-c{ fill:#5433EB !important; }
   .du-pr-busca{ display:flex; align-items:center; height:50px; padding:0 14px; border-radius:999px; background:#fff; box-shadow:0 4px 22px rgba(20,16,40,.09); color:var(--du-g); } .du-pr-busca svg{ display:block; width:22px; height:22px; }
   .du-prs .du-pr-busca input{ flex:1; min-width:0; height:50px; margin:0; padding:0 8px !important; border:0 !important; outline:0; background:none !important; box-shadow:none !important; font:400 17px Figtree, system-ui, sans-serif; color:#0B0B0C; -webkit-appearance:none; appearance:none; } .du-pr-busca input::placeholder{ color:var(--du-g); opacity:1; } .du-pr-busca input::-webkit-search-cancel-button{ display:none; }
-  /* Fijos al bajar, debajo de "Productos" */
-  .du-pr-fijo{ position:sticky; top:calc(var(--topbar-h, 74px) * var(--z, 1) - 6px); z-index:3; margin:0 -18px; padding:6px 18px 0; background:linear-gradient(#fff 88%, rgba(255,255,255,0)); }
-  .du-pr-fijo::before{ content:''; position:absolute; left:0; right:0; bottom:100%; height:26px; background:#fff; }
+  /* Título, buscador y categorías NO se mueven nunca: fijos de verdad (con sticky temblaban en iPhone al bajar: recorrían 13px y se pegaban en una medida con decimales).
+     El buscador va en un panel que empieza en 0, detrás del título; el hueco lo dejan #view y .du-prs. */
+  html.du-app body[data-section="products"] .app > .topbar{ position:fixed !important; top:0; left:0; right:0; background:none !important; }
+  html.du-app body[data-section="products"] #view.view{ min-height:calc(100dvh / var(--z, 1)); padding-top:var(--topbar-h, 72px) !important; }
+  .du-prs{ padding-top:118px; }
+  .du-pr-fijo{ position:fixed; top:0; left:0; right:0; z-index:3; padding:calc(var(--topbar-h, 72px) * var(--z, 1) + 4px) 18px 0; background:linear-gradient(#fff calc(100% - 16px), rgba(255,255,255,0)); }
   .du-prs h3{ margin:10px 0 4px; font-size:19px; font-weight:700; letter-spacing:-.02em; overflow-wrap:anywhere; }
   .du-pr-pest{ display:flex; gap:2px; margin:0 -18px; padding:14px 16px 14px; overflow-x:auto; scrollbar-width:none; } .du-pr-pest::-webkit-scrollbar{ display:none; }
   .du-prs .du-pr-pest button{ position:relative; flex:none; height:36px; padding:0 13px; border-radius:999px; font-size:16.5px; color:var(--du-g); } .du-pr-pest button::after{ content:''; position:absolute; inset:-5px 0; } .du-prs .du-pr-pest button[aria-pressed="true"]{ background:#F1F1F2; color:#0B0B0C; font-weight:600; }
