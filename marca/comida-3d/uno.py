@@ -258,16 +258,51 @@ def hotdog():
     tubo('m', [(x, y, z(x, y) + .018) for x, y, _ in C], romo(.052, .02), mo, nu=24, nv=420)
     render(OUT + 'hotdog.png', rot=(.32, .0, .62), elev=32, px=PX, muestras=MU)
 
+def mete(fn, alto, pos, giro=0):
+    """arma otra comida (sin fotografiarla) y la pone, a esa altura, con la base en pos"""
+    antes = set(bpy.context.scene.objects); r = globals()['render']; globals()['render'] = lambda *a, **k: None
+    try: fn()
+    finally: globals()['render'] = r
+    obs = [o for o in bpy.context.scene.objects if o not in antes and o.type == 'MESH']; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
+    P = [o.evaluated_get(dg).matrix_world @ Vector(c) for o in obs for c in o.evaluated_get(dg).bound_box]
+    lo = Vector([min(p[i] for p in P) for i in range(3)]); hi = Vector([max(p[i] for p in P) for i in range(3)]); k = alto / (hi.z - lo.z)
+    M = Matrix.Translation(Vector(pos)) @ Matrix.Rotation(giro, 4, 'Z') @ Matrix.Scale(k, 4) @ Matrix.Translation(-Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z)))
+    W = [(o, o.matrix_world.copy()) for o in obs]
+    for o, w in W: o.parent = None; o.matrix_world = M @ w
+
+def plastico():
+    m = bpy.data.materials.new('plastico'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; out = nt.nodes['Material Output']
+    b.inputs['Base Color'].default_value = (*lin('#D3DAE6'), 1); b.inputs['Roughness'].default_value = .12; b.inputs['Coat Weight'].default_value = .6; b.inputs['Coat Roughness'].default_value = .04
+    tc = nt.nodes.new('ShaderNodeTexCoord'); n = nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 3.2; n.inputs['Detail'].default_value = 3
+    bu = nt.nodes.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = .55; bu.inputs['Distance'].default_value = .09
+    lw = nt.nodes.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .32; mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = .10; mr.inputs['To Max'].default_value = .80
+    t = nt.nodes.new('ShaderNodeBsdfTransparent'); mx = nt.nodes.new('ShaderNodeMixShader'); L = nt.links.new
+    L(tc.outputs['Object'], n.inputs['Vector']); L(n.outputs[0], bu.inputs['Height']); L(bu.outputs['Normal'], b.inputs['Normal']); L(bu.outputs['Normal'], lw.inputs['Normal'])
+    L(lw.outputs['Facing'], mr.inputs['Value']); L(mr.outputs['Result'], mx.inputs[0]); L(t.outputs[0], mx.inputs[1]); L(b.outputs[0], mx.inputs[2]); L(mx.outputs[0], out.inputs['Surface'])
+    return m
+
 def pedido():
-    ca = mat('ca', '#C98A4B', rough=.72, bump=.05, bs=60, bump2=.04, bs2=260)
-    caja('c', (1.9, 1.25, 1.1), ca, .03, (0, 0, 0), (0, 0, 0), seg=5)
-    ta = mat('ta', '#B87A3E', rough=.8); caja('l', (1.9, .012, .004), ta, .001, (0, 0, .551), (0, 0, 0), seg=1)
-    mo = mat('mo', '#5433EB', rough=.32, coat=.4, coat_r=.15)
-    caja('t1', (1.925, .24, .012), mo, .005, (0, 0, .553), (0, 0, 0), seg=3)
-    for sx in (-1, 1):
-        caja('t2', (.012, .24, .34), mo, .005, (sx * .953, 0, .39), (0, 0, 0), seg=3); caja('t3', (.012, .24, .16), mo, .005, (sx * .953, 0, -.47), (0, 0, 0), seg=3)
-        bl = mat('bl', '#FFFFFF', rough=.5); caja('e', (.012, .3, .36), bl, .005, (sx * .953, .38, .24), (0, 0, 0), seg=3)
-    render(OUT + 'pedido.png', rot=(0, 0, .62), elev=30, px=PX, muestras=MU)
+    """bolsa transparente de restaurante, anudada, con la caja de comida, papas y cafe"""
+    ca = mat('ca', '#C99257', rough=.72, bump=.05, bs=60, bump2=.04, bs2=260); mo = mat('mo', '#5433EB', rough=.35, coat=.3, coat_r=.2)
+    def bloque(nom, a, b, z0, z1, m, bis):
+        V = [(sx * q[0] / 2, sy * q[1] / 2, z) for q, z in ((a, z0), (b, z1)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        o = malla(nom, V, [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], m, suave=False); d = o.modifiers.new('b', 'BEVEL'); d.width = bis; d.segments = 4; return o
+    bloque('base', (1.72, 1.12), (1.96, 1.32), 0, .50, ca, .05); bloque('tapa', (2.02, 1.38), (1.84, 1.20), .515, .76, ca, .05)
+    bloque('cinta', (.34, 1.395), (.34, 1.215), .513, .772, mo, .01); bloque('cinta2', (.34, 1.135), (.34, 1.335), .0, .512, mo, .01)
+    mete(papas, 1.02, (-.42, .02, .77), .1); mete(cafe, .98, (.50, .05, .77), 0)
+    pl = plastico()
+    # (z, medio ancho, medio fondo, cuadratura)
+    P = [(-.05, .02, .02, .5), (-.06, .80, .50, .5), (-.02, 1.08, .74, .5), (.30, 1.13, .80, .55), (.90, 1.12, .80, .6), (1.45, 1.04, .74, .75), (1.90, .74, .52, .95), (2.16, .26, .20, 1), (2.25, .15, .13, 1), (2.36, .24, .17, 1), (2.66, .52, .26, 1), (2.86, .64, .30, 1)]
+    A = [(p[0], p[1], p[2]) for p in P]; g = lambda x, e: math.copysign(abs(x) ** e, x)
+    def f(u, v):
+        q = spline(A, v); e = P[min(int(v * (len(P) - 1)), len(P) - 1)][3]; e2 = P[min(int(v * (len(P) - 1)) + 1, len(P) - 1)][3]; t = v * (len(P) - 1) % 1; e += (e2 - e) * t
+        a = u * tau; k = ss(1.0, 2.1, q[0]); w = 1 + k * (.10 * sin(a * 9 + 1.3 * sin(a * 2)) + .06 * sin(a * 17 + 2)) + .012 * sin(a * 5 + q[0] * 4)
+        z = q[0] + ss(2.4, 2.86, q[0]) * (.16 * abs(cos(a)) + .05 * sin(a * 7)); x, y = q[1] * g(cos(a), e) * w, q[2] * g(sin(a), e) * w
+        d = .035 * nz((x, y, z), 1.7, 3, 5) * ss(.1, .6, z); return Vector((x * (1 + d), y * (1 + d), z))
+    sup('bolsa', f, 320, 260, pl, cu=True)
+    nu = mat('nu', '#E4E8F0', rough=.2, coat=.6, coat_r=.05)
+    sup('nudo', lambda u, v: ((.175 + .045 * cos(v * tau)) * cos(u * tau), (.155 + .045 * cos(v * tau)) * sin(u * tau), 2.25 + .05 * sin(v * tau) + .02 * sin(u * tau * 2)), 90, 24, mo, cu=True, cv=True)
+    render(OUT + 'pedido.png', rot=(0, 0, .30), elev=16, px=PX, muestras=MU)
 
 for n in sys.argv[1:]:
     limpia(); R.seed(4); globals()[n]()
