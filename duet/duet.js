@@ -67,8 +67,6 @@ const PIEZA = {
   B:{ el:$('#mantoB'), m:.5,   ref:[0, -.3, 0] }               /* negro hacia abajo */
 };
 const FORMA = {
-  arriba: () => [-.25, -.09, -.33],                            /* escondida arriba */
-  caida: () => [.8, .96, .72],                                 /* al abrir: baja de arriba y NO toca la orilla de abajo, que es blanca */
   lleno: () => [1.181, 1.345, 1.0275],
   curva: () => [.251, .415, .0975],
   tecla: () => [.232, .385, .15],                              /* con el teclado abierto: se recoge y queda más plana */
@@ -113,13 +111,13 @@ function mover(q, meta, dur, ret, curva = FLUIDA){
 }
 const subirNegro  = () => mover('A', FORMA.curva(), 1050, [70, 150, 0]);
 const cubrir      = () => mover('A', FORMA.lleno(), 760, [40, 0, 110]);
-/* Lo negro también se mueve al abrir y cerrar el teclado, al mismo paso que la pantalla (#app en duet.css): .36 s al abrir, .26 s al cerrar */
+/* Lo negro también se mueve al abrir y cerrar el teclado, al mismo paso que la pantalla (.56 s en duet.css) */
 const PASO = bez(.4, 0, .1, 1);
 let recogido = false, cubriendo = false;
 function recoger(si){
   if(si === recogido) return;
   recogido = si;
-  if(!cubriendo) mover('A', si ? FORMA.tecla() : FORMA.curva(), si ? 320 : 230, si ? [0, 40, 20] : [10, 30, 0], PASO);
+  if(!cubriendo) mover('A', si ? FORMA.tecla() : FORMA.curva(), 560, si ? [0, 90, 40] : [40, 130, 0], PASO);
 }
 const bajarNegro  = async () => { poner('B', FORMA.tapa()); quitar('A'); await mover('B', FORMA.fuera(), 900, [70, 130, 0]); quitar('B'); };
 
@@ -138,13 +136,12 @@ function irse(els, cada = 16){
 }
 
 async function intro(){
-  mover('A', FORMA.caida(), 820, [40, 0, 110], bez(.3, .9, .25, 1));
   const els = $$('#intro > *');
   if(calma){ els.forEach(e => e.style.opacity = 1); await espera(700); els.forEach(e => e.style.opacity = 0); return; }
   const lejos = Math.min(H * .2, 170);
   await Promise.all(els.map((el, i) => el.animate(
     [{ opacity:0, transform:`translateY(${lejos}px)` }, { opacity:1, offset:.55 }, { opacity:1, transform:'none' }],
-    { duration:950, delay:300 + i * 110, easing:'cubic-bezier(.16,1,.3,1)', fill:'both' }).finished));
+    { duration:1050, delay:200 + i * 110, easing:'cubic-bezier(.16,1,.3,1)', fill:'both' }).finished));
   await espera(420);
   await Promise.all(els.map((el, i) => el.animate(
     [{ opacity:1, transform:'none' }, { opacity:1, offset:.45 }, { opacity:0, transform:`translateX(${W * .62}px)` }],
@@ -239,9 +236,9 @@ async function abrirFin(usuario, aviso){
   if(document.activeElement) document.activeElement.blur();
   if(!$('#acceso').hidden){
     irse($$('#marca > *'), 30).then(as => { marca.hidden = true; as.forEach(a => a.cancel()); });
+    setTimeout(() => barras('#000000', '#000000'), 420);
+    await cubrir();
   }
-  setTimeout(() => barras('#000000', '#000000'), 420);
-  await cubrir();
   clearInterval(est.reloj);
   $('#acceso').hidden = true; vista = null; $$('input').forEach(i => i.value = '');
   const av = lee('duet_aviso', sessionStorage); try{ sessionStorage.removeItem('duet_aviso'); }catch(e){}
@@ -253,8 +250,9 @@ async function abrirFin(usuario, aviso){
 }
 async function salirAlAcceso(n){
   setTimeout(() => barras('#000000', '#000000'), 420);
-  poner('A', FORMA.arriba());                                  /* también de arriba: abajo es blanco y saliendo de ahí se veía mal */
-  await cubrir();
+  poner('B', FORMA.fuera());
+  await mover('B', FORMA.tapa(), 760, [0, 0, 110]);
+  poner('A', FORMA.lleno()); quitar('B');
   await abrirAcceso(n || 'login');
 }
 
@@ -469,10 +467,10 @@ function correr(px){
 }
 function sinRaya(){
   document.documentElement.classList.add('mueve');
-  clearTimeout(tRaya); tRaya = setTimeout(() => document.documentElement.classList.remove('mueve'), 420);
+  clearTimeout(tRaya); tRaya = setTimeout(() => document.documentElement.classList.remove('mueve'), 660);
 }
 /* Lo que el celular la mueve por su cuenta: se le quita AL INSTANTE (sin animación), si no tiembla */
-let quitado = 0, sinDesde = 0, tRaya = 0, altoAntes = 0, altoDesde = 0;
+let quitado = 0, sinDesde = 0, tRaya = 0, seFue = 0, tFue = 0, altoAntes = 0, altoDesde = 0;
 function enderezar(){
   if(scrollY) scrollTo(0, 0);
   if(vv && vv.scale > 1.01) return;
@@ -483,25 +481,40 @@ function enderezar(){
   const o = document.getElementById('orillaA'), m = vv && vv.offsetTop ? `0 ${Math.round(vv.offsetTop)}px` : '';
   if(o.style.translate !== m) o.style.translate = m;
 }
+/* Face ID solo sale al tocar las casillas VACÍAS de iniciar sesión, y ya no cuando el teclado abrió una vez */
+let yaAbrio = false;
+const puedeCara = i => IPHONE && !yaAbrio && !!i.closest('#v-login') && $$('#v-login input').every(c => !c.value);
 function camara(i = casilla()){
   const html = document.documentElement, abierto = conTeclado(i);
   /* Al autorrellenar, Safari suelta la casilla un instante y la vuelve a tomar: se espera tantito antes de bajar */
   if(i) sinDesde = 0;
   else if(fijo){
     if(!sinDesde) sinDesde = performance.now();
-    const ms = fijo.medido ? 45 : 400;                         /* sin teclado todavía = está saliendo Face ID */
-    if(performance.now() - sinDesde < ms){ enderezar(); setTimeout(camaraYa, ms + 5); return; }
+    if(performance.now() - sinDesde < 140){ enderezar(); setTimeout(camaraYa, 150); return; }
   }
-  /* FACE ID (iPhone): esconde el teclado o no lo deja abrir, pero la casilla SIGUE activa. No es que lo hayan cerrado:
-     la pantalla se queda arriba, quieta. Al reconocer la cara entra solo (ver "Al autorrellenar"); con la palomita la
-     casilla se suelta y baja. */
-  if(!abierto && IPHONE && i && fijo){ enderezar(); return; }
+  /* FACE ID (iPhone): al poner la contraseña guardada esconde el teclado un momento, pero la casilla SIGUE activa.
+     No es que lo hayan cerrado: todo se queda quieto hasta 2.5 s. Con la palomita la casilla se suelta y cierra igual que siempre. */
+  if(abierto) seFue = 0;
+  else if(IPHONE && i && fijo){
+    const ahora = performance.now();
+    if(!seFue) seFue = ahora;
+    if(ahora - seFue < 2500){
+      enderezar(); clearTimeout(tFue); tFue = setTimeout(camaraYa, 2520 - (ahora - seFue)); return;
+    }
+  }
   if(!abierto){
+    seFue = 0;
     if(html.classList.contains('tecla')){
       html.classList.remove('tecla');
       try{ localStorage.setItem('duet_tec', parte.toFixed(3)); }catch(e){}      /* la próxima vez ya sabe cuánto mide el teclado */
     }
     fijo = null; recoger(false); correr(0); enderezar(); return;
+  }
+  /* FACE ID (iPhone): sale justo cuando el teclado viene abriendo y lo esconde. Mientras pueda salir no se mueve NADA (ni lo
+     negro ni las letras) hasta que el teclado lleva 250 ms abierto y quieto. En los demás toques sube al instante. */
+  if(!(fijo && fijo.f === i.form) && puedeCara(i)){
+    const quieto = performance.now() - altoDesde;
+    if(quieto < 250){ enderezar(); clearTimeout(tFue); tFue = setTimeout(camaraYa, 260 - quieto); return; }
   }
   html.classList.add('tecla');
   /* Posiciones SIN lo que ya está corrido (la animación puede ir a la mitad) */
@@ -532,6 +545,7 @@ function camara(i = casilla()){
     if(y <= fijo.y + 14 || (fijo.medido && IPHONE && a >= fijo.y && b + 4 <= fijo.y + hueco)) y = fijo.y;
   }
   fijo = { f, y, medido:altoVisto - visto() > 110 };           /* medido: el teclado ya abrió de verdad */
+  if(fijo.medido) yaAbrio = true;
   recoger(true); correr(y); enderezar();
 }
 const camaraYa = () => { cancelAnimationFrame(tCam); tCam = requestAnimationFrame(() => camara()); };
@@ -548,8 +562,9 @@ app.addEventListener('touchend', e => {
   e.preventDefault();
   const antes = getComputedStyle(app).transform;
   app.style.transition = 'none';
-  /* Sube al instante, sin esperar al teclado ni a Face ID, y ahí se queda hasta que se suelta la casilla */
-  yaViene = performance.now() + 900;
+  /* Sube al instante, sin esperar al teclado. Solo si puede salir Face ID se espera a que abra de verdad: si se
+     adelanta, la pantalla subía y luego bajaba (26 dic 2026). */
+  yaViene = puedeCara(i) ? 0 : performance.now() + 900;
   camara(i);
   const final = app.style.transform;
   /* Solo durante el foco (no se alcanza a pintar), si la casilla queda pegada al teclado se sube tantito: así Safari no la empuja */
@@ -570,25 +585,12 @@ document.addEventListener('touchmove', e => {
 /* Tocar fuera de la casilla cierra el teclado */
 app.addEventListener('click', e => { const i = casilla(); if(i && !e.target.closest('input,button,a,label')) i.blur(); });
 
-/* AL AUTORRELLENAR (Face ID) en iPhone:
-   1. El iPhone deja el correo SELECCIONADO: es el cuadro gris (lo pinta el sistema con el color de la rayita, no con ::selection).
-      Por eso se suelta la casilla, que es lo único que lo quita.
-   2. Si quedaron puestos el correo y la contraseña, entra solo. Pegar o escribir la contraseña NO entra solo. */
-let tRell = 0, claveEn = -1e4;
-const suelta = () => { const i = casilla(); if(i && document.documentElement.classList.contains('relleno')) i.blur(); };
+/* Al autorrellenar, el iPhone deja el correo SELECCIONADO (cuadro gris encima): mientras no toques ni escribas, no se pinta */
 app.addEventListener('input', e => {
-  const i = e.target, n = i.value.length - (i._n || 0); i._n = i.value.length;
-  if(!IPHONE || n < 3 || /paste|drop/i.test(e.inputType || '') || !i.closest('#v-login')) return;
-  document.documentElement.classList.add('relleno');
-  if(i.id === 'lPw') claveEn = performance.now();
-  clearTimeout(tRell);
-  tRell = setTimeout(() => {
-    if(ocupado || vista !== 'login' || performance.now() - claveEn > 1500 || !$('#lPw').value || !esCorreo(limpio($('#lCorreo').value))) return;
-    claveEn = -1e4; suelta(); [120, 350, 700].forEach(ms => setTimeout(suelta, ms));
-    formulario('login').requestSubmit();
-  }, 60);
+  const i = e.target, v = i.value || '', n = v.length - (i._n || 0); i._n = v.length;
+  if(n > 2) document.documentElement.classList.add('relleno');
 });
-for(const ev of ['touchstart', 'keydown']) app.addEventListener(ev, e => { if(e.isTrusted && e.target.closest('input')) document.documentElement.classList.remove('relleno'); }, { passive:true });
+for(const ev of ['touchstart', 'keydown']) app.addEventListener(ev, e => { if(e.target.closest('input')) document.documentElement.classList.remove('relleno'); }, { passive:true });
 
 /* MODO DE PRUEBA: duet/?prueba escribe en pantalla lo que hace el celular con el teclado (solo medidas,
    nunca lo que se escribe). Se quita cuando el teclado quede bien en iPhone. */
@@ -601,7 +603,7 @@ if(PRUEBA){
     const n = [Math.round(visto()), Math.round(vv ? vv.offsetTop : 0), Math.round(scrollY), Math.round(app.getBoundingClientRect().top), Math.round(corrido), (casilla() || {}).id || '-', document.hasFocus() ? 'si' : 'NO'].join(' ');
     if(n !== antes){ antes = n; filas.push(((performance.now() - t0) / 1000).toFixed(2) + ' ' + n); if(filas.length > 14) filas.shift(); }
     d.style.top = (vv ? vv.offsetTop : 0) + 'px';
-    d.textContent = 'v14 ' + innerWidth + 'x' + innerHeight + ' H' + Math.round(H) + ' tapa' + FLOTA + ' max' + Math.round(altoVisto) +
+    d.textContent = 'v13 ' + innerWidth + 'x' + innerHeight + ' H' + Math.round(H) + ' tapa' + FLOTA + ' max' + Math.round(altoVisto) +
       '\nseg visto pan scroll app corrido casilla activa\n' + filas.join('\n');
     requestAnimationFrame(mira);
   };
@@ -619,11 +621,11 @@ addEventListener('resize', () => {
     ancho = innerWidth; medir(); ajustar(); armaManto();
     if(w === W && h === H) return;                             /* no cambió nada: lo negro no se toca */
     if(!$('#acceso').hidden && !ocupado) poner('A', FORMA.curva());
-    else if($('#fin').hidden && $('#acceso').hidden) poner('A', FORMA.caida());
+    else if($('#fin').hidden && $('#acceso').hidden) poner('A', FORMA.lleno());
   }, 140);
 });
 (async () => {
-  ancho = innerWidth; medir(); armaManto(); conTeclado(); barras('#000000', '#FFFFFF'); poner('A', FORMA.arriba());      /* conTeclado: aprende el alto sin teclado */
+  ancho = innerWidth; medir(); armaManto(); conTeclado(); poner('A', FORMA.lleno());      /* conTeclado: aprende el alto sin teclado */
   const quien = quienEs();
   await Promise.race([Promise.all([document.fonts.load('500 27px Jakarta'), document.fonts.load('italic 700 28px Playfair')]).catch(() => {}), espera(1500)]);
   await intro();
