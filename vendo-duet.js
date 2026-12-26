@@ -5,9 +5,9 @@
    LOS DISEÑOS TODAVÍA NO EXISTEN: el usuario los va a mandar. Mientras, nombres de relleno y pantallas EN BLANCO.
    No inventes menús ni dibujos (se hicieron y pidió quitarlos). SOLO comida.
 ========================================================= */
-/* Los dos colores son los de la captura; se van alternando */
-const DU_COLOR = ['#471F28', '#2A350A'];
-const DU_TIPOS = [['tacos', 'Tacos'], ['hamburguesas', 'Hamburguesas'], ['pizzas', 'Pizzas'], ['cafeterias', 'Cafeterías'], ['mariscos', 'Mariscos'], ['postres', 'Postres']].map(([id, n], i) => ({ id, n, color:DU_COLOR[i % 2] }));
+/* Los colores salen de la captura y del video de Shop que mandó el usuario; en los claros la letra va oscura */
+const DU_COLOR = [['#262500'], ['#4C6577'], ['#D3A18A', 1], ['#471F28'], ['#DED6D3', 1], ['#362100']];
+const DU_TIPOS = [['tacos', 'Tacos'], ['hamburguesas', 'Hamburguesas'], ['pizzas', 'Pizzas'], ['cafeterias', 'Cafeterías'], ['mariscos', 'Mariscos'], ['postres', 'Postres']].map(([id, n], i) => ({ id, n, color:DU_COLOR[i % 6][0], claro:!!DU_COLOR[i % 6][1] }));
 const DU_IC = {
   persona:'<svg viewBox="0 0 40 40" fill="#fff" aria-hidden="true"><circle cx="20" cy="15.500" r="6"/><path d="M8.500 31.500c1.800-5.200 6.200-8 11.500-8s9.700 2.800 11.500 8A16.500 16.500 0 0 1 20 36.500a16.500 16.500 0 0 1-11.500-5Z"/></svg>',
   perfil:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.600" r="4.300"/><path d="M12 13.700c4.300 0 7.600 2.300 8.200 5.700a1.400 1.400 0 0 1-1.400 1.600H5.200a1.400 1.400 0 0 1-1.400-1.600c.6-3.400 3.900-5.700 8.200-5.700Z"/></svg>',
@@ -51,14 +51,17 @@ function duPant(d, g){
 }
 const duDe = t => DU_DISENOS.filter(d => d.tipo === t.id);
 function duSeccion(t, g){
-  return `<section class="du-card" style="--cc:${t.color}"><header><h2>${t.n}</h2><button type="button" class="du-pts" onclick="duPuntos(event, '${t.id}')" aria-label="Opciones de ${t.n}">${DU_IC.puntos}</button></header>
+  return `<section class="du-card${t.claro ? ' claro' : ''}" style="--cc:${t.color}"><header><h2>${t.n}</h2><button type="button" class="du-pts" onclick="duPuntos(event, '${t.id}')" aria-label="Opciones de ${t.n}">${DU_IC.puntos}</button></header>
     <div class="du-dos">${duDe(t).slice(0, 2).map(d => duPant(d, g)).join('')}</div>
     <button type="button" class="du-todo" onclick="duVer('${t.id}')"><span>Ver todo</span><i>${DU_IC.ir}</i></button></section>`;
 }
-/* Una sección por pantalla (lo pidió el usuario): nunca queda mitad de una y mitad de otra. Las mueve duDesliza */
+/* Como el video de Shop que mandó el usuario: una sección a la vez, completa; la siguiente solo se asoma detrás de la barra y la que
+   se va hacia arriba se desvanece debajo del encabezado. Las mueve duDesliza */
+const DU_HUECO = 16, duLugar = n => `translateY(calc(${-n} * (100% + ${DU_HUECO}px)))`, duPaso = r => r.offsetHeight + DU_HUECO;
+const duOpaca = (r, y) => [...r.children].map((_, i) => Math.max(0, Math.min(1, 1 + (y + i * duPaso(r)) / duPaso(r))));
 function duPaginas(l){
   du.pag = Math.max(0, Math.min(du.pag, l.length - 1));
-  return `<div class="du-riel" style="transform:translateY(${-100 * du.pag}%)">${l.map(x => `<div class="du-pag">${x}</div>`).join('')}</div>`;
+  return `<div class="du-riel" style="transform:${duLugar(du.pag)}">${l.map((x, i) => `<div class="du-pag" style="opacity:${i < du.pag ? 0 : 1}">${x}</div>`).join('')}</div>`;
 }
 function duGuardadoHTML(g){
   const s = DU_TIPOS.filter(t => g.s.includes(t.id)), d = DU_DISENOS.filter(x => g.d.includes(x.id));
@@ -85,12 +88,14 @@ function duIndice(k){
 /* Va a una sección. El riel siempre se mueve desde donde va en ese momento (también si se interrumpe a medias) */
 function duPagina(n, desde){
   const r = document.querySelector('.du-riel'); if(!r) return;
-  const a = desde === undefined ? duDonde(r) : desde;
+  const a = desde === undefined ? duDonde(r) : desde, op = duOpaca(r, a), ms = { duration:440, easing:'cubic-bezier(.32,.72,0,1)' };
   du.pag = Math.max(0, Math.min(n, r.children.length - 1));
-  r.getAnimations().forEach(x => x.cancel());
-  r.style.transform = `translateY(${-100 * du.pag}%)`;
-  if(!duCalma() && r.animate) r.animate([{ transform:`translateY(${a}px)` }, { transform:`translateY(${-r.offsetHeight * du.pag}px)` }], { duration:420, easing:'cubic-bezier(.32,.72,0,1)' });
+  duQuieto(r); r.style.transform = duLugar(du.pag);
+  const b = -du.pag * duPaso(r), mueve = !duCalma() && r.animate;
+  if(mueve) r.animate([{ transform:`translateY(${a}px)` }, { transform:`translateY(${b}px)` }], ms);
+  [...r.children].forEach((x, i) => { const o = i < du.pag ? 0 : 1; x.style.opacity = o; if(mueve && op[i] !== o) x.animate([{ opacity:op[i] }, { opacity:o }], ms); });
 }
+const duQuieto = r => [r, ...r.children].forEach(x => x.getAnimations().forEach(a => a.cancel()));
 const duDonde = r => new DOMMatrixReadOnly(getComputedStyle(r).transform).m42;
 /* Con el dedo: el riel lo sigue y, apenas se jala un poco, al soltar pasa a la sección de al lado (una a la vez) */
 function duDesliza(caja){
@@ -109,12 +114,13 @@ function duDesliza(caja){
       if(g.suelto || (Math.abs(dy) > 2 && libre(g.t, dy))){ g.suelto = true; return; }      /* la lista de diseños guardados se desliza sola */
       e.preventDefault();
       if(Math.abs(dy) < 5 || Math.abs(t.clientX - g.x) > Math.abs(dy)) return;
-      g.va = true; g.y = t.clientY; g.r.getAnimations().forEach(a => a.cancel());
+      g.va = true; g.y = t.clientY; duQuieto(g.r);
     }
     e.preventDefault();
     g.d = t.clientY - g.y;
     const orilla = (du.pag === 0 && g.d > 0) || (du.pag === g.r.children.length - 1 && g.d < 0);
-    g.r.style.transform = `translateY(${g.base + g.d * (orilla ? .25 : 1)}px)`;
+    const y = g.base + g.d * (orilla ? .25 : 1);
+    g.r.style.transform = `translateY(${y}px)`; duOpaca(g.r, y).forEach((o, i) => { g.r.children[i].style.opacity = o; });
   }, { passive:false });
   const suelta = e => {
     const a = g; g = null; if(!a || !a.va) return;
@@ -159,7 +165,7 @@ const duFsClase = () => document.body.classList.toggle('du-fs-on', !!(du.ver || 
 function duVer(id){
   const t = DU_TIPOS.find(x => x.id === id); if(!t || du.ver) return;
   const p = document.createElement('div');
-  p.className = 'du-fs du-ver'; p.style.setProperty('--cc', t.color); p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); p.setAttribute('aria-label', t.n);
+  p.className = 'du-fs du-ver' + (t.claro ? ' claro' : ''); p.style.setProperty('--cc', t.color); p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); p.setAttribute('aria-label', t.n);
   p.innerHTML = `<header><button type="button" class="du-atras" onclick="duVerCierra()" aria-label="Regresar">${DU_IC.atras}</button><h2>${t.n}</h2>
     <button type="button" class="du-pts" onclick="duPuntos(event, '${t.id}')" aria-label="Opciones de ${t.n}">${DU_IC.puntos}</button></header><div class="du-dos">${duDe(t).map(d => duPant(d, duGuardado())).join('')}</div>`;
   document.body.appendChild(p); du.ver = p; duFsClase();

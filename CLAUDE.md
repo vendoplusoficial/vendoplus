@@ -1,9 +1,10 @@
 ## SHOP UI · INICIO COMO LA APP SHOP (26 dic 2026, lo pidió el usuario con captura; celular; lo último, manda sobre lo de abajo)
 - **Inicio** (`renderInicio`): usuario (abre Perfil) | Buscar | campana; índice **Para ti | Guardado**; tarjetas de color por sección (`DU_TIPOS`, `duSeccion`) con SOLO el nombre
-  (sin foto ni calificación), 2 diseños **del tamaño de una pantalla** (`duPant`, en blanco), corazón, y "Ver todo" (`duVer`). Colores de la captura: `#471F28` y `#2A350A`, alternados.
+  (sin foto ni calificación), 2 diseños **del tamaño de una pantalla** (`duPant`, en blanco), corazón, y "Ver todo" (`duVer`). Colores: los de la captura y el video (`DU_COLOR`).
   Ya no hay saludo, ganancia ni "Tu diseño / Cambiar": el elegido dice "En uso". SOLO comida; los nombres de sección son de relleno.
-- **Una sección por pantalla** (lo pidió el usuario): `duPaginas` + `duDesliza` (el riel sigue al dedo; con 14px pasa a la siguiente, una a la vez). Nunca mitad y mitad, ni se asoma la de arriba.
-  **En iPhone** el color llega hasta abajo, detrás de la dirección (`html.du-hondo`: la página es un documento normal que mide `--hondo` más). Android conserva el blanco difuminado de abajo.
+- **Se desliza JUSTO como el video de Shop que mandó el usuario**: una sección a la vez (`duPaginas` + `duDesliza`; con 14px pasa a la de al lado), tarjeta completa con sus 4 esquinas entre
+  el encabezado y la barra; la siguiente SOLO se asoma detrás de la barra y se difumina a blanco; la que se va se desvanece bajo el encabezado de vidrio. En iPhone la que sigue y su
+  difuminado llegan detrás de la dirección (`html.du-hondo`: la página mide `--hondo` más).
 - **3 puntitos = SOLO guardar y compartir la sección** (`duPuntos`; link `?seccion=id`). Lo guardado va en `mesa_du_guardado` (de cada cuenta).
 - **Barra** (`#vpCelNav`, cristal): Inicio, Tienda, Productos, **3 rayitas** (`renderMas`: Estadísticas, Historial, Stripe, Perfil) y a la derecha, en su círculo, **Sucursales** (pin con tiendita).
 - **Sucursales** (`renderSucursales`) solo enseña la tienda principal: falta que el usuario diga cómo funcionan las demás. No lo inventes.
