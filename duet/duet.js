@@ -406,11 +406,13 @@ $('#otroCorreo').onclick = () => { if(!ocupado) ir(est.para === 'olvide' ? 'olvi
 const cerrar = () => limite(sb.auth.signOut({ scope:'local' }), 6000).catch(() => {});
 $('#cancelar').onclick = async () => { if(ocupado) return; ocupado = true; await cerrar(); ocupado = false; est.correo = ''; ir('login'); };
 $('#salir').onclick = async () => { if(ocupado) return; ocupado = true; try{ await cerrar(); est.correo = ''; await salirAlAcceso(); }finally{ ocupado = false; } };
-$('#finBtn').onclick = e => conBolitas(e.currentTarget, async () => {
+/* Comenzar: entra directo, sin bolitas ni animación (29 dic, lo pidió el usuario) */
+$('#finBtn').onclick = () => {
+  if(ocupado) return;
   /* VendoPlus lee esta marca, baja los datos de la cuenta y abre (vpEntrarDesdeDuet en index.html) */
   try{ sessionStorage.setItem('duet_entrar', '1'); }catch(e){}
-  return async () => { location.replace('../'); await espera(6000); };
-});
+  location.replace('../');
+};
 
 /* =================== ARRANQUE =================== */
 async function quienEs(){
@@ -604,7 +606,7 @@ if(PRUEBA){
     const n = [Math.round(visto()), Math.round(vv ? vv.offsetTop : 0), Math.round(scrollY), Math.round(app.getBoundingClientRect().top), Math.round(corrido), (casilla() || {}).id || '-', document.hasFocus() ? 'si' : 'NO'].join(' ');
     if(n !== antes){ antes = n; filas.push(((performance.now() - t0) / 1000).toFixed(2) + ' ' + n); if(filas.length > 14) filas.shift(); }
     d.style.top = (vv ? vv.offsetTop : 0) + 'px';
-    d.textContent = 'v16 ' + innerWidth + 'x' + innerHeight + ' H' + Math.round(H) + ' tapa' + FLOTA + ' max' + Math.round(altoVisto) +
+    d.textContent = 'v17 ' + innerWidth + 'x' + innerHeight + ' H' + Math.round(H) + ' tapa' + FLOTA + ' max' + Math.round(altoVisto) +
       '\nseg visto pan scroll app corrido casilla activa\n' + filas.join('\n');
     requestAnimationFrame(mira);
   };

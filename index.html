@@ -35,6 +35,8 @@ try{
 if(window.VP_DUET_APP !== false && !/^#\w+\//.test(location.hash) && matchMedia('(max-width:699px)').matches){
   document.documentElement.classList.add('duet-cel', 'du-carga');
   setTimeout(function(){ document.documentElement.classList.remove('du-carga'); }, 12000);
+  /* Viene de "Comenzar": sin animación. Las bolitas solo salen si la cuenta tarda más de 2.5 s, para que no parezca trabada */
+  try{ if(sessionStorage.getItem('duet_entrar') === '1'){ document.documentElement.classList.add('du-directo'); setTimeout(function(){ document.documentElement.classList.remove('du-directo'); }, 2500); } }catch(e){}
 }
 </script>
 <script id="vp-ios-scroll-pre">
@@ -92,6 +94,7 @@ html.du-carga #duCarga{ display:block; position:fixed; inset:-300px 0; z-index:2
 #duCarga i{ position:absolute; left:50%; top:50%; border-radius:50%; background:#F1F0EC; }
 #duCarga i:first-child{ width:21px; height:21px; margin:-10.5px; animation:duCrece .54s linear infinite; }
 #duCarga i:last-child{ width:13px; height:13px; margin:-6.5px; animation:duVa .54s cubic-bezier(.37,0,.63,1) infinite alternate; }
+html.du-directo #duCarga i{ display:none; }
 @keyframes duVa{ from{ transform:translateX(-30px); } to{ transform:translateX(30px); } }
 @keyframes duCrece{ 0%, 24%, 76%, 100%{ transform:scale(1); } 38%, 62%{ transform:scale(1.2); } 50%{ transform:scale(1.35); } }
 </style>
@@ -5890,7 +5893,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=17">
+<link rel="stylesheet" href="vendo-duet.css?v=18">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -10452,8 +10455,7 @@ function vpMovIn(){
    · La curva arranca rápido y frena largo, sin rebote. */
 function vpEntrada(el){
   if(!el || !el.animate) return;
-  try{ if(prefersLessMotion()) return; }catch(e){}
-  if(el.id === 'view' && window.duEsVista && duEsVista()) return;      /* secciones de Duet (celular): la hace duEntra, en vendo-duet.js */
+  try{ if(vpSinEntrada()) return; }catch(e){}
   const m = vpMovIn();
   try{
     if(el._vpEnt) el._vpEnt.cancel();
@@ -10482,7 +10484,7 @@ function vpEntrada(el){
    Antes solo #view se abría desde el botón y lo demás salía de golpe. Solo opacidad + translateY
    en cada pieza (nunca en .app: tiene zoom y los fixed se moverían). */
 function vpEntradaApp(){
-  try{ if(prefersLessMotion()) return; }catch(e){}
+  try{ if(vpSinEntrada()) return; }catch(e){}
   const curva = 'cubic-bezier(.2,.8,.2,1)';
   const piezas = [
     ['.app > .topbar', 10, 0], ['#view', 22, 40], ['#salePanel', 22, 40],
@@ -11555,6 +11557,9 @@ function sheetTitleOf(sheet){
 function prefersLessMotion(){
   try{ return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; }
 }
+/* Celular (Duet): secciones, subsecciones y hojas se abren y se cierran SIN animación (29 dic 2026, lo pidió el usuario).
+   Las de CSS se apagan en vendo-duet.css. PC y la tienda de los clientes siguen con las suyas. */
+function vpSinEntrada(){ return prefersLessMotion() || document.documentElement.classList.contains('duet-cel'); }
 function openModal(html, opts){
   opts = opts || {};
   const panel = (!opts.card && !opts.center) ? ajPanel() : null;
@@ -11605,7 +11610,7 @@ function openModal(html, opts){
    con getElementById. Si se abre otra hoja, la copia se borra (openModal / dmOpenSheet). */
 function vpSalida(nodo, ghost){
   if(!nodo) return;
-  if(!ghost || !nodo.animate || prefersLessMotion()){ nodo.remove(); return; }
+  if(!ghost || !nodo.animate || vpSinEntrada()){ nodo.remove(); return; }
   const card = nodo.querySelector('.modal-sheet, .dm-sheet');
   const y1 = card ? card.scrollTop : 0, y2 = nodo.scrollTop;
   ghost.innerHTML = '';
@@ -16804,7 +16809,7 @@ function pmCerrar(desdeAtras){
   /* Animación de salida (13 dic 2026): baja un poco y se desvanece; ya no es #pmFull, así que no estorba */
   document.body.classList.remove('pmf-on');
   pg.removeAttribute('id'); pg.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
-  if(pg.animate && !prefersLessMotion()){
+  if(pg.animate && !vpSinEntrada()){
     pg.style.pointerEvents = 'none'; pg.style.animation = 'none';
     pg.animate([{ opacity:1, transform:'translateY(0)' }, { opacity:0, transform:'translateY(10px)' }], { duration:150, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards' });
     setTimeout(() => pg.remove(), 190);
@@ -19116,7 +19121,7 @@ function finishAuth(msg){
   const ly = document.getElementById('authLayer');
   let ghost = null;
   try{
-    if(ly && ly.querySelector('.ob') && !prefersLessMotion() && ly.animate){
+    if(ly && ly.querySelector('.ob') && !vpSinEntrada() && ly.animate){
       ghost = document.createElement('div');
       ghost.className = 'auth-layer show';
       ghost.setAttribute('aria-hidden', 'true');
@@ -19732,7 +19737,7 @@ function promoMiniSel(b){ b.parentNode.querySelectorAll('button').forEach(x => {
 function promoPaso(dir){
   const sh = document.querySelector('#modalOverlay .modal-sheet'); if(!sh) return;
   sh.classList.remove('vp-ia-paso');
-  try{ if(prefersLessMotion()) return; }catch(e){}
+  try{ if(vpSinEntrada()) return; }catch(e){}
   Promise.resolve().then(() => {
     const ease = 'cubic-bezier(.33,1,.68,1)';
     [...sh.children].forEach(el => {
@@ -21245,7 +21250,7 @@ function emfEntrada(){
   const dir = emfDir; emfDir = 0;
   full.classList.add('emf-full', 'on');
   full.style.transition = 'none';
-  try{ if(prefersLessMotion()) return; }catch(e){}
+  try{ if(vpSinEntrada()) return; }catch(e){}
   const m = vpMovIn(), ease = 'cubic-bezier(.33,1,.68,1)';
   full.querySelectorAll('.cmf-in, .cmf-foot-in, .cmf-top-t, .cmf-top-r').forEach(el => {
     try{
@@ -30890,7 +30895,7 @@ function openPeriodSheet(o){
   `, { dismissible:true, sheetClass:cel ? 'vp-media du-per' : '' });
   if(cel) duJala(document.querySelector('#modal-layer .du-per'));
   const ya = alto && document.querySelector('#modal-layer .du-per');
-  if(ya && ya.animate && !prefersLessMotion()) ya.animate([{ transform:`translateY(${ya.offsetHeight - alto}px)` }, { transform:'translateY(0)' }], { duration:340, easing:'cubic-bezier(.22,1,.36,1)' });
+  if(ya && ya.animate && !vpSinEntrada()) ya.animate([{ transform:`translateY(${ya.offsetHeight - alto}px)` }, { transform:'translateY(0)' }], { duration:340, easing:'cubic-bezier(.22,1,.36,1)' });
 }
 function periodSheetPick(id){
   const p = periodSheet; if(!p) return;
@@ -36295,7 +36300,7 @@ printTicket = function(venta){
     var nav = $('vpCelNav'); if(!nav || !nav.animate) return;
     var vis = getComputedStyle(nav).display !== 'none';
     if(vis && nav._vis === false){
-      try{ if(prefersLessMotion()){ nav._vis = vis; return; } }catch(e){}
+      try{ if(vpSinEntrada()){ nav._vis = vis; return; } }catch(e){}
       var m = (typeof vpMovIn === 'function') ? vpMovIn() : { ms:380, ease:'cubic-bezier(.33,1,.68,1)' };
       try{ if(nav._ent) nav._ent.cancel(); nav._ent = nav.animate([{ opacity:0, translate:'0 18px' }, { opacity:1, translate:'0 0' }], { duration:m.ms, easing:m.ease }); }catch(e){}
     }
@@ -37675,7 +37680,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=19"></script>
+<script src="vendo-duet.js?v=20"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */

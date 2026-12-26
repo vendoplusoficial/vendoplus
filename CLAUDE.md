@@ -1,3 +1,9 @@
+## DUET UI · SIN ANIMACIÓN EN SECCIONES, SUBSECCIONES NI "COMENZAR" (29 dic 2026, lo pidió el usuario; celular; manda sobre lo de abajo)
+- Las secciones cambian de golpe (se borraron `duEntra`, `duBorde`, `duLado`); lo negro (`#duTela`) sigue siendo una sola pieza que solo cambia de lugar.
+- Subsecciones y hojas abren y cierran sin animación: `vpSinEntrada()` (JS) y el final de vendo-duet.css. PC y la tienda del cliente siguen igual.
+- "Comenzar" entra directo; las bolitas solo salen si la cuenta tarda más de 2.5 s (`html.du-directo`).
+- Se quedan: círculo azul al abrir un diseño, ventas del Historial al cambiar de fecha, bolita de la barra y todo el acceso de `duet/`.
+
 ## DUET UI · SIN VENTA LIBRE EN CELULAR (29 dic 2026, lo pidió el usuario; lo último)
 - Se quitó "Venta libre" de Tienda digital (`.du-libre`) y de la lupa: Nueva venta (POS) ya no tiene acceso en celular. PC sigue igual.
 - **La ruedita de Tienda digital sale SIEMPRE**, también sin activar (`duBarra`); compartir solo con la tienda activa. Se activa desde Inicio, no desde la configuración.

@@ -235,3 +235,9 @@
 .du .du-din .du-cambiar{ position:absolute; right:0; bottom:8px; background:#1C1C1F; color:#fff; }
 .du-mia-top{ flex:none; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:22px 24px 0; }
 .du-mia-top b{ font-size:20px; font-weight:500; letter-spacing:-.02em; }
+
+/* Sin animación al abrir ni cerrar subsecciones y hojas (29 dic 2026, lo pidió el usuario; las de JavaScript, en vpSinEntrada) */
+html.duet-cel :is(.modal-overlay, .modal-sheet, .vz-fs, .stf-page, .stpf, .cmf, .pmf, .vp-sheet-bg, .vp-sheet), html.duet-cel .modal-overlay::before{ animation:none !important; transition:none !important; }
+html.duet-cel .modal-overlay:has(.vp-pf) .modal-sheet.vp-pf{ animation:none !important; transform:translateY(0); }      /* translateY(0) y no none: si no, Safari pinta su barra con el botón de guardar */
+html.duet-cel :is(.pmf > *, .modal-sheet:not(.modal-card):not(.vp-media) > *, .modal-sheet.vp-ia-paso > *){ animation:none !important; }
+html.duet-cel .modal-sheet:has(.vp-pr) :is([class^="vp-pr-"], [class*=" vp-pr-"], .vp-pl-h1, .vp-pl-lead, .vp-pl-col, .vp-prf-card){ animation:none !important; }
