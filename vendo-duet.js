@@ -29,7 +29,7 @@ const duCalma = () => { try{ return prefersLessMotion(); }catch(e){ return false
 /* SOLO estas llevan el diseño de Duet (26 dic 2026, lo pidió el usuario): las de la barra y lo que se abre desde ellas
    (horario = renglón de Perfil; portada = Stripe / Tienda digital sin Premium). Las demás siguen con el diseño viejo y SIN
    acceso en celular hasta que el usuario diga cómo van. */
-const DU_VISTAS = ['inicio', 'mas', 'history', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'avisos', 'horario', 'sale'];
+const DU_VISTAS = ['inicio', 'mas', 'history', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'avisos', 'horario', 'sale', 'customers', 'promos'];
 
 /* ---------- Pantalla de Inicio ---------- */
 /* Lo guardado es de cada cuenta (clave mesa_…: se sube a su nube y se borra al salir): { s:[secciones], d:[diseños] } */
@@ -194,12 +194,45 @@ function duVerCierra(yaSalio){
   du.ver = null; p.remove(); duFsClase();
 }
 
-/* ---------- Las 3 rayitas: las secciones que ya no caben en la barra ---------- */
+/* ---------- Las 3 rayitas: menú a pantalla completa como el de Shopify, en BLANCO (captura del usuario, 26 dic 2026) ----------
+   Sin Crecimiento, Contenido ni Mercados (los quitó). El renglón abre la sección y la flechita enseña lo de adentro. Abajo: Cuenta, Venta rápida y X. */
+const duL = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const DU_MIC = {
+  inicio:duL('<path d="M4 10.200 10.600 4.300a2.100 2.100 0 0 1 2.800 0L20 10.200V17.500a2.800 2.800 0 0 1-2.800 2.800H6.800A2.800 2.800 0 0 1 4 17.500zM8.500 16.500h7"/>'),
+  pedidos:duL('<path d="M7.300 4.500h9.400a2.300 2.300 0 0 1 2.200 1.700L21 13.300v3.400a2.800 2.800 0 0 1-2.800 2.800H5.800A2.800 2.800 0 0 1 3 16.700v-3.400l2.100-7.100a2.300 2.300 0 0 1 2.200-1.700zM3.200 13.200h4.300l1.400 2.500h6.200l1.400-2.500h4.300"/>'),
+  productos:duL('<path d="M9.300 4.300 15 3.400a2 2 0 0 1 2.300 1.700l.8 5.300a2.600 2.600 0 0 1-.4 1.800l-4.600 7a2.300 2.300 0 0 1-3.200.6L5 16.600a2.300 2.300 0 0 1-.6-3.200l3.400-8a2 2 0 0 1 1.500-1.100zM20.300 12.500l.3 2a2.600 2.600 0 0 1-.4 1.800l-2.400 3.500"/><circle cx="13.700" cy="7.600" r=".6" fill="currentColor"/>'),
+  clientes:duL('<circle cx="12" cy="7.300" r="3.500"/><path d="M12 13.800c4 0 7 1.700 7 4.200 0 1.700-1.200 2.500-2.800 2.500H7.800C6.200 20.500 5 19.700 5 18c0-2.500 3-4.200 7-4.200z"/>'),
+  descuentos:duL('<path d="M12 3l2.200 1.700 2.800-.3 1.100 2.600 2.600 1.100-.4 2.800L22 13l-1.700 2.200.4 2.800-2.600 1.100L17 21.700l-2.800-.4L12 23l-2.200-1.700-2.800.4-1.100-2.600L3.300 18l.4-2.800L2 13l1.700-2.200L3.300 8l2.600-1.100L7 4.300l2.800.4z" transform="translate(0 -1)"/><path d="m9 15 6-6"/><circle cx="9.300" cy="9.300" r=".9" fill="currentColor"/><circle cx="14.700" cy="14.700" r=".9" fill="currentColor"/>'),
+  finanzas:duL('<path d="M3.500 9.500 12 4l8.500 5.500zM5.500 9.500v7.500M9.800 9.500v7.500M14.200 9.500v7.500M18.500 9.500v7.500M3.500 17h17M3 20.300h18"/>'),
+  informes:duL('<rect x="3.500" y="3.500" width="17" height="17" rx="4"/><path d="M7 13.500h1.600l2-5 2.900 7.500 2-5.200H17"/>'),
+  negocio:duL('<path d="M4.300 9.200 5.700 4h12.600l1.400 5.200a2.500 2.500 0 0 1-5.100.4 2.600 2.600 0 0 1-5.200 0 2.500 2.500 0 0 1-5.100-.4zM5.500 12.500V20h13v-7.500M10 20v-4.200h4V20"/>')
+};
+const DU_BAJA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.500 6 6 6-6"/></svg>';
+function duPedidoNuevo(){ if(duSoloRapida()) cart = []; goTo('sale'); }
+function duTiendaLinea(){ if(mdCfg().active) mdSetCfgVisible(true); else goTo('menu'); }      /* sin activar: los pasos */
 function renderMas(){
-  const f = (n, ic, ir) => `<button type="button" class="du-b-fila" onclick="${ir}">${ic}<span><b>${n}</b></span>${icon('chevronRight')}</button>`;
-  return `<div class="du-filas">${f('Estadísticas', icon('chart'), "goTo('stats')")}${f('Historial', icon('receipt'), "goTo('history')")}${isOwner() ? f('Stripe', icon('card'), 'stAbrir()') : ''}${f('Cuenta', DU_IC.perfil, 'duCuenta()')}</div>`;
+  const dueno = isOwner(), prod = can('gestionarProductos'), abre = du.mz || (du.mz = { negocio:true });
+  const fila = (k, n, ir, sub) => {
+    sub = (sub || []).filter(Boolean); const si = !!abre[k], t = `${DU_MIC[k]}<b>${n}</b>`, f = `duMzAbre('${k}')`;
+    return `<li${si ? ' class="ab"' : ''} data-k="${k}"><div><button type="button" class="du-mz-ir" onclick="${ir || f}"${ir ? '' : ` aria-expanded="${si}"`}>${t}</button>${sub.length ? `<button type="button" class="du-mz-v" onclick="${f}" aria-expanded="${si}" aria-label="Ver lo de ${n}">${DU_BAJA}</button>` : ''}</div>
+      ${sub.length ? `<div class="du-mz-sub">${sub.map(([a, b]) => `<button type="button" onclick="${b}">${a}</button>`).join('')}</div>` : ''}</li>`;
+  };
+  return `<section class="du-mz"><ul>
+    ${fila('inicio', 'Inicio', "goTo('inicio')")}
+    ${fila('pedidos', 'Pedidos', "goTo('menu')", [['Crear pedido', 'duPedidoNuevo()'], ['Historial de pedidos', "goTo('history')"]])}
+    ${prod ? fila('productos', 'Productos', "goTo('products')", [['Agregar producto', "goTo('products'); openProductForm()"], ['Categorías', 'openCategoryManager()'], typeof vpIaAbrir === 'function' && ['Escanear con IA', 'vpIaAbrir()']]) : ''}
+    ${fila('clientes', 'Clientes', "custFilter='todos'; goTo('customers')", [['Agregar cliente', "custFilter='todos'; goTo('customers'); openCustomerForm()"], ['Con deuda', "custFilter='deben'; goTo('customers')"]])}
+    ${dueno ? fila('descuentos', 'Descuentos', "goTo('promos')") + fila('finanzas', 'Finanzas', 'stAbrir()') : ''}
+    ${fila('informes', 'Informes y estadísticas', "goTo('stats')")}</ul>
+    ${dueno ? `<h2>Canales de venta</h2><ul>${fila('negocio', 'Negocio', '', [['Tienda en línea', 'duTiendaLinea()'], ['Información de negocio', 'openBusinessForm()']])}</ul>` : ''}
+    <div class="du-mz-pie"><button type="button" onclick="duCuenta()" aria-label="Cuenta y configuración">${icon('gear')}</button><button type="button" class="vr" onclick="duVentaAbre()">${DU_PIC.toque}Venta rápida</button><button type="button" onclick="goTo(du.masDe || 'inicio')" aria-label="Cerrar">${icon('close')}</button></div></section>`;
+}
+function duMzAbre(k){
+  const l = document.querySelector(`.du-mz li[data-k="${k}"]`), si = du.mz[k] = !du.mz[k]; if(!l) return;
+  l.classList.toggle('ab', si); l.querySelectorAll('[aria-expanded]').forEach(b => b.setAttribute('aria-expanded', si));
 }
 EXTRA_VIEWS.mas = renderMas;
+if(matchMedia('(max-width:699px)').matches) VP_TOPNAMES.promos = 'Descuentos';
 
 /* ---------- Cuenta: como la de Shop (video del usuario, 26 dic 2026) ----------
    Entra completa desde la derecha encima de donde estabas (que se recorre un poco y se oscurece) y al regresar se va a la derecha; la barra de abajo
@@ -268,7 +301,7 @@ function duCuentaHTML(){
   const u = currentUser() || newUser('MX', ''), me = multiUser() ? activeUser() : null, dueno = isOwner();
   const foto = me ? userPhoto(me) : u.photo, nombre = me ? me.name : displayName();
   const quien = me && !dueno ? nombre : accountEmail(u) || nombre;
-  const filas = ajFilas().map(f => ({ k:f.k, n:f.label, ir:f.fn + '()' })), i = filas.findIndex(f => f.k === 'seguridad');
+  const filas = ajFilas().filter(f => f.k !== 'negocio').map(f => ({ k:f.k, n:f.label, ir:f.fn + '()' })), i = filas.findIndex(f => f.k === 'seguridad');
   if(dueno) filas.splice(i < 0 ? 0 : i, 0, { k:'premium', n:'Premium', ir:"goTo('premium')" });
   const n = DB.getSales().length;
   return `<section class="du-cta">
@@ -517,8 +550,8 @@ function duPasosEstado(){
   const c = mdCfg(), b = (currentUser() || {}).business || {}, d = duDiseno(c.du), n = duSucFuera(() => DB.getProducts().filter(p => p.active && !p.demo).length), nom = (b.name || '').trim();
   return [
     { k:'productos', t:'Agrega productos', s:n ? (n === 1 ? '1 producto en tu menú' : n + ' productos en tu menú') : 'Llena tu menú con tus platillos', img:'primero.webp', ok:n > 0, ir:"duSucPrin(); goTo('products')" },
+    { k:'nombre', t:'Información de tu tienda', s:nom || 'Nombre, logo y dirección', img:'letrero.webp', ok:!!nom, ir:'openBusinessForm()' },
     { k:'diseno', t:'Diseña tu tienda', s:d ? d.name : 'Elige cómo se verá tu menú', img:'disenar.webp', ok:!!d, ir:"goTo('inicio')" },
-    { k:'nombre', t:'Agrega el nombre de tu tienda', s:nom || 'Así te verán tus clientes', img:'letrero.webp', ok:!!nom, ir:'duNombreAbre()' },
     { k:'dominio', t:'Agrega un dominio', s:c.id ? '#menu/' + c.id : 'Escoge el link de tu tienda', img:'dominio.webp', ok:!!c.id, ir:'duDominioAbre()' }
   ];
 }
@@ -544,7 +577,7 @@ function duTiendaHTML(){
 }
 /* El + de arriba: Venta rápida (un monto) y Crear pedido (productos del menú) */
 function duTiendaMas(e){
-  duMenu(e, [{ n:'Venta rápida', ic:DU_PIC.toque, ir:duVentaAbre }, { n:'Crear pedido', ic:DU_PIC.charola, ir:() => { if(duSoloRapida()) cart = []; goTo('sale'); } }]);
+  duMenu(e, [{ n:'Venta rápida', ic:DU_PIC.toque, ir:duVentaAbre }, { n:'Crear pedido', ic:DU_PIC.charola, ir:duPedidoNuevo }]);
 }
 function duSoloRapida(){ return cart.length > 0 && cart.every(l => l.rapida); }      /* una venta rápida que no se cobró */
 function duVentaAbre(){
@@ -560,17 +593,6 @@ function duVentaCobra(ya){
   if(ya !== true && cart.length && !duSoloRapida()) return askConfirm({ title:'Tienes un pedido sin cobrar', text:'Si sigues con la venta rápida, se quitan los productos que llevaba.', ok:'Seguir', cancel:'Volver' }, () => duVentaCobra(true));
   const id = '_libre_' + uid(''); customItems = { [id]:{ name:n || 'Venta rápida', price:m } }; cart = [{ productId:id, qty:1, rapida:true }]; checkout = newCheckout();
   openCartSheet('checkout');
-}
-function duNombreAbre(){
-  const b = (currentUser() || {}).business || {};
-  openModal(`<div class="sheet-header"><h2>Nombre de tu tienda</h2><button class="sheet-close" onclick="closeModal()" aria-label="Cerrar">${icon('close')}</button></div>
-    <div class="field"><label for="tiNom">Nombre</label><input id="tiNom" type="text" maxlength="60" autocomplete="organization" placeholder="Nombre de tu tienda" value="${escapeHtml(b.name || '')}"></div>
-    <button type="button" class="btn primary block" onclick="duNombreGuarda()">Guardar</button>`, { dismissible:true, sheetClass:'vp-media' });
-}
-function duNombreGuarda(){
-  const n = document.getElementById('tiNom').value.trim(); if(!n) return toast('Escribe el nombre de tu tienda');
-  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return;
-  updateUser({ business:Object.assign({}, (currentUser() || {}).business, { name:n }) }); closeModal(); render(); toast('Nombre guardado');
 }
 /* "Dominio" = el nombre que lleva su link (public_menus.id, único entre todas las tiendas). Nunca con "_": separa a las sucursales */
 const duDomLimpia = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+/, '').slice(0, 30);
@@ -887,6 +909,7 @@ function duBarra(){
   const r0 = window.render; let vista = null, fondo = '', fechas = '', negro = '';
   window.render = render = function(){
     if(currentView === 'inicio' && vista === 'inicio' && du.mueve && document.querySelector('.du')){ du.debe = true; return; }
+    if(['inicio', 'menu', 'products'].includes(currentView)) du.masDe = currentView;      /* a dónde regresa la X de las 3 rayitas */
     const x = r0.apply(this, arguments);
     const cl = document.body.classList, app = vpCasa() === 'inicio' && DU_VISTAS.includes(currentView) && !cl.contains('dm-mode') && !cl.contains('auth-open');
     const h = document.documentElement, si = app && currentView === 'inicio';
@@ -895,7 +918,7 @@ function duBarra(){
       /* iPhone: en todas las secciones la página es un documento normal, para que se vea detrás de la dirección */
       if(h.classList.contains('du-hondo') !== (app && h.classList.contains('vp-ios-safari'))){ h.classList.toggle('du-hondo'); if(window.vpIosSync) vpIosSync(); }
       if(si){ const d = document.querySelector('.du'); duDesliza(d); d._pinta(); }
-      const blanca = si || currentView === 'products' || currentView === 'sale', orilla = !app ? '' : blanca ? '#FFFFFF' : '#FCFCFC';
+      const blanca = si || ['products', 'sale', 'mas'].includes(currentView), orilla = !app ? '' : blanca ? '#FFFFFF' : '#FCFCFC';
       if(negro !== orilla){
         negro = orilla; h.classList.toggle('du-app', app);
         /* Detrás de la hora: blanco en Inicio, gris clarito en las demás secciones, blanco en lo demás. El elemento se cambia por otro para que Safari lo note */

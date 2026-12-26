@@ -1,3 +1,9 @@
+## SHOP UI · 3 RAYITAS COMO SHOPIFY (26 dic 2026, lo pidió el usuario con captura; celular; lo último)
+- **3 rayitas** (`renderMas`, `.du-mz`) = menú a pantalla completa como el de Shopify pero BLANCO: Inicio, Pedidos, Productos, Clientes, Descuentos (promociones), Finanzas (Stripe), Informes y estadísticas; abajo
+  **Canales de venta → Negocio** (Tienda en línea, Información de negocio). Sin Crecimiento, Contenido ni Mercados (los quitó). El renglón abre la sección y la flechita despliega. En lugar de la barra: ruedita (Cuenta), Venta rápida y X.
+  Con esto **Clientes y Descuentos ya tienen acceso en celular** (por dentro con su acomodo de antes). Cuenta ya no lleva "Información de mi negocio". Manda sobre `renderMas` de abajo.
+- **Los 4 pasos**: productos, **Información de tu tienda** (`openBusinessForm`: logo, nombre, giro, dirección), diseño, dominio.
+
 ## SHOP UI · INICIO COMO LA APP SHOP (26 dic 2026, lo pidió el usuario con captura; celular; lo último, manda sobre lo de abajo)
 - **Inicio** (`renderInicio`): usuario (abre Perfil) | Buscar | campana; índice **Para ti | Guardado**; tarjetas de color por sección (`DU_TIPOS`, `duSeccion`) con SOLO el nombre
   (sin foto ni calificación), 2 diseños **del tamaño de una pantalla** (`duPant`, en blanco), corazón, y "Ver todo" (`duVer`). Colores: los de la captura y el video (`DU_COLOR`).

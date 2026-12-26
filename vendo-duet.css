@@ -41,7 +41,7 @@
   html.du-app .topbar .vp-topname, html.du-app .topbar .vp-back + .vp-topname{ font:700 29px/1.2 Figtree, system-ui, sans-serif; letter-spacing:-.025em; color:#0B0B0C; }
   html.du-app .topbar .vp-topname{ display:flex; align-items:center; min-height:46px; }
   /* Las de la barra de abajo son principales: sin "<" (26 dic 2026, lo pidió el usuario) */
-  html.du-app body:is([data-section="history"], [data-section="stripefin"], [data-section="menu"], [data-section="portada"], [data-section="products"], [data-section="stats"], [data-section="mas"]) .topbar .vp-back{ display:none !important; }
+  html.du-app body:is([data-section="history"], [data-section="stripefin"], [data-section="menu"], [data-section="portada"], [data-section="products"], [data-section="stats"], [data-section="customers"], [data-section="promos"]) .topbar .vp-back{ display:none !important; }
   html.du-app .app > .topbar{ isolation:isolate; overflow-x:clip; }
   /* Fondo casi blanco (#FCFCFC, el de la app Shop): las tarjetas blancas se distinguen por un filito, no por el color de atrás */
   .du-app #view :is(.du-filas, .du-pas li > button, .du-act, .du-cta-yo, .du-cta-ped, .du-cta-lista, .mdi-card, .card, .stf-card, .vz-kpi, .vz-banner){ box-shadow:0 0 0 1px rgba(20,16,40,.06), 0 4px 20px rgba(20,16,40,.035) !important; }
@@ -335,7 +335,7 @@ html.du-lento .du-lamina-h > .topbar.du-lam-b::before{ -webkit-backdrop-filter:n
 
 /* ---------- Productos, como los de Shopify (captura del usuario, 26 dic 2026) ---------- */
 @media (max-width:699px){
-  html.du-app body:is([data-section="products"], [data-section="sale"]) :is(.app, #duOrilla){ background:#fff !important; }
+  html.du-app body:is([data-section="products"], [data-section="sale"], [data-section="mas"]) :is(.app, #duOrilla){ background:#fff !important; }
   html.du-app body[data-section="sale"] .app > .topbar{ background:linear-gradient(#fff 78%, rgba(255,255,255,0)) !important; }
   html.du-app body[data-section="products"] .topbar .vp-topname{ display:block; line-height:46px; max-width:52vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .du-pr-ac{ display:flex; padding:0 4px; border-radius:999px; background:#fff; box-shadow:0 4px 22px rgba(20,16,40,.10); } .du-pr-ac button{ display:grid; place-items:center; width:48px; height:46px; padding:0; border:0; background:none; color:#0B0B0C; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .14s; } .du-pr-ac:not(:has(button + button)){ padding:0; } .du-pr-ac button:active{ transform:scale(.9); } .du-pr-ac svg{ width:24px; height:24px; }
@@ -368,3 +368,16 @@ html.du-lento .du-lamina-h > .topbar.du-lam-b::before{ -webkit-backdrop-filter:n
   .du-pr-pt::before{ content:''; display:block; box-sizing:border-box; width:9px; height:9px; border-radius:3px; background:#45C70A; } .du-pr-pt.borrador::before{ background:#A6A6AD; } .du-pr-pt.archivado::before{ background:none; border:2px solid #A6A6AD; }
   .du-menu i.du-pr-pt{ display:grid; place-items:center; width:20px; } .du-menu button > span{ flex:1; } .du-menu button.rojo{ color:#C70A34; }
 }
+
+/* ---------- Las 3 rayitas, como el menú de Shopify pero en blanco (26 dic 2026) ---------- */
+html.du-app body[data-section="mas"] :is(.topbar, #vpCelNav){ display:none !important; }
+.du-mz{ --du-ic:#85858A; zoom:calc(1 / var(--z, 1)); padding:calc(env(safe-area-inset-top) + 18px) 6px calc(env(safe-area-inset-bottom) + 112px); font-family:Figtree, system-ui, sans-serif; color:#0B0B0C; -webkit-user-select:none; user-select:none; }
+.du-mz ul{ list-style:none; margin:0; padding:0; } .du-mz button{ font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; text-align:left; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+.du-mz li > div:first-child{ display:flex; } .du-mz .du-mz-ir{ flex:1; min-width:0; display:flex; align-items:center; gap:14px; min-height:48px; } .du-mz-ir svg{ flex:none; width:22px; height:22px; color:var(--du-ic); } .du-mz-ir b{ font-size:18px; font-weight:600; letter-spacing:-.012em; }
+.du-mz .du-mz-v{ flex:none; display:grid; place-items:center; width:48px; height:48px; margin-right:-12px; } .du-mz-v svg{ width:20px; height:20px; transition:transform .18s ease-out; } .du-mz li.ab .du-mz-v svg{ transform:rotate(180deg); }
+.du-mz-sub{ display:none; } .du-mz li.ab .du-mz-sub{ display:block; } .du-mz .du-mz-sub button{ display:block; width:100%; min-height:48px; padding-left:36px; font-size:18px; font-weight:500; letter-spacing:-.012em; }
+.du-mz button:active{ opacity:.55; } .du-mz h2{ margin:22px 0 6px; font-size:16px; font-weight:600; letter-spacing:-.01em; }
+.du-mz-pie{ position:fixed; left:0; right:0; bottom:calc(env(safe-area-inset-bottom) + 18px); z-index:40; display:flex; justify-content:center; gap:9px; pointer-events:none; }
+.du-mz .du-mz-pie button{ display:flex; align-items:center; justify-content:center; gap:10px; width:58px; height:58px; border-radius:999px; pointer-events:auto; background:rgba(240,240,237,.8); -webkit-backdrop-filter:blur(18px) saturate(1.7); backdrop-filter:blur(18px) saturate(1.7); box-shadow:inset 0 0 0 1px rgba(255,255,255,.75), 0 2px 13px rgba(20,16,40,.13); font-size:17px; font-weight:600; }
+.du-mz .du-mz-pie .vr{ width:auto; padding:0 22px 0 17px; } .du-mz-pie svg{ flex:none; width:24px; height:24px; } html.du-lento .du-mz .du-mz-pie button{ -webkit-backdrop-filter:none; backdrop-filter:none; background:#F1F1EF; }
+html.du-app .prm-ink{ background:#5433EB !important; }
