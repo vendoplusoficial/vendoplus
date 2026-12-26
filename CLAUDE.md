@@ -21,7 +21,7 @@
 - **3 puntitos = SOLO guardar y compartir la sección** (`duPuntos`; link `?seccion=id`). Lo guardado va en `mesa_du_guardado` (de cada cuenta).
 - **Barra** (`#vpCelNav`, cristal): Inicio, Tienda, Productos, **3 rayitas** (`renderMas`: Estadísticas, Historial, Stripe, Perfil) y a la derecha, en su círculo, **Sucursales** (pin con tiendita).
 - **Sucursales** (`renderSucursales`) solo enseña la tienda principal: falta que el usuario diga cómo funcionan las demás. No lo inventes.
-- **YA NO HAY NEGRO** (lo pidió el usuario): todas las secciones van como Inicio: fondo `#F3F3F3` (también detrás de la hora y abajo), nombre grande, botones blancos
+- **YA NO HAY NEGRO** (lo pidió el usuario): todas las secciones van como Inicio: fondo casi blanco `#FCFCFC` (medido en la captura de Shop; el `#F3F3F3` de antes le pareció muy marcado) y las tarjetas blancas con un filito (también detrás de la hora y abajo), nombre grande, botones blancos
   que flotan, listas en tarjetas blancas de 24px, y lo principal (`.du-cab`) en tarjeta vino (verde en "Activa tu tienda"). Se borraron `#duTela` y las curvas negras.
   Letra Figtree en todo y **morado `#5433EB` en lugar del azul** (botones, interruptores, gráfica, Premium, círculo al abrir un diseño). Las hojas de adentro van blancas.
 

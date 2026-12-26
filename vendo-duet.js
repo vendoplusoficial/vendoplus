@@ -612,7 +612,7 @@ function duBarra(){
       /* iPhone: en todas las secciones la página es un documento normal, para que se vea detrás de la dirección */
       if(h.classList.contains('du-hondo') !== (app && h.classList.contains('vp-ios-safari'))){ h.classList.toggle('du-hondo'); if(window.vpIosSync) vpIosSync(); }
       if(si){ const d = document.querySelector('.du'); duDesliza(d); d._pinta(); }
-      const blanca = si || currentView === 'products', orilla = !app ? '' : blanca ? '#FFFFFF' : '#F3F3F3';
+      const blanca = si || currentView === 'products', orilla = !app ? '' : blanca ? '#FFFFFF' : '#FCFCFC';
       if(negro !== orilla){
         negro = orilla; h.classList.toggle('du-app', app);
         /* Detrás de la hora: blanco en Inicio, gris clarito en las demás secciones, blanco en lo demás. El elemento se cambia por otro para que Safari lo note */
@@ -620,7 +620,7 @@ function duBarra(){
         if(app){ const n = document.createElement('div'); n.id = 'duOrilla'; document.body.appendChild(n); }
         const m = document.querySelector('meta[name="theme-color"]'); if(m) m.content = orilla || '#FFFFFF';
       }
-      const f = !app ? '' : blanca ? '#FFFFFF' : '#F3F3F3';
+      const f = !app ? '' : blanca ? '#FFFFFF' : '#FCFCFC';
       if(fondo !== f){                                            /* también se cambia la pieza, para que Safari lo note */
         fondo = f; h.style.setProperty('--du-f', f || '#FFFFFF');
         const piso = duPiso(); if(!f) piso.remove();
