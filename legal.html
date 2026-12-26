@@ -18,7 +18,8 @@ body{ margin:0; }
 .vlg-marca{ font-family:-apple-system, BlinkMacSystemFont, 'Marca', sans-serif; font-size:24px; font-weight:800; letter-spacing:-.02em; }
 .vlg-x{ width:44px; height:44px; padding:0; border:0; border-radius:50%; background:rgba(255,255,255,.18); color:#fff; display:grid; place-items:center; }
 .vlg-x svg{ width:21px; height:21px; }
-.vlg-cab{ padding:22px 0 30px; background:var(--mo); color:#fff; border-radius:0 0 32px 32px; }
+/* al bajar se queda la curva morada (28px) debajo de SHOP UI: --pega lo mide vendo-legal.js */
+.vlg-cab{ position:sticky; top:var(--pega, -999px); z-index:1; padding:22px 0 30px; background:var(--mo); color:#fff; border-radius:0 0 32px 32px; }
 .vlg-tit{ padding:0 var(--aire); }
 .vlg-tit h1{ margin:0; font-size:36px; line-height:1.08; font-weight:800; letter-spacing:-.025em; }
 .vlg-fecha{ margin:10px 0 0; font-size:15px; color:rgba(255,255,255,.82); }
@@ -42,7 +43,7 @@ body{ margin:0; }
 </head>
 <body>
 <noscript>Activa JavaScript para ver los Términos y Condiciones. Dudas: soporte.vendoplus@gmail.com</noscript>
-<script src="vendo-legal.js?v=4"></script>
+<script src="vendo-legal.js?v=5"></script>
 <script>
   /* Página propia (se abre en otra pestaña desde el registro): ?pais=MX&doc=t|p */
   (function(){

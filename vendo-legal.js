@@ -324,6 +324,10 @@
         <div class="vlg-cab"><div class="vlg-tit"></div><div class="vlg-docs"></div><nav class="vlg-paises"></nav></div>
         <main class="vlg-main"></main>`;
       document.body.appendChild(el);
+      const barra = el.querySelector('.vlg-top'), cab = el.querySelector('.vlg-cab');
+      const mide = () => cab.style.setProperty('--pega', (barra.offsetHeight + 28 - cab.offsetHeight) + 'px');
+      if(window.ResizeObserver){ const ro = new ResizeObserver(mide); ro.observe(barra); ro.observe(cab); } else addEventListener('resize', mide);
+      mide();
       const nav = el.querySelector('.vlg-paises');
       nav.addEventListener('wheel', e => { if(Math.abs(e.deltaY) > Math.abs(e.deltaX)){ nav.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive:false });
     }
