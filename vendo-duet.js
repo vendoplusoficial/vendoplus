@@ -59,29 +59,56 @@ function duAnima(el, cuadros, ms, delay, ease){
 }
 const duDeLado = (els, delay) => [...els].forEach((n, i) => duAnima(n, [{ opacity:0, transform:'translateX(-44px)' }, { opacity:1, transform:'none' }], 620, delay + i * 45));
 const DU_BAJA = 'cubic-bezier(.3,.9,.25,1)';
-function duEntra(primera){
+/* Hasta dónde llega lo negro AHORITA en la pantalla (aunque vaya a media animación) */
+function duBorde(){
+  const y = el => el.getBoundingClientRect(), hoja = document.querySelector('.du-hoja');
+  if(hoja) return y(hoja).top;
+  const barra = document.querySelector('.app > .topbar'), cab = document.querySelector('#view .du-cab'); if(!barra) return 0;
+  return Math.max(0, y(barra).bottom, cab ? y(cab).bottom - 29 * y(cab).height / cab.offsetHeight : 0);
+}
+/* antes = hasta dónde llegaba lo negro en la sección anterior. Lo negro NO vuelve a empezar: solo se completa o se recoge
+   lo que falte, y si mide igual no se mueve. Únicamente baja completo si la pantalla no tenía nada de negro. */
+function duEntra(primera, antes){
   if(duCalma()) return;
   const nav = document.getElementById('vpCelNav');
   const sube = [{ opacity:0, transform:'translateY(40px)' }, { opacity:1, transform:'none' }];
+  const desde = px => [{ transform:`translateY(${px.toFixed(1)}px)` }, { transform:'none' }];
+  const falta = (el, final) => (antes - final) / (el.getBoundingClientRect().height / el.offsetHeight || 1);
   if(currentView === 'inicio'){
     const v = document.querySelector('.du'); if(!v) return;
-    const hoja = v.querySelector('.du-hoja'), alto = v.querySelector('.du-negro').offsetHeight;
-    /* Aquí lo negro es el fondo: la hoja blanca empieza hasta arriba y al bajar lo va destapando */
+    const hoja = v.querySelector('.du-hoja');
+    /* Aquí lo negro es el fondo: la hoja blanca lo destapa o lo tapa */
     if(primera) duAnima(hoja, [{ transform:'translateY(100vh)' }, { transform:'none' }], 900, 40, 'cubic-bezier(.6,0,.14,1)');
-    else duAnima(hoja, [{ transform:`translateY(${-alto}px)` }, { transform:'none' }], 560, 32, DU_BAJA);
+    else{
+      const f = antes > 0 ? falta(hoja, duBorde()) : -v.querySelector('.du-negro').offsetHeight;
+      if(Math.abs(f) > 3) duAnima(hoja, desde(f), 560, 32, DU_BAJA);
+    }
     const d = primera ? 300 : 190;
     duDeLado(v.querySelectorAll('.du-top > h1, .du-din'), d);
     duAnima(v.querySelector('.du-baraja'), sube, 620, d - 60);
   }else{
     const barra = document.querySelector('.app > .topbar'); if(!barra) return;
+    if(barra._duA){ barra._duA.cancel(); barra._duA = null; }
+    barra.querySelectorAll('.du-mas').forEach(n => n.remove());
     const w = document.getElementById('view'), cab = w.querySelector('.du-cab');
-    const baja = [{ transform:`translateY(${-(barra.offsetHeight + (cab ? cab.offsetHeight : 28))}px)` }, { transform:'none' }];
-    duAnima(barra, baja, 560, 32, DU_BAJA);
-    duDeLado(barra.querySelectorAll('.vp-topname, #duAcc'), 190);
+    if(primera || !(antes > 0)){
+      const baja = desde(-(barra.offsetHeight + (cab ? cab.offsetHeight : 28)));
+      duAnima(barra, baja, 560, 32, DU_BAJA); if(cab) duAnima(cab, baja, 560, 32, DU_BAJA);
+    }else if(cab){
+      const f = falta(cab, duBorde() + window.scrollY);        /* goTo regresa hasta arriba después de dibujar */
+      if(Math.abs(f) > 3) duAnima(cab, desde(f), 480, 32, DU_BAJA);
+    }else{
+      const f = falta(barra, duBorde());
+      if(f > 3){
+        const m = document.createElement('i'); m.className = 'du-mas'; m.style.height = f + 'px'; barra.appendChild(m);
+        const a = m.animate([{ transform:'none' }, { transform:`translateY(${-f}px)` }], { duration:480, delay:32, easing:DU_BAJA, fill:'both' });
+        a.onfinish = () => m.remove();
+      }
+    }
+    duDeLado(barra.querySelectorAll('.vp-topname, #duAcc'), 150);
     if(!cab) duAnima(w, sube, 620, 60);
     else{
-      duAnima(cab, baja, 560, 32, DU_BAJA);
-      duDeLado(cab.children, 230);
+      duDeLado(cab.children, 210);
       for(let n = cab; n !== w; n = n.parentElement) for(const h of n.parentElement.children) if(h !== n) duAnima(h, sube, 620, 60);
     }
   }
@@ -94,9 +121,47 @@ function duCargaFin(){
   const acceso = document.body.classList.contains('auth-open');
   if(c.contains('vp-cargando') || window.__duEspera || !(acceso || (AUTH.isLogged() && document.getElementById('view').firstElementChild))) return false;
   c.remove('du-carga');
-  if(!acceso && duEsVista()) duEntra(true);
+  if(c.contains('du-vuelve')) duSalida();
+  else if(!acceso && duEsVista()) duEntra(true);
   return true;
 }
+/* ---------- Al salirse de la app y volver ----------
+   Se tapa con el nombre (#duNombre, negro como al inicio del acceso) y al volver sube, se va a la derecha y lo negro se recoge.
+   Solo al VOLVER: al recargar o abrir de cero van las bolitas. */
+function duSalida(){
+  const n = document.getElementById('duNombre'), c = document.documentElement.classList;
+  const fin = () => { duSalida.va = 0; c.remove('du-vuelve', 'du-sube'); n.getAnimations({ subtree:true }).forEach(a => a.cancel()); };
+  clearTimeout(duSalida.t);
+  duSalida.t = setTimeout(() => {
+    if(document.hidden) return;
+    if(duCalma() || !n.animate) return fin();
+    [...n.children].forEach((e, i) => e.animate([{ opacity:1, transform:'none' }, { opacity:0, transform:'translateX(62vw)' }], { duration:460, delay:i * 50, easing:'cubic-bezier(.7,0,.84,.3)', fill:'both' }));
+    duSalida.va = 1;
+    n.animate([{ transform:'none' }, { transform:'translateY(-112%)' }], { duration:760, delay:300, easing:'cubic-bezier(.7,0,.16,1)', fill:'both' }).onfinish = () => { if(!document.hidden && duSalida.va) fin(); };
+  }, Math.max(0, 1050 - (Date.now() - window.__duDesde)));
+}
+(function(){
+  let fue = 0, yendo = false;
+  const c = document.documentElement.classList, guarda = v => { try{ v ? sessionStorage.setItem('du_fuera', '1') : sessionStorage.removeItem('du_fuera'); }catch(e){} };
+  /* Recargar o irse a otra página también "esconde", pero avisa antes con pagehide */
+  addEventListener('pagehide', () => { if(!document.hidden){ yendo = true; guarda(false); } });
+  addEventListener('pageshow', () => { yendo = false; });
+  document.addEventListener('visibilitychange', () => {
+    if(document.hidden){
+      const b = document.body.classList;
+      if(yendo || !c.contains('duet-cel') || c.contains('du-carga') || b.contains('auth-open') || b.contains('dm-mode') || vpCasa() !== 'inicio') return;
+      fue = Date.now(); guarda(true);
+      clearTimeout(duSalida.t); duSalida.va = 0;
+      document.getElementById('duNombre').getAnimations({ subtree:true }).forEach(a => a.cancel());
+      c.remove('du-sube'); c.add('du-vuelve');
+    }else{
+      guarda(false);
+      if(!fue || !c.contains('du-vuelve')) return;
+      if(Date.now() - fue < 700){ c.remove('du-vuelve'); return; }      /* ni alcanzó a salirse */
+      window.__duDesde = Date.now(); c.add('du-sube'); duSalida();
+    }
+  });
+})();
 function duCargaEspera(){ if(!duCargaFin()) setTimeout(duCargaEspera, 50); }
 
 /* ---------- La baraja ---------- */
@@ -310,8 +375,9 @@ function duBarra(){
 
 /* ---------- Después de dibujar: armar la baraja y el negro de arriba ---------- */
 (function(){
-  const r0 = window.render; let vista = null;
+  const r0 = window.render; let vista = null, fondo = '';
   window.render = render = function(){
+    const de = document.documentElement.classList, antes = de.contains('du-app') && !de.contains('du-carga') ? duBorde() : 0;
     const x = r0.apply(this, arguments);
     const cl = document.body.classList, app = vpCasa() === 'inicio' && DU_VISTAS.includes(currentView) && !cl.contains('dm-mode') && !cl.contains('auth-open');
     const h = document.documentElement, si = app && currentView === 'inicio';
@@ -324,10 +390,16 @@ function duBarra(){
         if(app){ const n = document.createElement('div'); n.id = 'duOrilla'; document.body.appendChild(n); }
         const m = document.querySelector('meta[name="theme-color"]'); if(m) m.content = app ? '#000000' : '#FFFFFF';
       }
+      const f = !app ? '' : document.querySelector('#view .du-ped') ? '#F1F0F5' : '#FFFFFF';
+      if(fondo !== f){                                            /* también se cambia la pieza, para que Safari lo note */
+        fondo = f; h.style.setProperty('--du-f', f || '#FFFFFF');
+        const o = document.getElementById('duAbajo'); if(o) o.remove();
+        if(f){ const n = document.createElement('div'); n.id = 'duAbajo'; document.body.appendChild(n); }
+      }
       if(app) duBarra();
       if(si) duArma();
       if(app && currentView === 'stripefin') duStripe();
-      if(vista !== currentView){ vista = currentView; if(app && !h.classList.contains('du-carga')) duEntra(); }
+      if(vista !== currentView){ vista = currentView; if(app && !h.classList.contains('du-carga')) duEntra(false, antes); }
     }catch(e){ console.error('[inicio]', e); }
     return x;
   };

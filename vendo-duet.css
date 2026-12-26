@@ -4,7 +4,7 @@
 
 /* ================= INICIO ================= */
 @media (max-width:699px){
-  html.du-app, html.du-app.vp-ios-scroll{ background:#fff linear-gradient(#000, #000) top / 100% 45% no-repeat; --sans:Jakarta, system-ui, sans-serif; }
+  html.du-app, html.du-app.vp-ios-scroll{ background:var(--du-f, #fff) linear-gradient(#000, #000) top / 100% 45% no-repeat; --sans:Jakarta, system-ui, sans-serif; }
   html.du-app body, html.du-app .topbar, html.du-app .mdi-sheet, html.du-app #modal-layer{ --brand:#4695FE; --brand-2:#4695FE; --brand-soft:#EAF3FF; --brand-ink:#1C6FDB; --brand-rgb:70,149,254; --brand-deep:#1C6FDB;
     --vp-green:#4695FE; --vp-green-d:#1C6FDB; --vp-soft:#EAF3FF; --vp-navy:#0B0B0C; --vp-mute:#6E6D78; --vp-line:#E9E8EE; --ink:#0B0B0C; --ink-soft:#6E6D78; --border:#E9E8EE; --surface-alt:#F1F0F5;
     --sec-history:#4695FE; --sec-products:#4695FE; --c-graphite:#4695FE; --c-graphite-hover:#4695FE; --c-graphite-press:#2F7FEA; --c-ink:#0B0B0C; --c-pearl:#F1F0F5; --c-silver:#E9E8EE; --c-steel:#6E6D78; --c-slate:#6E6D78; }
@@ -16,6 +16,8 @@
   html.du-ini .topbar{ display:none !important; }
   html.du-ini #view.view{ padding:0 !important; margin:0; max-width:none; }
   #duOrilla{ position:fixed; left:0; right:0; top:-300px; height:312px; background:#000; z-index:0; pointer-events:none; }
+  /* Donde va la dirección (Safari): del mismo color que el fondo de la sección. Safari mira lo que toca la orilla de abajo */
+  #duAbajo{ position:fixed; left:0; right:0; bottom:0; height:8px; background:var(--du-f, #fff); z-index:2; pointer-events:none; }
   html.du-app .app{ position:relative; z-index:1; }
 
   /* ================= HISTORIAL, STRIPE, TIENDA DIGITAL Y PERFIL (26 dic 2026; cuáles: DU_VISTAS en vendo-duet.js): negro arriba con el nombre, hoja blanca redonda abajo =================
@@ -47,7 +49,12 @@
 
   /* Lo principal de la sección, en negro (Tienda digital y Perfil): termina en la curva de la hoja */
   .du-app .du-cab{ position:relative; margin:-24px calc(-1 * var(--cel-side)) 0 !important; padding:8px 24px 54px !important; background:#000 !important; color:#fff !important; border:0 !important; border-radius:0 !important; text-align:left; }
-  .du-app .du-cab{ box-shadow:0 -60px 0 #000 !important; }
+  /* Negro de sobra arriba (queda detrás del nombre): al jalar la pantalla hacia abajo no se asoma ninguna raya blanca */
+  .du-app .du-cab{ z-index:1; } .du-app .du-cab::before{ content:''; position:absolute; left:0; right:0; bottom:calc(100% - 2px); height:600px; background:#000; pointer-events:none; }
+  /* Lo negro de la sección anterior cuando era más alto: se recoge hasta el de la nueva (duEntra) */
+  .topbar > .du-mas{ position:absolute; left:0; right:0; top:calc(100% - 1px); z-index:-1; background:#000; pointer-events:none; }
+  .topbar > .du-mas::after{ content:''; position:absolute; left:0; right:0; top:calc(100% - .5px); height:28px;
+    background:radial-gradient(circle at 100% 100%, transparent 27.5px, #000 28px) left / 28px 28px no-repeat, radial-gradient(circle at 0 100%, transparent 27.5px, #000 28px) right / 28px 28px no-repeat; }
   .du-app .du-cab::after{ content:''; position:absolute; left:0; right:0; bottom:-1px; height:30px; background:var(--du-hoja, #fff); border-radius:28px 28px 0 0; }
   .du-app .du-cab span, .du-app .du-cab small{ display:block; font-size:14px; font-weight:400; color:#97979C; }
   .du-app .du-cab b{ display:block; margin:3px 0 4px; font-size:46px; font-weight:500; letter-spacing:-.045em; line-height:1.15; color:#fff; font-variant-numeric:tabular-nums; }
@@ -130,9 +137,8 @@
 .du-din b{ display:block; margin:3px 0 4px; font-size:42px; font-weight:500; letter-spacing:-.045em; line-height:1.15; color:#fff; font-variant-numeric:tabular-nums; }
 .du-negro{ position:relative; z-index:2; }
 .du-hoja{ position:relative; z-index:1; flex:1; min-height:0; display:flex; flex-direction:column; background:#fff; border-radius:32px 32px 0 0; padding-bottom:calc(env(safe-area-inset-bottom) + 92px); box-shadow:0 200px 0 #fff; }
-.du-tipos{ flex:none; display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding:22px 24px 8px; touch-action:pan-x; overscroll-behavior-x:contain; }
-.du-tipos::-webkit-scrollbar{ display:none; }
-.du .du-tipo{ flex:none; height:42px; padding:0 18px; border-radius:999px; background:#F1F0F5; color:#5D5C66; font-size:13.5px; font-weight:500; transition:background .25s, color .25s, transform .16s; }
+.du-tipos{ flex:none; display:flex; gap:6px; padding:22px 20px 8px; }      /* las 5 caben completas en cualquier celular */
+.du .du-tipo{ flex:1 1 auto; min-width:0; height:42px; padding:0 4px; white-space:nowrap; border-radius:999px; background:#F1F0F5; color:#5D5C66; font-size:clamp(11.5px, calc(3.5vw / var(--z, 1)), 13.5px); font-weight:500; transition:background .25s, color .25s, transform .16s; }
 .du .du-tipo:active{ transform:scale(.96); }
 .du .du-tipo.on{ background:#0B0B0C; color:#fff; }
 .du-baraja{ position:relative; flex:1; min-height:0; margin:56px 24px 0; }

@@ -1,4 +1,9 @@
 ## DUET UI · ARREGLOS DEL 26 DIC (lo último; celular; manda sobre lo de abajo)
+- **Lo negro NO vuelve a empezar en cada sección** (27 dic): `duBorde()` mide hasta dónde llegaba y `duEntra(primera, antes)` solo lo completa o lo recoge
+  (`.du-mas`); si mide igual no se mueve. Solo baja completo si la pantalla no tenía nada de negro.
+- **Al salirse de la app y volver** sale "DUET / UI/UX" en negro (`#duNombre`, `html.du-vuelve`, `duSalida`); al recargar o abrir de cero van las bolitas.
+- **Donde va la dirección de Safari** = color del fondo de la sección (`--du-f`, `#duAbajo`, 8px): blanco, o lila en Tienda digital.
+- `.du-cab::before` = 600px de negro arriba: al jalar la pantalla no se asoma la raya blanca. Los 5 tipos de tienda caben completos, sin deslizar.
 - **Lo negro de las secciones entra DE ARRIBA HACIA ABAJO** en una sola pieza (barra + `.du-cab`; en Inicio la hoja baja y lo destapa): `duEntra`.
   La curva del acceso (`.du-telon`) se borró de aquí: el usuario no la quiere en las secciones. Así tampoco sale la raya blanca entre el nombre y el dato.
 - **Barra de abajo sin sombra ni desvanecido y con 7 iconos**: Inicio, Historial, Stripe, Tienda digital, **Inventario, Estadísticas**, Perfil (ancho `--cn`).
