@@ -45,6 +45,10 @@
   html.du-app .app > .topbar{ isolation:isolate; overflow-x:clip; }
   /* Cuenta, como la de Shop: "<" en círculo blanco y el nombre en medio */
   html.du-app body[data-section="account"] .topbar .vp-topname{ position:absolute; left:50%; transform:translateX(-50%); font-size:20px; font-weight:600; letter-spacing:-.015em; }
+  /* …y al bajar lo de atrás se ve pasar por debajo, difuminado y deslavado (captura del usuario) */
+  html.du-app body[data-section="account"] .app > .topbar{ background:none !important; }
+  html.du-app body[data-section="account"] .app > .topbar::before{ content:''; position:absolute; z-index:-1; inset:0 0 -34px; background:linear-gradient(rgba(243,243,243,.86), rgba(243,243,243,.68) 55%, rgba(243,243,243,0)); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); -webkit-mask-image:linear-gradient(#000 52%, transparent); mask-image:linear-gradient(#000 52%, transparent); pointer-events:none; }
+  html.du-app.du-lento body[data-section="account"] .app > .topbar::before{ -webkit-backdrop-filter:none; backdrop-filter:none; background:linear-gradient(rgba(243,243,243,.97), rgba(243,243,243,.9) 60%, rgba(243,243,243,0)); }
   html.du-app body[data-section="account"] .topbar .vp-back{ display:grid !important; place-items:center; border-radius:50% !important; }
   /* Stripe con cuenta enlazada: es una sección más (duStripe) */
   #stfPage.du-stf{ position:static; display:block; opacity:1; transform:none; transition:none; background:none; }
@@ -262,10 +266,7 @@ html.duet-cel .modal-sheet:has(.vp-pr) :is([class^="vp-pr-"], [class*=" vp-pr-"]
   .du-cta-foto{ display:block; width:68px; height:68px; margin:0 auto 14px; border-radius:50%; overflow:hidden; background:linear-gradient(145deg, #C6B7FD, #9C88EE); } .du-cta-foto :is(img, svg){ display:block; width:100%; height:100%; object-fit:cover; }
   .du-cta h2{ margin:0; font-size:21px; font-weight:600; letter-spacing:-.02em; line-height:1.2; overflow-wrap:anywhere; }
   .du-cta-yo p{ margin:6px 0 0; font-size:15.5px; line-height:1.38; color:var(--du-g); overflow-wrap:anywhere; }
-  .du-cta .du-cta-btn{ display:block; width:100%; min-height:52px; margin-top:18px; border-radius:999px; background:#5433EB; color:#fff; font-size:16.5px; font-weight:600; text-align:center; }
-  .du-cta-dos{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:32px; }
-  .du-cta-dos button, .du-cta .du-cta-ped, .du-cta-lista{ background:#fff; border-radius:22px; box-shadow:0 4px 20px rgba(20,16,40,.05); }
-  .du-cta-dos button{ padding:16px 16px 15px; font-size:15.5px; font-weight:600; } .du-cta-dos i{ display:grid; place-items:center; width:48px; height:48px; margin-bottom:12px; border-radius:50%; background:#ECEDF1; } .du-cta-dos svg{ width:25px; height:25px; }
+  .du-cta .du-cta-ped, .du-cta-lista{ background:#fff; border-radius:22px; box-shadow:0 4px 20px rgba(20,16,40,.05); }
   .du-cta h3{ margin:32px 0 10px; font-size:20px; font-weight:600; letter-spacing:-.02em; }
   .du-cta .du-cta-ped{ display:flex; align-items:center; gap:16px; width:100%; padding:18px 16px; } .du-cta-ped img{ flex:none; width:64px; height:auto; }
   .du-cta-ped b{ display:block; font-size:16.5px; font-weight:600; letter-spacing:-.01em; } .du-cta-ped small{ display:block; margin-top:3px; font-size:15px; line-height:1.38; color:var(--du-g); }

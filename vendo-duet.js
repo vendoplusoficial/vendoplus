@@ -233,16 +233,13 @@ function duCuentaHTML(){
   const n = DB.getSales().length;
   return `<section class="du-cta">
     <div class="du-cta-yo"><span class="du-cta-foto">${foto ? `<img src="${foto}" alt="">` : DU_IC.persona}</span>
-      <h2>${escapeHtml(nombre || 'Tu cuenta')}</h2><p>${escapeHtml(contacto || '')}${biz.name ? `<br>${escapeHtml(biz.name)}` : ''}</p>
-      ${dueno ? '<button type="button" class="du-cta-btn" onclick="openEditProfile()">Editar perfil</button>' : ''}</div>
-    <div class="du-cta-dos"><button type="button" onclick="duIrGuardado()"><i>${DU_IC.corazon}</i>Guardados</button><button type="button" onclick="goTo('menu')"><i>${icon('tienda')}</i>Mi tienda</button></div>
+      <h2>${escapeHtml(nombre || 'Tu cuenta')}</h2><p>${escapeHtml(contacto || '')}${biz.name ? `<br>${escapeHtml(biz.name)}` : ''}</p></div>
     <h3>Historial de pedidos</h3>
     <button type="button" class="du-cta-ped" onclick="goTo('history')"><img src="duet/comida/pedido.webp" alt="" width="64" height="58"><span><b>${n ? 'Ver tus pedidos' : 'Aún no hay pedidos'}</b><small>${n ? 'Consulta tus pedidos y ventas de cualquier fecha' : 'Los pedidos que recibas en tu tienda digital aparecerán aquí'}</small></span></button>
     <div class="du-cta-lista">${filas.map(f => `<button type="button" onclick="${f.ir}">${DU_CIC[f.k] || ''}<span>${f.n}</span>${icon('chevronRight')}</button>`).join('')}</div>
     <p class="du-cta-pie"><a data-hoja="t" href="legal.html?doc=t">Términos y condiciones</a><a data-hoja="p" href="legal.html?doc=p">Aviso de privacidad</a></p>
   </section>`;
 }
-function duIrGuardado(){ du.ind = 'guardado'; du.pag = 0; goTo('inicio'); }
 { const antes = renderAccount; window.renderAccount = renderAccount = function(){ return vpCasa() === 'inicio' ? duCuentaHTML() : antes(); }; }
 /* Sucursales: por ahora solo la tienda principal. Falta que el usuario diga cómo van a funcionar las demás */
 function renderSucursales(){
