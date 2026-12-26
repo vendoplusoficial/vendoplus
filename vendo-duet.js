@@ -527,29 +527,26 @@ function duStfListo(pg){
 }
 
 /* ---------- Productos: como los de Shopify (captura del usuario, 26 dic 2026) ----------
-   Blanca y sin tarjetas. Arriba: la flechita elige categoría, el (+) agrega y los 3 puntitos llevan Categorías y Escanear. El buscador trae ordenar y filtrar.
-   Pestañas: Activo = se vende · Borrador = apagado (p.active false) · Archivado = apagado y guardado aparte (p.archived). Tocar el renglón edita; el puntito cambia su estado. */
+   Blanca y sin tarjetas. Arriba el (+) agrega y los 3 puntitos llevan Categorías y Escanear. El buscador y las pastillas (Todos + sus categorías) se quedan fijos al bajar;
+   en Todos la lista va dividida por categoría. SIN ordenar ni filtrar (los quitó). Tocar el renglón edita; el puntito cambia su estado:
+   activo = se vende · borrador = apagado (p.active false) · archivado = apagado y guardado aparte (p.archived), al final de su categoría. */
 const DU_PIC = {
   mas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.200"/><path d="M12 8v8M8 12h8"/></svg>',
-  orden:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 19V5M4.200 8.800 8 5l3.800 3.800M16 5v14M12.200 15.200 16 19l3.800-3.800"/></svg>',
-  filtro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7.500 12h9M10.500 17h3"/></svg>',
   si:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.600 4.600L19 7.500"/></svg>'
 };
-const DU_EST = { todos:'Todos', activo:'Activo', borrador:'Borrador', archivado:'Archivado' };
-const DU_ORD = { '':'Como los agregaste', nuevo:'Más recientes', az:'Nombre: A a Z', za:'Nombre: Z a A', menos:'Menor precio', mas:'Mayor precio' };
-const DU_FIL = { '':'Todos', surtir:'Por surtir', agotado:'Agotados' };
-const duPr = { est:'todos', cat:'', ord:'', fil:'' };
+const DU_EST = { activo:'Activo', borrador:'Borrador', archivado:'Archivado' };
+const duPr = { cat:'' };
 const duEstado = p => p.active ? 'activo' : p.archived ? 'archivado' : 'borrador';
 const duPrecio = p => hasSizes(p) ? Math.min.apply(null, p.sizes.map(s => s.price)) : Number(p.price) || 0;
 function duProductosHTML(){
   vpQuitarEjemplos();
   const todos = DB.getProducts(), cats = DB.getCategories(), edita = can('gestionarProductos'), q = productsSearch.trim();
-  if(duPr.cat && !cats.some(c => c.id === duPr.cat)) duPr.cat = '';
-  let l = todos.filter(p => (!q || saleMatches(p, q)) && (!duPr.cat || p.category === duPr.cat) && (duPr.est === 'todos' || duEstado(p) === duPr.est));
-  if(duPr.fil) l = l.filter(p => { const n = stockInfo(p).level; return n === 'out' || (duPr.fil === 'surtir' && n === 'low'); });
-  const nom = (a, b) => String(a.name).localeCompare(String(b.name), 'es', { numeric:true });
-  const o = { nuevo:(a, b) => (new Date(b.createdAt || 0)) - (new Date(a.createdAt || 0)), az:nom, za:(a, b) => nom(b, a), menos:(a, b) => duPrecio(a) - duPrecio(b), mas:(a, b) => duPrecio(b) - duPrecio(a) }[duPr.ord];
-  if(o) l = l.slice().sort(o);
+  /* Las pastillas y los apartados: sus categorías y, si hace falta, "Sin categoría" */
+  const suya = p => cats.some(c => c.id === p.category) ? p.category : '-', grupos = cats.map(c => ({ id:c.id, n:c.name }));
+  if(todos.some(p => suya(p) === '-')) grupos.push({ id:'-', n:'Sin categoría' });
+  if(!grupos.some(g => g.id === duPr.cat)) duPr.cat = '';
+  const l = todos.filter(p => (!q || saleMatches(p, q)) && (!duPr.cat || suya(p) === duPr.cat));
+  const de = g => l.filter(p => suya(p) === g.id).sort((a, b) => (duEstado(a) === 'archivado') - (duEstado(b) === 'archivado'));
   const fila = p => {
     const s = stockInfo(p), e = duEstado(p);
     const dentro = `<span class="du-pr-foto">${p.image ? `<img src="${vpThumb(p.image)}" alt="" ${vpImgA(vpThumb(p.image))}>` : icon('plate')}</span>
@@ -559,23 +556,22 @@ function duProductosHTML(){
   };
   const nada = !todos.length
     ? `<div class="empty-state">${illustration('boxOpen')}<div class="empty-title">Sin productos aquí</div>${edita ? `<button type="button" class="du-pr-nuevo" onclick="openProductForm()">Agregar producto</button>` : ''}</div>`
-    : `<div class="empty-state"><div class="empty-title">${q ? 'Sin resultados' : 'No hay productos aquí'}</div><div class="empty-text">${q ? `No hay productos que coincidan con “${escapeHtml(q)}”.` : duPr.est === 'borrador' ? 'Aquí van los que todavía no se venden.' : duPr.est === 'archivado' ? 'Aquí van los que ya no vendes, sin borrarlos.' : 'Prueba con otra categoría u otro filtro.'}</div></div>`;
-  return `<section class="du-prs">
-    <div class="du-pr-busca"><span>${DU_IC.lupa}</span><input type="search" id="productsSearch" placeholder="Buscar" aria-label="Buscar productos" autocomplete="off" enterkeyhint="search" value="${escapeHtml(productsSearch)}" oninput="onProductsSearch(this.value)">
-      <button type="button" class="${duPr.ord ? 'on' : ''}" onclick="duProdOpc(event, 'ord', DU_ORD)" aria-label="Ordenar">${DU_PIC.orden}</button><button type="button" class="${duPr.fil ? 'on' : ''}" onclick="duProdOpc(event, 'fil', DU_FIL)" aria-label="Filtrar por existencias">${DU_PIC.filtro}</button></div>
-    <nav class="du-pr-pest" aria-label="Estado">${Object.keys(DU_EST).map(k => `<button type="button" aria-pressed="${duPr.est === k}" onclick="duPr.est='${k}'; render()">${DU_EST[k]}</button>`).join('')}</nav>
-    ${l.length ? l.map(fila).join('') : nada}</section>`;
+    : `<div class="empty-state"><div class="empty-title">${q ? 'Sin resultados' : 'No hay productos aquí'}</div><div class="empty-text">${q ? `No hay productos que coincidan con “${escapeHtml(q)}”.` : 'Todavía no agregas productos a esta categoría.'}</div></div>`;
+  return `<section class="du-prs"><div class="du-pr-fijo">
+    <div class="du-pr-busca"><span>${DU_IC.lupa}</span><input type="search" id="productsSearch" placeholder="Buscar" aria-label="Buscar productos" autocomplete="off" enterkeyhint="search" value="${escapeHtml(productsSearch)}" oninput="onProductsSearch(this.value); duProdSube()"></div>
+    <nav class="du-pr-pest" aria-label="Categorías">${[{ id:'', n:'Todos' }].concat(grupos).map(g => `<button type="button" data-c="${escapeHtml(g.id)}" aria-pressed="${duPr.cat === g.id}" onclick="duProdCat(this)">${escapeHtml(g.n)}</button>`).join('')}</nav></div>
+    ${!l.length ? nada : duPr.cat ? grupos.filter(g => g.id === duPr.cat).map(g => de(g).map(fila).join('')).join('') : grupos.map(g => { const x = de(g); return x.length ? `<h3>${escapeHtml(g.n)}</h3>${x.map(fila).join('')}` : ''; }).join('')}</section>`;
 }
+function duProdSube(){ if(window.pageYOffset > 0) window.scrollTo(0, 0); }
+function duProdCat(b){ duPr.cat = b.dataset.c; render(); duProdSube(); const n = b.parentNode; n.scrollTo({ left:b.offsetLeft - (n.clientWidth - b.offsetWidth) / 2, behavior:duCalma() ? 'instant' : 'smooth' }); }
 /* Menú chico que sale junto a lo que se tocó: filas = [{ n, ic, si, rojo, ir }] */
-function duMenu(e, filas, izq){
+function duMenu(e, filas){
   const r = e.currentTarget.getBoundingClientRect(), m = document.createElement('div'), alto = Math.min(filas.length * 48 + 12, innerHeight * .6);
   m.className = 'du-menu';
-  m.innerHTML = `<div role="menu" style="max-height:60vh;overflow-y:auto;top:${Math.max(12, Math.min(r.bottom + 8, innerHeight - alto - 100))}px;${izq ? 'left:16px' : `right:${Math.max(14, innerWidth - r.right)}px`}">${filas.map(f => `<button type="button" role="menuitem"${f.rojo ? ' class="rojo"' : ''}>${f.ic || ''}<span>${escapeHtml(f.n)}</span>${f.si ? DU_PIC.si : ''}</button>`).join('')}</div>`;
+  m.innerHTML = `<div role="menu" style="max-height:60vh;overflow-y:auto;top:${Math.max(12, Math.min(r.bottom + 8, innerHeight - alto - 100))}px;right:${Math.max(14, innerWidth - r.right)}px">${filas.map(f => `<button type="button" role="menuitem"${f.rojo ? ' class="rojo"' : ''}>${f.ic || ''}<span>${escapeHtml(f.n)}</span>${f.si ? DU_PIC.si : ''}</button>`).join('')}</div>`;
   m.querySelectorAll('button').forEach((b, i) => b.onclick = filas[i].ir);
   m.addEventListener('click', () => m.remove()); document.body.appendChild(m);
 }
-function duProdOpc(e, k, l){ duMenu(e, Object.keys(l).map(x => ({ n:l[x], si:duPr[k] === x, ir:() => { duPr[k] = x; render(); } }))); }
-function duProdCat(e){ duMenu(e, [{ n:'Todos los productos', si:!duPr.cat, ir:() => { duPr.cat = ''; render(); } }].concat(DB.getCategories().map(c => ({ n:c.name, si:duPr.cat === c.id, ir:() => { duPr.cat = c.id; render(); } }))), true); }
 function duProdMas(e){ duMenu(e, [{ n:'Categorías', ic:icon('tag'), ir:() => openCategoryManager() }].concat(typeof vpIaAbrir === 'function' ? [{ n:'Escanear con IA', ic:icon('camera'), ir:() => vpIaAbrir() }] : [])); }
 function duProdEstado(e, id){
   const p = DB.getProducts().find(x => x.id === id); if(!p) return;
@@ -599,12 +595,6 @@ function duBarra(){
     : currentView === 'products' && can('gestionarProductos') ? `<div class="du-pr-ac"><button type="button" onclick="openProductForm()" aria-label="Agregar producto">${DU_PIC.mas}</button><button type="button" onclick="duProdMas(event)" aria-label="Más opciones">${DU_IC.puntos}</button></div>`
     : currentView === 'account' ? `<button type="button" class="du-red du-campana" id="duCamp" onclick="duCampana(event)" aria-label="Notificaciones">${DU_IC.campana}${window.vpNotifHay && vpNotifHay() ? '<i></i>' : ''}</button>` : '';
   if(d._x !== x){ d._x = x; d.innerHTML = x; }
-  /* Productos: la flechita junto al nombre elige la categoría */
-  const t = document.querySelector('.topbar .vp-topname'); let f = document.getElementById('duProdF');
-  if(currentView !== 'products'){ if(f) f.remove(); return; }
-  if(t && !f){ f = document.createElement('button'); f.type = 'button'; f.id = 'duProdF'; f.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6.500 9.500 5.500 5.500 5.500-5.500"/></svg>'; f.onclick = duProdCat; t.after(f); }
-  const c0 = duPr.cat && DB.getCategories().find(k => k.id === duPr.cat); if(f) f.setAttribute('aria-label', 'Categoría: ' + (c0 ? c0.name : 'todas'));
-  if(t) t.textContent = c0 ? c0.name : 'Productos';
 }
 
 /* ---------- Después de dibujar: colores de arriba y de abajo ---------- */
