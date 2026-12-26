@@ -1,3 +1,9 @@
+## DUET UI · LOS DISEÑOS DE INICIO EN CUADROS COMO AIRBNB (28 dic 2026, lo pidió el usuario; celular; lo último, manda sobre lo de abajo)
+- **Solo cambió la parte de los diseños** (`duLista`, `.du-lista`): cuadros SIN marco ni sombra, letra Figtree, un renglón por tipo que se desliza de lado, con
+  título y flecha; la pastilla o la flecha enseñan solo ese tipo (2 por fila). Ya no hay baraja. Imágenes en blanco hasta que mande los suyos.
+- **Lo demás se queda**: lo negro con saludo y ganancia, la lupa, el azul y la barra negra. Se hizo una versión completa estilo Airbnb (rosa, barra blanca,
+  favoritos) y el usuario pidió quitarla toda: no la regreses sin que la pida.
+
 ## DUET UI · SIN CAJA EN CELULAR (28 dic 2026, lo pidió el usuario; lo último, manda sobre lo de abajo)
 - En celular la caja no existe: `cajaApagada()` siempre da true (se vende sin abrir caja, sin avisos de corte) y se quitó "Caja y corte" de Perfil.
   En Estadísticas e Historial el origen "En caja" dice "En tu local". No se borró ningún corte guardado. **PC sigue con su caja.**

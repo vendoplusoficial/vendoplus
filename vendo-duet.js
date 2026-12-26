@@ -1,24 +1,22 @@
 /* =========================================================
    DUET UI · INICIO (25 dic 2026) — solo celular
    Arriba, en negro: saludo y la ganancia de hoy y la lupa (el + se quitó el 26 dic).
-   Abajo, en blanco: los diseños de la Tienda digital por tipo de tienda, como baraja.
-   · Deslizar a la IZQUIERDA = el siguiente; a la DERECHA = el anterior (el usuario lo corrigió el 26 dic).
-   · El botón azul abre el diseño (duAbrir).
+   Abajo, en blanco: los diseños de la Tienda digital en cuadros sin marco como los de Airbnb (28 dic, captura del usuario):
+   un renglón por tipo de tienda que se desliza de lado; la flecha o la pastilla enseñan solo ese tipo. Tocar uno lo abre (duAbrir).
    LOS DISEÑOS TODAVÍA NO EXISTEN: el usuario los va a mandar. Mientras, nombre y descripción de relleno
    e IMÁGENES EN BLANCO. No inventes menús ni dibujos (se hicieron y pidió quitarlos).
 ========================================================= */
-const DU_TIPOS = [['todos', 'Todos'], ['comida', 'Comida'], ['ropa', 'Ropa'], ['postres', 'Postres'], ['belleza', 'Belleza']];
+const DU_TIPOS = [['todos', 'Todos'], ['comida', 'Comida', 'Menús de comida'], ['ropa', 'Ropa', 'Tiendas de ropa'], ['postres', 'Postres', 'Menús de postres'], ['belleza', 'Belleza', 'Tiendas de belleza']];
 const DU_IC = {
   lupa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>',
   atras:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14.500 5.500-6.500 6.500 6.500 6.500"/></svg>',
-  abrir:'<svg viewBox="0 0 28 28"><rect x="5" y="5" width="18" height="18" rx="5.500" transform="rotate(45 14 14)" fill="#fff"/><path d="m11.200 16.800 5.400-5.400M12.300 11.200h4.500v4.500" fill="none" stroke="#4695FE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  ir:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15.500M13 5.500l6.500 6.500-6.500 6.500"/></svg>'
 };
 /* Tres lugares por tipo de tienda, vacíos */
 const DU_DISENOS = DU_TIPOS.slice(1).flatMap(([tipo, n]) => [1, 2, 3].map(k => ({ id:tipo + k, tipo, name:n + ' ' + k, desc:'Aquí va la descripción de este diseño.' })));
 
-const du = { tipo:'todos', i:0, t:0, abierto:null };
+const du = { tipo:'todos', abierto:null };
 const duDiseno = id => DU_DISENOS.find(d => d.id === id) || null;
-const duLista = () => DU_DISENOS.filter(d => du.tipo === 'todos' || d.tipo === du.tipo);
 const duCalma = () => { try{ return prefersLessMotion(); }catch(e){ return false; } };
 
 /* SOLO estas llevan el diseño de Duet (26 dic 2026, lo pidió el usuario): las de la barra y lo que se abre desde ellas
@@ -27,6 +25,12 @@ const duCalma = () => { try{ return prefersLessMotion(); }catch(e){ return false
 const DU_VISTAS = ['inicio', 'history', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'horario', 'pasos'];
 
 /* ---------- Pantalla de Inicio ---------- */
+function duTarjeta(d){ return `<article class="du-carta" onclick="duAbrir('${d.id}', this)"><div class="du-foto"></div><button type="button" class="du-nom">${escapeHtml(d.name)}</button><p>${escapeHtml(d.desc)}</p></article>`; }
+function duLista(){
+  const de = t => DU_DISENOS.filter(d => d.tipo === t[0]).map(duTarjeta).join(''), uno = DU_TIPOS.slice(1).find(t => t[0] === du.tipo);
+  if(uno) return `<section class="du-sec"><div class="du-tit"><h2>${uno[2]}</h2></div><div class="du-dos">${de(uno)}</div></section>`;
+  return DU_TIPOS.slice(1).map(t => `<section class="du-sec"><div class="du-tit"><h2>${t[2]}</h2><button type="button" class="du-ir" onclick="duTipo('${t[0]}')" aria-label="Ver todo: ${t[2]}">${DU_IC.ir}</button></div><div class="du-fila">${de(t)}</div></section>`).join('');
+}
 function renderInicio(){
   const hoy = new Date(), h = hoy.getHours(), saludo = h >= 5 && h < 12 ? 'buenos días' : (h >= 12 && h < 19 ? 'buenas tardes' : 'buenas noches');
   const ventas = visibleSales().filter(s => !s.cancelled && isSameDay(new Date(s.date), hoy));
@@ -40,17 +44,17 @@ function renderInicio(){
     </header>
     <div class="du-hoja">${mio ? `
       <div class="du-mia-top"><b>Tu diseño</b>${can('gestionarProductos') ? '<button type="button" class="du-cambiar" onclick="duCambia(true)">Cambiar</button>' : ''}</div>
-      <section class="du-mia" onclick="duAbrir('${mio.id}', this.querySelector('.du-azul'))">${duTarjeta(mio)}</section>` : `
-      <nav class="du-tipos" aria-label="Tipo de tienda">${DU_TIPOS.map(([k, n]) => `<button type="button" class="du-tipo${k === du.tipo ? ' on' : ''}" aria-pressed="${k === du.tipo}" onclick="duTipo('${k}', this)">${n}</button>`).join('')}</nav>
-      <div class="du-baraja" data-morph-keep="baraja" role="group" aria-label="Diseños para tu tienda"></div>`}
+      <div class="du-lista du-mia"><div class="du-lista-in">${duTarjeta(mio)}</div></div>` : `
+      <nav class="du-tipos" aria-label="Tipo de tienda">${DU_TIPOS.map(([k, n]) => `<button type="button" class="du-tipo${k === du.tipo ? ' on' : ''}" aria-pressed="${k === du.tipo}" onclick="duTipo('${k}')">${n}</button>`).join('')}</nav>
+      <div class="du-lista" role="group" aria-label="Diseños para tu tienda"><div class="du-lista-in">${duLista()}</div></div>`}
     </div>
   </section>`;
 }
 EXTRA_VIEWS.inicio = renderInicio;
-/* "Cambiar" / "Cancelar": de tu diseño a la baraja y de regreso */
+/* "Cambiar" / "Cancelar": de tu diseño a todos y de regreso */
 function duCambia(si){
   du.cambia = si; render(); duLado = si ? -1 : 1;
-  if(!duCalma()) duDeLado(document.querySelectorAll('.du-tipos, .du-baraja, .du-mia-top, .du-mia'));
+  if(!duCalma()) duDeLado(document.querySelectorAll('.du-tipos, .du-mia-top, .du-lista'));
 }
 
 /* ---------- Activa tu tienda (28 dic, lo pidió el usuario) ----------
@@ -155,8 +159,8 @@ function duEntra(primera, antes, de){
       const f = antes > 0 ? falta(hoja, duBorde()) : -v.querySelector('.du-negro').offsetHeight;
       if(Math.abs(f) > 3) duAnima(hoja, desde(f), 560, 32, DU_BAJA);
     }
-    if(primera) duAnima(v.querySelector('.du-baraja, .du-mia'), sube, 620, 240);
-    duDeLado(v.querySelectorAll(primera ? '.du-top > *, .du-din' : '.du-top > *, .du-din, .du-tipos, .du-baraja, .du-mia-top, .du-mia'));
+    if(primera) duAnima(v.querySelector('.du-lista'), sube, 620, 240);
+    duDeLado(v.querySelectorAll(primera ? '.du-top > *, .du-din' : '.du-top > *, .du-din, .du-tipos, .du-mia-top, .du-lista'));
   }else{
     const barra = document.querySelector('.app > .topbar'); if(!barra) return;
     if(barra._duA){ barra._duA.cancel(); barra._duA = null; }
@@ -234,118 +238,12 @@ function duSalida(){
 })();
 function duCargaEspera(){ if(!duCargaFin()) setTimeout(duCargaEspera, 50); }
 
-/* ---------- La baraja ---------- */
-function duTarjeta(d){
-  return `<article class="du-carta" data-id="${d.id}"><div class="du-c-top"><div><h2>${escapeHtml(d.name)}</h2><p>${escapeHtml(d.desc)}</p></div>
-      <button type="button" class="du-azul" aria-label="Ver el diseño ${escapeHtml(d.name)}">${DU_IC.abrir}</button></div>
-    <div class="du-c-foto"><div class="du-tel"></div></div></article>`;
-}
-function duArma(){
-  const b = document.querySelector('.du-baraja'); if(!b) return;
-  if(b._tipo === du.tipo) return;
-  b._tipo = du.tipo;
-  duPara(); du.t = 0; du.meta = 0;
-  const l = duLista(); if(du.i >= l.length) du.i = 0;
-  b.innerHTML = l.map(duTarjeta).join('');
-  duPinta();
-  if(!b._listo){ b._listo = true; duGestos(b); }
-}
-/* t = cuánto va el dedo: de 0 a 1 hacia la izquierda (sale la de enfrente, sigue la próxima),
-   de 0 a -1 hacia la derecha (regresa la anterior desde la izquierda) */
-function duLugar(k, n, t, W){
-  let p = (k - du.i + n) % n;
-  if(t < 0 && n > 1 && p === n - 1) p = -1;
-  p -= t;
-  const x = p >= 3 || p <= -1;
-  if(p < 0){ const q = Math.min(1, -p); return { p, x, o:'50% 100%', m:`translate(${-q * W}px, ${q * 26}px) rotate(${-q * 13}deg) scale(1)`, a:1, z:20 }; }
-  const q = Math.min(p, 3);
-  return { p, x, o:'50% 0', m:`translate(0px, ${-q * 19}px) rotate(${-q * 2}deg) scale(${1 - q * .045})`, a:p >= 3 ? 0 : p > 2 ? 3 - p : 1, z:10 - Math.round(p) };
-}
-function duPinta(){
-  const b = document.querySelector('.du-baraja'); if(!b) return;
-  const cs = b.children, n = cs.length, W = b.clientWidth * 1.250;
-  for(let k = 0; k < n; k++){
-    const l = duLugar(k, n, du.t, W), s = cs[k].style;
-    s.transformOrigin = l.o; s.transform = l.m; s.opacity = l.a; s.zIndex = l.z; s.visibility = l.x ? 'hidden' : 'visible';
-    cs[k].inert = Math.abs(l.p) > .5;
-  }
-}
-/* Suelta con resorte (sin rebote), con la velocidad que traía el dedo. El resorte se calcula completo de una vez y
-   lo mueve el navegador: no depende de que el JavaScript alcance cada cuadro */
-function duPara(){ (du.anims || []).forEach(a => { a.onfinish = null; a.cancel(); }); du.anims = null; }
-function duSuelta(meta, vel){
-  duPara(); du.meta = meta;
-  const b = document.querySelector('.du-baraja');
-  const fin = () => { duPara(); du.meta = 0; const n = duLista().length; du.i = (du.i + meta + n) % n; du.t = 0; duPinta(); };
-  if(!b || duCalma() || !b.animate) return fin();
-  let t = du.t, v = vel || 0; const K = 190, C = 2 * Math.sqrt(K), pasos = [t];
-  for(let j = 0; j < 90; j++){
-    for(let q = 0; q < 4; q++){ const h = 1 / 240; v += (-K * (t - meta) - C * v) * h; t += v * h; }
-    if((Math.abs(t - meta) < .002 && Math.abs(v) < .03) || (meta && Math.abs(t) >= 1)) break;
-    pasos.push(t);
-  }
-  pasos.push(meta);
-  const cs = b.children, n = cs.length, W = b.clientWidth * 1.250, lado = Math.sign(meta || du.t) * 1e-6;
-  du.anims = [];
-  for(let k = 0; k < n; k++){
-    const ls = pasos.map(x => duLugar(k, n, x || lado, W));
-    if(ls.every(l => l.x)) continue;
-    const s = cs[k].style; s.visibility = 'visible'; s.transformOrigin = ls[0].o;
-    du.anims.push(cs[k].animate(ls.map(l => ({ transform:l.m, opacity:l.x && l.p > 0 ? 0 : l.a })), { duration:(pasos.length - 1) * 1000 / 60, fill:'both' }));
-  }
-  if(!du.anims.length) return fin();
-  du.anims[0].onfinish = fin;
-}
-function duGestos(b){
-  let g = null;
-  /* Si tocan mientras la carta aún se mueve, el cambio se da por hecho y se puede seguir deslizando */
-  const cierra = () => { duPara(); const n = b.children.length; du.i = (du.i + (du.meta || 0) + n) % n; du.meta = 0; du.t = 0; duPinta(); };
-  b.addEventListener('pointerdown', e => {
-    if(g || e.button) return;
-    if(du.anims) cierra();
-    g = { id:e.pointerId, x:e.clientX, y:e.clientY, v:0, ux:e.clientX, ut:e.timeStamp, mueve:false };
-  });
-  b.addEventListener('pointermove', e => {
-    if(!g || e.pointerId !== g.id) return;
-    const dx = e.clientX - g.x;
-    if(!g.mueve){
-      if(Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(e.clientY - g.y)) return;
-      g.mueve = true; g.x = e.clientX; g.ux = e.clientX; try{ b.setPointerCapture(g.id); }catch(x){} return;
-    }
-    const w = b.getBoundingClientRect().width, dt = e.timeStamp - g.ut;
-    if(dt > 0){ g.v = .6 * ((g.ux - e.clientX) / w / dt * 1000) + .4 * g.v; g.ux = e.clientX; g.ut = e.timeStamp; }
-    du.t = b.children.length < 2 ? -dx / w * .15 : Math.max(-.98, Math.min(.98, -dx / w));
-    duPinta();
-  });
-  const fin = e => {
-    if(!g || e.pointerId !== g.id) return;
-    const a = g; g = null;
-    if(!a.mueve) return;
-    b._ultimo = Date.now();
-    const v = e.timeStamp - a.ut > 90 ? 0 : a.v;
-    let meta = 0;
-    if(e.type !== 'pointercancel' && b.children.length > 1 && (Math.abs(du.t) > .28 || (Math.abs(v) > .7 && v * du.t > 0))) meta = Math.sign(du.t);
-    if(meta) vibrate(8);
-    duSuelta(meta, v);
-  };
-  /* Aquí el dedo mueve cartas, no la página. Va así y no con touch-action:none: con eso Chrome se comía el toque siguiente */
-  b.addEventListener('touchmove', e => { if(e.cancelable) e.preventDefault(); }, { passive:false });
-  b.addEventListener('pointerup', fin); b.addEventListener('pointercancel', fin);
-  b.addEventListener('click', e => {
-    if(Date.now() - (b._ultimo || 0) < 250) return;
-    const c = e.target.closest('.du-carta'); if(c && !c.inert) duAbrir(c.dataset.id, c.querySelector('.du-azul'));
-  });
-}
-function duTipo(k, btn){
+function duTipo(k){
   if(k === du.tipo) return;
   const claves = DU_TIPOS.map(x => x[0]), dir = claves.indexOf(k) > claves.indexOf(du.tipo) ? 1 : -1;
-  du.tipo = k; du.i = 0; vibrate(6);
-  const nav = btn.parentNode;
-  nav.querySelectorAll('.du-tipo').forEach(b => { const si = b === btn; b.classList.toggle('on', si); b.setAttribute('aria-pressed', si); });
-  nav.scrollTo({ left:btn.offsetLeft - (nav.clientWidth - btn.offsetWidth) / 2, behavior:duCalma() ? 'auto' : 'smooth' });
-  duArma();
-  const b = document.querySelector('.du-baraja');
-  if(b.animate && !duCalma()) b.animate([{ opacity:0, transform:`translateX(${dir * 46}px)` }, { opacity:1, transform:'none' }], { duration:380, easing:'cubic-bezier(.22,1,.36,1)' });
+  du.tipo = k; vibrate(6); render();
+  const l = document.querySelector('.du-lista'); l.scrollTop = 0;
+  if(!duCalma()) duAnima(l, [{ opacity:0, transform:`translateX(${dir * 46}px)` }, { opacity:1, transform:'none' }], 380);
 }
 
 /* ---------- Un diseño por dentro ---------- */
@@ -365,16 +263,11 @@ function duAbrir(id, desde){
   document.body.appendChild(p); du.abierto = p;
   document.body.classList.add('du-fs-on');
   if(!window.VendoNative) try{ history.pushState(Object.assign({}, history.state, { duFs:1 }), ''); }catch(e){}
-  /* Se abre desde el botón azul, como "Comenzar" del acceso */
+  /* Crece desde la foto que tocaron */
   if(p.animate && !duCalma()){
-    const r = desde ? desde.getBoundingClientRect() : { left:innerWidth / 2, top:innerHeight / 2, width:0, height:0 };
-    const x = r.left + r.width / 2, y = r.top + r.height / 2, D = 2 * Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))), L = Math.round(D / 3);
-    const t = document.createElement('i'); t.className = 'du-tinte'; t.style.cssText = `width:${L}px;height:${L}px;left:${x - L / 2}px;top:${y - L / 2}px`;
-    document.body.appendChild(t);
-    p.animate([{ opacity:0 }, { opacity:0, offset:.97 }, { opacity:1 }], { duration:260, fill:'backwards' });
-    t.animate([{ transform:`scale(${Math.max(1, r.width) / L})` }, { transform:'scale(3.05)' }], { duration:420, easing:'cubic-bezier(.55,0,.2,1)', fill:'forwards' });
-    t.animate([{ opacity:1 }, { opacity:0 }], { duration:260, delay:270, easing:'ease-out', fill:'forwards' }).onfinish = () => t.remove();
-    duAnima(p.firstElementChild, [{ transform:'translateY(34px)' }, { transform:'none' }], 520, 260);
+    const f = desde && desde.querySelector('.du-foto'), r = f && f.getBoundingClientRect();
+    p.style.transformOrigin = r ? `${r.left + r.width / 2}px ${r.top + r.height / 2}px` : '50% 50%';
+    p.animate([{ opacity:0, transform:'scale(.86)' }, { opacity:1, offset:.45 }, { opacity:1, transform:'none' }], { duration:400, easing:DU_SUAVE });
   }
   p.querySelector('.du-atras').focus({ preventScroll:true });
 }
@@ -524,7 +417,7 @@ function duBarra(){
   if(d._x !== x){ d._x = x; d.innerHTML = x; }
 }
 
-/* ---------- Después de dibujar: armar la baraja y el negro de arriba ---------- */
+/* ---------- Después de dibujar: el negro de arriba ---------- */
 (function(){
   const r0 = window.render; let vista = null, fondo = '', fechas = '';
   window.render = render = function(){
@@ -548,7 +441,6 @@ function duBarra(){
       }
       if(app) duBarra();
       if(!si) du.cambia = false;
-      if(si) duArma();
       if(app && currentView === 'stripefin') duStripe();
       if(app && !si) duTelaPon();
       /* Historial: al elegir otras fechas, todas las ventas entran JUNTAS de izquierda a derecha, rápido y sin esperar */
