@@ -1266,7 +1266,10 @@ function duHoja(titulo, html, alta, encima){
   const hondo = document.documentElement.classList.contains('du-hondo'), alto = Math.max(document.documentElement.scrollHeight, window.pageYOffset + innerHeight + 240);
   if(hondo) m.style.height = alto + 'px';
   document.body.appendChild(m);
-  const c = m.firstElementChild; 
+  const c = m.firstElementChild;
+  /* Blanco detrás de la orilla de arriba: por el huequito y las esquinas se asomaba cortado lo del producto ("Multimedia") */
+  let tapa = null; if(alta){ tapa = document.createElement('i'); tapa.className = 'du-hj-w'; if(hondo) tapa.style.top = yIni + 'px'; m.insertBefore(tapa, c); if(!calma) tapa.animate([{ opacity:0 }, { opacity:0, offset:.6 }, { opacity:1 }], { duration:340 }); }
+
   const abajo = calma ? { opacity:0 } : { transform:`translateY(calc(100% + ${hondo ? 260 : 20}px))` }, bien = calma ? { opacity:1 } : { transform:'translateY(0)' };
   if(!alta) m.animate([{ backgroundColor:'rgba(0,0,0,0)' }, { backgroundColor:'rgba(0,0,0,.2)' }], { duration:240 }); c.animate([abajo, bien], { duration:340, easing:'cubic-bezier(.32,.72,0,1)' });
   /* Con el teclado abierto la hoja queda justo arriba de él */
@@ -1301,7 +1304,7 @@ function duHoja(titulo, html, alta, encima){
   let ya = false;
   m.cierra = () => {
     if(ya) return; ya = true; document.removeEventListener('keydown', esc, true); if(vv){ vv.removeEventListener('resize', alCambiar); vv.removeEventListener('scroll', alMover); } window.removeEventListener('scroll', quieto); clearTimeout(tq); m.style.pointerEvents = 'none'; if(m.contains(document.activeElement)) document.activeElement.blur();
-    if(!alta) m.animate([{ backgroundColor:'rgba(0,0,0,.2)' }, { backgroundColor:'rgba(0,0,0,0)' }], { duration:200, fill:'forwards' });
+    if(tapa) tapa.remove(); else m.animate([{ backgroundColor:'rgba(0,0,0,.2)' }, { backgroundColor:'rgba(0,0,0,0)' }], { duration:200, fill:'forwards' });
     if(alta && hondo && window.pageYOffset !== yIni) window.scrollTo(0, yIni);
     const fin = () => m.remove(), dedo = dy > 0; c.animate([dedo ? { transform:`translateY(${dy}px)` } : bien, abajo], { duration:dedo ? 260 : 200, easing:dedo ? 'cubic-bezier(.32,.72,0,1)' : 'cubic-bezier(.4,0,1,1)', fill:'forwards' }).onfinish = fin; setTimeout(fin, 320);
   };
@@ -1332,10 +1335,8 @@ function duHoja(titulo, html, alta, encima){
   }
   const esc = e => { if(e.key === 'Escape' && !document.querySelector('.du-al') && [...document.querySelectorAll('.du-hj')].pop() === m){ e.stopPropagation(); quita(); } }; document.addEventListener('keydown', esc, true);
   /* Se cierra tocando afuera o jalándola hacia abajo; lo de atrás no se mueve */
-  /* Con ahorro de energía (o un celular lento) el dedo solo avisa 30 veces por segundo: entre aviso y aviso lo mueve el celular, y se ve parejo */
-  const arrastra = d => {
-    dy = d; c.style.transition = 'transform .08s linear'; c.style.transform = `translate3d(0,${d.toFixed(1)}px,0)`;
-  };
+  /* La hoja va pegada al dedo, SIN transition: Safari la reinicia desde cero en cada movimiento y la hoja vibraba entre dos lugares (medido en el video del usuario) */
+  const arrastra = d => { dy = d; c.style.transform = `translate3d(0,${d.toFixed(1)}px,0)`; if(tapa) tapa.style.opacity = Math.max(0, 1 - d / 40).toFixed(2); };
   let y0 = null, dy = 0, yT = 0, tT = 0, fijo = null, vel = 0, uY = 0, uT = 0;
   m.addEventListener('touchstart', e => { yT = uY = e.touches[0].clientY; tT = uT = e.timeStamp; fijo = null; vel = 0; const l = e.target.closest('.du-hj-l'); y0 = l && (alta || l.scrollTop > 0) ? null : e.touches[0].clientY; dy = 0; }, { passive:true });
   m.addEventListener('touchmove', e => {
@@ -1358,10 +1359,10 @@ function duHoja(titulo, html, alta, encima){
     }
     const l = e.target.closest('.du-hj-l'), d = y0 === null ? 0 : e.touches[0].clientY - y0; if(l && alta) return; if(l && l.scrollHeight > l.clientHeight && d <= 0) return; if(e.cancelable) e.preventDefault(); arrastra(Math.max(0, d)); }, { passive:false });
   m.addEventListener('touchend', () => {
-    if(!dy) return; const va = !sucia && (dy > 80 || dy > 24 && vel > .5); dy = duCorrido(c) || dy; c.style.transition = '';
+    if(!dy) return; const va = !sucia && (dy > 80 || dy > 24 && vel > .5); 
     if(va) m.cierra();
     else {
-      c.style.transform = ''; c.animate([{ transform:`translateY(${dy}px)` }, { transform:'translateY(0)' }], { duration:260, easing:'cubic-bezier(.32,.72,0,1)' });
+      c.style.transform = ''; if(tapa){ tapa.animate([{ opacity:tapa.style.opacity }, { opacity:1 }], { duration:260 }); tapa.style.opacity = ''; } c.animate([{ transform:`translateY(${dy}px)` }, { transform:'translateY(0)' }], { duration:260, easing:'cubic-bezier(.32,.72,0,1)' });
       if(m.enfoca && !sucia) m.enfoca();
     }
     dy = 0;
