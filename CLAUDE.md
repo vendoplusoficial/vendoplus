@@ -7,6 +7,8 @@
   difuminado llegan detrás de la dirección (`html.du-hondo`: la página mide `--hondo` más).
 - **iPhone: la página se ve detrás de la dirección en TODAS las secciones** (capturas del usuario, como shop.com): `html.du-hondo` quita `vp-ios-scroll` (`vpIosSync`) y la página se desliza como documento normal.
   **Nada `fixed` / `sticky` puede tocar los últimos 10px de abajo** (ni transparente): Safari 26 taparía esa zona con un color liso. Por eso la barra flota con `bottom` y su alto exacto. Manda sobre "se desliza el BODY" de abajo.
+- **Términos y Aviso de Privacidad** (`legal.html`, `vendo-legal.js`): morado `#5433EB`, SHOP UI arriba y textos de MENÚS DIGITALES (ya no punto de venta), en todos los países.
+  Dice "antes llamado VendoPlus". Si cambia lo que hace la app o los datos que pide, actualiza también estos textos y `ACT`. Manda sobre "VendoPlus Legal" de abajo.
 - **3 puntitos = SOLO guardar y compartir la sección** (`duPuntos`; link `?seccion=id`). Lo guardado va en `mesa_du_guardado` (de cada cuenta).
 - **Barra** (`#vpCelNav`, cristal): Inicio, Tienda, Productos, **3 rayitas** (`renderMas`: Estadísticas, Historial, Stripe, Perfil) y a la derecha, en su círculo, **Sucursales** (pin con tiendita).
 - **Sucursales** (`renderSucursales`) solo enseña la tienda principal: falta que el usuario diga cómo funcionan las demás. No lo inventes.

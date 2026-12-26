@@ -18900,7 +18900,7 @@ function authFieldEnter(e){
   if(pw && pw.value.length < (authState.mode === 'login' ? 1 : 8)){ pw.focus(); return; }
 }
 /* ---------- Términos y condiciones / aviso de privacidad ----------
-   Se abren en una PESTAÑA NUEVA (legal.html, "VendoPlus Legal"), en el país elegido. */
+   Se abren en una PESTAÑA NUEVA (legal.html), en el país elegido. */
 function openTerms(doc){
   let cc = 'MX';
   try{ cc = authState.country || (currentUser() || {}).country || 'MX'; }catch(e){}
