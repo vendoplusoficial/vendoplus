@@ -236,7 +236,7 @@ function duCuentaHTML(){
     ${(q => dueno ? `<button type="button" class="du-cta-yo" onclick="duEmpuja('du-entra', () => goTo('datos'))" aria-label="Tus datos">${q}${icon('chevronRight')}</button>` : `<div class="du-cta-yo">${q}</div>`)(
       `<span class="du-cta-foto">${foto ? `<img src="${foto}" alt="">` : escapeHtml((quien || 'U')[0].toUpperCase())}</span><b>${escapeHtml(quien)}</b>`)}
     <h3>Historial de pedidos</h3>
-    <button type="button" class="du-cta-ped" onclick="goTo('history')"><img src="duet/comida/bolsa.webp" alt="" width="58" height="84"><span><b>${n ? 'Ver tus pedidos' : 'Aún no hay pedidos'}</b><small>${n ? 'Consulta tus pedidos y ventas de cualquier fecha' : 'Los pedidos que recibas en tu tienda digital aparecerán aquí'}</small></span></button>
+    <button type="button" class="du-cta-ped" onclick="goTo('history')"><img src="duet/comida/bolsa.webp?v=2" alt="" width="66" height="88"><span><b>${n ? 'Ver tus pedidos' : 'Aún no hay pedidos'}</b><small>${n ? 'Consulta tus pedidos y ventas de cualquier fecha' : 'Los pedidos que recibas en tu tienda digital aparecerán aquí'}</small></span></button>
     <div class="du-cta-lista">${filas.map(f => `<button type="button" onclick="${f.ir}">${DU_CIC[f.k] || ''}<span>${f.n}</span>${icon('chevronRight')}</button>`).join('')}</div>
     <p class="du-cta-pie"><a data-hoja="t" href="legal.html?doc=t">Términos y condiciones</a><a data-hoja="p" href="legal.html?doc=p">Aviso de privacidad</a></p>
   </section>`;
@@ -532,7 +532,6 @@ function duStfListo(pg){
    activo = se vende · borrador = apagado (p.active false) · archivado = apagado y guardado aparte (p.archived), al final de su categoría. */
 const DU_PIC = {
   mas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.200"/><path d="M12 8v8M8 12h8"/></svg>',
-  cruz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   si:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.600 4.600L19 7.500"/></svg>'
 };
 const DU_EST = { activo:'Activo', borrador:'Borrador', archivado:'Archivado' };
@@ -556,7 +555,9 @@ function duProductosHTML(){
       : `<div class="du-pr-ir">${dentro}</div><span class="du-pr-pt ${e}" role="img" aria-label="${DU_EST[e]}"></span>`}</div>`;
   };
   /* Todavía sin productos: como la de Shopify (captura del usuario), sin buscador ni categorías */
-  if(!todos.length) return `<section class="du-prs du-pr-cero"><img src="duet/comida/primero.webp" alt="" width="620" height="516"><h2>${edita ? 'Agrega tu primer producto' : 'Todavía no hay productos'}</h2>${edita ? `<p>Comienza a llenar tu menú con platillos que a tus clientes les encantarán</p><button type="button" onclick="openProductForm()">${DU_PIC.cruz}Agregar producto</button>` : ''}</section>`;
+  if(!todos.length) return `<section class="du-prs du-pr-cero"><img src="duet/comida/primero.webp" alt="" width="620" height="516"><h2>${edita ? 'Agrega tu primer producto' : 'Todavía no hay productos'}</h2>${edita ? `<p>Comienza a llenar tu menú con platillos que a tus clientes les encantarán</p>
+    ${typeof vpIaAbrir === 'function' ? `<button type="button" onclick="vpIaAbrir()"><img src="duet/comida/escanear.webp" alt="" width="202" height="240"><span><b>Escanear con IA</b><small>Tómale foto a tu menú y se llena solo</small></span>${ICONS.chevronRight}</button>` : ''}
+    <button type="button" onclick="openProductForm()"><img src="duet/comida/escribir.webp" alt="" width="217" height="240"><span><b>Agregar manualmente</b><small>Escribe cada platillo con su foto y precio</small></span>${ICONS.chevronRight}</button>` : ''}</section>`;
   const nada = `<div class="empty-state"><div class="empty-title">${q ? 'Sin resultados' : 'No hay productos aquí'}</div><div class="empty-text">${q ? `No hay productos que coincidan con “${escapeHtml(q)}”.` : 'Todavía no agregas productos a esta categoría.'}</div></div>`;
   return `<section class="du-prs"><div class="du-pr-fijo">
     <div class="du-pr-busca"><span>${DU_IC.lupa}</span><input type="search" id="productsSearch" placeholder="Buscar" aria-label="Buscar productos" autocomplete="off" enterkeyhint="search" value="${escapeHtml(productsSearch)}" oninput="onProductsSearch(this.value); duProdSube()"></div>

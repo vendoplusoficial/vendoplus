@@ -290,19 +290,77 @@ def pedido():
     bloque('base', (1.72, 1.12), (1.96, 1.32), 0, .50, ca, .05); bloque('tapa', (2.02, 1.38), (1.84, 1.20), .515, .76, ca, .05)
     bloque('cinta', (.34, 1.395), (.34, 1.215), .513, .772, mo, .01); bloque('cinta2', (.34, 1.135), (.34, 1.335), .0, .512, mo, .01)
     mete(papas, 1.02, (-.42, .02, .77), .1); mete(cafe, .98, (.50, .05, .77), 0)
-    pl = plastico()
-    # (z, medio ancho, medio fondo, cuadratura)
-    P = [(-.05, .02, .02, .5), (-.06, .80, .50, .5), (-.02, 1.08, .74, .5), (.30, 1.13, .80, .55), (.90, 1.12, .80, .6), (1.45, 1.04, .74, .75), (1.90, .74, .52, .95), (2.16, .26, .20, 1), (2.25, .15, .13, 1), (2.36, .24, .17, 1), (2.66, .52, .26, 1), (2.86, .64, .30, 1)]
-    A = [(p[0], p[1], p[2]) for p in P]; g = lambda x, e: math.copysign(abs(x) ** e, x)
+    # las papas mas claras: a traves del plastico se veian oscuras
+    for o in bpy.context.scene.objects:
+        at = o.type == 'MESH' and o.data.color_attributes.get('Col')
+        if at and o.data.materials[0].name.startswith('pp') and not o.data.get('claro'):
+            o.data['claro'] = 1
+            for d in at.data: d.color = (*mix(tuple(d.color)[:3], lin('#FFE48C'), .72), 1)
+    pl = plastico(); g = lambda x, e: math.copysign(abs(x) ** e, x)
+    # bolsa tipo camiseta: cuerpo abierto arriba y dos asas anchas
+    A = [(-.05, .02, .02), (-.06, .80, .50), (-.02, 1.08, .74), (.30, 1.13, .79), (.90, 1.13, .79), (1.40, 1.12, .74), (1.80, 1.10, .62), (2.08, 1.09, .50)]
     def f(u, v):
-        q = spline(A, v); e = P[min(int(v * (len(P) - 1)), len(P) - 1)][3]; e2 = P[min(int(v * (len(P) - 1)) + 1, len(P) - 1)][3]; t = v * (len(P) - 1) % 1; e += (e2 - e) * t
-        a = u * tau; k = ss(1.0, 2.1, q[0]); w = 1 + k * (.10 * sin(a * 9 + 1.3 * sin(a * 2)) + .06 * sin(a * 17 + 2)) + .012 * sin(a * 5 + q[0] * 4)
-        z = q[0] + ss(2.4, 2.86, q[0]) * (.16 * abs(cos(a)) + .05 * sin(a * 7)); x, y = q[1] * g(cos(a), e) * w, q[2] * g(sin(a), e) * w
-        d = .035 * nz((x, y, z), 1.7, 3, 5) * ss(.1, .6, z); return Vector((x * (1 + d), y * (1 + d), z))
-    sup('bolsa', f, 320, 260, pl, cu=True)
-    nu = mat('nu', '#E4E8F0', rough=.2, coat=.6, coat_r=.05)
-    sup('nudo', lambda u, v: ((.175 + .045 * cos(v * tau)) * cos(u * tau), (.155 + .045 * cos(v * tau)) * sin(u * tau), 2.25 + .05 * sin(v * tau) + .02 * sin(u * tau * 2)), 90, 24, mo, cu=True, cv=True)
-    render(OUT + 'pedido.png', rot=(0, 0, .30), elev=16, px=PX, muestras=MU)
+        q = spline(A, v); a = u * tau; k = ss(.9, 2.0, q[0]); w = 1 + k * (.022 * sin(a * 9 + 1.3 * sin(a * 2)) + .014 * sin(a * 17 + 2)) + .010 * sin(a * 5 + q[0] * 4)
+        x, y = q[1] * g(cos(a), .5) * w, q[2] * g(sin(a), .55) * w; z = q[0]
+        z -= ss(1.0, 2.08, z) * .42 * (1 - ss(.10, .78, abs(x)))          # el escote entre las asas
+        d = .03 * nz((x, y, z), 1.7, 3, 5) * ss(.1, .6, z); return Vector((x * (1 + d), y * (1 + d), z))
+    sup('bolsa', f, 320, 240, pl, cu=True)
+    def asa(sg):
+        C = [(sg * .80, -.50, 2.02), (sg * .80, -.42, 2.36), (sg * .76, -.24, 2.72), (sg * .73, 0, 2.90), (sg * .76, .24, 2.72), (sg * .80, .42, 2.36), (sg * .80, .50, 2.02)]
+        def h(u, v):
+            c = spline(C, v); m = sin(v * pi); an = .31 - .15 * m ** .8; t = u * 2 - 1
+            return Vector((c[0] + t * an, c[1] + .035 * sin(t * 7 + v * 5) * (.4 + m) , c[2] - .05 * t * t * m + .012 * sin(t * 16 + v * 9)))
+        sup('asa', h, 60, 140, pl)
+    asa(-1); asa(1)
+    render(OUT + 'pedido.png', rot=(0, 0, .34), elev=15, px=PX, muestras=MU)
+
+def placa(nombre, w, h, t, r, m, pos=(0, 0, 0), rot=(0, 0, 0), bis=.02):
+    """rectangulo de esquinas redondas parado (ancho x, alto z, grueso y)"""
+    P = [(sx * (w / 2 - r) + r * cos(a0 + k * pi / 28), sz * (h / 2 - r) + r * sin(a0 + k * pi / 28)) for sx, sz, a0 in ((1, 1, 0), (-1, 1, pi / 2), (-1, -1, pi), (1, -1, 1.5 * pi)) for k in range(15)]
+    n = len(P); V = [(x, -t / 2, z) for x, z in P] + [(x, t / 2, z) for x, z in P]
+    F = [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(k, n + k, n + (k + 1) % n, (k + 1) % n) for k in range(n)]
+    o = malla(nombre, V, F, m, suave=False); b = o.modifiers.new('b', 'BEVEL'); b.width = min(bis, t * .45); b.segments = 5; b.limit_method = 'ANGLE'; b.angle_limit = .7; b.harden_normals = False
+    o.location = pos; o.rotation_euler = rot; return o
+
+def chispa(pos, r, m):
+    """estrellita de 4 puntas (la de la IA), gordita"""
+    def f(u, v):
+        a, b = u * tau, (v - .5) * pi; R = r * (abs(cos(a)) ** .62 + abs(sin(a)) ** .62) ** (-1 / .62) * 1.0
+        k = cos(b) ** .9 if 0 < v < 1 else 0; return Vector((R * cos(a) * k, .30 * r * sin(b) * (1 - .0 * k), R * sin(a) * k)) + Vector(pos)
+    sup('chispa', f, 240, 60, m, cu=True)
+
+def escanear():
+    """celular que reconoce una hamburguesa"""
+    mo = mat('mo', '#5433EB', rough=.22, coat=.8, coat_r=.06); bl = mat('bl', '#FFFFFF', rough=.3, coat=.4); pa = mat('pa', '#DCD4FF', rough=.35, coat=.5, coat_r=.05); ne = mat('ne', '#3A2AA8', rough=.3)
+    placa('cel', 1.62, 2.75, .22, .30, mo, bis=.07); placa('pan', 1.44, 2.57, .03, .22, pa, (0, -.112, 0), bis=.012); placa('isla', .42, .10, .02, .05, ne, (0, -.133, 1.14), bis=.008)
+    mete(hamburguesa, .90, (-.17, -.52, -.42), .2)
+    L = .27; e = .085; X = .60; Z = .74; z0 = .02
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            C = [(sx * X, -.20, z0 + sz * (Z - L)), (sx * X, -.20, z0 + sz * (Z - .12)), (sx * (X - .035), -.20, z0 + sz * (Z - .035)), (sx * (X - .12), -.20, z0 + sz * Z), (sx * (X - L), -.20, z0 + sz * Z)]
+            tubo('m', C, romo(e * .55, .10), bl, nu=24, nv=80)
+    placa('bot', .44, .15, .05, .075, bl, (0, -.14, -1.05), bis=.02)
+    am = mat('am', '#FFC93C', rough=.2, coat=.7, coat_r=.06)
+    chispa((.98, -.40, 1.18), .52, am); chispa((1.30, -.36, .62), .27, am)
+    render(OUT + 'escanear.png', rot=(0, .10, .42), elev=9, px=PX, muestras=MU)
+
+def escribir():
+    """el menu y un lapiz"""
+    pap = mat('pap', '#FFFFFF', rough=.55); mo = mat('mo', '#5433EB', rough=.3, coat=.6, coat_r=.1); li = mat('li', '#C9C2E8', rough=.5); cl = mat('cl', '#8F79FF', rough=.3, coat=.5)
+    placa('tab', 1.98, 2.62, .14, .24, mo, (0, .10, 0), bis=.05); placa('hoja', 1.72, 2.32, .05, .15, pap, (0, 0, -.06), bis=.015)
+    placa('clip', .80, .26, .16, .10, cl, (0, -.05, 1.20), bis=.05)
+    placa('tit', .86, .13, .03, .065, mo, (-.24, -.04, .74), bis=.012)
+    for k, c in enumerate(('#FF7A45', '#FFC93C', '#3DBE6C')):
+        z = .32 - k * .52; placa('f', .36, .36, .07, .10, mat('c', c, rough=.3, coat=.6, coat_r=.08), (-.50, -.05, z), bis=.03)
+        placa('l', .76, .09, .03, .045, li, (.20, -.04, z + .08), bis=.012); placa('l2', .46, .08, .03, .04, li, (.05, -.04, z - .10), bis=.012)
+    am = mat('am', '#FFB81F', rough=.28, coat=.7, coat_r=.08); ma = mat('ma', '#F3CFA0', rough=.6); pu = mat('pu', '#4426C9', rough=.4); me = mat('me', '#D9DCE4', rough=.22, metal=1); go = mat('go', '#FF6F91', rough=.45, sss=.2)
+    obs0 = set(bpy.context.scene.objects); hx = lambda r: (lambda u, z: Vector((r * cos(u * tau) * (1 / cos(((u * 6) % 1 - .5) * pi / 3)) * .92, r * sin(u * tau) * (1 / cos(((u * 6) % 1 - .5) * pi / 3)) * .92, z)))
+    q = hx(.20); sup('cu', lambda u, v: q(u, .42 + 1.62 * v), 96, 4, am, cu=True)
+    torno('pu', [(.0, -.02), (.012, 0), (.062, .13)], pu, 60, 20); torno('ma', [(.060, .125), (.13, .28), (.196, .425), (.19, .46)], ma, 60, 24)
+    torno('me', [(.20, 2.02), (.212, 2.05), (.198, 2.10), (.212, 2.15), (.198, 2.20), (.21, 2.25), (.19, 2.27)], me, 80, 60); torno('go', [(.188, 2.25), (.19, 2.38), (.17, 2.47), (.10, 2.52), (0, 2.53)], go, 70, 40)
+    M = Matrix.Translation((.16, -.24, -.86)) @ Euler((.16, .62, 0)).to_matrix().to_4x4()
+    for o in set(bpy.context.scene.objects) - obs0: o.matrix_world = M @ o.matrix_world
+    render(OUT + 'escribir.png', rot=(0, -.06, -.36), elev=9, px=PX, muestras=MU)
 
 for n in sys.argv[1:]:
     limpia(); R.seed(4); globals()[n]()
