@@ -17,7 +17,6 @@
 
    PREMIUM · $249 MXN al mes:
      · Tienda digital con pedidos
-     · Chat con IA (el asistente del robot)
      · Escáner de carta con IA sin límite
      · Estadísticas detalladas
 
@@ -108,11 +107,6 @@
       texto: 'Tus clientes ven tu menú y hacen su pedido desde el celular. Tú lo recibes en VendoPlus.',
       ico: 'tienda'
     },
-    chat: {
-      titulo: 'Asistente de tu negocio',
-      texto: 'Pregúntale a la IA cuánto vendiste, cuánto ganaste o qué productos se están agotando.',
-      ico: 'sparkle'
-    },
     escaner: {
       titulo: 'Agrega productos con una foto',
       texto: 'Toma una foto de tu carta y la IA carga los productos y precios por ti.',
@@ -125,13 +119,10 @@
       ico: 'chart'
     }
   };
-  /* En celular ya no hay robot: Premium tampoco lo anuncia ahí */
-  var SIN_ROBOT = document.documentElement.classList.contains('duet-cel');
-  function conRobot(k) { return !SIN_ROBOT || (k !== 'chat' && k !== 'Asistente con IA'); }
-  var ORDEN = ['menu', 'chat', 'escaner', 'usuarios'].filter(conRobot);
+  var ORDEN = ['menu', 'escaner', 'usuarios'];
   // Cuando se llega desde "agregar usuario" se muestra esa ventaja primero
   // (se deja fuera la última tarjeta para que la pantalla siga sin scroll).
-  var ORDEN_USUARIOS = ['usuarios', 'menu', 'chat', 'escaner'].filter(conRobot);
+  var ORDEN_USUARIOS = ['usuarios', 'menu', 'escaner'];
 
   /* La corona de Premium. Va aquí adentro a propósito: así es UN solo
      archivo que se copia igual a la web y a la app, sin imágenes sueltas
@@ -398,7 +389,7 @@
      ("Todo lo que incluye Premium", se abre con Ver más beneficios). */
   var vista = 'principal';
   var claveAbierta = null;
-  var ORDEN_MAS = ['menu', 'chat', 'escaner', 'usuarios'].filter(conRobot);
+  var ORDEN_MAS = ['menu', 'escaner', 'usuarios'];
 
   /* Pantalla principal: comparación clásica de planes, Básico vs Premium,
      lado a lado. Cada fila: palomita (incluido) o tache (no incluido). */
@@ -410,7 +401,6 @@
     { k: 'escaner',  t: 'Productos con una foto',        basico: '{N} de prueba', premium: 'Sin límite' },
     { k: 'stats',    t: 'Reportes de ventas y ganancias', basico: true },
     { k: 'menu',     t: 'Tienda digital y pedidos',        basico: false },
-    { k: 'chat',     t: 'Asistente con IA',              basico: false },
     { k: 'usuarios', t: 'Acceso para tus empleados',     basico: false },
     /* Cobros con tarjeta por Stripe (solo Premium): debajo, en chiquito,
        los dos cobros que incluye (cada uno en su renglón). */
@@ -433,7 +423,7 @@
   }
 
   function planesHTML(clave, esDueno, precio) {
-    var filas = function (plan) { return PLAN_FILAS.filter(function (f) { return conRobot(f.k) && (f.k !== 'apps' || window.VP_APPS_ACTIVO); }).map(function (f) { return planFila(f, plan, clave); }).join(''); };
+    var filas = function (plan) { return PLAN_FILAS.filter(function (f) { return f.k !== 'apps' || window.VP_APPS_ACTIVO; }).map(function (f) { return planFila(f, plan, clave); }).join(''); };
     var monto = String(precio).replace(/\s*MXN\s*$/i, '');
     var boton = esDueno
       ? '<button type="button" class="vp-pl-btn" id="payBtn" onclick="VPPremium.pagar()">Contratar</button>'
@@ -589,7 +579,7 @@
 
   /**
    * Abre la pantalla de Premium.
-   * @param {string} [clave]  Qué función quiso usar ('menu'|'chat'|'escaner'|'stats'|'usuarios')
+   * @param {string} [clave]  Qué función quiso usar ('menu'|'escaner'|'stats'|'usuarios')
    */
   /* Desde "Agregar usuario" se llega aquí; al cerrar se regresa a Usuarios. */
   var origen = null;
@@ -699,7 +689,6 @@
   function listoPremium() {
     if (!activo()) return;
     if (document.querySelector('#modal-layer .vp-pr')) cerrar();
-    pintarMascota();
     try { if (typeof window.render === 'function') window.render(); } catch (e) {}
   }
 
@@ -737,7 +726,6 @@
       if (ahora !== eraPremium) {
         eraPremium = ahora;
         if (ahora) listoPremium();
-        pintarMascota();
       }
     };
     c.gate();
@@ -750,10 +738,8 @@
         var r = await _rs.apply(this, arguments);
         if (!antes && activo()) {
           listoPremium();
-          try { if (window.VPMascota && typeof VPMascota.revisar === 'function') VPMascota.revisar(); } catch (e) {}
           /* Sin el aviso "Premium activo" (8 dic 2026, lo pidió el usuario) */
         }
-        pintarMascota();
         return r;
       };
       envuelto.__vpPr = true;
@@ -841,9 +827,6 @@
     var P = {
     menu: { h: im['menu-h'], v: im['menu-v'], alt: 'VendoPlus Premium: tu menú en internet, recibe pedidos desde ahí',
             titulo: 'La Tienda digital viene incluido en Premium', sub: 'Tus clientes ven tu menú y te mandan su pedido.' },
-    chat: { h: im['asistente-h'], v: im['asistente-v'], soloX: true,
-            alt: 'VendoPlus Premium: tus ventas, en una pregunta, con el Asistente',
-            titulo: 'El Asistente viene incluido en Premium', sub: 'Pregúntale cuánto vendiste, cuánto ganaste o qué se está agotando.' },
     stripe: { h: im['stripe-h'], v: im['stripe-v'], abrirCon: null,
             alt: 'VendoPlus Premium: cobra sin contacto con NFC y deja que tus clientes paguen con tarjeta en el menú digital',
             titulo: 'Cobros con tarjeta con Stripe vienen en Premium', sub: 'Cobra con NFC y recibe pagos con tarjeta en tu menú digital.' }
@@ -1014,85 +997,6 @@
       env2.__vpPr = true;
       try { window.mdConfigHTML = env2; } catch (e) {}
       try { mdConfigHTML = env2; } catch (e) {}
-    }
-  }
-
-  /* =======================================================================
-     8.  PUERTA 2 · CHAT CON IA  (y el robot "inactivo")
-  ======================================================================= */
-  function engancharChat() {
-    var M = window.VPMascota;
-    if (!M || M.__vpPr) return false;
-
-    var _abrir = M.abrir;
-    M.abrir = function () {
-      if (!activo()) { portada('chat'); return; }
-      return _abrir.apply(this, arguments);
-    };
-    var _preg = M.preguntar;
-    if (typeof _preg === 'function') {
-      M.preguntar = function () {
-        if (!activo()) { portada('chat'); return; }
-        return _preg.apply(this, arguments);
-      };
-    }
-    M.__vpPr = true;
-    pintarMascota();
-    return true;
-  }
-
-  /**
-   * El robot SIN membresía tiene su propio look: no está dormido, está
-   * APAGADO. Se le apaga la pantalla de la cara (ojos en gris, no verdes),
-   * se queda quieto (ni flota ni parpadea) y se pone en gris frío. Se
-   * distingue de un toque del dormido, que sigue verde y respirando.
-   */
-  function cssMascota() {
-    if (document.getElementById('vp-premium-mascota-css')) return;
-    var st = document.createElement('style');
-    st.id = 'vp-premium-mascota-css';
-    st.textContent = [
-      '#vp-mascota.vp-inactiva{filter:grayscale(.85) brightness(.99) drop-shadow(0 4px 12px rgba(17,24,39,.14));opacity:.88;}',
-      '#vp-mascota.vp-inactiva .vp-m-flota{animation:none !important;}',
-      '#vp-mascota.vp-inactiva .vp-brote{opacity:.45;}',
-      '#vp-mascota.vp-inactiva .vp-ojos{fill:#9CA3AF !important;stroke:#9CA3AF !important;transform:scaleY(.38);opacity:.9;}',
-      '#vp-mascota.vp-inactiva .vp-puntos{display:none;}',
-      /* un punto verde chiquito que respira: "estoy aquí, pero apagado" */
-      '#vp-mascota .vp-pr-punto{position:absolute;right:1px;bottom:7px;width:9px;height:9px;border-radius:50%;',
-      'background:#272B33;border:2px solid #fff;display:none;box-shadow:0 1px 3px rgba(17,24,39,.28);}',
-      '#vp-mascota.vp-inactiva .vp-pr-punto{display:block;animation:vp-pr-late 2.6s ease-in-out infinite;}',
-      '#vp-mascota.vp-izquierda .vp-pr-punto{right:auto;left:1px;}',
-      '@keyframes vp-pr-late{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.22);opacity:1}}',
-      '#vp-mascota.vp-pr-toque{animation:vp-pr-no .4s ease;}',
-      '@keyframes vp-pr-no{0%,100%{filter:grayscale(.85) brightness(.99)}',
-      '30%,65%{filter:grayscale(.15) brightness(1.05)}}',
-      '@media (prefers-reduced-motion: reduce){#vp-mascota.vp-inactiva .vp-pr-punto,#vp-mascota.vp-pr-toque{animation:none;}}'
-    ].join('');
-    document.head.appendChild(st);
-  }
-
-  function pintarMascota() {
-    var n = document.getElementById('vp-mascota');
-    if (!n) return;
-    cssMascota();
-    /* Si quedó un candado de una versión anterior, se quita. */
-    var viejo = n.querySelector('.vp-pr-lock');
-    if (viejo) viejo.remove();
-    if (!n.querySelector('.vp-pr-punto')) {
-      var s = document.createElement('span');
-      s.className = 'vp-pr-punto';
-      n.appendChild(s);
-    }
-    var off = !activo();
-    n.classList.toggle('vp-inactiva', off);
-    if (off) {
-      n.classList.remove('vp-dormida', 'vp-parpadea', 'vp-saluda', 'vp-habla');
-      n.dataset.gesto = 'normal';
-      n.setAttribute('aria-label', 'Chat con IA · se activa con Premium');
-      n.title = 'Chat con IA · se activa con Premium';
-    } else {
-      n.setAttribute('aria-label', 'Asistente de VendoPlus');
-      n.removeAttribute('title');
     }
   }
 
@@ -1478,10 +1382,9 @@
        horizontal: 1920 x 1080 px (16:9)                                   */
   var IMG = window.VP_PROMOS_IMG || {};     /* incrustadas en index.html */
   var PROMOS = [
-    { vertical: IMG['asistente-v'], horizontal: IMG['asistente-h'] }   /* 1 · Asistente: "Tus ventas, en una pregunta" ($249 al mes) */
-    , { vertical: IMG['menu-v'], horizontal: IMG['menu-h'] }           /* 2 · Tienda digital: "Tu menú en internet" (49 al mes) */
-    , { vertical: IMG['stripe-v'], horizontal: IMG['stripe-h'] }       /* 3 · Stripe: "Cobra sin contacto con NFC" ($249 al mes) */
-  ].slice(SIN_ROBOT ? 1 : 0).filter(function (p) { return p && (p.vertical || p.horizontal); });
+    { vertical: IMG['menu-v'], horizontal: IMG['menu-h'] }           /* 1 · Tienda digital: "Tu menú en internet" (49 al mes) */
+    , { vertical: IMG['stripe-v'], horizontal: IMG['stripe-h'] }       /* 2 · Stripe: "Cobra sin contacto con NFC" ($249 al mes) */
+  ].filter(function (p) { return p && (p.vertical || p.horizontal); });
   function esHorizontal() { return (window.innerWidth || 0) > (window.innerHeight || 0); }
   function srcPromo(p) {
     if (!p) return null;
@@ -1793,11 +1696,9 @@
     engancharMenu();
     engancharStats();
     engancharAtras();
-    var a = engancharChat();
     var b = engancharEscaner();
     var c = engancharLimite();
-    pintarMascota();
-    return a && b && c;
+    return b && c;
   }
 
   function arrancar() {
@@ -1820,9 +1721,6 @@
     var t = setInterval(function () {
       if (engancharTodo() || ++n > 240) clearInterval(t);   /* hasta 2 min */
     }, 500);
-    document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible') pintarMascota();
-    });
   }
 
   /* =======================================================================
@@ -1839,14 +1737,12 @@
      pantalla (el CSS usa aspect-ratio 16/10 con object-fit:cover). */
   var FOTOS = {
     menu: 'img/premium-menu.webp?v=2',
-    chat: 'img/premium-chat.webp?v=1',
     escaner: 'img/premium-escaner.webp?v=1',
     stats: 'img/premium-stats.webp?v=1',
     usuarios: 'img/premium-usuarios.webp?v=1'
   };
   var ALT_FOTO = {
     menu: 'Catálogo del menú digital en un celular',
-    chat: 'El asistente respondiendo cuánto se vendió hoy',
     escaner: 'Una foto de la carta convertida en productos',
     stats: 'Gráfica de ventas y ganancias de la semana',
     usuarios: 'Lista de usuarios del negocio con sus permisos'
@@ -1861,13 +1757,12 @@
   })();
   var DESC_CORTA = {
     menu: 'Tus clientes ven tu menú y hacen su pedido desde el celular. Tú lo recibes en VendoPlus.',
-    chat: 'Pregúntale a la IA cuánto vendiste, cuánto ganaste o qué productos se están agotando.',
     escaner: 'Toma una foto de tu carta y la IA carga los productos y precios por ti.',
     stats: 'Consulta cuánto vendes, cuánto ganas y cuáles son tus productos más vendidos.',
     usuarios: 'Cada empleado entra con su propio NIP y solo puede usar las funciones que le permitas.'
   };
   /* Esta lista es la de la pantalla "Funciones premium". */
-  var ORDEN_SECCION = ['menu', 'chat', 'escaner', 'usuarios'].filter(conRobot);
+  var ORDEN_SECCION = ['menu', 'escaner', 'usuarios'];
 
   var cssFuncPuesto = false;
   function estilosFunciones() {
@@ -2110,10 +2005,6 @@
       return;
     }
     if (clave === 'menu') { if (ir) ir('menu'); return; }
-    if (clave === 'chat') {
-      puerta('chat', function () { if (window.VPMascota && typeof VPMascota.abrir === 'function') VPMascota.abrir(); });
-      return;
-    }
     if (clave === 'escaner') {
       /* Ya no se abre encima de donde estés: primero Productos y luego el
          escáner (ver escanearDesdeProductos, aquí arriba). */
@@ -2223,7 +2114,7 @@
           '<div class="vp-pg-fila total"><span>Total hoy</span><span><b data-vp-pg-monto>' + total + '</b> <small>MXN</small></span></div>' +
         '</div>' +
         '<div class="vp-pg-incluye"><div class="vp-pg-lbl">Incluye</div><ul>' +
-          ['Tienda digital y pedidos', 'Asistente con IA', 'Productos con una foto, sin límite', 'Acceso para tus empleados', 'Comandas: caja, mesero y cocina'].filter(conRobot)
+          ['Tienda digital y pedidos', 'Productos con una foto, sin límite', 'Acceso para tus empleados', 'Comandas: caja, mesero y cocina']
             .map(function (t) { return '<li>' + SVG_SI + '<span>' + esc(t) + '</span></li>'; }).join('') +
         '</ul></div>' +
        '</div></div>' +
@@ -2248,7 +2139,7 @@
       '<div class="vp-pg vp-pg-ok">' +
         '<div class="vp-pg-check"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7.5 7.5L37.5 19"/></svg></div>' +
         '<h1 class="vp-pg-h1">¡Ya eres Premium!</h1>' +
-        '<p class="vp-pg-lead">Tu pago quedó listo. Ya puedes usar la Tienda digital, el asistente con IA, los reportes y todo lo demás.</p>' +
+        '<p class="vp-pg-lead">Tu pago quedó listo. Ya puedes usar la Tienda digital, los reportes y todo lo demás.</p>' +
         '<button type="button" class="vp-pg-btn" onclick="VPPremium.pagoListo()"><span class="vp-pg-btn-txt">Empezar</span></button>' +
       '</div>';
   }
@@ -2583,7 +2474,6 @@
     limpiarPago();
     vista = 'principal';
     var f = fn('closeModal'); if (f) f();
-    pintarMascota();
     try { if (typeof window.render === 'function') window.render(); } catch (e) {}
     try { var c = nube(); if (c && typeof c.gate === 'function') c.gate(); } catch (e) {}
   }
@@ -2616,7 +2506,6 @@
     pedirConsumo: pedirConsumo,
     sinEscaneos: sinEscaneos,
     tarjetaCuentaHTML: tarjetaCuentaHTML,
-    pintarMascota: pintarMascota,
     corona: CORONA,
     irA: irA,
     funciones: funciones,

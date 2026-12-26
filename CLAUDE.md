@@ -3,7 +3,8 @@
   La curva del acceso (`.du-telon`) se borró de aquí: el usuario no la quiere en las secciones. Así tampoco sale la raya blanca entre el nombre y el dato.
 - **Barra de abajo sin sombra ni desvanecido y con 7 iconos**: Inicio, Historial, Stripe, Tienda digital, **Inventario, Estadísticas**, Perfil (ancho `--cn`).
   Inventario y Estadísticas ya llevan el diseño de Duet (`DU_VISTAS`), sin "<"; se quitó el renglón Inventario de Perfil.
-- **Robot borrado en celular** (vendo-mascota.js se sale con `html.duet-cel`; Premium no lo anuncia ahí, `conRobot`). En PC sigue.
+- **Robot / Asistente BORRADO en todos lados (celular y PC, lo pidió el usuario)**: vendo-mascota.js, vendo-cerebro.js, su anuncio y su renglón en
+  Premium, Ajustes y términos. Las notas de abajo que hablen de la mascota ya no aplican. La función `vp-asistente` de Supabase no se tocó.
 - **La bienvenida vieja no se dibuja entrando desde Duet** (`showAuth` con `__duEspera`); si falla, regresa a `duet/` con aviso. Con `du-carga` lo de atrás va escondido.
 - **Stripe**: nunca se pone gris; al tocar actualizar salen las bolitas (`stFin.giro`).
 - **Acceso en iPhone**: con correo NO se mueve nada; con contraseña sube solo cuando el teclado lleva 450 ms abierto y quieto (Face ID lo abre y lo cierra).
