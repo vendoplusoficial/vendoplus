@@ -146,6 +146,8 @@ function duMide(){
   requestAnimationFrame(paso);
 }
 setTimeout(duMide, 1800);
+let duMideT = 0;      /* también al cambiar de sección: el ahorro de batería se prende con la app abierta */
+function duMideOtra(){ if(Date.now() - duMideT < 8000) return; duMideT = Date.now(); setTimeout(duMide, 700); }
 document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(duMide, 600); });
 /* iPhone: en Inicio la página mide más que la pantalla para que el color llegue detrás de la dirección (html.du-hondo); si se mueve, regresa */
 window.addEventListener('scroll', () => { const c = document.documentElement.classList; if(c.contains('du-hondo') && c.contains('du-ini') && window.pageYOffset > 0) window.scrollTo(0, 0); }, { passive:true });
@@ -169,8 +171,7 @@ function duPuntos(e, id){
   const [a, b] = m.querySelectorAll('button');
   a.onclick = () => toast(duGuarda('s', id) ? 'Sección guardada' : 'Sección quitada de Guardado');
   b.onclick = () => duComparte(t);
-  m.addEventListener('click', () => m.remove());
-  document.body.appendChild(m);
+  duMenuSale(m, r);
 }
 function duComparte(t){
   const url = 'https://vendoplusoficial.com/?seccion=' + t.id, texto = `Mira los menús de ${t.n} en Shop UI`;
@@ -267,7 +268,8 @@ function duLamina(){
     b2.style.setProperty('position', 'relative', 'important'); b2.style.setProperty('top', y + 'px', 'important'); l.appendChild(b2);
   }
   ['padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'max-width'].forEach(k => v2.style.setProperty(k, cs.getPropertyValue(k), 'important'));
-  l.appendChild(v2); l.firstElementChild.style.setProperty('margin-top', -y + 'px', 'important');
+  const fija = l.firstElementChild && getComputedStyle(barra).position === 'fixed'; if(fija) l.firstElementChild.style.setProperty('position', 'absolute', 'important');      /* fija: el hueco ya lo deja #view */
+  l.appendChild(v2); if(fija){ l.firstElementChild.style.setProperty('top', '0px', 'important'); v2.style.setProperty('margin-top', -y + 'px', 'important'); } else l.firstElementChild.style.setProperty('margin-top', -y + 'px', 'important');
   const de = [...v.querySelectorAll('*')], a = [...v2.querySelectorAll('*')], sc = de.map((x, i) => [a[i], x.scrollTop, x.scrollLeft]).filter(x => x[1] || x[2]);
   l._sube = () => sc.forEach(x => { x[0].scrollTop = x[1]; x[0].scrollLeft = x[2]; });
   return l;
@@ -702,6 +704,7 @@ function duVentaAbre(){
     <label class="du-vr"><span>$</span><input id="vrMonto" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" maxlength="10" aria-label="Cuánto vas a cobrar"></label>
     <div class="field"><label for="vrNota">Concepto</label><input id="vrNota" type="text" maxlength="60" autocomplete="off" placeholder="Concepto (opcional)"></div>
     <button type="button" class="btn primary block" onclick="duVentaCobra()">Continuar</button>`, { dismissible:true, sheetClass:'vp-media du-vr-h' });
+  if(!duCalma()) document.querySelector('.du-vr-h').animate([{ transform:'translateY(100%)' }, { transform:'translateY(0)' }], { duration:320, easing:'cubic-bezier(.32,.72,0,1)' });
   vpFocoNum(document.getElementById('vrMonto'));
 }
 function duVentaCobra(ya){
@@ -994,7 +997,15 @@ function duMenu(e, filas){
   m.className = 'du-menu';
   m.innerHTML = `<div role="menu" style="max-height:60vh;overflow-y:auto;top:${Math.max(12, Math.min(r.bottom + 8, innerHeight - alto - 100))}px;right:${Math.max(14, innerWidth - r.right)}px">${filas.map(f => `<button type="button" role="menuitem"${f.rojo ? ' class="rojo"' : ''}>${f.ic || ''}<span>${escapeHtml(f.n)}</span>${f.si ? DU_PIC.si : ''}</button>`).join('')}</div>`;
   m.querySelectorAll('button').forEach((b, i) => b.onclick = filas[i].ir);
-  m.addEventListener('click', () => m.remove()); document.body.appendChild(m);
+  duMenuSale(m, r);
+}
+/* Los menús chicos (+ y 3 puntitos) crecen desde el botón que se tocó y regresan a él (lo pidió el usuario); solo transform y opacity */
+function duMenuSale(m, b){
+  document.querySelectorAll('.du-menu').forEach(x => x.remove()); document.body.appendChild(m);
+  const c = m.firstElementChild, q = c.getBoundingClientRect(), calma = duCalma(), chico = calma ? { opacity:0 } : { opacity:0, transform:'scale(.3)' }, bien = calma ? { opacity:1 } : { opacity:1, transform:'scale(1)' };
+  c.style.transformOrigin = `${b.left + b.width / 2 - q.left}px ${b.top + b.height / 2 - q.top}px`; c.style.willChange = 'transform, opacity';
+  c.animate([chico, bien], { duration:260, easing:'cubic-bezier(.32,.72,0,1)' });
+  m.addEventListener('click', () => { m.style.pointerEvents = 'none'; const fin = () => m.remove(); c.animate([bien, chico], { duration:160, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards' }).onfinish = fin; setTimeout(fin, 240); }, { once:true });
 }
 function duProdMas(e){ duMenu(e, [{ n:'Categorías', ic:icon('tag'), ir:() => openCategoryManager() }].concat(typeof vpIaAbrir === 'function' ? [{ n:'Escanear con IA', ic:icon('camera'), ir:() => vpIaAbrir() }] : [])); }
 function duProdEstado(e, id){
@@ -1027,6 +1038,7 @@ function duBarra(){
   window.render = render = function(){
     if(currentView === 'inicio' && vista === 'inicio' && du.mueve && document.querySelector('.du')){ du.debe = true; return; }
     if(['inicio', 'menu', 'products'].includes(currentView)) du.masDe = currentView;      /* a dónde regresa la X de las 3 rayitas */
+    if(vista !== currentView) duMideOtra();
     if(currentView === 'mas' && vista !== 'mas') du.mz = {};      /* siempre se entra con todo cerrado */
     const x = r0.apply(this, arguments);
     const cl = document.body.classList, app = vpCasa() === 'inicio' && DU_VISTAS.includes(currentView) && !cl.contains('dm-mode') && !cl.contains('auth-open');
@@ -1082,7 +1094,7 @@ function duPfPinta(){
   if(!duPf || !duPfE('duPfEst')) return;
   const e = duPfE('duPfEst'), d = duPfE('pfDesc').value.trim(), sel = duPfE('pfCategory'), c = sel.value && sel.selectedOptions[0], t = duPfTam(), f = duPfE('duPfFoto');
   e.textContent = duPf.activo ? 'Activo' : 'Desactivado'; e.classList.toggle('no', !duPf.activo);
-  if(duPf.foto !== productFormImage){ duPf.foto = productFormImage; f.innerHTML = `<i>${productFormImage ? `<img src="${productFormImage}" alt="">` : DU_PF_IC.foto}</i><span>${productFormImage ? 'Cambiar imagen' : 'Agregar imagen'}</span>`; duPfE('duPfSinFoto').hidden = !productFormImage; }
+  if(duPf.foto !== productFormImage){ duPf.foto = productFormImage; f.innerHTML = `<i>${productFormImage ? `<img src="${vpThumb(productFormImage)}" alt="">` : DU_PF_IC.foto}</i><span>${productFormImage ? 'Cambiar imagen' : 'Agregar imagen'}</span>`; duPfE('duPfSinFoto').hidden = !productFormImage; }
   duPfE('duPfDesc').textContent = d || 'Agregar descripción'; duPfE('duPfDesc').classList.toggle('si', !!d);
   duPfE('duPfCat').textContent = c ? c.textContent : 'Seleccionar categoría';
   const pr = t ? t.map(x => parseFloat(x.querySelector('.pf-size-price').value)).filter(x => x >= 0) : [parseFloat(duPfE('pfPrice').value) || 0];
@@ -1097,7 +1109,7 @@ const DU_PF_IC = {
   fl:'<svg class="fl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>'
 };
 { const antes = openProductForm; window.openProductForm = openProductForm = function(id){
-  const y = window.pageYOffset; antes.apply(this, arguments);
+  const y = window.pageYOffset, sola = !document.querySelector('#modal-layer .modal-overlay'); antes.apply(this, arguments);
   const sh = document.querySelector('#modal-layer .modal-sheet'), viejo = duPfE('pfName') && document.createElement('div');
   if(!viejo || vpCasa() !== 'inicio') return;
   const p = id ? DB.getProducts().find(x => x.id === id) : null;
@@ -1115,8 +1127,21 @@ const DU_PF_IC = {
   duPfE('duPfNom').oninput = e => { duPfE('pfName').value = e.target.value; duPfToco(); };
   duPfE('duPfCant').oninput = e => duPfCantidad(e.target.value);
   new MutationObserver(() => { if(duPf && duPf.foto !== productFormImage) duPfToco(); }).observe(duPfE('pfPhotoBox'), { childList:true });      /* ya se leyó la foto elegida */
-  duPfPinta(); window.scrollTo(0, 0);
+  duPfPinta(); duPfEntra(sh.parentNode, y, sola);
 }; }
+/* Entra subiendo desde abajo, encima de Productos, y al cerrar baja. Mientras se mueve va flotando (html.du-pf-va); al llegar, la página ya es el formulario */
+function duPfEntra(ov, y, sola){
+  const h = document.documentElement, fin = () => { if(!h.classList.contains('du-pf-va') || !ov.isConnected) return; h.classList.remove('du-pf-va'); ov.style.top = ''; window.scrollTo(0, 0); };
+  if(!sola || duCalma()) return window.scrollTo(0, 0);
+  h.classList.add('du-pf-va'); if(h.classList.contains('du-hondo')) ov.style.top = y / (ov.currentCSSZoom || 1) + 'px';
+  ov.animate([{ transform:'translateY(100%)' }, { transform:'translateY(0)' }], { duration:360, easing:'cubic-bezier(.32,.72,0,1)' }).onfinish = fin; setTimeout(fin, 520);
+}
+function duPfBaja(sh, sy, y){
+  const hondo = document.documentElement.classList.contains('du-hondo'), g = document.createElement('div'); g.className = 'du-pf-gh'; g.inert = true;
+  if(hondo) g.style.cssText = `position:absolute;top:${y}px;height:${innerHeight + 240}px`;
+  sh.style.setProperty('margin-top', -sy + 'px', 'important'); g.appendChild(sh); document.body.appendChild(g);
+  const fin = () => g.remove(); g.animate([{ transform:'translateY(0)' }, { transform:'translateY(100%)' }], { duration:280, easing:'cubic-bezier(.4,0,.7,.2)', fill:'forwards' }).onfinish = fin; setTimeout(fin, 420);
+}
 function duPfCantidad(v){ const on = v !== ''; duPfE('pfStockOn').checked = on; duPfE('pfStock').value = on ? Math.max(0, Number(v) || 0) : ''; duPfToco(); }
 /* Vacío = "Sin límite" (no se lleva la cuenta). Bajar de 0 lo regresa a "Sin límite" */
 function duPfSuma(d){ const n = duPfE('duPfCant'), v = n.value === '' ? (d > 0 ? 1 : '') : Number(n.value) + d; n.value = v === '' || v < 0 ? '' : r3(v); duPfCantidad(n.value); }
@@ -1134,7 +1159,11 @@ function duPfSale(luego){
   if(duPf && duPf.toco) duAlerta('¿Descartar los cambios?', 'Lo que escribiste en este producto no se va a guardar.', 'Descartar', fin); else fin();
 }
 { const antes = closeModal; window.closeModal = closeModal = function(){
-  const y = duPf && document.querySelector('#modal-layer .du-pf') ? duPf.y : null;
+  const sh = duPf && document.querySelector('#modal-layer .du-pf'), y = sh ? duPf.y : null, h = document.documentElement;
+  if(sh){
+    const va = h.classList.contains('du-pf-va'), sy = va ? 0 : window.pageYOffset; h.classList.remove('du-pf-va');
+    if(!duCalma()){ sh.querySelector('.du-pf-viejo').remove(); duPfBaja(sh, sy, y); }
+  }
   antes.apply(this, arguments);
   if(y !== null){ duPf = null; document.querySelectorAll('.du-hj').forEach(h => h.remove()); window.scrollTo(0, y); }
 }; }

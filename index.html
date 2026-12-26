@@ -5895,7 +5895,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=48">
+<link rel="stylesheet" href="vendo-duet.css?v=49">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -9135,6 +9135,7 @@ html body svg .ill-mas-x{ stroke:#fff !important; }
   /* Sombra suave bajo el encabezado solo cuando ya bajaste un poco */
   var arriba = null;
   function revisarScroll(){
+    if(document.documentElement.classList.contains('du-app')){ if(arriba){ arriba = false; document.body.classList.remove('is-scrolled'); } return; }      /* Shop UI no usa esa sombra: cambiar la clase a medio deslizar trababa */
     var bajo = (window.scrollY || window.pageYOffset || 0) > 6;
     if(bajo !== arriba){ arriba = bajo; document.body.classList.toggle('is-scrolled', bajo); }
   }
@@ -37701,7 +37702,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=50"></script>
+<script src="vendo-duet.js?v=51"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */

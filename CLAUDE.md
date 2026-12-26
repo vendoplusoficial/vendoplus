@@ -5,6 +5,8 @@
 - **Agregar / editar producto** (`duPf`, `.du-pf`, celular, capturas de Shopify): Estado del producto (Activo / Desactivado), Multimedia, nombre + descripción + precio, **Categoría** e Inventario (solo Disponibles; vacío = "Sin límite").
   SIN variantes, canales ni publicación (los quitó). La página ES el formulario (no `fixed`) y el de siempre va escondido en `.du-pf-viejo`, que es el que se guarda: tamaños, extras, combo, mayoreo y código se CONSERVAN. Hojas de vidrio desde abajo: `duHoja`. La barra sigue a la vista y pregunta antes de perder cambios.
 - **Cerrar sesión y Eliminar cuenta** enseñan la pantalla blanca con bolitas mínimo 1.5 s (`duEspera`). **La ruedita de Tienda digital sale SOLO con la tienda activa** (manda sobre lo de abajo).
+- **Fluidez en lo que se desliza** (Cuenta, lo de adentro y el producto; lo pidió el usuario, usa ahorro de batería): encabezado `fixed`, SIN `backdrop-filter` ni `sticky`, solo degradado. `duMide` vuelve a medir al cambiar de sección. No cambies clases del body al deslizar.
+- **Animaciones que SÍ van** (las pidió): menús del + y los 3 puntitos crecen desde su botón (`duMenuSale`), Venta rápida y el producto suben desde abajo, y el producto baja al cerrar (`duPfEntra`, `duPfBaja`).
 - **Los 4 pasos**: productos, **Información de tu tienda** (`openBusinessForm`: logo, nombre, giro, dirección), diseño, dominio.
 
 ## SHOP UI · INICIO COMO LA APP SHOP (26 dic 2026, lo pidió el usuario con captura; celular; lo último, manda sobre lo de abajo)
