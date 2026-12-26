@@ -1,8 +1,8 @@
 /* =========================================================
-   DUET UI EN CELULAR, CON EL LENGUAJE DE APP STORE (28 dic 2026, capturas del usuario)
-   Inicio = "Hoy": título grande, la tarjeta de la ganancia, la lista de tipos y sus diseños. Claro u oscuro según el celular (duTema).
-   LOS DISEÑOS TODAVÍA NO EXISTEN: el usuario los va a mandar. Mientras, nombre y descripción de relleno y las fotos
-   solo con su color (sin menús inventados). Los objetos 3D (img/duet) son propios.
+   DUET UI EN CELULAR, CON LA FORMA DE RAPPI (29 dic 2026, lo pidió el usuario; medidas tomadas de sus capturas de Google Play)
+   Inicio: lo negro con el saludo y la ganancia, el buscador montado en su orilla, pestañas por tipo de tienda y los diseños.
+   LOS DISEÑOS TODAVÍA NO EXISTEN: el usuario los va a mandar. Mientras, nombre y descripción de relleno y las fotos en blanco (solo
+   su color). Los iconos y objetos 3D (img/duet) son propios: no se usa ningún archivo, logo ni foto de Rappi.
 ========================================================= */
 const DU_TIPOS = [['todos', 'Todos'], ['comida', 'Comida', 'Menús de comida', 'Restaurantes y antojitos'], ['ropa', 'Ropa', 'Tiendas de ropa', 'Moda y accesorios'], ['postres', 'Postres', 'Menús de postres', 'Repostería y café'], ['belleza', 'Belleza', 'Tiendas de belleza', 'Maquillaje y cuidado']];
 const DU_IC = {
@@ -10,6 +10,14 @@ const DU_IC = {
   atras:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14.500 5.500-6.500 6.500 6.500 6.500"/></svg>',
   ir:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15.500M13 5.500l6.500 6.500-6.500 6.500"/></svg>'
 };
+const DU_LIN = {      /* iconos de las pestañas */
+  todos:'<rect x="4" y="4" width="6.500" height="6.500" rx="1.800"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.800"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.800"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.800"/>',
+  comida:'<path d="M4 10.500c0-3.400 3.500-6 8-6s8 2.600 8 6ZM3.500 13.800c1.400 0 1.400 1.200 2.800 1.200s1.500-1.200 2.900-1.200 1.400 1.200 2.800 1.200 1.400-1.200 2.800-1.200 1.500 1.200 2.900 1.200 1.400-1.200 2.800-1.200M4.500 17.500h15a2.500 2.500 0 0 1-2.500 2.500H7a2.500 2.500 0 0 1-2.500-2.500Z"/>',
+  ropa:'<path d="m8.500 4-5.300 3 2 4.200 2.300-.9V20h9v-9.700l2.300.9 2-4.200-5.300-3a3.500 3.500 0 0 1-7 0Z"/>',
+  postres:'<path d="M6.200 11.200a5.800 5.800 0 1 1 11.600 0ZM7.200 11.200 12 21l4.800-9.800"/>',
+  belleza:'<path d="M9.300 10.500V5.700l5.400-2.700v7.500M8 10.500h8v4.200H8ZM6.800 14.700h10.400V21H6.800Z"/>'
+};
+const duLin = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DU_LIN[k]}</svg>`;
 /* Tres lugares por tipo de tienda, vacíos */
 const DU_DISENOS = DU_TIPOS.slice(1).flatMap(([tipo, n]) => [1, 2, 3].map(k => ({ id:tipo + k, tipo, name:n + ' ' + k, desc:'Aquí va la descripción de este diseño.' })));
 
@@ -20,38 +28,30 @@ const duCalma = () => { try{ return prefersLessMotion(); }catch(e){ return false
 /* SOLO estas llevan el diseño de Duet (26 dic 2026, lo pidió el usuario): las de la barra y lo que se abre desde ellas
    (horario = renglón de Perfil; portada = Stripe / Tienda digital sin Premium). Las demás siguen con el diseño viejo y SIN
    acceso en celular hasta que el usuario diga cómo van (Nueva venta se abre desde Tienda digital → Venta libre). */
-const DU_VISTAS = ['inicio', 'history', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'horario', 'pasos'];
+const DU_VISTAS = ['sale', 'inicio', 'history', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'horario', 'pasos'];
 
 /* ---------- Pantalla de Inicio ---------- */
-const duIco = t => `<span class="du-ico du-c-${t}"><img src="img/duet/${t}.webp?v=1" alt="" decoding="async"></span>`;
+const du3d = t => `<img src="img/duet/${t}.webp?v=1" alt="" decoding="async">`;
 function duTarjeta(d){ return `<article class="du-carta" onclick="duAbrir('${d.id}', this)"><div class="du-foto du-c-${d.tipo}"></div><button type="button" class="du-nom">${escapeHtml(d.name)}</button><p>${escapeHtml(d.desc)}</p></article>`; }
 function duLista(){
-  const de = t => DU_DISENOS.filter(d => d.tipo === t[0]).map(duTarjeta).join('');
-  return DU_TIPOS.slice(1).map(t => `<section class="du-sec"><div class="du-tit"><h2>${t[2]}</h2><button type="button" class="du-ir" onclick="duTipo('${t[0]}')" aria-label="Ver todo: ${t[2]}">Ver todo</button></div><div class="du-fila">${de(t)}</div></section>`).join('');
+  const uno = DU_TIPOS.slice(1).find(t => t[0] === du.tipo), de = t => DU_DISENOS.filter(d => d.tipo === t[0]).map(duTarjeta).join('');
+  const tit = (t, mas) => `<div class="du-tit du-t-${t[0]}">${du3d(t[0])}<h2>${t[2]}<small>${t[3]}</small></h2>${mas ? `<button type="button" class="du-ir" onclick="duTipo('${t[0]}')" aria-label="Ver más: ${t[2]}">Ver más</button>` : ''}</div>`;
+  if(uno) return `<section class="du-sec">${tit(uno)}<div class="du-dos">${de(uno)}</div></section>`;
+  return DU_TIPOS.slice(1).map(t => `<section class="du-sec">${tit(t, true)}<div class="du-fila">${de(t)}</div></section>`).join('');
 }
 function renderInicio(){
   const hoy = new Date(), h = hoy.getHours(), saludo = h >= 5 && h < 12 ? 'buenos días' : (h >= 12 && h < 19 ? 'buenas tardes' : 'buenas noches');
-  const uno = DU_TIPOS.slice(1).find(t => t[0] === du.tipo);
-  if(uno) return `<section class="du" data-t="${uno[0]}">
-    <header class="du-top"><div><button type="button" class="du-red" onclick="duTipo('todos')" aria-label="Regresar">${DU_IC.atras}</button></div></header>
-    <div class="du-uno">${duIco(uno[0])}<div><h1>${uno[2]}</h1><p>${uno[3]}</p></div></div>
-    <div class="du-dos">${DU_DISENOS.filter(d => d.tipo === uno[0]).map(duTarjeta).join('')}</div></section>`;
   const ventas = visibleSales().filter(s => !s.cancelled && isSameDay(new Date(s.date), hoy));
   /* Quien no tiene permiso de ver ganancias ve lo que vendió */
   const ver = can('verGanancias'), monto = ver ? computeProfit(ventas).profit : round2(ventas.reduce((a, s) => a + s.total, 0));
   const mio = mdCfg().active && !du.cambia ? duDiseno(mdCfg().du) : null;      /* tienda activa: se ve el diseño elegido */
-  return `<section class="du" data-t="${mio ? 'mia' : 'todos'}">
-    <header class="du-top"><div><small>${hoy.toLocaleDateString('es-MX', { weekday:'long', day:'numeric', month:'long' })}</small><h1>Hola, ${saludo}</h1></div><button type="button" class="du-red" onclick="duBuscar()" aria-label="Buscar">${DU_IC.lupa}</button></header>
-    <article class="du-hoy" onclick="goTo('stats')">
-      <span class="du-hoy-tag">${ver ? 'Ganancia de hoy' : 'Vendido hoy'}</span>
-      <img src="img/duet/ganancia.webp?v=1" alt="" decoding="async">
-      <div class="du-din"><b>${formatMoney(monto)}</b><p>${ventas.length ? (ventas.length === 1 ? 'Llevas 1 venta hoy.' : `Llevas ${ventas.length} ventas hoy.`) : 'Aún no hay ventas hoy.'}</p></div>
-      <div class="du-hoy-pie"><span class="du-ico du-c-stats"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3.500" y="12" width="4.600" height="8" rx="1.500"/><rect x="9.700" y="4" width="4.600" height="16" rx="1.500"/><rect x="15.900" y="8.500" width="4.600" height="11.500" rx="1.500"/></svg></span><span><b>Estadísticas</b><small>Mira cómo va tu negocio</small></span><button type="button" class="du-pil">Ver</button></div>
-    </article>
+  return `<section class="du">
+    <i class="du-tapa" aria-hidden="true"></i>
+    <header class="du-neg">${du3d('ganancia')}<h1>Hola, ${saludo}</h1><small>${ver ? 'Ganancia de hoy' : 'Vendido hoy'}</small><b>${formatMoney(monto)}</b></header>
+    <button type="button" class="du-buscar" onclick="duBuscar()">${DU_IC.lupa}<span>Buscar</span></button>
     ${mio ? `<section class="du-sec du-mia"><div class="du-tit"><h2>Tu diseño</h2>${can('gestionarProductos') ? '<button type="button" class="du-cambiar du-ir" onclick="duCambia(true)">Cambiar</button>' : ''}</div>${duTarjeta(mio)}</section>` : `
-    <section class="du-top4"><small>Diseños para tu tienda</small><h2>¿Qué vas a vender?</h2>${du.cambia ? '<button type="button" class="du-cambiar du-ir" onclick="duCambia(false)">Cancelar</button>' : ''}
-      ${DU_TIPOS.slice(1).map(t => `<div class="du-t4" onclick="duTipo('${t[0]}')">${duIco(t[0])}<span><b>${t[1]}</b><small>${t[3]}</small></span><button type="button" class="du-pil azul" aria-label="Ver ${t[1]}">Ver</button></div>`).join('')}
-    </section>
+    <nav class="du-tipos" aria-label="Tipo de tienda">${DU_TIPOS.map(([k, n]) => `<button type="button" class="du-tipo${k === du.tipo ? ' on' : ''}" aria-pressed="${k === du.tipo}" onclick="duTipo('${k}')"><i>${duLin(k)}</i>${n}</button>`).join('')}</nav>
+    ${du.cambia ? '<button type="button" class="du-cambiar du-ir du-cancela" onclick="duCambia(false)">Cancelar</button>' : ''}
     <div class="du-lista" role="group" aria-label="Diseños para tu tienda">${duLista()}</div>`}
   </section>`;
 }
@@ -61,7 +61,31 @@ function duCambia(si){ du.cambia = si; render(); duLado = si ? -1 : 1; duEntraIn
 
 /* ---------- Activa tu tienda (28 dic, lo pidió el usuario) ----------
    Al tocar "Usar" sin la tienda activa: tres cuadros blancos (datos del restaurante, productos y activar), cada uno con su línea
-   de 2 puntitos al lado, que se pinta de azul cuando el paso está listo. Usa los formularios de siempre. */
+   de 2 puntitos al lado, que se pinta de verde cuando el paso está listo. Usa los formularios de siempre. */
+/* ---------- Productos ---------- */
+window.duDeCategoria = l => DB.getCategories().some(c => c.id === du.cat) ? l.filter(p => p.category === du.cat) : l;
+window.duChips = (cats, prods) => {
+  const c = cats.filter(x => prods.some(p => p.category === x.id)); if(c.length < 2) return '';
+  const uno = (id, n) => `<button type="button" class="du-chip${(c.some(x => x.id === du.cat) ? du.cat : '') === id ? ' on' : ''}" onclick="duCat('${id}')">${escapeHtml(n)}</button>`;
+  return `<div class="du-chips" role="group" aria-label="Categorías">${uno('', 'Todos')}${c.map(x => uno(x.id, x.name)).join('')}</div>`;
+};
+function duCat(id){
+  const f = document.querySelector('.du-chips'), x = f ? f.scrollLeft : 0; du.cat = id; vibrate(6); render();
+  const n = document.querySelector('.du-chips'); if(n) n.scrollLeft = x;
+  if(!duCalma()) document.querySelectorAll('.du-prods').forEach(g => duAnima(g, [{ opacity:0, transform:'translateY(14px)' }, { opacity:1, transform:'none' }], 320));
+}
+window.duProducto = (p, cat, st, edita) => {
+  const precio = p.sizesOn && p.sizes && p.sizes.length ? 'Desde ' + formatMoney(Math.min(...p.sizes.map(s => s.price))) : formatMoney(p.price) + (p.unit && p.unit !== 'pieza' ? ' por ' + unitOf(p.unit).short : '');
+  const f = p.image && vpThumb(p.image);
+  return `<article class="prod-row du-prod${p.active ? '' : ' no'}" data-pid="${p.id}">
+    <div class="du-prod-f"${edita ? ` onclick="openProductForm('${p.id}')"` : ''}>${f ? `<img src="${f}" alt="" ${vpImgA(f)}>` : `<span>${icon('plate')}</span>`}</div>
+    ${edita ? `<label class="switch" aria-label="A la venta"><input type="checkbox" ${p.active ? 'checked' : ''} onchange="toggleProductActive('${p.id}', this.checked)"><span class="track"></span></label>` : ''}
+    <b class="pr-name">${escapeHtml(p.name)}</b><span class="du-prod-p">${precio}</span>
+    ${st.control ? stockBadge(p) : ''}${!edita && !p.active ? '<span class="tag cancel">Inactivo</span>' : ''}
+    ${edita ? `<div class="du-prod-a"><button type="button" onclick="openProductForm('${p.id}')">Editar</button>${st.control ? `<button type="button" class="s" aria-label="Existencias" onclick="openStockForm('${p.id}')">${icon('boxes')}</button>` : ''}<button type="button" class="s" aria-label="Eliminar" onclick="deleteProduct('${p.id}')">${icon('trash')}</button></div>` : ''}
+  </article>`;
+};
+
 function duPasosEstado(){
   const c = mdCfg(), b = (currentUser() || {}).business || {}, wa = mdWhatsapp(), n = DB.getProducts().filter(p => p.active).length;
   const datos = [
@@ -73,7 +97,7 @@ function duPasosEstado(){
 }
 function renderPasos(){
   const e = duPasosEstado(), d = duDiseno(mdCfg().du), listo = e.ok[0] && e.ok[1];
-  const paso = (k, tit, txt, mas) => `<div class="du-paso${e.ok[k] ? ' ok' : ''}"><i class="du-linea" aria-hidden="true"></i><section><h2>${tit}</h2>${txt ? `<p>${txt}</p>` : ''}${mas}</section></div>`;
+  const paso = (k, tit, txt, mas) => `<div class="du-paso${e.ok[k] ? ' ok' : ''}"><i class="du-linea" aria-hidden="true"></i><section><div class="du-paso-t">${du3d(['local', 'caja', 'movil'][k])}<div><h2>${tit}</h2>${txt ? `<p>${txt}</p>` : ''}</div></div>${mas}</section></div>`;
   return `<div class="du-cab du-pasos-cab"><span>Tu diseño</span><b>${escapeHtml(d ? d.name : 'Tienda digital')}</b><small>${e.ok.filter(Boolean).length} de 3 pasos listos</small></div>
     <div class="du-pasos">
       ${paso(0, 'Datos del restaurante', '', `<div class="du-datos">${e.datos.map(([t, s, ok, f]) => `<button type="button" onclick="${f}"><span><b>${t}</b><small${ok ? '' : ' class="falta"'}>${escapeHtml(s)}</small></span>${icon(ok ? 'check' : 'chevronRight')}</button>`).join('')}</div>`)}
@@ -89,9 +113,10 @@ function duActivar(){
   if(mdCfg().active){ du.cambia = false; goTo('inicio'); }
 }
 
-/* Historial vive dentro de Estadísticas (lo pidió el usuario): en lo negro, Resumen | Historial. Solo celular */
+/* Historial vive dentro de Estadísticas (lo pidió el usuario): arriba, Resumen | Historial. Solo celular */
 const DU_PEST = { stats:'Resumen', history:'Historial' };
-window.duPestanas = () => vpCasa() !== 'inicio' ? '' : `<div class="du-cab du-pest"><div class="du-seg${currentView === 'history' ? ' dos' : ''}"><i aria-hidden="true"></i>${Object.entries(DU_PEST).map(([v, n]) => `<button type="button" aria-pressed="${v === currentView}" onclick="if(currentView !== '${v}') goTo('${v}')">${n}</button>`).join('')}</div></div>`;
+DU_LIN.stats = '<path d="M4 4v14a2 2 0 0 0 2 2h14M8.500 15.500v-3.500M12.800 15.500V7.500M17 15.500v-5.800"/>'; DU_LIN.history = '<path d="M6.500 3.500h11a1 1 0 0 1 1 1v16l-2.600-1.700-2 1.700-1.900-1.700-1.900 1.700-2-1.700-2.600 1.700v-16a1 1 0 0 1 1-1ZM9 8.500h6M9 12.500h6"/>';
+window.duPestanas = () => vpCasa() !== 'inicio' ? '' : `<div class="du-cab du-pest"><div class="du-seg${currentView === 'history' ? ' dos' : ''}"><i aria-hidden="true"></i>${Object.entries(DU_PEST).map(([v, n]) => `<button type="button" aria-pressed="${v === currentView}" onclick="if(currentView !== '${v}') goTo('${v}')">${duLin(v)}${n}</button>`).join('')}</div></div>`;
 
 /* ---------- Movimiento ----------
    Resortes como los de iOS (sin duración pegada: arrancan rápido y se asientan solos), calculados aquí y corridos por el navegador:
@@ -111,15 +136,15 @@ function duAnima(el, cuadros, ms, delay, ease){
   el._duA = el.animate(cuadros, { duration:ms, delay:delay || 0, easing:ease || DU_SUAVE, fill:'backwards' });
 }
 /* TODO entra de lado (lo pidió el usuario): si vas a una sección de más a la derecha en la barra, desde la IZQUIERDA; si regresas,
-   desde la DERECHA. Cada bloque sale 26 ms después del de arriba: se siente como una sola pieza con peso, sin esperar. */
-const DU_ORDEN = { inicio:0, menu:1, portada:1, products:2, stripefin:3, stats:4, history:5, account:6, horario:7, pasos:.5 };
+   desde la DERECHA. Cada bloque sale 22 ms después del de arriba: se siente como una sola pieza con peso, sin esperar. */
+const DU_ORDEN = { inicio:0, menu:1, portada:1, sale:1.5, products:2, stripefin:3, stats:4, history:5, account:6, horario:7, pasos:.5 };
 let duLado = -1;
-const duDeLado = (els, ms, paso) => { let k = 0; for(const n of els) if(n.offsetHeight && n.getBoundingClientRect().top < innerHeight) duAnima(n, [{ opacity:0, transform:`translateX(${duLado * 84}px) scale(.97)` }, { opacity:1, offset:.38 }, { opacity:1, transform:'none' }], ms || 560, Math.min(k++, 7) * (paso === undefined ? 26 : paso)); };
-const duBloques = () => document.querySelectorAll('.du > .du-top, .du-hoy, .du-uno, .du-top4, .du-mia, .du-lista > *, .du-dos > *');
+const duDeLado = (els, ms, paso) => { let k = 0; for(const n of els) if(n.offsetHeight && n.getBoundingClientRect().top < innerHeight) duAnima(n, [{ opacity:0, transform:`translateX(${duLado * 72}px)` }, { opacity:1, offset:.38 }, { opacity:1, transform:'none' }], ms || 460, Math.min(k++, 7) * (paso === undefined ? 22 : paso)); };
+const duBloques = () => document.querySelectorAll('.du-neg > :not(img), .du-buscar, .du-tipos, .du-cancela, .du-mia, .du-sec > .du-tit, .du-fila > *, .du-dos > *');
 function duEntraInicio(){
   if(duCalma()) return;
   duDeLado(duBloques());
-  duAnima(document.querySelector('.du-hoy > img'), [{ transform:`translateX(${duLado * 60}px) rotate(${duLado * 7}deg) scale(.86)` }, { transform:'none' }], 900, 60, DU_VIVO);      /* lo 3D llega un poquito después: da profundidad */
+  duAnima(document.querySelector('.du-neg > img'), [{ transform:`translateX(${duLado * 60}px) rotate(${duLado * 7}deg) scale(.86)` }, { transform:'none' }], 900, 60, DU_VIVO);      /* lo 3D llega un poquito después: da profundidad */
 }
 /* La orilla de abajo (donde va la dirección de Safari). Safari solo se entera del color nuevo si la pieza es NUEVA */
 function duPiso(){
@@ -141,7 +166,7 @@ function duEntra(primera, de){
   }
   if(currentView === 'inicio') return duEntraInicio();
   duDeLado(document.querySelectorAll('.app > .topbar .vp-topname, #duAcc'), 0, 0);
-  duDeLado(w.children.length === 1 ? w.firstElementChild.children : w.children);
+  duDeLado([...(w.children.length === 1 ? w.firstElementChild.children : w.children)].flatMap(n => n.matches('.du-par, .du-prods, .du-pasos') ? [...n.children] : n));
 }
 /* Quita lo negro de la carga (du-carga-pre, en index.html) cuando la pantalla YA está lista: así nunca se ve otra antes */
 function duCargaFin(){
@@ -157,10 +182,23 @@ function duCargaEspera(){ if(!duCargaFin()) setTimeout(duCargaEspera, 50); }
 
 function duTipo(k){
   if(k === du.tipo) return;
-  duLado = k === 'todos' ? -1 : 1; const y = document.querySelector('.du'), y0 = y ? y.scrollTop : 0;
-  du.tipo = k; vibrate(6); render();
-  const n = document.querySelector('.du'); if(k === 'todos') n.scrollTop = du.y || 0; else{ du.y = y0; n.scrollTop = 0; }
-  duEntraInicio();
+  const q = t => DU_TIPOS.findIndex(x => x[0] === t), a = document.querySelector('.du'), y = a ? a.scrollTop : 0, f = document.querySelector('.du-tipos'), tope = f ? f.offsetTop - 80 : 0;
+  duLado = q(k) > q(du.tipo) ? 1 : -1; du.tipo = k; vibrate(6); render();
+  document.querySelector('.du').scrollTop = Math.min(y, tope); duPega();
+  if(!duCalma()) duDeLado(document.querySelectorAll('.du-sec > .du-tit, .du-fila > *, .du-dos > *'));
+}
+/* Al deslizar, el buscador se queda pegado arriba: la zona de la hora pasa de negro a blanco */
+function duPega(){
+  const d = document.querySelector('.du'); if(!d) return;
+  const si = d.scrollTop > d.querySelector('.du-neg').offsetHeight - 44; if(si === !!d._pega) return;
+  d._pega = si; d.classList.toggle('pega', si); duArriba(si ? '#FFFFFF' : '#0B0B0C');
+}
+document.addEventListener('scroll', e => { if(e.target.classList && e.target.classList.contains('du')) duPega(); }, { capture:true, passive:true });
+/* La orilla de arriba (detrás de la hora). Safari solo se entera del color nuevo si la pieza es NUEVA */
+function duArriba(color){
+  const v = document.getElementById('duArriba'); if(v){ if(v._c === color) return; v.remove(); }
+  const m = document.querySelector('meta[name="theme-color"]'); if(m) m.content = color;
+  const n = document.createElement('div'); n.id = 'duArriba'; n._c = color; n.style.background = color; document.body.appendChild(n);
 }
 
 /* ---------- Un diseño por dentro ---------- */
@@ -170,7 +208,9 @@ function duAbrir(id, desde){
   p.className = 'du-fs'; p.id = 'duFs'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); p.setAttribute('aria-label', d.name);
 p.innerHTML = `<div class="du-fs-in">
     <div class="du-fs-top"><button type="button" class="du-atras" onclick="duCerrar()" aria-label="Regresar">${DU_IC.atras}</button></div>
-    <div class="du-ficha">${duIco(d.tipo)}<div><h1>${escapeHtml(d.name)}</h1><small>${DU_TIPOS.find(t => t[0] === d.tipo)[2]}</small><button type="button" class="du-usar" onclick="duUsar('${d.id}')">Usar</button></div></div>
+    <div class="du-portada du-c-${d.tipo}"></div>
+    <div class="du-ficha">${du3d(d.tipo)}<h1>${escapeHtml(d.name)}</h1><small>${DU_TIPOS.find(t => t[0] === d.tipo)[2]}</small></div>
+    <button type="button" class="du-usar" onclick="duUsar('${d.id}')">Usar</button>
     <p class="du-desc">${escapeHtml(d.desc)}</p>
     <h2>Vista previa</h2>
     <div class="du-fotos" role="group" aria-label="Fotos del diseño">${`<div class="du-tel du-c-${d.tipo}"></div>`.repeat(3)}</div>
@@ -180,7 +220,7 @@ p.innerHTML = `<div class="du-fs-in">
   document.body.appendChild(p); du.abierto = p;
   document.body.classList.add('du-fs-on');
   if(!window.VendoNative) try{ history.pushState(Object.assign({}, history.state, { duFs:1 }), ''); }catch(e){}
-  /* Como las tarjetas de App Store: sale de la foto que tocaron, y al cerrar regresa a ella */
+  /* Sale de la foto que tocaron, y al cerrar regresa a ella */
   p._de = desde && desde.querySelector('.du-foto');
   if(p.animate && !duCalma()){
     p.style.transformOrigin = '0 0'; p.style.borderRadius = '40px';
@@ -351,69 +391,15 @@ window.duSalHoja = (nodo, card, ghost) => {
   return true;
 };
 
-/* ---------- Claro y oscuro ----------
-   Sigue el modo del celular. Lo nuevo usa variables (vendo-duet.css); a lo de antes (miles de reglas con colores fijos) se le cambian aquí
-   los colores: letra oscura -> clara, fondos claros -> oscuros, pastel -> su mismo tono apagado. duTema(false) deja todo como estaba.
-   No se toca: la Tienda digital del cliente, tickets (son papel), mapas ni lo de impresión. */
-const DU_OSC = { hecho:false, atras:[], hojas:new WeakSet(), memo:{} };
-const DU_NO = /\.du-|\.du\b|\.dm-|\.dmx|\.dmo-|\.cg-|\.cgs|\.pmv|\.ob-|\.ob\b|\.auth|leaflet|\.ticket|\.tk-paper|\.track::after|\.vp-cn|\.vp-celnav|#splash|\.cm-promo|\.sth-art/;
-const DU_PROPS = [['color', 't'], ['fill', 't'], ['stroke', 't'], ['caret-color', 't'], ['background-color', 'f'], ['background-image', 'f'], ['background', 'f'], ['border', 'b'], ['border-color', 'b'], ...['top', 'right', 'bottom', 'left'].flatMap(l => [['border-' + l, 'b'], ['border-' + l + '-color', 'b']])];
-function duColor(txt, rol){
-  let r, g, b, a = 1, m;
-  const v = txt.toLowerCase();
-  if(v === 'white') r = g = b = 255; else if(v === 'black') r = g = b = 0;
-  else if((m = v.match(/^#([0-9a-f]{3,8})$/))){ let x = m[1]; if(x.length < 6) x = x.replace(/./g, '$&$&'); [r, g, b] = [0, 2, 4].map(i => parseInt(x.substr(i, 2), 16)); if(x.length === 8) a = parseInt(x.substr(6, 2), 16) / 255; }
-  else if((m = v.match(/^rgba?\(([^)]*)\)$/))){ const n = m[1].split(/[\s,\/]+/).filter(Boolean); if(n.length < 3 || n.slice(0, 3).some(x => isNaN(x))) return txt; [r, g, b] = n.map(Number); if(n[3]) a = parseFloat(n[3]) / (/%/.test(n[3]) ? 100 : 1); }
-  else return txt;
-  if(!a) return txt;
-  const hi = Math.max(r, g, b), lo = Math.min(r, g, b), l = (hi + lo) / 510, gris = hi - lo <= 24, sale = (x, y, z, q) => q < 1 ? `rgba(${x}, ${y}, ${z}, ${+q.toFixed(3)})` : `rgb(${x}, ${y}, ${z})`;
-  if(rol === 't'){
-    if(l < .27 && hi - lo < 90) return sale(255, 255, 255, a);
-    if(gris && l < .72) return sale(152, 152, 159, a);
-    if(!gris && l < .42){ const k = 222 / hi; return sale(...[r, g, b].map(x => Math.round(x * k)), a); }      /* verde, rojo… oscuros: más claros */
-    return txt;
-  }
-  if(rol === 'b') return gris && l > .55 && a > .3 ? 'rgba(84, 84, 88, .5)' : txt;
-  if(gris) return l > .975 ? sale(28, 28, 30, a) : l > .86 ? sale(44, 44, 46, a) : l > .7 ? sale(58, 58, 60, a) : l < .2 && a > .85 ? sale(58, 58, 60, a) : txt;
-  if(l > .86){ const k = 255 / (hi - lo), q = [r, g, b].map(x => (x - lo) * k); return sale(...q.map((x, i) => Math.round((i === 2 ? 30 : 28) * .8 + x * .2)), a); }
-  return txt;
-}
-function duTema(si){
-  const h = document.documentElement;
-  if(!si){ if(DU_OSC.hecho){ for(const [st, p, v, q] of DU_OSC.atras.reverse()) st.setProperty(p, v, q); DU_OSC.atras = []; DU_OSC.hojas = new WeakSet(); DU_OSC.hecho = false; } h.classList.remove('du-osc'); return; }
-  /* Las variables se leen con sus valores claros, todas de una vez (luego pueden llegar estilos nuevos con lo oscuro ya puesto) */
-  if(!DU_OSC.hecho){
-    h.classList.remove('du-osc'); const cs = getComputedStyle(document.body); DU_OSC.memo = {};
-    ['--ink', '--ink-soft', '--ink-faint', '--c-ink', '--c-white', '--c-snow', '--c-pearl', '--c-silver', '--c-steel', '--c-slate', '--border', '--line', '--surface', '--surface-alt', '--vp-line', '--vp-mute', '--vp-navy', '--bg', '--paper', '--card', '--glass-solid', '--p2-line', '--p2-mute', '--hover-border'].forEach(n => { DU_OSC.memo[n] = cs.getPropertyValue(n).trim(); });
-  }
-  const memo = DU_OSC.memo, cs = getComputedStyle(document.body), val = n => n in memo ? memo[n] : (memo[n] = cs.getPropertyValue(n).trim());
-  const cambia = (t, rol) => t.replace(/var\((--[\w-]+)(?:\s*,\s*([^()]*))?\)|#[0-9a-f]{3,8}\b|rgba?\([^()]*\)|\b(?:white|black)\b/gi, (x, n, d) => {
-    if(!n) return duColor(x, rol);
-    const c = val(n) || d || '', y = /^(#|rgb|white|black)/i.test(c) ? duColor(c, rol) : c; return y === c ? x : y;
-  });
-  const recorre = rs => { for(const r of rs){
-    if(r.style && r.selectorText){
-      if(r.selectorText.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, '').split(',').every(x => DU_NO.test(x))) continue;
-      const t = r.style.cssText; if(!/color|background|border|fill|stroke/.test(t)) continue;
-      for(const [p, rol] of DU_PROPS){ const v = r.style.getPropertyValue(p); if(p === 'background' && r.style.getPropertyValue('background-color')) continue; if(!v || /url\(/.test(v)) continue; const n = cambia(v, rol); if(n !== v){ const q = r.style.getPropertyPriority(p); DU_OSC.atras.push([r.style, p, v, q]); r.style.setProperty(p, n, q); } }
-    }else if(r.media){ if(matchMedia(r.media.mediaText).matches) recorre(r.cssRules); }
-    else if(r.cssRules && r.type !== 7) recorre(r.cssRules);
-  } };
-  for(const s of document.styleSheets){ if(DU_OSC.hojas.has(s) || /vendo-duet\.css/.test(s.href || '')) continue; try{ recorre(s.cssRules); DU_OSC.hojas.add(s); }catch(e){} }
-  DU_OSC.hecho = true; h.classList.add('du-osc');
-}
-
 /* ---------- Después de dibujar ---------- */
 (function(){
-  const r0 = window.render, mqO = matchMedia('(prefers-color-scheme:dark)'), mq = matchMedia('(max-width:699px)');
+  const r0 = window.render, mq = matchMedia('(max-width:699px)');
   let vista = null, fechas = '', puesto = null;
-  const pinta = app => {                                          /* claro / oscuro y los colores de la hora y la dirección */
-    const cl = document.body.classList, osc = mqO.matches && mq.matches && vpCasa() === 'inicio' && !cl.contains('dm-mode') && !cl.contains('auth-open') && AUTH.isLogged();
-    const k = osc + '|' + app; if(puesto === k) return; puesto = k;
-    if(osc !== DU_OSC.hecho) duTema(osc);
-    const f = osc ? '#000000' : app ? '#F2F2F7' : '#FFFFFF', m = document.querySelector('meta[name="theme-color"]'); if(m) m.content = f;
-    document.documentElement.style.setProperty('--du-f', f);
-    if(app || osc) duPiso(); else{ const v = document.getElementById('duAbajo'); if(v) v.remove(); }
+  const pinta = (app, ini) => {                                   /* los colores de la hora y la dirección */
+    const d = document.querySelector('.du'); if(app){ duArriba(ini && !(d && d._pega) ? '#0B0B0C' : '#FFFFFF'); if(ini) duPega(); }
+    if(puesto === app) return; puesto = app;
+    if(app) duPiso(); else ['duAbajo', 'duArriba'].forEach(x => { const v = document.getElementById(x); if(v) v.remove(); });
+    if(!app){ const m = document.querySelector('meta[name="theme-color"]'); if(m) m.content = '#FFFFFF'; }
   };
   window.render = render = function(){
     const x = r0.apply(this, arguments);
@@ -421,7 +407,7 @@ function duTema(si){
     const h = document.documentElement, si = app && currentView === 'inicio';
     try{
       h.classList.toggle('du-ini', si); h.classList.toggle('du-app', app);
-      pinta(app);
+      pinta(app, si);
       if(app) duBarra();
       if(!si){ du.cambia = false; du.tipo = 'todos'; }
       if(app && currentView === 'stripefin') duStripe();
@@ -433,9 +419,6 @@ function duTema(si){
     }catch(e){ console.error('[inicio]', e); }
     return x;
   };
-  new MutationObserver(l => { if(DU_OSC.hecho && l.some(m => [...m.addedNodes].some(n => /^(STYLE|LINK)$/.test(n.nodeName)))) duTema(true); }).observe(document.head, { childList:true });
-  const otro = () => { puesto = null; pinta(document.documentElement.classList.contains('du-app')); };
-  mqO.addEventListener ? mqO.addEventListener('change', otro) : mqO.addListener(otro);
   /* Si la pantalla cambia de celular a tablet (o al revés), cada quien su pantalla principal */
   const cambia = () => { if(currentView === 'inicio' && !mq.matches) goTo('sale'); };
   mq.addEventListener ? mq.addEventListener('change', cambia) : mq.addListener(cambia);

@@ -1,15 +1,17 @@
-## DUET UI · LENGUAJE DE APP STORE, CLARO Y OSCURO (28 dic 2026, lo pidió el usuario con capturas; celular; lo último, manda sobre lo de abajo)
-- **Ya NO hay negro arriba con hoja blanca** (`#duTela`, `duBorde`, `#duOrilla` se borraron) ni nada negro que suba o baje: fondo `--du-pag`
-  (#F2F2F7 claro / #000 oscuro), tarjetas `--du-card` de esquinas 24-28 px con sombra. Todos los colores son variables al inicio de `vendo-duet.css`.
-- **Letra: San Francisco en iPhone** (`-apple-system`); en Android, Inter (`VPInter`). Títulos 800 y apretados. Ya no Jakarta / Figtree dentro de la app (el acceso `duet/` no cambió).
-- **Inicio** (`renderInicio`) = "Hoy": fecha, saludo y lupa; tarjeta metálica de la ganancia (`.du-hoy`, toca → Estadísticas); "¿Qué vas a vender?" (`.du-top4`,
-  "Ver" → `duTipo`) y un renglón de diseños por tipo. Los diseños siguen sin foto: solo su color. Objetos 3D propios en `img/duet/` (hechos con three.js).
-- **Barra de cristal** (`#vpCelNav`, FUERA de `.app`: el cristal dentro del zoom brinca en iPhone): iconos llenos con nombre, elegida en azul, pastilla con resorte.
-- **Modo oscuro** = el del celular (`duTema`): cambia en vivo los colores de las reglas viejas y los regresa en claro. Lo nuevo: usa las variables `--du-*`.
-  No aplica en la Tienda del cliente, acceso, tickets ni PC.
-- **Movimiento**: resortes `duResorte` (`linear()`), solo transform y opacity. Secciones de lado (misma dirección de siempre) con 26 ms entre bloques; hojas completas
-  desde la derecha y de regreso; un diseño sale de su foto y vuelve a ella; todo se hunde al tocarlo.
-- El cargador (bolitas) va del color del modo. Nueva venta conserva su acomodo viejo (sí se oscurece). `stf-saldo` = tarjeta de titanio.
+## DUET UI · FORMA DE RAPPI EN TODO EL CELULAR (29 dic 2026, lo pidió el usuario; lo último, manda sobre TODO lo de abajo en celular)
+- El usuario vio el estilo App Store y NO lo quiso ("parece IA"). Pidió su Inicio como lo tenía y lo demás **muy parecido a Rappi**, con sus secciones.
+  Referencia: las 8 capturas oficiales de Rappi en Google Play (www.rappi.com.mx rechaza visitas automáticas). **Nunca** uses su logo, fotos, letra ni archivos:
+  los iconos y los objetos 3D (`img/duet/`, three.js) son propios.
+- **SIEMPRE claro** (Rappi no tiene modo oscuro): se borraron `duTema`, `du-osc` y la barra de cristal.
+- Colores (variables al inicio de `vendo-duet.css`): naranja `--du-marca` #FF441F (botones, sección elegida, gráfica), negro #0F1114 (pestaña / chip elegido),
+  verde `--du-verde` (interruptores, "+", listo), crema y menta (cuadros), gris `--du-gris2` (botones secundarios). Letra **Albert Sans** (`duet/fonts/albert-sans.woff2`),
+  peso 500-600, nunca 800.
+- **Inicio** (pantalla "Turbo"): negro con saludo y ganancia (`.du-neg`), buscador montado en la orilla que se queda pegado al deslizar (`.du-buscar`, `duPega`),
+  pestañas con icono (`.du-tipos`; filtran, 2 por fila) y un renglón de diseños por tipo con "Ver más". Las fotos siguen EN BLANCO (solo su color).
+- Tienda: cuadros "Pedidos de hoy" y "Venta libre" (`.du-cuadro`) y abajo "N pedidos por cobrar". Productos: buscador, chips de categoría (`duChips`) y tarjetas de 2
+  (`duProducto`). Estadísticas: pestañas Resumen / Historial con icono. Perfil: renglones planos con icono de línea. Stripe: saldo en naranja.
+- **Nueva venta ya lleva el diseño nuevo** (`'sale'` en `DU_VISTAS`), con "+" verde. Barra de abajo blanca a todo lo ancho, contorno / llena en naranja.
+- `duArriba(color)` pinta detrás de la hora (negro en Inicio, blanco al deslizar y en lo demás). PC, tablet, acceso (`duet/`) y la Tienda del cliente no cambiaron.
 
 ## DUET UI · YA NO SALE "DUET / UI/UX" AL VOLVER A LA APP (28 dic 2026, lo pidió el usuario; manda sobre lo de abajo)
 - Se borró `#duNombre`, `du-vuelve` y `duSalida`: al salirse y volver, la app sigue tal cual donde iba. Al abrir de cero o recargar siguen las bolitas.
