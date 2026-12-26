@@ -125,10 +125,13 @@
       ico: 'chart'
     }
   };
-  var ORDEN = ['menu', 'chat', 'escaner', 'usuarios'];
+  /* En celular ya no hay robot: Premium tampoco lo anuncia ahí */
+  var SIN_ROBOT = document.documentElement.classList.contains('duet-cel');
+  function conRobot(k) { return !SIN_ROBOT || (k !== 'chat' && k !== 'Asistente con IA'); }
+  var ORDEN = ['menu', 'chat', 'escaner', 'usuarios'].filter(conRobot);
   // Cuando se llega desde "agregar usuario" se muestra esa ventaja primero
   // (se deja fuera la última tarjeta para que la pantalla siga sin scroll).
-  var ORDEN_USUARIOS = ['usuarios', 'menu', 'chat', 'escaner'];
+  var ORDEN_USUARIOS = ['usuarios', 'menu', 'chat', 'escaner'].filter(conRobot);
 
   /* La corona de Premium. Va aquí adentro a propósito: así es UN solo
      archivo que se copia igual a la web y a la app, sin imágenes sueltas
@@ -395,7 +398,7 @@
      ("Todo lo que incluye Premium", se abre con Ver más beneficios). */
   var vista = 'principal';
   var claveAbierta = null;
-  var ORDEN_MAS = ['menu', 'chat', 'escaner', 'usuarios'];
+  var ORDEN_MAS = ['menu', 'chat', 'escaner', 'usuarios'].filter(conRobot);
 
   /* Pantalla principal: comparación clásica de planes, Básico vs Premium,
      lado a lado. Cada fila: palomita (incluido) o tache (no incluido). */
@@ -430,7 +433,7 @@
   }
 
   function planesHTML(clave, esDueno, precio) {
-    var filas = function (plan) { return PLAN_FILAS.filter(function (f) { return f.k !== 'apps' || window.VP_APPS_ACTIVO; }).map(function (f) { return planFila(f, plan, clave); }).join(''); };
+    var filas = function (plan) { return PLAN_FILAS.filter(function (f) { return conRobot(f.k) && (f.k !== 'apps' || window.VP_APPS_ACTIVO); }).map(function (f) { return planFila(f, plan, clave); }).join(''); };
     var monto = String(precio).replace(/\s*MXN\s*$/i, '');
     var boton = esDueno
       ? '<button type="button" class="vp-pl-btn" id="payBtn" onclick="VPPremium.pagar()">Contratar</button>'
@@ -1478,7 +1481,7 @@
     { vertical: IMG['asistente-v'], horizontal: IMG['asistente-h'] }   /* 1 · Asistente: "Tus ventas, en una pregunta" ($249 al mes) */
     , { vertical: IMG['menu-v'], horizontal: IMG['menu-h'] }           /* 2 · Tienda digital: "Tu menú en internet" (49 al mes) */
     , { vertical: IMG['stripe-v'], horizontal: IMG['stripe-h'] }       /* 3 · Stripe: "Cobra sin contacto con NFC" ($249 al mes) */
-  ].filter(function (p) { return p && (p.vertical || p.horizontal); });
+  ].slice(SIN_ROBOT ? 1 : 0).filter(function (p) { return p && (p.vertical || p.horizontal); });
   function esHorizontal() { return (window.innerWidth || 0) > (window.innerHeight || 0); }
   function srcPromo(p) {
     if (!p) return null;
@@ -1864,7 +1867,7 @@
     usuarios: 'Cada empleado entra con su propio NIP y solo puede usar las funciones que le permitas.'
   };
   /* Esta lista es la de la pantalla "Funciones premium". */
-  var ORDEN_SECCION = ['menu', 'chat', 'escaner', 'usuarios'];
+  var ORDEN_SECCION = ['menu', 'chat', 'escaner', 'usuarios'].filter(conRobot);
 
   var cssFuncPuesto = false;
   function estilosFunciones() {
@@ -2220,7 +2223,7 @@
           '<div class="vp-pg-fila total"><span>Total hoy</span><span><b data-vp-pg-monto>' + total + '</b> <small>MXN</small></span></div>' +
         '</div>' +
         '<div class="vp-pg-incluye"><div class="vp-pg-lbl">Incluye</div><ul>' +
-          ['Tienda digital y pedidos', 'Asistente con IA', 'Productos con una foto, sin límite', 'Acceso para tus empleados', 'Comandas: caja, mesero y cocina']
+          ['Tienda digital y pedidos', 'Asistente con IA', 'Productos con una foto, sin límite', 'Acceso para tus empleados', 'Comandas: caja, mesero y cocina'].filter(conRobot)
             .map(function (t) { return '<li>' + SVG_SI + '<span>' + esc(t) + '</span></li>'; }).join('') +
         '</ul></div>' +
        '</div></div>' +

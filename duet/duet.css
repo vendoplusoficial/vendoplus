@@ -48,7 +48,10 @@ button{ background:none; border:0; padding:0; cursor:pointer; touch-action:manip
 .campo input{ width:100%; height:48px; padding:0 16px; font-size:16px; border:1.4px solid transparent; border-radius:13px; background:var(--suave); outline:0; -webkit-appearance:none; appearance:none; transition:border-color .22s, background-color .22s; }
 .campo input::placeholder{ color:#A9A9AE; }
 .campo input:focus{ border-color:var(--tinta); background:#fff; }
-.campo input:-webkit-autofill{ -webkit-text-fill-color:var(--tinta); box-shadow:inset 0 0 0 60px var(--suave); }
+.campo input{ -webkit-text-fill-color:currentColor; }
+/* Autorrellenado: el celular le pone SU fondo (se veía un cuadro gris detrás del correo). Se recorta a la letra y la casilla se pinta igual que las demás */
+.campo input:is(:-webkit-autofill, :autofill){ -webkit-text-fill-color:var(--tinta); -webkit-background-clip:text; background-clip:text; box-shadow:inset 0 0 0 100px var(--suave); transition:border-color .22s; }
+.campo input:is(:-webkit-autofill, :autofill):focus{ box-shadow:inset 0 0 0 100px #fff; }
 .con-ojo input{ padding-right:52px; }
 .ojo{ position:absolute; right:4px; top:2px; width:44px; height:44px; display:grid; place-items:center; color:#A0A0A5; }
 .ojo svg{ width:20px; height:20px; }

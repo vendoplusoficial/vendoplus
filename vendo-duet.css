@@ -13,7 +13,7 @@
   html.du-app body, html.du-ini .app{ background:transparent !important; }
   html.du-app:not(.du-ini) .app{ background:#fff !important; } html.du-app:not(.du-ini) .app:has(.du-ped){ background:#F1F0F5 !important; }
   html.du-ini body{ overflow:hidden !important; }
-  html.du-ini .topbar, html.du-ini #vp-mascota{ display:none !important; }
+  html.du-ini .topbar{ display:none !important; }
   html.du-ini #view.view{ padding:0 !important; margin:0; max-width:none; }
   #duOrilla{ position:fixed; left:0; right:0; top:-300px; height:312px; background:#000; z-index:0; pointer-events:none; }
   html.du-app .app{ position:relative; z-index:1; }
@@ -22,7 +22,7 @@
      Lo que se desliza pasa por debajo de la curva. */
   html.du-app .app > .topbar{ background:#000 !important; box-shadow:none !important; min-height:46px; gap:10px;
     padding:calc(env(safe-area-inset-top) / var(--z, 1) + 14px) 24px 14px !important; }
-  html.du-app .app > .topbar::after, .du-app .modal-sheet .sheet-header.vp-hbar::after, .du-app :is(.stf-top, .stpf-top, .cfx-top)::after{
+  html.du-app .app > .topbar::after, .du-app .modal-sheet .sheet-header.vp-hbar::after, .du-app :is(.stf-top, .stpf-top, .cfx-top, .vz-fs-top)::after{
     content:''; position:absolute; left:0; right:0; top:calc(100% - .5px); height:28px; pointer-events:none;
     background:radial-gradient(circle at 100% 100%, transparent 27.5px, #000 28px) left / 28px 28px no-repeat, radial-gradient(circle at 0 100%, transparent 27.5px, #000 28px) right / 28px 28px no-repeat; }
   html.du-app .topbar :is(.vp-wordmark, .vp-topsep, .vp-bell, .user-chip, .topbar-clock, .vp-top-prem){ display:none !important; }
@@ -31,9 +31,8 @@
   html.du-app .topbar .vp-topname, html.du-app .topbar .vp-back + .vp-topname{ font:500 23px/1.2 Jakarta, system-ui, sans-serif; letter-spacing:-.03em; color:#fff; }
   html.du-app .topbar .vp-topname{ display:flex; align-items:center; min-height:46px; }
   /* Las de la barra de abajo son principales: sin "<" (26 dic 2026, lo pidió el usuario) */
-  html.du-app body:is([data-section="history"], [data-section="stripefin"], [data-section="menu"], [data-section="portada"], [data-section="account"]) .topbar .vp-back{ display:none !important; }
+  html.du-app body:is([data-section="history"], [data-section="stripefin"], [data-section="menu"], [data-section="portada"], [data-section="products"], [data-section="stats"], [data-section="account"]) .topbar .vp-back{ display:none !important; }
   html.du-app .app > .topbar{ isolation:isolate; }
-  html.du-app .app > .topbar > .du-telon{ top:calc(100% - 1px); z-index:-1; }
   /* Stripe con cuenta enlazada: es una sección más (duStripe) */
   #stfPage.du-stf{ position:static; display:block; opacity:1; transform:none; transition:none; background:none; }
   .du-stf > .stf-top{ display:none; }
@@ -77,11 +76,13 @@
   .du-app .modal-sheet .sheet-header.vp-hbar :is(h2, h3){ color:#fff !important; font-weight:500 !important; }
   .du-app .modal-sheet .sheet-header.vp-hbar .vp-hb-tit *{ color:#fff; }
   .du-app .modal-sheet .sheet-header.vp-hbar > .vp-hb-back, .du-app .modal-sheet .sheet-header.vp-hbar :is(.tk-ic, .vp-hb-r .sheet-close){ background:#1C1C1F !important; color:#fff !important; }
-  .du-app :is(.stf-top, .stpf-top, .cfx-top){ background:#000 !important; border-bottom:0 !important; color:#fff; z-index:6; }
+  .du-app :is(.stf-top, .stpf-top, .cfx-top, .vz-fs-top){ background:#000 !important; border-bottom:0 !important; color:#fff; z-index:6; }
   .du-app :is(.stf-top, .stpf-top){ position:relative; }
-  .du-app :is(.stf-top, .stpf-top, .cfx-top) :is(h1, h2, h3, b, small, span, p){ color:#fff !important; }
-  .du-app :is(.stf-top, .stpf-top, .cfx-top) button{ background:#1C1C1F !important; color:#fff !important; border:0 !important; border-radius:999px !important; }
+  .du-app :is(.stf-top, .stpf-top, .cfx-top, .vz-fs-top) :is(h1, h2, h3, b, small, span, p){ color:#fff !important; }
+  .du-app :is(.stf-top, .stpf-top, .cfx-top, .vz-fs-top) button{ background:#1C1C1F !important; color:#fff !important; border:0 !important; border-radius:999px !important; }
   .du-app .cfx-top + *{ margin-top:24px; }
+  .du-app .vz-fs-in > .vz-fs-top{ margin-bottom:0 !important; } .du-app .vz-fs-top + *{ margin-top:40px !important; }
+  html.du-app body .modal-sheet .vp-adv-toggle{ background:#F1F0F5; border:0; color:#0B0B0C; }
   .du-app .stf-top + *, .du-app .stpf-top + *{ padding-top:28px; }
 
   /* Botones, pastillas, buscadores y tarjetas como los de Inicio */
@@ -127,8 +128,7 @@
 .du .du-din{ display:block; text-align:left; margin-top:20px; }
 .du-din small{ display:block; font-size:13px; color:#97979C; }
 .du-din b{ display:block; margin:3px 0 4px; font-size:42px; font-weight:500; letter-spacing:-.045em; line-height:1.15; color:#fff; font-variant-numeric:tabular-nums; }
-.du-telon{ position:absolute; left:0; width:100%; height:46vh; transform:translateY(-104%); visibility:hidden; pointer-events:none; }
-.du-negro{ position:relative; z-index:2; } .du-hoja > .du-telon{ top:-1px; z-index:21; }
+.du-negro{ position:relative; z-index:2; }
 .du-hoja{ position:relative; z-index:1; flex:1; min-height:0; display:flex; flex-direction:column; background:#fff; border-radius:32px 32px 0 0; padding-bottom:calc(env(safe-area-inset-bottom) + 92px); box-shadow:0 200px 0 #fff; }
 .du-tipos{ flex:none; display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding:22px 24px 8px; touch-action:pan-x; overscroll-behavior-x:contain; }
 .du-tipos::-webkit-scrollbar{ display:none; }

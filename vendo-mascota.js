@@ -15,6 +15,8 @@
 (function () {
   'use strict';
   if (window.VPMascota) return;
+  /* En celular ya no hay robot (26 dic 2026, lo pidió el usuario) */
+  if (document.documentElement.classList.contains('duet-cel')) return;
 
   /* -----------------------------------------------------------------------
      MEMBRESÍA: el chat con IA es una función Premium.

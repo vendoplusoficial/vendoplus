@@ -7,8 +7,6 @@
    LOS DISEÑOS TODAVÍA NO EXISTEN: el usuario los va a mandar. Mientras, nombre y descripción de relleno
    e IMÁGENES EN BLANCO. No inventes menús ni dibujos (se hicieron y pidió quitarlos).
 ========================================================= */
-/* Lo negro que se recoge al entrar a una sección, con la curva del acceso */
-const DU_TELON = '<svg class="du-telon" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H100V34Q53 128 0 66Z"/></svg>';
 const DU_TIPOS = [['todos', 'Todos'], ['comida', 'Comida'], ['ropa', 'Ropa'], ['postres', 'Postres'], ['belleza', 'Belleza']];
 const DU_IC = {
   atras:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14.500 5.500-6.500 6.500 6.500 6.500"/></svg>',
@@ -25,7 +23,7 @@ const duCalma = () => { try{ return prefersLessMotion(); }catch(e){ return false
 /* SOLO estas llevan el diseño de Duet (26 dic 2026, lo pidió el usuario): las de la barra y lo que se abre desde ellas
    (horario = renglón de Perfil; portada = Stripe / Tienda digital sin Premium). Las demás siguen con el diseño viejo y SIN
    acceso en celular hasta que el usuario diga cómo van (Nueva venta tampoco: se quitó el "+"). */
-const DU_VISTAS = ['inicio', 'history', 'stripefin', 'menu', 'portada', 'account', 'horario'];
+const DU_VISTAS = ['inicio', 'history', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'horario'];
 
 /* ---------- Pantalla de Inicio ---------- */
 function renderInicio(){
@@ -38,7 +36,7 @@ function renderInicio(){
       <div class="du-top"><h1>Hola, ${saludo}</h1></div>
       <div class="du-din"><small>${ver ? 'Ganancia de hoy' : 'Vendido hoy'}</small><b>${formatMoney(monto)}</b></div>
     </header>
-    <div class="du-hoja">${DU_TELON}
+    <div class="du-hoja">
       <nav class="du-tipos" aria-label="Tipo de tienda">${DU_TIPOS.map(([k, n]) => `<button type="button" class="du-tipo${k === du.tipo ? ' on' : ''}" aria-pressed="${k === du.tipo}" onclick="duTipo('${k}', this)">${n}</button>`).join('')}</nav>
       <div class="du-baraja" data-morph-keep="baraja" role="group" aria-label="Diseños para tu tienda"></div>
     </div>
@@ -47,7 +45,9 @@ function renderInicio(){
 EXTRA_VIEWS.inicio = renderInicio;
 
 /* ---------- Entradas ----------
-   Como el acceso: lo negro baja y se recoge con su curva (.du-telon), los nombres llegan desde la izquierda y lo de abajo sube.
+   Lo negro está arriba, así que entra DE ARRIBA HACIA ABAJO, completo (el nombre y su dato van en la misma pieza: por eso no se
+   abre ninguna raya blanca en medio). Los nombres llegan desde la izquierda y lo de la hoja sube. NO uses la curva del
+   acceso aquí (se probó y el usuario pidió algo propio de cada sección).
    TODO con transform / opacity en animaciones del navegador (nada cuadro por cuadro con JavaScript): así va fluido con
    ahorro de energía y en Android de gama baja. */
 function duEsVista(){ return vpCasa() === 'inicio' && DU_VISTAS.includes(currentView); }
@@ -58,34 +58,34 @@ function duAnima(el, cuadros, ms, delay, ease){
   el._duA = el.animate(cuadros, { duration:ms, delay:delay || 0, easing:ease || DU_SUAVE, fill:'backwards' });
 }
 const duDeLado = (els, delay) => [...els].forEach((n, i) => duAnima(n, [{ opacity:0, transform:'translateX(-44px)' }, { opacity:1, transform:'none' }], 620, delay + i * 45));
-function duTelon(t){
-  if(!t) return;
-  t.style.visibility = 'visible';
-  duAnima(t, [{ transform:'translateY(0) scaleY(1)' }, { transform:'translateY(-104%) scaleY(1)' }], 640, 32, 'cubic-bezier(.6,0,.14,1)');
-  if(t._duA) t._duA.onfinish = () => { t.style.visibility = 'hidden'; };
-}
+const DU_BAJA = 'cubic-bezier(.3,.9,.25,1)';
 function duEntra(primera){
   if(duCalma()) return;
   const nav = document.getElementById('vpCelNav');
+  const sube = [{ opacity:0, transform:'translateY(40px)' }, { opacity:1, transform:'none' }];
   if(currentView === 'inicio'){
     const v = document.querySelector('.du'); if(!v) return;
-    if(primera) duAnima(v.querySelector('.du-hoja'), [{ transform:'translateY(100vh)' }, { transform:'none' }], 900, 40, 'cubic-bezier(.6,0,.14,1)');
-    else duTelon(v.querySelector('.du-telon'));
-    const d = primera ? 300 : 150;
+    const hoja = v.querySelector('.du-hoja'), alto = v.querySelector('.du-negro').offsetHeight;
+    /* Aquí lo negro es el fondo: la hoja blanca empieza hasta arriba y al bajar lo va destapando */
+    if(primera) duAnima(hoja, [{ transform:'translateY(100vh)' }, { transform:'none' }], 900, 40, 'cubic-bezier(.6,0,.14,1)');
+    else duAnima(hoja, [{ transform:`translateY(${-alto}px)` }, { transform:'none' }], 560, 32, DU_BAJA);
+    const d = primera ? 300 : 190;
     duDeLado(v.querySelectorAll('.du-top > h1, .du-din'), d);
-    duAnima(v.querySelector('.du-tipos'), [{ opacity:0, transform:'translateX(-44px)' }, { opacity:1, transform:'none' }], 620, d + 90);
-    duAnima(v.querySelector('.du-baraja'), [{ opacity:0, transform:'translateY(70px)' }, { opacity:1, transform:'none' }], 700, d + 120);
+    duAnima(v.querySelector('.du-baraja'), sube, 620, d - 60);
   }else{
     const barra = document.querySelector('.app > .topbar'); if(!barra) return;
-    let t = barra.querySelector('.du-telon'); if(!t){ barra.insertAdjacentHTML('afterbegin', DU_TELON); t = barra.querySelector('.du-telon'); }
-    duTelon(t);
-    duDeLado(barra.querySelectorAll('.vp-topname, #duAcc'), 130);
-    const w = document.getElementById('view');
-    const cab = w.querySelector('.du-cab');                    /* con dato en lo negro no se desvanece (se vería gris) */
-    duAnima(w, cab ? [{ transform:'translateY(46px)' }, { transform:'none' }] : [{ opacity:0, transform:'translateY(46px)' }, { opacity:1, transform:'none' }], 620, 60);
-    duDeLado(w.querySelectorAll('.du-cab > *'), 190);
+    const w = document.getElementById('view'), cab = w.querySelector('.du-cab');
+    const baja = [{ transform:`translateY(${-(barra.offsetHeight + (cab ? cab.offsetHeight : 28))}px)` }, { transform:'none' }];
+    duAnima(barra, baja, 560, 32, DU_BAJA);
+    duDeLado(barra.querySelectorAll('.vp-topname, #duAcc'), 190);
+    if(!cab) duAnima(w, sube, 620, 60);
+    else{
+      duAnima(cab, baja, 560, 32, DU_BAJA);
+      duDeLado(cab.children, 230);
+      for(let n = cab; n !== w; n = n.parentElement) for(const h of n.parentElement.children) if(h !== n) duAnima(h, sube, 620, 60);
+    }
   }
-  if(primera) duAnima(nav, [{ opacity:0, transform:'translateY(40px)' }, { opacity:1, transform:'none' }], 700, 420);
+  if(primera) duAnima(nav, sube, 700, 420);
 }
 /* Quita lo negro de la carga (du-carga-pre, en index.html) cuando la pantalla YA está lista: así nunca se ve otra antes */
 function duCargaFin(){
@@ -304,7 +304,7 @@ function duStfListo(pg){
 function duBarra(){
   const c = document.querySelector('.topbar .topbar-right'); if(!c) return;
   let d = document.getElementById('duAcc'); if(!d){ d = document.createElement('div'); d.id = 'duAcc'; c.appendChild(d); }
-  const x = currentView === 'menu' && mdCfg().active ? `<button type="button" class="du-red" onclick="mdShareLink()" aria-label="Compartir tu Tienda digital">${icon('share')}</button><button type="button" class="du-red" onclick="mdSetCfgVisible(true)" aria-label="Configuración de la Tienda digital">${icon('gear')}</button>` : currentView === 'stripefin' && document.getElementById('stfPage') ? `<button type="button" class="du-red" onclick="stFinCargar()" aria-label="Actualizar">${icon('refresh')}</button>` : '';
+  const x = currentView === 'menu' && mdCfg().active ? `<button type="button" class="du-red" onclick="mdShareLink()" aria-label="Compartir tu Tienda digital">${icon('share')}</button><button type="button" class="du-red" onclick="mdSetCfgVisible(true)" aria-label="Configuración de la Tienda digital">${icon('gear')}</button>` : currentView === 'stripefin' && document.getElementById('stfPage') ? `<button type="button" class="du-red" onclick="stFin.giro = true; stFinCargar()" aria-label="Actualizar">${icon('refresh')}</button>` : '';
   if(d._x !== x){ d._x = x; d.innerHTML = x; }
 }
 

@@ -470,7 +470,7 @@ function sinRaya(){
   clearTimeout(tRaya); tRaya = setTimeout(() => document.documentElement.classList.remove('mueve'), 660);
 }
 /* Lo que el celular la mueve por su cuenta: se le quita AL INSTANTE (sin animación), si no tiembla */
-let quitado = 0, tRaya = 0, seFue = 0, tFue = 0, altoAntes = 0, altoDesde = 0;
+let quitado = 0, sinDesde = 0, tRaya = 0, seFue = 0, tFue = 0, altoAntes = 0, altoDesde = 0;
 function enderezar(){
   if(scrollY) scrollTo(0, 0);
   if(vv && vv.scale > 1.01) return;
@@ -483,6 +483,12 @@ function enderezar(){
 }
 function camara(i = casilla()){
   const html = document.documentElement, abierto = conTeclado(i);
+  /* Al autorrellenar, Safari suelta la casilla un instante y la vuelve a tomar: se espera tantito antes de bajar */
+  if(i) sinDesde = 0;
+  else if(fijo){
+    if(!sinDesde) sinDesde = performance.now();
+    if(performance.now() - sinDesde < 140){ enderezar(); setTimeout(camaraYa, 150); return; }
+  }
   /* FACE ID (iPhone): al poner la contraseña guardada esconde el teclado un momento, pero la casilla SIGUE activa.
      No es que lo hayan cerrado: todo se queda quieto hasta 2.5 s. Con la palomita la casilla se suelta y cierra igual que siempre. */
   if(abierto) seFue = 0;
@@ -501,6 +507,12 @@ function camara(i = casilla()){
     }
     fijo = null; recoger(false); correr(0); enderezar(); return;
   }
+  /* FACE ID (iPhone): sale justo cuando el teclado viene abriendo y lo esconde. No se mueve NADA (ni lo negro ni las letras)
+     hasta que el teclado lleva 450 ms abierto y quieto: si se adelanta, subía y luego bajaba. */
+  if(IPHONE && !(fijo && fijo.f === i.form)){
+    const quieto = performance.now() - altoDesde;
+    if(quieto < 450){ enderezar(); clearTimeout(tFue); tFue = setTimeout(camaraYa, 460 - quieto); return; }
+  }
   html.classList.add('tecla');
   /* Posiciones SIN lo que ya está corrido (la animación puede ir a la mitad) */
   const base = app.getBoundingClientRect().top;
@@ -511,26 +523,28 @@ function camara(i = casilla()){
   };
   /* Si caben todas las casillas juntas, la pantalla se queda quieta al pasar de una a otra */
   let [arriba, abajo] = pone(cajas[0], cajas[cajas.length - 1]);
-  if(abajo - arriba + aire * 2 > hueco){ const c = i.closest('.campo,.codigo'); [arriba, abajo] = pone(c, c); }
+  /* iPhone: SOLO cuenta la casilla que tocaste. El correo ya se ve con el teclado abierto, así que no se mueve nada. */
+  if(IPHONE || abajo - arriba + aire * 2 > hueco){ const c = i.closest('.campo,.codigo'); [arriba, abajo] = pone(c, c); }
   const fin = $('.btn', f).getBoundingClientRect().bottom - base;
   let y = 0;
   if(!IPHONE && fin + aire > hueco) y = fin + aire - hueco;    /* Android: que quepa hasta el botón… */
   if(arriba - aire < y) y = Math.max(0, arriba - aire);        /* …sin esconder la casilla */
   if(abajo + aire > y + hueco) y = abajo + aire - hueco;       /* iPhone: solo lo justo para ver las casillas (el usuario lo pidió poquito) */
   y = Math.round(y);
+  if(IPHONE && y <= 24) y = 0;                                 /* por tan poquito no vale la pena moverla */
   /* Ya abierto se queda QUIETA (el teclado de la contraseña mide un poco distinto y la hacía temblar): solo se
      vuelve a mover si la casilla donde escribes no se ve. */
   /* iPhone: mientras el teclado va abriendo da medidas a medias; no se corrige nada hasta que deja de cambiar */
   const hora = performance.now();
   if(IPHONE && fijo && fijo.f === f && !fijo.medido && hora - altoDesde < 280){
-    recoger(true); enderezar(); setTimeout(camaraYa, 300); return;
+    enderezar(); setTimeout(camaraYa, 300); return;
   }
-  if(fijo && fijo.f === f && Math.abs(y - fijo.y) < 60){
+  if(fijo && fijo.f === f && (IPHONE || Math.abs(y - fijo.y) < 60)){
     const c = i.closest('.campo,.codigo'), [a, b] = pone(c, c);
-    if(y <= fijo.y + 14 || (fijo.medido && IPHONE && a >= fijo.y && b + 4 <= fijo.y + hueco)) y = fijo.y;
+    if((!IPHONE && y <= fijo.y + 14) || (fijo.medido && IPHONE && a >= fijo.y && b + 4 <= fijo.y + hueco)) y = fijo.y;
   }
   fijo = { f, y, medido:altoVisto - visto() > 110 };           /* medido: el teclado ya abrió de verdad */
-  recoger(true); correr(y); enderezar();
+  recoger(!IPHONE || y > 0); correr(y); enderezar();      /* si la pantalla no se mueve, lo negro tampoco */
 }
 const camaraYa = () => { cancelAnimationFrame(tCam); tCam = requestAnimationFrame(() => camara()); };
 /* Unos celulares avisan el teclado antes, otros después: se revisa varias veces */
@@ -552,7 +566,7 @@ app.addEventListener('touchend', e => {
   camara(i);
   const final = app.style.transform;
   /* Solo durante el foco (no se alcanza a pintar), si la casilla queda pegada al teclado se sube tantito: así Safari no la empuja */
-  const sobra = i.getBoundingClientRect().bottom - (vv ? vv.offsetTop : 0) - (libre() - 40);
+  const sobra = i.getBoundingClientRect().bottom - (vv ? vv.offsetTop : 0) - (libre() - 4);
   if(sobra > 0) app.style.transform = `translateY(${Math.round(-corrido - sobra)}px)`;
   i.focus({ preventScroll:true });
   if(antes !== getComputedStyle(app).transform) sinRaya();
@@ -580,7 +594,7 @@ if(PRUEBA){
     const n = [Math.round(visto()), Math.round(vv ? vv.offsetTop : 0), Math.round(scrollY), Math.round(app.getBoundingClientRect().top), Math.round(corrido), (casilla() || {}).id || '-', document.hasFocus() ? 'si' : 'NO'].join(' ');
     if(n !== antes){ antes = n; filas.push(((performance.now() - t0) / 1000).toFixed(2) + ' ' + n); if(filas.length > 14) filas.shift(); }
     d.style.top = (vv ? vv.offsetTop : 0) + 'px';
-    d.textContent = 'v11 ' + innerWidth + 'x' + innerHeight + ' H' + Math.round(H) + ' tapa' + FLOTA + ' max' + Math.round(altoVisto) +
+    d.textContent = 'v12 ' + innerWidth + 'x' + innerHeight + ' H' + Math.round(H) + ' tapa' + FLOTA + ' max' + Math.round(altoVisto) +
       '\nseg visto pan scroll app corrido casilla activa\n' + filas.join('\n');
     requestAnimationFrame(mira);
   };

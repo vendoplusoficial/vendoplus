@@ -1,3 +1,14 @@
+## DUET UI · ARREGLOS DEL 26 DIC (lo último; celular; manda sobre lo de abajo)
+- **Lo negro de las secciones entra DE ARRIBA HACIA ABAJO** en una sola pieza (barra + `.du-cab`; en Inicio la hoja baja y lo destapa): `duEntra`.
+  La curva del acceso (`.du-telon`) se borró de aquí: el usuario no la quiere en las secciones. Así tampoco sale la raya blanca entre el nombre y el dato.
+- **Barra de abajo sin sombra ni desvanecido y con 7 iconos**: Inicio, Historial, Stripe, Tienda digital, **Inventario, Estadísticas**, Perfil (ancho `--cn`).
+  Inventario y Estadísticas ya llevan el diseño de Duet (`DU_VISTAS`), sin "<"; se quitó el renglón Inventario de Perfil.
+- **Robot borrado en celular** (vendo-mascota.js se sale con `html.duet-cel`; Premium no lo anuncia ahí, `conRobot`). En PC sigue.
+- **La bienvenida vieja no se dibuja entrando desde Duet** (`showAuth` con `__duEspera`); si falla, regresa a `duet/` con aviso. Con `du-carga` lo de atrás va escondido.
+- **Stripe**: nunca se pone gris; al tocar actualizar salen las bolitas (`stFin.giro`).
+- **Acceso en iPhone**: con correo NO se mueve nada; con contraseña sube solo cuando el teclado lleva 450 ms abierto y quieto (Face ID lo abre y lo cierra).
+  Lo negro se recoge solo si la pantalla sube. Al autorrellenar se esperan 140 ms antes de bajar y la casilla no lleva el fondo del celular.
+
 ## DUET UI · FLUIDEZ, SIN LOGO VIEJO, STRIPE COMO SECCIÓN (26 dic 2026, lo último; celular; manda sobre lo de abajo)
 - **Todo se anima con el navegador** (`el.animate` / CSS, SOLO `transform` y `opacity`), nunca cuadro por cuadro con JavaScript, ni `clip-path`: así va
   fluido con ahorro de energía (iPhone baja a 30 cuadros) y en Android de gama baja. Lo negro del acceso son dos piezas (`#mantoA/#mantoB`, `mover`).
