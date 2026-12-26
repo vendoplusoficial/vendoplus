@@ -422,7 +422,9 @@ html.du-lento .du-al > div{ -webkit-backdrop-filter:none; backdrop-filter:none; 
   html.du-pf-va.du-hondo #modal-layer .modal-overlay:has(> .du-pf){ position:absolute !important; height:calc(100vh + 240px) !important; }
   .du-pf-gh{ position:fixed; z-index:39; top:0; left:0; right:0; height:100vh; overflow:hidden; pointer-events:none; } .du-pf-gh > .modal-sheet.du-pf{ zoom:1 !important; }
   .du-pf button{ font:inherit; color:inherit; border:0; padding:0; background:none; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
-  .du-pf-top{ position:fixed; z-index:5; top:0; left:0; right:0; display:flex; justify-content:space-between; padding:calc(env(safe-area-inset-top) + 10px) 16px 18px; pointer-events:none; }
+  /* Al entrar va absolute y solo pasa a fixed cuando ya está quieta (.fija): cambiarlo justo al terminar de entrar hacía temblar la X y Guardar en iPhone */
+  .du-pf.fija .du-pf-top{ position:fixed; }
+  .du-pf-top{ position:absolute; z-index:5; top:0; left:0; right:0; display:flex; justify-content:space-between; padding:calc(env(safe-area-inset-top) + 10px) 16px 18px; pointer-events:none; }
   .du-pf-top::before{ content:''; position:absolute; z-index:-1; inset:0 0 -14px; background:linear-gradient(rgba(255,255,255,.98), rgba(255,255,255,.93) 56%, rgba(255,255,255,0)); }      /* sin blur: es una pantalla que se desliza */
   .du-pf .du-pf-top button{ display:grid; place-items:center; width:45px; height:45px; border-radius:999px; background:#fff; box-shadow:0 2px 18px rgba(20,16,40,.12); pointer-events:auto; transition:transform .14s ease-out; } .du-pf-top button:active{ transform:scale(.94); } .du-pf-top svg{ width:20px; height:20px; }
   .du-pf .du-pf-top #duPfOk{ width:auto; padding:0 19px; font-size:16.3px; font-weight:600; color:#5433EB; } .du-pf .du-pf-top #duPfOk:disabled{ color:var(--du-ic); }
@@ -448,8 +450,8 @@ html.du-lento .du-al > div{ -webkit-backdrop-filter:none; backdrop-filter:none; 
 .du-hj .du-hj-b{ flex:none; width:100%; min-height:48px; margin-top:14px; border-radius:999px; background:#5433EB; color:#fff; font-size:15.8px; font-weight:600; text-align:center; }
 /* Hojas altas (Precio y Descripción): IGUALES a las capturas de Shopify. El iPhone del usuario mide 393 de ancho: medida = captura / 1.878. Azul y Guardar oscuro como en la foto (lo pidió) */
 .du-hj.alta{ --du-az:#0A7AFF; } .du-hj.alta > div{ left:0; right:0; bottom:0; max-width:none; max-height:none; padding:0; display:block; border-radius:34px 34px 0 0; overflow:hidden; will-change:transform; } :is(html, html.du-lento) .du-hj.alta > div{ background:#fff; -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:none; } html.du-hondo .du-hj.alta > div{ bottom:auto; }
-/* Lo de la hora va gris como lo de atrás: Safari toma el color de lo fijo que toca la orilla de arriba */
-.du-hj-s{ position:fixed; top:0; left:0; right:0; height:calc(env(safe-area-inset-top) + 7px); background:#CCC; pointer-events:none; } html.du-gris, html.du-gris body{ background:#CCC !important; } html.du-gris .du-pf-top{ visibility:hidden; }
+/* Lo oscuro empieza en transparente arriba: la zona de la hora se queda SIEMPRE blanca. Pintarla de gris no sirve: Safari la cambia de golpe y parpadeaba al abrir, bajar y cerrar */
+.du-hj.alta{ background:none; } .du-hj-s{ position:absolute; inset:0; pointer-events:none; will-change:opacity; }
 .du-hj-v{ display:flex; flex-direction:column; } .du-hj-v > i{ flex:none; width:36px; height:5px; margin:5px auto 0; border-radius:9px; background:#C4C4C4; }
 .du-hj-v > i{ position:relative; z-index:3; } .du-hj-v header::before{ content:''; position:absolute; z-index:-1; inset:-11px -16px -16px; background:linear-gradient(#fff 72%, rgba(255,255,255,0)); }      /* lo que sube se desvanece debajo del título */
 .du-hj-v header{ flex:none; position:relative; z-index:2; display:flex; align-items:center; justify-content:space-between; height:44px; margin:6px 16px 0; } .du-hj-v h2{ position:absolute; left:0; right:0; margin:0; font-size:16.3px; line-height:44px; text-align:center; pointer-events:none; }

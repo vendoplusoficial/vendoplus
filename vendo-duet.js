@@ -1154,7 +1154,7 @@ const DU_PF_IC = {
   duPfE('duPfNom').oninput = e => { duPfE('pfName').value = e.target.value; duPfToco(); };
   duPfE('duPfCant').oninput = e => duPfCantidad(e.target.value);
   new MutationObserver(() => { if(duPf && duPf.foto !== productFormImage) duPfToco(); }).observe(duPfE('pfPhotoBox'), { childList:true });      /* ya se leyó la foto elegida */
-  duPfPinta(); duPfEntra(sh.parentNode, y, sola); duPfTecla(sh);      /* al final: mide la pantalla, y antes de du-pf-va eso recorría la lista */
+  duPfPinta(); duPfEntra(sh.parentNode, y, sola); duPfTecla(sh); const fija = () => { if(!document.documentElement.classList.contains('du-pf-va')) sh.classList.add('fija'); }; sh.addEventListener('touchstart', fija, { passive:true, capture:true }); setTimeout(fija, 900);      /* al final: mide la pantalla, y antes de du-pf-va eso recorría la lista */
 }; }
 /* Entra de lado, desde la derecha, como Cuenta, y al cerrar se va a la derecha (subiendo desde abajo se veía gris atrás y no le gustó al usuario): blanca y SIN sombra. Mientras se mueve va flotando (html.du-pf-va); al llegar, la página ya es el formulario */
 function duPfEntra(ov, y, sola){
@@ -1233,7 +1233,7 @@ function duPfSale(luego){
     if(!duCalma()){ sh.querySelector('.du-pf-viejo').remove(); duPfBaja(sh, sy, y); }
   }
   antes.apply(this, arguments);
-  if(y !== null){ duPf = null; document.querySelectorAll('.du-hj').forEach(h => h.remove()); document.documentElement.classList.remove('du-gris'); window.scrollTo(0, y); }
+  if(y !== null){ duPf = null; document.querySelectorAll('.du-hj').forEach(h => h.remove()); window.scrollTo(0, y); }
 }; }
 /* La barra de abajo se queda a la vista: si se toca, primero pregunta por lo que falta guardar */
 document.getElementById('vpCelNav').addEventListener('click', e => {
@@ -1251,9 +1251,9 @@ function duHoja(titulo, html, alta){
   const hondo = document.documentElement.classList.contains('du-hondo'), alto = Math.max(document.documentElement.scrollHeight, window.pageYOffset + innerHeight + 240);
   if(hondo) m.style.height = alto + 'px';
   document.body.appendChild(m);
-  const c = m.firstElementChild; if(alta){ const g = document.createElement('i'); g.className = 'du-hj-s'; m.insertBefore(g, c); document.documentElement.classList.add('du-gris'); }
+  const c = m.firstElementChild; let osc = null; if(alta){ osc = document.createElement('i'); osc.className = 'du-hj-s'; const y = hondo ? yIni : 0; osc.style.background = `linear-gradient(rgba(0,0,0,0) ${y}px, rgba(0,0,0,.2) ${y + 48}px)`; m.insertBefore(osc, c); }
   const abajo = calma ? { opacity:0 } : { transform:`translateY(calc(100% + ${hondo ? 260 : 20}px))` }, bien = calma ? { opacity:1 } : { transform:'translateY(0)' };
-  m.animate([{ backgroundColor:'rgba(0,0,0,0)' }, { backgroundColor:'rgba(0,0,0,.2)' }], { duration:240 }); c.animate([abajo, bien], { duration:340, easing:'cubic-bezier(.32,.72,0,1)' });
+  if(osc) osc.animate([{ opacity:0 }, { opacity:1 }], { duration:240 }); else m.animate([{ backgroundColor:'rgba(0,0,0,0)' }, { backgroundColor:'rgba(0,0,0,.2)' }], { duration:240 }); c.animate([abajo, bien], { duration:340, easing:'cubic-bezier(.32,.72,0,1)' });
   /* Con el teclado abierto la hoja queda justo arriba de él */
   let lleno = 0, tq = 0, cae = 0;      /* cae: el teclado se está yendo (Safari avisa hasta que terminó; si se le espera, la barra baja tarde) */
   /* iPhone: al abrir el teclado Safari empuja la página. La hoja NO la persigue (eso era lo que temblaba): se queda donde está y, ya que se calma, la página regresa a su lugar */
@@ -1285,8 +1285,8 @@ function duHoja(titulo, html, alta){
   if(vv){ vv.addEventListener('resize', alCambiar); vv.addEventListener('scroll', alMover); } if(alta && hondo) window.addEventListener('scroll', quieto, { passive:true });
   let ya = false;
   m.cierra = () => {
-    if(ya) return; ya = true; document.documentElement.classList.remove('du-gris'); document.removeEventListener('keydown', esc); if(vv){ vv.removeEventListener('resize', alCambiar); vv.removeEventListener('scroll', alMover); } window.removeEventListener('scroll', quieto); clearTimeout(tq); m.style.pointerEvents = 'none'; if(m.contains(document.activeElement)) document.activeElement.blur();
-    m.animate([{ backgroundColor:'rgba(0,0,0,.2)' }, { backgroundColor:'rgba(0,0,0,0)' }], { duration:200, fill:'forwards' });
+    if(ya) return; ya = true; document.removeEventListener('keydown', esc); if(vv){ vv.removeEventListener('resize', alCambiar); vv.removeEventListener('scroll', alMover); } window.removeEventListener('scroll', quieto); clearTimeout(tq); m.style.pointerEvents = 'none'; if(m.contains(document.activeElement)) document.activeElement.blur();
+    if(osc) osc.animate([{ opacity:osc.style.opacity || 1 }, { opacity:0 }], { duration:220, fill:'forwards' }); else m.animate([{ backgroundColor:'rgba(0,0,0,.2)' }, { backgroundColor:'rgba(0,0,0,0)' }], { duration:200, fill:'forwards' });
     if(alta && hondo && window.pageYOffset !== yIni) window.scrollTo(0, yIni);
     const fin = () => m.remove(), dedo = dy > 0; c.animate([dedo ? { transform:`translateY(${dy}px)` } : bien, abajo], { duration:dedo ? 260 : 200, easing:dedo ? 'cubic-bezier(.32,.72,0,1)' : 'cubic-bezier(.4,0,1,1)', fill:'forwards' }).onfinish = fin; setTimeout(fin, 320);
   };
@@ -1314,7 +1314,7 @@ function duHoja(titulo, html, alta){
     /* De la rayita gris y el título se jala la hoja: se va con el dedo, el teclado se cierra al empezar, y al soltar se cierra o regresa */
     if(alta && !e.target.closest('.du-hj-l, .du-hj-t')){
       const t = e.touches[0].clientY, a = document.activeElement; if(e.cancelable) e.preventDefault(); if(e.timeStamp > uT){ vel = (t - uY) / (e.timeStamp - uT); uY = t; uT = e.timeStamp; }
-      dy = Math.max(0, t - yT - 6); if(dy && m.contains(a) && a !== document.body) a.blur(); c.style.transform = dy ? `translateY(${dy}px)` : ''; return;
+      dy = Math.max(0, t - yT - 6); if(dy && m.contains(a) && a !== document.body) a.blur(); c.style.transform = dy ? `translateY(${dy}px)` : ''; osc.style.opacity = Math.max(0, 1 - dy / (innerHeight * .7)).toFixed(3); return;      /* lo oscuro se aclara con el dedo */
     }
     /* Descripción (lo pidió el usuario): ni se desliza, ni se jala, ni se quita el teclado. Solo se mueve el texto si ya no cabe; y presionado sigue moviendo el cursor */
     if(m.fija){
@@ -1328,7 +1328,7 @@ function duHoja(titulo, html, alta){
       return;
     }
     const l = e.target.closest('.du-hj-l'), d = y0 === null ? 0 : e.touches[0].clientY - y0; if(l && alta) return; if(l && l.scrollHeight > l.clientHeight && d <= 0) return; if(e.cancelable) e.preventDefault(); dy = Math.max(0, d); c.style.transform = dy ? `translateY(${dy}px)` : ''; }, { passive:false });
-  m.addEventListener('touchend', () => { const va = dy > 80 || dy > 24 && vel > .5; if(va && !sucia) m.cierra(); else if(dy){ if(va) quita(); else if(m.enfoca) m.enfoca(); c.style.transform = ''; c.animate([{ transform:`translateY(${dy}px)` }, { transform:'translateY(0)' }], { duration:200, easing:'cubic-bezier(.32,.72,0,1)' }); } dy = 0; });
+  m.addEventListener('touchend', () => { const va = dy > 80 || dy > 24 && vel > .5; if(va && !sucia) m.cierra(); else if(dy){ if(va) quita(); else if(m.enfoca) m.enfoca(); if(osc){ osc.animate([{ opacity:osc.style.opacity }, { opacity:1 }], { duration:200 }); osc.style.opacity = ''; } c.style.transform = ''; c.animate([{ transform:`translateY(${dy}px)` }, { transform:'translateY(0)' }], { duration:200, easing:'cubic-bezier(.32,.72,0,1)' }); } dy = 0; });
   m.addEventListener('click', e => { if(e.target === m) quita(); });
   return m;
 }
