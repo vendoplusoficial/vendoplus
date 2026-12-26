@@ -57,7 +57,18 @@ function duAnima(el, cuadros, ms, delay, ease){
   if(el._duA) el._duA.cancel();
   el._duA = el.animate(cuadros, { duration:ms, delay:delay || 0, easing:ease || DU_SUAVE, fill:'backwards' });
 }
-const duDeLado = (els, delay) => [...els].forEach((n, i) => duAnima(n, [{ opacity:0, transform:'translateX(-44px)' }, { opacity:1, transform:'none' }], 620, delay + i * 45));
+/* TODO entra de lado (27 dic, lo pidió el usuario): si vas a una sección de más a la derecha en la barra, desde la IZQUIERDA;
+   si regresas a una de más a la izquierda, desde la DERECHA. Junto, sin esperar: así la hoja nunca se ve vacía. */
+const DU_ORDEN = { inicio:0, history:1, stripefin:2, menu:3, portada:3, products:4, stats:5, account:6, horario:7 };
+let duLado = -1;
+const duDeLado = els => { for(const n of els) if(n.offsetHeight && n.getBoundingClientRect().top < innerHeight * 1.5) duAnima(n, [{ opacity:0, transform:`translateX(${duLado * 38}vw)` }, { opacity:1, offset:.6 }, { opacity:1, transform:'none' }], 520); };
+/* El fondo pasa suave de blanco a lila (Tienda digital) y de regreso: de golpe se veía como un parpadeo gris */
+function duTinta(de, a){
+  if(!de || de === a || duCalma()) return;
+  const w = document.getElementById('view'), c = [{ backgroundColor:de }, { backgroundColor:a }], o = { duration:260, easing:'ease-out' };
+  for(const n of [w, document.getElementById('duAbajo')]) if(n) n.animate(c, o);
+  const cab = w.querySelector('.du-cab'); if(cab) try{ cab.animate(c, { ...o, pseudoElement:'::after' }); }catch(e){}
+}
 const DU_BAJA = 'cubic-bezier(.3,.9,.25,1)';
 /* Hasta dónde llega lo negro AHORITA en la pantalla (aunque vaya a media animación) */
 function duBorde(){
@@ -83,9 +94,8 @@ function duEntra(primera, antes){
       const f = antes > 0 ? falta(hoja, duBorde()) : -v.querySelector('.du-negro').offsetHeight;
       if(Math.abs(f) > 3) duAnima(hoja, desde(f), 560, 32, DU_BAJA);
     }
-    const d = primera ? 300 : 190;
-    duDeLado(v.querySelectorAll('.du-top > h1, .du-din'), d);
-    duAnima(v.querySelector('.du-baraja'), sube, 620, d - 60);
+    if(primera) duAnima(v.querySelector('.du-baraja'), sube, 620, 240);
+    duDeLado(v.querySelectorAll(primera ? '.du-top > h1, .du-din' : '.du-top > h1, .du-din, .du-tipos, .du-baraja'));
   }else{
     const barra = document.querySelector('.app > .topbar'); if(!barra) return;
     if(barra._duA){ barra._duA.cancel(); barra._duA = null; }
@@ -105,11 +115,11 @@ function duEntra(primera, antes){
         a.onfinish = () => m.remove();
       }
     }
-    duDeLado(barra.querySelectorAll('.vp-topname, #duAcc'), 150);
-    if(!cab) duAnima(w, sube, 620, 60);
+    duDeLado(barra.querySelectorAll('.vp-topname, #duAcc'));
+    if(!cab) duDeLado(w.children);
     else{
-      duDeLado(cab.children, 210);
-      for(let n = cab; n !== w; n = n.parentElement) for(const h of n.parentElement.children) if(h !== n) duAnima(h, sube, 620, 60);
+      duDeLado(cab.children);
+      for(let n = cab; n !== w; n = n.parentElement) duDeLado([...n.parentElement.children].filter(h => h !== n));
     }
   }
   if(primera) duAnima(nav, sube, 700, 420);
@@ -391,15 +401,17 @@ function duBarra(){
         const m = document.querySelector('meta[name="theme-color"]'); if(m) m.content = app ? '#000000' : '#FFFFFF';
       }
       const f = !app ? '' : document.querySelector('#view .du-ped') ? '#F1F0F5' : '#FFFFFF';
+      const de0 = fondo;
       if(fondo !== f){                                            /* también se cambia la pieza, para que Safari lo note */
         fondo = f; h.style.setProperty('--du-f', f || '#FFFFFF');
         const o = document.getElementById('duAbajo'); if(o) o.remove();
         if(f){ const n = document.createElement('div'); n.id = 'duAbajo'; document.body.appendChild(n); }
+        if(vista !== currentView && !h.classList.contains('du-carga')) duTinta(de0, f);
       }
       if(app) duBarra();
       if(si) duArma();
       if(app && currentView === 'stripefin') duStripe();
-      if(vista !== currentView){ vista = currentView; if(app && !h.classList.contains('du-carga')) duEntra(false, antes); }
+      if(vista !== currentView){ duLado = (DU_ORDEN[currentView] || 0) < (DU_ORDEN[vista] || 0) ? 1 : -1; vista = currentView; if(app && !h.classList.contains('du-carga')) duEntra(false, antes); }
     }catch(e){ console.error('[inicio]', e); }
     return x;
   };

@@ -34,7 +34,7 @@
   html.du-app .topbar .vp-topname{ display:flex; align-items:center; min-height:46px; }
   /* Las de la barra de abajo son principales: sin "<" (26 dic 2026, lo pidió el usuario) */
   html.du-app body:is([data-section="history"], [data-section="stripefin"], [data-section="menu"], [data-section="portada"], [data-section="products"], [data-section="stats"], [data-section="account"]) .topbar .vp-back{ display:none !important; }
-  html.du-app .app > .topbar{ isolation:isolate; }
+  html.du-app .app > .topbar{ isolation:isolate; overflow-x:clip; }
   /* Stripe con cuenta enlazada: es una sección más (duStripe) */
   #stfPage.du-stf{ position:static; display:block; opacity:1; transform:none; transition:none; background:none; }
   .du-stf > .stf-top{ display:none; }
@@ -135,7 +135,7 @@
 .du .du-din{ display:block; text-align:left; margin-top:20px; }
 .du-din small{ display:block; font-size:13px; color:#97979C; }
 .du-din b{ display:block; margin:3px 0 4px; font-size:42px; font-weight:500; letter-spacing:-.045em; line-height:1.15; color:#fff; font-variant-numeric:tabular-nums; }
-.du-negro{ position:relative; z-index:2; }
+.du-negro{ position:relative; z-index:0; }      /* detrás de la hoja: al llegar, el dinero se va destapando */
 .du-hoja{ position:relative; z-index:1; flex:1; min-height:0; display:flex; flex-direction:column; background:#fff; border-radius:32px 32px 0 0; padding-bottom:calc(env(safe-area-inset-bottom) + 92px); box-shadow:0 200px 0 #fff; }
 .du-tipos{ flex:none; display:flex; gap:6px; padding:22px 20px 8px; }      /* las 5 caben completas en cualquier celular */
 .du .du-tipo{ flex:1 1 auto; min-width:0; height:42px; padding:0 4px; white-space:nowrap; border-radius:999px; background:#F1F0F5; color:#5D5C66; font-size:clamp(11.5px, calc(3.5vw / var(--z, 1)), 13.5px); font-weight:500; transition:background .25s, color .25s, transform .16s; }

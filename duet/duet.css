@@ -8,7 +8,7 @@
 /* Color de las barras del navegador: --a = arriba, --b = abajo (los cambia barras() en duet.js) */
 /* El fondo de la página va BLANCO desde el principio y NUNCA cambia: Safari pinta la zona de abajo con él */
 /* …y la mitad de arriba lleva detrás el color de arriba: así nunca se asoma una raya blanca junto a la hora */
-html{ --a:#000; --b:#000; background:#fff linear-gradient(var(--a), var(--a)) top / 100% 40% no-repeat; -webkit-text-size-adjust:100%; }
+html{ --a:#000; --b:#fff; background:#fff linear-gradient(var(--a), var(--a)) top / 100% 40% no-repeat; -webkit-text-size-adjust:100%; }
 /* La página NO se desliza ni se recarga jalando: todo cabe en la pantalla (ver ajustar() en duet.js) */
 html{ overflow:hidden; } html, body{ height:100%; overscroll-behavior:none; touch-action:none; }
 body{ position:fixed; inset:0; color:var(--tinta); font:400 14px/1.45 Jakarta, system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
@@ -25,7 +25,9 @@ button{ background:none; border:0; padding:0; cursor:pointer; touch-action:manip
 #app{ position:relative; width:100%; max-width:430px; min-height:100vh; min-height:100svh; margin:0 auto; overflow:hidden; background:#000; }
 #app.claro{ background:#fff; }
 /* Lo que queda descubierto al moverla: arriba negro, abajo blanco */
-#app{ transition:transform .56s cubic-bezier(.4,0,.1,1); box-shadow:0 -400px 0 var(--a), 0 400px 0 var(--b); }
+#app{ transition:transform .26s cubic-bezier(.4,0,.1,1); box-shadow:0 -400px 0 var(--a), 0 400px 0 var(--b); }
+
+html.tecla #app{ transition-duration:.36s; }
 
 /* ---------- Lo negro ---------- */
 .manto{ position:absolute; left:0; width:100%; z-index:2; pointer-events:none; visibility:hidden; will-change:transform; }
@@ -51,8 +53,8 @@ button{ background:none; border:0; padding:0; cursor:pointer; touch-action:manip
 .campo input{ -webkit-text-fill-color:currentColor; }
 /* Autorrellenado: el celular le pone SU fondo (se veía un cuadro gris detrás del correo). Se recorta a la letra y la casilla se pinta igual que las demás */
 .campo input:is(:-webkit-autofill, :autofill){ -webkit-text-fill-color:var(--tinta); -webkit-background-clip:text; background-clip:text; box-shadow:inset 0 0 0 100px var(--suave); transition:border-color .22s; }
-/* lo gris encima del correo al autorrellenar es la selección del iPhone */
-html.relleno .campo input::selection{ background:transparent; color:var(--tinta); }
+/* lo gris encima del correo al autorrellenar es la selección del iPhone, pintada con el color de la rayita (ver duet.js) */
+html.relleno .campo input{ caret-color:transparent; } html.relleno .campo input::selection{ background:transparent; color:var(--tinta); }
 .campo input:is(:-webkit-autofill, :autofill):focus{ box-shadow:inset 0 0 0 100px #fff; }
 .con-ojo input{ padding-right:52px; }
 .ojo{ position:absolute; right:4px; top:2px; width:44px; height:44px; display:grid; place-items:center; color:#A0A0A5; }

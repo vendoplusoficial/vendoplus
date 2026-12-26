@@ -12,9 +12,12 @@
   Premium, Ajustes y términos. Las notas de abajo que hablen de la mascota ya no aplican. La función `vp-asistente` de Supabase no se tocó.
 - **La bienvenida vieja no se dibuja entrando desde Duet** (`showAuth` con `__duEspera`); si falla, regresa a `duet/` con aviso. Con `du-carga` lo de atrás va escondido.
 - **Stripe**: nunca se pone gris; al tocar actualizar salen las bolitas (`stFin.giro`).
-- **Acceso en iPhone** (27 dic, el usuario pidió regresar la animación de antes): sube AL INSTANTE al tocar correo o contraseña y ya no se mueve entre ellas.
-  Solo el primer toque con las casillas vacías de iniciar sesión (`puedeCara`: ahí sale Face ID) espera a que el teclado lleve 250 ms abierto y quieto.
-  Al autorrellenar se esperan 140 ms antes de bajar; el cuadro gris sobre el correo era la SELECCIÓN del iPhone (`html.relleno`).
+- **Acceso en iPhone** (27 dic, lo último): sube AL INSTANTE al tocar correo o contraseña (.36 s) y se queda arriba mientras la casilla esté activa,
+  también si sale Face ID; al soltarla baja en .26 s. **Al reconocer la cara entra SOLO** (solo iPhone; pegar o escribir no entra solo).
+  El cuadro gris sobre el correo es la SELECCIÓN que pinta el iPhone con el color de la rayita: solo se quita soltando la casilla (`suelta`).
+- **Al abrir el acceso** lo negro baja DE ARRIBA con su curva (`FORMA.caida`) y no toca la orilla de abajo, que es blanca. Nada negro sale de abajo.
+- **Cambiar de sección: TODO entra de lado** (`duDeLado`, `DU_ORDEN`): hacia una de más a la derecha, desde la izquierda; de regreso, desde la derecha.
+  El fondo pasa suave de blanco a lila (`duTinta`): de golpe se veía como parpadeo gris.
 
 ## DUET UI · FLUIDEZ, SIN LOGO VIEJO, STRIPE COMO SECCIÓN (26 dic 2026, lo último; celular; manda sobre lo de abajo)
 - **Todo se anima con el navegador** (`el.animate` / CSS, SOLO `transform` y `opacity`), nunca cuadro por cuadro con JavaScript, ni `clip-path`: así va
