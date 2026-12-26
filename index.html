@@ -2171,6 +2171,8 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .dm-pd-name{ font-size:21px; font-weight:800; margin:0; line-height:1.25; }
   .dm-pd-price{ font-size:19px; font-weight:800; white-space:nowrap; text-align:right; }
   .dm-pd-price small{ display:block; font-size:12px; color:var(--ink-soft); font-weight:700; }
+  .vp-antes{ font-size:.72em; font-weight:600; color:#77777D; text-decoration-thickness:1px; } .cg-price .vp-uni{ display:block; margin-top:3px; font-size:13px; }
+  .vp-rico > :first-child{ margin-top:0; } .vp-rico :is(p, h3, h4, ul, ol){ margin:0 0 6px; } .vp-rico h3{ font-size:1.25em; font-weight:700; line-height:1.3; } .vp-rico h4{ font-size:1.1em; font-weight:700; line-height:1.3; } .vp-rico :is(ul, ol){ padding-left:1.4em; } .vp-rico ul{ list-style:disc; } .vp-rico ol{ list-style:decimal; } .vp-rico b{ font-weight:700; }
   .dm-pd-desc{ font-size:14px; line-height:1.55; color:var(--ink-soft); font-weight:500; margin:8px 0 12px; }
   .dm-pd-tags{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px; }
   .dm-sizes{ display:grid; gap:8px; margin-bottom:16px; }
@@ -5895,7 +5897,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=51">
+<link rel="stylesheet" href="vendo-duet.css?v=52">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -9876,6 +9878,18 @@ function calcTax(base, info){
   const iva = round2(base * info.rate);
   return { subtotal:base, iva, total:round2(base + iva) };
 }
+/* "Cobrar impuesto" de cada producto (p.tax: true / false; sin nada = como esté la cuenta). El IVA siempre va INCLUIDO en el
+   precio: marcarlo o no nunca cambia lo que paga el cliente, solo lo que se desglosa. */
+function taxRateDe(p){ const t = taxInfo(), r = showsTax(t) ? t.rate : 0; return !p || p.tax == null ? r : p.tax ? (r || 0.16) : 0; }
+function calcTaxLineas(total, lineas){
+  const t = taxInfo(), igual = showsTax(t) ? t.rate : 0, l = lineas.map(x => ({ m:x.m, r:taxRateDe(findProduct(x.productId)) }));
+  if(l.every(x => x.r === igual)) return Object.assign(calcTax(total), { tax:t });
+  total = round2(total);
+  const s = l.reduce((a, x) => a + x.m, 0), f = s > 0 ? total / s : 0, iva = round2(l.reduce((a, x) => a + x.m * f * (1 - 1 / (1 + x.r)), 0));
+  return { subtotal:round2(total - iva), iva, total, mix:true, tax:iva > 0 ? { mode:'incluido', rate:Math.max.apply(null, l.map(x => x.r)) } : { mode:'ninguno', rate:0 } };
+}
+/* Impuesto con el que se vendió un renglón (en ventas donde no todos los productos llevan IVA) */
+function itemTaxInfo(it, tax){ return it && it.taxRate != null ? { mode:it.taxRate > 0 ? 'incluido' : 'ninguno', rate:it.taxRate } : tax; }
 function fmtPct(n){ return (Math.round(Number(n) * 100) / 100).toLocaleString('es-MX', { maximumFractionDigits:2 }); }
 function ivaLabel(info){
   info = info || taxInfo();
@@ -11339,10 +11353,10 @@ function computeTotals(){
   const afterLines = round2(list - lineDisc - promoDisc);
   const orderDisc = orderDiscAmount(afterLines);
   const base = round2(afterLines - orderDisc);
-  const t = calcTax(base);
+  const t = calcTaxLineas(base, cart.map(c => ({ productId:c.productId, m:cartLineBase(c) * c.qty - lineDiscAmount(c) })));
   const tip = tipAmount(t.total);
   return { list, lineDisc, orderDisc, promoDisc, promos:promo.items, discount:round2(lineDisc + promoDisc + orderDisc), base,
-           subtotal:t.subtotal, iva:t.iva, total:t.total, tip, toPay:round2(t.total + tip) };
+           subtotal:t.subtotal, iva:t.iva, tax:t.tax, mix:t.mix, total:t.total, tip, toPay:round2(t.total + tip) };
 }
 
 /* ---------- Selector de tamaño (medio litro, litro, por kilo, etc.) ---------- */
@@ -11684,7 +11698,7 @@ function quickCashOptions(total){
 function cartSheetHTML(step){
   const totals = computeTotals();
   const cfg = posCfg();
-  const tax = taxInfo();
+  const tax = totals.tax;
   const cust = checkoutCustomer();
   const totalRows = (withTip) => `
       <div class="totals">
@@ -12370,13 +12384,13 @@ function confirmarCobro(){
     return;
   }
   const cust = checkoutCustomer();
-  const tax = taxInfo();
+  const tax = totals.tax;
   const number = DB.nextSaleNumber();
   const sale = {
     id: uid('v'),
     number: number,
     date: new Date().toISOString(),
-    items: cart.map(saleItemFromCart),
+    items: cart.map(c => { const it = saleItemFromCart(c); if(totals.mix) it.taxRate = taxRateDe(findProduct(c.productId)); return it; }),
     listTotal: totals.list,
     discount: totals.discount,
     lineDiscount: totals.lineDisc,
@@ -15587,7 +15601,7 @@ function computeProfit(sales){
       const c = itemCost(it);
       if(c == null){ missing += Math.abs(Number(it.qty) || 0); return; }
       conCosto += imp;
-      profit += (netOfTax(it.price, tax) - c) * it.qty;
+      profit += (netOfTax(it.price, itemTaxInfo(it, tax)) - c) * it.qty;
       cost += c * it.qty;
     });
     /* El descuento (y la promoción) solo le quita ganancia a la parte de la venta
@@ -23257,7 +23271,7 @@ function mdTotals(lines, o){
   if(o && o.createdAt){ const d = new Date(o.createdAt); if(!isNaN(d)) ymd = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   const promo = mdSinPromo(o) ? { total:0, items:[] } : promoCalc(lines, ymd);
   const promoDisc = round2(Math.min(list, promo.total));
-  return Object.assign(calcTax(round2(list - promoDisc)), { list, promoDisc, promos:promo.items });
+  return Object.assign(calcTaxLineas(round2(list - promoDisc), lines.map(l => ({ productId:l.productId, m:l.price * l.qty }))), { list, promoDisc, promos:promo.items });
 }
 /* Renglones de promoción para los totales (cliente y negocio) */
 function mdPromoRows(t, cls){
@@ -23866,13 +23880,14 @@ saveProductForm = function(productId){
   const d = document.getElementById('pfDesc');
   const u = document.getElementById('pfUnit');
   const st = document.getElementById('pfUnitStep');
-  const vals = d ? { description:d.value.trim().slice(0, 200), unit:u ? u.value : null, unitStep:st && st.value ? parseFloat(st.value) : null } : null;
+  const vals = d ? { description:d.value.trim().slice(0, 500), unit:u ? u.value : null, unitStep:st && st.value ? parseFloat(st.value) : null } : null;
   const before = DB.getProducts().map(p => p.id);
   _mdSaveProductForm(productId);
   if(!vals || document.getElementById('pfName')) return;   // no se guardó (faltan datos)
   const list = DB.getProducts();
   const t = productId ? list.find(p => p.id === productId) : list.find(p => !before.includes(p.id));
   if(!t) return;
+  if(t.descHtml && t.description !== vals.description) delete t.descHtml;      /* se cambió desde PC, sin formato */
   t.description = vals.description;
   t.unit = hasSizes(t) ? 'pieza' : (vals.unit || t.unit || 'pieza');
   if(u_present(vals)) t.unitStep = (unitOf(t.unit).frac && vals.unitStep > 0) ? vals.unitStep : null;
@@ -24211,9 +24226,9 @@ function dmProductHTML(){
     ${vpComboTag(p, 'dm-pd-combo')}
     <div class="dm-pd-head">
       <h2 class="dm-pd-name">${escapeHtml(p.name)}</h2>
-      <div class="dm-pd-price">${formatMoney(price)}<small>${size ? escapeHtml(size.label) : (u.plain ? 'c/u' : 'por ' + u.label.toLowerCase())}</small></div>
+      <div class="dm-pd-price">${vpCompara(p) ? `<s class="vp-antes">${formatMoney(vpCompara(p) + price - p.price)}</s> ` : ''}${formatMoney(price)}<small>${size ? escapeHtml(size.label) : (u.plain ? 'c/u' : 'por ' + u.label.toLowerCase())}${vpUnitario(p) ? ' · ' + vpUnitario(p) : ''}</small></div>
     </div>
-    ${(p.description || '').trim() ? `<p class="dm-pd-desc">${escapeHtml(p.description)}</p>` : '<div style="height:12px"></div>'}
+    ${p.descHtml ? `<div class="dm-pd-desc vp-rico">${vpRico(p.descHtml)}</div>` : (p.description || '').trim() ? `<p class="dm-pd-desc">${escapeHtml(p.description)}</p>` : '<div style="height:12px"></div>'}
     <div class="dm-pd-tags">
       <span class="dm-unit dm-pd-cat" style="margin:0;">${escapeHtml(c.name)}</span>
       ${unitTagText(p) ? `<span class="dm-unit" style="margin:0;">${unitTagText(p)}${!hasSizes(p) && u.frac ? ' · de ' + fmtQty(step, u.id) + ' en ' + fmtQty(step, u.id) : ''}</span>` : ''}
@@ -24364,7 +24379,7 @@ function dmTotalsHTML(){
   return `<div class="dm-totals">
     ${t.promoDisc > 0 ? `<div><span>Importe</span><span>${formatMoney(t.list)}</span></div>${mdPromoRows(t, '')}` : ''}
     <div><span>Subtotal</span><span>${formatMoney(t.subtotal)}</span></div>
-    ${showsTax() ? `<div><span>${ivaLabel()}</span><span>${formatMoney(t.iva)}</span></div>` : ''}
+    ${showsTax(t.tax) ? `<div><span>${ivaLabel(t.tax)}</span><span>${formatMoney(t.iva)}</span></div>` : ''}
     <div class="g"><span>Total</span><span>${formatMoney(t.total)}</span></div>
   </div>`;
 }
@@ -24422,9 +24437,9 @@ function dmWhatsappMessage(){
     if(l.note) msg += '   Nota: ' + l.note + '\n';
   });
   (t.promos || []).forEach(x => { msg += '\nPromoción ' + x.n + ': −' + formatMoney(x.a); });
-  if(showsTax()){
+  if(showsTax(t.tax)){
     msg += '\nSubtotal: ' + formatMoney(t.subtotal);
-    msg += '\n' + ivaLabel() + ': ' + formatMoney(t.iva);
+    msg += '\n' + ivaLabel(t.tax) + ': ' + formatMoney(t.iva);
   }
   msg += '\n*Total: ' + formatMoney(t.total) + ' MXN*';
   return msg;
@@ -25451,7 +25466,7 @@ function mdiTotalsHTML(o){
     <div class="totals" id="mdiTotals">
       ${t.promoDisc > 0 ? `<div class="totals-row"><span>Importe</span><span class="v">${formatMoney(t.list)}</span></div>${mdPromoRows(t, 'totals-row disc')}` : ''}
       <div class="totals-row"><span>Subtotal</span><span class="v">${formatMoney(t.subtotal)}</span></div>
-      ${showsTax() ? `<div class="totals-row"><span>${ivaLabel()}</span><span class="v">${formatMoney(t.iva)}</span></div>` : ''}
+      ${showsTax(t.tax) ? `<div class="totals-row"><span>${ivaLabel(t.tax)}</span><span class="v">${formatMoney(t.iva)}</span></div>` : ''}
       ${del ? `<div class="totals-row"><span>Envío a domicilio</span><span class="v ${mdiHasFee(o) ? '' : 'mdi-tbd'}">${mdiHasFee(o) ? (fee ? formatMoney(fee) : 'Gratis') : 'Por definir'}</span></div>` : ''}
       <div class="totals-row grand"><span>Total</span><span class="v">${formatMoney(round2(t.total + fee))}</span></div>
       ${mod ? `<div class="totals-row"><span>Total que mandó el cliente</span><span class="v" style="text-decoration:line-through;">${formatMoney(tOrig.total)}</span></div>` : ''}
@@ -30470,12 +30485,12 @@ function returnCalc(sale, qtyMap){
   const afterLines = (sale.items || []).reduce((a, it) => a + it.price * it.qty, 0);
   const factor = afterLines > 0 && sale.orderDiscount ? Math.max(0, (afterLines - sale.orderDiscount) / afterLines) : 1;
   const items = [];
-  let base = 0;
+  let base = 0, ivaMix = 0, mix = false;
   Object.keys(qtyMap || {}).forEach(k => {
     const it = sale.items[k]; const q = qtyMap[k];
     if(!it || !(q > 0)) return;
     const unit = Math.round(it.price * factor * 10000) / 10000;
-    base += unit * q;
+    base += unit * q; if(it.taxRate != null){ mix = true; ivaMix += unit * q * (1 - 1 / (1 + it.taxRate)); }
     const x = Object.assign({}, it, { qty:-q, price:unit, index:Number(k) });
     delete x.listPrice; delete x.disc; delete x.wholesale; delete x.catalogPrice;
     /* Solo la parte proporcional de lo que se descontó al vender */
@@ -30483,6 +30498,7 @@ function returnCalc(sale, qtyMap){
     items.push(x);
   });
   const t = calcTax(round2(base), saleTaxInfo(sale));
+  if(mix){ t.iva = round2(ivaMix); t.subtotal = round2(t.total - t.iva); }
   return { items, subtotal:t.subtotal, iva:t.iva, total:t.total };
 }
 function saveReturn(){
@@ -30835,7 +30851,7 @@ function reportData(){
       const c = itemCost(it);
       byProd[k] = byProd[k] || { name:it.name, qty:0, total:0, profit:0, unit:it.unit, sizeLabel:it.sizeLabel, sku:it.sku || (p ? p.sku : '') || '', cat:cat.name, image:(p && p.image) || '' };
       byProd[k].qty += it.qty; byProd[k].total += amt;
-      if(c != null) byProd[k].profit += (netOfTax(it.price, tax) - c) * it.qty;
+      if(c != null) byProd[k].profit += (netOfTax(it.price, itemTaxInfo(it, tax)) - c) * it.qty;
     });
     if(!saleIsReturn(s)){
       const who = s.userName || 'Sin usuario';
@@ -31358,7 +31374,7 @@ function xlSheetsFor(kind, range){
       const row = [saleFolio(s), s.date, s.date, it.name, it.sku || (p && p.sku) || '',
         it.custom ? 'Venta libre' : categoryOf(it.category || (p ? p.category : '')).name,
         it.qty, xlUnitName(it), it.listPrice != null ? it.listPrice : it.price, it.disc || 0, round2(it.price * it.qty)];
-      if(ver) row.push(c != null ? c : '', c != null ? round2(c * it.qty) : '', c != null ? round2((netOfTax(it.price, saleTaxInfo(s)) - c) * it.qty) : '');
+      if(ver) row.push(c != null ? c : '', c != null ? round2(c * it.qty) : '', c != null ? round2((netOfTax(it.price, itemTaxInfo(it, saleTaxInfo(s))) - c) * it.qty) : '');
       row.push(s.customerName || '', s.userName || '', it.note || '');
       rows.push(row);
     }));
@@ -32998,7 +33014,11 @@ function mdPublicSnapshot(){
   const cats = DB.getCategories().map(c => ({ id:c.id, name:c.name || '', color:c.color || '' }));
   const prods = DB.getProducts().filter(p => p && p.active).map(p => {
     const o = { id:p.id, name:p.name || '', price:Number(p.price) || 0, category:p.category || null, active:true };
-    if(p.description) o.description = String(p.description).slice(0, 200);
+    if(p.description) o.description = String(p.description).slice(0, 500);
+    if(p.description && p.descHtml) o.descHtml = vpRico(p.descHtml);
+    if(vpCompara(p)) o.compareAt = vpCompara(p);
+    if(vpUnitario(p)) o.uprice = { qty:Number(p.uprice.qty), unit:p.uprice.unit };
+    if(p.tax != null) o.tax = !!p.tax;
     if(p.image) o.image = p.image;
     if(p.unit) o.unit = p.unit;
     if(p.unitStep) o.unitStep = p.unitStep;
@@ -34859,10 +34879,40 @@ function fdRefresh(){
    un marco delgado y aparece − / +. Abajo, la canasta blanca.
 ========================================================================= */
 const cg = { cat:'all' };
+/* Precio de comparación (tachado, solo si es mayor que el precio) y precio por kilo / litro / metro */
+const VP_MEDIDAS = { ml:['L', .001], cl:['L', .01], L:['L', 1], 'm³':['m³', 1], mg:['kg', .000001], g:['kg', .001], kg:['kg', 1], mm:['m', .001], cm:['m', .01], m:['m', 1], 'm²':['m²', 1] };
+function vpCompara(p){ return !hasSizes(p) && Number(p.compareAt) > Number(p.price) ? Number(p.compareAt) : 0; }
+function vpPorMedida(precio, cant, u){ const m = VP_MEDIDAS[u]; return m && precio > 0 && cant > 0 ? formatMoney(round2(precio / (cant * m[1]))) + '/' + m[0] : ''; }
+function vpUnitario(p){ return !hasSizes(p) && p.uprice ? vpPorMedida(Number(p.price), Number(p.uprice.qty), p.uprice.unit) : ''; }
+/* Descripción con formato: se arma de nuevo SOLO con lo permitido (nunca se pinta tal cual lo guardado: la ven los clientes) */
+const VP_RT_COLOR = ['#6A6A6A', '#C70A34', '#C2560A', '#1E7B34', '#1F5FD0', '#5433EB'];
+function vpRicoColor(c){
+  const m = String(c || '').match(/^rgb\((\d+), ?(\d+), ?(\d+)\)$/), h = (m ? '#' + m.slice(1).map(n => (+n).toString(16).padStart(2, '0')).join('') : String(c || '')).toUpperCase();
+  return VP_RT_COLOR.includes(h) ? h : '';
+}
+function vpRico(html){
+  const TAG = { B:'b', STRONG:'b', I:'i', EM:'i', U:'u', P:'p', DIV:'p', H1:'h3', H2:'h3', H3:'h3', H4:'h4', UL:'ul', OL:'ol', LI:'li', FONT:'span', SPAN:'span' };
+  const doc = new DOMParser().parseFromString(String(html || '').slice(0, 20000), 'text/html');
+  const va = (n, hondo) => [...n.childNodes].map(x => {
+    if(x.nodeType === 3) return escapeHtml(x.nodeValue);
+    if(x.nodeType !== 1 || hondo > 12 || /^(SCRIPT|STYLE|TEMPLATE|IFRAME|OBJECT|SVG|MATH)$/i.test(x.tagName)) return '';
+    if(x.tagName === 'BR') return '<br>';
+    const t = TAG[x.tagName], d = va(x, hondo + 1), st = x.style || {}; if(!t) return d;
+    const c = vpRicoColor(st.color || x.getAttribute('color')), al = /^(center|right)$/.exec(st.textAlign || x.getAttribute('align') || '');
+    if(t === 'span') return c ? `<span style="color:${c}">${d}</span>` : d;
+    return `<${t}${al && /^(p|h3|h4)$/.test(t) ? ` style="text-align:${al[0]}"` : ''}>${d}</${t}>`;
+  }).join('');
+  return va(doc.body, 0);
+}
+function vpRicoTexto(html){
+  const d = new DOMParser().parseFromString(vpRico(html).replace(/<br>/g, '\n').replace(/<\/?(p|h3|h4|li)\b[^>]*>/g, '\u0001').replace(/\u0001+/g, '\n'), 'text/html');
+  return d.body.textContent.replace(/\u00a0/g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
 function cgPriceHTML(p){
   if(hasSizes(p)) return `<small>Desde</small> ${formatMoney(Math.min.apply(null, p.sizes.map(s => s.price)))}`;
   const u = productUnit(p);
-  return formatMoney(p.price) + (u.plain ? '' : `<small> /${escapeHtml(u.short)}</small>`);
+  const antes = vpCompara(p), uni = vpUnitario(p);
+  return formatMoney(p.price) + (u.plain ? '' : `<small> /${escapeHtml(u.short)}</small>`) + (antes ? ` <s class="vp-antes">${formatMoney(antes)}</s>` : '') + (uni ? `<small class="vp-uni">${uni}</small>` : '');
 }
 /* Parte de abajo de cada tarjeta (también la usa dmRefreshCards) */
 dmCardBar = function(p){
@@ -37702,7 +37752,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=56"></script>
+<script src="vendo-duet.js?v=57"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */

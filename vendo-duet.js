@@ -1139,7 +1139,7 @@ const DU_PF_IC = {
   if(!viejo || vpCasa() !== 'inicio') return;
   const p = id ? DB.getProducts().find(x => x.id === id) : null;
   viejo.className = 'du-pf-viejo'; viejo.hidden = true; viejo.append(...sh.childNodes);
-  sh.className = 'modal-sheet du-pf'; duPf = { id:id || '', nuevo:!p, activo:p ? !!p.active : true, toco:false, foto:0, y };
+  sh.className = 'modal-sheet du-pf'; duPf = { id:id || '', nuevo:!p, activo:p ? !!p.active : true, x:{ compareAt:p ? p.compareAt : null, tax:p ? p.tax : null, uprice:p ? p.uprice : null, descHtml:p ? p.descHtml : null }, toco:false, foto:0, y };
   sh.innerHTML = `<header class="du-pf-top"><button type="button" onclick="duPfSale()" aria-label="Cerrar">${icon('close')}</button><h2 class="vz-sr">${p ? 'Editar producto' : 'Agregar producto'}</h2><button type="button" id="duPfOk" onclick="duPfGuarda()">Guardar</button></header>
     <button type="button" class="du-pf-c du-pf-est" onclick="duPfEstado()"><b>Estado del producto</b><em id="duPfEst"></em>${DU_PF_IC.fl}</button>
     <h3>Multimedia</h3><button type="button" class="du-pf-foto" id="duPfFoto" onclick="duPfE('pfPhotoInput').click()"></button><button type="button" class="du-pf-sin" id="duPfSinFoto" onclick="removeProductPhoto(); duPfToco()">Quitar imagen</button>
@@ -1173,11 +1173,11 @@ function duPfCantidad(v){ const on = v !== ''; duPfE('pfStockOn').checked = on; 
 function duPfSuma(d){ const n = duPfE('duPfCant'), v = n.value === '' ? (d > 0 ? 1 : '') : Number(n.value) + d; n.value = v === '' || v < 0 ? '' : r3(v); duPfCantidad(n.value); }
 function duPfGuarda(){
   if(!duPf || duPfE('duPfOk').disabled) return;
-  const t = duPfTam(), id = duPf.id, activo = duPf.activo;
+  const t = duPfTam(), id = duPf.id, activo = duPf.activo, mas = duPf.x;
   if(!t && duPfE('pfPrice').value === '') return duPfPrecio();
   /* El estado se guarda junto con lo demás */
   const g = DB.saveProducts;
-  DB.saveProducts = function(l){ const x = id ? l.find(y => y.id === id) : l[l.length - 1]; if(x){ x.active = activo; if(activo) delete x.archived; } return g.apply(this, arguments); };
+  DB.saveProducts = function(l){ const x = id ? l.find(y => y.id === id) : l[l.length - 1]; if(x){ x.active = activo; if(activo) delete x.archived; Object.keys(mas).forEach(k => { if(mas[k] == null) delete x[k]; else x[k] = mas[k]; }); } return g.apply(this, arguments); };
   try{ vpSaveProduct(id); }finally{ DB.saveProducts = g; }
 }
 function duPfSale(luego){
@@ -1200,17 +1200,26 @@ document.getElementById('vpCelNav').addEventListener('click', e => {
 }, true);
 
 /* Hoja de vidrio que sube desde abajo (captura del usuario) */
-function duHoja(titulo, html){
+/* alta = función de Guardar: hoja que llena la pantalla, como las de Shopify. La X se vuelve "Cancelar | Guardar" cuando algo cambió (m.toco) */
+function duHoja(titulo, html, alta){
   if(document.querySelector('.du-hj')) return;
-  const m = document.createElement('div'), calma = duCalma(), vv = window.visualViewport; m.className = 'du-hj';
-  m.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${titulo}"><i></i><h2>${titulo}</h2>${html}</div>`;
+  const m = document.createElement('div'), calma = duCalma(), vv = window.visualViewport; m.className = 'du-hj' + (alta ? ' alta' : ''); const yIni = window.pageYOffset;
+  m.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${titulo}">${alta ? `<div class="du-hj-v"><i></i><header><button type="button" class="x" aria-label="Cerrar">${icon('close')}</button><h2>${titulo}</h2><button type="button" class="ok" hidden>Guardar</button></header>${html}</div>` : `<i></i><h2>${titulo}</h2>${html}`}</div>`;
   const hondo = document.documentElement.classList.contains('du-hondo'), alto = Math.max(document.documentElement.scrollHeight, window.pageYOffset + innerHeight + 240);
   if(hondo) m.style.height = alto + 'px';
   document.body.appendChild(m);
   const c = m.firstElementChild, abajo = calma ? { opacity:0 } : { transform:`translateY(calc(100% + ${hondo ? 260 : 20}px))` }, bien = calma ? { opacity:1 } : { transform:'translateY(0)' };
   m.animate([{ backgroundColor:'rgba(0,0,0,0)' }, { backgroundColor:'rgba(0,0,0,.2)' }], { duration:240 }); c.animate([abajo, bien], { duration:340, easing:'cubic-bezier(.32,.72,0,1)' });
   /* Con el teclado abierto la hoja queda justo arriba de él */
+  let lleno = 0;
   const sube = () => {
+    if(alta){
+      const vis = vv ? vv.height : innerHeight, arr = vv ? (hondo ? vv.pageTop : vv.offsetTop) : hondo ? window.pageYOffset : 0, l = m.querySelector('.du-hj-l'), a = document.activeElement; lleno = Math.max(lleno, vis);
+      c.style.top = `calc(env(safe-area-inset-top) + ${arr + 12}px)`; if(hondo) c.style.height = alto - arr - 12 + 'px';
+      c.firstElementChild.style.height = `calc(${vis - 12}px - env(safe-area-inset-top))`; m.classList.toggle('tecla', lleno - vis > 90);
+      if(l.contains(a) && a.tagName === 'INPUT'){ const r = a.closest('label').getBoundingClientRect(), q = l.getBoundingClientRect(); if(r.bottom > q.bottom - 10) l.scrollTop += r.bottom - q.bottom + 10; else if(r.top < q.top) l.scrollTop += r.top - q.top - 6; }
+      return;
+    }
     /* iPhone: la hoja es parte de la página, NO fija: si algo fijo toca la orilla (también al ir subiendo), Safari pinta de blanco la zona de la dirección */
     if(hondo){ c.style.bottom = alto - (vv ? vv.pageTop + vv.height : window.pageYOffset + innerHeight) + 12 + 'px'; return; }
     const t = vv ? innerHeight - vv.height - vv.offsetTop : 0; c.style.marginBottom = t > 90 ? t + 'px' : '';
@@ -1219,15 +1228,25 @@ function duHoja(titulo, html){
   m.cierra = () => {
     if(ya) return; ya = true; document.removeEventListener('keydown', esc); if(vv){ vv.removeEventListener('resize', sube); vv.removeEventListener('scroll', sube); } m.style.pointerEvents = 'none'; if(m.contains(document.activeElement)) document.activeElement.blur();
     m.animate([{ backgroundColor:'rgba(0,0,0,.2)' }, { backgroundColor:'rgba(0,0,0,0)' }], { duration:200, fill:'forwards' });
+    if(alta && hondo && window.pageYOffset !== yIni) window.scrollTo(0, yIni);
     const fin = () => m.remove(); c.animate([bien, abajo], { duration:200, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards' }).onfinish = fin; setTimeout(fin, 320);
   };
-  const esc = e => { if(e.key === 'Escape'){ e.stopPropagation(); m.cierra(); } }; document.addEventListener('keydown', esc);
+  let sucia = false;
+  /* Tocar afuera o jalarla: si ya se escribió algo, primero pregunta */
+  const quita = () => sucia ? duAlerta('¿Descartar los cambios?', 'Lo que cambiaste aquí no se va a guardar.', 'Descartar', () => m.cierra()) : m.cierra();
+  if(alta){
+    const x = m.querySelector('header .x'), ok = m.querySelector('header .ok');
+    x.onclick = () => m.cierra(); ok.onclick = () => { if(alta() !== false) m.cierra(); };
+    m.toco = () => { if(sucia) return; sucia = true; x.textContent = 'Cancelar'; x.removeAttribute('aria-label'); ok.hidden = false; };
+    m.addEventListener('focusin', () => setTimeout(sube, 60));
+  }
+  const esc = e => { if(e.key === 'Escape' && !document.querySelector('.du-al')){ e.stopPropagation(); quita(); } }; document.addEventListener('keydown', esc);
   /* Se cierra tocando afuera o jalándola hacia abajo; lo de atrás no se mueve */
   let y0 = null, dy = 0;
-  m.addEventListener('touchstart', e => { const l = e.target.closest('.du-hj-l'); y0 = l && l.scrollTop > 0 ? null : e.touches[0].clientY; dy = 0; }, { passive:true });
-  m.addEventListener('touchmove', e => { const l = e.target.closest('.du-hj-l'), d = y0 === null ? 0 : e.touches[0].clientY - y0; if(l && l.scrollHeight > l.clientHeight && d <= 0) return; if(e.cancelable) e.preventDefault(); dy = Math.max(0, d); c.style.transform = dy ? `translateY(${dy}px)` : ''; }, { passive:false });
-  m.addEventListener('touchend', () => { if(dy > 80) m.cierra(); else if(dy){ c.style.transform = ''; c.animate([{ transform:`translateY(${dy}px)` }, { transform:'translateY(0)' }], { duration:200, easing:'cubic-bezier(.32,.72,0,1)' }); } dy = 0; });
-  m.addEventListener('click', e => { if(e.target === m) m.cierra(); });
+  m.addEventListener('touchstart', e => { const l = e.target.closest('.du-hj-l'); y0 = l && (alta || l.scrollTop > 0) ? null : e.touches[0].clientY; dy = 0; }, { passive:true });
+  m.addEventListener('touchmove', e => { const l = e.target.closest('.du-hj-l'), d = y0 === null ? 0 : e.touches[0].clientY - y0; if(l && alta) return; if(l && l.scrollHeight > l.clientHeight && d <= 0) return; if(e.cancelable) e.preventDefault(); dy = Math.max(0, d); c.style.transform = dy ? `translateY(${dy}px)` : ''; }, { passive:false });
+  m.addEventListener('touchend', () => { if(dy > 80 && !sucia) m.cierra(); else if(dy){ if(dy > 80) quita(); c.style.transform = ''; c.animate([{ transform:`translateY(${dy}px)` }, { transform:'translateY(0)' }], { duration:200, easing:'cubic-bezier(.32,.72,0,1)' }); } dy = 0; });
+  m.addEventListener('click', e => { if(e.target === m) quita(); });
   return m;
 }
 const duHojaOp = (n, d, si) => `<button type="button" class="du-hj-o" role="radio" aria-checked="${si}"><span><b>${n}</b>${d ? `<small>${d}</small>` : ''}</span>${si ? DU_PIC.si : ''}</button>`;
@@ -1235,16 +1254,87 @@ function duPfEstado(){
   const m = duHoja('Estado del producto', duHojaOp('Activo', 'Tus clientes lo ven y lo pueden pedir en tu tienda digital', duPf.activo) + duHojaOp('Desactivado', 'No aparece en tu tienda digital, pero no se borra', !duPf.activo));
   if(m) m.querySelectorAll('.du-hj-o').forEach((b, i) => b.onclick = () => { duPf.activo = !i; duPfToco(); m.cierra(); });
 }
-const DU_HJ_LISTO = '<button type="button" class="du-hj-b" onclick="this.closest(\'.du-hj\').cierra()">Listo</button>';
-function duPfDescribe(){
-  const o = duPfE('pfDesc'), m = duHoja('Descripción', `<textarea rows="4" maxlength="200" placeholder="Descripción" aria-label="Descripción">${escapeHtml(o.value)}</textarea>` + DU_HJ_LISTO); if(!m) return;
-  const t = m.querySelector('textarea'); t.oninput = () => { o.value = t.value; duPfToco(); }; t.focus({ preventScroll:true });
+/* ---------- Descripción con formato (captura de Shopify) ---------- */
+const duTr = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const DU_RT = {
+  b:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.500h6a3.700 3.700 0 0 1 0 7.400H7zM7 11.900h7a3.800 3.800 0 0 1 0 7.600H7z"/></svg>',
+  i:duTr('<path d="M10.500 4.500h7M6.500 19.500h7M14.200 4.500l-4.400 15"/>'), u:duTr('<path d="M7 3.500v7a5 5 0 0 0 10 0v-7M5 20.500h14"/>'), a:duTr('<path d="m6.500 16 5.500-13 5.500 13M8.400 11.700h7.200M4.500 20.500h15"/>'),
+  left:duTr('<path d="M4 5.500h16M4 12h9M4 18.500h13"/>'), center:duTr('<path d="M4 5.500h16M7.500 12h9M5.500 18.500h13"/>'), right:duTr('<path d="M4 5.500h16M11 12h9M7 18.500h13"/>'),
+  v:duTr('<path d="m6 9 6 6 6-6"/>'), mas:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="4.500" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19.500" cy="12" r="2"/></svg>',
+  ul:duTr('<path d="M9.500 6H20M9.500 12H20M9.500 18H20M4.500 6h.01M4.500 12h.01M4.500 18h.01"/>'), ol:duTr('<path d="M10 6h10M10 12h10M10 18h10M4 4.500l1.500-.7V9M4 14.500h2.500L4 18.500h2.700"/>'), no:duTr('<path d="M5 5h13M11.500 5 9 19M14 14l6 6M20 14l-6 6"/>'),
+  sube:duTr('<path d="m7 9 5-5 5 5M7 15l5 5 5-5"/>')
+};
+const DU_RT_COLOR = [['Negro', ''], ['Gris', '#6A6A6A'], ['Rojo', '#C70A34'], ['Naranja', '#C2560A'], ['Verde', '#1E7B34'], ['Azul', '#1F5FD0'], ['Morado', '#5433EB']];
+const DU_RT_PARR = [['Párrafo', 'p'], ['Título', 'h3'], ['Subtítulo', 'h4']];
+/* Lista de vidrio que sale del botón tocado, siempre dentro de lo que deja ver el teclado, y sin quitar el cursor de donde va */
+function duLista(b, ops, elige, arriba){
+  const r = b.getBoundingClientRect(), vv = window.visualViewport, y0 = (vv ? vv.offsetTop : 0) + 14, vis = (vv ? vv.height : innerHeight) - 28, n = Math.max(0, ops.findIndex(o => o.si)), alto = Math.min(ops.length * 47.4 + 14, vis * .82), m = document.createElement('div');
+  const top = Math.max(y0, Math.min(arriba ? r.top - 10 - alto : r.top + r.height / 2 - (n + .5) * 47.4 - 7, y0 + vis - alto)), ancho = Math.min(255, innerWidth - 28);
+  m.className = 'du-menu du-vid'; m.innerHTML = `<div role="menu" style="top:${top}px;left:${Math.max(14, Math.min(arriba ? r.left - 8 : r.right - ancho, innerWidth - ancho - 14))}px;width:${ancho}px;max-height:${alto}px">${ops.map(o => `<button type="button" role="menuitemradio" aria-checked="${!!o.si}"><i>${o.si ? DU_PIC.si : ''}</i>${o.ic || ''}<span>${o.n}</span></button>`).join('')}</div>`;
+  m.addEventListener('mousedown', e => e.preventDefault());
+  m.querySelectorAll('button').forEach((x, i) => x.onclick = () => elige(ops[i], i));
+  duMenuSale(m, r); m.firstElementChild.scrollTop = Math.max(0, (n + .5) * 47.4 - alto / 2);
 }
+function duPfDescribe(){
+  const o = duPfE('pfDesc'), MAX = 500; let rango = null;
+  const m = duHoja('Descripción', `<div class="du-hj-l"><div class="du-rt vp-rico" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Descripción">${duPf.x.descHtml ? vpRico(duPf.x.descHtml) : o.value.trim() ? o.value.trim().split('\n').map(x => `<p>${escapeHtml(x) || '<br>'}</p>`).join('') : '<p><br></p>'}</div></div>
+    <div class="du-hj-t" role="toolbar" aria-label="Formato"><button type="button" class="tx" data-k="p"><span>Párrafo</span>${DU_RT.v}</button><u></u><button type="button" data-k="bold" aria-label="Negritas">${DU_RT.b}</button><button type="button" data-k="italic" aria-label="Cursiva">${DU_RT.i}</button><button type="button" data-k="underline" aria-label="Subrayado">${DU_RT.u}</button><button type="button" class="dos" data-k="color" aria-label="Color de la letra">${DU_RT.a}${DU_RT.v}</button><u></u><button type="button" class="dos" data-k="al" aria-label="Alineación"><b>${DU_RT.left}</b>${DU_RT.v}</button><u></u><button type="button" data-k="mas" aria-label="Más opciones">${DU_RT.mas}</button></div>`, () => {
+    const h = vpRico(t.innerHTML), x = vpRicoTexto(h); if(x.length > MAX){ toast('La descripción es muy larga', { subtitle:`Puede llevar hasta ${MAX} letras` }); return false; }
+    o.value = x; duPf.x.descHtml = x && /<(b|i|u|span|h3|h4|ul|ol)\b|text-align/.test(h) ? h : null; duPfToco();
+  }); if(!m) return;
+  const t = m.querySelector('.du-rt'), bar = m.querySelector('.du-hj-t'), B = k => bar.querySelector(`[data-k="${k}"]`), dentro = () => { const s = getSelection(); return s.rangeCount && t.contains(s.anchorNode); };
+  const q = k => { try{ return document.queryCommandState(k); }catch(_){ return false; } }, bloque = () => { let x = ''; try{ x = String(document.queryCommandValue('formatBlock')).toLowerCase(); }catch(_){} return x === 'h3' || x === 'h4' ? x : 'p'; }, al = () => q('justifyCenter') ? 'center' : q('justifyRight') ? 'right' : 'left';
+  const pinta = () => {
+    if(!m.isConnected) return document.removeEventListener('selectionchange', pinta);
+    if(!dentro()) return; rango = getSelection().getRangeAt(0).cloneRange();
+    ['bold', 'italic', 'underline'].forEach(k => B(k).setAttribute('aria-pressed', q(k)));
+    const b = bloque(), a = al(); B('p').firstElementChild.textContent = DU_RT_PARR.find(x => x[1] === b)[0]; if(B('al')._a !== a){ B('al')._a = a; B('al').firstElementChild.innerHTML = DU_RT[a]; }
+  };
+  const haz = (k, v) => { t.focus({ preventScroll:true }); if(!dentro() && rango){ const s = getSelection(); s.removeAllRanges(); s.addRange(rango); } document.execCommand('styleWithCSS', false, k === 'foreColor'); document.execCommand(k, false, v); m.toco(); pinta(); };
+  document.addEventListener('selectionchange', pinta); try{ document.execCommand('defaultParagraphSeparator', false, 'p'); }catch(_){}
+  bar.addEventListener('mousedown', e => e.preventDefault());      /* que no se cierre el teclado */
+  ['bold', 'italic', 'underline'].forEach(k => B(k).onclick = () => haz(k));
+  B('p').onclick = () => { const b = bloque(); duLista(B('p'), DU_RT_PARR.map(x => ({ n:x[0], si:x[1] === b, v:x[1] })), x => haz('formatBlock', `<${x.v}>`), true); };
+  B('color').onclick = () => { let c = ''; try{ c = vpRicoColor(document.queryCommandValue('foreColor')); }catch(_){} duLista(B('color'), DU_RT_COLOR.map(x => ({ n:x[0], si:x[1] === c, v:x[1], ic:`<em style="background:${x[1] || '#0B0B0C'}"></em>` })), x => haz('foreColor', x.v || '#0B0B0C'), true); };
+  B('al').onclick = () => { const a = al(); duLista(B('al'), [['Izquierda', 'left', 'justifyLeft'], ['Centro', 'center', 'justifyCenter'], ['Derecha', 'right', 'justifyRight']].map(x => ({ n:x[0], si:x[1] === a, ic:DU_RT[x[1]], v:x[2] })), x => haz(x.v), true); };
+  B('mas').onclick = () => duLista(B('mas'), [{ n:'Lista con puntos', ic:DU_RT.ul, si:q('insertUnorderedList'), v:'insertUnorderedList' }, { n:'Lista con números', ic:DU_RT.ol, si:q('insertOrderedList'), v:'insertOrderedList' }, { n:'Quitar formato', ic:DU_RT.no, v:'removeFormat' }], x => { haz(x.v); if(x.v === 'removeFormat') haz('formatBlock', '<p>'); }, true);
+  t.addEventListener('beforeinput', e => { if(/^insert(Text|LineBreak|Paragraph)$/.test(e.inputType) && t.textContent.length >= MAX && getSelection().isCollapsed) e.preventDefault(); });
+  t.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData.getData('text/plain') || '').slice(0, Math.max(0, MAX - t.textContent.length))); });
+  t.addEventListener('drop', e => e.preventDefault());
+  t.oninput = () => m.toco();
+  /* Tocar lo blanco de abajo también pone el cursor */
+  m.querySelector('.du-hj-l').addEventListener('click', e => { if(e.target === e.currentTarget) t.focus({ preventScroll:true }); });
+  t.focus({ preventScroll:true }); const s = getSelection(); s.selectAllChildren(t); s.collapseToEnd(); pinta();
+}
+/* ---------- Precio (captura de Shopify; sin "Medida base", la quitó el usuario) ---------- */
 function duPfPrecio(){
-  const t = duPfTam(), dinero = (n, v) => `<label class="du-hj-d"><span>${n}</span><i>$</i><input type="number" inputmode="decimal" min="0" step="any" placeholder="0.00" value="${escapeHtml(String(v))}"></label>`;
-  const van = t ? t.map(x => [escapeHtml(x.querySelector('.pf-size-label').value || 'Tamaño'), x.querySelector('.pf-size-price')]) : [['Precio', duPfE('pfPrice')]].concat(can('verGanancias') ? [['Costo (opcional)', duPfE('pfCost')]] : []);
-  const m = duHoja(t ? 'Precio' : 'Precio del producto', `<div class="du-hj-l">${van.map(v => dinero(v[0], v[1].value)).join('')}</div>${t ? '' : `<p>${can('verGanancias') ? 'El costo es lo que te cuesta prepararlo. Solo lo ves tú y sirve para calcular tu ganancia.' : ''}</p>`}` + DU_HJ_LISTO); if(!m) return;
-  const c = m.querySelectorAll('input'); c.forEach((x, i) => x.oninput = () => { van[i][1].value = x.value; duPfToco(); }); c[0].focus({ preventScroll:true });
+  const tam = duPfTam(), x = duPf.x, costo = can('verGanancias'), iva = fmtPct((taxRateDe({ tax:true })) * 100);
+  const caja = (n, k, v, nota) => `<label class="du-cp"><span>${n}</span><div><i>$</i><input type="number" inputmode="decimal" min="0" step="any" data-k="${k}" value="${v == null ? '' : escapeHtml(String(v))}"></div></label>${nota ? `<p class="du-cn" data-n="${k}">${nota}</p>` : ''}`;
+  const marca = (n, k, si, mas) => `<label class="du-ck"><input type="checkbox" data-k="${k}"${si ? ' checked' : ''}><i>${duTr('<path d="m6.500 12.500 3.700 3.700 7.300-8"/>')}</i><span>${n}</span>${mas || ''}</label>`;
+  let u = x.uprice && VP_MEDIDAS[x.uprice.unit] ? x.uprice.unit : 'g';
+  const impuesto = taxRateDe({ tax:x.tax }) > 0;
+  const m = duHoja('Precio', `<div class="du-hj-l">${tam ? tam.map((f, i) => caja(escapeHtml(f.querySelector('.pf-size-label').value || 'Tamaño'), 't' + i, f.querySelector('.pf-size-price').value)).join('')
+      : caja('Precio', 'precio', duPfE('pfPrice').value) + caja('Precio de comparación', 'antes', x.compareAt, 'Tiene que ser mayor que el precio para que salga tachado') + (costo ? caja('Costo por artículo', 'costo', duPfE('pfCost').value, 'Los clientes no verán esto') : '')}
+    <div class="du-cks">${marca('Cobrar impuesto sobre las ventas', 'iva', impuesto)}<p class="du-cn" data-n="iva">El IVA (${iva}%) ya va incluido en tu precio</p>${tam ? '' : marca('Mostrar precio unitario', 'uni', !!x.uprice, '<em>--</em>')}</div>
+    ${tam ? '' : `<div class="du-cu"><label class="du-cp"><span>Medida total del producto</span><div><input type="number" inputmode="decimal" min="0" step="any" data-k="medida" placeholder="0" value="${x.uprice ? escapeHtml(String(x.uprice.qty)) : ''}"></div></label><button type="button" aria-label="Unidad de medida"><b>${u}</b>${DU_RT.sube}</button></div>`}</div>`, () => {
+    const n = k => I(k).value === '' ? '' : Math.max(0, Number(I(k).value) || 0);
+    if(tam) tam.forEach((f, i) => { f.querySelector('.pf-size-price').value = n('t' + i); });
+    else {
+      duPfE('pfPrice').value = n('precio'); if(costo) duPfE('pfCost').value = n('costo');
+      x.compareAt = n('antes') > 0 ? n('antes') : null; x.uprice = I('uni').checked && n('medida') > 0 ? { qty:n('medida'), unit:u } : null;
+    }
+    if(I('iva').checked !== impuesto) x.tax = I('iva').checked === showsTax() ? null : I('iva').checked;
+    duPfToco();
+  }); if(!m) return;
+  const I = k => m.querySelector(`[data-k="${k}"]`), N = k => m.querySelector(`[data-n="${k}"]`);
+  const pinta = () => {
+    N('iva').hidden = !I('iva').checked; if(tam) return;
+    const p = Number(I('precio').value), a = Number(I('antes').value); N('antes').hidden = !(a > 0 && a <= p);
+    m.querySelector('.du-cu').hidden = !I('uni').checked; m.querySelector('.du-ck em').textContent = I('uni').checked && vpPorMedida(p, Number(I('medida').value), u) || '--';
+  };
+  m.querySelectorAll('input').forEach(i => i.oninput = () => { m.toco(); pinta(); });
+  if(!tam) m.querySelector('.du-cu button').onclick = e => { const b = e.currentTarget; duLista(b, Object.keys(VP_MEDIDAS).map(k => ({ n:k, si:k === u })), o => { u = o.n; b.firstElementChild.textContent = u; m.toco(); pinta(); }); };
+  pinta();
 }
 function duPfCategoria(){
   const s = duPfE('pfCategory'), ops = [...s.options].filter(o => o.value);
