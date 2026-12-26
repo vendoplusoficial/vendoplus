@@ -189,6 +189,8 @@
 @media (max-width:350px){ .du-top h1{ font-size:19px; } }
 
 /* ---------- Un diseño por dentro ---------- */
+.du-tinte{ position:fixed; z-index:91; border-radius:50%; background:#4695FE; pointer-events:none; }      /* el círculo azul con el que se abre (duAbrir) */
+.du-tel{ overflow:hidden; background:#fff; box-shadow:0 0 0 1px rgba(24,20,48,.07), 0 10px 26px -12px rgba(24,20,48,.3); }
 .du-fs{ position:fixed; inset:0; z-index:90; background:#fff; color:#0B0B0C; font-family:Jakarta, system-ui, sans-serif; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; }
 .du-fs::-webkit-scrollbar{ display:none; }
 .du-fs button{ font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }

@@ -224,11 +224,16 @@ function duAbrir(id, desde){
   document.body.appendChild(p); du.abierto = p;
   document.body.classList.add('du-fs-on');
   if(!window.VendoNative) try{ history.pushState(Object.assign({}, history.state, { duFs:1 }), ''); }catch(e){}
-  /* Crece desde la foto que tocaron */
+  /* Un círculo azul crece desde el cuadro que tocaron y destapa el diseño (lo pidió de regreso el usuario) */
   if(p.animate && !duCalma()){
-    const f = desde && desde.querySelector('.du-foto'), r = f && f.getBoundingClientRect();
-    p.style.transformOrigin = r ? `${r.left + r.width / 2}px ${r.top + r.height / 2}px` : '50% 50%';
-    p.animate([{ opacity:0, transform:'scale(.86)' }, { opacity:1, offset:.45 }, { opacity:1, transform:'none' }], { duration:400, easing:DU_SUAVE });
+    const f = desde && desde.querySelector('.du-foto'), r = f ? f.getBoundingClientRect() : { left:innerWidth / 2, top:innerHeight / 2, width:0, height:0 };
+    const x = r.left + r.width / 2, y = r.top + r.height / 2, D = 2 * Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))), L = Math.round(D / 3);
+    const t = document.createElement('i'); t.className = 'du-tinte'; t.style.cssText = `width:${L}px;height:${L}px;left:${x - L / 2}px;top:${y - L / 2}px`;
+    document.body.appendChild(t);
+    p.animate([{ opacity:0 }, { opacity:0, offset:.97 }, { opacity:1 }], { duration:260, fill:'backwards' });
+    t.animate([{ transform:`scale(${52 / L})` }, { transform:'scale(3.05)' }], { duration:420, easing:'cubic-bezier(.55,0,.2,1)', fill:'forwards' });
+    t.animate([{ opacity:1 }, { opacity:0 }], { duration:260, delay:270, easing:'ease-out', fill:'forwards' }).onfinish = () => t.remove();
+    duAnima(p.firstElementChild, [{ transform:'translateY(34px)' }, { transform:'none' }], 520, 260);
   }
   p.querySelector('.du-atras').focus({ preventScroll:true });
 }
