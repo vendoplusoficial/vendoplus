@@ -2,7 +2,7 @@
 - **Inicio** (`renderInicio`): usuario (abre Perfil) | Buscar | campana; índice **Para ti | Guardado**; tarjetas de color por sección (`DU_TIPOS`, `duSeccion`) con SOLO el nombre
   (sin foto ni calificación), 2 diseños **del tamaño de una pantalla** (`duPant`, en blanco), corazón, y "Ver todo" (`duVer`). Colores: los de la captura y el video (`DU_COLOR`).
   Ya no hay saludo, ganancia ni "Tu diseño / Cambiar": el elegido dice "En uso". SOLO comida; los nombres de sección son de relleno.
-- **Se desliza JUSTO como el video de Shop que mandó el usuario**: una sección a la vez (`duPaginas` + `duDesliza`; con 14px pasa a la de al lado), tarjeta completa con sus 4 esquinas entre
+- **Se desliza JUSTO como el video de Shop que mandó el usuario**: una sección a la vez (deslizamiento PROPIO del celular con `scroll-snap`, para que vaya fluido con ahorro de batería; nunca con touchmove de JavaScript; `duMide` pone `html.du-lento` y quita el vidrio en celulares lentos), tarjeta completa con sus 4 esquinas entre
   el encabezado y la barra; la siguiente SOLO se asoma detrás de la barra y se difumina a blanco; la que se va se desvanece bajo el encabezado de vidrio. En iPhone la que sigue y su
   difuminado llegan detrás de la dirección (`html.du-hondo`: la página mide `--hondo` más).
 - **3 puntitos = SOLO guardar y compartir la sección** (`duPuntos`; link `?seccion=id`). Lo guardado va en `mesa_du_guardado` (de cada cuenta).
