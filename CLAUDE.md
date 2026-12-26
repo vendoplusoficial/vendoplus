@@ -1,3 +1,12 @@
+## SHOP UI · INICIO COMO LA APP SHOP (26 dic 2026, lo pidió el usuario con captura; celular; lo último, manda sobre lo de abajo)
+- **Inicio** (`renderInicio`): usuario (abre Perfil) | Buscar | campana; índice **Para ti | Guardado**; tarjetas de color por sección (`DU_TIPOS`, `duSeccion`) con SOLO el nombre
+  (sin foto ni calificación), 2 diseños **del tamaño de una pantalla** (`duPant`, en blanco), corazón, y "Ver todo" (`duVer`). Colores de la captura: `#471F28` y `#2A350A`, alternados.
+  Ya no hay saludo, ganancia ni "Tu diseño / Cambiar": el elegido dice "En uso". SOLO comida; los nombres de sección son de relleno.
+- **3 puntitos = SOLO guardar y compartir la sección** (`duPuntos`; link `?seccion=id`). Lo guardado va en `mesa_du_guardado` (de cada cuenta).
+- **Barra** (`#vpCelNav`, cristal): Inicio, Tienda, Productos, **3 rayitas** (`renderMas`: Estadísticas, Historial, Stripe, Perfil) y a la derecha, en su círculo, **Sucursales** (pin con tiendita).
+- **Sucursales** (`renderSucursales`) solo enseña la tienda principal: falta que el usuario diga cómo funcionan las demás. No lo inventes.
+- Las demás secciones siguen con lo negro de arriba hasta que mande su captura. Detrás de la hora: blanco en Inicio.
+
 ## DUET UI · REDISEÑO DESDE CERO, POR PARTES (dic 2026, lo pidió el usuario; celular; lo último, manda sobre lo de abajo)
 - El acceso nuevo (bienvenida, crear cuenta, iniciar sesión, pantalla blanca) YA se publicó (lo pidió el usuario). Falta rediseñar lo de adentro. La carga (bolitas) también va morada, ya no negra. **Solo comida** (ya no ropa ni belleza).
 - **Bienvenida nueva en `duet/`** (`#hola`, copia de la app Shop): blanca, 9 comidas que giran despacio alrededor de la frase (`rondar`, solo transform),
