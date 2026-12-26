@@ -102,7 +102,7 @@ function duAnima(el, cuadros, ms, delay, ease){
 }
 /* TODO entra de lado (27 dic, lo pidió el usuario): si vas a una sección de más a la derecha en la barra, desde la IZQUIERDA;
    si regresas a una de más a la izquierda, desde la DERECHA. Junto y sin esperar: así la hoja nunca se ve vacía. */
-const DU_ORDEN = { inicio:0, stripefin:1, menu:2, portada:2, products:3, stats:4, history:5, account:6, horario:7, pasos:.5 };
+const DU_ORDEN = { inicio:0, menu:1, portada:1, products:2, stripefin:3, stats:4, history:5, account:6, horario:7, pasos:.5 };
 let duLado = -1;
 const duDeLado = (els, ms) => { for(const n of els) if(n.offsetHeight && n.getBoundingClientRect().top < innerHeight * 1.5) duAnima(n, [{ opacity:0, transform:`translateX(${duLado * 38}vw)` }, { opacity:1, offset:.6 }, { opacity:1, transform:'none' }], ms || 520); };
 const DU_BAJA = 'cubic-bezier(.3,.9,.25,1)';
@@ -414,7 +414,7 @@ function duUsar(id){
 
 /* ---------- La lupa: abre las secciones ---------- */
 function duSecLista(){
-  return [['menu', 'Tienda digital'], ['sale', 'Venta libre'], ['products', 'Productos'], ['stats', 'Estadísticas'], ['history', 'Historial'], ['stripefin', 'Stripe'], ['account', 'Perfil']]
+  return [['menu', 'Tienda digital'], ['sale', 'Venta libre'], ['products', 'Productos'], ['stripefin', 'Stripe'], ['stats', 'Estadísticas'], ['history', 'Historial'], ['account', 'Perfil']]
     .filter(x => (x[0] !== 'stripefin' || isOwner()) && (x[0] !== 'products' || can('gestionarProductos'))).map(([v, n]) => ({ v, n }));
 }
 function duBuscar(){

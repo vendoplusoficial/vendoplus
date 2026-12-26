@@ -8,7 +8,7 @@
   2 puntitos (gris = falta, azul = listo). Activar sigue pidiendo Premium (portada). Los diseños siguen EN BLANCO: el cliente ve la tienda de siempre.
 - **Con la tienda activa, Inicio enseña el diseño elegido y "Cambiar"** (`duCambia`; "Cancelar" regresa).
 - **Tienda digital**: arriba de los pedidos, "Venta libre" (`.du-libre`) abre Nueva venta (diseño viejo); su "<" regresa a Tienda digital.
-- **Lupa** otra vez en Inicio (`duBuscar`, solo secciones). **Barra de 6: Inicio, Stripe, Tienda digital, Productos, Estadísticas, Perfil.**
+- **Lupa** otra vez en Inicio (`duBuscar`, solo secciones). **Barra de 6, en este orden (lo dio el usuario): Inicio, Tienda digital, Productos, Stripe, Estadísticas, Perfil** (`DU_ORDEN` va igual).
 - **Historial**: al cambiar de fechas las ventas entran juntas de IZQUIERDA A DERECHA (300 ms, sin espera; primero 20 y las demás al bajar).
 - **Periodo de ventas se quita jalándolo hacia abajo** (`duJala`).
 
