@@ -157,6 +157,8 @@ function duMide(){
   requestAnimationFrame(paso);
 }
 setTimeout(duMide, 1800);
+/* La letra del producto se baja desde antes: si cambia ya abierto, las letras brincan */
+setTimeout(() => { if(vpCasa() === 'inicio' && !document.body.classList.contains('dm-mode')) document.fonts.load('500 16px Schibsted').catch(() => {}); }, 1500);
 let duMideT = 0;      /* también al cambiar de sección: el ahorro de batería se prende con la app abierta */
 function duMideOtra(){ if(Date.now() - duMideT < 8000) return; duMideT = Date.now(); setTimeout(duMide, 700); }
 document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(duMide, 600); });
@@ -1212,22 +1214,35 @@ function duHoja(titulo, html, alta){
   const abajo = calma ? { opacity:0 } : { transform:`translateY(calc(100% + ${hondo ? 260 : 20}px))` }, bien = calma ? { opacity:1 } : { transform:'translateY(0)' };
   m.animate([{ backgroundColor:'rgba(0,0,0,0)' }, { backgroundColor:'rgba(0,0,0,.2)' }], { duration:240 }); c.animate([abajo, bien], { duration:340, easing:'cubic-bezier(.32,.72,0,1)' });
   /* Con el teclado abierto la hoja queda justo arriba de él */
-  let lleno = 0;
+  let lleno = 0, tq = 0;
+  /* iPhone: al abrir el teclado Safari empuja la página. La hoja NO la persigue (eso era lo que temblaba): se queda donde está y, ya que se calma, la página regresa a su lugar */
+  const quieto = () => { clearTimeout(tq); tq = setTimeout(() => { if(m.isConnected && !ya && window.pageYOffset !== yIni) window.scrollTo(0, yIni); }, 90); };
+  /* Lo de adentro cambia de lugar sin brincar: se mide antes y después, y se desliza la diferencia */
+  const suave = f => {
+    const l = m.querySelector('.du-hj-l'), x = l.firstElementChild, a = x.getBoundingClientRect().top; f(l); const d = a - x.getBoundingClientRect().top;
+    if(Math.abs(d) > 1 && !calma) x.animate([{ transform:`translateY(${d}px)` }, { transform:'none' }], { duration:300, easing:'cubic-bezier(.32,.72,0,1)' });
+  };
+  const sinTecla = () => setTimeout(() => { if(m.isConnected && !ya && !m.querySelector('.du-hj-v').contains(document.activeElement)) suave(l => { l.classList.remove('sitio'); l.scrollTop = 0; }); }, 40);      /* al quitar el teclado, regresa a donde empezó */
+  const mide = () => {
+    const b = m.querySelector('.du-hj-t'), a = b && b.getBoundingClientRect().top; sube(); if(!b || calma) return;
+    const d = a - b.getBoundingClientRect().top; if(Math.abs(d) > 40) b.animate([{ transform:`translateY(${d}px)` }, { transform:'none' }], { duration:240, easing:'cubic-bezier(.32,.72,0,1)' });
+  };
   const sube = () => {
     if(alta){
-      const vis = vv ? vv.height : innerHeight, arr = vv ? (hondo ? vv.pageTop : vv.offsetTop) : hondo ? window.pageYOffset : 0, l = m.querySelector('.du-hj-l'), a = document.activeElement; lleno = Math.max(lleno, vis); const tecla = lleno - vis > 90, tapa = tecla && hondo ? 100 : 0;
+      const vis = vv ? vv.height : innerHeight, arr = hondo ? yIni : vv ? vv.offsetTop : 0, l = m.querySelector('.du-hj-l'), a = document.activeElement; lleno = Math.max(lleno, vis); const tecla = lleno - vis > 90;
       c.style.top = `calc(env(safe-area-inset-top) + ${arr + 5}px)`; if(hondo) c.style.height = alto - arr - 5 + 'px';
-      c.firstElementChild.style.height = `calc(${vis - 5}px - env(safe-area-inset-top))`; m.classList.toggle('tecla', tecla); m.classList.toggle('flota', !!tapa);
-      if(l.contains(a) && a.tagName === 'INPUT'){ const r = a.closest('label').getBoundingClientRect(), q = l.getBoundingClientRect(); if(r.bottom > q.bottom - tapa - 10) l.scrollTop += r.bottom - q.bottom + tapa + 10; else if(r.top < q.top) l.scrollTop += r.top - q.top - 6; }
+      c.firstElementChild.style.height = `calc(${vis - 5}px - env(safe-area-inset-top))`; m.classList.toggle('tecla', tecla); if(tecla && l.classList.contains('sitio')) suave(() => l.classList.remove('sitio'));      /* ya con el teclado, solo se baja hasta donde hay algo */
+      if(l.contains(a) && a.tagName === 'INPUT'){ const r = a.closest('label').getBoundingClientRect(), q = l.getBoundingClientRect(); if(r.bottom > q.bottom - 10) l.scrollTop += r.bottom - q.bottom + 10; else if(r.top < q.top) l.scrollTop += r.top - q.top - 6; }
       return;
     }
     /* iPhone: la hoja es parte de la página, NO fija: si algo fijo toca la orilla (también al ir subiendo), Safari pinta de blanco la zona de la dirección */
     if(hondo){ c.style.bottom = alto - (vv ? vv.pageTop + vv.height : window.pageYOffset + innerHeight) + 12 + 'px'; return; }
     const t = vv ? innerHeight - vv.height - vv.offsetTop : 0; c.style.marginBottom = t > 90 ? t + 'px' : '';
-  }; sube(); if(vv){ vv.addEventListener('resize', sube); vv.addEventListener('scroll', sube); }
+  }; sube(); const alMover = alta && hondo ? quieto : sube, alCambiar = alta ? () => { mide(); if(hondo) quieto(); } : sube;
+  if(vv){ vv.addEventListener('resize', alCambiar); vv.addEventListener('scroll', alMover); } if(alta && hondo) window.addEventListener('scroll', quieto, { passive:true });
   let ya = false;
   m.cierra = () => {
-    if(ya) return; ya = true; document.documentElement.classList.remove('du-gris'); document.removeEventListener('keydown', esc); if(vv){ vv.removeEventListener('resize', sube); vv.removeEventListener('scroll', sube); } m.style.pointerEvents = 'none'; if(m.contains(document.activeElement)) document.activeElement.blur();
+    if(ya) return; ya = true; document.documentElement.classList.remove('du-gris'); document.removeEventListener('keydown', esc); if(vv){ vv.removeEventListener('resize', alCambiar); vv.removeEventListener('scroll', alMover); } window.removeEventListener('scroll', quieto); clearTimeout(tq); m.style.pointerEvents = 'none'; if(m.contains(document.activeElement)) document.activeElement.blur();
     m.animate([{ backgroundColor:'rgba(0,0,0,.2)' }, { backgroundColor:'rgba(0,0,0,0)' }], { duration:200, fill:'forwards' });
     if(alta && hondo && window.pageYOffset !== yIni) window.scrollTo(0, yIni);
     const fin = () => m.remove(); c.animate([bien, abajo], { duration:200, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards' }).onfinish = fin; setTimeout(fin, 320);
@@ -1239,13 +1254,27 @@ function duHoja(titulo, html, alta){
     const x = m.querySelector('header .x'), ok = m.querySelector('header .ok');
     x.onclick = () => m.cierra(); ok.onclick = () => { if(alta() !== false) m.cierra(); };
     m.toco = () => { if(sucia) return; sucia = true; x.textContent = 'Cancelar'; x.removeAttribute('aria-label'); ok.hidden = false; };
-    m.addEventListener('focusin', () => setTimeout(sube, 60));
+    m.addEventListener('focusin', () => setTimeout(sube, 60)); m.addEventListener('focusout', sinTecla);
+    /* Una casilla que quedaría debajo del teclado se acomoda ANTES de abrirlo: así Safari no tiene que mover nada */
+    let ty = 0; m.addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive:true });
+    m.addEventListener('touchend', e => {
+      const f = e.target.closest('.du-cp'), i = f && f.querySelector('input'); if(!i || i === document.activeElement || Math.abs(e.changedTouches[0].clientY - ty) > 8) return;
+      const l = m.querySelector('.du-hj-l'), tope = (m.classList.contains('tecla') ? (vv ? vv.height : innerHeight) : lleno * .46) - 12, de = f.getBoundingClientRect().bottom - tope; if(de <= 0) return;
+      e.preventDefault(); l.classList.add('sitio'); l.scrollTop += de; i.focus({ preventScroll:true });
+    });
   }
   const esc = e => { if(e.key === 'Escape' && !document.querySelector('.du-al')){ e.stopPropagation(); quita(); } }; document.addEventListener('keydown', esc);
   /* Se cierra tocando afuera o jalándola hacia abajo; lo de atrás no se mueve */
-  let y0 = null, dy = 0;
-  m.addEventListener('touchstart', e => { const l = e.target.closest('.du-hj-l'); y0 = l && (alta || l.scrollTop > 0) ? null : e.touches[0].clientY; dy = 0; }, { passive:true });
-  m.addEventListener('touchmove', e => { const l = e.target.closest('.du-hj-l'), d = y0 === null ? 0 : e.touches[0].clientY - y0; if(l && alta) return; if(l && l.scrollHeight > l.clientHeight && d <= 0) return; if(e.cancelable) e.preventDefault(); dy = Math.max(0, d); c.style.transform = dy ? `translateY(${dy}px)` : ''; }, { passive:false });
+  let y0 = null, dy = 0, yT = 0, tT = 0, fijo = null;
+  m.addEventListener('touchstart', e => { yT = e.touches[0].clientY; tT = e.timeStamp; fijo = null; const l = e.target.closest('.du-hj-l'); y0 = l && (alta || l.scrollTop > 0) ? null : e.touches[0].clientY; dy = 0; }, { passive:true });
+  m.addEventListener('touchmove', e => {
+    /* Con el teclado abierto, jalar hacia abajo lo quita (si se dejó presionado es para mover el cursor: no) */
+    if(alta && m.classList.contains('tecla')){
+      const b = e.touches[0].clientY - yT, a = document.activeElement; if(fijo === null && Math.abs(b) > 6) fijo = e.timeStamp - tT > 350;
+      if(b > 24 && fijo === false && a && m.contains(a) && getSelection().isCollapsed !== false) a.blur();
+      if(!e.target.closest('.du-hj-l') && e.cancelable) e.preventDefault(); return;
+    }
+    const l = e.target.closest('.du-hj-l'), d = y0 === null ? 0 : e.touches[0].clientY - y0; if(l && alta) return; if(l && l.scrollHeight > l.clientHeight && d <= 0) return; if(e.cancelable) e.preventDefault(); dy = Math.max(0, d); c.style.transform = dy ? `translateY(${dy}px)` : ''; }, { passive:false });
   m.addEventListener('touchend', () => { if(dy > 80 && !sucia) m.cierra(); else if(dy){ if(dy > 80) quita(); c.style.transform = ''; c.animate([{ transform:`translateY(${dy}px)` }, { transform:'translateY(0)' }], { duration:200, easing:'cubic-bezier(.32,.72,0,1)' }); } dy = 0; });
   m.addEventListener('click', e => { if(e.target === m) quita(); });
   return m;
@@ -1269,7 +1298,7 @@ const DU_RT_COLOR = [['Negro', ''], ['Gris', '#6A6A6A'], ['Rojo', '#C70A34'], ['
 const DU_RT_PARR = [['Párrafo', 'p'], ['Título', 'h3'], ['Subtítulo', 'h4']];
 /* Lista de vidrio que sale del botón tocado, siempre dentro de lo que deja ver el teclado, y sin quitar el cursor de donde va */
 function duLista(b, ops, elige, arriba){
-  const r = b.getBoundingClientRect(), vv = window.visualViewport, y0 = (vv ? vv.offsetTop : 0) + 14, vis = (vv ? vv.height : innerHeight) - 28 - (document.querySelector('.du-hj.flota') ? 100 : 0), n = Math.max(0, ops.findIndex(o => o.si)), alto = Math.min(ops.length * 46.4 + 14, vis * .82), m = document.createElement('div');
+  const r = b.getBoundingClientRect(), vv = window.visualViewport, y0 = (vv ? vv.offsetTop : 0) + 14, vis = (vv ? vv.height : innerHeight) - 28, n = Math.max(0, ops.findIndex(o => o.si)), alto = Math.min(ops.length * 46.4 + 14, vis * .82), m = document.createElement('div');
   const top = Math.max(y0, Math.min(arriba ? r.top - 10 - alto : r.top + r.height / 2 - (n + .5) * 46.4 - 7, y0 + vis - alto)), ancho = Math.min(255, innerWidth - 28);
   m.className = 'du-menu du-vid'; m.innerHTML = `<div role="menu" style="top:${top}px;left:${Math.max(14, Math.min(arriba ? r.left - 8 : r.right - ancho, innerWidth - ancho - 14))}px;width:${ancho}px;max-height:${alto}px">${ops.map(o => `<button type="button" role="menuitemradio" aria-checked="${!!o.si}"><i>${o.si ? DU_PIC.si : ''}</i>${o.ic || ''}<span>${o.n}</span></button>`).join('')}</div>`;
   m.addEventListener('mousedown', e => e.preventDefault());
@@ -1305,7 +1334,11 @@ function duPfDescribe(){
   t.oninput = () => m.toco();
   /* Tocar lo blanco de abajo también pone el cursor */
   m.querySelector('.du-hj-l').addEventListener('click', e => { if(e.target === e.currentTarget) t.focus({ preventScroll:true }); });
-  t.focus({ preventScroll:true }); const s = getSelection(); s.selectAllChildren(t); s.collapseToEnd(); pinta();
+  const pon = x => { t.focus({ preventScroll:true }); const s = getSelection(); s.selectAllChildren(t); s.collapseToEnd(); if(x){ document.execCommand('insertText', false, x); m.toco(); } pinta(); };
+  if(!document.documentElement.classList.contains('du-hondo') || duCalma()) return pon();
+  /* iPhone: si se enfoca mientras la hoja viene subiendo, Safari mueve la página buscándola (temblaba). El teclado se abre con una casilla invisible que ya está en su lugar y luego pasa a la descripción */
+  const f = document.createElement('input'); f.className = 'du-foco'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.style.top = window.pageYOffset + 110 + 'px'; m.appendChild(f); f.focus({ preventScroll:true });
+  setTimeout(() => { if(m.isConnected && document.activeElement === f) pon(f.value); f.remove(); }, 380);
 }
 /* ---------- Precio (captura de Shopify; sin "Medida base", la quitó el usuario) ---------- */
 function duPfPrecio(){
