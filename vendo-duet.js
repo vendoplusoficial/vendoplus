@@ -1191,7 +1191,7 @@ function duPfSale(luego){
     if(!duCalma()){ sh.querySelector('.du-pf-viejo').remove(); duPfBaja(sh, sy, y); }
   }
   antes.apply(this, arguments);
-  if(y !== null){ duPf = null; document.querySelectorAll('.du-hj').forEach(h => h.remove()); window.scrollTo(0, y); }
+  if(y !== null){ duPf = null; document.querySelectorAll('.du-hj').forEach(h => h.remove()); document.documentElement.classList.remove('du-gris'); window.scrollTo(0, y); }
 }; }
 /* La barra de abajo se queda a la vista: si se toca, primero pregunta por lo que falta guardar */
 document.getElementById('vpCelNav').addEventListener('click', e => {
@@ -1208,16 +1208,17 @@ function duHoja(titulo, html, alta){
   const hondo = document.documentElement.classList.contains('du-hondo'), alto = Math.max(document.documentElement.scrollHeight, window.pageYOffset + innerHeight + 240);
   if(hondo) m.style.height = alto + 'px';
   document.body.appendChild(m);
-  const c = m.firstElementChild, abajo = calma ? { opacity:0 } : { transform:`translateY(calc(100% + ${hondo ? 260 : 20}px))` }, bien = calma ? { opacity:1 } : { transform:'translateY(0)' };
+  const c = m.firstElementChild; if(alta){ const g = document.createElement('i'); g.className = 'du-hj-s'; m.insertBefore(g, c); document.documentElement.classList.add('du-gris'); }
+  const abajo = calma ? { opacity:0 } : { transform:`translateY(calc(100% + ${hondo ? 260 : 20}px))` }, bien = calma ? { opacity:1 } : { transform:'translateY(0)' };
   m.animate([{ backgroundColor:'rgba(0,0,0,0)' }, { backgroundColor:'rgba(0,0,0,.2)' }], { duration:240 }); c.animate([abajo, bien], { duration:340, easing:'cubic-bezier(.32,.72,0,1)' });
   /* Con el teclado abierto la hoja queda justo arriba de él */
   let lleno = 0;
   const sube = () => {
     if(alta){
-      const vis = vv ? vv.height : innerHeight, arr = vv ? (hondo ? vv.pageTop : vv.offsetTop) : hondo ? window.pageYOffset : 0, l = m.querySelector('.du-hj-l'), a = document.activeElement; lleno = Math.max(lleno, vis);
-      c.style.top = `calc(env(safe-area-inset-top) + ${arr + 12}px)`; if(hondo) c.style.height = alto - arr - 12 + 'px';
-      c.firstElementChild.style.height = `calc(${vis - 12}px - env(safe-area-inset-top))`; m.classList.toggle('tecla', lleno - vis > 90);
-      if(l.contains(a) && a.tagName === 'INPUT'){ const r = a.closest('label').getBoundingClientRect(), q = l.getBoundingClientRect(); if(r.bottom > q.bottom - 10) l.scrollTop += r.bottom - q.bottom + 10; else if(r.top < q.top) l.scrollTop += r.top - q.top - 6; }
+      const vis = vv ? vv.height : innerHeight, arr = vv ? (hondo ? vv.pageTop : vv.offsetTop) : hondo ? window.pageYOffset : 0, l = m.querySelector('.du-hj-l'), a = document.activeElement; lleno = Math.max(lleno, vis); const tecla = lleno - vis > 90, tapa = tecla && hondo ? 100 : 0;
+      c.style.top = `calc(env(safe-area-inset-top) + ${arr + 5}px)`; if(hondo) c.style.height = alto - arr - 5 + 'px';
+      c.firstElementChild.style.height = `calc(${vis - 5}px - env(safe-area-inset-top))`; m.classList.toggle('tecla', tecla); m.classList.toggle('flota', !!tapa);
+      if(l.contains(a) && a.tagName === 'INPUT'){ const r = a.closest('label').getBoundingClientRect(), q = l.getBoundingClientRect(); if(r.bottom > q.bottom - tapa - 10) l.scrollTop += r.bottom - q.bottom + tapa + 10; else if(r.top < q.top) l.scrollTop += r.top - q.top - 6; }
       return;
     }
     /* iPhone: la hoja es parte de la página, NO fija: si algo fijo toca la orilla (también al ir subiendo), Safari pinta de blanco la zona de la dirección */
@@ -1226,7 +1227,7 @@ function duHoja(titulo, html, alta){
   }; sube(); if(vv){ vv.addEventListener('resize', sube); vv.addEventListener('scroll', sube); }
   let ya = false;
   m.cierra = () => {
-    if(ya) return; ya = true; document.removeEventListener('keydown', esc); if(vv){ vv.removeEventListener('resize', sube); vv.removeEventListener('scroll', sube); } m.style.pointerEvents = 'none'; if(m.contains(document.activeElement)) document.activeElement.blur();
+    if(ya) return; ya = true; document.documentElement.classList.remove('du-gris'); document.removeEventListener('keydown', esc); if(vv){ vv.removeEventListener('resize', sube); vv.removeEventListener('scroll', sube); } m.style.pointerEvents = 'none'; if(m.contains(document.activeElement)) document.activeElement.blur();
     m.animate([{ backgroundColor:'rgba(0,0,0,.2)' }, { backgroundColor:'rgba(0,0,0,0)' }], { duration:200, fill:'forwards' });
     if(alta && hondo && window.pageYOffset !== yIni) window.scrollTo(0, yIni);
     const fin = () => m.remove(); c.animate([bien, abajo], { duration:200, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards' }).onfinish = fin; setTimeout(fin, 320);
@@ -1268,12 +1269,12 @@ const DU_RT_COLOR = [['Negro', ''], ['Gris', '#6A6A6A'], ['Rojo', '#C70A34'], ['
 const DU_RT_PARR = [['Párrafo', 'p'], ['Título', 'h3'], ['Subtítulo', 'h4']];
 /* Lista de vidrio que sale del botón tocado, siempre dentro de lo que deja ver el teclado, y sin quitar el cursor de donde va */
 function duLista(b, ops, elige, arriba){
-  const r = b.getBoundingClientRect(), vv = window.visualViewport, y0 = (vv ? vv.offsetTop : 0) + 14, vis = (vv ? vv.height : innerHeight) - 28, n = Math.max(0, ops.findIndex(o => o.si)), alto = Math.min(ops.length * 47.4 + 14, vis * .82), m = document.createElement('div');
-  const top = Math.max(y0, Math.min(arriba ? r.top - 10 - alto : r.top + r.height / 2 - (n + .5) * 47.4 - 7, y0 + vis - alto)), ancho = Math.min(255, innerWidth - 28);
+  const r = b.getBoundingClientRect(), vv = window.visualViewport, y0 = (vv ? vv.offsetTop : 0) + 14, vis = (vv ? vv.height : innerHeight) - 28 - (document.querySelector('.du-hj.flota') ? 100 : 0), n = Math.max(0, ops.findIndex(o => o.si)), alto = Math.min(ops.length * 46.4 + 14, vis * .82), m = document.createElement('div');
+  const top = Math.max(y0, Math.min(arriba ? r.top - 10 - alto : r.top + r.height / 2 - (n + .5) * 46.4 - 7, y0 + vis - alto)), ancho = Math.min(255, innerWidth - 28);
   m.className = 'du-menu du-vid'; m.innerHTML = `<div role="menu" style="top:${top}px;left:${Math.max(14, Math.min(arriba ? r.left - 8 : r.right - ancho, innerWidth - ancho - 14))}px;width:${ancho}px;max-height:${alto}px">${ops.map(o => `<button type="button" role="menuitemradio" aria-checked="${!!o.si}"><i>${o.si ? DU_PIC.si : ''}</i>${o.ic || ''}<span>${o.n}</span></button>`).join('')}</div>`;
   m.addEventListener('mousedown', e => e.preventDefault());
   m.querySelectorAll('button').forEach((x, i) => x.onclick = () => elige(ops[i], i));
-  duMenuSale(m, r); m.firstElementChild.scrollTop = Math.max(0, (n + .5) * 47.4 - alto / 2);
+  duMenuSale(m, r); m.firstElementChild.scrollTop = Math.max(0, (n + .5) * 46.4 - alto / 2);
 }
 function duPfDescribe(){
   const o = duPfE('pfDesc'), MAX = 500; let rango = null;
@@ -1313,10 +1314,10 @@ function duPfPrecio(){
   const marca = (n, k, si, mas) => `<label class="du-ck"><input type="checkbox" data-k="${k}"${si ? ' checked' : ''}><i>${duTr('<path d="m6.500 12.500 3.700 3.700 7.300-8"/>')}</i><span>${n}</span>${mas || ''}</label>`;
   let u = x.uprice && VP_MEDIDAS[x.uprice.unit] ? x.uprice.unit : 'g';
   const impuesto = taxRateDe({ tax:x.tax }) > 0;
-  const m = duHoja('Precio', `<div class="du-hj-l">${tam ? tam.map((f, i) => caja(escapeHtml(f.querySelector('.pf-size-label').value || 'Tamaño'), 't' + i, f.querySelector('.pf-size-price').value)).join('')
+  const m = duHoja('Precio', `<div class="du-hj-l"><div class="du-hj-m">${tam ? tam.map((f, i) => caja(escapeHtml(f.querySelector('.pf-size-label').value || 'Tamaño'), 't' + i, f.querySelector('.pf-size-price').value)).join('')
       : caja('Precio', 'precio', duPfE('pfPrice').value) + caja('Precio de comparación', 'antes', x.compareAt, 'Tiene que ser mayor que el precio para que salga tachado') + (costo ? caja('Costo por artículo', 'costo', duPfE('pfCost').value, 'Los clientes no verán esto') : '')}
     <div class="du-cks">${marca('Cobrar impuesto sobre las ventas', 'iva', impuesto)}<p class="du-cn" data-n="iva">El IVA (${iva}%) ya va incluido en tu precio</p>${tam ? '' : marca('Mostrar precio unitario', 'uni', !!x.uprice, '<em>--</em>')}</div>
-    ${tam ? '' : `<div class="du-cu"><label class="du-cp"><span>Medida total del producto</span><div><input type="number" inputmode="decimal" min="0" step="any" data-k="medida" placeholder="0" value="${x.uprice ? escapeHtml(String(x.uprice.qty)) : ''}"></div></label><button type="button" aria-label="Unidad de medida"><b>${u}</b>${DU_RT.sube}</button></div>`}</div>`, () => {
+    ${tam ? '' : `<div class="du-cu"><label class="du-cp"><span>Medida total del producto</span><div><input type="number" inputmode="decimal" min="0" step="any" data-k="medida" placeholder="0" value="${x.uprice ? escapeHtml(String(x.uprice.qty)) : ''}"></div></label><button type="button" aria-label="Unidad de medida"><b>${u}</b>${DU_RT.sube}</button></div>`}</div></div>`, () => {
     const n = k => I(k).value === '' ? '' : Math.max(0, Number(I(k).value) || 0);
     if(tam) tam.forEach((f, i) => { f.querySelector('.pf-size-price').value = n('t' + i); });
     else {
