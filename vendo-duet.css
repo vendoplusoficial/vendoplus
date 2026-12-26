@@ -41,8 +41,11 @@
   html.du-app .topbar .vp-topname, html.du-app .topbar .vp-back + .vp-topname{ font:700 29px/1.2 Figtree, system-ui, sans-serif; letter-spacing:-.025em; color:#0B0B0C; }
   html.du-app .topbar .vp-topname{ display:flex; align-items:center; min-height:46px; }
   /* Las de la barra de abajo son principales: sin "<" (26 dic 2026, lo pidió el usuario) */
-  html.du-app body:is([data-section="history"], [data-section="stripefin"], [data-section="menu"], [data-section="portada"], [data-section="products"], [data-section="stats"], [data-section="account"], [data-section="mas"], [data-section="sucursales"]) .topbar .vp-back{ display:none !important; }
+  html.du-app body:is([data-section="history"], [data-section="stripefin"], [data-section="menu"], [data-section="portada"], [data-section="products"], [data-section="stats"], [data-section="mas"], [data-section="sucursales"]) .topbar .vp-back{ display:none !important; }
   html.du-app .app > .topbar{ isolation:isolate; overflow-x:clip; }
+  /* Cuenta, como la de Shop: "<" en círculo blanco y el nombre en medio */
+  html.du-app body[data-section="account"] .topbar .vp-topname{ position:absolute; left:50%; transform:translateX(-50%); font-size:20px; font-weight:600; letter-spacing:-.015em; }
+  html.du-app body[data-section="account"] .topbar .vp-back{ display:grid !important; place-items:center; border-radius:50% !important; }
   /* Stripe con cuenta enlazada: es una sección más (duStripe) */
   #stfPage.du-stf{ position:static; display:block; opacity:1; transform:none; transition:none; background:none; }
   .du-stf > .stf-top{ display:none; }
@@ -247,3 +250,36 @@ html.duet-cel :is(.modal-overlay, .modal-sheet, .vz-fs, .stf-page, .stpf, .cmf, 
 html.duet-cel .modal-overlay:has(.vp-pf) .modal-sheet.vp-pf{ animation:none !important; transform:translateY(0); }      /* translateY(0) y no none: si no, Safari pinta su barra con el botón de guardar */
 html.duet-cel :is(.pmf > *, .modal-sheet:not(.modal-card):not(.vp-media) > *, .modal-sheet.vp-ia-paso > *){ animation:none !important; }
 html.duet-cel .modal-sheet:has(.vp-pr) :is([class^="vp-pr-"], [class*=" vp-pr-"], .vp-pl-h1, .vp-pl-lead, .vp-pl-col, .vp-prf-card){ animation:none !important; }
+
+/* ---------- Cuenta (video del usuario de la app Shop, 26 dic 2026) ---------- */
+@media (max-width:699px){
+  .du-cta{ zoom:calc(1 / var(--z, 1)); font-family:Figtree, system-ui, sans-serif; color:#0B0B0C; }
+  .du-cta button{ font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; text-align:left; -webkit-tap-highlight-color:transparent; touch-action:manipulation; -webkit-user-select:none; user-select:none; transition:transform .14s ease-out; }
+  .du-cta button:active{ transform:scale(.98); }
+  .du-cta-yo{ padding:6px 14px 0; text-align:center; }
+  .du-cta-foto{ display:block; width:68px; height:68px; margin:0 auto 14px; border-radius:50%; overflow:hidden; background:linear-gradient(145deg, #C6B7FD, #9C88EE); } .du-cta-foto :is(img, svg){ display:block; width:100%; height:100%; object-fit:cover; }
+  .du-cta h2{ margin:0; font-size:21px; font-weight:600; letter-spacing:-.02em; line-height:1.2; overflow-wrap:anywhere; }
+  .du-cta-yo p{ margin:6px 0 0; font-size:15.5px; line-height:1.38; color:var(--du-g); overflow-wrap:anywhere; }
+  .du-cta .du-cta-btn{ display:block; width:100%; min-height:52px; margin-top:18px; border-radius:999px; background:#5433EB; color:#fff; font-size:16.5px; font-weight:600; text-align:center; }
+  .du-cta-dos{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:32px; }
+  .du-cta-dos button, .du-cta .du-cta-ped, .du-cta-lista{ background:#fff; border-radius:22px; box-shadow:0 4px 20px rgba(20,16,40,.05); }
+  .du-cta-dos button{ padding:16px 16px 15px; font-size:15.5px; font-weight:600; } .du-cta-dos i{ display:grid; place-items:center; width:48px; height:48px; margin-bottom:12px; border-radius:50%; background:#ECEDF1; } .du-cta-dos svg{ width:25px; height:25px; }
+  .du-cta h3{ margin:32px 0 10px; font-size:20px; font-weight:600; letter-spacing:-.02em; }
+  .du-cta .du-cta-ped{ display:flex; align-items:center; gap:16px; width:100%; padding:18px 16px; } .du-cta-ped img{ flex:none; width:64px; height:auto; }
+  .du-cta-ped b{ display:block; font-size:16.5px; font-weight:600; letter-spacing:-.01em; } .du-cta-ped small{ display:block; margin-top:3px; font-size:15px; line-height:1.38; color:var(--du-g); }
+  .du-cta-lista{ margin-top:32px; padding:0 16px; }
+  .du-cta-lista button{ display:flex; align-items:center; gap:14px; width:100%; min-height:55px; font-size:16px; font-weight:500; } .du-cta-lista button + button{ box-shadow:0 -1px 0 #EFEFF1; }
+  .du-cta-lista svg{ flex:none; width:21px; height:21px; } .du-cta-lista span{ flex:1; } .du-cta-lista svg:last-child{ width:17px; height:17px; stroke-width:2.6; }
+  .du-cta-pie{ display:flex; justify-content:center; flex-wrap:wrap; gap:0 22px; margin:18px 0 0; } .du-cta-pie a{ padding:12px 0; font-size:14.5px; color:var(--du-g); text-underline-offset:3px; }
+}
+/* La entrada y la salida de Cuenta (duEmpuja) */
+html.du-vt #vpCelNav{ view-transition-name:du-barra; }
+html.du-vt::view-transition{ pointer-events:none; }
+html.du-vt::view-transition-group(root){ background:#000; }
+html.du-vt::view-transition-group(du-barra){ animation:none; } html.du-vt::view-transition-old(du-barra){ display:none; } html.du-vt::view-transition-new(du-barra){ animation:none; }
+html.du-vt::view-transition-image-pair(root){ isolation:auto; }
+html.du-vt:is(.du-entra, .du-sale)::view-transition-old(root), html.du-vt:is(.du-entra, .du-sale)::view-transition-new(root){ mix-blend-mode:normal; animation-duration:.5s; animation-timing-function:cubic-bezier(.32,.72,0,1); animation-fill-mode:both; }
+html.du-vt.du-entra::view-transition-old(root){ animation-name:duVtAtras; } html.du-vt.du-entra::view-transition-new(root){ animation-name:duVtEntra; border-radius:34px 0 0 0; }
+html.du-vt.du-sale::view-transition-old(root){ z-index:1; animation-name:duVtSale; border-radius:34px 0 0 0; } html.du-vt.du-sale::view-transition-new(root){ animation-name:duVtFrente; }
+@keyframes duVtEntra{ from{ transform:translateX(100%); } } @keyframes duVtSale{ to{ transform:translateX(100%); } }
+@keyframes duVtAtras{ to{ transform:translateX(-30%); opacity:.86; } } @keyframes duVtFrente{ from{ transform:translateX(-30%); opacity:.86; } }

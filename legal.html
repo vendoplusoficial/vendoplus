@@ -3,51 +3,51 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#5433EB">
+<meta name="theme-color" content="#F7F7F7">
 <title>Shop UI · Términos y Condiciones y Aviso de Privacidad</title>
 <link rel="icon" href="favicon.ico">
 <style>
 @font-face{ font-family:'Figtree'; src:url('duet/fonts/figtree.woff2') format('woff2'); font-weight:300 900; font-display:swap; }
 @font-face{ font-family:'Marca'; src:url('duet/fonts/inter-marca-800.woff2') format('woff2'); font-weight:800; font-display:swap; }
-/* La página se desliza como documento normal y nada fijo toca la orilla de abajo (iPhone: se ve detrás de la dirección) */
-html{ background:#fff; -webkit-text-size-adjust:100%; -webkit-tap-highlight-color:transparent; }
+/* Como los términos de Shop (video del usuario): claro, X flotante, barra blanca con SHOP UI en morado que se queda arriba al bajar.
+   Nada fijo toca la orilla de abajo (iPhone: la página se ve detrás de la dirección); el difuminado de abajo solo va dentro de la app (html.hoja). */
+html{ background:#F7F7F7; -webkit-text-size-adjust:100%; -webkit-tap-highlight-color:transparent; }
 body{ margin:0; }
-.vlg{ --mo:#5433EB; --aire:max(20px, calc((100vw - 760px) / 2)); color:#1B1B1F; font-family:'Figtree', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif; }
-.vlg button{ font:inherit; cursor:pointer; touch-action:manipulation; -webkit-user-select:none; user-select:none; }
-.vlg-top{ position:sticky; top:0; z-index:2; display:flex; align-items:center; justify-content:space-between; padding:calc(env(safe-area-inset-top) + 10px) var(--aire) 10px; background:var(--mo); color:#fff; }
-.vlg-marca{ font-family:-apple-system, BlinkMacSystemFont, 'Marca', sans-serif; font-size:24px; font-weight:800; letter-spacing:-.02em; }
-.vlg-x{ width:44px; height:44px; padding:0; border:0; border-radius:50%; background:rgba(255,255,255,.18); color:#fff; display:grid; place-items:center; }
-.vlg-x svg{ width:21px; height:21px; }
-/* al bajar se queda la curva morada (28px) debajo de SHOP UI: --pega lo mide vendo-legal.js */
-.vlg-cab{ position:sticky; top:var(--pega, -999px); z-index:1; padding:22px 0 30px; background:var(--mo); color:#fff; border-radius:0 0 32px 32px; }
-.vlg-tit{ padding:0 var(--aire); }
-.vlg-tit h1{ margin:0; font-size:36px; line-height:1.08; font-weight:800; letter-spacing:-.025em; }
-.vlg-fecha{ margin:10px 0 0; font-size:15px; color:rgba(255,255,255,.82); }
-.vlg-docs{ display:flex; gap:4px; margin:22px var(--aire) 0; padding:4px; border-radius:999px; background:rgba(255,255,255,.16); }
-.vlg-docs button{ flex:1; min-height:44px; padding:0 8px; border:0; border-radius:999px; background:none; color:#fff; font-size:14.5px; font-weight:600; }
-.vlg-docs button.on{ background:#fff; color:var(--mo); }
-.vlg-paises{ position:relative; display:flex; gap:8px; margin-top:14px; padding:0 var(--aire); overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; }
-.vlg-paises::-webkit-scrollbar{ display:none; }
-.vlg-paises button{ flex:none; min-height:40px; padding:0 15px; border:0; border-radius:999px; background:rgba(255,255,255,.16); color:#fff; font-size:14.5px; white-space:nowrap; }
-.vlg-paises button.on{ background:#fff; color:var(--mo); font-weight:700; }
-.vlg-main{ padding:28px var(--aire) calc(env(safe-area-inset-bottom) + 90px); font-size:16.5px; line-height:1.62; overflow-wrap:anywhere; }
+.vlg{ --mo:#5433EB; --aire:max(16px, calc((100vw - 720px) / 2)); color:#0B0B0C; font-family:'Figtree', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif; }
+.vlg button, .vlg select{ font:inherit; cursor:pointer; touch-action:manipulation; -webkit-user-select:none; user-select:none; }
+.vlg button{ transition:transform .14s ease-out; } .vlg button:active{ transform:scale(.96); }
+.vlg-top{ position:sticky; top:0; z-index:2; padding:calc(env(safe-area-inset-top) + 10px) var(--aire) 22px; background:linear-gradient(#F7F7F7 72%, rgba(247,247,247,0)); }
+.vlg-a{ display:grid; grid-template-columns:46px 1fr 46px; align-items:center; }
+.vlg-x{ width:46px; height:46px; padding:0; border:0; border-radius:50%; background:#fff; color:#0B0B0C; display:grid; place-items:center; box-shadow:0 4px 18px rgba(20,16,40,.10); }
+.vlg-x svg{ width:23px; height:23px; }
+.vlg-pais{ position:relative; justify-self:center; display:flex; align-items:center; gap:4px; min-height:44px; padding:0 10px; font-size:17px; font-weight:700; letter-spacing:-.01em; }
+.vlg-pais svg{ width:15px; height:15px; }
+.vlg-pais select{ position:absolute; inset:0; width:100%; opacity:0; font-size:16px; }
+.vlg-b{ display:flex; align-items:center; justify-content:space-between; margin-top:12px; padding:4px 4px 4px 18px; border-radius:999px; background:#fff; box-shadow:0 4px 20px rgba(20,16,40,.08); }
+.vlg-marca{ font-family:-apple-system, BlinkMacSystemFont, 'Marca', sans-serif; font-size:23px; font-weight:800; letter-spacing:-.02em; color:var(--mo); }
+.vlg-otro{ min-height:44px; padding:0 20px; border:0; border-radius:999px; background:var(--mo); color:#fff; font-size:15.5px !important; font-weight:600 !important; }
+.vlg-tit{ padding:8px var(--aire) 0; }
+.vlg-tit h1{ margin:0; font-size:29px; line-height:1.12; font-weight:700; letter-spacing:-.025em; }
+.vlg-fecha{ margin:16px 0 0; font-size:15.5px; }
+.vlg-main{ padding:34px var(--aire) calc(env(safe-area-inset-bottom) + 90px); font-size:16.5px; line-height:1.5; overflow-wrap:anywhere; }
 .vlg-main p{ margin:0 0 14px; }
-.vlg-main section{ margin-top:32px; }
-.vlg-main h2{ margin:0 0 8px; font-size:20px; line-height:1.25; font-weight:700; letter-spacing:-.01em; color:var(--mo); }
+.vlg-main section{ margin-top:34px; }
+.vlg-main h2{ margin:0 0 12px; font-size:22px; line-height:1.2; font-weight:500; letter-spacing:-.02em; }
 .vlg-main ul{ margin:0 0 14px; padding-left:20px; }
 .vlg-main li{ margin:0 0 9px; }
-.vlg-main li::marker{ color:var(--mo); }
 .vlg-main a{ color:var(--mo); font-weight:600; text-underline-offset:3px; }
-.vlg button:focus-visible, .vlg a:focus-visible{ outline:3px solid #B9ABFF; outline-offset:2px; }
+.vlg button:focus-visible, .vlg a:focus-visible, .vlg-pais:focus-within{ outline:3px solid #B9ABFF; outline-offset:2px; border-radius:999px; }
+html.hoja body::after{ content:''; position:fixed; left:0; right:0; bottom:0; height:64px; background:linear-gradient(rgba(247,247,247,0), #F7F7F7); pointer-events:none; }
 </style>
 </head>
 <body>
 <noscript>Activa JavaScript para ver los Términos y Condiciones. Dudas: soporte.vendoplus@gmail.com</noscript>
-<script src="vendo-legal.js?v=5"></script>
+<script src="vendo-legal.js?v=6"></script>
 <script>
   /* Página propia (se abre en otra pestaña desde el registro): ?pais=MX&doc=t|p */
   (function(){
     var q = new URLSearchParams(location.search);
+    if(q.get('hoja') && parent !== window) document.documentElement.classList.add('hoja');
     vpLegalAbrir(q.get('doc'), (q.get('pais') || 'MX').toUpperCase());
   })();
 </script>

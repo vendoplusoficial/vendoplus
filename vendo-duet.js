@@ -68,7 +68,7 @@ function renderInicio(){
   const g = duGuardado(), ind = (k, n) => `<button type="button" aria-pressed="${du.ind === k}" onclick="duIndice('${k}')">${n}</button>`;
   return `<section class="du">
     <header class="du-arriba">
-      <div class="du-top"><button type="button" class="du-yo" onclick="goTo('account')" aria-label="Tu perfil">${DU_IC.persona}</button>
+      <div class="du-top"><button type="button" class="du-yo" onclick="duCuenta()" aria-label="Tu cuenta">${DU_IC.persona}</button>
         <button type="button" class="du-buscar" onclick="duBuscar()">${DU_IC.lupa}<span>Buscar</span></button>
         <button type="button" class="du-camp" id="duCamp" onclick="duCampana(event)" aria-label="Notificaciones">${DU_IC.campana}${window.vpNotifHay && vpNotifHay() ? '<i></i>' : ''}</button></div>
       <nav class="du-ind" aria-label="Índice">${ind('para', 'Para ti')}${ind('guardado', 'Guardado')}</nav>
@@ -79,13 +79,14 @@ function renderInicio(){
 EXTRA_VIEWS.inicio = renderInicio;
 function duIndice(k){
   if(k === du.ind) return duPagina(0);
-  du.ind = k; du.pag = 0; render(); duPagina(0, true); document.querySelector('.du')._pinta();
+  du.ind = k; du.pag = 0; du.mueve = false; render(); duPagina(0, true); document.querySelector('.du')._pinta();
 }
 const duPags = l => [...l.querySelectorAll('.du-pag')], duTope = (l, p) => p.offsetTop - parseFloat(getComputedStyle(l).scrollPaddingTop);
 function duPagina(n, yaMismo){
   du.va = null;
   const l = document.querySelector('.du-lista'), p = duPags(l); if(!p.length) return;
-  du.pag = du.meta = Math.max(0, Math.min(n, p.length - 1));
+  du.pag = du.fija = Math.max(0, Math.min(n, p.length - 1));
+  du.meta = yaMismo ? null : du.pag;
   l.scrollTo({ top:duTope(l, p[du.pag]), behavior:yaMismo || duCalma() ? 'instant' : 'smooth' });
 }
 /* Lo único con JavaScript: cuál va, el desvanecido de la que se va (solo opacity) y que CUALQUIER jaloncito (14px) pase a la de al lado, una a la vez */
@@ -98,23 +99,42 @@ function duDesliza(caja){
     du.pag = n;
   };
   caja._pinta = pinta;
-  let quieto = 0;                                   /* du.va = a cuál debe llegar lo que se acaba de soltar */
-  const para = () => { du.meta = null; const v = du.va; du.va = null; if(!g && v != null && v !== du.pag) duPagina(v); };
-  l.addEventListener('scroll', () => { if(!pide) pide = requestAnimationFrame(pinta); clearTimeout(quieto); quieto = setTimeout(para, 140); }, { passive:true });
-  l.addEventListener('touchstart', e => { g = e.touches.length > 1 ? null : { y:e.touches[0].clientY, u:e.touches[0].clientY, t:e.timeStamp, v:0, n:du.meta != null ? du.meta : du.pag }; du.va = null; }, { passive:true });
+  /* du.va = { y, baja, a }: dónde se soltó, hacia dónde y a cuál va. Solo se corrige si al detenerse quedó AL REVÉS de como se jaló;
+     si avanzó hacia ese lado NO se toca (corregir de más era lo que "de la nada" regresaba o mandaba a otra sección). */
+  let quieto = 0; du.mueve = false; du.meta = du.va = null;
+  const espera = ms => { clearTimeout(quieto); quieto = setTimeout(para, ms); };
+  const para = () => {
+    if(!l.isConnected || g) return;
+    du.mueve = false; du.meta = null; pinta();
+    const v = du.va; du.va = null;
+    if(v && (v.baja ? l.scrollTop < v.y - 4 : l.scrollTop > v.y + 4)) return duPagina(v.a);
+    du.fija = du.pag;
+    if(du.debe){ du.debe = false; render(); }        /* lo que se quiso redibujar mientras se movía */
+  };
+  let alto = l.clientHeight;
+  l.addEventListener('scroll', () => { if(l.clientHeight !== alto && !g && !du.mueve) return; du.mueve = true; if(!pide) pide = requestAnimationFrame(pinta); espera(160); }, { passive:true });
+  l.addEventListener('touchstart', e => { g = e.touches.length > 1 ? null : { y:e.touches[0].clientY, u:e.touches[0].clientY, t:e.timeStamp, v:0, quieta:!du.mueve, n:du.pag, meta:du.meta }; du.va = null; }, { passive:true });
   l.addEventListener('touchmove', e => { if(!g) return; const y = e.touches[0].clientY, dt = e.timeStamp - g.t; if(dt > 0){ g.v = (y - g.u) / dt; g.u = y; g.t = e.timeStamp; } }, { passive:true });
+  l.addEventListener('touchcancel', () => { g = null; espera(160); }, { passive:true });
   l.addEventListener('touchend', e => {
-    const a = g; g = null; if(!a) return;
-    const p = duPags(l), d = a.u - a.y, m = Math.max(0, Math.min(p.length - 1, a.n + (d < 0 ? 1 : -1)));
-    if(Math.abs(d) < 14 || !p.length || p[a.n].querySelector('.du-libre')) return;
-    if(m === a.n) return;
+    const a = g; g = null; if(du.mueve) espera(160);
+    if(!a) return;
+    const p = duPags(l), d = a.u - a.y, v = e.timeStamp - a.t > 60 ? 0 : a.v, baja = d < 0;
+    if(Math.abs(d) < 14 || !p.length || p[a.n].querySelector('.du-libre') || (Math.abs(v) > .1 && v < 0 !== baja)) return;
+    /* A cuál va: quieta = la de al lado; si ya iba a una, la que sigue de esa; si venía con vuelo, la primera que queda hacia donde se jaló */
+    let m = a.quieta ? a.n + (baja ? 1 : -1) : a.meta != null ? a.meta + (baja ? 1 : -1) : -1;
+    if(m < 0 && !a.quieta){ const y = l.scrollTop, t = p.map(x => duTope(l, x)); m = baja ? t.findIndex(x => x > y + 2) : t.filter(x => x < y - 2).length - 1; if(m < 0) m = baja ? p.length - 1 : 0; }
+    m = Math.max(0, Math.min(p.length - 1, m));
+    if(a.quieta && m === a.n) return;
     /* iPhone, jalón con vuelo: el celular llega solo y es lo más fluido; si no alcanza, se le lleva */
-    const v = e.timeStamp - a.t > 60 ? 0 : a.v;
-    if(!/iP(hone|od|ad)/.test(navigator.userAgent) || Math.abs(d + v * 420) < l.clientHeight * .5) duPagina(m); else { clearTimeout(quieto); quieto = setTimeout(para, 160); }
-    du.va = m;
+    const y = l.scrollTop;
+    if(a.meta != null || !/iP(hone|od|ad)/.test(navigator.userAgent) || Math.abs(d + v * 420) < l.clientHeight * .5) duPagina(m); else espera(180);
+    du.va = { y, baja, a:m };
   }, { passive:true });
+  /* Si cambia el alto (la dirección de Safari se encoge), se queda en la misma sección */
+  if(window.ResizeObserver) new ResizeObserver(() => { alto = l.clientHeight; const x = duPags(l)[du.fija]; if(l.isConnected && !g && !du.mueve && x && !x.querySelector('.du-libre')) duPagina(du.fija, true); }).observe(l);
   caja.querySelector('.du-arriba').addEventListener('touchmove', e => e.preventDefault(), { passive:false });
-  if(du.pag) duPagina(du.pag, true);
+  du.fija = du.pag; if(du.pag) duPagina(du.pag, true);
   pinta();
 }
 /* Celular lento (Android con poca memoria) o iPhone con ahorro de batería (dibuja a 30 cuadros): sin vidrio, que es lo que más cuesta */
@@ -173,9 +193,57 @@ function duVerCierra(yaSalio){
 /* ---------- Las 3 rayitas: las secciones que ya no caben en la barra ---------- */
 function renderMas(){
   const f = (n, ic, ir) => `<button type="button" class="du-b-fila" onclick="${ir}">${ic}<span><b>${n}</b></span>${icon('chevronRight')}</button>`;
-  return `<div class="du-filas">${f('Estadísticas', icon('chart'), "goTo('stats')")}${f('Historial', icon('receipt'), "goTo('history')")}${isOwner() ? f('Stripe', icon('card'), 'stAbrir()') : ''}${f('Perfil', DU_IC.perfil, "goTo('account')")}</div>`;
+  return `<div class="du-filas">${f('Estadísticas', icon('chart'), "goTo('stats')")}${f('Historial', icon('receipt'), "goTo('history')")}${isOwner() ? f('Stripe', icon('card'), 'stAbrir()') : ''}${f('Cuenta', DU_IC.perfil, 'duCuenta()')}</div>`;
 }
 EXTRA_VIEWS.mas = renderMas;
+
+/* ---------- Cuenta: como la de Shop (video del usuario, 26 dic 2026) ----------
+   Entra completa desde la derecha encima de donde estabas (que se recorre un poco y se oscurece) y al regresar se va a la derecha; la barra de abajo
+   no se mueve. Lo hace el navegador con View Transitions (sin capas propias: no da el brinquito del zoom). Sin soporte o con "menos movimiento", de golpe. */
+function duEmpuja(clase, cambia){
+  const h = document.documentElement;
+  if(!document.startViewTransition || duCalma() || h.classList.contains('du-vt') || !h.classList.contains('du-app')) return cambia();
+  h.classList.add('du-vt', clase);
+  const fin = () => h.classList.remove('du-vt', clase);
+  try{ const t = document.startViewTransition(cambia); t.ready.catch(() => {}); t.finished.then(fin, fin); }catch(e){ fin(); cambia(); }
+}
+function duCuenta(){ du.volver = ['mas', 'inicio'].includes(currentView) ? currentView : 'inicio'; duEmpuja('du-entra', () => goTo('account')); }
+{ const antes = window.vpRegresar;
+  window.vpRegresar = function(){
+    /* Atrás del celular (popstate): directo a Inicio y sin animación (Safari ya pone la suya) */
+    if(currentView !== 'account' || vpCasa() !== 'inicio' || (window.event && window.event.type === 'popstate')) return antes.apply(this, arguments);
+    const a = du.volver || 'inicio'; duEmpuja('du-sale', () => goTo(a));
+  }; }
+const duR = (d, x) => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/>${x || ''}</svg>`;
+const DU_CIC = {
+  negocio:duR('M4.700 3h14.600l1.900 5.200a2.900 2.900 0 0 1-1.200 3.400V19.500a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19.500v-7.900a2.900 2.900 0 0 1-1.200-3.400zM9.800 21h4.400v-4.600a2.200 2.200 0 0 0-4.400 0z'),
+  horario:duR('M12 2.500a9.500 9.500 0 1 1 0 19 9.500 9.500 0 0 1 0-19zm-1.100 4.300v5.700l4 2.400 1.100-1.900-2.900-1.700V6.800z'),
+  cobro:duR('M4.500 4.500h15A2.500 2.500 0 0 1 22 7v1.500H2V7a2.500 2.500 0 0 1 2.500-2.500zM2 11h20v6a2.500 2.500 0 0 1-2.500 2.500h-15A2.500 2.500 0 0 1 2 17zm3.500 3.800v1.800h5v-1.800z'),
+  impresion:duR('M7 2.500h10V7H7zM4.500 8.500h15A2.500 2.500 0 0 1 22 11v5a2 2 0 0 1-2 2h-1.500v-4h-13v4H4a2 2 0 0 1-2-2v-5a2.500 2.500 0 0 1 2.500-2.500zM7 15.500h10v6H7z'),
+  premium:duR('M12 2.300l2.900 6.100 6.700.8-4.900 4.600 1.300 6.600L12 17.100l-6 3.300 1.300-6.600L2.400 9.200l6.700-.8z'),
+  seguridad:duR('M7 9V7.200a5 5 0 0 1 10 0V9h.500A2.500 2.500 0 0 1 20 11.500v7a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 18.500v-7A2.500 2.500 0 0 1 6.500 9zm2.200 0h5.600V7.200a2.800 2.800 0 0 0-5.600 0zM12 12.700a1.700 1.700 0 0 0-1 3.100V18h2v-2.200a1.700 1.700 0 0 0-1-3.100z'),
+  cambiar:DU_IC.perfil,
+  salir:duR('M5 3h7.500v2.300H6v13.400h6.500V21H5a1.500 1.500 0 0 1-1.500-1.500v-15A1.500 1.500 0 0 1 5 3zm11 4.300L20.700 12 16 16.700l-1.600-1.600 1.900-1.950H9.500v-2.300h6.800L14.400 8.900z')
+};
+function duCuentaHTML(){
+  const u = currentUser() || newUser('MX', ''), biz = u.business || {}, me = multiUser() ? activeUser() : null, dueno = isOwner();
+  const foto = me ? userPhoto(me) : u.photo, nombre = me ? me.name : displayName(), contacto = me && me.role !== 'dueno' ? roleOf(me.role).name : accountContact(u);
+  const filas = ajFilas().map(f => ({ k:f.k, n:f.label, ir:f.fn + '()' })), i = filas.findIndex(f => f.k === 'seguridad');
+  if(dueno) filas.splice(i < 0 ? 0 : i, 0, { k:'premium', n:'Premium', ir:"goTo('premium')" });
+  const n = DB.getSales().length;
+  return `<section class="du-cta">
+    <div class="du-cta-yo"><span class="du-cta-foto">${foto ? `<img src="${foto}" alt="">` : DU_IC.persona}</span>
+      <h2>${escapeHtml(nombre || 'Tu cuenta')}</h2><p>${escapeHtml(contacto || '')}${biz.name ? `<br>${escapeHtml(biz.name)}` : ''}</p>
+      ${dueno ? '<button type="button" class="du-cta-btn" onclick="openEditProfile()">Editar perfil</button>' : ''}</div>
+    <div class="du-cta-dos"><button type="button" onclick="duIrGuardado()"><i>${DU_IC.corazon}</i>Guardados</button><button type="button" onclick="goTo('menu')"><i>${icon('tienda')}</i>Mi tienda</button></div>
+    <h3>Historial de pedidos</h3>
+    <button type="button" class="du-cta-ped" onclick="goTo('history')"><img src="duet/comida/pedido.webp" alt="" width="64" height="58"><span><b>${n ? 'Ver tus pedidos' : 'Aún no hay pedidos'}</b><small>${n ? 'Consulta tus pedidos y ventas de cualquier fecha' : 'Los pedidos que recibas en tu tienda digital aparecerán aquí'}</small></span></button>
+    <div class="du-cta-lista">${filas.map(f => `<button type="button" onclick="${f.ir}">${DU_CIC[f.k] || ''}<span>${f.n}</span>${icon('chevronRight')}</button>`).join('')}</div>
+    <p class="du-cta-pie"><a data-hoja="t" href="legal.html?doc=t">Términos y condiciones</a><a data-hoja="p" href="legal.html?doc=p">Aviso de privacidad</a></p>
+  </section>`;
+}
+function duIrGuardado(){ du.ind = 'guardado'; du.pag = 0; goTo('inicio'); }
+{ const antes = renderAccount; window.renderAccount = renderAccount = function(){ return vpCasa() === 'inicio' ? duCuentaHTML() : antes(); }; }
 /* Sucursales: por ahora solo la tienda principal. Falta que el usuario diga cómo van a funcionar las demás */
 function renderSucursales(){
   const b = (currentUser() || {}).business || {};
@@ -426,6 +494,7 @@ function duBarra(){
 (function(){
   const r0 = window.render; let vista = null, fondo = '', fechas = '', negro = '';
   window.render = render = function(){
+    if(currentView === 'inicio' && vista === 'inicio' && du.mueve && document.querySelector('.du')){ du.debe = true; return; }
     const x = r0.apply(this, arguments);
     const cl = document.body.classList, app = vpCasa() === 'inicio' && DU_VISTAS.includes(currentView) && !cl.contains('dm-mode') && !cl.contains('auth-open');
     const h = document.documentElement, si = app && currentView === 'inicio';

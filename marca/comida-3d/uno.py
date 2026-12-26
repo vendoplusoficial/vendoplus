@@ -1,7 +1,7 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from base import *
-OUT = os.environ.get('OUT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out/')
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out/')
 PX = int(os.environ.get('PX', 420)); MU = int(os.environ.get('MU', 48))
 R = random.Random(4)
 
@@ -257,6 +257,17 @@ def hotdog():
     def z(x, y): return .20 + .035 * abs(x) ** 2 * .7 + sqrt(max(0, .235 ** 2 - y * y))
     tubo('m', [(x, y, z(x, y) + .018) for x, y, _ in C], romo(.052, .02), mo, nu=24, nv=420)
     render(OUT + 'hotdog.png', rot=(.32, .0, .62), elev=32, px=PX, muestras=MU)
+
+def pedido():
+    ca = mat('ca', '#C98A4B', rough=.72, bump=.05, bs=60, bump2=.04, bs2=260)
+    caja('c', (1.9, 1.25, 1.1), ca, .03, (0, 0, 0), (0, 0, 0), seg=5)
+    ta = mat('ta', '#B87A3E', rough=.8); caja('l', (1.9, .012, .004), ta, .001, (0, 0, .551), (0, 0, 0), seg=1)
+    mo = mat('mo', '#5433EB', rough=.32, coat=.4, coat_r=.15)
+    caja('t1', (1.925, .24, .012), mo, .005, (0, 0, .553), (0, 0, 0), seg=3)
+    for sx in (-1, 1):
+        caja('t2', (.012, .24, .34), mo, .005, (sx * .953, 0, .39), (0, 0, 0), seg=3); caja('t3', (.012, .24, .16), mo, .005, (sx * .953, 0, -.47), (0, 0, 0), seg=3)
+        bl = mat('bl', '#FFFFFF', rough=.5); caja('e', (.012, .3, .36), bl, .005, (sx * .953, .38, .24), (0, 0, 0), seg=3)
+    render(OUT + 'pedido.png', rot=(0, 0, .62), elev=30, px=PX, muestras=MU)
 
 for n in sys.argv[1:]:
     limpia(); R.seed(4); globals()[n]()

@@ -7,8 +7,12 @@
   difuminado llegan detrás de la dirección (`html.du-hondo`: la página mide `--hondo` más).
 - **iPhone: la página se ve detrás de la dirección en TODAS las secciones** (capturas del usuario, como shop.com): `html.du-hondo` quita `vp-ios-scroll` (`vpIosSync`) y la página se desliza como documento normal.
   **Nada `fixed` / `sticky` puede tocar los últimos 10px de abajo** (ni transparente): Safari 26 taparía esa zona con un color liso. Por eso la barra flota con `bottom` y su alto exacto. Manda sobre "se desliza el BODY" de abajo.
-- **Términos y Aviso de Privacidad** (`legal.html`, `vendo-legal.js`): morado `#5433EB`, SHOP UI arriba y textos de MENÚS DIGITALES (ya no punto de venta), en todos los países.
+- **Términos y Aviso de Privacidad** (`legal.html`, `vendo-legal.js`): claro como los de Shop, con X flotante y la barra blanca fija con SHOP UI en morado `#5433EB`; textos de MENÚS DIGITALES (ya no punto de venta), en todos los países.
   Dice "antes llamado VendoPlus". Si cambia lo que hace la app o los datos que pide, actualiza también estos textos y `ACT`. Manda sobre "VendoPlus Legal" de abajo.
+- **Cuenta** (antes Perfil; `duCuentaHTML`, `duCuenta`) copia la de Shop (video del usuario): "<" y "Cuenta" en medio, foto y nombre, Guardados | Mi tienda, Historial de pedidos con la caja 3D, una sola lista
+  y abajo Términos y Aviso. **Entra completa desde la derecha y sale hacia la derecha** (`duEmpuja`, View Transitions; la barra no se mueve): es la ÚNICA sección con animación.
+- **Términos dentro de la app** (`vendo-hoja.js`, enlaces `data-hoja="t|p"`): suben desde abajo y con la X se van hacia abajo; ya no abren otra pestaña en celular.
+- **Deslizar en Inicio**: `du.va` solo corrige si la sección quedó AL REVÉS de como se jaló; mientras se mueve no se redibuja (`du.debe`). Corregir de más la regresaba o la mandaba a otra "de la nada".
 - **3 puntitos = SOLO guardar y compartir la sección** (`duPuntos`; link `?seccion=id`). Lo guardado va en `mesa_du_guardado` (de cada cuenta).
 - **Barra** (`#vpCelNav`, cristal): Inicio, Tienda, Productos, **3 rayitas** (`renderMas`: Estadísticas, Historial, Stripe, Perfil) y a la derecha, en su círculo, **Sucursales** (pin con tiendita).
 - **Sucursales** (`renderSucursales`) solo enseña la tienda principal: falta que el usuario diga cómo funcionan las demás. No lo inventes.

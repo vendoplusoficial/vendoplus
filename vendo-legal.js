@@ -1,6 +1,6 @@
 /* =========================================================================
    Shop UI · Términos y Condiciones y Aviso de Privacidad por país (legal.html, se abre en otra pestaña).
-   Morado de Shop UI y textos de MENÚS DIGITALES (26 dic 2026, lo pidió el usuario). México y España en
+   Claro como los términos de Shop, con el morado de Shop UI, y textos de MENÚS DIGITALES (26 dic 2026, lo pidió el usuario). México y España en
    español; los demás países en inglés con su ley y su autoridad de datos.
    ========================================================================= */
 (function(){
@@ -295,19 +295,15 @@
     const el = document.getElementById('vpLegal'); if(!el) return;
     const c = P[st.pais] || P.MX, L = TXT[c.lang], ui = uiLang();
     const paises = Object.keys(P).map(cc => ({ cc, n:nombrePais(cc, ui) })).sort((a, b) => a.n.localeCompare(b.n, ui));
-    el.querySelector('.vlg-paises').innerHTML = paises.map(p =>
-      `<button type="button" class="${p.cc === st.pais ? 'on' : ''}" onclick="vpLegalPais('${p.cc}')">${esc(p.n)}</button>`).join('');
-    el.querySelector('.vlg-docs').innerHTML =
-      `<button type="button" class="${st.doc === 't' ? 'on' : ''}" onclick="vpLegalDoc('t')">${L.tab_t}</button>
-       <button type="button" class="${st.doc === 'p' ? 'on' : ''}" onclick="vpLegalDoc('p')">${L.tab_p}</button>`;
+    el.querySelector('.vlg-pais span').textContent = nombrePais(st.pais, ui);
+    el.querySelector('.vlg-pais select').innerHTML = paises.map(p => `<option value="${p.cc}"${p.cc === st.pais ? ' selected' : ''}>${esc(p.n)}</option>`).join('');
+    el.querySelector('.vlg-otro').textContent = st.doc === 't' ? L.tab_p : L.tab_t;
     el.querySelector('.vlg-x').setAttribute('aria-label', L.cerrar);
     const main = el.querySelector('.vlg-main');
     const d = documento(); el.querySelector('.vlg-tit').innerHTML = d.tit; main.innerHTML = d.cuerpo;
     main.lang = c.lang; document.documentElement.lang = c.lang;
     document.title = 'Shop UI Legal · ' + (st.doc === 't' ? L.terminos : L.privacidad);
     window.scrollTo(0, 0);
-    const on = el.querySelector('.vlg-paises .on');
-    if(on){ const n = on.parentNode; n.scrollLeft = on.offsetLeft - (n.clientWidth - on.offsetWidth) / 2; }
   }
 
   window.vpLegalAbrir = function(doc, cc){
@@ -317,29 +313,24 @@
     if(!el){
       el = document.createElement('div');
       el.id = 'vpLegal'; el.className = 'vlg'; 
-      el.innerHTML = `<header class="vlg-top">
-          <b class="vlg-marca">SHOP UI</b>
-          <button type="button" class="vlg-x" onclick="vpLegalCerrar()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-        </header>
-        <div class="vlg-cab"><div class="vlg-tit"></div><div class="vlg-docs"></div><nav class="vlg-paises"></nav></div>
-        <main class="vlg-main"></main>`;
+      el.innerHTML = `<header class="vlg-top"><div class="vlg-a">
+          <button type="button" class="vlg-x" onclick="vpLegalCerrar()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5.500 5.500l13 13M18.500 5.500l-13 13"/></svg></button>
+          <label class="vlg-pais"><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.500 6 6 6-6"/></svg><select aria-label="País" onchange="vpLegalPais(this.value)"></select></label></div>
+          <div class="vlg-b"><b class="vlg-marca">SHOP UI</b><button type="button" class="vlg-otro" onclick="vpLegalOtro()"></button></div></header>
+        <div class="vlg-tit"></div><main class="vlg-main"></main>`;
       document.body.appendChild(el);
-      const barra = el.querySelector('.vlg-top'), cab = el.querySelector('.vlg-cab');
-      const mide = () => cab.style.setProperty('--pega', (barra.offsetHeight + 28 - cab.offsetHeight) + 'px');
-      if(window.ResizeObserver){ const ro = new ResizeObserver(mide); ro.observe(barra); ro.observe(cab); } else addEventListener('resize', mide);
-      mide();
-      const nav = el.querySelector('.vlg-paises');
-      nav.addEventListener('wheel', e => { if(Math.abs(e.deltaY) > Math.abs(e.deltaX)){ nav.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive:false });
     }
     pintar();
   };
   /* La X cierra la pestaña; si el navegador no deja (no la abrió la app), regresa a Shop UI. */
   window.vpLegalCerrar = function(){
+    if(parent !== window && parent.vpHojaCerrar) return parent.vpHojaCerrar();      /* dentro de la app: se va hacia abajo (vendo-hoja.js) */
     try{ window.close(); }catch(e){}
     setTimeout(() => { if(!window.closed) location.href = './'; }, 120);
   };
-  function url(){ try{ history.replaceState(null, '', '?pais=' + st.pais + '&doc=' + st.doc); }catch(e){} }
+  function url(){ try{ history.replaceState(null, '', '?' + (document.documentElement.classList.contains('hoja') ? 'hoja=1&' : '') + 'pais=' + st.pais + '&doc=' + st.doc); }catch(e){} }
   window.vpLegalPais = function(cc){ if(P[cc]){ st.pais = cc; url(); pintar(); } };
   window.vpLegalDoc = function(d){ st.doc = d; url(); pintar(); };
+  window.vpLegalOtro = () => vpLegalDoc(st.doc === 't' ? 'p' : 't');
   window.VP_LEGAL_PAISES = Object.keys(P);
 })();
