@@ -1268,10 +1268,15 @@ function duHoja(titulo, html, alta){
   let y0 = null, dy = 0, yT = 0, tT = 0, fijo = null;
   m.addEventListener('touchstart', e => { yT = e.touches[0].clientY; tT = e.timeStamp; fijo = null; const l = e.target.closest('.du-hj-l'); y0 = l && (alta || l.scrollTop > 0) ? null : e.touches[0].clientY; dy = 0; }, { passive:true });
   m.addEventListener('touchmove', e => {
+    /* Descripción (lo pidió el usuario): ni se desliza, ni se jala, ni se quita el teclado. Solo se mueve el texto si ya no cabe; y presionado sigue moviendo el cursor */
+    if(m.fija){
+      const l = e.target.closest('.du-hj-l'); if(fijo === null && Math.abs(e.touches[0].clientY - yT) > 4) fijo = e.timeStamp - tT > 350;
+      if(!(l && (fijo || l.scrollHeight > l.clientHeight + 2)) && e.cancelable) e.preventDefault(); return;
+    }
     /* Con el teclado abierto, jalar hacia abajo lo quita (si se dejó presionado es para mover el cursor: no) */
     if(alta && m.classList.contains('tecla')){
       const b = e.touches[0].clientY - yT, a = document.activeElement; if(fijo === null && Math.abs(b) > 6) fijo = e.timeStamp - tT > 350;
-      if(b > 24 && fijo === false && a && m.contains(a) && getSelection().isCollapsed !== false) a.blur();
+      if(b > 24 && fijo === false && a && m.contains(a)) a.blur();
       if(!e.target.closest('.du-hj-l') && e.cancelable) e.preventDefault(); return;
     }
     const l = e.target.closest('.du-hj-l'), d = y0 === null ? 0 : e.touches[0].clientY - y0; if(l && alta) return; if(l && l.scrollHeight > l.clientHeight && d <= 0) return; if(e.cancelable) e.preventDefault(); dy = Math.max(0, d); c.style.transform = dy ? `translateY(${dy}px)` : ''; }, { passive:false });
@@ -1334,6 +1339,12 @@ function duPfDescribe(){
   t.oninput = () => m.toco();
   /* Tocar lo blanco de abajo también pone el cursor */
   m.querySelector('.du-hj-l').addEventListener('click', e => { if(e.target === e.currentTarget) t.focus({ preventScroll:true }); });
+  m.fija = true;
+  /* La palomita de Safari sí lo quita y no deja reabrirlo solo: con tocar cualquier parte regresa, con el cursor donde iba */
+  m.addEventListener('touchend', e => {
+    if(document.activeElement === t || e.target.closest('button, .du-rt') || !e.target.closest('.du-hj-v')) return;
+    e.preventDefault(); t.focus({ preventScroll:true }); if(rango){ const s = getSelection(); s.removeAllRanges(); s.addRange(rango); }
+  });
   const pon = x => { t.focus({ preventScroll:true }); const s = getSelection(); s.selectAllChildren(t); s.collapseToEnd(); if(x){ document.execCommand('insertText', false, x); m.toco(); } pinta(); };
   if(!document.documentElement.classList.contains('du-hondo') || duCalma()) return pon();
   /* iPhone: si se enfoca mientras la hoja viene subiendo, Safari mueve la página buscándola (temblaba). El teclado se abre con una casilla invisible que ya está en su lugar y luego pasa a la descripción */
