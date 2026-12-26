@@ -28,6 +28,7 @@
 - **En iPhone (`du-hondo`) la entrada de Cuenta NO usa View Transitions** (`duEmpujaIos`, `duLamina`): esa foto no trae lo de detrás de la dirección y la parte de abajo aparecía hasta el final. Se mueven dos copias normales de la página, más altas que la pantalla.
   Lo oscuro de Sucursales en iPhone es parte de la página (`position:absolute`, más alto que la pantalla), nunca `fixed` a pantalla completa: si no, Safari pone blanca la zona de la dirección.
 - **Términos dentro de la app** (`vendo-hoja.js`, enlaces `data-hoja="t|p"`): suben desde abajo y con la X se van hacia abajo; ya no abren otra pestaña en celular.
+- **Inicio, detener con el dedo**: si va con vuelo y el dedo solo la detiene, sigue hacia donde iba (nunca se regresa sola). En iPhone, si la página se queda movida debajo de la hora, `duSubeYa` la regresa al soltar.
 - **Deslizar en Inicio**: `du.va` solo corrige si la sección quedó AL REVÉS de como se jaló; mientras se mueve no se redibuja (`du.debe`). Corregir de más la regresaba o la mandaba a otra "de la nada".
 - **Productos** (`duProductosHTML`, solo celular) parte de la de Shopify (captura del usuario): página BLANCA, (+) y 3 puntitos (Categorías, Escanear). Buscador y pastillas **Todos + sus categorías** FIJOS al bajar (`position:fixed`, nunca `sticky`: temblaban en iPhone);
   la lista va dividida por categoría. **Sin ordenar, filtrar ni pestañas de estado (los quitó)**: el estado (activo / borrador / `p.archived`) se cambia en el puntito de cada renglón. Menú chico: `duMenu`.

@@ -111,15 +111,22 @@ function duDesliza(caja){
     du.fija = du.pag;
     if(du.debe){ du.debe = false; render(); }        /* lo que se quiso redibujar mientras se movía */
   };
-  let alto = l.clientHeight;
-  l.addEventListener('scroll', () => { if(l.clientHeight !== alto && !g && !du.mueve) return; du.mueve = true; if(!pide) pide = requestAnimationFrame(pinta); espera(160); }, { passive:true });
-  l.addEventListener('touchstart', e => { g = e.touches.length > 1 ? null : { y:e.touches[0].clientY, u:e.touches[0].clientY, t:e.timeStamp, v:0, quieta:!du.mueve, n:du.pag, meta:du.meta }; du.va = null; }, { passive:true });
+  let alto = l.clientHeight, ay = l.scrollTop, va = 0, ult = 0;      /* va: hacia dónde se viene moviendo (1 baja, -1 sube) */
+  l.addEventListener('scroll', () => { if(l.clientHeight !== alto && !g && !du.mueve) return; const y = l.scrollTop; if(y !== ay) va = y > ay ? 1 : -1; ay = y; ult = Date.now(); du.mueve = true; if(!pide) pide = requestAnimationFrame(pinta); espera(160); }, { passive:true });
+  l.addEventListener('touchstart', e => { g = e.touches.length > 1 ? null : { y:e.touches[0].clientY, u:e.touches[0].clientY, t:e.timeStamp, v:0, quieta:!du.mueve, n:du.pag, meta:du.meta, va:du.mueve ? va : 0 }; du.va = null; }, { passive:true });
   l.addEventListener('touchmove', e => { if(!g) return; const y = e.touches[0].clientY, dt = e.timeStamp - g.t; if(dt > 0){ g.v = (y - g.u) / dt; g.u = y; g.t = e.timeStamp; } }, { passive:true });
   l.addEventListener('touchcancel', () => { g = null; espera(160); }, { passive:true });
   l.addEventListener('touchend', e => {
     const a = g; g = null; if(du.mueve) espera(160);
     if(!a) return;
     const p = duPags(l), d = a.u - a.y, v = e.timeStamp - a.t > 60 ? 0 : a.v, baja = d < 0;
+    /* Iba con vuelo y el dedo solo la DETUVO: sigue hacia donde iba. Si se deja sola, el celular la acomoda en la más cercana y se regresaba a la de arriba */
+    if(Math.abs(d) < 14 && a.va && p.length && !p.some(x => x.querySelector('.du-libre'))){
+      const y = l.scrollTop, t = p.map(x => duTope(l, x)), poco = l.clientHeight * .06, baja = a.va > 0;
+      let m = a.meta != null ? a.meta : baja ? t.findIndex(x => x > y - poco) : t.length - 1 - [...t].reverse().findIndex(x => x < y + poco);
+      if(m < 0 || m >= p.length) m = baja ? p.length - 1 : 0;
+      duPagina(m); du.va = { y:baja ? Math.min(y, t[m]) : Math.max(y, t[m]), baja, a:m }; return;
+    }
     if(Math.abs(d) < 14 || !p.length || p[a.n].querySelector('.du-libre') || (Math.abs(v) > .1 && v < 0 !== baja)) return;
     /* A cuál va: quieta = la de al lado; si ya iba a una, la que sigue de esa; si venía con vuelo, la primera que queda hacia donde se jaló */
     let m = a.quieta ? a.n + (baja ? 1 : -1) : a.meta != null ? a.meta + (baja ? 1 : -1) : -1;
@@ -132,7 +139,11 @@ function duDesliza(caja){
     du.va = { y, baja, a:m };
   }, { passive:true });
   /* Si cambia el alto (la dirección de Safari se encoge), se queda en la misma sección */
-  if(window.ResizeObserver) new ResizeObserver(() => { alto = l.clientHeight; const x = duPags(l)[du.fija]; if(l.isConnected && !g && !du.mueve && x && !x.querySelector('.du-libre')) duPagina(du.fija, true); }).observe(l);
+  if(window.ResizeObserver) new ResizeObserver(() => {
+    alto = l.clientHeight; if(!l.isConnected || g || du.mueve) return;
+    if(Date.now() - ult < 600){ pinta(); du.fija = du.pag; }      /* se acaba de mover: la de ahora, no la de antes */
+    const x = duPags(l)[du.fija]; if(x && !x.querySelector('.du-libre')) duPagina(du.fija, true);
+  }).observe(l);
   caja.querySelector('.du-arriba').addEventListener('touchmove', e => e.preventDefault(), { passive:false });
   du.fija = du.pag; if(du.pag) duPagina(du.pag, true);
   pinta();
@@ -150,7 +161,17 @@ let duMideT = 0;      /* también al cambiar de sección: el ahorro de batería 
 function duMideOtra(){ if(Date.now() - duMideT < 8000) return; duMideT = Date.now(); setTimeout(duMide, 700); }
 document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(duMide, 600); });
 /* iPhone: en Inicio la página mide más que la pantalla para que el color llegue detrás de la dirección (html.du-hondo); si se mueve, regresa */
-window.addEventListener('scroll', () => { const c = document.documentElement.classList; if(c.contains('du-hondo') && c.contains('du-ini') && window.pageYOffset > 0) window.scrollTo(0, 0); }, { passive:true });
+/* Con el dedo puesto (o con el vuelo) Safari no hace caso y se quedaba movida, con "Buscar" debajo de la hora: se insiste al soltar y poco después */
+let duDedo = false, duSubeT = [];
+function duSube(){
+  const c = document.documentElement.classList, v = window.visualViewport; if(duDedo || !c.contains('du-hondo') || !c.contains('du-ini')) return;
+  if(window.pageYOffset > 0) window.scrollTo(0, 0); else if(v && v.scale === 1 && v.offsetTop > 1 && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName)){ window.scrollTo(0, 1); window.scrollTo(0, 0); }
+}
+function duSubeYa(){ duSubeT.forEach(clearTimeout); duSube(); duSubeT = [120, 350, 800].map(t => setTimeout(duSube, t)); }
+window.addEventListener('scroll', duSubeYa, { passive:true }); window.addEventListener('pageshow', duSubeYa); if(window.visualViewport) visualViewport.addEventListener('resize', duSubeYa);
+document.addEventListener('touchstart', () => { duDedo = true; }, { passive:true, capture:true });
+['touchend', 'touchcancel'].forEach(k => document.addEventListener(k, e => { duDedo = e.touches.length > 0; if(!duDedo) duSubeYa(); }, { passive:true, capture:true }));
+document.addEventListener('visibilitychange', () => { if(!document.hidden){ duDedo = false; duSubeYa(); } });
 /* Notificaciones: pantalla completa como la de Shop (captura del usuario, 26 dic 2026), sin botón; entra y sale como Cuenta */
 function duCampana(){ du.deAvisos = currentView === 'account' ? 'account' : 'inicio'; duEmpuja('du-entra', () => goTo('avisos')); }
 function duAvisosHTML(){
@@ -1050,6 +1071,7 @@ function duBarra(){
       h.classList.toggle('du-ini', si);
       /* iPhone: en todas las secciones la página es un documento normal, para que se vea detrás de la dirección */
       if(h.classList.contains('du-hondo') !== (app && h.classList.contains('vp-ios-safari'))){ h.classList.toggle('du-hondo'); if(window.vpIosSync) vpIosSync(); }
+      if(si && vista !== 'inicio') duSubeYa();
       if(si){ const d = document.querySelector('.du'); duDesliza(d); d._pinta(); }
       const blanca = si || ['products', 'sale', 'mas'].includes(currentView), orilla = !app ? '' : blanca ? '#FFFFFF' : '#FCFCFC';
       if(negro !== orilla){
