@@ -5893,7 +5893,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=40">
+<link rel="stylesheet" href="vendo-duet.css?v=41">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -8805,9 +8805,6 @@ html{ -webkit-text-size-adjust:100%; }
   :where(body:not([data-section="menu"])) .vp-lim-hoja h2:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *)){ color:var(--ink,#15181C); }
   :where(body:not([data-section="menu"])) .vp-lim-hoja p:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *)){ color:var(--ink-soft,#6C7480); }
   :where(body:not([data-section="menu"])) .vp-lim-hoja .vp-lim-no:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *)){ color:var(--ink-soft,#6C7480); }
-  :where(body:not([data-section="menu"])) .vp-promo-caja:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *)){ box-shadow:0 18px 50px rgba(16,22,42,.28),0 0 0 1px rgba(16,22,42,.06); }
-  :where(body:not([data-section="menu"])) .vp-promo-vacio:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *)){ background:linear-gradient(160deg,#0A2368,#01164F); }
-  :where(body:not([data-section="menu"])) .vp-promo-x:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *)){ color:#15181C; }
   :where(body:not([data-section="menu"])) .vp-prf-banner button:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *)){ background:var(--vp-green,#16C15B); }
   :where(body:not([data-section="menu"])) .vp-prf-img:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *)){ background:#E0FAF0; }
   :where(body:not([data-section="menu"])) .vp-prf-img img.vp-prf-foto:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *)){ background:#E0FAF0; }
@@ -10536,13 +10533,14 @@ function render(){
 /* Nombre de la sección que va en el encabezado, junto a "VendoPlus".
    Es el mismo nombre que trae el botón del menú lateral, para que siempre
    coincidan; Nueva venta se llama así (el menú dice "Ventas"). */
-const VP_TOPNAMES = { inicio:'Inicio', mas:'Más', pasos:'Activa tu tienda', sale:'Nueva venta', products:'Inventario', menu:'Tienda digital', cash:'Caja',
+const VP_TOPNAMES = { inicio:'Inicio', mas:'Más', sale:'Nueva venta', products:'Inventario', menu:'Tienda digital', cash:'Caja',
   history:'Historial', stats:'Graficas', customers:'Clientes', comandas:'Comandas',
   stripefin:'Stripe', apps:'Apps de delivery', account:'Ajustes', profile:'Perfil', promos:'Promociones', horario:'Horario del negocio', usuarios:'Empleados' };
 function vpTopName(){
   const el = document.querySelector('.vp-topname'); if(!el) return;
   let t = (currentView === 'stats' || currentView === 'history') && vpCasa() === 'inicio' ? 'Estadísticas' : VP_TOPNAMES[currentView];
   if(currentView === 'products' && vpCasa() === 'inicio') t = 'Productos';
+  if(currentView === 'sale' && vpCasa() === 'inicio') t = 'Crear pedido';
   if(currentView === 'account' && matchMedia('(max-width:699px)').matches) t = vpCasa() === 'inicio' ? 'Cuenta' : 'Perfil';
   if(!t){
     const h = document.querySelector('#view > h1.page-title, #view h1.page-title');
@@ -14430,6 +14428,7 @@ function showTicket(sale, opts){
    ya sabe desde el primer momento que viene de la Tienda digital. */
 let saleMenuHint = null;
 function saleFromMenu(sale){
+  if(vpCasa() === 'inicio') return true;      /* celular: Venta rápida y Crear pedido se abren desde Tienda digital */
   if(sale && (sale.menuOrderId || sale.origin === 'menu')) return true;
   return !!saleMenuHint;
 }
@@ -14687,7 +14686,7 @@ function afterSaleClosed(saleId){
   const s = saleId ? DB.getSales().find(x => x.id === saleId) : null;
   /* Si se cobró un pedido de la Tienda digital, la X regresa a la Tienda digital */
   if(s && (s.menuOrderId || s.origin === 'menu')){ goTo('menu'); return; }
-  goTo('home');
+  goTo(vpCasa() === 'inicio' ? 'menu' : 'home');
 }
 
 /* =========================================================
@@ -23339,7 +23338,7 @@ function mdIntroGo(){
 function renderMenuDigital(){
   const cfg = mdCfg();
   /* Celular (Duet): sin portada para activarla (se activa eligiendo un diseño en Inicio, duUsar) y sin este encabezado; compartir y la ruedita van arriba, en lo negro (duBarra, vendo-duet.js) */
-  if(vpCasa() === 'inicio') return mdiSectionHTML();
+  if(vpCasa() === 'inicio') return duTiendaHTML();
   if(!cfg.active) return mdIntroHTML();
   return `
     <div class="mdx-head">
@@ -23566,7 +23565,7 @@ function mdConfigHTML(cfg){
   `;
 }
 
-function mdRerenderIfMenu(){ if(currentView === 'menu' || currentView === 'pasos') render(); }
+function mdRerenderIfMenu(){ if(currentView === 'menu') render(); }
 function mdSetPaused(value){
   if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')){ mdRerenderIfMenu(); return; }
   const c = mdCfg(); c.paused = !!value; mdSaveCfg(c);
@@ -28197,6 +28196,7 @@ function muRealCobro(){
       MDI.update(o.id, x => { x.saleId = sale.id; x.paidAt = sale.date; });
       mdiPaintBadge();
     }
+    else if(duSucCaja()) sale.suc = duSucCaja();      /* se vendió con el menú de esa sucursal */
     DB.saveSales(sales);
     lastTicketSale = sale;
     /* El ticket ya estaba pintado: se repinta para que diga de qué pedido viene */
@@ -37573,7 +37573,7 @@ window.VP_PROMOS_IMG = {
   'stripe-h': 'img/promo-stripe-h.webp?v=2'
 };
 </script>
-<script src="vendo-premium.js?v=20261226u"></script>
+<script src="vendo-premium.js?v=20261226v"></script>
 <script src="vendo-apps.js?v=20261209ab"></script>
 <script id="vp-busca-quieto">
 /* Al BUSCAR (21 dic 2026, lo pidió el usuario): mientras un buscador tiene el foco o algo escrito, la pantalla solo
@@ -37698,7 +37698,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=41"></script>
+<script src="vendo-duet.js?v=42"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */

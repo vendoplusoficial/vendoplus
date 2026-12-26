@@ -44,7 +44,7 @@
   html.du-app body:is([data-section="history"], [data-section="stripefin"], [data-section="menu"], [data-section="portada"], [data-section="products"], [data-section="stats"], [data-section="mas"]) .topbar .vp-back{ display:none !important; }
   html.du-app .app > .topbar{ isolation:isolate; overflow-x:clip; }
   /* Fondo casi blanco (#FCFCFC, el de la app Shop): las tarjetas blancas se distinguen por un filito, no por el color de atrás */
-  .du-app #view :is(.du-filas, .du-paso > section, .du-cta-yo, .du-cta-ped, .du-cta-lista, .mdi-card, .card, .stf-card, .vz-kpi, .vz-banner){ box-shadow:0 0 0 1px rgba(20,16,40,.06), 0 4px 20px rgba(20,16,40,.035) !important; }
+  .du-app #view :is(.du-filas, .du-pas li > button, .du-act, .du-cta-yo, .du-cta-ped, .du-cta-lista, .mdi-card, .card, .stf-card, .vz-kpi, .vz-banner){ box-shadow:0 0 0 1px rgba(20,16,40,.06), 0 4px 20px rgba(20,16,40,.035) !important; }
   .du-app #view :is(.search-box, .filters-trigger-btn, .vz-detail-btn, .vz-origin-btn, .btn.white, .btn.ghost, .sth-connect, .sth-row, .sth-card){ box-shadow:0 0 0 1px rgba(20,16,40,.08) !important; }
   .du-app #view :is(.prod-row:not(.du-pr), .sale-row){ box-shadow:inset 1px 0 rgba(20,16,40,.07), inset -1px 0 rgba(20,16,40,.07); } .du-app #view .sale-row:not(.sale-row + .sale-row){ box-shadow:inset 1px 0 rgba(20,16,40,.07), inset -1px 0 rgba(20,16,40,.07), inset 0 1px rgba(20,16,40,.07); }
   .du-app #view .sale-row:not(:has(+ .sale-row)){ box-shadow:inset 1px 0 rgba(20,16,40,.07), inset -1px 0 rgba(20,16,40,.07), inset 0 -1px rgba(20,16,40,.07); } .du-app #view .sale-row:not(.sale-row + .sale-row):not(:has(+ .sale-row)){ box-shadow:inset 0 0 0 1px rgba(20,16,40,.07); }
@@ -72,7 +72,6 @@
 
   /* Lo principal de la sección: tarjeta de color como las de Inicio */
   .du-app .du-cab{ position:relative; margin:0 0 16px !important; padding:20px !important; border:0 !important; border-radius:28px !important; background:linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,0) 40px) #471F28 !important; color:#fff !important; text-align:left; box-shadow:0 8px 28px -14px rgba(0,0,0,.35) !important; }
-  .du-app .du-cab.du-pasos-cab{ background-color:#2A350A !important; }
   .du-app .du-cab span, .du-app .du-cab small{ display:block; font-size:15px; font-weight:400; color:rgba(255,255,255,.72); }
   .du-app .du-cab b{ display:block; margin:3px 0 4px; font-size:46px; font-weight:600; letter-spacing:-.035em; line-height:1.15; color:#fff; font-variant-numeric:tabular-nums; }
 
@@ -97,19 +96,6 @@
 
 
   /* Activa tu tienda: cuadros blancos con su línea de 2 puntitos (renderPasos) */
-  .du-app .du-cab.du-pasos-cab b{ font-size:34px; }
-  .du-paso{ position:relative; padding:0 0 14px 30px; }
-  .du-paso > section{ padding:18px; border-radius:24px; background:#fff; }
-  .du-linea{ position:absolute; left:6px; top:10px; bottom:24px; width:2px; border-radius:2px; background:#DEDDE5; transition:background .3s; }
-  .du-linea::before, .du-linea::after{ content:''; position:absolute; left:-5px; width:12px; height:12px; border-radius:50%; box-sizing:border-box; border:2px solid #C9C8D2; background:#fff; transition:background .3s, border-color .3s; }
-  .du-linea::before{ top:-6px; } .du-linea::after{ bottom:-6px; }
-  .du-paso.ok .du-linea{ background:#5433EB; } .du-paso.ok .du-linea::before, .du-paso.ok .du-linea::after{ background:#5433EB; border-color:#5433EB; }
-  .du-paso h2{ margin:0; font:600 17px/1.3 Figtree, system-ui, sans-serif; letter-spacing:-.02em; color:#0B0B0C; }
-  .du-paso p{ margin:4px 0 0; font-size:13.5px; color:#6E6D78; }
-  .du-datos{ margin:6px 0 -8px; } .du-datos button{ display:flex; align-items:center; gap:12px; width:100%; min-height:58px; padding:8px 0; border:0; border-bottom:1px solid #F1F0F5; background:none; color:#0B0B0C; font-family:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-  .du-datos button:last-child{ border-bottom:0; } .du-datos span{ flex:1; min-width:0; } .du-datos b{ display:block; font-size:15px; font-weight:500; } .du-datos small{ display:block; margin-top:2px; font-size:13px; color:#6E6D78; } .du-datos small.falta{ color:#4426C9; }
-  .du-datos svg{ flex:none; width:18px; height:18px; color:#5433EB; }
-  .du-p-acc{ display:flex; gap:8px; margin-top:14px; } .du-p-acc .btn{ min-height:46px; padding:0 20px; font-size:14.5px; }
 
   /* Perfil */
   .du-app .profile-hero.du-cab{ align-items:center !important; text-align:center; }
@@ -151,7 +137,6 @@
   .du-app #view .prod-row:not(.prod-row + .prod-row), .du-app #view .sale-row:not(.sale-row + .sale-row){ border-top-left-radius:24px; border-top-right-radius:24px; }
   .du-app #view :is(.prod-row:not(:has(+ .prod-row)), .sale-row:not(:has(+ .sale-row))){ border-bottom-left-radius:24px; border-bottom-right-radius:24px; border-bottom-color:transparent; }
   #stfPage.du-stf .stf > .stf-col-b{ padding-left:14px; padding-right:14px; border-radius:24px; }
-  .du-app #view .du-paso .btn:is(.white, .ghost){ background-color:#F1F0F5 !important; }
   .du-filas{ padding:0 18px; border-radius:24px; background:#fff; } .du-filas .du-b-fila:last-child{ border-bottom:0; }
   /* Gráfica de una sola serie y Premium: el morado de la app */
   .du-app :is(#statsCharts, #vzFs) .vz-bar:not(.zero){ background:#C9BFFA; } .du-app :is(#statsCharts, #vzFs) .vz-col.on .vz-bar:not(.zero){ background:#5433EB; }
@@ -211,6 +196,28 @@ html.du-lento .du-card{ box-shadow:none; }
 .du-fs.du-ver{ background:var(--cc); color:#fff; font-family:Figtree, system-ui, sans-serif; }
 .du-ver > header{ position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:12px; padding:calc(env(safe-area-inset-top) + 10px) 16px 12px; background:var(--cc); } .du-ver h2{ flex:1; margin:0; font:600 22px/1.2 Figtree, system-ui, sans-serif; letter-spacing:-.015em; color:#fff; }
 .du-fs.du-ver .du-atras{ width:44px; height:44px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.18); color:#fff; } .du-ver > .du-dos{ padding:4px 16px calc(env(safe-area-inset-bottom) + 28px); }
+/* Tienda digital sin configurar: 4 pasos (duPasosHTML) */
+.du-pas{ font-family:Figtree, system-ui, sans-serif; color:#0B0B0C; } .du-pas header{ margin:2px 2px 16px; } .du-pas h2{ margin:0; font:600 22px/1.2 Figtree, system-ui, sans-serif; letter-spacing:-.02em; } .du-pas header p{ margin:3px 0 0; font-size:15px; color:var(--du-g); }
+.du-pas ol{ margin:0; padding:0; list-style:none; } .du-pas li{ position:relative; padding:0 0 12px 48px; }
+.du-pas li > button{ display:flex; align-items:center; gap:8px; width:100%; min-height:106px; padding:10px 10px 10px 18px; border:0; border-radius:24px; background:#fff; font:inherit; color:inherit; text-align:left; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; transition:transform .16s ease-out; } .du-pas li > button:active{ transform:scale(.98); }
+.du-pas li > button span{ flex:1; min-width:0; } .du-pas li > button b{ display:block; font-size:17px; font-weight:600; line-height:1.22; letter-spacing:-.015em; } .du-pas li > button small{ display:block; margin-top:4px; font-size:14.5px; line-height:1.3; color:var(--du-g); overflow-wrap:anywhere; } .du-pas li > button img{ flex:none; width:98px; height:88px; object-fit:contain; }
+.du-aro{ position:absolute; left:0; top:36px; width:34px; height:34px; border-radius:50%; background:#fff; box-shadow:inset 0 0 0 3px #E4E2EC; font-style:normal; } .du-aro > b{ position:absolute; inset:0; display:grid; place-items:center; font-size:14px; font-weight:600; color:var(--du-g); } .du-aro svg{ width:19px; height:19px; color:#fff; }
+.du-hilo{ position:absolute; left:16px; top:76px; bottom:-30px; width:3px; margin-left:-.5px; border-radius:3px; overflow:hidden; background:#E4E2EC; } .du-hilo::after{ content:''; position:absolute; inset:0; border-radius:3px; background:#5433EB; transform:scaleY(0); transform-origin:50% 0; }
+.du-aro > u{ position:absolute; top:0; bottom:0; width:50%; overflow:hidden; } .du-aro > u:nth-child(1){ right:0; } .du-aro > u:nth-child(2){ left:0; } .du-aro > u::after{ content:''; position:absolute; top:0; width:200%; height:100%; box-sizing:border-box; border:3px solid transparent; border-radius:50%; transform:rotate(-135deg); }
+.du-aro > u:nth-child(1)::after{ right:0; border-top-color:#5433EB; border-right-color:#5433EB; } .du-aro > u:nth-child(2)::after{ left:0; border-bottom-color:#5433EB; border-left-color:#5433EB; }
+.du-pas .ok .du-aro{ background:#5433EB; box-shadow:none; } .du-pas .ok .du-hilo{ background:#5433EB; } .du-pas .va .du-aro > b{ color:#5433EB; }
+.du-pas .va .du-aro > u:nth-child(1)::after{ animation:duAroA 2.6s linear infinite; } .du-pas .va .du-aro > u:nth-child(2)::after{ animation:duAroB 2.6s linear infinite; } .du-pas .va .du-hilo::after{ animation:duHilo 2.6s linear infinite; }
+@keyframes duAroA{ 0%{ transform:rotate(-135deg); opacity:1; animation-timing-function:ease-in; } 24%, 84%{ transform:rotate(45deg); opacity:1; } 94%, 100%{ transform:rotate(45deg); opacity:0; } }
+@keyframes duAroB{ 0%, 24%{ transform:rotate(-135deg); opacity:1; animation-timing-function:ease-out; } 48%, 84%{ transform:rotate(45deg); opacity:1; } 94%, 100%{ transform:rotate(45deg); opacity:0; } }
+@keyframes duHilo{ 0%, 44%{ transform:scaleY(0); opacity:1; animation-timing-function:cubic-bezier(.4,0,.3,1); } 80%, 84%{ transform:none; opacity:1; } 94%, 100%{ transform:none; opacity:0; } }
+@media (prefers-reduced-motion:reduce){ .du-pas .va :is(.du-aro > u, .du-hilo)::after{ animation:none; } .du-pas .va .du-aro > u::after{ transform:rotate(45deg); } }
+.du-act{ margin-top:6px; padding:6px 18px 18px; border-radius:24px; background:#fff; } .du-act > button:not(.btn){ display:flex; align-items:center; gap:12px; width:100%; min-height:62px; padding:8px 0; border:0; border-bottom:1px solid #F1F0F5; background:none; font:inherit; color:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; } .du-act span{ flex:1; min-width:0; } .du-act b{ display:block; font-size:16.5px; font-weight:600; } .du-act small{ display:block; margin-top:2px; font-size:14.5px; color:var(--du-g); } .du-act small.falta{ color:#5433EB; } .du-act svg{ flex:none; width:18px; height:18px; } .du-act .btn{ margin-top:16px; min-height:54px; font-size:17px; }
+.du-ti-cero > img{ width:min(300px, 74vw, 36vh) !important; height:auto !important; } .du-app #view .du-ti-cero > .btn{ display:flex; justify-content:center; min-height:56px; margin-top:22px; font-size:17px; color:#fff; background:#5433EB; }
+@media (max-width:350px){ html.du-app #duAcc .du-red{ width:40px; height:40px; } html.du-app body[data-section="menu"] .vp-topname{ font-size:21px !important; } }
+/* Venta rápida y dominio */
+.du-vr{ display:flex; align-items:center; justify-content:center; gap:4px; margin:10px 0 18px; font:700 56px/1 Figtree, system-ui, sans-serif; letter-spacing:-.03em; color:#0B0B0C; } .du-vr input{ width:4.4em; min-width:0; padding:0; border:0 !important; outline:0; background:none !important; box-shadow:none !important; font:inherit; letter-spacing:inherit; color:inherit; }
+.du-dom{ margin:0 0 18px; font-size:15.5px; line-height:1.45; color:var(--du-g); overflow-wrap:anywhere; } .du-dom b{ color:#5433EB; font-weight:600; }
+
 /* Sucursales: cuadro que crece desde el pin (duSucursales) */
 .du-suc{ position:fixed; inset:0; z-index:95; background:rgba(0,0,0,.5); font-family:Figtree, system-ui, sans-serif; color:#0B0B0C; }
 .du-suc > div{ position:absolute; left:16px; right:16px; max-width:440px; margin-left:auto; padding:8px; border-radius:26px; background:#fff; }
@@ -320,7 +327,8 @@ html.du-vt.du-sale::view-transition-old(root){ z-index:1; animation-name:duVtSal
 
 /* ---------- Productos, como los de Shopify (captura del usuario, 26 dic 2026) ---------- */
 @media (max-width:699px){
-  html.du-app body[data-section="products"] :is(.app, #duOrilla){ background:#fff !important; }
+  html.du-app body:is([data-section="products"], [data-section="sale"]) :is(.app, #duOrilla){ background:#fff !important; }
+  html.du-app body[data-section="sale"] .app > .topbar{ background:linear-gradient(#fff 78%, rgba(255,255,255,0)) !important; }
   html.du-app body[data-section="products"] .topbar .vp-topname{ display:block; line-height:46px; max-width:52vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .du-pr-ac{ display:flex; padding:0 4px; border-radius:999px; background:#fff; box-shadow:0 4px 22px rgba(20,16,40,.10); } .du-pr-ac button{ display:grid; place-items:center; width:48px; height:46px; padding:0; border:0; background:none; color:#0B0B0C; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .14s; } .du-pr-ac:not(:has(button + button)){ padding:0; } .du-pr-ac button:active{ transform:scale(.9); } .du-pr-ac svg{ width:24px; height:24px; }
   .du-prs{ zoom:calc(1 / var(--z, 1)); font-family:Figtree, system-ui, sans-serif; color:#0B0B0C; } .du-prs button{ font:inherit; color:inherit; border:0; padding:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }

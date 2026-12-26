@@ -362,5 +362,87 @@ def escribir():
     for o in set(bpy.context.scene.objects) - obs0: o.matrix_world = M @ o.matrix_world
     render(OUT + 'escribir.png', rot=(0, -.06, -.36), elev=9, px=PX, muestras=MU)
 
+def disenar():
+    """celular con su menu de colores y una brocha"""
+    mo = mat('mo', '#17171A', rough=.24, coat=.8, coat_r=.06); pa = mat('pa', '#FFFFFF', rough=.35, coat=.5, coat_r=.05); g = mat('g', '#D9D6D2', rough=.5)
+    c = lambda n, h: mat(n, h, rough=.3, coat=.6, coat_r=.08); na, am, ve, az, ro = c('na', '#FF7A45'), c('am', '#FFC93C'), c('ve', '#3DBE6C'), c('az', '#3B8BFF'), c('ro', '#F2456B')
+    placa('cel', 1.62, 2.75, .22, .30, mo, bis=.07); placa('pan', 1.44, 2.57, .03, .22, pa, (0, -.112, 0), bis=.012); placa('isla', .42, .10, .02, .05, mo, (0, -.133, 1.14), bis=.008)
+    placa('ban', 1.20, .56, .09, .13, na, (0, -.16, .70), bis=.03)
+    for k, (m, x, z) in enumerate(((am, -.32, .02), (ve, .32, .02), (az, -.32, -.72), (ro, .32, -.72))):
+        placa('c', .56, .46, .09, .12, m, (x, -.16, z + .06), bis=.03); placa('l', .40, .06, .03, .03, g, (x - .06, -.13, z - .25), bis=.01)
+    ant = set(bpy.context.scene.objects); ma = mat('ma', '#D9A066', rough=.45, coat=.5, coat_r=.12, bump=.04, bs=30); me = mat('me', '#D9DCE4', rough=.2, metal=1); ce = mat('ce', '#5B3A24', rough=.75, bump=.25, bs=120); pi_ = mat('pi', '#FF7A45', rough=.18, coat=.9, coat_r=.04)
+    torno('man', [(0, 2.62), (.07, 2.60), (.10, 2.45), (.085, 2.0), (.12, 1.55), (.145, 1.25), (.12, 1.02)], ma, 60, 60)
+    q = lambda o: setattr(o, 'scale', (1.5, .75, 1)) or o
+    q(torno('fer', [(.12, 1.06), (.15, .98), (.155, .86), (.15, .80), (.158, .74), (.15, .62)], me, 80, 60)); q(torno('cer', [(.148, .64), (.17, .45), (.165, .25), (.12, .10)], ce, 80, 40)); q(torno('pin', [(.168, .34), (.182, .24), (.15, .08), (.07, -.06), (0, -.12)], pi_, 80, 50, dis=lambda p, u, v: p + Vector((0, 0, .05 * sin(u * tau * 3) * (1 - v)))))
+    bpy.context.view_layer.update(); M = Matrix.Translation((.22, -.42, -.66)) @ Euler((.12, .66, 0)).to_matrix().to_4x4()
+    for o in set(bpy.context.scene.objects) - ant: o.matrix_world = M @ o.matrix_world
+    render(OUT + 'disenar.png', rot=(0, .04, -.34), elev=9, px=PX, muestras=MU)
+
+def letrero():
+    """puesto de comida con toldo y letrero"""
+    pa = mat('pa', '#FFF4E3', rough=.55); cr = mat('cr', '#FFFFFF', rough=.4, coat=.4); na = mat('na', '#F4642F', rough=.35, coat=.5, coat_r=.1); ma = mat('ma', '#A8683A', rough=.5, coat=.3, bump=.05, bs=30); os_ = mat('os', '#4A2C18', rough=.5); vi = mat('vi', '#BFE3F2', rough=.08, coat=1, coat_r=.02); do = mat('do', '#FFC93C', rough=.2, metal=.6, coat=.5)
+    caja('muro', (2.5, 1.0, 1.75), pa, .06, (0, .1, .875)); caja('piso', (2.8, 1.35, .12), ma, .04, (0, 0, -.02))
+    caja('ven', (1.30, .10, .72), vi, .04, (-.38, -.41, .98)); caja('bar', (1.52, .34, .10), ma, .03, (-.38, -.52, .56)); caja('pue', (.62, .10, 1.16), ma, .04, (.78, -.41, .64)); caja('vp', (.36, .06, .42), vi, .03, (.78, -.46, .92))
+    placa('per', .07, .07, .07, .034, do, (.58, -.49, .55), bis=.02)
+    n = 8; W = 2.76; w = W / n
+    for k in range(n):
+        x0 = -W / 2 + k * w
+        def f(u, v, x0=x0):
+            if v < .74: t = v / .74; a = t * pi / 2 * .92; y = -.36 - .62 * sin(a); z = 1.98 - .56 * (1 - cos(a)); return Vector((x0 + u * w, y, z))
+            t = (v - .74) / .26; a = pi / 2 * .92; h = .06 + .16 * sqrt(max(0, 1 - (2 * u - 1) ** 2)); return Vector((x0 + u * w, -.36 - .62 * sin(a) - .01 * t, 1.98 - .56 * (1 - cos(a)) - h * t))
+        sup('t', f, 24, 70, na if k % 2 == 0 else cr, grosor=.05)
+    placa('let', 2.10, .62, .16, .16, ma, (0, -.36, 2.36), bis=.05); placa('le2', 1.92, .46, .06, .11, cr, (0, -.45, 2.36), bis=.02)
+    placa('t1', 1.10, .13, .05, .06, os_, (.20, -.50, 2.36), bis=.015)
+    # tenedor y cuchillo
+    placa('c1', .055, .32, .05, .025, na, (-.58, -.50, 2.36), bis=.012); placa('c2', .055, .32, .05, .025, na, (-.76, -.50, 2.36), bis=.012); placa('c3', .15, .14, .05, .05, na, (-.76, -.50, 2.44), bis=.012)
+    for x in (-.95, .95): caja('po', (.08, .08, .30), ma, .02, (x * .9, -.30, 2.0))
+    mete(hamburguesa, .30, (-.62, -.58, .61), .3); mete(cafe, .34, (-.12, -.58, .61), .2)
+    render(OUT + 'letrero.png', rot=(0, 0, .42), elev=13, px=PX, muestras=MU)
+
+def dominio():
+    """globo del mundo con la barra de una direccion"""
+    az = mat('az', '#2F80FF', rough=.18, coat=.9, coat_r=.04); bl = mat('bl', '#FFFFFF', rough=.3, coat=.6, coat_r=.06); ve = mat('ve', '#3DBE6C', rough=.3, coat=.6); g = mat('g', '#CFCBC6', rough=.5); os_ = mat('os', '#2A2A2E', rough=.4); pu = mat('pu', '#26262A', rough=.25, coat=.8)
+    q = lambda a, b, r: Vector((r * cos(b) * cos(a), r * cos(b) * sin(a), r * sin(b)))
+    sup('mar', lambda u, v: q(u * tau, (v - .5) * pi, 1.2), 160, 90, az, cu=True)
+    ant = []
+    for k in range(6): ant.append(sup('me', lambda u, v, k=k: (lambda A: Vector((A * cos(k * pi / 6), A * sin(k * pi / 6), (1.205 + .022 * cos(v * tau)) * sin(u * tau))) + Vector((-sin(k * pi / 6), cos(k * pi / 6), 0)) * .022 * sin(v * tau))((1.205 + .022 * cos(v * tau)) * cos(u * tau)), 160, 12, bl, cu=True, cv=True))
+    for b in (-.62, 0, .62): sup('pa', lambda u, v, b=b: q(u * tau, b, 1.205) + q(u * tau, b, 1) * .022 * cos(v * tau) + Vector((0, 0, .022 * sin(v * tau))), 160, 12, bl, cu=True, cv=True)
+    placa('bar', 2.75, .66, .20, .32, bl, (.10, -1.36, -.42), bis=.07)
+    placa('can', .24, .20, .10, .05, ve, (-.92, -1.50, -.46), bis=.03); tubo('arc', [(-.985, -1.50, -.38), (-.985, -1.50, -.28), (-.92, -1.50, -.215), (-.855, -1.50, -.28), (-.855, -1.50, -.38)], .024, ve, nu=20, nv=60)
+    placa('t1', 1.02, .12, .05, .058, os_, (-.08, -1.48, -.42), bis=.015); placa('t2', .42, .12, .05, .058, g, (.72, -1.48, -.42), bis=.015)
+    ant = set(bpy.context.scene.objects)
+    P = [(0, 0), (0, -.78), (.18, -.61), (.30, -.88), (.42, -.83), (.30, -.56), (.54, -.54)]; V = [(x, y, z) for y in (-.05, .05) for x, z in P]; n = 7
+    o = malla('fl', V, [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(k, n + k, n + (k + 1) % n, (k + 1) % n) for k in range(n)], pu, suave=False); d = o.modifiers.new('b', 'BEVEL'); d.width = .035; d.segments = 5; o.location = (1.02, -1.62, -.42)
+    render(OUT + 'dominio.png', rot=(0, 0, .26), elev=10, px=PX, muestras=MU)
+
+def recibir():
+    """celular con codigo para pedir y tres monedas de plata con una hamburguesa"""
+    mo = mat('mo', '#4A4744', rough=.24, metal=1); ne = mat('ne', '#101013', rough=.25, coat=.8, coat_r=.05); pa = mat('pa', '#FFFFFF', rough=.3, coat=.5, coat_r=.05); qr = mat('qr', '#17171A', rough=.5); pl = mat('pl', '#A3A19E', rough=.24, metal=1)
+    ob = [placa('cel', 1.72, 3.30, .22, .32, mo, bis=.05), placa('bor', 1.64, 3.22, .04, .29, ne, (0, -.105, 0), bis=.012), placa('pan', 1.52, 3.10, .03, .24, pa, (0, -.122, 0), bis=.008), placa('isla', .46, .13, .02, .064, ne, (0, -.142, 1.38), bis=.006)]
+    N = 25; s = 1.16 / N; V = []; F = []; r = random.Random(7)
+    for i in range(N):
+        for j in range(N):
+            fi = [(a, b) for a, b in ((0, 0), (0, N - 7), (N - 7, 0)) if a <= i < a + 7 and b <= j < b + 7]
+            sep = any(a - 1 <= i <= a + 7 and b - 1 <= j <= b + 7 for a, b in ((0, 0), (0, N - 7), (N - 7, 0)))
+            if fi: a, b = i - fi[0][0], j - fi[0][1]; si = a in (0, 6) or b in (0, 6) or (2 <= a <= 4 and 2 <= b <= 4)
+            else: si = not sep and r.random() < .48 and not (abs(i - 12) < 4 and abs(j - 12) < 4)
+            if si:
+                x, z = (i - N / 2) * s, (N / 2 - j) * s; k = len(V); V += [(x, -.139, z), (x + s, -.139, z), (x + s, -.139, z - s), (x, -.139, z - s)]; F.append((k, k + 1, k + 2, k + 3))
+    malla('qr', V, F, qr, suave=False)
+    def moneda(pos, rot, R=.50):
+        ant = set(bpy.context.scene.objects); t = .055
+        torno('m', [(0, t), (R * .6, t), (R * .84, t), (R * .87, t + .022), (R * .95, t + .024), (R, t), (R, 0), (R, -t), (R * .95, -t - .024), (R * .87, -t - .022), (R * .84, -t), (0, -t)], pl, 360, 90, dis=lambda p, u, v: p * (1 + (.012 * (1 if sin(u * tau * 90) > 0 else -1) if .42 < v < .58 else 0)))
+        for sg in (1, -1):
+            z = sg * t; h = lambda f, a, b, m=pl: sup('r', f, a, b, m)
+            h(lambda u, v: Vector((.27 * (2 * u - 1) * 1.0, .03 + .20 * v * sqrt(max(0, 1 - (2 * u - 1) ** 2)), z + sg * .05 * sqrt(max(0, 1 - (2 * u - 1) ** 2)) * (4 * v * (1 - v)) ** .5)), 40, 30)
+            tubo('r', [(-.28, -.01, z), (-.14, -.035, z), (0, .0, z), (.14, -.035, z), (.28, -.01, z)], .026, pl, 16, 60); tubo('r', [(-.27, -.075, z), (0, -.075, z), (.27, -.075, z)], .030, pl, 16, 40)
+            tubo('r', [(-.24, -.16, z), (0, -.17, z), (.24, -.16, z)], romo(.048, .1), pl, 16, 50)
+        bpy.context.view_layer.update(); M = Matrix.Translation(pos) @ Euler(rot).to_matrix().to_4x4()
+        for o in set(bpy.context.scene.objects) - ant: o.matrix_world = M @ o.matrix_world
+    tel = set(o for o in bpy.context.scene.objects); bpy.context.view_layer.update(); M = Euler((-1.02, 0, 0)).to_matrix().to_4x4(); M = Euler((0, 0, .80)).to_matrix().to_4x4() @ M
+    for o in tel: o.matrix_world = M @ o.matrix_world
+    moneda((1.22, -.30, 1.02), (1.25, .25, .35), .50); moneda((-1.30, -.95, -.72), (.95, -.35, -.2), .52); moneda((1.02, -1.25, -1.18), (1.15, .35, .5), .46)
+    render(OUT + 'recibir.png', rot=(0, 0, 0), elev=16, px=PX, muestras=MU)
+
 for n in sys.argv[1:]:
     limpia(); R.seed(4); globals()[n]()
