@@ -947,6 +947,7 @@
   /* Sin Premium, la sección Tienda digital es directamente la portada (sin ×):
      no se puede configurar ni activar. */
   function irMenuPortada() {
+    try { if (vpCasa() === 'inicio' && !mdCfg().active) { VPPortada.abrir('menu'); return; } } catch (e) {}
     try { if (fn('closeModal')) ref('closeModal')(); } catch (e) {}
     try { if (ref('currentView') !== 'menu' && fn('goTo')) ref('goTo')('menu'); else if (fn('render')) ref('render')(); } catch (e) {}
   }
@@ -954,7 +955,8 @@
     var rmd = fn('renderMenuDigital');
     if (rmd && !rmd.__vpPr) {
       var env0 = function () {
-        if (!activo() && window.VPPortada) return VPPortada.html('menu');
+        /* Celular (Duet): la sección se ve siempre (ahí está Venta libre); Premium se pide al activar la tienda */
+        if (!activo() && window.VPPortada && !(vpCasa() === 'inicio' && !mdCfg().active)) return VPPortada.html('menu');
         return rmd.apply(this, arguments);
       };
       env0.__vpPr = true;

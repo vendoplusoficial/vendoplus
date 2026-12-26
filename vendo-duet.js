@@ -1,6 +1,6 @@
 /* =========================================================
    DUET UI · INICIO (25 dic 2026) — solo celular
-   Arriba, en negro: saludo y la ganancia de hoy (la lupa y el + se quitaron el 26 dic, lo pidió el usuario).
+   Arriba, en negro: saludo y la ganancia de hoy y la lupa (el + se quitó el 26 dic).
    Abajo, en blanco: los diseños de la Tienda digital por tipo de tienda, como baraja.
    · Deslizar a la IZQUIERDA = el siguiente; a la DERECHA = el anterior (el usuario lo corrigió el 26 dic).
    · El botón azul abre el diseño (duAbrir).
@@ -9,6 +9,7 @@
 ========================================================= */
 const DU_TIPOS = [['todos', 'Todos'], ['comida', 'Comida'], ['ropa', 'Ropa'], ['postres', 'Postres'], ['belleza', 'Belleza']];
 const DU_IC = {
+  lupa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>',
   atras:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14.500 5.500-6.500 6.500 6.500 6.500"/></svg>',
   abrir:'<svg viewBox="0 0 28 28"><rect x="5" y="5" width="18" height="18" rx="5.500" transform="rotate(45 14 14)" fill="#fff"/><path d="m11.200 16.800 5.400-5.400M12.300 11.200h4.500v4.500" fill="none" stroke="#4695FE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
@@ -22,8 +23,8 @@ const duCalma = () => { try{ return prefersLessMotion(); }catch(e){ return false
 
 /* SOLO estas llevan el diseño de Duet (26 dic 2026, lo pidió el usuario): las de la barra y lo que se abre desde ellas
    (horario = renglón de Perfil; portada = Stripe / Tienda digital sin Premium). Las demás siguen con el diseño viejo y SIN
-   acceso en celular hasta que el usuario diga cómo van (Nueva venta tampoco: se quitó el "+"). */
-const DU_VISTAS = ['inicio', 'history', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'horario'];
+   acceso en celular hasta que el usuario diga cómo van (Nueva venta se abre desde Tienda digital → Venta libre). */
+const DU_VISTAS = ['inicio', 'history', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'horario', 'pasos'];
 
 /* ---------- Pantalla de Inicio ---------- */
 function renderInicio(){
@@ -31,18 +32,56 @@ function renderInicio(){
   const ventas = visibleSales().filter(s => !s.cancelled && isSameDay(new Date(s.date), hoy));
   /* Quien no tiene permiso de ver ganancias ve lo que vendió */
   const ver = can('verGanancias'), monto = ver ? computeProfit(ventas).profit : round2(ventas.reduce((a, s) => a + s.total, 0));
+  const mio = mdCfg().active && !du.cambia ? duDiseno(mdCfg().du) : null;      /* tienda activa: se ve el diseño elegido */
   return `<section class="du">
     <header class="du-negro">
-      <div class="du-top"><h1>Hola, ${saludo}</h1></div>
-      <div class="du-din"><small>${ver ? 'Ganancia de hoy' : 'Vendido hoy'}</small><b>${formatMoney(monto)}</b></div>
+      <div class="du-top"><h1>Hola, ${saludo}</h1><button type="button" class="du-red" onclick="duBuscar()" aria-label="Buscar">${DU_IC.lupa}</button></div>
+      <div class="du-din"><small>${ver ? 'Ganancia de hoy' : 'Vendido hoy'}</small><b>${formatMoney(monto)}</b>${du.cambia ? '<button type="button" class="du-cambiar" onclick="duCambia(false)">Cancelar</button>' : ''}</div>
     </header>
-    <div class="du-hoja">
+    <div class="du-hoja">${mio ? `
+      <div class="du-mia-top"><b>Tu diseño</b>${can('gestionarProductos') ? '<button type="button" class="du-cambiar" onclick="duCambia(true)">Cambiar</button>' : ''}</div>
+      <section class="du-mia" onclick="duAbrir('${mio.id}', this.querySelector('.du-azul'))">${duTarjeta(mio)}</section>` : `
       <nav class="du-tipos" aria-label="Tipo de tienda">${DU_TIPOS.map(([k, n]) => `<button type="button" class="du-tipo${k === du.tipo ? ' on' : ''}" aria-pressed="${k === du.tipo}" onclick="duTipo('${k}', this)">${n}</button>`).join('')}</nav>
-      <div class="du-baraja" data-morph-keep="baraja" role="group" aria-label="Diseños para tu tienda"></div>
+      <div class="du-baraja" data-morph-keep="baraja" role="group" aria-label="Diseños para tu tienda"></div>`}
     </div>
   </section>`;
 }
 EXTRA_VIEWS.inicio = renderInicio;
+/* "Cambiar" / "Cancelar": de tu diseño a la baraja y de regreso */
+function duCambia(si){
+  du.cambia = si; render(); duLado = si ? -1 : 1;
+  if(!duCalma()) duDeLado(document.querySelectorAll('.du-tipos, .du-baraja, .du-mia-top, .du-mia'));
+}
+
+/* ---------- Activa tu tienda (28 dic, lo pidió el usuario) ----------
+   Al tocar "Usar" sin la tienda activa: tres cuadros blancos (datos del restaurante, productos y activar), cada uno con su línea
+   de 2 puntitos al lado, que se pinta de azul cuando el paso está listo. Usa los formularios de siempre. */
+function duPasosEstado(){
+  const c = mdCfg(), b = (currentUser() || {}).business || {}, wa = mdWhatsapp(), n = DB.getProducts().filter(p => p.active).length;
+  const datos = [
+    ['Nombre y logo', (b.name || '').trim() || 'Falta el nombre', !!(b.name || '').trim(), 'openBusinessForm()'],
+    ['WhatsApp', wa ? mdWhatsappLabel() : 'Aquí te llegan los pedidos', !!wa, 'mdOpenWhatsappForm()'],
+    ['Entrega y ubicación', c.delivery.on === null ? 'Cómo entregas y dónde estás' : !mdValidLatLng(c.delivery.lat, c.delivery.lng) ? 'Falta tu ubicación' : c.delivery.on ? (c.delivery.ghost ? 'Solo a domicilio' : 'En tienda y a domicilio') : 'Solo en tienda', c.delivery.on !== null && !!mdValidLatLng(c.delivery.lat, c.delivery.lng), 'mdOpenDeliveryForm()']
+  ];
+  return { datos, n, ok:[datos.every(x => x[2]), n > 0, c.active] };
+}
+function renderPasos(){
+  const e = duPasosEstado(), d = duDiseno(mdCfg().du), listo = e.ok[0] && e.ok[1];
+  const paso = (k, tit, txt, mas) => `<div class="du-paso${e.ok[k] ? ' ok' : ''}"><i class="du-linea" aria-hidden="true"></i><section><h2>${tit}</h2>${txt ? `<p>${txt}</p>` : ''}${mas}</section></div>`;
+  return `<div class="du-cab du-pasos-cab"><span>Tu diseño</span><b>${escapeHtml(d ? d.name : 'Tienda digital')}</b><small>${e.ok.filter(Boolean).length} de 3 pasos listos</small></div>
+    <div class="du-pasos">
+      ${paso(0, 'Datos del restaurante', '', `<div class="du-datos">${e.datos.map(([t, s, ok, f]) => `<button type="button" onclick="${f}"><span><b>${t}</b><small${ok ? '' : ' class="falta"'}>${escapeHtml(s)}</small></span>${icon(ok ? 'check' : 'chevronRight')}</button>`).join('')}</div>`)}
+      ${paso(1, 'Productos del menú', e.n ? (e.n === 1 ? '1 producto en tu menú' : e.n + ' productos en tu menú') : 'Sube al menos uno para empezar', `<div class="du-p-acc"><button type="button" class="btn ${e.n ? 'white' : 'primary'}" onclick="openProductForm()">${icon('plus')} Agregar producto</button>${e.n ? `<button type="button" class="btn white" onclick="goTo('products')">Ver todos</button>` : ''}</div>`)}
+      ${paso(2, 'Activar Tienda digital', listo ? 'Todo listo. Actívala y comparte tu link' : 'Completa los pasos de arriba', `<div class="du-p-acc"><button type="button" class="btn primary" onclick="duActivar()" ${listo ? '' : 'disabled'}>Activar</button></div>`)}
+    </div>`;
+}
+EXTRA_VIEWS.pasos = renderPasos;
+function duActivar(){
+  const c = mdCfg();
+  if(c.payments.transfer === null){ c.payments.transfer = false; mdSaveCfg(c); }      /* empieza sin transferencia; se cambia en la ruedita */
+  mdActivate();                                                 /* sin Premium abre su portada (vendo-premium.js) */
+  if(mdCfg().active){ du.cambia = false; goTo('inicio'); }
+}
 
 /* Historial vive dentro de Estadísticas (lo pidió el usuario): en lo negro, Resumen | Historial. Solo celular */
 const DU_PEST = { stats:'Resumen', history:'Historial' };
@@ -63,9 +102,9 @@ function duAnima(el, cuadros, ms, delay, ease){
 }
 /* TODO entra de lado (27 dic, lo pidió el usuario): si vas a una sección de más a la derecha en la barra, desde la IZQUIERDA;
    si regresas a una de más a la izquierda, desde la DERECHA. Junto y sin esperar: así la hoja nunca se ve vacía. */
-const DU_ORDEN = { inicio:0, stripefin:1, menu:2, portada:2, products:3, stats:4, history:5, account:6, horario:7 };
+const DU_ORDEN = { inicio:0, stripefin:1, menu:2, portada:2, products:3, stats:4, history:5, account:6, horario:7, pasos:.5 };
 let duLado = -1;
-const duDeLado = els => { for(const n of els) if(n.offsetHeight && n.getBoundingClientRect().top < innerHeight * 1.5) duAnima(n, [{ opacity:0, transform:`translateX(${duLado * 38}vw)` }, { opacity:1, offset:.6 }, { opacity:1, transform:'none' }], 520); };
+const duDeLado = (els, ms) => { for(const n of els) if(n.offsetHeight && n.getBoundingClientRect().top < innerHeight * 1.5) duAnima(n, [{ opacity:0, transform:`translateX(${duLado * 38}vw)` }, { opacity:1, offset:.6 }, { opacity:1, transform:'none' }], ms || 520); };
 const DU_BAJA = 'cubic-bezier(.3,.9,.25,1)';
 /* LO NEGRO DE LAS SECCIONES ES UNA SOLA PIEZA (#duTela), siempre la misma: al cambiar de sección solo se mueve.
    Antes cada sección traía la suya dentro de #view y, al entrar a Tienda digital y Perfil, el iPhone la dibujaba gris un rato.
@@ -116,8 +155,8 @@ function duEntra(primera, antes, de){
       const f = antes > 0 ? falta(hoja, duBorde()) : -v.querySelector('.du-negro').offsetHeight;
       if(Math.abs(f) > 3) duAnima(hoja, desde(f), 560, 32, DU_BAJA);
     }
-    if(primera) duAnima(v.querySelector('.du-baraja'), sube, 620, 240);
-    duDeLado(v.querySelectorAll(primera ? '.du-top > h1, .du-din' : '.du-top > h1, .du-din, .du-tipos, .du-baraja'));
+    if(primera) duAnima(v.querySelector('.du-baraja, .du-mia'), sube, 620, 240);
+    duDeLado(v.querySelectorAll(primera ? '.du-top > *, .du-din' : '.du-top > *, .du-din, .du-tipos, .du-baraja, .du-mia-top, .du-mia'));
   }else{
     const barra = document.querySelector('.app > .topbar'); if(!barra) return;
     if(barra._duA){ barra._duA.cancel(); barra._duA = null; }
@@ -351,12 +390,93 @@ function duCerrar(yaSalio){
 }
 /* En captura: así el Atrás del celular cierra esto y no llega al que regresa a la pantalla principal */
 window.addEventListener('popstate', e => {
-  if(du.abierto){ e.stopImmediatePropagation(); duCerrar('pop'); }
+  const f = du.luego; du.luego = null;
+  if(du.busca){ e.stopImmediatePropagation(); duBuscaCierra(true); if(f) f(); return; }
+  if(du.abierto){ e.stopImmediatePropagation(); duCerrar('pop'); if(f) f(); }
 }, true);
-function duAtras(){ if(du.abierto){ duCerrar('pop'); return true; } return false; }
+/* Cierra y luego hace algo (abrir otra sección), sin dejar una entrada de más en el historial: si no, Atrás pedía dos toques */
+function duSal(cierra, luego){
+  if(!window.VendoNative && history.state && history.state.duFs){ du.luego = luego; history.back(); }
+  else{ cierra(true); luego(); }
+}
+function duAtras(){ if(du.busca){ duBuscaCierra(true); return true; } if(du.abierto){ duCerrar('pop'); return true; } return false; }
 
-/* Todavía no hay nada que poner: cuando lleguen los diseños, aquí se guarda el elegido en la Tienda digital */
-function duUsar(){ toast('Este diseño todavía no está listo'); }
+/* Guarda el elegido (mdCfg().du). Los diseños todavía no existen: la Tienda digital del cliente se ve como siempre */
+function duUsar(id){
+  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return;
+  const c = mdCfg(); c.du = id; mdSaveCfg(c);
+  duSal(duCerrar, () => {
+    du.cambia = false;
+    if(!c.active) return goTo('pasos');
+    render(); toast('Diseño elegido');
+  });
+}
+
+/* ---------- La lupa: abre las secciones ---------- */
+function duSecLista(){
+  return [['menu', 'Tienda digital'], ['sale', 'Venta libre'], ['products', 'Productos'], ['stats', 'Estadísticas'], ['history', 'Historial'], ['stripefin', 'Stripe'], ['account', 'Perfil']]
+    .filter(x => (x[0] !== 'stripefin' || isOwner()) && (x[0] !== 'products' || can('gestionarProductos'))).map(([v, n]) => ({ v, n }));
+}
+function duBuscar(){
+  if(du.busca) return;
+  const p = document.createElement('div');
+  p.className = 'du-fs du-busca'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); p.setAttribute('aria-label', 'Buscar');
+  p.innerHTML = `<div class="du-b-top"><button type="button" class="du-atras" onclick="duBuscaCierra()" aria-label="Regresar">${DU_IC.atras}</button>
+    <label>${DU_IC.lupa}<input type="search" placeholder="Buscar" autocomplete="off" enterkeyhint="search" oninput="duBuscaPinta(this.value)" onkeydown="if(event.key==='Enter')this.blur()"></label></div><div class="du-b-res"></div>`;
+  document.body.appendChild(p); du.busca = p; document.body.classList.add('du-fs-on');
+  if(!window.VendoNative) try{ history.pushState(Object.assign({}, history.state, { duFs:1 }), ''); }catch(e){}
+  duBuscaPinta('');
+  p.querySelector('.du-b-res').addEventListener('touchmove', () => { const i = p.querySelector('input'); if(document.activeElement === i) i.blur(); }, { passive:true });
+  p.querySelector('input').focus({ preventScroll:true });
+  if(p.animate && !duCalma()) p.animate([{ opacity:0, transform:'translateY(22px)' }, { opacity:1, transform:'none' }], { duration:300, easing:'cubic-bezier(.22,1,.36,1)' });
+}
+function duBuscaPinta(q){
+  const w = mdiNorm(q || '').split(' ').filter(Boolean), si = t => { const n = mdiNorm(t); return w.every(x => n.includes(x)); };
+  const fila = (v, tit) => `<button type="button" class="du-b-fila" data-acc="${v}"><span><b>${escapeHtml(tit)}</b></span>${icon('chevronRight')}</button>`;
+  const secs = duSecLista().filter(x => si(x.n)).map(x => fila(x.v, x.n));
+  const g = (t, l) => l.length ? `<h2>${t}</h2>${l.join('')}` : '';
+  const r = du.busca.querySelector('.du-b-res');
+  r.innerHTML = g('Secciones', secs) || `<p class="du-b-nada">No encontramos “${escapeHtml(q)}”</p>`;
+  r.scrollTop = 0;
+  r.onclick = e => {
+    const b = e.target.closest('[data-acc]'); if(!b) return;
+    duSal(duBuscaCierra, () => { if(b.dataset.acc === 'stripefin') stAbrir(); else goTo(b.dataset.acc); });
+  };
+}
+function duBuscaCierra(yaSalio){
+  const p = du.busca; if(!p) return;
+  if(!yaSalio && !window.VendoNative && history.state && history.state.duFs){ history.back(); return; }
+  if(yaSalio && history.state && history.state.duFs) try{ const s = Object.assign({}, history.state); delete s.duFs; history.replaceState(s, ''); }catch(e){}
+  du.busca = null; document.body.classList.remove('du-fs-on');
+  p.remove();
+}
+
+/* Periodo de ventas: se jala hacia abajo con el dedo y se quita (la rayita de arriba o la hoja completa si está hasta arriba) */
+function duJala(h){
+  let g = null;
+  h.addEventListener('touchstart', e => { const t = e.touches[0]; g = e.touches.length === 1 && h.scrollTop <= 0 && !e.target.closest('input') ? { x:t.clientX, y:t.clientY, d:0, v:0, uy:t.clientY, ut:e.timeStamp, t0:e.timeStamp } : null; }, { passive:true });
+  h.addEventListener('touchmove', e => {
+    if(!g) return;
+    const t = e.touches[0], dy = t.clientY - g.y;
+    if(!g.va){
+      if(dy < -4 || Math.abs(t.clientX - g.x) > Math.max(10, dy)){ g = null; return; }
+      if(dy < 7) return;
+      g.va = true; g.y = t.clientY; h.style.animation = 'none'; h.getAnimations().forEach(a => a.cancel());
+    }
+    e.preventDefault();
+    const z = h.getBoundingClientRect().height / h.offsetHeight || 1, dt = e.timeStamp - g.ut;
+    if(dt > 0) g.v = (t.clientY - g.uy) / dt;
+    g.uy = t.clientY; g.ut = e.timeStamp; g.d = Math.max(0, t.clientY - g.y) / z;
+    h.style.transform = `translateY(${g.d}px)`; h.dataset.y = g.d;
+  }, { passive:false });
+  const suelta = e => {
+    const a = g; g = null; if(!a || !a.va) return;
+    if(a.d > h.offsetHeight * .28 || (Math.max(a.v, a.d / (e.timeStamp - a.t0 || 1)) > .3 && a.d > 16)) return closeModal();
+    h.style.transform = ''; h.dataset.y = 0;
+    if(!duCalma()) h.animate([{ transform:`translateY(${a.d}px)` }, { transform:'none' }], { duration:260, easing:DU_SUAVE });
+  };
+  h.addEventListener('touchend', suelta); h.addEventListener('touchcancel', suelta);
+}
 
 /* ---------- Stripe ---------- */
 /* Las bolitas del acceso (duet/duet.js): la chica va y viene y la grande crece cuando pasa por el centro */
@@ -427,12 +547,13 @@ function duBarra(){
         const piso = duPiso(); if(!f) piso.remove();
       }
       if(app) duBarra();
+      if(!si) du.cambia = false;
       if(si) duArma();
       if(app && currentView === 'stripefin') duStripe();
       if(app && !si) duTelaPon();
-      /* Historial: al elegir otras fechas, todas las ventas suben juntas (rápido, mientras se guarda la hoja del periodo) */
+      /* Historial: al elegir otras fechas, todas las ventas entran JUNTAS de izquierda a derecha, rápido y sin esperar */
       const f1 = historyFilters.period + historyFilters.from + historyFilters.to;
-      if(app && vista === 'history' && currentView === 'history' && f1 !== fechas && !duCalma()) document.querySelectorAll('.period-bar, #historyList').forEach(n => duAnima(n, [{ opacity:0, transform:'translateY(44px)' }, { opacity:1, offset:.6 }, { opacity:1, transform:'none' }], 360, document.getElementById('modal-ghost').firstElementChild ? 70 : 0));
+      if(app && vista === 'history' && currentView === 'history' && f1 !== fechas && !duCalma()){ duLado = -1; duDeLado(document.querySelectorAll('.period-bar, #historyList'), 300); }
       fechas = f1;
       if(vista !== currentView){ duLado = (DU_ORDEN[currentView] || 0) < (DU_ORDEN[vista] || 0) ? 1 : -1; const de1 = vista; vista = currentView; if(app && !h.classList.contains('du-carga')) duEntra(false, antes, de1); }
     }catch(e){ console.error('[inicio]', e); }

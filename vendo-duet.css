@@ -79,6 +79,28 @@
 
   .du-app .du-per .period-dates + .btn{ margin-top:14px; }
 
+  /* Tienda digital: Venta libre (abre Nueva venta) */
+  .du-app .du-libre{ display:flex; align-items:center; gap:14px; width:100%; margin:0 0 14px; padding:14px 18px 14px 14px; border:0; border-radius:24px; background:#F1F0F5; color:#0B0B0C; text-align:left; font-family:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .16s; }
+  .du-app .du-libre:active{ transform:scale(.98); }
+  .du-libre i{ flex:none; display:grid; place-items:center; width:46px; height:46px; border-radius:50%; background:#0B0B0C; color:#fff; } .du-libre i svg{ width:21px; height:21px; }
+  .du-libre span{ flex:1; min-width:0; } .du-libre b{ display:block; font-size:16px; font-weight:600; letter-spacing:-.01em; } .du-libre small{ display:block; margin-top:2px; font-size:13px; color:#6E6D78; }
+  .du-libre > svg{ flex:none; width:18px; height:18px; color:#6E6D78; }
+
+  /* Activa tu tienda: cuadros blancos con su línea de 2 puntitos (renderPasos) */
+  .du-app .du-cab.du-pasos-cab b{ font-size:34px; }
+  .du-paso{ position:relative; padding:0 0 14px 30px; }
+  .du-paso > section{ padding:18px; border:1px solid #E9E8EE; border-radius:24px; background:#fff; }
+  .du-linea{ position:absolute; left:6px; top:10px; bottom:24px; width:2px; border-radius:2px; background:#DEDDE5; transition:background .3s; }
+  .du-linea::before, .du-linea::after{ content:''; position:absolute; left:-5px; width:12px; height:12px; border-radius:50%; box-sizing:border-box; border:2px solid #C9C8D2; background:#fff; transition:background .3s, border-color .3s; }
+  .du-linea::before{ top:-6px; } .du-linea::after{ bottom:-6px; }
+  .du-paso.ok .du-linea{ background:#4695FE; } .du-paso.ok .du-linea::before, .du-paso.ok .du-linea::after{ background:#4695FE; border-color:#4695FE; }
+  .du-paso h2{ margin:0; font:600 17px/1.3 Jakarta, system-ui, sans-serif; letter-spacing:-.02em; color:#0B0B0C; }
+  .du-paso p{ margin:4px 0 0; font-size:13.5px; color:#6E6D78; }
+  .du-datos{ margin:6px 0 -8px; } .du-datos button{ display:flex; align-items:center; gap:12px; width:100%; min-height:58px; padding:8px 0; border:0; border-bottom:1px solid #F1F0F5; background:none; color:#0B0B0C; font-family:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .du-datos button:last-child{ border-bottom:0; } .du-datos span{ flex:1; min-width:0; } .du-datos b{ display:block; font-size:15px; font-weight:500; } .du-datos small{ display:block; margin-top:2px; font-size:13px; color:#6E6D78; } .du-datos small.falta{ color:#1C6FDB; }
+  .du-datos svg{ flex:none; width:18px; height:18px; color:#4695FE; }
+  .du-p-acc{ display:flex; gap:8px; margin-top:14px; } .du-p-acc .btn{ min-height:46px; padding:0 20px; font-size:14.5px; }
+
   /* Perfil en lo negro */
   .du-app .profile-hero.du-cab{ align-items:center !important; text-align:center; }
   .du-app .du-cab .profile-name{ color:#fff !important; font-weight:500; letter-spacing:-.03em; }
@@ -189,3 +211,28 @@
 .du-marca{ align-self:center; margin-top:auto; padding-top:40px; text-align:center; }
 .du-marca b{ display:block; font-size:19px; font-weight:500; letter-spacing:.15em; margin-right:-.15em; } .du-marca span{ display:block; margin-top:6px; font-size:11px; letter-spacing:.06em; color:#6E6D78; }
 .du-tinte{ position:fixed; z-index:91; border-radius:50%; background:#4695FE; pointer-events:none; }
+
+/* ---------- La lupa ---------- */
+.du-b-top input:focus-visible{ outline:0 !important; }
+.du-busca{ display:flex; flex-direction:column; overflow:hidden; }
+.du-b-top{ flex:none; display:flex; gap:10px; padding:calc(env(safe-area-inset-top) + 12px) 16px 10px; }
+.du-b-top label{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; height:44px; padding:0 16px; border-radius:999px; background:#F1F0F5; }
+.du-b-top label svg{ flex:none; width:19px; height:19px; color:#6E6D78; }
+.du-b-top input{ flex:1; min-width:0; border:0; outline:0; background:transparent !important; font:400 16px/1.2 Jakarta, system-ui, sans-serif; color:#0B0B0C; -webkit-appearance:none; appearance:none; }
+.du-b-top input::-webkit-search-cancel-button{ display:none; }
+.du-b-res{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:4px 24px calc(env(safe-area-inset-bottom) + 24px); }
+.du-b-res h2{ margin:18px 0 4px; font-size:13px; font-weight:500; color:#6E6D78; }
+.du-fs .du-b-fila{ display:flex; align-items:center; gap:14px; width:100%; min-height:54px; padding:7px 0; text-align:left; border-bottom:1px solid #F1F0F5; }
+.du-b-fila span{ flex:1; min-width:0; } .du-b-fila b{ display:block; font-size:15px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .du-b-fila small{ font-size:12.5px; color:#6E6D78; }
+.du-b-fila > svg{ flex:none; width:16px; height:16px; color:#B6B5BF; }
+.du-b-pic{ flex:none; width:42px; height:42px; border-radius:12px; background:#F1F0F5; overflow:hidden; display:grid; place-items:center; color:#B6B5BF; } .du-b-pic img{ width:100%; height:100%; object-fit:cover; } .du-b-pic svg{ width:20px; height:20px; }
+.du-b-nada{ margin-top:60px; text-align:center; font-size:15px; color:#6E6D78; }
+
+/* ---------- Tu diseño (tienda activa) ---------- */
+.du-din{ position:relative; }
+.du .du-cambiar{ flex:none; height:42px; padding:0 20px; border-radius:999px; background:#F1F0F5; color:#0B0B0C; font-size:14.5px; font-weight:500; transition:transform .16s; }
+.du .du-cambiar:active{ transform:scale(.96); }
+.du .du-din .du-cambiar{ position:absolute; right:0; bottom:8px; background:#1C1C1F; color:#fff; }
+.du-mia-top{ flex:none; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:22px 24px 0; }
+.du-mia-top b{ font-size:20px; font-weight:500; letter-spacing:-.02em; }
+.du-mia{ position:relative; flex:1; min-height:0; margin:18px 24px 0; }

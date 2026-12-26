@@ -1,3 +1,13 @@
+## DUET UI · ELEGIR DISEÑO → PASOS → TIENDA ACTIVA, VENTA LIBRE, LUPA Y PRODUCTOS (28 dic 2026, lo pidió el usuario; celular; lo último, manda sobre lo de abajo)
+- **La Tienda digital ya NO se activa desde su sección**: en Inicio, un diseño → "Usar" (`duUsar`, se guarda en `mdCfg().du`) → sin activar abre
+  **"Activa tu tienda"** (vista `pasos`, `renderPasos`): cuadros blancos Datos del restaurante / Productos / Activar, cada uno con su línea de
+  2 puntitos (gris = falta, azul = listo). Activar sigue pidiendo Premium (portada). Los diseños siguen EN BLANCO: el cliente ve la tienda de siempre.
+- **Con la tienda activa, Inicio enseña el diseño elegido y "Cambiar"** (`duCambia`; "Cancelar" regresa).
+- **Tienda digital**: arriba de los pedidos, "Venta libre" (`.du-libre`) abre Nueva venta (diseño viejo); su "<" regresa a Tienda digital.
+- **Lupa** otra vez en Inicio (`duBuscar`, solo secciones). **Barra de 6: Inicio, Stripe, Tienda digital, Productos, Estadísticas, Perfil.**
+- **Historial**: al cambiar de fechas las ventas entran juntas de IZQUIERDA A DERECHA (300 ms, sin espera; primero 20 y las demás al bajar).
+- **Periodo de ventas se quita jalándolo hacia abajo** (`duJala`).
+
 ## DUET UI · TIENDA DIGITAL BLANCA Y PERIODO DE VENTAS DESDE ABAJO (27 dic 2026, lo pidió el usuario; celular; lo último, manda sobre lo de abajo)
 - **Todas las secciones llevan fondo BLANCO**, también Tienda digital (ya no el lila `#F1F0F5`); sus pedidos van en tarjetas con borde fino.
 - **Historial**: al cambiar de fechas todas las ventas suben JUNTAS y rápido (360 ms, en `render` de vendo-duet.js), nunca una por una.
