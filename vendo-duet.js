@@ -1129,7 +1129,12 @@ function duPfPinta(){
   const n = duPfE('duPfCant'), v = duPfE('pfStockOn').checked ? duPfE('pfStock').value : ''; if(document.activeElement !== n) n.value = v;
   duPfE('duPfOk').disabled = !duPfE('pfName').value.trim() || !(duPf.nuevo || duPf.toco);
 }
-function duPfToco(){ duPf.toco = true; duPfPinta(); }
+/* Hay cambios solo si algo quedó distinto a como estaba: si se regresa a lo de antes, no hay nada que guardar ni que preguntar */
+function duPfFirma(){
+  const v = k => duPfE(k).value.trim(), n = k => v(k) === '' ? '' : Number(v(k)), x = duPf.x, t = duPfTam();
+  return JSON.stringify([v('pfName'), v('pfDesc'), v('pfCategory'), t ? t.map(f => Number(f.querySelector('.pf-size-price').value)) : [n('pfPrice'), n('pfCost')], duPfE('pfStockOn').checked ? n('pfStock') : '', duPf.activo, productFormImage || '', x.compareAt || 0, x.tax ?? null, x.uprice ? [Number(x.uprice.qty), x.uprice.unit] : 0, x.descHtml || '']);
+}
+function duPfToco(){ duPf.toco = duPfFirma() !== duPf.firma; duPfPinta(); }
 const DU_PF_IC = {
   mas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M12 7.800v8.400M7.800 12h8.400"/></svg>',
   foto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m3.500 15.500 4-4 5 5 2.500-2.500 5 4.500"/><circle cx="14.800" cy="8.600" r="1.200" fill="currentColor"/></svg>',
@@ -1154,7 +1159,7 @@ const DU_PF_IC = {
   duPfE('duPfNom').oninput = e => { duPfE('pfName').value = e.target.value; duPfToco(); };
   duPfE('duPfCant').oninput = e => duPfCantidad(e.target.value);
   new MutationObserver(() => { if(duPf && duPf.foto !== productFormImage) duPfToco(); }).observe(duPfE('pfPhotoBox'), { childList:true });      /* ya se leyó la foto elegida */
-  duPfPinta(); duPfEntra(sh.parentNode, y, sola); duPfTecla(sh); const fija = () => { if(!document.documentElement.classList.contains('du-pf-va')) sh.classList.add('fija'); }; sh.addEventListener('touchstart', fija, { passive:true, capture:true }); setTimeout(fija, 900);      /* al final: mide la pantalla, y antes de du-pf-va eso recorría la lista */
+  duPf.firma = duPfFirma(); duPfPinta(); duPfEntra(sh.parentNode, y, sola); duPfTecla(sh); const fija = () => { if(!document.documentElement.classList.contains('du-pf-va')) sh.classList.add('fija'); }; sh.addEventListener('touchstart', fija, { passive:true, capture:true }); setTimeout(fija, 900);      /* al final: mide la pantalla, y antes de du-pf-va eso recorría la lista */
 }; }
 /* Entra de lado, desde la derecha, como Cuenta, y al cerrar se va a la derecha (subiendo desde abajo se veía gris atrás y no le gustó al usuario): blanca y SIN sombra. Mientras se mueve va flotando (html.du-pf-va); al llegar, la página ya es el formulario */
 function duPfEntra(ov, y, sola){
@@ -1183,7 +1188,7 @@ function duPfTecla(sh){
     const toque = duPfTecla.n; [260, 620].forEach(t => setTimeout(() => { if(y === null && sh.isConnected && duPf && toque === duPfTecla.n && !document.querySelector('.du-hj') && Math.abs(window.pageYOffset - a) > 1) window.scrollTo(0, a); }, t));
   };
   sh._suelta = () => { if(enfoco()) document.activeElement.blur(); suelta(true); };
-  const cuida = () => { if(!sh.isConnected) return window.removeEventListener('scroll', cuida); if(y === null || !enfoco()) return; clearTimeout(tq); tq = setTimeout(() => { if(y !== null && enfoco() && Math.abs(window.pageYOffset - fijo) > 1) window.scrollTo(0, fijo); }, 90); };
+  const cuida = () => { if(!sh.isConnected) return window.removeEventListener('scroll', cuida); if(window.pageYOffset > 0 && !document.documentElement.classList.contains('du-pf-va')) sh.classList.add('fija'); if(y === null || !enfoco()) return; clearTimeout(tq); tq = setTimeout(() => { if(y !== null && enfoco() && Math.abs(window.pageYOffset - fijo) > 1) window.scrollTo(0, fijo); }, 90); };
   window.addEventListener('scroll', cuida, { passive:true });
   sh.addEventListener('touchstart', e => { ty = e.touches[0].clientY; t0 = e.timeStamp; duPfTecla.n = (duPfTecla.n || 0) + 1; }, { passive:true });
   sh.addEventListener('touchmove', e => { if(enfoco() && e.cancelable && !(ins.includes(e.target) && e.timeStamp - t0 > 350)) e.preventDefault(); }, { passive:false });
@@ -1296,7 +1301,11 @@ function duHoja(titulo, html, alta){
   if(alta){
     const x = m.querySelector('header .x'), ok = m.querySelector('header .ok');
     x.onclick = () => m.cierra(); ok.onclick = () => { if(alta() !== false) m.cierra(); };
-    m.toco = () => { if(sucia) return; sucia = true; x.textContent = 'Cancelar'; x.removeAttribute('aria-label'); ok.hidden = false; };
+    /* Si lo que se cambió vuelve a quedar como estaba, regresa la X y se quita Guardar */
+    m.toco = () => {
+      const si = !m.estado || m.estado() !== m.estado0; if(si === sucia) return; sucia = si; ok.hidden = !si;
+      if(si){ x.textContent = 'Cancelar'; x.removeAttribute('aria-label'); } else { x.innerHTML = icon('close'); x.setAttribute('aria-label', 'Cerrar'); }
+    };
     m.addEventListener('focusin', () => { cae = 0; setTimeout(sube, 60); }); m.addEventListener('focusout', sinTecla);
     /* Las casillas las enfoca la app y no Safari, que al tocarlas las subía y luego regresaban; la que quedaría debajo del teclado se acomoda ANTES de abrirlo */
     let ty = 0; m.addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive:true });
@@ -1308,13 +1317,19 @@ function duHoja(titulo, html, alta){
   }
   const esc = e => { if(e.key === 'Escape' && !document.querySelector('.du-al')){ e.stopPropagation(); quita(); } }; document.addEventListener('keydown', esc);
   /* Se cierra tocando afuera o jalándola hacia abajo; lo de atrás no se mueve */
+  /* Con ahorro de energía (o un celular lento) el dedo solo avisa 30 veces por segundo: entre aviso y aviso lo mueve el celular, y se ve parejo */
+  const arrastra = d => {
+    dy = d; c.style.transition = 'transform .08s linear'; c.style.transform = `translate3d(0,${d.toFixed(1)}px,0)`;
+    if(osc){ osc.style.transition = 'opacity .08s linear'; osc.style.opacity = Math.max(0, 1 - d / (innerHeight * .7)).toFixed(3); }      /* lo oscuro se aclara con el dedo */
+  };
   let y0 = null, dy = 0, yT = 0, tT = 0, fijo = null, vel = 0, uY = 0, uT = 0;
   m.addEventListener('touchstart', e => { yT = uY = e.touches[0].clientY; tT = uT = e.timeStamp; fijo = null; vel = 0; const l = e.target.closest('.du-hj-l'); y0 = l && (alta || l.scrollTop > 0) ? null : e.touches[0].clientY; dy = 0; }, { passive:true });
   m.addEventListener('touchmove', e => {
     /* De la rayita gris y el título se jala la hoja: se va con el dedo, el teclado se cierra al empezar, y al soltar se cierra o regresa */
     if(alta && !e.target.closest('.du-hj-l, .du-hj-t')){
       const t = e.touches[0].clientY, a = document.activeElement; if(e.cancelable) e.preventDefault(); if(e.timeStamp > uT){ vel = (t - uY) / (e.timeStamp - uT); uY = t; uT = e.timeStamp; }
-      dy = Math.max(0, t - yT - 6); if(dy && m.contains(a) && a !== document.body) a.blur(); c.style.transform = dy ? `translateY(${dy}px)` : ''; osc.style.opacity = Math.max(0, 1 - dy / (innerHeight * .7)).toFixed(3); return;      /* lo oscuro se aclara con el dedo */
+      /* Con algo escrito sin guardar solo baja un poco, con resistencia, y no se cierra (lo pidió el usuario) */
+      const d = Math.max(0, t - yT - 6); if(d && !sucia && m.contains(a) && a !== document.body) a.blur(); arrastra(sucia ? 76 * (1 - Math.exp(-d / 150)) : d); return;
     }
     /* Descripción (lo pidió el usuario): ni se desliza, ni se jala, ni se quita el teclado. Solo se mueve el texto si ya no cabe; y presionado sigue moviendo el cursor */
     if(m.fija){
@@ -1327,8 +1342,16 @@ function duHoja(titulo, html, alta){
       if(b > 24 && fijo === false && a && m.contains(a)) a.blur();
       return;
     }
-    const l = e.target.closest('.du-hj-l'), d = y0 === null ? 0 : e.touches[0].clientY - y0; if(l && alta) return; if(l && l.scrollHeight > l.clientHeight && d <= 0) return; if(e.cancelable) e.preventDefault(); dy = Math.max(0, d); c.style.transform = dy ? `translateY(${dy}px)` : ''; }, { passive:false });
-  m.addEventListener('touchend', () => { const va = dy > 80 || dy > 24 && vel > .5; if(va && !sucia) m.cierra(); else if(dy){ if(va) quita(); else if(m.enfoca) m.enfoca(); if(osc){ osc.animate([{ opacity:osc.style.opacity }, { opacity:1 }], { duration:200 }); osc.style.opacity = ''; } c.style.transform = ''; c.animate([{ transform:`translateY(${dy}px)` }, { transform:'translateY(0)' }], { duration:200, easing:'cubic-bezier(.32,.72,0,1)' }); } dy = 0; });
+    const l = e.target.closest('.du-hj-l'), d = y0 === null ? 0 : e.touches[0].clientY - y0; if(l && alta) return; if(l && l.scrollHeight > l.clientHeight && d <= 0) return; if(e.cancelable) e.preventDefault(); arrastra(Math.max(0, d)); }, { passive:false });
+  m.addEventListener('touchend', () => {
+    if(!dy) return; const va = !sucia && (dy > 80 || dy > 24 && vel > .5); dy = duCorrido(c) || dy; c.style.transition = '';
+    if(va) m.cierra();
+    else {
+      c.style.transform = ''; c.animate([{ transform:`translateY(${dy}px)` }, { transform:'translateY(0)' }], { duration:260, easing:'cubic-bezier(.32,.72,0,1)' });
+      if(osc){ osc.style.transition = ''; osc.animate([{ opacity:osc.style.opacity || 1 }, { opacity:1 }], { duration:240 }); osc.style.opacity = ''; } if(m.enfoca && !sucia) m.enfoca();
+    }
+    dy = 0;
+  });
   m.addEventListener('click', e => { if(e.target === m) quita(); });
   return m;
 }
@@ -1388,6 +1411,7 @@ function duPfDescribe(){
   /* Tocar lo blanco de abajo también pone el cursor */
   m.querySelector('.du-hj-l').addEventListener('click', e => { if(e.target === e.currentTarget) t.focus({ preventScroll:true }); });
   m.fija = true;
+  m.estado = () => { const h = vpRico(t.innerHTML).replace(/&nbsp;|\u00a0/g, ' ').replace(/<br>(?=<\/)/g, '').replace(/<p><\/p>/g, ''); return /<(b|i|u|span|h3|h4|ul|ol)\b|text-align/.test(h) ? h : vpRicoTexto(h); }; m.estado0 = m.estado();
   /* La palomita de Safari sí lo quita y no deja reabrirlo solo: con tocar cualquier parte regresa, con el cursor donde iba */
   m.addEventListener('touchend', e => {
     if(document.activeElement === t || e.target.closest('button, .du-rt') || !e.target.closest('.du-hj-l, .du-hj-t')) return;
@@ -1402,14 +1426,14 @@ function duPfDescribe(){
 }
 /* ---------- Precio (captura de Shopify; sin "Medida base", la quitó el usuario) ---------- */
 function duPfPrecio(){
-  const tam = duPfTam(), x = duPf.x, costo = can('verGanancias'), iva = fmtPct((taxRateDe({ tax:true })) * 100);
+  const tam = duPfTam(), x = duPf.x, costo = can('verGanancias');
   const caja = (n, k, v, nota) => `<label class="du-cp"><span>${n}</span><div><i>$</i><input type="number" inputmode="decimal" min="0" step="any" data-k="${k}" value="${v == null ? '' : escapeHtml(String(v))}"></div></label>${nota ? `<p class="du-cn" data-n="${k}">${nota}</p>` : ''}`;
   const marca = (n, k, si, mas) => `<label class="du-ck"><input type="checkbox" data-k="${k}"${si ? ' checked' : ''}><i>${duTr('<path d="m6.500 12.500 3.700 3.700 7.300-8"/>')}</i><span>${n}</span>${mas || ''}</label>`;
   let u = x.uprice && VP_MEDIDAS[x.uprice.unit] ? x.uprice.unit : 'g';
   const impuesto = taxRateDe({ tax:x.tax }) > 0;
   const m = duHoja('Precio', `<div class="du-hj-l"><div class="du-hj-m">${tam ? tam.map((f, i) => caja(escapeHtml(f.querySelector('.pf-size-label').value || 'Tamaño'), 't' + i, f.querySelector('.pf-size-price').value)).join('')
       : caja('Precio', 'precio', duPfE('pfPrice').value) + caja('Precio de comparación', 'antes', x.compareAt, 'Tiene que ser mayor que el precio para que salga tachado') + (costo ? caja('Costo por artículo', 'costo', duPfE('pfCost').value, 'Los clientes no verán esto') : '')}
-    <div class="du-cks">${marca('Cobrar impuesto sobre las ventas', 'iva', impuesto)}<p class="du-cn" data-n="iva">El IVA (${iva}%) ya va incluido en tu precio</p>${tam ? '' : marca('Mostrar precio unitario', 'uni', !!x.uprice, '<em>--</em>')}</div>
+    <div class="du-cks">${marca('Cobrar impuesto sobre las ventas', 'iva', impuesto)}${tam ? '' : marca('Mostrar precio unitario', 'uni', !!x.uprice, '<em>--</em>')}</div>
     ${tam ? '' : `<div class="du-cu"><label class="du-cp"><span>Medida total del producto</span><div><input type="number" inputmode="decimal" min="0" step="any" data-k="medida" placeholder="0" value="${x.uprice ? escapeHtml(String(x.uprice.qty)) : ''}"></div></label><button type="button" aria-label="Unidad de medida"><b>${u}</b>${DU_RT.sube}</button></div>`}</div></div>`, () => {
     const n = k => I(k).value === '' ? '' : Math.max(0, Number(I(k).value) || 0);
     if(tam) tam.forEach((f, i) => { f.querySelector('.pf-size-price').value = n('t' + i); });
@@ -1422,10 +1446,16 @@ function duPfPrecio(){
   }); if(!m) return;
   const I = k => m.querySelector(`[data-k="${k}"]`), N = k => m.querySelector(`[data-n="${k}"]`);
   const pinta = () => {
-    N('iva').hidden = !I('iva').checked; if(tam) return;
+    if(tam) return;
     const p = Number(I('precio').value), a = Number(I('antes').value); N('antes').hidden = !(a > 0 && a <= p);
-    m.querySelector('.du-cu').hidden = !I('uni').checked; m.querySelector('.du-ck em').textContent = I('uni').checked && vpPorMedida(p, Number(I('medida').value), u) || '--';
+    const cu = m.querySelector('.du-cu'), si = I('uni').checked;
+    if(cu.dataset.si !== String(si)){      /* la medida baja y aparece; al quitarla se recoge */
+      const una = cu.dataset.si === undefined || duCalma(), k = [{ opacity:0, transform:'translateY(-18px) scale(.97)' }, { opacity:1, transform:'none' }]; cu.dataset.si = si; cu.getAnimations().forEach(a => a.cancel());
+      if(si || una) cu.hidden = !si; if(!una) cu.animate(si ? k : k.reverse(), { duration:si ? 320 : 200, easing:'cubic-bezier(.32,.72,0,1)' }).onfinish = () => { cu.hidden = cu.dataset.si !== 'true'; };
+    }
+    m.querySelector('.du-ck em').textContent = I('uni').checked && vpPorMedida(p, Number(I('medida').value), u) || '--';
   };
+  m.estado = () => JSON.stringify([...m.querySelectorAll('input')].filter(i => i.dataset.k !== 'medida').map(i => i.type === 'checkbox' ? i.checked : i.value === '' ? '' : Number(i.value)).concat(!tam && I('uni').checked && I('medida').value !== '' ? [Number(I('medida').value), u] : [])); m.estado0 = m.estado();
   m.querySelectorAll('input').forEach(i => i.oninput = () => { m.toco(); pinta(); });
   if(!tam) m.querySelector('.du-cu button').onclick = e => { const b = e.currentTarget; duLista(b, Object.keys(VP_MEDIDAS).map(k => ({ n:k, si:k === u })), o => { u = o.n; b.firstElementChild.textContent = u; m.toco(); pinta(); }); };
   pinta();
