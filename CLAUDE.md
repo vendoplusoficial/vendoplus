@@ -12,8 +12,9 @@
   Premium, Ajustes y términos. Las notas de abajo que hablen de la mascota ya no aplican. La función `vp-asistente` de Supabase no se tocó.
 - **La bienvenida vieja no se dibuja entrando desde Duet** (`showAuth` con `__duEspera`); si falla, regresa a `duet/` con aviso. Con `du-carga` lo de atrás va escondido.
 - **Stripe**: nunca se pone gris; al tocar actualizar salen las bolitas (`stFin.giro`).
-- **Acceso en iPhone**: con correo NO se mueve nada; con contraseña sube solo cuando el teclado lleva 450 ms abierto y quieto (Face ID lo abre y lo cierra).
-  Lo negro se recoge solo si la pantalla sube. Al autorrellenar se esperan 140 ms antes de bajar y la casilla no lleva el fondo del celular.
+- **Acceso en iPhone** (27 dic, el usuario pidió regresar la animación de antes): sube AL INSTANTE al tocar correo o contraseña y ya no se mueve entre ellas.
+  Solo el primer toque con las casillas vacías de iniciar sesión (`puedeCara`: ahí sale Face ID) espera a que el teclado lleve 250 ms abierto y quieto.
+  Al autorrellenar se esperan 140 ms antes de bajar; el cuadro gris sobre el correo era la SELECCIÓN del iPhone (`html.relleno`).
 
 ## DUET UI · FLUIDEZ, SIN LOGO VIEJO, STRIPE COMO SECCIÓN (26 dic 2026, lo último; celular; manda sobre lo de abajo)
 - **Todo se anima con el navegador** (`el.animate` / CSS, SOLO `transform` y `opacity`), nunca cuadro por cuadro con JavaScript, ni `clip-path`: así va
