@@ -294,15 +294,15 @@ const DU_CIC = {
   impresion:duR('M7 2.500h10V7H7zM4.500 8.500h15A2.500 2.500 0 0 1 22 11v5a2 2 0 0 1-2 2h-1.500v-4h-13v4H4a2 2 0 0 1-2-2v-5a2.500 2.500 0 0 1 2.500-2.500zM7 15.500h10v6H7z'),
   premium:duR('M12 2.300l2.900 6.100 6.700.8-4.900 4.600 1.300 6.600L12 17.100l-6 3.300 1.300-6.600L2.400 9.200l6.700-.8z'),
   seguridad:duR('M7 9V7.200a5 5 0 0 1 10 0V9h.500A2.500 2.500 0 0 1 20 11.500v7a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 18.500v-7A2.500 2.500 0 0 1 6.500 9zm2.200 0h5.600V7.200a2.800 2.800 0 0 0-5.600 0zM12 12.700a1.700 1.700 0 0 0-1 3.100V18h2v-2.200a1.700 1.700 0 0 0-1-3.100z'),
-  cambiar:DU_IC.perfil,
+  notif:DU_IC.campana, cambiar:DU_IC.perfil,
   salir:duR('M5 3h7.500v2.300H6v13.400h6.500V21H5a1.500 1.500 0 0 1-1.500-1.500v-15A1.500 1.500 0 0 1 5 3zm11 4.300L20.700 12 16 16.700l-1.600-1.600 1.900-1.950H9.500v-2.300h6.800L14.400 8.900z')
 };
 function duCuentaHTML(){
   const u = currentUser() || newUser('MX', ''), me = multiUser() ? activeUser() : null, dueno = isOwner();
   const foto = me ? userPhoto(me) : u.photo, nombre = me ? me.name : displayName();
   const quien = me && !dueno ? nombre : accountEmail(u) || nombre;
-  const filas = ajFilas().filter(f => f.k !== 'negocio').map(f => ({ k:f.k, n:f.label, ir:f.fn + '()' })), i = filas.findIndex(f => f.k === 'seguridad');
-  if(dueno) filas.splice(i < 0 ? 0 : i, 0, { k:'premium', n:'Premium', ir:"goTo('premium')" });
+  const filas = ajFilas().filter(f => !['negocio', 'horario', 'cobro'].includes(f.k)).map(f => ({ k:f.k, n:f.label, ir:f.fn + '()' })), i = filas.findIndex(f => f.k === 'seguridad');
+  if(dueno) filas.splice(i < 0 ? 0 : i, 0, { k:'notif', n:'Notificaciones', ir:'openNotifications()' });      /* sin Horario, Cobro e IVA ni Premium: los quitó el usuario (26 dic 2026) */
   const n = DB.getSales().length;
   return `<section class="du-cta">
     ${(q => dueno ? `<button type="button" class="du-cta-yo" onclick="duEmpuja('du-entra', () => goTo('datos'))" aria-label="Tus datos">${q}${icon('chevronRight')}</button>` : `<div class="du-cta-yo">${q}</div>`)(

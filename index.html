@@ -20541,14 +20541,14 @@ function openNotifications(){
       </span>
       <label class="switch"><input type="checkbox" ${p.notifStock ? 'checked':''} onchange="setPref('notifStock', this.checked)"><span class="track"></span></label>
     </div>
-    <div class="toggle-row">
+    ${vpCasa() === 'inicio' ? '' : `<div class="toggle-row">
       <span class="acc-ico violet">${icon('chart')}</span>
       <span class="acc-txt">
         <span class="acc-label">Resumen del día</span>
         <span class="acc-sub">Cada mañana, en Inicio, lo que vendiste el día anterior.</span>
       </span>
       <label class="switch"><input type="checkbox" ${p.notifDaily ? 'checked':''} onchange="setPref('notifDaily', this.checked)"><span class="track"></span></label>
-    </div>
+    </div>`}
   `, { dismissible:true });
 }
 
@@ -37698,7 +37698,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=44"></script>
+<script src="vendo-duet.js?v=45"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */
