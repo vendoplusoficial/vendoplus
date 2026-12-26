@@ -29,7 +29,7 @@ const duCalma = () => { try{ return prefersLessMotion(); }catch(e){ return false
 /* SOLO estas llevan el diseño de Duet (26 dic 2026, lo pidió el usuario): las de la barra y lo que se abre desde ellas
    (horario = renglón de Perfil; portada = Stripe / Tienda digital sin Premium). Las demás siguen con el diseño viejo y SIN
    acceso en celular hasta que el usuario diga cómo van. */
-const DU_VISTAS = ['inicio', 'mas', 'sucursales', 'history', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'avisos', 'horario', 'pasos'];
+const DU_VISTAS = ['inicio', 'mas', 'history', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'avisos', 'horario', 'pasos'];
 
 /* ---------- Pantalla de Inicio ---------- */
 /* Lo guardado es de cada cuenta (clave mesa_…: se sube a su nube y se borra al salir): { s:[secciones], d:[diseños] } */
@@ -292,13 +292,76 @@ function duFoto(e){
 /* La llama onAvatarSelected (index.html) cuando la foto ya está recortada */
 function duFotoLista(f){ if(currentView !== 'datos') return; updateUser({ photo:f }); paintChrome(); render(); }
 { const antes = renderAccount; window.renderAccount = renderAccount = function(){ return vpCasa() === 'inicio' ? duCuentaHTML() : antes(); }; }
-/* Sucursales: por ahora solo la tienda principal. Falta que el usuario diga cómo van a funcionar las demás */
-function renderSucursales(){
-  const b = (currentUser() || {}).business || {};
-  return `<div class="du-filas"><button type="button" class="du-b-fila" onclick="if(requirePerm('gestionarProductos', 'No tienes permiso para editar el negocio')) openBusinessForm()"><span><small>Principal</small><b>${escapeHtml((b.name || '').trim() || 'Tu restaurante')}</b><small>${escapeHtml((b.address || '').trim() || 'Agrega su dirección')}</small></span>${icon('chevronRight')}</button></div>
-    <p class="du-nota">Aquí vas a ver tus demás sucursales. Muy pronto podrás agregarlas.</p>`;
+/* ---------- Sucursales (captura del usuario, 26 dic 2026) ----------
+   El pin de la barra abre un cuadro blanco que CRECE desde ese botón (abajo a la derecha). De abajo hacia arriba: Sucursal 1 (y las demás), Agregar, Editar.
+   Se guardan en mesa_sucursales = { on, l:[{ id, n, d }] }; la 1 es la tienda principal y su dirección es la del negocio.
+   POR AHORA todas comparten menú y pedidos: falta que el usuario diga si cada una lleva los suyos. */
+const DU_SUC = 'mesa_sucursales';
+function duSucs(){
+  let g = {}; try{ g = JSON.parse(localStorage.getItem(DU_SUC) || '{}') || {}; }catch(e){}
+  const l = Array.isArray(g.l) ? g.l.filter(x => x && x.id) : [], b = (currentUser() || {}).business || {};
+  if(!l.some(x => x.id === '1')) l.unshift({ id:'1', n:'Sucursal 1' });
+  l.find(x => x.id === '1').d = (b.address || '').trim();
+  return { on:l.some(x => x.id === g.on) ? g.on : '1', l };
 }
-EXTRA_VIEWS.sucursales = renderSucursales;
+function duSucsPon(g){ try{ localStorage.setItem(DU_SUC, JSON.stringify(g)); }catch(e){} }
+function duSucursales(){
+  if(document.querySelector('.du-suc')) return;
+  const g = duSucs(), pin = document.querySelector('#vpCelNav .vp-cn-suc').getBoundingClientRect(), m = document.createElement('div');
+  const siglas = n => { const p = n.trim().split(/\s+/); return (p[0][0] + (p.length > 1 ? p[p.length - 1][0] : (p[0][1] || ''))).toUpperCase(); };
+  m.className = 'du-suc';
+  m.innerHTML = `<div role="menu" aria-label="Sucursales" style="bottom:${Math.round(innerHeight - pin.top + 12)}px">
+    <button type="button" role="menuitem" data-k="editar">${icon('edit')}<b>Editar sucursal</b></button>
+    <button type="button" role="menuitem" data-k="nueva">${DU_PIC.mas}<b>Agregar sucursal</b></button>
+    <div class="du-suc-l">${g.l.slice().reverse().map(x => `<button type="button" role="menuitemradio" aria-checked="${x.id === g.on}" data-id="${escapeHtml(x.id)}"><i style="background:${['#5433EB', '#C2571B', '#0B7A5B', '#B03A5B', '#1F5FA8'][g.l.indexOf(x) % 5]}">${escapeHtml(siglas(x.n))}</i><span><b>${escapeHtml(x.n)}</b><small>${escapeHtml(x.d || 'Sin dirección')}</small></span></button>`).join('')}</div></div>`;
+  document.body.appendChild(m);
+  const c = m.firstElementChild, r = c.getBoundingClientRect(), calma = duCalma(), l = m.querySelector('.du-suc-l'), el = m.querySelector('[aria-checked="true"]');
+  l.scrollTop = el.offsetTop - l.clientHeight + el.offsetHeight + 6;
+  c.style.transformOrigin = `${pin.left + pin.width / 2 - r.left}px ${pin.top + pin.height / 2 - r.top}px`;
+  const chico = calma ? { opacity:0 } : { opacity:0, transform:'scale(.12)' }, grande = calma ? { opacity:1 } : { opacity:1, transform:'none' };
+  m.animate([{ backgroundColor:'rgba(0,0,0,0)' }, { backgroundColor:'rgba(0,0,0,.5)' }], { duration:260, easing:'ease-out' });
+  c.animate(calma ? [chico, grande] : [chico, { opacity:1, offset:.45 }, grande], { duration:340, easing:'cubic-bezier(.32,.72,0,1)' });
+  let ya = false;
+  const cierra = luego => {
+    if(ya) return; ya = true; document.removeEventListener('keydown', esc); m.style.pointerEvents = 'none';
+    m.animate([{ backgroundColor:'rgba(0,0,0,.5)' }, { backgroundColor:'rgba(0,0,0,0)' }], { duration:200, fill:'forwards' });
+    const fin = () => { if(!m.isConnected) return; m.remove(); if(luego) luego(); };
+    c.animate([grande, chico], { duration:200, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards' }).onfinish = fin; setTimeout(fin, 320);
+  };
+  const esc = e => { if(e.key === 'Escape') cierra(); }; document.addEventListener('keydown', esc);
+  m.addEventListener('touchmove', e => { if(!e.target.closest('.du-suc-l')) e.preventDefault(); }, { passive:false });
+  m.addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return void (c.contains(e.target) || cierra());
+    if(b.dataset.k) return cierra(() => duSucForm(b.dataset.k === 'editar' ? duSucs().on : ''));
+    const n = duSucs(), otra = n.on !== b.dataset.id; n.on = b.dataset.id; if(otra) duSucsPon(n);
+    cierra(() => { if(otra) toast('Estás en ' + n.l.find(x => x.id === n.on).n); });
+  });
+}
+function duSucForm(id){
+  const g = duSucs(), x = g.l.find(y => y.id === id);
+  let k = g.l.length + 1; while(g.l.some(y => y.n === 'Sucursal ' + k)) k++;
+  openModal(`<div class="sheet-header"><h2>${x ? 'Editar sucursal' : 'Agregar sucursal'}</h2><button class="sheet-close" onclick="closeModal()" aria-label="Cerrar">${icon('close')}</button></div>
+    <div class="field"><label>Nombre</label><input id="sucNom" type="text" maxlength="40" autocomplete="off" placeholder="Nombre de la sucursal" value="${escapeHtml(x ? x.n : 'Sucursal ' + k)}"></div>
+    <div class="field"><label>Dirección</label><input id="sucDir" type="text" maxlength="160" autocomplete="off" placeholder="Dirección" value="${escapeHtml(x ? x.d || '' : '')}"></div>
+    <p class="du-nota">Por ahora todas tus sucursales comparten el mismo menú y los mismos pedidos.</p>
+    <button type="button" class="btn primary block" onclick="duSucGuarda('${x ? escapeHtml(x.id) : ''}')">${x ? 'Guardar' : 'Agregar sucursal'}</button>
+    ${x && x.id !== '1' ? `<button type="button" class="btn white block du-suc-del" onclick="duSucQuita('${escapeHtml(x.id)}')">Eliminar sucursal</button>` : ''}`, { dismissible:true, sheetClass:'vp-media du-suc-f' });
+}
+function duSucGuarda(id){
+  const g = duSucs(), n = document.getElementById('sucNom').value.trim(), d = document.getElementById('sucDir').value.trim();
+  if(!n) return toast('Escribe el nombre de la sucursal');
+  if(g.l.some(y => y.id !== id && y.n.toLowerCase() === n.toLowerCase())) return toast('Ya tienes una sucursal con ese nombre');
+  const x = g.l.find(y => y.id === id);
+  if(x) Object.assign(x, { n, d }); else { g.on = 's' + Date.now().toString(36); g.l.push({ id:g.on, n, d }); }
+  if(id === '1') updateUser({ business:Object.assign({}, (currentUser() || {}).business, { address:d }) });
+  duSucsPon(g); closeModal(); toast(x ? 'Sucursal guardada' : 'Sucursal agregada');
+}
+function duSucQuita(id){
+  const x = duSucs().l.find(y => y.id === id); if(!x || id === '1') return;
+  askConfirm({ title:`¿Eliminar ${escapeHtml(x.n)}?`, text:'Tu menú y tus pedidos no se borran.', ok:'Eliminar', danger:true }, () => {
+    const g = duSucs(); g.l = g.l.filter(y => y.id !== id); if(g.on === id) g.on = '1'; duSucsPon(g); closeModal(); toast('Sucursal eliminada');
+  });
+}
 
 /* ---------- Activa tu tienda (28 dic, lo pidió el usuario) ----------
    Al tocar "Usar" sin la tienda activa: tres cuadros blancos (datos del restaurante, productos y activar), cada uno con su línea
@@ -430,7 +493,7 @@ function duUsar(id){
 /* ---------- La lupa: abre las secciones ---------- */
 function duSecLista(){
   return [['menu', 'Tienda digital'], ['products', 'Productos'], ['sucursales', 'Sucursales'], ['stripefin', 'Stripe'], ['stats', 'Estadísticas'], ['history', 'Historial'], ['account', 'Perfil']]
-    .filter(x => (x[0] !== 'stripefin' || isOwner()) && (x[0] !== 'products' || can('gestionarProductos'))).map(([v, n]) => ({ v, n }));
+    .filter(x => (!['stripefin', 'sucursales'].includes(x[0]) || isOwner()) && (x[0] !== 'products' || can('gestionarProductos'))).map(([v, n]) => ({ v, n }));
 }
 function duBuscar(){
   if(du.busca) return;
@@ -455,7 +518,7 @@ function duBuscaPinta(q){
   r.scrollTop = 0;
   r.onclick = e => {
     const b = e.target.closest('[data-acc]'); if(!b) return;
-    duSal(duBuscaCierra, () => { const [k, id] = b.dataset.acc.split(':'); if(k === 'ver') duVer(id); else if(k === 'dis') duAbrir(id); else if(b.dataset.acc === 'stripefin') stAbrir(); else goTo(b.dataset.acc); });
+    duSal(duBuscaCierra, () => { const [k, id] = b.dataset.acc.split(':'); if(k === 'ver') duVer(id); else if(k === 'dis') duAbrir(id); else if(b.dataset.acc === 'stripefin') stAbrir(); else if(b.dataset.acc === 'sucursales') duSucursales(); else goTo(b.dataset.acc); });
   };
 }
 function duBuscaCierra(yaSalio){

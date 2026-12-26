@@ -24,7 +24,8 @@
 - **Notificaciones** (`duAvisosHTML`, vista `avisos`) = pantalla completa como la de Shop: "<", título en medio y "Aún no hay nada que ver", SIN botón. Entra y sale de lado como Cuenta. La ventanita `#vpNotifPop` queda solo en PC.
 - **3 puntitos = SOLO guardar y compartir la sección** (`duPuntos`; link `?seccion=id`). Lo guardado va en `mesa_du_guardado` (de cada cuenta).
 - **Barra** (`#vpCelNav`, cristal): Inicio, Tienda, Productos, **3 rayitas** (`renderMas`: Estadísticas, Historial, Stripe, Perfil) y a la derecha, en su círculo, **Sucursales** (pin con tiendita).
-- **Sucursales** (`renderSucursales`) solo enseña la tienda principal: falta que el usuario diga cómo funcionan las demás. No lo inventes.
+- **Sucursales** (`duSucursales`, captura del usuario): ya no es sección. El pin abre un cuadro blanco que CRECE desde ese botón (abajo a la derecha) con lo de atrás oscurecido; de abajo hacia arriba: Sucursal 1 (y las demás), Agregar sucursal, Editar sucursal (la elegida).
+  Se guardan en `mesa_sucursales`. **Por ahora comparten menú y pedidos** (lo dice el formulario): falta que el usuario diga si cada una lleva los suyos. No lo inventes.
 - **YA NO HAY NEGRO** (lo pidió el usuario): todas las secciones van como Inicio: fondo casi blanco `#FCFCFC` (medido en la captura de Shop; el `#F3F3F3` de antes le pareció muy marcado) y las tarjetas blancas con un filito (también detrás de la hora y abajo), nombre grande, botones blancos
   que flotan, listas en tarjetas blancas de 24px, y lo principal (`.du-cab`) en tarjeta vino (verde en "Activa tu tienda"). Se borraron `#duTela` y las curvas negras.
   Letra Figtree en todo y **morado `#5433EB` en lugar del azul** (botones, interruptores, gráfica, Premium, círculo al abrir un diseño). Las hojas de adentro van blancas.

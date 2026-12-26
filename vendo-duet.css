@@ -41,7 +41,7 @@
   html.du-app .topbar .vp-topname, html.du-app .topbar .vp-back + .vp-topname{ font:700 29px/1.2 Figtree, system-ui, sans-serif; letter-spacing:-.025em; color:#0B0B0C; }
   html.du-app .topbar .vp-topname{ display:flex; align-items:center; min-height:46px; }
   /* Las de la barra de abajo son principales: sin "<" (26 dic 2026, lo pidió el usuario) */
-  html.du-app body:is([data-section="history"], [data-section="stripefin"], [data-section="menu"], [data-section="portada"], [data-section="products"], [data-section="stats"], [data-section="mas"], [data-section="sucursales"]) .topbar .vp-back{ display:none !important; }
+  html.du-app body:is([data-section="history"], [data-section="stripefin"], [data-section="menu"], [data-section="portada"], [data-section="products"], [data-section="stats"], [data-section="mas"]) .topbar .vp-back{ display:none !important; }
   html.du-app .app > .topbar{ isolation:isolate; overflow-x:clip; }
   /* Fondo casi blanco (#FCFCFC, el de la app Shop): las tarjetas blancas se distinguen por un filito, no por el color de atrás */
   .du-app #view :is(.du-filas, .du-paso > section, .du-cta-yo, .du-cta-ped, .du-cta-lista, .mdi-card, .card, .stf-card, .vz-kpi, .vz-banner){ box-shadow:0 0 0 1px rgba(20,16,40,.06), 0 4px 20px rgba(20,16,40,.035) !important; }
@@ -211,7 +211,17 @@ html.du-lento .du-card{ box-shadow:none; }
 .du-fs.du-ver{ background:var(--cc); color:#fff; font-family:Figtree, system-ui, sans-serif; }
 .du-ver > header{ position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:12px; padding:calc(env(safe-area-inset-top) + 10px) 16px 12px; background:var(--cc); } .du-ver h2{ flex:1; margin:0; font:600 22px/1.2 Figtree, system-ui, sans-serif; letter-spacing:-.015em; color:#fff; }
 .du-fs.du-ver .du-atras{ width:44px; height:44px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.18); color:#fff; } .du-ver > .du-dos{ padding:4px 16px calc(env(safe-area-inset-bottom) + 28px); }
-/* Las 3 rayitas y Sucursales */
+/* Sucursales: cuadro que crece desde el pin (duSucursales) */
+.du-suc{ position:fixed; inset:0; z-index:95; background:rgba(0,0,0,.5); font-family:Figtree, system-ui, sans-serif; color:#0B0B0C; }
+.du-suc > div{ position:absolute; left:16px; right:16px; max-width:440px; margin-left:auto; padding:8px; border-radius:26px; background:#fff; }
+.du-suc button{ display:flex; align-items:center; gap:14px; width:100%; min-height:54px; padding:0 14px; border:0; border-radius:18px; background:none; font:inherit; color:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+.du-suc button > svg{ flex:none; box-sizing:border-box; width:44px; height:24px; padding:0 10px; } .du-suc button > b{ font-size:17px; font-weight:600; letter-spacing:-.01em; } .du-suc button:active{ background:rgba(20,16,40,.05); }
+.du-suc-l{ position:relative; max-height:min(300px, 40vh); margin-top:2px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; } .du-suc-l::-webkit-scrollbar{ display:none; }
+.du-suc-l button{ min-height:66px; } .du-suc-l button + button{ margin-top:4px; } .du-suc .du-suc-l button[aria-checked="true"]{ background:#F3F3F4; }
+.du-suc-l i{ flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:12px; color:#fff; font-size:17px; font-weight:700; font-style:normal; } .du-suc-l span{ flex:1; min-width:0; } .du-suc-l :is(b, small){ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .du-suc-l b{ font-size:16.5px; font-weight:600; } .du-suc-l small{ margin-top:1px; font-size:14.5px; color:var(--du-g); }
+.du-suc-f .du-nota{ margin:2px 0 18px; } .du-suc-f .du-suc-del{ margin-top:10px; color:#C70A34; }
+
+/* Las 3 rayitas */
 .du-filas .du-b-fila{ display:flex; align-items:center; gap:16px; width:100%; min-height:66px; padding:10px 0; border:0; border-bottom:1px solid #F1F0F5; background:none; font-family:inherit; color:#0B0B0C; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .du-filas .du-b-fila > svg:first-child{ width:24px; height:24px; color:#0B0B0C; } .du-filas b{ font-size:17px; } .du-filas small{ display:block; margin:2px 0; font-size:13.5px; }
 .du-nota{ margin:20px 0 0; font-size:14.5px; line-height:1.5; color:#6E6D78; }
