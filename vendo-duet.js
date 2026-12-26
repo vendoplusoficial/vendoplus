@@ -365,6 +365,13 @@ EXTRA_VIEWS.clave = () => {
 { const antes = renderChangePassword; window.renderChangePassword = renderChangePassword = function(){ return currentView === 'clave' ? render() : antes.apply(this, arguments); };
   const listo = cpConfirm; window.cpConfirm = cpConfirm = async function(){ const era = pwChange, r = await listo.apply(this, arguments); if(currentView === 'clave' && pwChange !== era) duAtrasSub(); return r; }; }
 function duAtrasSub(){ duEmpuja('du-sale', () => goTo('account')); }
+/* Pantalla blanca con las bolitas moradas (#duCarga) al salir o eliminar la cuenta: mínimo segundo y medio (lo pidió el usuario) */
+const duEspera = on => document.documentElement.classList.toggle('du-espera', on), duRato = () => new Promise(ok => setTimeout(ok, 1500));
+async function duSaleYa(){
+  duEspera(true); await duRato();
+  try{ await doLogout(); }
+  finally{ if(document.querySelector('#confirm-layer .modal-overlay') || !document.documentElement.classList.contains('du-carga')) duEspera(false); }      /* pregunta algo o no se va a la bienvenida */
+}
 /* Eliminar cuenta (captura de Shop): la borra en el momento la función vp-borrar-cuenta de Supabase (solo la de quien inició sesión; también cancela Premium) */
 function duBorraCuenta(){
   if(!requireOwner('Solo el Dueño puede eliminar la cuenta')) return;
@@ -381,11 +388,11 @@ function duBorraPide(){
 async function duBorraYa(){
   const b = document.getElementById('duBoBtn'), ov = document.getElementById('modalOverlay'), x = document.querySelector('.du-bo .sheet-close'); if(!b || b.disabled) return;
   const suelta = () => { b.disabled = false; b.textContent = 'Eliminar cuenta'; if(ov) delete ov.dataset.lock; if(x) x.style.display = ''; };
-  b.disabled = true; b.textContent = 'Eliminando…'; if(ov) ov.dataset.lock = '1'; if(x) x.style.display = 'none';
-  let r; try{ r = await Cloud.sb.functions.invoke('vp-borrar-cuenta', { body:{ confirmar:'ELIMINAR' } }); }catch(e){ r = { error:e }; }
+  b.disabled = true; b.textContent = 'Eliminando…'; if(ov) ov.dataset.lock = '1'; if(x) x.style.display = 'none'; duEspera(true); const rato = duRato();
+  let r; try{ r = await Cloud.sb.functions.invoke('vp-borrar-cuenta', { body:{ confirmar:'ELIMINAR' } }); }catch(e){ r = { error:e }; } await rato;
   if(r.error || !(r.data && r.data.ok)){
     let m = ''; try{ m = (await r.error.context.json()).message; }catch(e){}
-    suelta(); return Cloud.fail('No se eliminó tu cuenta', m || 'Revisa tu internet e inténtalo otra vez.');
+    duEspera(false); suelta(); return Cloud.fail('No se eliminó tu cuenta', m || 'Revisa tu internet e inténtalo otra vez.');
   }
   /* Ya no existe: se limpia este aparato sin intentar subir nada */
   try{ await Cloud.sb.auth.signOut({ scope:'local' }); }catch(e){}
@@ -393,13 +400,14 @@ async function duBorraYa(){
   try{ Cloud.wipeLocal(); }catch(e){ console.warn(e); }
   Object.keys(localStorage).filter(k => /^(mesa_|sb-|vp_suc_on)/.test(k)).forEach(k => localStorage.removeItem(k));
   try{ await caches.delete('vp-fotos-v1'); }catch(e){}
+  duEspera(false);
   const c = document.querySelector('.du-bo-c'), h = document.querySelector('.du-bo h2'); if(!c) return duBorraFin();
   h.textContent = 'Tu cuenta se eliminó'; c.innerHTML = '<p>Borramos tu cuenta y la información de tu negocio. Gracias por usar Shop UI.</p><button type="button" class="du-sb-b" onclick="duBorraFin()">Listo</button>';
 }
 function duBorraFin(){ localStorage.removeItem('mesa_meta'); location.replace('./'); }
 { const antes = confirmLogout; window.confirmLogout = confirmLogout = function(){
   if(vpCasa() !== 'inicio') return antes.apply(this, arguments);
-  duAlerta('¿Cerrar sesión?', 'Tendrás que ingresar tu correo y tu contraseña para volver a entrar. Tu menú y tus pedidos se quedan guardados.', 'Cerrar sesión', doLogout);
+  duAlerta('¿Cerrar sesión?', 'Tendrás que ingresar tu correo y tu contraseña para volver a entrar. Tu menú y tus pedidos se quedan guardados.', 'Cerrar sesión', duSaleYa);
 }; }
 /* Aviso como el de Shop (captura del usuario): cuadro de vidrio en medio, lo que se va a hacer en rojo y Cancelar */
 function duAlerta(titulo, texto, boton, luego){
@@ -947,7 +955,7 @@ const DU_PIC = {
   mas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.200"/><path d="M12 8v8M8 12h8"/></svg>',
   si:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.600 4.600L19 7.500"/></svg>'
 };
-const DU_EST = { activo:'Activo', borrador:'Borrador', archivado:'Archivado' };
+const DU_EST = { activo:'Activo', borrador:'Desactivado', archivado:'Archivado' };
 const duPr = { cat:'' };
 const duEstado = p => p.active ? 'activo' : p.archived ? 'archivado' : 'borrador';
 const duPrecio = p => hasSizes(p) ? Math.min.apply(null, p.sizes.map(s => s.price)) : Number(p.price) || 0;
@@ -995,7 +1003,7 @@ function duProdEstado(e, id){
     if(!requirePerm('gestionarProductos', 'No tienes permiso para administrar productos')) return;
     const l = DB.getProducts(), x = l.find(y => y.id === id); if(!x) return;
     x.active = k === 'activo'; if(k === 'archivado') x.archived = true; else delete x.archived;
-    DB.saveProducts(l); render(); toast({ activo:'Producto activo', borrador:'Producto en borrador: no se vende', archivado:'Producto archivado' }[k]);
+    DB.saveProducts(l); render(); toast({ activo:'Producto activo', borrador:'Producto desactivado: no se vende', archivado:'Producto archivado' }[k]);
   };
   const punto = k => `<i class="du-pr-pt ${k}"></i>`;
   duMenu(e, ['activo', 'borrador', 'archivado'].map(k => ({ n:DU_EST[k], ic:punto(k), si:duEstado(p) === k, ir:pon(k) }))
@@ -1007,7 +1015,7 @@ function duProdEstado(e, id){
 function duBarra(){
   const c = document.querySelector('.topbar .topbar-right'); if(!c) return;
   let d = document.getElementById('duAcc'); if(!d){ d = document.createElement('div'); d.id = 'duAcc'; c.appendChild(d); }
-  const x = currentView === 'menu' ? `${mdCfg().active ? `<button type="button" class="du-red" onclick="mdShareLink()" aria-label="Compartir tu Tienda digital">${icon('share')}</button>` : ''}<button type="button" class="du-red" onclick="mdSetCfgVisible(true)" aria-label="Configuración de la Tienda digital">${icon('gear')}</button><button type="button" class="du-red" onclick="duTiendaMas(event)" aria-label="Vender">${DU_PIC.mas}</button>` : currentView === 'stripefin' && document.getElementById('stfPage') ? `<button type="button" class="du-red" onclick="stFin.giro = true; stFinCargar()" aria-label="Actualizar">${icon('refresh')}</button>`
+  const x = currentView === 'menu' ? `${mdCfg().active ? `<button type="button" class="du-red" onclick="mdShareLink()" aria-label="Compartir tu Tienda digital">${icon('share')}</button><button type="button" class="du-red" onclick="mdSetCfgVisible(true)" aria-label="Configuración de la Tienda digital">${icon('gear')}</button>` : ''}<button type="button" class="du-red" onclick="duTiendaMas(event)" aria-label="Vender">${DU_PIC.mas}</button>` : currentView === 'stripefin' && document.getElementById('stfPage') ? `<button type="button" class="du-red" onclick="stFin.giro = true; stFinCargar()" aria-label="Actualizar">${icon('refresh')}</button>`
     : currentView === 'products' && can('gestionarProductos') && DB.getProducts().length ? `<div class="du-pr-ac"><button type="button" onclick="openProductForm()" aria-label="Agregar producto">${DU_PIC.mas}</button><button type="button" onclick="duProdMas(event)" aria-label="Más opciones">${DU_IC.puntos}</button></div>`
     : currentView === 'account' ? `<button type="button" class="du-red du-campana" id="duCamp" onclick="duCampana(event)" aria-label="Notificaciones">${DU_IC.campana}${window.vpNotifHay && vpNotifHay() ? '<i></i>' : ''}</button>` : '';
   if(d._x !== x){ d._x = x; d.innerHTML = x; }
@@ -1062,3 +1070,131 @@ function duBarra(){
   /* Al volver a la app: la campana al día */
   document.addEventListener('visibilitychange', () => { if(!document.hidden && currentView === 'inicio' && !document.body.classList.contains('auth-open')) render(); });
 })();
+
+/* ---------- Agregar / editar producto en celular, como la app de Shopify (capturas del usuario, 26 dic 2026) ----------
+   La página ES el formulario (no una ventana fija encima): así en iPhone se ve detrás de la dirección.
+   El formulario de siempre queda escondido en .du-pf-viejo y ESE es el que se guarda: lo que aquí no sale
+   (tamaños, extras, combo, mayoreo, código…) se conserva tal cual al editar. */
+let duPf = null;
+const duPfE = id => document.getElementById(id);
+function duPfTam(){ return duPfE('pfSizesOn').checked ? [...document.querySelectorAll('#pfSizeRows .size-row')] : null; }
+function duPfPinta(){
+  if(!duPf || !duPfE('duPfEst')) return;
+  const e = duPfE('duPfEst'), d = duPfE('pfDesc').value.trim(), sel = duPfE('pfCategory'), c = sel.value && sel.selectedOptions[0], t = duPfTam(), f = duPfE('duPfFoto');
+  e.textContent = duPf.activo ? 'Activo' : 'Desactivado'; e.classList.toggle('no', !duPf.activo);
+  if(duPf.foto !== productFormImage){ duPf.foto = productFormImage; f.innerHTML = `<i>${productFormImage ? `<img src="${productFormImage}" alt="">` : DU_PF_IC.foto}</i><span>${productFormImage ? 'Cambiar imagen' : 'Agregar imagen'}</span>`; duPfE('duPfSinFoto').hidden = !productFormImage; }
+  duPfE('duPfDesc').textContent = d || 'Agregar descripción'; duPfE('duPfDesc').classList.toggle('si', !!d);
+  duPfE('duPfCat').textContent = c ? c.textContent : 'Seleccionar categoría';
+  const pr = t ? t.map(x => parseFloat(x.querySelector('.pf-size-price').value)).filter(x => x >= 0) : [parseFloat(duPfE('pfPrice').value) || 0];
+  duPfE('duPfPre').textContent = (t ? 'Desde ' : '') + formatMoney(pr.length ? Math.min.apply(null, pr) : 0);
+  const n = duPfE('duPfCant'), v = duPfE('pfStockOn').checked ? duPfE('pfStock').value : ''; if(document.activeElement !== n) n.value = v;
+  duPfE('duPfOk').disabled = !duPfE('pfName').value.trim() || !(duPf.nuevo || duPf.toco);
+}
+function duPfToco(){ duPf.toco = true; duPfPinta(); }
+const DU_PF_IC = {
+  mas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M12 7.800v8.400M7.800 12h8.400"/></svg>',
+  foto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m3.500 15.500 4-4 5 5 2.500-2.500 5 4.500"/><circle cx="14.800" cy="8.600" r="1.200" fill="currentColor"/></svg>',
+  fl:'<svg class="fl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>'
+};
+{ const antes = openProductForm; window.openProductForm = openProductForm = function(id){
+  const y = window.pageYOffset; antes.apply(this, arguments);
+  const sh = document.querySelector('#modal-layer .modal-sheet'), viejo = duPfE('pfName') && document.createElement('div');
+  if(!viejo || vpCasa() !== 'inicio') return;
+  const p = id ? DB.getProducts().find(x => x.id === id) : null;
+  viejo.className = 'du-pf-viejo'; viejo.hidden = true; viejo.append(...sh.childNodes);
+  sh.className = 'modal-sheet du-pf'; duPf = { id:id || '', nuevo:!p, activo:p ? !!p.active : true, toco:false, foto:0, y };
+  sh.innerHTML = `<header class="du-pf-top"><button type="button" onclick="duPfSale()" aria-label="Cerrar">${icon('close')}</button><h2 class="vz-sr">${p ? 'Editar producto' : 'Agregar producto'}</h2><button type="button" id="duPfOk" onclick="duPfGuarda()">Guardar</button></header>
+    <button type="button" class="du-pf-c du-pf-est" onclick="duPfEstado()"><b>Estado del producto</b><em id="duPfEst"></em>${DU_PF_IC.fl}</button>
+    <h3>Multimedia</h3><button type="button" class="du-pf-foto" id="duPfFoto" onclick="duPfE('pfPhotoInput').click()"></button><button type="button" class="du-pf-sin" id="duPfSinFoto" onclick="removeProductPhoto(); duPfToco()">Quitar imagen</button>
+    <div class="du-pf-c"><input id="duPfNom" type="text" maxlength="80" autocomplete="off" placeholder="Nombre del producto" aria-label="Nombre del producto" value="${escapeHtml(p ? p.name : '')}">
+      <button type="button" class="du-pf-f" onclick="duPfDescribe()">${DU_PF_IC.mas}<span id="duPfDesc"></span>${DU_PF_IC.fl}</button>
+      <button type="button" class="du-pf-f" onclick="duPfPrecio()" aria-label="Precio"><b id="duPfPre"></b>${DU_PF_IC.fl}</button></div>
+    <h3>Categoría</h3><button type="button" class="du-pf-c du-pf-f" onclick="duPfCategoria()">${DU_PF_IC.mas}<span id="duPfCat"></span>${DU_PF_IC.fl}</button>
+    <h3>Inventario</h3><div class="du-pf-c du-pf-inv"><span id="duPfDis">Disponibles</span><button type="button" onclick="duPfSuma(-1)" aria-label="Quitar uno">${icon('minus')}</button><input id="duPfCant" type="number" inputmode="numeric" min="0" step="any" placeholder="Sin límite" aria-labelledby="duPfDis"><button type="button" onclick="duPfSuma(1)" aria-label="Agregar uno">${icon('plus')}</button></div>`;
+  sh.appendChild(viejo);
+  duPfE('duPfNom').oninput = e => { duPfE('pfName').value = e.target.value; duPfToco(); };
+  duPfE('duPfCant').oninput = e => duPfCantidad(e.target.value);
+  new MutationObserver(() => { if(duPf && duPf.foto !== productFormImage) duPfToco(); }).observe(duPfE('pfPhotoBox'), { childList:true });      /* ya se leyó la foto elegida */
+  duPfPinta(); window.scrollTo(0, 0);
+}; }
+function duPfCantidad(v){ const on = v !== ''; duPfE('pfStockOn').checked = on; duPfE('pfStock').value = on ? Math.max(0, Number(v) || 0) : ''; duPfToco(); }
+/* Vacío = "Sin límite" (no se lleva la cuenta). Bajar de 0 lo regresa a "Sin límite" */
+function duPfSuma(d){ const n = duPfE('duPfCant'), v = n.value === '' ? (d > 0 ? 1 : '') : Number(n.value) + d; n.value = v === '' || v < 0 ? '' : r3(v); duPfCantidad(n.value); }
+function duPfGuarda(){
+  if(!duPf || duPfE('duPfOk').disabled) return;
+  const t = duPfTam(), id = duPf.id, activo = duPf.activo;
+  if(!t && duPfE('pfPrice').value === '') return duPfPrecio();
+  /* El estado se guarda junto con lo demás */
+  const g = DB.saveProducts;
+  DB.saveProducts = function(l){ const x = id ? l.find(y => y.id === id) : l[l.length - 1]; if(x){ x.active = activo; if(activo) delete x.archived; } return g.apply(this, arguments); };
+  try{ vpSaveProduct(id); }finally{ DB.saveProducts = g; }
+}
+function duPfSale(luego){
+  const fin = () => { closeModal(); if(luego) luego(); };
+  if(duPf && duPf.toco) duAlerta('¿Descartar los cambios?', 'Lo que escribiste en este producto no se va a guardar.', 'Descartar', fin); else fin();
+}
+{ const antes = closeModal; window.closeModal = closeModal = function(){
+  const y = duPf && document.querySelector('#modal-layer .du-pf') ? duPf.y : null;
+  antes.apply(this, arguments);
+  if(y !== null){ duPf = null; document.querySelectorAll('.du-hj').forEach(h => h.remove()); window.scrollTo(0, y); }
+}; }
+/* La barra de abajo se queda a la vista: si se toca, primero pregunta por lo que falta guardar */
+document.getElementById('vpCelNav').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b || !duPf || !document.querySelector('#modal-layer .du-pf')) return;
+  e.preventDefault(); e.stopPropagation(); duPfSale(() => b.click());
+}, true);
+
+/* Hoja de vidrio que sube desde abajo (captura del usuario) */
+function duHoja(titulo, html){
+  if(document.querySelector('.du-hj')) return;
+  const m = document.createElement('div'), calma = duCalma(), vv = window.visualViewport; m.className = 'du-hj';
+  m.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${titulo}"><i></i><h2>${titulo}</h2>${html}</div>`;
+  if(document.documentElement.classList.contains('du-hondo')) m.style.height = Math.max(document.documentElement.scrollHeight, window.pageYOffset + innerHeight + 240) + 'px';
+  document.body.appendChild(m);
+  const c = m.firstElementChild, abajo = calma ? { opacity:0 } : { transform:'translateY(110%)' }, bien = calma ? { opacity:1 } : { transform:'translateY(0)' };
+  m.animate([{ backgroundColor:'rgba(0,0,0,0)' }, { backgroundColor:'rgba(0,0,0,.2)' }], { duration:240 }); c.animate([abajo, bien], { duration:340, easing:'cubic-bezier(.32,.72,0,1)' });
+  /* Con el teclado abierto la hoja queda justo arriba de él */
+  const sube = () => { const t = vv ? innerHeight - vv.height - vv.offsetTop : 0; c.style.marginBottom = t > 90 ? t + 'px' : ''; }; if(vv){ vv.addEventListener('resize', sube); vv.addEventListener('scroll', sube); }
+  let ya = false;
+  m.cierra = () => {
+    if(ya) return; ya = true; document.removeEventListener('keydown', esc); if(vv){ vv.removeEventListener('resize', sube); vv.removeEventListener('scroll', sube); } m.style.pointerEvents = 'none'; if(m.contains(document.activeElement)) document.activeElement.blur();
+    m.animate([{ backgroundColor:'rgba(0,0,0,.2)' }, { backgroundColor:'rgba(0,0,0,0)' }], { duration:200, fill:'forwards' });
+    const fin = () => m.remove(); c.animate([bien, abajo], { duration:200, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards' }).onfinish = fin; setTimeout(fin, 320);
+  };
+  const esc = e => { if(e.key === 'Escape'){ e.stopPropagation(); m.cierra(); } }; document.addEventListener('keydown', esc);
+  /* Se cierra tocando afuera o jalándola hacia abajo; lo de atrás no se mueve */
+  let y0 = null, dy = 0;
+  m.addEventListener('touchstart', e => { const l = e.target.closest('.du-hj-l'); y0 = l && l.scrollTop > 0 ? null : e.touches[0].clientY; dy = 0; }, { passive:true });
+  m.addEventListener('touchmove', e => { const l = e.target.closest('.du-hj-l'), d = y0 === null ? 0 : e.touches[0].clientY - y0; if(l && l.scrollHeight > l.clientHeight && d <= 0) return; if(e.cancelable) e.preventDefault(); dy = Math.max(0, d); c.style.transform = dy ? `translateY(${dy}px)` : ''; }, { passive:false });
+  m.addEventListener('touchend', () => { if(dy > 80) m.cierra(); else if(dy){ c.style.transform = ''; c.animate([{ transform:`translateY(${dy}px)` }, { transform:'translateY(0)' }], { duration:200, easing:'cubic-bezier(.32,.72,0,1)' }); } dy = 0; });
+  m.addEventListener('click', e => { if(e.target === m) m.cierra(); });
+  return m;
+}
+const duHojaOp = (n, d, si) => `<button type="button" class="du-hj-o" role="radio" aria-checked="${si}"><span><b>${n}</b>${d ? `<small>${d}</small>` : ''}</span>${si ? DU_PIC.si : ''}</button>`;
+function duPfEstado(){
+  const m = duHoja('Estado del producto', duHojaOp('Activo', 'Tus clientes lo ven y lo pueden pedir en tu tienda digital', duPf.activo) + duHojaOp('Desactivado', 'No aparece en tu tienda digital, pero no se borra', !duPf.activo));
+  if(m) m.querySelectorAll('.du-hj-o').forEach((b, i) => b.onclick = () => { duPf.activo = !i; duPfToco(); m.cierra(); });
+}
+const DU_HJ_LISTO = '<button type="button" class="du-hj-b" onclick="this.closest(\'.du-hj\').cierra()">Listo</button>';
+function duPfDescribe(){
+  const o = duPfE('pfDesc'), m = duHoja('Descripción', `<textarea rows="4" maxlength="200" placeholder="Descripción" aria-label="Descripción">${escapeHtml(o.value)}</textarea>` + DU_HJ_LISTO); if(!m) return;
+  const t = m.querySelector('textarea'); t.oninput = () => { o.value = t.value; duPfToco(); }; t.focus({ preventScroll:true });
+}
+function duPfPrecio(){
+  const t = duPfTam(), dinero = (n, v) => `<label class="du-hj-d"><span>${n}</span><i>$</i><input type="number" inputmode="decimal" min="0" step="any" placeholder="0.00" value="${escapeHtml(String(v))}"></label>`;
+  const van = t ? t.map(x => [escapeHtml(x.querySelector('.pf-size-label').value || 'Tamaño'), x.querySelector('.pf-size-price')]) : [['Precio', duPfE('pfPrice')]].concat(can('verGanancias') ? [['Costo (opcional)', duPfE('pfCost')]] : []);
+  const m = duHoja(t ? 'Precio' : 'Precio del producto', `<div class="du-hj-l">${van.map(v => dinero(v[0], v[1].value)).join('')}</div>${t ? '' : `<p>${can('verGanancias') ? 'El costo es lo que te cuesta prepararlo. Solo lo ves tú y sirve para calcular tu ganancia.' : ''}</p>`}` + DU_HJ_LISTO); if(!m) return;
+  const c = m.querySelectorAll('input'); c.forEach((x, i) => x.oninput = () => { van[i][1].value = x.value; duPfToco(); }); c[0].focus({ preventScroll:true });
+}
+function duPfCategoria(){
+  const s = duPfE('pfCategory'), ops = [...s.options].filter(o => o.value);
+  const m = duHoja('Categoría', `<div class="du-hj-l">${ops.map(o => duHojaOp(escapeHtml(o.textContent), '', o.value === s.value)).join('')}</div>
+    <form class="du-hj-n"><input type="text" maxlength="40" autocomplete="off" placeholder="Nueva categoría" aria-label="Nueva categoría"><button type="submit">Agregar</button></form>`); if(!m) return;
+  const elige = v => { s.value = v; duPfToco(); m.cierra(); };
+  m.querySelectorAll('.du-hj-o').forEach((b, i) => b.onclick = () => elige(ops[i].value));
+  m.querySelector('form').onsubmit = e => {
+    e.preventDefault(); const n = e.target.firstElementChild.value.trim(); if(!n) return e.target.firstElementChild.focus();
+    const l = DB.getCategories(), ya = l.find(c => c.name.trim().toLowerCase() === n.toLowerCase()); if(ya) return elige(ya.id);
+    const c = { id:'cat' + Date.now(), name:n, emoji:'', color:'#EFDDB8' }; l.push(c); DB.saveCategories(l); s.add(new Option(n, c.id)); elige(c.id);
+  };
+}
