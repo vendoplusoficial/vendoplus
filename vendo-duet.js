@@ -330,7 +330,7 @@ function duCuentaHTML(){
     ${(q => dueno ? `<button type="button" class="du-cta-yo" onclick="duEmpuja('du-entra', () => goTo('datos'))" aria-label="Tus datos">${q}${icon('chevronRight')}</button>` : `<div class="du-cta-yo">${q}</div>`)(
       `<span class="du-cta-foto">${foto ? `<img src="${foto}" alt="">` : escapeHtml((quien || 'U')[0].toUpperCase())}</span><b>${escapeHtml(quien)}</b>`)}
     <h3>Historial de pedidos</h3>
-    <button type="button" class="du-cta-ped" onclick="goTo('history')"><img src="duet/comida/pedido-caja.webp" alt="" decoding="sync" width="420" height="240"><span><b>${n ? 'Ver tus pedidos' : 'Aún no hay pedidos'}</b><small>${n ? 'Consulta tus pedidos y ventas de cualquier fecha' : 'Los pedidos que recibas en tu tienda digital aparecerán aquí'}</small></span></button>
+    <button type="button" class="du-cta-ped" onclick="goTo('history')"><img src="duet/comida/pedido-caja.webp" alt="" decoding="sync" width="420" height="240"><span><b>${n ? 'Ver historial de pedidos' : 'Aún no hay pedidos'}</b><small>${n ? 'Consulta tu historial de pedidos de cualquier fecha' : 'Los pedidos que recibas en tu tienda digital aparecerán aquí'}</small></span></button>
     <div class="du-cta-lista">${duFilas(filas)}</div>
     <button type="button" class="du-cta-salir" onclick="${dueno ? 'confirmLogout()' : 'switchUser()'}">${DU_CIC.salir}${dueno ? 'Cerrar sesión' : 'Salir'}</button>
     <p class="du-cta-pie"><a data-hoja="t" href="legal.html?doc=t">Términos y condiciones</a><a data-hoja="p" href="legal.html?doc=p">Aviso de privacidad</a></p>
@@ -375,14 +375,17 @@ async function duSaleYa(){
   finally{ if(document.querySelector('#confirm-layer .modal-overlay') || !document.documentElement.classList.contains('du-carga')) duEspera(false); }      /* pregunta algo o no se va a la bienvenida */
 }
 /* Eliminar cuenta (captura de Shop): la borra en el momento la función vp-borrar-cuenta de Supabase (solo la de quien inició sesión; también cancela Premium) */
-function duBorraCuenta(){
-  if(!requireOwner('Solo el Dueño puede eliminar la cuenta')) return;
-  openModal(`<header class="du-bo"><h2>Eliminar la cuenta de Shop UI</h2><button type="button" class="sheet-close" onclick="closeModal()" aria-label="Cerrar">${icon('close')}</button></header>
+async function duBorraCuenta(){
+  if(!requireOwner('Solo el Dueño puede eliminar la cuenta') || document.documentElement.classList.contains('du-espera')) return;
+  duEspera(true); await duRato();      /* bolitas al entrar y al salir de esta pantalla (lo pidió el usuario) */
+  openModal(`<header class="du-bo"><h2>Eliminar la cuenta de Shop UI</h2><button type="button" class="sheet-close" onclick="duBorraSale()" aria-label="Cerrar">${icon('close')}</button></header>
     <div class="du-cta du-bo-c"><p>Una vez eliminada, se borra la información de tu negocio, como:</p>
     <ul><li>Tu correo y tu teléfono</li><li>Tu menú, con sus fotos y precios</li><li>Historial de pedidos y ventas</li><li>Tus clientes</li><li>Tu tienda digital y su link</li></ul>
     <p>Si pagas Premium, también se cancela.</p>
-    <p class="no">Esta acción no se puede deshacer.</p><button type="button" class="du-sb-b rojo" id="duBoBtn" onclick="duBorraPide()">Eliminar cuenta</button></div>`, { dismissible:true });
+    <p class="no">Esta acción no se puede deshacer.</p><button type="button" class="du-sb-b rojo" id="duBoBtn" onclick="duBorraPide()">Eliminar cuenta</button></div>`, { dismissible:true, sheetClass:'du-bo-h' });
+  window.scrollTo(0, 0); duEspera(false);
 }
+async function duBorraSale(){ duEspera(true); await duRato(); closeModal(); window.scrollTo(0, 0); duEspera(false); }
 function duBorraPide(){
   if(!(Cloud.ready && Cloud.uid && Cloud.sb)) return Cloud.fail('Necesitas internet para eliminar tu cuenta');
   duAlerta('¿Eliminar tu cuenta?', `Se borra para siempre la cuenta ${escapeHtml(accountEmail() || '')} con todo tu negocio. No hay forma de recuperarla.`, 'Eliminar cuenta', duBorraYa);
@@ -1178,12 +1181,17 @@ function duHoja(titulo, html){
   if(document.querySelector('.du-hj')) return;
   const m = document.createElement('div'), calma = duCalma(), vv = window.visualViewport; m.className = 'du-hj';
   m.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${titulo}"><i></i><h2>${titulo}</h2>${html}</div>`;
-  if(document.documentElement.classList.contains('du-hondo')) m.style.height = Math.max(document.documentElement.scrollHeight, window.pageYOffset + innerHeight + 240) + 'px';
+  const hondo = document.documentElement.classList.contains('du-hondo'), alto = Math.max(document.documentElement.scrollHeight, window.pageYOffset + innerHeight + 240);
+  if(hondo) m.style.height = alto + 'px';
   document.body.appendChild(m);
-  const c = m.firstElementChild, abajo = calma ? { opacity:0 } : { transform:'translateY(110%)' }, bien = calma ? { opacity:1 } : { transform:'translateY(0)' };
+  const c = m.firstElementChild, abajo = calma ? { opacity:0 } : { transform:`translateY(calc(100% + ${hondo ? 260 : 20}px))` }, bien = calma ? { opacity:1 } : { transform:'translateY(0)' };
   m.animate([{ backgroundColor:'rgba(0,0,0,0)' }, { backgroundColor:'rgba(0,0,0,.2)' }], { duration:240 }); c.animate([abajo, bien], { duration:340, easing:'cubic-bezier(.32,.72,0,1)' });
   /* Con el teclado abierto la hoja queda justo arriba de él */
-  const sube = () => { const t = vv ? innerHeight - vv.height - vv.offsetTop : 0; c.style.marginBottom = t > 90 ? t + 'px' : ''; }; if(vv){ vv.addEventListener('resize', sube); vv.addEventListener('scroll', sube); }
+  const sube = () => {
+    /* iPhone: la hoja es parte de la página, NO fija: si algo fijo toca la orilla (también al ir subiendo), Safari pinta de blanco la zona de la dirección */
+    if(hondo){ c.style.bottom = alto - (vv ? vv.pageTop + vv.height : window.pageYOffset + innerHeight) + 12 + 'px'; return; }
+    const t = vv ? innerHeight - vv.height - vv.offsetTop : 0; c.style.marginBottom = t > 90 ? t + 'px' : '';
+  }; sube(); if(vv){ vv.addEventListener('resize', sube); vv.addEventListener('scroll', sube); }
   let ya = false;
   m.cierra = () => {
     if(ya) return; ya = true; document.removeEventListener('keydown', esc); if(vv){ vv.removeEventListener('resize', sube); vv.removeEventListener('scroll', sube); } m.style.pointerEvents = 'none'; if(m.contains(document.activeElement)) document.activeElement.blur();
