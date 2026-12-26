@@ -15,6 +15,8 @@
   y abajo Términos y Aviso. **Entra completa desde la derecha y sale hacia la derecha** (`duEmpuja`, View Transitions; la barra no se mueve): es la ÚNICA sección con animación (y **Tus datos**, `duDatosHTML`, vista `datos`: se abre desde la tarjeta del correo; foto con lápiz, Nombre, Apellido, Correo, Teléfono y Cumpleaños; se guarda solo. El teléfono va en `u.telefono`, nunca en `u.phone`, que se publica como WhatsApp de la tienda). Arriba no hay franja: al bajar lo de atrás pasa difuminado bajo "Cuenta".
 - **Términos dentro de la app** (`vendo-hoja.js`, enlaces `data-hoja="t|p"`): suben desde abajo y con la X se van hacia abajo; ya no abren otra pestaña en celular.
 - **Deslizar en Inicio**: `du.va` solo corrige si la sección quedó AL REVÉS de como se jaló; mientras se mueve no se redibuja (`du.debe`). Corregir de más la regresaba o la mandaba a otra "de la nada".
+- **Productos** (`duProductosHTML`, solo celular) copia la de Shopify (captura del usuario): página BLANCA, flechita = categoría, (+) y 3 puntitos (Categorías, Escanear), buscador con ordenar y filtrar,
+  pestañas Todos / Activo / Borrador (`active` false) / Archivado (`p.archived`), renglones sin tarjeta con un puntito de estado que se toca para cambiarlo o eliminar. Menú chico: `duMenu`.
 - **3 puntitos = SOLO guardar y compartir la sección** (`duPuntos`; link `?seccion=id`). Lo guardado va en `mesa_du_guardado` (de cada cuenta).
 - **Barra** (`#vpCelNav`, cristal): Inicio, Tienda, Productos, **3 rayitas** (`renderMas`: Estadísticas, Historial, Stripe, Perfil) y a la derecha, en su círculo, **Sucursales** (pin con tiendita).
 - **Sucursales** (`renderSucursales`) solo enseña la tienda principal: falta que el usuario diga cómo funcionan las demás. No lo inventes.
