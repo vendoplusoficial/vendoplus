@@ -5893,7 +5893,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=44">
+<link rel="stylesheet" href="vendo-duet.css?v=45">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -35829,18 +35829,18 @@ let feedbackDraft = '';
 function openFeedback(){
   openModal(`
     <div class="sheet-header">
-      <h2>Sugerencias y opiniones</h2>
+      <h2>${vpCasa() === 'inicio' ? 'Ayuda' : 'Sugerencias y opiniones'}</h2>
       <button class="sheet-close" onclick="fbSaveDraft(); closeModal()" aria-label="Cerrar">${icon('close')}</button>
     </div>
-    <div class="fb-card">
+    ${vpCasa() === 'inicio' ? '' : `<div class="fb-card">
       <img class="fb-photo" src="${FEEDBACK_PHOTO}" alt="${FEEDBACK_NAME}">
       <div class="fb-who">
         <span class="fb-kicker">Envíale un comentario a</span>
         <b>${FEEDBACK_NAME}</b>
         <small>VendoPlus</small>
       </div>
-    </div>
-    <p class="sheet-text fb-intro">¿Qué te gusta, qué le falta a la app o algo no funciona? Cuéntamelo, leo todos los mensajes.</p>
+    </div>`}
+    <p class="sheet-text fb-intro">${vpCasa() === 'inicio' ? 'Cuéntanos qué necesitas o qué no funciona.' : '¿Qué te gusta, qué le falta a la app o algo no funciona? Cuéntamelo, leo todos los mensajes.'}</p>
     <div class="fb-types">
       ${FEEDBACK_TYPES.map(t => `<button type="button" class="filter-chip ${feedbackType === t.id ? 'active' : ''}" onclick="fbSetType('${t.id}')">${t.label}</button>`).join('')}
     </div>
@@ -35865,7 +35865,7 @@ function feedbackMailBody(text){
     correo ? 'Correo de la cuenta: ' + correo : '',
     'Enviado: ' + new Date().toLocaleString('es-MX')
   ].filter(Boolean).join('\n');
-  return { subject:'VendoPlus · ' + t.label, body:text + '\n\n— — —\n' + datos };
+  return { subject:(vpCasa() === 'inicio' ? 'Shop UI · ' : 'VendoPlus · ') + t.label, body:text + '\n\n— — —\n' + datos };
 }
 function sendFeedback(){
   const el = document.getElementById('fbText');
@@ -35878,7 +35878,7 @@ function sendFeedback(){
   openModal(`
     <i class="fs-marker" hidden></i>
     <div class="mdx-done ud-done">
-      <img class="fb-photo big" src="${FEEDBACK_PHOTO}" alt="">
+      ${vpCasa() === 'inicio' ? '' : `<img class="fb-photo big" src="${FEEDBACK_PHOTO}" alt="">`}
       <h2>¡Gracias por tu comentario!</h2>
     </div>
     <button type="button" class="btn ghost block ud-ok" onclick="closeModal()">Listo</button>
@@ -37698,7 +37698,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=46"></script>
+<script src="vendo-duet.js?v=47"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */
