@@ -149,19 +149,24 @@ function duDesliza(caja){
   pinta();
 }
 /* Celular lento (Android con poca memoria) o iPhone con ahorro de batería (dibuja a 30 cuadros): sin vidrio, que es lo que más cuesta */
+/* Con ahorro de batería cambia un poco el diseño (sin vidrio): el cambio NUNCA se hace con la sección a la vista (se veía temblar), se guarda para la próxima vez que se cambie de sección o se abra la app */
+let duLentoSig = null;
+const duLentoYa = () => { if(duLentoSig !== null){ document.documentElement.classList.toggle('du-lento', duLentoSig); duLentoSig = null; } };
+function duLentoPon(si){ const h = document.documentElement; try{ localStorage.setItem('vp_lento', si ? '1' : '0'); }catch(_){} duLentoSig = h.classList.contains('du-lento') === si ? null : si; }
+try{ if(localStorage.getItem('vp_lento') === '1') document.documentElement.classList.add('du-lento'); }catch(_){}
 function duMide(){
   const n = navigator, h = document.documentElement;
   if(/Android/.test(n.userAgent) && ((n.deviceMemory || 8) <= 4 || (n.hardwareConcurrency || 8) <= 4)){ h.classList.add('du-lento'); return; }
   let ant = 0; const t = [];
-  const paso = a => { if(document.hidden) return; if(ant) t.push(a - ant); ant = a; if(t.length < 24) return void requestAnimationFrame(paso); t.sort((x, y) => x - y); h.classList.toggle('du-lento', t[12] > 24); };
+  const paso = a => { if(document.hidden) return; if(ant) t.push(a - ant); ant = a; if(t.length < 24) return void requestAnimationFrame(paso); t.sort((x, y) => x - y); duLentoPon(t[12] > 24); };
   requestAnimationFrame(paso);
 }
 setTimeout(duMide, 1800);
 /* La letra del producto se baja desde antes: si cambia ya abierto, las letras brincan */
 setTimeout(() => { if(vpCasa() === 'inicio' && !document.body.classList.contains('dm-mode')) document.fonts.load('500 16px Schibsted').catch(() => {}); }, 1500);
 let duMideT = 0;      /* también al cambiar de sección: el ahorro de batería se prende con la app abierta */
-function duMideOtra(){ if(Date.now() - duMideT < 8000) return; duMideT = Date.now(); setTimeout(duMide, 700); }
-document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(duMide, 600); });
+function duMideOtra(){ duLentoYa(); if(Date.now() - duMideT < 8000) return; duMideT = Date.now(); setTimeout(duMide, 700); }
+document.addEventListener('visibilitychange', () => { if(document.hidden) duLentoYa(); else setTimeout(duMide, 600); });
 /* iPhone: en Inicio la página mide más que la pantalla para que el color llegue detrás de la dirección (html.du-hondo); si se mueve, regresa */
 /* Con el dedo puesto (o con el vuelo) Safari no hace caso y se quedaba movida, con "Buscar" debajo de la hora: se insiste al soltar y poco después */
 let duDedo = false, duSubeT = [];
@@ -1182,7 +1187,9 @@ const DU_PF_IC = {
   fl:'<svg class="fl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>'
 };
 { const antes = openProductForm; window.openProductForm = openProductForm = function(id){
-  const y = window.pageYOffset, sola = !document.querySelector('#modal-layer .modal-overlay'); antes.apply(this, arguments);
+  /* iPhone se desliza en pedacitos de pixel: con la página en un número entero, el formulario no se recorre ese pedacito al terminar de entrar */
+  if(vpCasa() === 'inicio' && window.pageYOffset % 1) window.scrollTo(0, Math.round(window.pageYOffset));
+  const y = Math.round(window.pageYOffset), sola = !document.querySelector('#modal-layer .modal-overlay'); antes.apply(this, arguments);
   const sh = document.querySelector('#modal-layer .modal-sheet'), viejo = duPfE('pfName') && document.createElement('div');
   if(!viejo || vpCasa() !== 'inicio') return;
   const p = id ? DB.getProducts().find(x => x.id === id) : null;
@@ -1200,7 +1207,7 @@ const DU_PF_IC = {
   duPfE('duPfNom').oninput = e => { duPfE('pfName').value = e.target.value; duPfToco(); };
   duPfE('duPfCant').oninput = e => duPfCantidad(e.target.value);
   new MutationObserver(() => { if(duPf && duPf.foto !== productFormImage) duPfToco(); }).observe(duPfE('pfPhotoBox'), { childList:true });      /* ya se leyó la foto elegida */
-  duPf.firma = duPfFirma(); duPfPinta(); duPfEntra(sh.parentNode, y, sola); duPfTecla(sh); const fija = () => { if(!document.documentElement.classList.contains('du-pf-va')) sh.classList.add('fija'); }; sh.addEventListener('touchstart', fija, { passive:true, capture:true }); setTimeout(fija, 900);      /* al final: mide la pantalla, y antes de du-pf-va eso recorría la lista */
+  duPf.firma = duPfFirma(); duPfPinta(); duPfEntra(sh.parentNode, y, sola); duPfTecla(sh); const fija = () => { if(!document.documentElement.classList.contains('du-pf-va')) sh.classList.add('fija'); }; sh.addEventListener('touchmove', fija, { passive:true, capture:true });      /* al final: mide la pantalla, y antes de du-pf-va eso recorría la lista */
 }; }
 /* Entra de lado, desde la derecha, como Cuenta, y al cerrar se va a la derecha (subiendo desde abajo se veía gris atrás y no le gustó al usuario): blanca y SIN sombra. Mientras se mueve va flotando (html.du-pf-va); al llegar, la página ya es el formulario */
 function duPfEntra(ov, y, sola){

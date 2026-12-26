@@ -22,7 +22,10 @@
   html.du-hondo #duAbajo{ display:none; } html.du-hondo .vp-celnav{ bottom:calc(env(safe-area-inset-bottom) + 18px); height:60px; }
   html.du-hondo .du{ --hondo:calc(max(100lvh - 100svh, 90px) + env(safe-area-inset-bottom) + 60px); }
   html.du-ini .vp-celnav, html.du-ini .vp-celnav *{ touch-action:none; }
-  html.du-ini .topbar{ display:none !important; }
+  /* SIN TEMBLOR AL ENTRAR (iPhone): dentro de algo con zoom, cada capa que nace o se quita hace temblar las letras un instante. Por eso #view no lleva capa en NINGUNA sección y el encabezado
+     lleva la suya siempre (en Inicio se esconde, no se quita): al cambiar de sección no nace ni se quita nada */
+  html.du-app #view.view{ will-change:auto !important; } html.du-app .app > .topbar{ will-change:transform; }
+  html.du-ini .app > .topbar{ visibility:hidden !important; position:fixed !important; top:0; left:0; right:0; pointer-events:none; }
   html.du-ini #view.view{ padding:0 !important; margin:0; max-width:none; }
   #duOrilla{ position:fixed; left:0; right:0; top:-300px; height:312px; background:#FFFFFF; z-index:0; pointer-events:none; }
   /* Donde va la dirección (Safari): del mismo color que el fondo de la sección. Safari mira lo que toca la orilla de abajo */
@@ -55,7 +58,7 @@
   html.du-app body:is([data-section="account"], [data-section="datos"], [data-section="avisos"], [data-section="privacidad"], [data-section="idioma"], [data-section="clave"]) .app > .topbar{ background:none !important; overflow:visible !important; }   /* sin recortar: en iPhone el difuminado acababa en una raya */
   html.du-app body:is([data-section="account"], [data-section="datos"], [data-section="avisos"], [data-section="privacidad"], [data-section="idioma"], [data-section="clave"]) .app > .topbar::before{ content:''; position:absolute; z-index:-1; inset:0 0 -34px; background:linear-gradient(rgba(255,255,255,.98), rgba(255,255,255,.93) 52%, rgba(255,255,255,0)); pointer-events:none; }
   /* SIN blur ni sticky: con el ahorro de batería y en celulares lentos se deslizaba tosco. Fijo de verdad, como en Productos */
-  html.du-app body:is([data-section="account"], [data-section="datos"], [data-section="avisos"], [data-section="privacidad"], [data-section="idioma"], [data-section="clave"]) .app > .topbar{ position:fixed !important; top:0; left:0; right:0; } html.du-app body:is([data-section="account"], [data-section="datos"], [data-section="avisos"], [data-section="privacidad"], [data-section="idioma"], [data-section="clave"]) #view.view{ padding-top:var(--topbar-h, 72px) !important; will-change:auto !important; }
+  html.du-app body:is([data-section="account"], [data-section="datos"], [data-section="avisos"], [data-section="privacidad"], [data-section="idioma"], [data-section="clave"]) .app > .topbar{ position:fixed !important; top:0; left:0; right:0; } html.du-app body:is([data-section="account"], [data-section="datos"], [data-section="avisos"], [data-section="privacidad"], [data-section="idioma"], [data-section="clave"]) #view.view{ padding-top:var(--topbar-h, 72px) !important; }
   html.du-app body:is([data-section="account"], [data-section="datos"], [data-section="avisos"], [data-section="privacidad"], [data-section="idioma"], [data-section="clave"]) .topbar .vp-back{ display:grid !important; place-items:center; border-radius:50% !important; }
   /* Stripe con cuenta enlazada: es una sección más (duStripe) */
   #stfPage.du-stf{ position:static; display:block; opacity:1; transform:none; transition:none; background:none; }
@@ -355,7 +358,6 @@ html.du-vt.du-sale::view-transition-old(root){ z-index:1; animation-name:duVtSal
   .du-pr-fijo{ position:fixed; top:0; left:0; right:0; z-index:3; padding:calc(var(--topbar-h, 72px) * var(--z, 1) + 4px) 18px 0; }
   /* Los productos se siguen viendo por debajo: el mismo vidrio que se desvanece de Inicio (.du-arriba), y el buscador también de vidrio (capturas del usuario) */
   .du-pr-fijo::before{ content:''; position:absolute; z-index:-1; inset:0 0 -14px; background:linear-gradient(rgba(255,255,255,.8), rgba(255,255,255,.58) 55%, rgba(255,255,255,.5)); -webkit-backdrop-filter:blur(9px) saturate(1.3); backdrop-filter:blur(9px) saturate(1.3); -webkit-mask-image:linear-gradient(#000 86%, transparent); mask-image:linear-gradient(#000 86%, transparent); pointer-events:none; }
-  html.du-app body[data-section="products"] #view.view{ will-change:auto !important; }   /* con su propia capa, el vidrio no difuminaba lo de abajo */
   html.du-lento .du-pr-fijo::before{ -webkit-backdrop-filter:none; backdrop-filter:none; background:linear-gradient(rgba(255,255,255,.97), rgba(255,255,255,.9) 60%, rgba(255,255,255,.88)); }
   .du-avs{ zoom:calc(1 / var(--z, 1)); padding-top:10px; font-family:Instrument, system-ui, sans-serif; color:#0B0B0C; }
   .du-avs-cero{ padding:62px 6px 0; text-align:center; } .du-avs-cero h2{ margin:0; font-size:21px; font-weight:600; letter-spacing:0; } .du-avs-cero p{ margin:8px auto 0; max-width:340px; font-size:15.6px; line-height:1.36; color:var(--du-g); text-wrap:balance; }
@@ -422,7 +424,7 @@ html.du-lento .du-al > div{ -webkit-backdrop-filter:none; backdrop-filter:none; 
   html.du-pf-va.du-hondo #modal-layer .modal-overlay:has(> .du-pf){ position:absolute !important; height:calc(100vh + 240px) !important; }
   .du-pf-gh{ position:fixed; z-index:39; top:0; left:0; right:0; height:100vh; overflow:hidden; pointer-events:none; } .du-pf-gh > .modal-sheet.du-pf{ zoom:1 !important; }
   .du-pf button{ font:inherit; color:inherit; border:0; padding:0; background:none; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
-  /* Al entrar va absolute y solo pasa a fixed cuando ya está quieta (.fija): cambiarlo justo al terminar de entrar hacía temblar la X y Guardar en iPhone */
+  /* Al entrar va absolute y solo pasa a fixed cuando se empieza a deslizar (.fija): cambiarlo con la pantalla quieta hacía temblar la X y Guardar en iPhone */
   .du-pf.fija .du-pf-top{ position:fixed; }
   .du-pf-top{ position:absolute; z-index:5; top:0; left:0; right:0; display:flex; justify-content:space-between; padding:calc(env(safe-area-inset-top) + 10px) 16px 18px; pointer-events:none; }
   .du-pf .du-pf-top button{ display:grid; place-items:center; width:45px; height:45px; border-radius:999px; background:#fff; box-shadow:0 2px 18px rgba(20,16,40,.12); pointer-events:auto; transition:transform .14s ease-out; } .du-pf-top button:active{ transform:scale(.94); } .du-pf-top svg{ width:20px; height:20px; }
