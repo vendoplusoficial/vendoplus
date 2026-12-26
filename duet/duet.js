@@ -43,6 +43,7 @@ function ajustar(){
 /* Color de las barras del navegador, arriba y abajo */
 function barras(a, b){
   const s = document.documentElement.style; s.setProperty('--a', a); s.setProperty('--b', b);
+  document.documentElement.classList.toggle('negro', b === '#000000');      /* con DUET todo negro hasta la dirección; luego blanco */
   /* Safari no se entera si solo cambia el color: hay que ponerle una pieza NUEVA */
   for(const id of ['orillaA', 'orillaB']){ const v = document.getElementById(id), n = v.cloneNode(); v.replaceWith(n); }
   $('meta[name=theme-color]').content = a;
@@ -603,7 +604,7 @@ if(PRUEBA){
     const n = [Math.round(visto()), Math.round(vv ? vv.offsetTop : 0), Math.round(scrollY), Math.round(app.getBoundingClientRect().top), Math.round(corrido), (casilla() || {}).id || '-', document.hasFocus() ? 'si' : 'NO'].join(' ');
     if(n !== antes){ antes = n; filas.push(((performance.now() - t0) / 1000).toFixed(2) + ' ' + n); if(filas.length > 14) filas.shift(); }
     d.style.top = (vv ? vv.offsetTop : 0) + 'px';
-    d.textContent = 'v13 ' + innerWidth + 'x' + innerHeight + ' H' + Math.round(H) + ' tapa' + FLOTA + ' max' + Math.round(altoVisto) +
+    d.textContent = 'v16 ' + innerWidth + 'x' + innerHeight + ' H' + Math.round(H) + ' tapa' + FLOTA + ' max' + Math.round(altoVisto) +
       '\nseg visto pan scroll app corrido casilla activa\n' + filas.join('\n');
     requestAnimationFrame(mira);
   };

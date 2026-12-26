@@ -9,6 +9,7 @@
 /* El fondo de la página va BLANCO desde el principio y NUNCA cambia: Safari pinta la zona de abajo con él */
 /* …y la mitad de arriba lleva detrás el color de arriba: así nunca se asoma una raya blanca junto a la hora */
 html{ --a:#000; --b:#000; background:#fff linear-gradient(var(--a), var(--a)) top / 100% 40% no-repeat; -webkit-text-size-adjust:100%; }
+html.negro{ background:#000; }
 /* La página NO se desliza ni se recarga jalando: todo cabe en la pantalla (ver ajustar() en duet.js) */
 html{ overflow:hidden; } html, body{ height:100%; overscroll-behavior:none; touch-action:none; }
 body{ position:fixed; inset:0; color:var(--tinta); font:400 14px/1.45 Jakarta, system-ui, sans-serif; -webkit-font-smoothing:antialiased; }

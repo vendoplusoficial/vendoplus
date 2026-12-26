@@ -34,7 +34,7 @@
   html.du-app .topbar .vp-topname{ display:flex; align-items:center; min-height:46px; }
   /* Las de la barra de abajo son principales: sin "<" (26 dic 2026, lo pidió el usuario) */
   html.du-app body:is([data-section="history"], [data-section="stripefin"], [data-section="menu"], [data-section="portada"], [data-section="products"], [data-section="stats"], [data-section="account"]) .topbar .vp-back{ display:none !important; }
-  html.du-app .app > .topbar{ isolation:isolate; }
+  html.du-app .app > .topbar{ isolation:isolate; overflow-x:clip; }
   /* Stripe con cuenta enlazada: es una sección más (duStripe) */
   #stfPage.du-stf{ position:static; display:block; opacity:1; transform:none; transition:none; background:none; }
   .du-stf > .stf-top{ display:none; }
@@ -45,22 +45,20 @@
   #duAcc{ display:flex; gap:10px; }
   #duAcc .du-red{ width:46px; height:46px; border:0; padding:0; border-radius:50%; background:#1C1C1F; color:#fff; display:grid; place-items:center; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .16s; }
   #duAcc .du-red:active{ transform:scale(.92); }
-  html.du-app:not(.du-ini) #view.view{ position:relative; box-sizing:border-box; min-height:calc(100dvh / var(--z, 1) - var(--topbar-h, 74px)); padding-top:24px !important; padding-bottom:calc(env(safe-area-inset-bottom) / var(--z, 1) + 112px) !important; background:#fff; }
+  html.du-app:not(.du-ini) #view.view{ position:relative; box-sizing:border-box; min-height:calc(100dvh / var(--z, 1) - var(--topbar-h, 74px)); padding-top:24px !important; padding-bottom:calc(env(safe-area-inset-bottom) / var(--z, 1) + 112px) !important; background:transparent; }      /* el fondo lo pone .app; lo negro, #duTela, que va detrás */
 
   /* Lo principal de la sección, en negro (Tienda digital y Perfil): termina en la curva de la hoja */
-  .du-app .du-cab{ position:relative; margin:-24px calc(-1 * var(--cel-side)) 0 !important; padding:8px 24px 54px !important; background:#000 !important; color:#fff !important; border:0 !important; border-radius:0 !important; text-align:left; }
-  /* Negro de sobra arriba (queda detrás del nombre): al jalar la pantalla hacia abajo no se asoma ninguna raya blanca */
-  .du-app .du-cab{ z-index:1; } .du-app .du-cab::before{ content:''; position:absolute; left:0; right:0; bottom:calc(100% - 2px); height:600px; background:#000; pointer-events:none; }
-  /* Lo negro de la sección anterior cuando era más alto: se recoge hasta el de la nueva (duEntra) */
-  .topbar > .du-mas{ position:absolute; left:0; right:0; top:calc(100% - 1px); z-index:-1; background:#000; pointer-events:none; }
-  .topbar > .du-mas::after{ content:''; position:absolute; left:0; right:0; top:calc(100% - .5px); height:28px;
+  .du-app .du-cab{ position:relative; margin:-24px calc(-1 * var(--cel-side)) 0 !important; padding:8px 24px 54px !important; background:transparent !important; color:#fff !important; border:0 !important; border-radius:0 !important; text-align:left; }
+  /* Lo negro de TODAS las secciones: una sola pieza que solo se mueve (duTelaPon, vendo-duet.js). Le sobra negro arriba: al
+     jalar la pantalla hacia abajo no se asoma ninguna raya blanca */
+  #duTela{ display:none; }
+  html.du-app:not(.du-ini) #duTela{ display:block; position:absolute; left:0; right:0; height:640px; background:#000; pointer-events:none; }
+  #duTela::after{ content:''; position:absolute; left:0; right:0; top:calc(100% - .5px); height:28px;
     background:radial-gradient(circle at 100% 100%, transparent 27.5px, #000 28px) left / 28px 28px no-repeat, radial-gradient(circle at 0 100%, transparent 27.5px, #000 28px) right / 28px 28px no-repeat; }
-  .du-app .du-cab::after{ content:''; position:absolute; left:0; right:0; bottom:-1px; height:30px; background:var(--du-hoja, #fff); border-radius:28px 28px 0 0; }
   .du-app .du-cab span, .du-app .du-cab small{ display:block; font-size:14px; font-weight:400; color:#97979C; }
   .du-app .du-cab b{ display:block; margin:3px 0 4px; font-size:46px; font-weight:500; letter-spacing:-.045em; line-height:1.15; color:#fff; font-variant-numeric:tabular-nums; }
 
   /* Tienda digital: hoja gris lila y cada pedido en su tarjeta blanca */
-  html.du-app:not(.du-ini) body[data-section="menu"] #view:has(.du-ped){ --du-hoja:#F1F0F5; background:#F1F0F5; }
   .du-app .du-ped{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
   .du-app .du-ped .du-todos{ flex:none; display:flex; align-items:center; gap:8px; height:44px; padding:0 18px; border:0; border-radius:999px; background:#1C1C1F; color:#fff; font:500 14.5px/1 Jakarta, system-ui, sans-serif; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .du-app .du-todos span{ font-size:14.5px !important; }
@@ -135,7 +133,7 @@
 .du .du-din{ display:block; text-align:left; margin-top:20px; }
 .du-din small{ display:block; font-size:13px; color:#97979C; }
 .du-din b{ display:block; margin:3px 0 4px; font-size:42px; font-weight:500; letter-spacing:-.045em; line-height:1.15; color:#fff; font-variant-numeric:tabular-nums; }
-.du-negro{ position:relative; z-index:2; }
+.du-negro{ position:relative; z-index:0; }      /* detrás de la hoja: al llegar, el dinero se va destapando */
 .du-hoja{ position:relative; z-index:1; flex:1; min-height:0; display:flex; flex-direction:column; background:#fff; border-radius:32px 32px 0 0; padding-bottom:calc(env(safe-area-inset-bottom) + 92px); box-shadow:0 200px 0 #fff; }
 .du-tipos{ flex:none; display:flex; gap:6px; padding:22px 20px 8px; }      /* las 5 caben completas en cualquier celular */
 .du .du-tipo{ flex:1 1 auto; min-width:0; height:42px; padding:0 4px; white-space:nowrap; border-radius:999px; background:#F1F0F5; color:#5D5C66; font-size:clamp(11.5px, calc(3.5vw / var(--z, 1)), 13.5px); font-weight:500; transition:background .25s, color .25s, transform .16s; }

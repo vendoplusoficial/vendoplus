@@ -1,9 +1,12 @@
 ## DUET UI · ARREGLOS DEL 26 DIC (lo último; celular; manda sobre lo de abajo)
-- **Lo negro NO vuelve a empezar en cada sección** (27 dic): `duBorde()` mide hasta dónde llegaba y `duEntra(primera, antes)` solo lo completa o lo recoge
-  (`.du-mas`); si mide igual no se mueve. Solo baja completo si la pantalla no tenía nada de negro.
+- **Cambiar de sección: TODO entra de lado** (`duDeLado`, `DU_ORDEN`): hacia una de más a la derecha en la barra, desde la izquierda; de regreso, desde la derecha.
+- **Lo negro de las secciones es UNA SOLA pieza** (`#duTela`, detrás de #view; `duTelaPon`): nunca se crea de nuevo, solo se mueve desde donde iba (`duBorde`).
+  Si mide igual no se mueve. No regreses el fondo negro a `.du-cab`: en iPhone se veía gris al entrar a Tienda digital y Perfil. De blanco a lila pasa suave (`duTinta`).
+- **Inicio (DUET / UI/UX) COMPLETAMENTE NEGRO, hasta la dirección de Safari, y luego blanco** (`html.negro` en duet/, `duPiso` + `du-sale` en la app).
+  Se probó que lo negro bajara con curva sobre blanco y el usuario NO lo quiere.
 - **Al salirse de la app y volver** sale "DUET / UI/UX" en negro (`#duNombre`, `html.du-vuelve`, `duSalida`); al recargar o abrir de cero van las bolitas.
 - **Donde va la dirección de Safari** = color del fondo de la sección (`--du-f`, `#duAbajo`, 8px): blanco, o lila en Tienda digital.
-- `.du-cab::before` = 600px de negro arriba: al jalar la pantalla no se asoma la raya blanca. Los 5 tipos de tienda caben completos, sin deslizar.
+- Al jalar la pantalla no se asoma la raya blanca (a `#duTela` le sobra negro arriba). Los 5 tipos de tienda caben completos, sin deslizar.
 - **Lo negro de las secciones entra DE ARRIBA HACIA ABAJO** en una sola pieza (barra + `.du-cab`; en Inicio la hoja baja y lo destapa): `duEntra`.
   La curva del acceso (`.du-telon`) se borró de aquí: el usuario no la quiere en las secciones. Así tampoco sale la raya blanca entre el nombre y el dato.
 - **Barra de abajo sin sombra ni desvanecido y con 7 iconos**: Inicio, Historial, Stripe, Tienda digital, **Inventario, Estadísticas**, Perfil (ancho `--cn`).

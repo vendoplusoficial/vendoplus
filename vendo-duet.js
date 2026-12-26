@@ -57,14 +57,47 @@ function duAnima(el, cuadros, ms, delay, ease){
   if(el._duA) el._duA.cancel();
   el._duA = el.animate(cuadros, { duration:ms, delay:delay || 0, easing:ease || DU_SUAVE, fill:'backwards' });
 }
-const duDeLado = (els, delay) => [...els].forEach((n, i) => duAnima(n, [{ opacity:0, transform:'translateX(-44px)' }, { opacity:1, transform:'none' }], 620, delay + i * 45));
+/* TODO entra de lado (27 dic, lo pidió el usuario): si vas a una sección de más a la derecha en la barra, desde la IZQUIERDA;
+   si regresas a una de más a la izquierda, desde la DERECHA. Junto y sin esperar: así la hoja nunca se ve vacía. */
+const DU_ORDEN = { inicio:0, history:1, stripefin:2, menu:3, portada:3, products:4, stats:5, account:6, horario:7 };
+let duLado = -1;
+const duDeLado = els => { for(const n of els) if(n.offsetHeight && n.getBoundingClientRect().top < innerHeight * 1.5) duAnima(n, [{ opacity:0, transform:`translateX(${duLado * 38}vw)` }, { opacity:1, offset:.6 }, { opacity:1, transform:'none' }], 520); };
 const DU_BAJA = 'cubic-bezier(.3,.9,.25,1)';
+/* LO NEGRO DE LAS SECCIONES ES UNA SOLA PIEZA (#duTela), siempre la misma: al cambiar de sección solo se mueve.
+   Antes cada sección traía la suya dentro de #view y, al entrar a Tienda digital y Perfil, el iPhone la dibujaba gris un rato.
+   duTelaPon la deja hasta donde termina lo negro (la barra, o el .du-cab si la sección trae) y dice hasta dónde quedó. */
+const DU_TELA = 640;
+let duMira = null;
+function duTelaPon(){
+  const app = document.querySelector('.app'), w = document.getElementById('view'), barra = app.querySelector(':scope > .topbar');
+  let t = document.getElementById('duTela');
+  if(!t){ t = document.createElement('div'); t.id = 'duTela'; app.insertBefore(t, w); }
+  const cab = w.querySelector('.du-cab'); let y = barra.offsetHeight - 1;
+  if(cab){ const a = app.getBoundingClientRect(), c = cab.getBoundingClientRect(); y = (c.bottom - a.top) * cab.offsetHeight / c.height - 28; }
+  t.style.top = (y - DU_TELA).toFixed(1) + 'px';
+  if(window.ResizeObserver && t._cab !== cab){ t._cab = cab; if(duMira) duMira.disconnect(); if(cab){ duMira = new ResizeObserver(() => { if(cab.isConnected) duTelaPon(); }); duMira.observe(cab); duMira.observe(barra); } }
+  return y;
+}
 /* Hasta dónde llega lo negro AHORITA en la pantalla (aunque vaya a media animación) */
 function duBorde(){
   const y = el => el.getBoundingClientRect(), hoja = document.querySelector('.du-hoja');
   if(hoja) return y(hoja).top;
-  const barra = document.querySelector('.app > .topbar'), cab = document.querySelector('#view .du-cab'); if(!barra) return 0;
-  return Math.max(0, y(barra).bottom, cab ? y(cab).bottom - 29 * y(cab).height / cab.offsetHeight : 0);
+  const barra = document.querySelector('.app > .topbar'), t = document.getElementById('duTela'); if(!barra) return 0;
+  return Math.max(0, y(barra).bottom, t ? y(t).bottom : 0);
+}
+/* La orilla de abajo (donde va la dirección de Safari). Safari solo se entera del color nuevo si la pieza es NUEVA */
+function duPiso(){
+  const v = document.getElementById('duAbajo'); if(v) v.remove();
+  const n = document.createElement('div'); n.id = 'duAbajo'; document.body.appendChild(n); return n;
+}
+/* El fondo pasa suave de blanco a lila (Tienda digital) y de regreso: de golpe se veía como un parpadeo gris */
+function duTinta(de, a, piso){
+  if(!de || de === a || duCalma()) return;
+  const s = document.querySelector('.app').style;
+  piso.animate([{ backgroundColor:de }, { backgroundColor:a }], { duration:260, easing:'ease-out' });
+  s.transition = 'none'; s.setProperty('background-color', de, 'important'); document.querySelector('.app').offsetWidth;
+  s.transition = 'background-color .26s ease-out'; s.removeProperty('background-color');
+  clearTimeout(duTinta.t); duTinta.t = setTimeout(() => { s.transition = ''; }, 320);
 }
 /* antes = hasta dónde llegaba lo negro en la sección anterior. Lo negro NO vuelve a empezar: solo se completa o se recoge
    lo que falte, y si mide igual no se mueve. Únicamente baja completo si la pantalla no tenía nada de negro. */
@@ -83,33 +116,30 @@ function duEntra(primera, antes){
       const f = antes > 0 ? falta(hoja, duBorde()) : -v.querySelector('.du-negro').offsetHeight;
       if(Math.abs(f) > 3) duAnima(hoja, desde(f), 560, 32, DU_BAJA);
     }
-    const d = primera ? 300 : 190;
-    duDeLado(v.querySelectorAll('.du-top > h1, .du-din'), d);
-    duAnima(v.querySelector('.du-baraja'), sube, 620, d - 60);
+    if(primera) duAnima(v.querySelector('.du-baraja'), sube, 620, 240);
+    duDeLado(v.querySelectorAll(primera ? '.du-top > h1, .du-din' : '.du-top > h1, .du-din, .du-tipos, .du-baraja'));
   }else{
     const barra = document.querySelector('.app > .topbar'); if(!barra) return;
     if(barra._duA){ barra._duA.cancel(); barra._duA = null; }
-    barra.querySelectorAll('.du-mas').forEach(n => n.remove());
-    const w = document.getElementById('view'), cab = w.querySelector('.du-cab');
+    const w = document.getElementById('view'), cab = w.querySelector('.du-cab'), tela = document.getElementById('duTela');
+    if(tela._duA){ tela._duA.cancel(); tela._duA = null; }
+    const y = tela.offsetTop + DU_TELA;                          /* ya quedó en su lugar final (duTelaPon) */
     if(primera || !(antes > 0)){
-      const baja = desde(-(barra.offsetHeight + (cab ? cab.offsetHeight : 28)));
-      duAnima(barra, baja, 560, 32, DU_BAJA); if(cab) duAnima(cab, baja, 560, 32, DU_BAJA);
-    }else if(cab){
-      const f = falta(cab, duBorde() + window.scrollY);        /* goTo regresa hasta arriba después de dibujar */
-      if(Math.abs(f) > 3) duAnima(cab, desde(f), 480, 32, DU_BAJA);
+      const baja = desde(-(y + 30));
+      duAnima(barra, baja, 560, 32, DU_BAJA); duAnima(tela, baja, 560, 32, DU_BAJA);
     }else{
-      const f = falta(barra, duBorde());
-      if(f > 3){
-        const m = document.createElement('i'); m.className = 'du-mas'; m.style.height = f + 'px'; barra.appendChild(m);
-        const a = m.animate([{ transform:'none' }, { transform:`translateY(${-f}px)` }], { duration:480, delay:32, easing:DU_BAJA, fill:'both' });
-        a.onfinish = () => m.remove();
+      const f = falta(barra, 0) - y;
+      if(Math.abs(f) > 3){
+        duAnima(tela, desde(f), f > 0 ? 480 : 380, 0, DU_BAJA);
+        /* Al recogerse va encima: lo de la sección se destapa en lugar de verse sobre lo negro */
+        if(f > 0 && !cab){ tela.style.zIndex = 1; tela._duA.onfinish = tela._duA.oncancel = () => { tela.style.zIndex = ''; }; }
       }
     }
-    duDeLado(barra.querySelectorAll('.vp-topname, #duAcc'), 150);
-    if(!cab) duAnima(w, sube, 620, 60);
+    duDeLado(barra.querySelectorAll('.vp-topname, #duAcc'));
+    if(!cab) duDeLado(w.children);
     else{
-      duDeLado(cab.children, 210);
-      for(let n = cab; n !== w; n = n.parentElement) for(const h of n.parentElement.children) if(h !== n) duAnima(h, sube, 620, 60);
+      duDeLado(cab.children);
+      for(let n = cab; n !== w; n = n.parentElement) duDeLado([...n.parentElement.children].filter(h => h !== n));
     }
   }
   if(primera) duAnima(nav, sube, 700, 420);
@@ -120,7 +150,7 @@ function duCargaFin(){
   if(!c.contains('du-carga')) return true;
   const acceso = document.body.classList.contains('auth-open');
   if(c.contains('vp-cargando') || window.__duEspera || !(acceso || (AUTH.isLogged() && document.getElementById('view').firstElementChild))) return false;
-  c.remove('du-carga');
+  c.remove('du-carga'); duPiso();                              /* negro hasta la dirección mientras carga; luego del color de la sección */
   if(c.contains('du-vuelve')) duSalida();
   else if(!acceso && duEsVista()) duEntra(true);
   return true;
@@ -130,13 +160,14 @@ function duCargaFin(){
    Solo al VOLVER: al recargar o abrir de cero van las bolitas. */
 function duSalida(){
   const n = document.getElementById('duNombre'), c = document.documentElement.classList;
-  const fin = () => { duSalida.va = 0; c.remove('du-vuelve', 'du-sube'); n.getAnimations({ subtree:true }).forEach(a => a.cancel()); };
+  const fin = () => { duSalida.va = 0; clearTimeout(duSalida.p); c.remove('du-vuelve', 'du-sube', 'du-sale'); duPiso(); n.getAnimations({ subtree:true }).forEach(a => a.cancel()); };
   clearTimeout(duSalida.t);
   duSalida.t = setTimeout(() => {
     if(document.hidden) return;
     if(duCalma() || !n.animate) return fin();
     [...n.children].forEach((e, i) => e.animate([{ opacity:1, transform:'none' }, { opacity:0, transform:'translateX(62vw)' }], { duration:460, delay:i * 50, easing:'cubic-bezier(.7,0,.84,.3)', fill:'both' }));
     duSalida.va = 1;
+    duSalida.p = setTimeout(() => { c.add('du-sale'); duPiso(); }, 460);      /* lo negro ya despegó de abajo: la orilla regresa a su color */
     n.animate([{ transform:'none' }, { transform:'translateY(-112%)' }], { duration:760, delay:300, easing:'cubic-bezier(.7,0,.16,1)', fill:'both' }).onfinish = () => { if(!document.hidden && duSalida.va) fin(); };
   }, Math.max(0, 1050 - (Date.now() - window.__duDesde)));
 }
@@ -151,14 +182,14 @@ function duSalida(){
       const b = document.body.classList;
       if(yendo || !c.contains('duet-cel') || c.contains('du-carga') || b.contains('auth-open') || b.contains('dm-mode') || vpCasa() !== 'inicio') return;
       fue = Date.now(); guarda(true);
-      clearTimeout(duSalida.t); duSalida.va = 0;
+      clearTimeout(duSalida.t); clearTimeout(duSalida.p); duSalida.va = 0;
       document.getElementById('duNombre').getAnimations({ subtree:true }).forEach(a => a.cancel());
-      c.remove('du-sube'); c.add('du-vuelve');
+      c.remove('du-sube', 'du-sale'); c.add('du-vuelve'); duPiso();
     }else{
       guarda(false);
       if(!fue || !c.contains('du-vuelve')) return;
-      if(Date.now() - fue < 700){ c.remove('du-vuelve'); return; }      /* ni alcanzó a salirse */
-      window.__duDesde = Date.now(); c.add('du-sube'); duSalida();
+      if(Date.now() - fue < 700){ c.remove('du-vuelve'); duPiso(); return; }      /* ni alcanzó a salirse */
+      window.__duDesde = Date.now(); c.add('du-sube'); duPiso(); duSalida();
     }
   });
 })();
@@ -392,14 +423,15 @@ function duBarra(){
       }
       const f = !app ? '' : document.querySelector('#view .du-ped') ? '#F1F0F5' : '#FFFFFF';
       if(fondo !== f){                                            /* también se cambia la pieza, para que Safari lo note */
-        fondo = f; h.style.setProperty('--du-f', f || '#FFFFFF');
-        const o = document.getElementById('duAbajo'); if(o) o.remove();
-        if(f){ const n = document.createElement('div'); n.id = 'duAbajo'; document.body.appendChild(n); }
+        const de0 = fondo; fondo = f; h.style.setProperty('--du-f', f || '#FFFFFF');
+        const piso = duPiso(); if(!f) piso.remove();
+        else if(vista !== currentView && !h.classList.contains('du-carga')) duTinta(de0, f, piso);
       }
       if(app) duBarra();
       if(si) duArma();
       if(app && currentView === 'stripefin') duStripe();
-      if(vista !== currentView){ vista = currentView; if(app && !h.classList.contains('du-carga')) duEntra(false, antes); }
+      if(app && !si) duTelaPon();
+      if(vista !== currentView){ duLado = (DU_ORDEN[currentView] || 0) < (DU_ORDEN[vista] || 0) ? 1 : -1; vista = currentView; if(app && !h.classList.contains('du-carga')) duEntra(false, antes); }
     }catch(e){ console.error('[inicio]', e); }
     return x;
   };
