@@ -29,7 +29,7 @@ const duCalma = () => { try{ return prefersLessMotion(); }catch(e){ return false
 /* SOLO estas llevan el diseño de Duet (26 dic 2026, lo pidió el usuario): las de la barra y lo que se abre desde ellas
    (horario = renglón de Perfil; portada = Stripe / Tienda digital sin Premium). Las demás siguen con el diseño viejo y SIN
    acceso en celular hasta que el usuario diga cómo van. */
-const DU_VISTAS = ['inicio', 'mas', 'history', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'privacidad', 'idioma', 'notis', 'clave', 'avisos', 'horario', 'sale', 'customers', 'promos'];
+const DU_VISTAS = ['inicio', 'mas', 'history', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'privacidad', 'idioma', 'clave', 'avisos', 'horario', 'sale', 'customers', 'promos'];
 
 /* ---------- Pantalla de Inicio ---------- */
 /* Lo guardado es de cada cuenta (clave mesa_…: se sube a su nube y se borra al salir): { s:[secciones], d:[diseños] } */
@@ -347,7 +347,7 @@ function duCuentaHTML(){
   const foto = me ? userPhoto(me) : u.photo, nombre = me ? me.name : displayName();
   const quien = me && !dueno ? nombre : accountEmail(u) || nombre;
   /* Solo estas 4; Ayuda (openFeedback) la quitó por mientras (lo pidió el usuario con la captura de Shop, 26 dic 2026) */
-  const filas = [dueno && ['clave', 'Contraseña', 'duClave()'], ['notif', 'Notificaciones', "duSub('notis')"], ['datos', 'Datos y privacidad', "duSub('privacidad')"], ['idioma', 'Idioma', "duSub('idioma')"]].filter(Boolean);
+  const filas = [dueno && ['clave', 'Contraseña', 'duClave()'], ['datos', 'Datos y privacidad', "duSub('privacidad')"], ['idioma', 'Idioma', "duSub('idioma')"]].filter(Boolean);
   const n = DB.getSales().length;
   return `<section class="du-cta">
     ${(q => dueno ? `<button type="button" class="du-cta-yo" onclick="duEmpuja('du-entra', () => goTo('datos'))" aria-label="Tus datos">${q}${icon('chevronRight')}</button>` : `<div class="du-cta-yo">${q}</div>`)(
@@ -362,16 +362,14 @@ function duCuentaHTML(){
 DU_CIC.datos = DU_CIC.seguridad;
 const duFilas = l => l.map(([k, n, ir]) => `<button type="button" onclick="${ir}">${DU_CIC[k] || ''}<span>${n}</span>${icon('chevronRight')}</button>`).join('');
 /* ---------- Lo de adentro de Cuenta (capturas de Shop, 26 dic 2026): pantallas sencillas, sin tarjetas, con la barra abajo y la misma entrada de lado ---------- */
-const DU_SUBS = ['datos', 'privacidad', 'idioma', 'notis', 'clave'];
-Object.assign(VP_TOPNAMES, { privacidad:'Datos y privacidad', idioma:'Idioma', notis:'Notificaciones', clave:'Contraseña' });
+const DU_SUBS = ['datos', 'privacidad', 'idioma', 'clave'];
+Object.assign(VP_TOPNAMES, { privacidad:'Datos y privacidad', idioma:'Idioma', clave:'Contraseña' });
 const duSub = v => duEmpuja('du-entra', () => goTo(v));
 const duSbFila = (n, ir, ic) => `<button type="button" class="du-sb-f" onclick="${ir}"><span>${n}</span>${icon(ic || 'chevronRight')}</button>`;
 EXTRA_VIEWS.privacidad = () => `<section class="du-cta du-sb"><h3>Uso de tus datos</h3>
   <p>Usamos tu información para que funcionen tu cuenta, tu menú y tus pedidos.</p><p>No vendemos tus datos ni los usamos para publicidad de terceros.</p>
   ${duSbFila('Política de privacidad', "vpHojaAbrir('p')")}${isOwner() ? duSbFila('Eliminar cuenta', 'duBorraCuenta()') : ''}</section>`;
 EXTRA_VIEWS.idioma = () => `<section class="du-cta du-sb">${duSbFila('Español', "duAtrasSub()", 'check')}<p>Por ahora la app solo está en español.</p></section>`;
-EXTRA_VIEWS.notis = () => { const p = userPrefs(), f = (k, n, t) => `<label class="du-sb-f"><span>${n}<small>${t}</small></span><span class="switch"><input type="checkbox" ${p[k] ? 'checked' : ''} onchange="setPref('${k}', this.checked)"><span class="track"></span></span></label>`;
-  return `<section class="du-cta du-sb">${f('notifSales', 'Avisos de venta', 'Un aviso con el folio, el total y el cambio cada vez que cobras.')}${f('notifStock', 'Productos por agotarse', 'Al cobrar, te avisa si un producto se acabó o quedan pocos.')}</section>`; };
 /* Contraseña: usa el mismo código y las mismas casillas (cpSend, cpConfirm, #cpCode, #cpPw) de "Cambiar contraseña" */
 function duClave(){
   if(!requireOwner('Solo el Dueño puede cambiar la contraseña de la cuenta')) return;
@@ -1013,15 +1011,15 @@ function duProductosHTML(){
   return `<section class="du-prs"><div class="du-pr-fijo">
     <div class="du-pr-busca"><span>${DU_IC.lupa}</span><input type="search" id="productsSearch" placeholder="${escapeHtml(suc)}" aria-label="Buscar productos" autocomplete="off" enterkeyhint="search" value="${escapeHtml(productsSearch)}" oninput="onProductsSearch(this.value); duProdSube()"></div>
     <nav class="du-pr-pest" aria-label="Categorías">${[{ id:'', n:'Todos' }].concat(grupos).map(g => `<button type="button" data-c="${escapeHtml(g.id)}" aria-pressed="${duPr.cat === g.id}" onclick="duProdCat(this)">${escapeHtml(g.n)}</button>`).join('')}</nav></div>
-    ${!l.length ? nada : duPr.cat ? grupos.filter(g => g.id === duPr.cat).map(g => de(g).map(fila).join('')).join('') : grupos.map(g => { const x = de(g); return x.length ? `<h3>${escapeHtml(g.n)}</h3>${x.map(fila).join('')}` : ''; }).join('')}</section>`;
+    ${!l.length ? nada : duPr.cat ? grupos.filter(g => g.id === duPr.cat).map(g => de(g).map(fila).join('')).join('') : grupos.map(g => { const x = de(g); return x.length ? `<h3 data-c="${escapeHtml(g.id)}">${escapeHtml(g.n)}</h3>${x.map(fila).join('')}` : ''; }).join('')}</section>`;
 }
 function duProdSube(){ if(window.pageYOffset > 0) window.scrollTo(0, 0); }
 function duProdCat(b){ duPr.cat = b.dataset.c; render(); duProdSube(); const n = b.parentNode; n.scrollTo({ left:b.offsetLeft - (n.clientWidth - b.offsetWidth) / 2, behavior:duCalma() ? 'instant' : 'smooth' }); }
 /* Menú chico que sale junto a lo que se tocó: filas = [{ n, ic, si, rojo, ir }] */
-function duMenu(e, filas){
+function duMenu(e, filas, clase){
   const r = e.currentTarget.getBoundingClientRect(), m = document.createElement('div'), alto = Math.min(filas.length * 48 + 12, innerHeight * .6);
-  m.className = 'du-menu';
-  m.innerHTML = `<div role="menu" style="max-height:60vh;overflow-y:auto;top:${Math.max(12, Math.min(r.bottom + 8, innerHeight - alto - 100))}px;right:${Math.max(14, innerWidth - r.right)}px">${filas.map(f => `<button type="button" role="menuitem"${f.rojo ? ' class="rojo"' : ''}>${f.ic || ''}<span>${escapeHtml(f.n)}</span>${f.si ? DU_PIC.si : ''}</button>`).join('')}</div>`;
+  m.className = 'du-menu' + (clase ? ' ' + clase : '');
+  m.innerHTML = `<div role="menu" style="max-height:60vh;overflow-y:auto;top:${Math.max(12, Math.min(r.bottom + 8, innerHeight - alto - 100))}px;right:${Math.min(innerWidth - 236, Math.max(14, innerWidth - r.right))}px">${filas.map(f => `<button type="button" role="menuitem"${f.rojo ? ' class="rojo"' : ''}>${f.ic || ''}<span>${escapeHtml(f.n)}</span>${f.si ? DU_PIC.si : ''}</button>`).join('')}</div>`;
   m.querySelectorAll('button').forEach((b, i) => b.onclick = filas[i].ir);
   duMenuSale(m, r);
 }
@@ -1044,7 +1042,50 @@ function duProdEstado(e, id){
   };
   const punto = k => `<i class="du-pr-pt ${k}"></i>`;
   duMenu(e, ['activo', 'borrador', 'archivado'].map(k => ({ n:DU_EST[k], ic:punto(k), si:duEstado(p) === k, ir:pon(k) }))
-    .concat(stockInfo(p).control ? [{ n:'Existencias', ic:icon('boxes'), ir:() => openStockForm(id) }] : [], [{ n:'Eliminar', ic:icon('trash'), rojo:true, ir:() => deleteProduct(id) }]));
+    .concat(stockInfo(p).control ? [{ n:'Existencias', ic:icon('boxes'), ir:() => openStockForm(id) }] : [], [{ n:'Eliminar', ic:icon('trash'), rojo:true, ir:() => duBorraProd(id) }]));
+}
+/* ---------- Dejar presionado un producto o una categoría: sale "Eliminar" (lo pidió el usuario) ---------- */
+/* Lo que se elimina se va hacia un lado y se desvanece antes de quitarse */
+function duSeVa(els, fin){
+  els = els.filter(Boolean); if(!els.length || duCalma()) return fin();
+  const an = [];
+  els.forEach(x => { x.style.pointerEvents = 'none'; an.push(x.animate([{ opacity:1, transform:'none' }, { opacity:0, transform:'translateX(-28px)' }], { duration:190, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards' })); });
+  /* morphHTML reusa el renglón para el producto que sigue: si la animación se queda, ese sale invisible */
+  setTimeout(() => { fin(); an.forEach(a => a.cancel()); els.forEach(x => { x.style.pointerEvents = ''; }); }, 200);
+}
+function duBorraProd(id){
+  if(!requirePerm('gestionarProductos', 'No tienes permiso para administrar productos')) return;
+  const p = DB.getProducts().find(x => x.id === id); if(!p) return;
+  duAlerta('¿Eliminar este producto?', `“${escapeHtml(p.name)}” se quita de tu menú. Las ventas donde aparece se quedan en tu historial.`, 'Eliminar', () => duSeVa([document.querySelector(`.du-pr[data-pid="${CSS.escape(id)}"]`)], () => {
+    DB.saveProducts(DB.getProducts().filter(x => x.id !== id)); cart = cart.filter(c => c.productId !== id); cartLinkCheck(); dismissDemoHint(); toast('Producto eliminado'); render();
+  }));
+}
+function duBorraCat(id, listo){
+  if(!requirePerm('gestionarProductos', 'No tienes permiso para administrar productos')) return;
+  const c = DB.getCategories().find(x => x.id === id), n = DB.getProducts().filter(p => p.category === id).length; if(!c) return;
+  duAlerta('¿Eliminar esta categoría?', `“${escapeHtml(c.name)}” ${n ? `tiene ${n} producto${n === 1 ? '' : 's'}. No se ${n === 1 ? 'borra: pasa' : 'borran: pasan'} a “Sin categoría”.` : 'no tiene productos.'}`, 'Eliminar', () => {
+    DB.saveCategories(DB.getCategories().filter(x => x.id !== id));
+    if(n){ const l = DB.getProducts(); l.forEach(p => { if(p.category === id) p.category = UNCATEGORIZED.id; }); DB.saveProducts(l); }
+    if(saleCategoryFilter === id) saleCategoryFilter = 'todos'; toast('Categoría eliminada'); if(listo) listo(); else render();
+  });
+}
+{
+  const CUAL = '.du-pr[data-pid], .du-pr-pest button[data-c], .du-prs h3[data-c], .du-hj-o[data-cat]'; let t = 0, x0 = 0, y0 = 0, hecho = false, anim = null;
+  const suelta = () => { clearTimeout(t); t = 0; if(anim){ const a = anim, el = a.effect.target; anim = null; const de = getComputedStyle(el).transform; a.cancel(); if(de !== 'none') el.animate([{ transform:de }, { transform:'none' }], { duration:180, easing:'cubic-bezier(.32,.72,0,1)' }); } };
+  document.addEventListener('touchstart', e => {
+    suelta(); hecho = false; const el = e.touches.length === 1 && e.target.closest && e.target.closest(CUAL); if(!el || e.target.closest('button.du-pr-pt') || !can('gestionarProductos')) return;
+    const cat = el.dataset.cat || el.dataset.c; if(!el.dataset.pid && (!cat || cat === '-')) return;
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+    if(!duCalma()) anim = el.animate([{ transform:'none' }, { transform:'none', offset:.3 }, { transform:'scale(.965)' }], { duration:430, easing:'ease-out', fill:'forwards' });      /* se hunde mientras se deja presionado */
+    t = setTimeout(() => {
+      suelta(); if(!el.isConnected || document.querySelector('.du-al')) return; hecho = true; try{ navigator.vibrate && navigator.vibrate(12); }catch(_){}
+      duMenu({ currentTarget:el }, [{ n:el.dataset.pid ? 'Eliminar producto' : 'Eliminar categoría', ic:icon('trash'), rojo:true, ir:() => el.dataset.pid ? duBorraProd(el.dataset.pid) : duBorraCat(cat, el._borrada) }], el.dataset.cat ? 'du-vid' : '');
+    }, 430);
+  }, { passive:true });
+  document.addEventListener('touchmove', e => { if(t && (Math.abs(e.touches[0].clientX - x0) > 8 || Math.abs(e.touches[0].clientY - y0) > 8)) suelta(); }, { passive:true });
+  document.addEventListener('touchend', e => { suelta(); if(hecho){ hecho = false; if(e.cancelable) e.preventDefault(); } }, { passive:false });      /* al soltar no abre el producto ni cambia de categoría */
+  document.addEventListener('touchcancel', () => { suelta(); hecho = false; }); window.addEventListener('scroll', () => { if(t) suelta(); }, { passive:true });
+  document.addEventListener('contextmenu', e => { if(e.target.closest && e.target.closest(CUAL)) e.preventDefault(); });
 }
 { const antes = window.renderProducts, f = function(){ return vpCasa() === 'inicio' ? duProductosHTML() : antes.apply(this, arguments); }; f.__vpIa = true; window.renderProducts = renderProducts = f; }
 
@@ -1480,7 +1521,10 @@ function duPfCategoria(){
   const s = duPfE('pfCategory'), ops = [...s.options].filter(o => o.value);
   const m = duHoja('Categoría', `<div class="du-hj-l"><div class="du-hj-m"><button type="button" class="du-hj-o mas">${DU_PF_IC.mas}<span><b>Agregar categoría</b></span>${DU_PF_IC.fl}</button>${ops.map(o => duHojaOp(escapeHtml(o.textContent), '', o.value === s.value)).join('')}</div></div>`, () => {}); if(!m) return;
   const elige = v => { s.value = v; duPfToco(); m.cierra(); };
-  m.querySelectorAll('.du-hj-o:not(.mas)').forEach((b, i) => b.onclick = () => elige(ops[i].value));
+  m.querySelectorAll('.du-hj-o:not(.mas)').forEach((b, i) => {
+    b.dataset.cat = ops[i].value; b.onclick = () => elige(ops[i].value);
+    b._borrada = () => { const limpio = !duPf.toco; if(s.value === ops[i].value) s.value = ''; ops[i].remove(); if(limpio) duPf.firma = duPfFirma(); duPfToco(); duSeVa([b], () => b.remove()); render(); };
+  });
   m.querySelector('.mas').onclick = () => duPfCatNueva(s, elige);
 }
 /* Nueva categoría: se abre encima, con el teclado listo; no se desliza */
