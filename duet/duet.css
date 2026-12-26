@@ -28,7 +28,7 @@ button{ background:none; border:0; padding:0; cursor:pointer; touch-action:manip
 #app{ transition:transform .56s cubic-bezier(.4,0,.1,1); box-shadow:0 -400px 0 var(--a), 0 400px 0 var(--b); }
 
 /* ---------- Lo negro ---------- */
-#manto{ position:absolute; inset:0; width:100%; height:100%; z-index:2; pointer-events:none; }
+.manto{ position:absolute; left:0; width:100%; z-index:2; pointer-events:none; visibility:hidden; will-change:transform; }
 .logo{ font-weight:500; letter-spacing:.15em; line-height:1; white-space:nowrap; }
 #intro{ position:absolute; inset:0; z-index:4; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; pointer-events:none; }
 #intro .logo{ font-size:27px; margin-right:-.15em; }

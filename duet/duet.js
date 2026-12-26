@@ -20,7 +20,7 @@ const sb = window.supabase && window.supabase.createClient(URL_SB, LLAVE, {
 });
 
 /* =================== MOVIMIENTO =================== */
-const app = $('#app'), manto = $('#manto path'), marca = $('#marca');
+const app = $('#app'), marca = $('#marca');
 let W = 390, H = 780;
 function medir(){
   document.documentElement.style.setProperty('--h', '0px');
@@ -57,45 +57,69 @@ const bez = (x1, y1, x2, y2) => x => {
 };
 const FLUIDA = bez(.7, 0, .16, 1);
 
-/* El manto negro: orilla de arriba (a,b,c) y de abajo (d,e,f) = izquierda, centro, derecha.
-   Cada punto se mueve con su propio retraso: por eso se siente como tela y no como un bloque. */
-const FORMA = {
-  lleno:  () => [0, 0, 0, H * 1.02, H * 1.02, H * 1.02],
-  curva:  () => [0, 0, 0, H * .251, H * .415, H * .0975],     /* la curva de la captura */
-  tecla:  () => [0, 0, 0, H * .232, H * .385, H * .15],       /* con el teclado abierto: se recoge y queda más plana */
-  abajo:  () => [H * 1.02, H * 1.02, H * 1.02, H * 1.3, H * 1.3, H * 1.3]
+/* LO NEGRO: dos piezas fijas (una con la curva abajo, otra con la curva arriba) que SOLO se mueven con transform.
+   Las mueve la tarjeta gráfica, no el JavaScript: va fluido también con ahorro de energía (ahí el iPhone deja el
+   JavaScript en 30 cuadros) y en Android de gama baja. No regreses a redibujar el path cuadro por cuadro.
+   Cada orilla son 3 puntos (izquierda, centro, derecha) con su propio retraso: por eso se siente como tela. Tres
+   puntos = mover + inclinar + estirar la pieza, así que la forma sale exacta. */
+const PIEZA = {
+  A:{ el:$('#mantoA'), m:.533, ref:[.251, .415, .0975] },      /* la curva de la captura, negro hacia arriba */
+  B:{ el:$('#mantoB'), m:.5,   ref:[0, -.3, 0] }               /* negro hacia abajo */
 };
-let puntos = [0, 0, 0, 9999, 9999, 9999], vueltaManto = 0;
-function pintaManto(){
-  const [a, b, c, d, e, f] = puntos.map(n => +n.toFixed(2));
-  manto.setAttribute('d', `M0 ${a}Q${W * .5} ${b} ${W} ${c}L${W} ${f}Q${W * .533} ${e} 0 ${d}Z`);
+const FORMA = {
+  lleno: () => [1.181, 1.345, 1.0275],
+  curva: () => [.251, .415, .0975],
+  tecla: () => [.232, .385, .15],                              /* con el teclado abierto: se recoge y queda más plana */
+  tapa:  () => [0, -.3, 0],
+  fuera: () => [1.32, 1.02, 1.32]
+};
+function armaManto(){
+  const n = v => (v * H).toFixed(1), pon = (z, top, alto, d) => {
+    z.el.setAttribute('viewBox', `0 ${n(top)} ${W} ${n(alto)}`);
+    Object.assign(z.el.style, { top:n(top) + 'px', height:n(alto) + 'px', transformOrigin:`0 ${n(-top)}px` });
+    z.el.firstElementChild.setAttribute('d', d);
+  };
+  const [d, e, f] = PIEZA.A.ref;
+  pon(PIEZA.A, -1.15, 1.6, `M0 ${n(-1.15)}H${W}V${n(f)}Q${W * .533} ${n(e)} 0 ${n(d)}Z`);
+  pon(PIEZA.B, -.16, 1.3, `M0 0Q${W * .5} ${n(-.3)} ${W} 0V${n(1.14)}H0Z`);
 }
-function mover(meta, dur, retrasos, curva = FLUIDA){
-  const ini = puntos.slice(), mia = ++vueltaManto, t0 = performance.now();
-  if(calma){ puntos = meta; pintaManto(); return Promise.resolve(); }
-  const total = dur + Math.max(...retrasos);
-  return new Promise(fin => {
-    const paso = ahora => {
-      if(mia !== vueltaManto) return fin();
-      const t = ahora - t0;
-      puntos = ini.map((p, i) => p + (meta[i] - p) * curva((t - retrasos[i]) / dur));
-      pintaManto();
-      if(t < total) requestAnimationFrame(paso); else fin();
-    };
-    requestAnimationFrame(paso);
-  });
+function comoTransform(z, [d, e, f]){
+  const [d0, e0, f0] = z.ref, m = z.m;
+  const a = (e - d - (f - d) * m) / (e0 - d0 - (f0 - d0) * m), b = ((f - d) - a * (f0 - d0)) * H / W, c = (d - a * d0) * H;
+  return `translateY(${c.toFixed(2)}px) skewY(${Math.atan(b).toFixed(5)}rad) scaleY(${a.toFixed(4)})`;
 }
-const subirNegro  = () => mover(FORMA.curva(), 1050, [0, 0, 0, 70, 150, 0]);
-const cubrir      = () => mover(FORMA.lleno(), 760, [0, 0, 0, 40, 0, 110]);
+/* Dónde va ahorita (sirve para cambiar de rumbo a media animación) */
+function puntosDe(z){
+  const v = z.va; if(!v) return z.p;
+  const t = performance.now() - v.t0; return v.ini.map((p, i) => p + (v.meta[i] - p) * v.curva((t - v.ret[i]) / v.dur));
+}
+function poner(q, p){
+  const z = PIEZA[q];
+  if(z.va){ z.va.anim.cancel(); z.va = null; }
+  z.p = p; z.el.style.transform = comoTransform(z, p); z.el.style.visibility = 'visible';
+}
+const quitar = q => { const z = PIEZA[q]; if(z.va){ z.va.anim.cancel(); z.va = null; } z.el.style.visibility = 'hidden'; };
+function mover(q, meta, dur, ret, curva = FLUIDA){
+  const z = PIEZA[q], ini = puntosDe(z);
+  if(calma){ poner(q, meta); return Promise.resolve(); }
+  const total = dur + Math.max(...ret), N = Math.ceil(total / 20), cuadros = [];
+  for(let k = 0; k <= N; k++) cuadros.push({ transform:comoTransform(z, ini.map((p, i) => p + (meta[i] - p) * curva((k / N * total - ret[i]) / dur))) });
+  const anim = z.el.animate(cuadros, { duration:total, fill:'both' }), va = { anim, ini, meta, dur, ret, curva, t0:performance.now() };
+  if(z.va) z.va.anim.cancel();
+  z.va = va; z.p = meta; z.el.style.visibility = 'visible'; z.el.style.transform = comoTransform(z, meta);
+  return anim.finished.then(() => { if(z.va === va){ z.va = null; anim.cancel(); } }, () => {});
+}
+const subirNegro  = () => mover('A', FORMA.curva(), 1050, [70, 150, 0]);
+const cubrir      = () => mover('A', FORMA.lleno(), 760, [40, 0, 110]);
 /* Lo negro también se mueve al abrir y cerrar el teclado, al mismo paso que la pantalla (.56 s en duet.css) */
 const PASO = bez(.4, 0, .1, 1);
 let recogido = false, cubriendo = false;
 function recoger(si){
   if(si === recogido) return;
   recogido = si;
-  if(!cubriendo) mover(si ? FORMA.tecla() : FORMA.curva(), 560, si ? [0, 0, 0, 0, 90, 40] : [0, 0, 0, 40, 130, 0], PASO);
+  if(!cubriendo) mover('A', si ? FORMA.tecla() : FORMA.curva(), 560, si ? [0, 90, 40] : [40, 130, 0], PASO);
 }
-const bajarNegro  = () => mover(FORMA.abajo(), 900, [70, 130, 0, 0, 0, 0]);
+const bajarNegro  = async () => { poner('B', FORMA.tapa()); quitar('A'); await mover('B', FORMA.fuera(), 900, [70, 130, 0]); quitar('B'); };
 
 /* Todo entra desde la izquierda y se va hacia la derecha */
 function entrar(els, retraso = 0, cada = 55){
@@ -226,8 +250,9 @@ async function abrirFin(usuario, aviso){
 }
 async function salirAlAcceso(n){
   setTimeout(() => barras('#000000', '#000000'), 420);
-  puntos = [H * 1.02, H * 1.02, H * 1.02, H * 1.02, H * 1.02, H * 1.02];
-  await mover(FORMA.lleno(), 760, [0, 0, 110, 0, 0, 0]);
+  poner('B', FORMA.fuera());
+  await mover('B', FORMA.tapa(), 760, [0, 0, 110]);
+  poner('A', FORMA.lleno()); quitar('B');
   await abrirAcceso(n || 'login');
 }
 
@@ -418,7 +443,9 @@ function conTeclado(i = casilla()){
   if(anchoVisto !== innerWidth){ anchoVisto = innerWidth; altoVisto = 0; }
   altoVisto = Math.max(altoVisto, visto());
   const abierto = !!i && altoVisto - visto() > 110;
-  if(abierto){ parte = visto() / altoVisto; yaViene = 0; }
+  if(visto() !== altoAntes){ altoAntes = visto(); altoDesde = performance.now(); }
+  /* iPhone: mientras abre da medidas a medias; solo se aprende el tamaño cuando ya no cambia (o si es más grande) */
+  if(abierto){ const q = visto() / altoVisto; if(!IPHONE || q < parte || performance.now() - altoDesde > 280) parte = q; yaViene = 0; }
   return abierto || (!!i && performance.now() < yaViene);
 }
 /* iPhone: Safari 26 pone la dirección y las flechitas FLOTANDO encima de la página, arriba del teclado, y
@@ -426,7 +453,10 @@ function conTeclado(i = casilla()){
 const IPHONE = CSS.supports('-webkit-touch-callout', 'none') || /iPhone|iPod/.test(navigator.userAgent);
 const FLOTA = !IPHONE ? 0 : +((/Version\/(\d+)/.exec(navigator.userAgent) || [])[1] || 0) >= 26 ? 100 : 50;
 let parte = +lee('duet_tec') || (IPHONE ? .657 : .62), yaViene = 0, fijo = null;      /* qué parte de la pantalla deja libre el teclado / "ya se va a abrir" */
-const libre = () => (altoVisto - visto() > 110 ? visto() : altoVisto * parte) - FLOTA;
+const libre = () => {
+  const real = altoVisto - visto() > 110 ? visto() : altoVisto * parte;
+  return (IPHONE ? Math.min(real, altoVisto * parte) : real) - FLOTA;      /* a medio abrir ya se cuenta el teclado completo: sube UNA vez */
+};
 /* Lo que sube la pantalla (con animación) */
 function correr(px){
   if(Math.abs(px - corrido) < 1) return;
@@ -491,8 +521,7 @@ function camara(i = casilla()){
   /* Ya abierto se queda QUIETA (el teclado de la contraseña mide un poco distinto y la hacía temblar): solo se
      vuelve a mover si la casilla donde escribes no se ve. */
   /* iPhone: mientras el teclado va abriendo da medidas a medias; no se corrige nada hasta que deja de cambiar */
-  const alto = visto(), hora = performance.now();
-  if(alto !== altoAntes){ altoAntes = alto; altoDesde = hora; }
+  const hora = performance.now();
   if(IPHONE && fijo && fijo.f === f && !fijo.medido && hora - altoDesde < 280){
     recoger(true); enderezar(); setTimeout(camaraYa, 300); return;
   }
@@ -517,9 +546,9 @@ app.addEventListener('touchend', e => {
   e.preventDefault();
   const antes = getComputedStyle(app).transform;
   app.style.transition = 'none';
-  /* iPhone: si sale Face ID al tocar la casilla, el teclado abre hasta que termina. Se le espera sin bajar la pantalla */
-  yaViene = performance.now() + (IPHONE ? 5000 : 900);
-  clearTimeout(tFue); if(IPHONE) tFue = setTimeout(camaraYa, 5050);
+  /* iPhone: al tocar la casilla puede salir Face ID, y el teclado abre después… o nunca. Por eso NO se sube nada
+     hasta que el teclado de verdad aparece: si se adelanta, la pantalla subía y luego bajaba (26 dic 2026). */
+  yaViene = IPHONE ? 0 : performance.now() + 900;
   camara(i);
   const final = app.style.transform;
   /* Solo durante el foco (no se alcanza a pintar), si la casilla queda pegada al teclado se sube tantito: así Safari no la empuja */
@@ -551,7 +580,7 @@ if(PRUEBA){
     const n = [Math.round(visto()), Math.round(vv ? vv.offsetTop : 0), Math.round(scrollY), Math.round(app.getBoundingClientRect().top), Math.round(corrido), (casilla() || {}).id || '-', document.hasFocus() ? 'si' : 'NO'].join(' ');
     if(n !== antes){ antes = n; filas.push(((performance.now() - t0) / 1000).toFixed(2) + ' ' + n); if(filas.length > 14) filas.shift(); }
     d.style.top = (vv ? vv.offsetTop : 0) + 'px';
-    d.textContent = 'v10 ' + innerWidth + 'x' + innerHeight + ' H' + Math.round(H) + ' tapa' + FLOTA + ' max' + Math.round(altoVisto) +
+    d.textContent = 'v11 ' + innerWidth + 'x' + innerHeight + ' H' + Math.round(H) + ' tapa' + FLOTA + ' max' + Math.round(altoVisto) +
       '\nseg visto pan scroll app corrido casilla activa\n' + filas.join('\n');
     requestAnimationFrame(mira);
   };
@@ -566,14 +595,14 @@ addEventListener('resize', () => {
     camara();
     if(innerWidth === ancho && (casilla() || altoVisto - visto() > 110)) return;
     const w = W, h = H;
-    ancho = innerWidth; medir(); ajustar();
+    ancho = innerWidth; medir(); ajustar(); armaManto();
     if(w === W && h === H) return;                             /* no cambió nada: lo negro no se toca */
-    if(!$('#acceso').hidden && !ocupado){ vueltaManto++; puntos = FORMA.curva(); pintaManto(); }
-    else if($('#fin').hidden && $('#acceso').hidden){ puntos = FORMA.lleno(); pintaManto(); }
+    if(!$('#acceso').hidden && !ocupado) poner('A', FORMA.curva());
+    else if($('#fin').hidden && $('#acceso').hidden) poner('A', FORMA.lleno());
   }, 140);
 });
 (async () => {
-  ancho = innerWidth; medir(); conTeclado(); puntos = FORMA.lleno(); pintaManto();      /* conTeclado: aprende el alto sin teclado */
+  ancho = innerWidth; medir(); armaManto(); conTeclado(); poner('A', FORMA.lleno());      /* conTeclado: aprende el alto sin teclado */
   const quien = quienEs();
   await Promise.race([Promise.all([document.fonts.load('500 27px Jakarta'), document.fonts.load('italic 700 28px Playfair')]).catch(() => {}), espera(1500)]);
   await intro();

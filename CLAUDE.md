@@ -1,21 +1,32 @@
+## DUET UI · FLUIDEZ, SIN LOGO VIEJO, STRIPE COMO SECCIÓN (26 dic 2026, lo último; celular; manda sobre lo de abajo)
+- **Todo se anima con el navegador** (`el.animate` / CSS, SOLO `transform` y `opacity`), nunca cuadro por cuadro con JavaScript, ni `clip-path`: así va
+  fluido con ahorro de energía (iPhone baja a 30 cuadros) y en Android de gama baja. Lo negro del acceso son dos piezas (`#mantoA/#mantoB`, `mover`).
+- **Al entrar a cada sección** (`duEntra`, vendo-duet.js): lo negro baja con su curva y se recoge (`.du-telon`), el nombre llega de la izquierda y lo de abajo sube.
+- **Sin logo de VendoPlus ni diseño viejo al abrir**: `html.du-carga` + `#duCarga` (negro con bolitas) tapa todo hasta que la pantalla está lista
+  (`duCargaFin`; `window.__duEspera` mientras entra desde Duet). En los links de clientes no sale.
+- **Tarjetas: IZQUIERDA = siguiente, DERECHA = anterior.** Inicio **sin lupa ni "+"** (Nueva venta ya no tiene botón en celular).
+- **Historial, Stripe, Tienda digital y Perfil sin "<"**; Inventario sí y regresa a Perfil. Tiendita de la barra en contorno; la casa llena.
+- **Stripe enlazado es una sección** (`#stfPage.du-stf` dentro de #view, `duStripe`): abre al instante y salen las bolitas (`duBolas`) mientras llega el dinero.
+- **Face ID**: en iPhone la pantalla del acceso NO se mueve hasta que el teclado abre de verdad (`yaViene` = 0 en iPhone; `parte` = tamaño ya aprendido).
+
 ## DUET UI · INICIO Y BARRA NUEVA (25 dic 2026, solo celular; manda sobre "BARRA DE ABAJO" y "regresar a Nueva venta" de abajo)
 - **Copia TAL CUAL las capturas del usuario; no le inventes nada** (textos, botones, secciones). Se hicieron 10 menús digitales con dibujos y
   pidió quitarlos: **los diseños los manda él**. Mientras: imágenes EN BLANCO, nombre / descripción de relleno (`DU_DISENOS`) y "Usar" solo avisa.
 - **Inicio** (`currentView 'inicio'`, `vendo-duet.js` + `vendo-duet.css`, clases `.du-*`) es la pantalla principal en celular (`vpCasa()`; en PC / tablet
-  sigue siendo Nueva venta, y ahí nada cambió). Negro arriba: "Hola, buenos días / tardes / noches", lupa (`duBuscar`: las secciones de la barra), **+ = punto de venta** y "Ganancia de hoy" (`computeProfit`). Hoja blanca: tipos de tienda y la baraja.
-  No se desliza la página: todo cabe. Deslizar a la **DERECHA = siguiente**, a la IZQUIERDA = anterior (`duPinta`, `duSuelta`).
-- **Botón azul** → `duAbrir` (se abre en círculo desde el botón): nombre, Usar, descripción, fotos corredizas, términos cortos y marca DUET UI/UX.
+  sigue siendo Nueva venta, y ahí nada cambió). Negro arriba: "Hola, buenos días / tardes / noches", y "Ganancia de hoy" (`computeProfit`). Hoja blanca: tipos de tienda y la baraja.
+  No se desliza la página: todo cabe. Deslizar a la **IZQUIERDA = siguiente**, a la DERECHA = anterior (`duPinta`, `duSuelta`).
+- **Botón azul** → `duAbrir` (un círculo azul crece desde el botón): nombre, Usar, descripción, fotos corredizas, términos cortos y marca DUET UI/UX.
 - **Barra** (`#vpCelNav`): pastilla negra, solo iconos, bolita blanca que se desliza: casa, historial (2 flechitas), Stripe, tiendita, perfil.
-  El "<", deslizar y Atrás regresan a Inicio. Se apaga con `window.VP_DUET_APP = false`.
+  Deslizar y Atrás regresan a Inicio. Se apaga con `window.VP_DUET_APP = false`.
 - Detrás de la hora: negro en Inicio (`html.du-ini`, `#duOrilla`), blanco en lo demás.
 
 ## DUET UI · SOLO 4 SECCIONES CON EL DISEÑO NUEVO (26 dic 2026, lo pidió el usuario; celular; manda sobre lo de abajo)
 - Diseño nuevo **SOLO** en Inicio, **Historial, Stripe, Tienda digital y Perfil** (con las hojas que se abren desde ellas): `DU_VISTAS` en
-  `vendo-duet.js` pone `html.du-app`; estilos en `vendo-duet.css`. Encabezado negro con "<" en círculo, hoja blanca de esquinas redondas, Jakarta,
+  `vendo-duet.js` pone `html.du-app`; estilos en `vendo-duet.css`. Encabezado negro, hoja blanca de esquinas redondas, Jakarta,
   azul `#4695FE`, pastillas `#F1F0F5`. Perfil y Tienda digital llevan su dato en lo negro (`.du-cab`).
-- **Inventario** (diseño viejo) sí tiene entrada en celular: renglón en Perfil → Mi negocio (`openInventario`) y en la lupa, mientras el usuario manda su diseño.
+- **Inventario** (diseño viejo) sí tiene entrada en celular: renglón en Perfil → Mi negocio (`openInventario`), mientras el usuario manda su diseño.
 - **Las demás (Caja, Clientes, Graficas, Promociones, Empleados) NO se rediseñan y NO tienen acceso en celular** hasta que el usuario
-  diga cómo van (la lupa solo trae las 4 e Inventario). **Nueva venta sigue con su diseño viejo** y se abre con el "+". No hagas pantallas nuevas. PC no se toca.
+  diga cómo van . **Nueva venta sigue con su diseño viejo** y sin botón en celular. No hagas pantallas nuevas. PC no se toca.
 - **Tienda digital no va toda blanca**: arriba negro con cuántos pedidos hay por cobrar, abajo fondo lila `#F1F0F5` y pedidos en tarjetas blancas;
   compartir y la ruedita van arriba en lo negro (`duBarra`). **Sin campanita ni usuario arriba** en celular.
 
@@ -36,7 +47,7 @@
   correo a contraseña NO se mueve ni tiembla (`fijo`; lo que empuja Safari se quita al instante con `translate`, `enderezar`). Lo negro se
   recoge y regresa con animación junto con la pantalla (`recoger`, `FORMA.tecla`, .56 s).
   La rayita de escribir se esconde mientras se mueve (`html.mueve`). Detrás de la zona de la hora todo va negro (`#orillaA`, fondo de `html`): sin raya blanca.
-  **Face ID** esconde el teclado un momento con la casilla activa: `camara()` espera quieta hasta 2.5 s (`seFue`); si Face ID sale al TOCAR la casilla, espera al teclado hasta 5 s (`yaViene`). El usuario ya aprobó cómo se mueve todo: no lo cambies. `FLOTA` = lo que tapan la dirección y las flechitas de Safari 26 (100px).
+  **Face ID** esconde el teclado un momento con la casilla activa: `camara()` espera quieta hasta 2.5 s (`seFue`). El usuario ya aprobó cómo se mueve todo: no lo cambies. `FLOTA` = lo que tapan la dirección y las flechitas de Safari 26 (100px).
   **En iPhone sube POQUITO: solo lo justo para ver las casillas, no el botón** (con el botón "se iba muy arriba"). Arriba siempre NEGRO (sombra de `#app`).
   Fondo de `html`/`body` BLANCO fijo desde que abre: si empieza negro, Safari deja negra la zona de abajo. `duet/?prueba` = medidas en pantalla (quitar al terminar).
 - Cuentas: el MISMO Supabase y la MISMA sesión que VendoPlus (`LLAVE_SES`). Correo → código → contraseña (`vendo_pw`). Si el correo
