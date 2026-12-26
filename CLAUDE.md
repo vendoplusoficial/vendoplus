@@ -1,3 +1,16 @@
+## DUET UI · LENGUAJE DE APP STORE, CLARO Y OSCURO (28 dic 2026, lo pidió el usuario con capturas; celular; lo último, manda sobre lo de abajo)
+- **Ya NO hay negro arriba con hoja blanca** (`#duTela`, `duBorde`, `#duOrilla` se borraron) ni nada negro que suba o baje: fondo `--du-pag`
+  (#F2F2F7 claro / #000 oscuro), tarjetas `--du-card` de esquinas 24-28 px con sombra. Todos los colores son variables al inicio de `vendo-duet.css`.
+- **Letra: San Francisco en iPhone** (`-apple-system`); en Android, Inter (`VPInter`). Títulos 800 y apretados. Ya no Jakarta / Figtree dentro de la app (el acceso `duet/` no cambió).
+- **Inicio** (`renderInicio`) = "Hoy": fecha, saludo y lupa; tarjeta metálica de la ganancia (`.du-hoy`, toca → Estadísticas); "¿Qué vas a vender?" (`.du-top4`,
+  "Ver" → `duTipo`) y un renglón de diseños por tipo. Los diseños siguen sin foto: solo su color. Objetos 3D propios en `img/duet/` (hechos con three.js).
+- **Barra de cristal** (`#vpCelNav`, FUERA de `.app`: el cristal dentro del zoom brinca en iPhone): iconos llenos con nombre, elegida en azul, pastilla con resorte.
+- **Modo oscuro** = el del celular (`duTema`): cambia en vivo los colores de las reglas viejas y los regresa en claro. Lo nuevo: usa las variables `--du-*`.
+  No aplica en la Tienda del cliente, acceso, tickets ni PC.
+- **Movimiento**: resortes `duResorte` (`linear()`), solo transform y opacity. Secciones de lado (misma dirección de siempre) con 26 ms entre bloques; hojas completas
+  desde la derecha y de regreso; un diseño sale de su foto y vuelve a ella; todo se hunde al tocarlo.
+- El cargador (bolitas) va del color del modo. Nueva venta conserva su acomodo viejo (sí se oscurece). `stf-saldo` = tarjeta de titanio.
+
 ## DUET UI · YA NO SALE "DUET / UI/UX" AL VOLVER A LA APP (28 dic 2026, lo pidió el usuario; manda sobre lo de abajo)
 - Se borró `#duNombre`, `du-vuelve` y `duSalida`: al salirse y volver, la app sigue tal cual donde iba. Al abrir de cero o recargar siguen las bolitas.
   La entrada de `duet/` (sin sesión) conserva su DUET negro.
