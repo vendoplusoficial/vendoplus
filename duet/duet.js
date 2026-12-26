@@ -307,14 +307,21 @@ async function abrirFin(aviso){
   if(!calma) carrete.animate([{ opacity:0, transform:'translateY(40px)' }, { opacity:1, transform:'none' }], { duration:760, delay:340, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards' });
   if(tapado){ setTimeout(() => barras('#FFFFFF', '#FFFFFF'), 640); await bajarNegro(); }
 }
-/* A la app. VendoPlus lee la marca, baja los datos de la cuenta y abre (vpEntrarDesdeDuet en index.html); el color es el que
-   se ve mientras carga, para que no cambie de golpe */
-function alaApp(color){
-  try{ sessionStorage.setItem('duet_entrar', '1'); sessionStorage.setItem('duet_color', color); }catch(e){}
+/* A la app. VendoPlus lee la marca, baja los datos de la cuenta y abre (vpEntrarDesdeDuet en index.html) */
+function alaApp(){
+  try{ sessionStorage.setItem('duet_entrar', '1'); }catch(e){}
   location.replace('../');
 }
 /* Iniciar sesión: sin la pantalla de los menús, directo a la app */
-async function entrarYa(){ if(!$('#acceso').hidden){ await cubrirTodo(520); alaApp(MORADO); } else alaApp('#FFFFFF'); }
+async function entrarYa(){
+  if(!$('#acceso').hidden && !calma){                          /* se aclara a blanco: la carga de la app es blanca con las bolitas moradas */
+    cubriendo = true; if(document.activeElement) document.activeElement.blur();
+    const v = document.createElement('div'); v.id = 'aBlanco'; v.style.cssText = 'position:fixed;inset:-300px 0;z-index:9999;background:#fff'; document.body.appendChild(v);
+    setTimeout(() => barras('#FFFFFF', '#FFFFFF'), 170);
+    await v.animate([{ opacity:0 }, { opacity:1 }], { duration:300, easing:'ease-out' }).finished;
+  }
+  alaApp();
+}
 async function salirAlAcceso(n){
   setTimeout(() => barras(MORADO, MORADO), 420);
   poner('B', FORMA.fuera());
@@ -472,7 +479,7 @@ $('#otroCorreo').onclick = () => { if(!ocupado) ir(est.para === 'olvide' ? 'olvi
 const cerrar = () => limite(sb.auth.signOut({ scope:'local' }), 6000).catch(() => {});
 $('#cancelar').onclick = async () => { if(ocupado) return; ocupado = true; await cerrar(); ocupado = false; est.correo = ''; ir('login'); };
 $('#salir').onclick = async () => { if(ocupado) return; ocupado = true; try{ await cerrar(); est.correo = ''; await salirAlAcceso(); }finally{ ocupado = false; } };
-$('#finBtn').onclick = () => { if(!ocupado) alaApp('#FFFFFF'); };
+$('#finBtn').onclick = () => { if(!ocupado) alaApp(); };
 
 /* =================== ARRANQUE =================== */
 async function quienEs(){

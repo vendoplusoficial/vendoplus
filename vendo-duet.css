@@ -52,7 +52,9 @@
   .du-stf .stf-scroll{ overflow:visible; padding:0; }
   #stfPage.du-stf .stf-scroll > .stf{ zoom:1; padding:0; max-width:none; }
   #stfPage.du-stf :is(.stf-scroll, .stf, .stf-col-b, .stf-lista){ display:block; height:auto; max-height:none; min-height:0; overflow:visible; }
-  .du-bolas{ display:grid; place-items:center; min-height:46vh; color:#0B0B0C; } .du-bolas svg{ width:120px; height:48px; overflow:visible; }
+  .du-bolas{ display:grid; place-items:center; min-height:calc(100dvh / var(--z, 1) - 260px); color:#5433EB; }
+  /* Stripe cargando: pantalla BLANCA completa con las bolitas moradas, como la carga de la app */
+  html.du-app:has(.du-stf .du-bolas){ --du-f:#FFFFFF !important; } html.du-app:has(.du-stf .du-bolas) :is(.app, #duOrilla, .app > .topbar){ background:#FFFFFF !important; } .du-bolas svg{ width:120px; height:48px; overflow:visible; }
   #duAcc{ display:flex; gap:10px; }
   #duAcc .du-red{ width:46px; height:46px; border:0; padding:0; border-radius:50%; background:#fff; color:#0B0B0C; box-shadow:0 2px 14px rgba(20,16,40,.09); display:grid; place-items:center; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .16s; }
   #duAcc .du-red svg{ width:21px; height:21px; }
