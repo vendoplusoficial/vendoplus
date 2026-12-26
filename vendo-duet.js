@@ -1105,7 +1105,7 @@ function duBarra(){
   window.render = render = function(){
     if(currentView === 'inicio' && vista === 'inicio' && du.mueve && document.querySelector('.du')){ du.debe = true; return; }
     if(['inicio', 'menu', 'products'].includes(currentView)) du.masDe = currentView;      /* a dónde regresa la X de las 3 rayitas */
-    if(vista !== currentView) duMideOtra();
+    if(vista !== currentView){ duMideOtra(); document.querySelectorAll('.du-hj').forEach(x => x.cierra && x.cierra()); }      /* si se cambia de sección (Atrás del celular), la hoja no se queda encima */
     if(currentView === 'mas' && vista !== 'mas') du.mz = {};      /* siempre se entra con todo cerrado */
     const x = r0.apply(this, arguments);
     const cl = document.body.classList, app = vpCasa() === 'inicio' && DU_VISTAS.includes(currentView) && !cl.contains('dm-mode') && !cl.contains('auth-open');
