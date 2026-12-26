@@ -1,7 +1,7 @@
 /* DUET UI dentro de la app (25 dic 2026). Inicio, solo celular. */
 
 @font-face{ font-family:Figtree; src:url(duet/fonts/figtree.woff2) format('woff2'); font-weight:300 900; font-display:swap; }      /* la libre más parecida a la de Airbnb */
-:root{ --du-g:#6A6A6A; --du-nav:#5E5F5A; }      /* en variable: si va en #hex, el script vp-sin-contornos lo pinta de negro */
+:root{ --du-g:#6A6A6A; --du-sin:#8A8A8F; --du-nav:#5E5F5A; }      /* en variable: si va en #hex, el script vp-sin-contornos lo pinta de negro */
 
 /* ================= INICIO ================= */
 @media (max-width:699px){
@@ -44,12 +44,12 @@
   html.du-app body:is([data-section="history"], [data-section="stripefin"], [data-section="menu"], [data-section="portada"], [data-section="products"], [data-section="stats"], [data-section="mas"], [data-section="sucursales"]) .topbar .vp-back{ display:none !important; }
   html.du-app .app > .topbar{ isolation:isolate; overflow-x:clip; }
   /* Cuenta, como la de Shop: "<" en círculo blanco y el nombre en medio */
-  html.du-app body[data-section="account"] .topbar .vp-topname{ position:absolute; left:50%; transform:translateX(-50%); font-size:20px; font-weight:600; letter-spacing:-.015em; }
+  html.du-app body:is([data-section="account"], [data-section="datos"]) .topbar .vp-topname{ position:absolute; left:50%; transform:translateX(-50%); font-size:20px; font-weight:600; letter-spacing:-.015em; }
   /* …y al bajar lo de atrás se ve pasar por debajo, difuminado y deslavado (captura del usuario) */
-  html.du-app body[data-section="account"] .app > .topbar{ background:none !important; }
-  html.du-app body[data-section="account"] .app > .topbar::before{ content:''; position:absolute; z-index:-1; inset:0 0 -34px; background:linear-gradient(rgba(243,243,243,.86), rgba(243,243,243,.68) 55%, rgba(243,243,243,0)); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); -webkit-mask-image:linear-gradient(#000 52%, transparent); mask-image:linear-gradient(#000 52%, transparent); pointer-events:none; }
-  html.du-app.du-lento body[data-section="account"] .app > .topbar::before{ -webkit-backdrop-filter:none; backdrop-filter:none; background:linear-gradient(rgba(243,243,243,.97), rgba(243,243,243,.9) 60%, rgba(243,243,243,0)); }
-  html.du-app body[data-section="account"] .topbar .vp-back{ display:grid !important; place-items:center; border-radius:50% !important; }
+  html.du-app body:is([data-section="account"], [data-section="datos"]) .app > .topbar{ background:none !important; }
+  html.du-app body:is([data-section="account"], [data-section="datos"]) .app > .topbar::before{ content:''; position:absolute; z-index:-1; inset:0 0 -34px; background:linear-gradient(rgba(243,243,243,.86), rgba(243,243,243,.68) 55%, rgba(243,243,243,0)); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); -webkit-mask-image:linear-gradient(#000 52%, transparent); mask-image:linear-gradient(#000 52%, transparent); pointer-events:none; }
+  html.du-app.du-lento body:is([data-section="account"], [data-section="datos"]) .app > .topbar::before{ -webkit-backdrop-filter:none; backdrop-filter:none; background:linear-gradient(rgba(243,243,243,.97), rgba(243,243,243,.9) 60%, rgba(243,243,243,0)); }
+  html.du-app body:is([data-section="account"], [data-section="datos"]) .topbar .vp-back{ display:grid !important; place-items:center; border-radius:50% !important; }
   /* Stripe con cuenta enlazada: es una sección más (duStripe) */
   #stfPage.du-stf{ position:static; display:block; opacity:1; transform:none; transition:none; background:none; }
   .du-stf > .stf-top{ display:none; }
@@ -262,11 +262,20 @@ html.duet-cel .modal-sheet:has(.vp-pr) :is([class^="vp-pr-"], [class*=" vp-pr-"]
   .du-cta{ zoom:calc(1 / var(--z, 1)); font-family:Figtree, system-ui, sans-serif; color:#0B0B0C; }
   .du-cta button{ font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; text-align:left; -webkit-tap-highlight-color:transparent; touch-action:manipulation; -webkit-user-select:none; user-select:none; transition:transform .14s ease-out; }
   .du-cta button:active{ transform:scale(.98); }
-  .du-cta-yo{ padding:6px 14px 0; text-align:center; }
-  .du-cta-foto{ display:block; width:68px; height:68px; margin:0 auto 14px; border-radius:50%; overflow:hidden; background:linear-gradient(145deg, #C6B7FD, #9C88EE); } .du-cta-foto :is(img, svg){ display:block; width:100%; height:100%; object-fit:cover; }
-  .du-cta h2{ margin:0; font-size:21px; font-weight:600; letter-spacing:-.02em; line-height:1.2; overflow-wrap:anywhere; }
-  .du-cta-yo p{ margin:6px 0 0; font-size:15.5px; line-height:1.38; color:var(--du-g); overflow-wrap:anywhere; }
-  .du-cta .du-cta-ped, .du-cta-lista{ background:#fff; border-radius:22px; box-shadow:0 4px 20px rgba(20,16,40,.05); }
+  .du-cta .du-cta-yo{ display:flex; align-items:center; gap:12px; width:100%; box-sizing:border-box; margin-top:4px; padding:16px; } .du-cta-yo b{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:16.5px; font-weight:600; letter-spacing:-.01em; } .du-cta-yo > svg{ flex:none; width:20px; height:20px; stroke-width:2.4; }
+  .du-cta-foto{ flex:none; display:grid; place-items:center; width:46px; height:46px; border-radius:50%; overflow:hidden; background:linear-gradient(145deg, #C9BCFE, #AB97FA); color:#fff; font-size:19px; font-weight:600; } .du-cta-foto img{ width:100%; height:100%; object-fit:cover; }
+  .topbar .du-campana{ position:relative; } .topbar .du-campana i{ position:absolute; top:10px; right:11px; width:8px; height:8px; border-radius:50%; background:#E5484D; }
+  /* Tus datos */
+  .du-dt-foto{ position:relative; width:104px; margin:14px auto 0; } .du-cta.du-dt #avatarBox{ display:block; width:104px; height:104px; border-radius:50%; overflow:hidden; background:linear-gradient(145deg, #C9BCFE, #AB97FA); } #avatarBox > :is(img, svg){ display:block; width:100%; height:100%; object-fit:cover; }
+  .du-cta.du-dt .du-dt-lapiz{ position:absolute; top:-6px; right:-6px; display:grid; place-items:center; width:36px; height:36px; border-radius:50%; background:#fff; box-shadow:0 2px 12px rgba(20,16,40,.14); } .du-dt-lapiz::after{ content:''; position:absolute; inset:-6px; } .du-dt-lapiz svg{ width:17px; height:17px; }
+  .du-cta.du-dt .du-dt-ver{ display:block; min-height:44px; margin:14px auto 0; padding:0 18px; border-radius:999px; background:#fff; box-shadow:0 0 0 1.5px #E6E6E9; font-size:15.5px; font-weight:600; }
+  .du-dt .du-cta-lista{ margin-top:26px; }
+  .du-cta .du-dt-f{ position:relative; display:grid; grid-template-columns:112px minmax(0, 1fr) auto; align-items:center; gap:8px; margin:0; padding:0; font-weight:400; color:#0B0B0C; min-height:55px; font-size:16px; } .du-dt-f + .du-dt-f{ box-shadow:0 -1px 0 #EFEFF1; } .du-dt-f > span{ width:auto; margin:0; padding:0; color:var(--du-g); }
+  .du-dt-f input:not(.du-dt-fecha){ flex:1; min-width:0; width:100%; height:55px; margin:0; padding:0 !important; border:0 !important; border-radius:0; outline:0; background:none !important; box-shadow:none !important; font:400 16px Figtree, system-ui, sans-serif; color:#0B0B0C; -webkit-user-select:text; user-select:text; } .du-dt-f input::placeholder{ color:var(--du-sin); opacity:1; }
+  .du-dt-f em{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-style:normal; } .du-dt-f em.vacio{ color:var(--du-sin); } .du-dt-f > svg:last-child{ flex:none; width:17px; height:17px; color:var(--du-g); }
+  .du-dt-f .du-dt-fecha{ position:absolute; inset:0; width:100%; height:100%; opacity:0; font-size:16px; } .du-dt-f .du-dt-fecha::-webkit-calendar-picker-indicator{ position:absolute; inset:0; width:100%; height:100%; }
+  .du-dt-f:focus-within > span{ color:#0B0B0C; }
+  .du-cta .du-cta-yo, .du-cta .du-cta-ped, .du-cta-lista{ background:#fff; border-radius:22px; box-shadow:0 4px 20px rgba(20,16,40,.05); }
   .du-cta h3{ margin:32px 0 10px; font-size:20px; font-weight:600; letter-spacing:-.02em; }
   .du-cta .du-cta-ped{ display:flex; align-items:center; gap:16px; width:100%; padding:18px 16px; } .du-cta-ped img{ flex:none; width:64px; height:auto; }
   .du-cta-ped b{ display:block; font-size:16.5px; font-weight:600; letter-spacing:-.01em; } .du-cta-ped small{ display:block; margin-top:3px; font-size:15px; line-height:1.38; color:var(--du-g); }

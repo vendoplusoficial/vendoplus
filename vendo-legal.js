@@ -126,7 +126,7 @@
       sec(1, 'Identidad y domicilio del responsable', empresaES().replace('es el responsable del servicio', 'es el responsable del tratamiento de tus datos personales')),
       sec(2, 'Datos personales que tratamos', ul([
         '<b>Cuenta:</b> correo electrónico y contraseña (guardada cifrada; nunca la vemos), país e idioma. Si entras con Google o Facebook, recibimos tu nombre, tu correo y tu foto de perfil; nunca tu contraseña de esas cuentas.',
-        '<b>Perfil y negocio:</b> tu nombre y foto si los agregas, nombre del negocio, tipo de comida, logotipo, número de WhatsApp, horarios, dirección y, si usas tu ubicación, sus coordenadas.',
+        '<b>Perfil y negocio:</b> tu nombre, foto, teléfono y cumpleaños si los agregas, nombre del negocio, tipo de comida, logotipo, número de WhatsApp, horarios, dirección y, si usas tu ubicación, sus coordenadas.',
         '<b>Tu menú y tus ventas:</b> diseño elegido y diseños guardados, productos, fotos, precios, costos, existencias, extras, promociones, pedidos, ventas y estadísticas y, si usas la versión para computadora, tus cortes de caja.',
         '<b>Empleados, si los agregas:</b> nombre, puesto, permisos y NIP.',
         '<b>Datos de tus clientes:</b> nombre, teléfono, dirección y ubicación de entrega y notas de los pedidos que recibes por tu Tienda digital o que tú capturas.',
@@ -227,7 +227,7 @@
       s('Identity of the controller', empresaEN('the controller of your personal data')),
       s('Personal data we process', ul([
         '<b>Account:</b> email address and password (stored encrypted; we never see it), country and language. If you sign in with Google or Facebook, we receive your name, email and profile photo; never your password for those accounts.',
-        '<b>Profile and business:</b> your name and photo if you add them, business name, type of food, logo, WhatsApp number, opening hours, address and, if you use your location, its coordinates.',
+        '<b>Profile and business:</b> your name, photo, phone number and birthday if you add them, business name, type of food, logo, WhatsApp number, opening hours, address and, if you use your location, its coordinates.',
         '<b>Your menu and sales:</b> chosen and saved designs, products, photos, prices, costs, stock, extras, promotions, orders, sales and statistics and, if you use the computer version, your cash register closings.',
         '<b>Staff, if you add them:</b> name, role, permissions and PIN.',
         '<b>Your customers’ data:</b> name, phone number, delivery address and location, and notes on the orders you receive through your Digital Store or enter yourself.',

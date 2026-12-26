@@ -29,7 +29,7 @@ const duCalma = () => { try{ return prefersLessMotion(); }catch(e){ return false
 /* SOLO estas llevan el diseño de Duet (26 dic 2026, lo pidió el usuario): las de la barra y lo que se abre desde ellas
    (horario = renglón de Perfil; portada = Stripe / Tienda digital sin Premium). Las demás siguen con el diseño viejo y SIN
    acceso en celular hasta que el usuario diga cómo van. */
-const DU_VISTAS = ['inicio', 'mas', 'sucursales', 'history', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'horario', 'pasos'];
+const DU_VISTAS = ['inicio', 'mas', 'sucursales', 'history', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'horario', 'pasos'];
 
 /* ---------- Pantalla de Inicio ---------- */
 /* Lo guardado es de cada cuenta (clave mesa_…: se sube a su nube y se borra al salir): { s:[secciones], d:[diseños] } */
@@ -211,8 +211,8 @@ function duCuenta(){ du.volver = ['mas', 'inicio'].includes(currentView) ? curre
 { const antes = window.vpRegresar;
   window.vpRegresar = function(){
     /* Atrás del celular (popstate): directo a Inicio y sin animación (Safari ya pone la suya) */
-    if(currentView !== 'account' || vpCasa() !== 'inicio' || (window.event && window.event.type === 'popstate')) return antes.apply(this, arguments);
-    const a = du.volver || 'inicio'; duEmpuja('du-sale', () => goTo(a));
+    if(!['account', 'datos'].includes(currentView) || vpCasa() !== 'inicio' || (window.event && window.event.type === 'popstate')) return antes.apply(this, arguments);
+    const a = currentView === 'datos' ? 'account' : du.volver || 'inicio'; duEmpuja('du-sale', () => goTo(a));
   }; }
 const duR = (d, x) => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/>${x || ''}</svg>`;
 const DU_CIC = {
@@ -226,20 +226,67 @@ const DU_CIC = {
   salir:duR('M5 3h7.500v2.300H6v13.400h6.500V21H5a1.500 1.500 0 0 1-1.500-1.500v-15A1.500 1.500 0 0 1 5 3zm11 4.300L20.700 12 16 16.700l-1.600-1.600 1.900-1.950H9.500v-2.300h6.800L14.400 8.900z')
 };
 function duCuentaHTML(){
-  const u = currentUser() || newUser('MX', ''), biz = u.business || {}, me = multiUser() ? activeUser() : null, dueno = isOwner();
-  const foto = me ? userPhoto(me) : u.photo, nombre = me ? me.name : displayName(), contacto = me && me.role !== 'dueno' ? roleOf(me.role).name : accountContact(u);
+  const u = currentUser() || newUser('MX', ''), me = multiUser() ? activeUser() : null, dueno = isOwner();
+  const foto = me ? userPhoto(me) : u.photo, nombre = me ? me.name : displayName();
+  const quien = me && !dueno ? nombre : accountEmail(u) || nombre;
   const filas = ajFilas().map(f => ({ k:f.k, n:f.label, ir:f.fn + '()' })), i = filas.findIndex(f => f.k === 'seguridad');
   if(dueno) filas.splice(i < 0 ? 0 : i, 0, { k:'premium', n:'Premium', ir:"goTo('premium')" });
   const n = DB.getSales().length;
   return `<section class="du-cta">
-    <div class="du-cta-yo"><span class="du-cta-foto">${foto ? `<img src="${foto}" alt="">` : DU_IC.persona}</span>
-      <h2>${escapeHtml(nombre || 'Tu cuenta')}</h2><p>${escapeHtml(contacto || '')}${biz.name ? `<br>${escapeHtml(biz.name)}` : ''}</p></div>
+    ${(q => dueno ? `<button type="button" class="du-cta-yo" onclick="duEmpuja('du-entra', () => goTo('datos'))" aria-label="Tus datos">${q}${icon('chevronRight')}</button>` : `<div class="du-cta-yo">${q}</div>`)(
+      `<span class="du-cta-foto">${foto ? `<img src="${foto}" alt="">` : escapeHtml((quien || 'U')[0].toUpperCase())}</span><b>${escapeHtml(quien)}</b>`)}
     <h3>Historial de pedidos</h3>
     <button type="button" class="du-cta-ped" onclick="goTo('history')"><img src="duet/comida/pedido.webp" alt="" width="64" height="58"><span><b>${n ? 'Ver tus pedidos' : 'Aún no hay pedidos'}</b><small>${n ? 'Consulta tus pedidos y ventas de cualquier fecha' : 'Los pedidos que recibas en tu tienda digital aparecerán aquí'}</small></span></button>
     <div class="du-cta-lista">${filas.map(f => `<button type="button" onclick="${f.ir}">${DU_CIC[f.k] || ''}<span>${f.n}</span>${icon('chevronRight')}</button>`).join('')}</div>
     <p class="du-cta-pie"><a data-hoja="t" href="legal.html?doc=t">Términos y condiciones</a><a data-hoja="p" href="legal.html?doc=p">Aviso de privacidad</a></p>
   </section>`;
 }
+/* ---------- Tus datos (captura del usuario, 26 dic 2026): se abre desde la tarjeta del correo ----------
+   Se guarda SOLO, sin botón. El teléfono es privado (u.telefono): NO va en u.phone porque ese se publica como WhatsApp de la tienda. Sin sexo ni tallas (los quitó). */
+function duNombre(u){
+  const n = (u.name || '').trim(), a = (u.first || '').trim(), b = (u.last || '').trim();
+  return `${a} ${b}`.trim() === n ? [a, b] : [n, ''];      /* si lo cambiaron en PC manda el nombre completo */
+}
+const duFecha = f => /^\d{4}-\d\d-\d\d$/.test(f || '') ? f.split('-').reverse().join('/') : '';
+function duDatosHTML(){
+  if(!isOwner()) return duCuentaHTML();
+  const u = currentUser() || newUser('MX', ''), [a, b] = duNombre(u), correo = accountEmail(u), hoy = new Date().toLocaleDateString('en-CA');
+  const casilla = (id, n, v, mas) => `<label class="du-dt-f"><span>${n}</span><input id="${id}" value="${escapeHtml(v)}" placeholder="Agregar ${n.toLowerCase()}" onchange="duDatosGuarda(this)" ${mas}></label>`;
+  return `<section class="du-cta du-dt">
+    <div class="du-dt-foto"><button type="button" id="avatarBox" onclick="duFoto(event)" aria-label="Cambiar foto">${u.photo ? `<img src="${u.photo}" alt="">` : DU_IC.persona}</button><button type="button" class="du-dt-lapiz" onclick="duFoto(event)" aria-label="Editar foto">${icon('edit')}</button>
+      <input id="avatarInput" type="file" accept="image/*" hidden onchange="onAvatarSelected(this)"></div>
+    ${mdCfg().active ? '<button type="button" class="du-dt-ver" onclick="window.open(mdLink(), \'_blank\')">Ver mi tienda</button>' : ''}
+    <div class="du-cta-lista">
+      ${casilla('dtNom', 'Nombre', a, 'type="text" autocomplete="given-name" autocapitalize="words" maxlength="40" enterkeyhint="done"')}
+      ${casilla('dtApe', 'Apellido', b, 'type="text" autocomplete="family-name" autocapitalize="words" maxlength="40" enterkeyhint="done"')}
+      <div class="du-dt-f"><span>Correo</span><em>${escapeHtml(correo || 'Sin correo')}</em>${DU_CIC.seguridad}</div>
+      ${casilla('dtTel', 'Teléfono', u.telefono || '', 'type="tel" inputmode="tel" autocomplete="tel" maxlength="18" enterkeyhint="done"')}
+      <label class="du-dt-f"><span>Cumpleaños</span><em class="${u.cumple ? '' : 'vacio'}">${duFecha(u.cumple) || 'DD/MM/AAAA'}</em><input id="dtCum" class="du-dt-fecha" type="date" min="1900-01-01" max="${hoy}" value="${escapeHtml(u.cumple || '')}" autocomplete="bday" onchange="duDatosGuarda(this)"></label>
+    </div></section>`;
+}
+EXTRA_VIEWS.datos = duDatosHTML;
+function duDatosGuarda(c){
+  const u = currentUser(); if(!u || !isOwner()) return;
+  const v = c.value.trim();
+  if(c.id === 'dtTel'){
+    const n = v.replace(/\D/g, ''); if(n && (n.length < 8 || n.length > 15)){ toast('Revisa el número: le faltan o le sobran dígitos'); return; }
+    return updateUser({ telefono:v });
+  }
+  if(c.id === 'dtCum'){ if(v && (v > c.max || v < c.min)){ toast('Revisa la fecha'); c.value = u.cumple || ''; return; } updateUser({ cumple:v }); const e = c.previousElementSibling; e.textContent = duFecha(v) || 'DD/MM/AAAA'; e.classList.toggle('vacio', !v); return; }
+  const a = document.getElementById('dtNom'), b = document.getElementById('dtApe'), f = a.value.trim(), l = b.value.trim();
+  if(f.length < 2){ if(c === a){ toast('Escribe tu nombre'); a.value = duNombre(u)[0]; } return; }
+  updateUser({ first:f, last:l, name:`${f} ${l}`.trim() }); syncOwnerName(); paintChrome();
+}
+function duFoto(e){
+  const pide = () => document.getElementById('avatarInput').click(), r = e.currentTarget.getBoundingClientRect();
+  if(!(currentUser() || {}).photo) return pide();
+  const m = document.createElement('div'); m.className = 'du-menu';
+  m.innerHTML = `<div role="menu" style="top:${r.bottom + 6}px;left:50%;transform:translateX(-50%)"><button type="button" role="menuitem">${icon('camera')}Cambiar foto</button><button type="button" role="menuitem">${icon('trash')}Quitar foto</button></div>`;
+  const [a, b] = m.querySelectorAll('button'); a.onclick = pide; b.onclick = () => duFotoLista(null);
+  m.addEventListener('click', () => m.remove()); document.body.appendChild(m);
+}
+/* La llama onAvatarSelected (index.html) cuando la foto ya está recortada */
+function duFotoLista(f){ if(currentView !== 'datos') return; updateUser({ photo:f }); paintChrome(); render(); }
 { const antes = renderAccount; window.renderAccount = renderAccount = function(){ return vpCasa() === 'inicio' ? duCuentaHTML() : antes(); }; }
 /* Sucursales: por ahora solo la tienda principal. Falta que el usuario diga cómo van a funcionar las demás */
 function renderSucursales(){
@@ -483,7 +530,8 @@ function duStfListo(pg){
 function duBarra(){
   const c = document.querySelector('.topbar .topbar-right'); if(!c) return;
   let d = document.getElementById('duAcc'); if(!d){ d = document.createElement('div'); d.id = 'duAcc'; c.appendChild(d); }
-  const x = currentView === 'menu' ? `${mdCfg().active ? `<button type="button" class="du-red" onclick="mdShareLink()" aria-label="Compartir tu Tienda digital">${icon('share')}</button>` : ''}<button type="button" class="du-red" onclick="mdSetCfgVisible(true)" aria-label="Configuración de la Tienda digital">${icon('gear')}</button>` : currentView === 'stripefin' && document.getElementById('stfPage') ? `<button type="button" class="du-red" onclick="stFin.giro = true; stFinCargar()" aria-label="Actualizar">${icon('refresh')}</button>` : '';
+  const x = currentView === 'menu' ? `${mdCfg().active ? `<button type="button" class="du-red" onclick="mdShareLink()" aria-label="Compartir tu Tienda digital">${icon('share')}</button>` : ''}<button type="button" class="du-red" onclick="mdSetCfgVisible(true)" aria-label="Configuración de la Tienda digital">${icon('gear')}</button>` : currentView === 'stripefin' && document.getElementById('stfPage') ? `<button type="button" class="du-red" onclick="stFin.giro = true; stFinCargar()" aria-label="Actualizar">${icon('refresh')}</button>`
+    : currentView === 'account' ? `<button type="button" class="du-red du-campana" id="duCamp" onclick="duCampana(event)" aria-label="Notificaciones">${DU_IC.campana}${window.vpNotifHay && vpNotifHay() ? '<i></i>' : ''}</button>` : '';
   if(d._x !== x){ d._x = x; d.innerHTML = x; }
 }
 
