@@ -365,21 +365,48 @@ EXTRA_VIEWS.clave = () => {
 { const antes = renderChangePassword; window.renderChangePassword = renderChangePassword = function(){ return currentView === 'clave' ? render() : antes.apply(this, arguments); };
   const listo = cpConfirm; window.cpConfirm = cpConfirm = async function(){ const era = pwChange, r = await listo.apply(this, arguments); if(currentView === 'clave' && pwChange !== era) duAtrasSub(); return r; }; }
 function duAtrasSub(){ duEmpuja('du-sale', () => goTo('account')); }
-/* Eliminar cuenta (captura de Shop). Lleva a la solicitud de eliminar-cuenta.html: en Supabase todavía NO hay una función que la borre en el momento */
+/* Eliminar cuenta (captura de Shop): la borra en el momento la función vp-borrar-cuenta de Supabase (solo la de quien inició sesión; también cancela Premium) */
 function duBorraCuenta(){
+  if(!requireOwner('Solo el Dueño puede eliminar la cuenta')) return;
   openModal(`<header class="du-bo"><h2>Eliminar la cuenta de Shop UI</h2><button type="button" class="sheet-close" onclick="closeModal()" aria-label="Cerrar">${icon('close')}</button></header>
     <div class="du-cta du-bo-c"><p>Una vez eliminada, se borra la información de tu negocio, como:</p>
     <ul><li>Tu correo y tu teléfono</li><li>Tu menú, con sus fotos y precios</li><li>Historial de pedidos y ventas</li><li>Tus clientes</li><li>Tu tienda digital y su link</li></ul>
-    <p class="no">Esta acción no se puede deshacer.</p><button type="button" class="du-sb-b rojo" onclick="closeModal(); window.open('eliminar-cuenta.html', '_blank')">Eliminar cuenta</button>
-    <p class="nota">Te llevamos a la solicitud. La cuenta se borra en un máximo de 30 días.</p></div>`, { dismissible:true });
+    <p>Si pagas Premium, también se cancela.</p>
+    <p class="no">Esta acción no se puede deshacer.</p><button type="button" class="du-sb-b rojo" id="duBoBtn" onclick="duBorraPide()">Eliminar cuenta</button></div>`, { dismissible:true });
 }
-/* ¿Cerrar sesión? como la de Shop (captura del usuario): cuadro de vidrio en medio y 2 pastillas */
+function duBorraPide(){
+  if(!(Cloud.ready && Cloud.uid && Cloud.sb)) return Cloud.fail('Necesitas internet para eliminar tu cuenta');
+  duAlerta('¿Eliminar tu cuenta?', `Se borra para siempre la cuenta ${escapeHtml(accountEmail() || '')} con todo tu negocio. No hay forma de recuperarla.`, 'Eliminar cuenta', duBorraYa);
+}
+async function duBorraYa(){
+  const b = document.getElementById('duBoBtn'), ov = document.getElementById('modalOverlay'), x = document.querySelector('.du-bo .sheet-close'); if(!b || b.disabled) return;
+  const suelta = () => { b.disabled = false; b.textContent = 'Eliminar cuenta'; if(ov) delete ov.dataset.lock; if(x) x.style.display = ''; };
+  b.disabled = true; b.textContent = 'Eliminando…'; if(ov) ov.dataset.lock = '1'; if(x) x.style.display = 'none';
+  let r; try{ r = await Cloud.sb.functions.invoke('vp-borrar-cuenta', { body:{ confirmar:'ELIMINAR' } }); }catch(e){ r = { error:e }; }
+  if(r.error || !(r.data && r.data.ok)){
+    let m = ''; try{ m = (await r.error.context.json()).message; }catch(e){}
+    suelta(); return Cloud.fail('No se eliminó tu cuenta', m || 'Revisa tu internet e inténtalo otra vez.');
+  }
+  /* Ya no existe: se limpia este aparato sin intentar subir nada */
+  try{ await Cloud.sb.auth.signOut({ scope:'local' }); }catch(e){}
+  Cloud.uid = null; Cloud.sub = null; Cloud.email = '';
+  try{ Cloud.wipeLocal(); }catch(e){ console.warn(e); }
+  Object.keys(localStorage).filter(k => /^(mesa_|sb-|vp_suc_on)/.test(k)).forEach(k => localStorage.removeItem(k));
+  try{ await caches.delete('vp-fotos-v1'); }catch(e){}
+  const c = document.querySelector('.du-bo-c'), h = document.querySelector('.du-bo h2'); if(!c) return duBorraFin();
+  h.textContent = 'Tu cuenta se eliminó'; c.innerHTML = '<p>Borramos tu cuenta y la información de tu negocio. Gracias por usar Shop UI.</p><button type="button" class="du-sb-b" onclick="duBorraFin()">Listo</button>';
+}
+function duBorraFin(){ localStorage.removeItem('mesa_meta'); location.replace('./'); }
 { const antes = confirmLogout; window.confirmLogout = confirmLogout = function(){
   if(vpCasa() !== 'inicio') return antes.apply(this, arguments);
+  duAlerta('¿Cerrar sesión?', 'Tendrás que ingresar tu correo y tu contraseña para volver a entrar. Tu menú y tus pedidos se quedan guardados.', 'Cerrar sesión', doLogout);
+}; }
+/* Aviso como el de Shop (captura del usuario): cuadro de vidrio en medio, lo que se va a hacer en rojo y Cancelar */
+function duAlerta(titulo, texto, boton, luego){
   if(document.querySelector('.du-al')) return;
   const m = document.createElement('div'), foco = document.activeElement, calma = duCalma(); m.className = 'du-al';
-  m.innerHTML = `<div role="alertdialog" aria-modal="true" aria-labelledby="duAlT" aria-describedby="duAlP"><h2 id="duAlT">¿Cerrar sesión?</h2><p id="duAlP">Tendrás que ingresar tu correo y tu contraseña para volver a entrar. Tu menú y tus pedidos se quedan guardados.</p>
-    <button type="button" class="rojo">Cerrar sesión</button><button type="button">Cancelar</button></div>`;
+  m.innerHTML = `<div role="alertdialog" aria-modal="true" aria-labelledby="duAlT" aria-describedby="duAlP"><h2 id="duAlT">${titulo}</h2><p id="duAlP">${texto}</p>
+    <button type="button" class="rojo">${boton}</button><button type="button">Cancelar</button></div>`;
   /* iPhone: lo oscuro es parte de la página, para que también se vea detrás de la dirección (igual que en Sucursales) */
   if(document.documentElement.classList.contains('du-hondo')) m.style.height = Math.max(document.documentElement.scrollHeight, window.pageYOffset + innerHeight + 240) + 'px';
   document.body.appendChild(m);
@@ -393,8 +420,8 @@ function duBorraCuenta(){
   };
   const tecla = e => { if(e.key === 'Escape') cierra(); else if(e.key === 'Tab'){ e.preventDefault(); (document.activeElement === no ? si : no).focus(); } }; document.addEventListener('keydown', tecla);
   m.addEventListener('touchmove', e => e.preventDefault(), { passive:false });
-  m.addEventListener('click', e => { if(!c.contains(e.target)) cierra(); }); si.onclick = () => cierra(doLogout); no.onclick = () => cierra();
-}; }
+  m.addEventListener('click', e => { if(!c.contains(e.target)) cierra(); }); si.onclick = () => cierra(luego); no.onclick = () => cierra();
+}
 /* ---------- Tus datos (captura del usuario, 26 dic 2026): se abre desde la tarjeta del correo ----------
    Se guarda SOLO, sin botón. El teléfono es privado (u.telefono): NO va en u.phone porque ese se publica como WhatsApp de la tienda. Sin sexo ni tallas (los quitó). */
 function duNombre(u){

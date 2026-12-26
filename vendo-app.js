@@ -630,7 +630,7 @@
       if(b){ b.disabled = true; b.textContent = 'Eliminando…'; }
       var ov = document.getElementById('modalOverlay'); if(ov) ov.dataset.lock = '1';
       try{
-        await invokeFn('vp-borrar-cuenta', {});
+        await invokeFn('vp-borrar-cuenta', { confirmar:'ELIMINAR' });
       }catch(e){
         if(b){ b.disabled = false; b.textContent = 'Eliminar cuenta'; }
         if(ov) delete ov.dataset.lock;

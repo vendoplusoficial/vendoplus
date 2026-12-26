@@ -1,7 +1,7 @@
 /* Shop UI (antes Duet UI) · acceso (solo celular). Medidas tomadas de las capturas del usuario. */
 @font-face{ font-family:Jakarta; src:url(fonts/jakarta.woff2) format('woff2'); font-weight:200 800; font-display:block; }
 @font-face{ font-family:Marca; src:url(fonts/inter-marca-800.woff2) format('woff2'); font-weight:800; font-display:block; }
-@font-face{ font-family:Figtree; src:url(fonts/figtree.woff2) format('woff2'); font-weight:300 900; font-display:block; }
+@font-face{ font-family:Instrument; src:url(fonts/instrument.woff2) format('woff2'); font-weight:400 700; font-display:block; }
 
 :root{ --negro:#5433EB; --tinta:#0B0B0C; --gris:#8D8D92; --suave:#F6F6F7; --rojo:#C4281C; --lado:24px; }
 *{ box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent; }
@@ -39,7 +39,7 @@ button{ background:none; border:0; padding:0; cursor:pointer; touch-action:manip
 @media (max-height:520px){ #marca{ top:calc(var(--h) * .085); } #marca .logo{ font-size:28px; } #marca p{ margin-top:9px; font-size:11px; } }
 
 /* ---------- Bienvenida (medidas de la captura del usuario) ---------- */
-#hola{ position:absolute; inset:0; z-index:1; display:flex; flex-direction:column; align-items:center; height:var(--h); padding:calc(var(--h) * .055 + env(safe-area-inset-top)) 15px calc(var(--h) * .035 + env(safe-area-inset-bottom)); background:#fff; font-family:Figtree, system-ui, sans-serif; text-align:center; overflow:hidden; }
+#hola{ position:absolute; inset:0; z-index:1; display:flex; flex-direction:column; align-items:center; height:var(--h); padding:calc(var(--h) * .055 + env(safe-area-inset-top)) 15px calc(var(--h) * .035 + env(safe-area-inset-bottom)); background:#fff; font-family:Instrument, system-ui, sans-serif; text-align:center; overflow:hidden; }
 #ronda{ position:relative; flex:1; align-self:stretch; min-height:0; margin:0 -15px; display:grid; place-items:center; }
 .plato{ position:absolute; inset:0; pointer-events:none; }
 .plato i{ position:absolute; left:50%; top:50%; will-change:transform; }
@@ -115,7 +115,7 @@ html.relleno .campo input::selection{ background:transparent; color:var(--tinta)
 .vista .btn:focus-visible{ border-radius:26px; }
 
 /* ---------- Cuenta nueva (medidas de la captura del usuario, en blanco) ---------- */
-#fin{ position:absolute; inset:0; z-index:1; display:flex; flex-direction:column; align-items:center; height:var(--h); padding:calc(var(--h) * .075 + env(safe-area-inset-top)) 19px calc(var(--h) * .045 + env(safe-area-inset-bottom)); background:#fff; font-family:Figtree, system-ui, sans-serif; text-align:center; }
+#fin{ position:absolute; inset:0; z-index:1; display:flex; flex-direction:column; align-items:center; height:var(--h); padding:calc(var(--h) * .075 + env(safe-area-inset-top)) 19px calc(var(--h) * .045 + env(safe-area-inset-bottom)); background:#fff; font-family:Instrument, system-ui, sans-serif; text-align:center; }
 .fin-logo{ font-family:Jakarta, system-ui, sans-serif; font-size:17px; font-weight:600; margin-right:-.15em; color:var(--negro); }
 #fin h1{ margin-top:calc(var(--h) * .026); font-size:clamp(23px, min(7.7vw, 4.4vh), 34px); font-weight:500; line-height:1.2; letter-spacing:-.04em; }
 #carrete{ position:relative; flex:1; min-height:0; align-self:stretch; margin:calc(var(--h) * .03) -19px; overflow:hidden; }
