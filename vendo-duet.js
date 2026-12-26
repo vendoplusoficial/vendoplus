@@ -194,48 +194,9 @@ function duCargaFin(){
   const acceso = document.body.classList.contains('auth-open');
   if(c.contains('vp-cargando') || window.__duEspera || !(acceso || (AUTH.isLogged() && document.getElementById('view').firstElementChild))) return false;
   c.remove('du-carga'); duPiso();                              /* negro hasta la dirección mientras carga; luego del color de la sección */
-  if(c.contains('du-vuelve')) duSalida();
-  else if(!acceso && duEsVista()) duEntra(true);
+  if(!acceso && duEsVista()) duEntra(true);
   return true;
 }
-/* ---------- Al salirse de la app y volver ----------
-   Se tapa con el nombre (#duNombre, negro como al inicio del acceso) y al volver sube, se va a la derecha y lo negro se recoge.
-   Solo al VOLVER: al recargar o abrir de cero van las bolitas. */
-function duSalida(){
-  const n = document.getElementById('duNombre'), c = document.documentElement.classList;
-  const fin = () => { duSalida.va = 0; clearTimeout(duSalida.p); c.remove('du-vuelve', 'du-sube', 'du-sale'); duPiso(); n.getAnimations({ subtree:true }).forEach(a => a.cancel()); };
-  clearTimeout(duSalida.t);
-  duSalida.t = setTimeout(() => {
-    if(document.hidden) return;
-    if(duCalma() || !n.animate) return fin();
-    [...n.children].forEach((e, i) => e.animate([{ opacity:1, transform:'none' }, { opacity:0, transform:'translateX(62vw)' }], { duration:460, delay:i * 50, easing:'cubic-bezier(.7,0,.84,.3)', fill:'both' }));
-    duSalida.va = 1;
-    duSalida.p = setTimeout(() => { c.add('du-sale'); duPiso(); }, 460);      /* lo negro ya despegó de abajo: la orilla regresa a su color */
-    n.animate([{ transform:'none' }, { transform:'translateY(-112%)' }], { duration:760, delay:300, easing:'cubic-bezier(.7,0,.16,1)', fill:'both' }).onfinish = () => { if(!document.hidden && duSalida.va) fin(); };
-  }, Math.max(0, 1050 - (Date.now() - window.__duDesde)));
-}
-(function(){
-  let fue = 0, yendo = false;
-  const c = document.documentElement.classList, guarda = v => { try{ v ? sessionStorage.setItem('du_fuera', '1') : sessionStorage.removeItem('du_fuera'); }catch(e){} };
-  /* Recargar o irse a otra página también "esconde", pero avisa antes con pagehide */
-  addEventListener('pagehide', () => { if(!document.hidden){ yendo = true; guarda(false); } });
-  addEventListener('pageshow', () => { yendo = false; });
-  document.addEventListener('visibilitychange', () => {
-    if(document.hidden){
-      const b = document.body.classList;
-      if(yendo || !c.contains('duet-cel') || c.contains('du-carga') || b.contains('auth-open') || b.contains('dm-mode') || vpCasa() !== 'inicio') return;
-      fue = Date.now(); guarda(true);
-      clearTimeout(duSalida.t); clearTimeout(duSalida.p); duSalida.va = 0;
-      document.getElementById('duNombre').getAnimations({ subtree:true }).forEach(a => a.cancel());
-      c.remove('du-sube', 'du-sale'); c.add('du-vuelve'); duPiso();
-    }else{
-      guarda(false);
-      if(!fue || !c.contains('du-vuelve')) return;
-      if(Date.now() - fue < 700){ c.remove('du-vuelve'); duPiso(); return; }      /* ni alcanzó a salirse */
-      window.__duDesde = Date.now(); c.add('du-sube'); duPiso(); duSalida();
-    }
-  });
-})();
 function duCargaEspera(){ if(!duCargaFin()) setTimeout(duCargaEspera, 50); }
 
 function duTipo(k){

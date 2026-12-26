@@ -1,3 +1,7 @@
+## DUET UI · YA NO SALE "DUET / UI/UX" AL VOLVER A LA APP (28 dic 2026, lo pidió el usuario; manda sobre lo de abajo)
+- Se borró `#duNombre`, `du-vuelve` y `duSalida`: al salirse y volver, la app sigue tal cual donde iba. Al abrir de cero o recargar siguen las bolitas.
+  La entrada de `duet/` (sin sesión) conserva su DUET negro.
+
 ## DUET UI · LOS DISEÑOS DE INICIO EN CUADROS COMO AIRBNB (28 dic 2026, lo pidió el usuario; celular; lo último, manda sobre lo de abajo)
 - **Solo cambió la parte de los diseños** (`duLista`, `.du-lista`): cuadros SIN marco ni sombra, letra Figtree, un renglón por tipo que se desliza de lado, con
   título y flecha; la pastilla o la flecha enseñan solo ese tipo (2 por fila). Ya no hay baraja. Imágenes en blanco hasta que mande los suyos.
