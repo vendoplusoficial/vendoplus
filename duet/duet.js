@@ -169,7 +169,7 @@ async function abrirHola(){
       { duration:calma ? 200 : 620, delay:calma ? 0 : i * 45, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards' });
   });
 }
-/* Empezar: el morado crece DESDE EL BOTÓN hasta llenar la pantalla, luego se recoge hacia arriba, queda su curva y entra "Crear cuenta" */
+/* Empezar: el morado crece DESDE EL BOTÓN hasta llenar la pantalla, luego se recoge hacia arriba, queda su curva y entra "Iniciar sesión" */
 let yendo = false;
 async function irAlAcceso(n, error){
   if(yendo) return; yendo = true;
@@ -185,7 +185,7 @@ async function irAlAcceso(n, error){
   girando.forEach(a => a.cancel()); hola.hidden = true; $('#gota').hidden = true;
   await abrirAcceso(n, error);
 }
-$('#holaBtn').onclick = () => irAlAcceso('crear');
+$('#holaBtn').onclick = () => irAlAcceso('login');
 
 /* ---------- Las 2 bolitas ----------
    La chica va y viene; al pasar por el centro la grande crece. Entre las dos hay un cuello

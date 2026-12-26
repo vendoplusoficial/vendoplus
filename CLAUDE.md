@@ -5,7 +5,7 @@
   Solo sale sin sesión; si la sesión ya existe o regresa de Google con error, no sale.
 - **La app se llama "Shop UI"** (antes Duet UI). Por dentro todo sigue con `duet` / `du-` y la carpeta `duet/`. Morado `#5433EB` en lugar del negro en todo el acceso.
 - **SHOP UI de arriba (crear cuenta / iniciar sesión) = letra gruesa de App Store** (captura del usuario): la de Apple en iPhone, Inter 800 en Android (`Marca`, solo trae esas letras), sin separar las letras. En la pantalla blanca NO.
-- **Orden**: bienvenida → el morado crece desde el botón "Empezar" (`#gota`), se recoge y queda su curva → **Crear cuenta** (no iniciar sesión) → código → contraseña →
+- **Orden**: bienvenida → el morado crece desde el botón "Empezar" (`#gota`), se recoge y queda su curva → **Iniciar sesión** (así lo pidió al final) → "Crear cuenta" → código → contraseña →
   **pantalla blanca de tarjetas** (`#fin`, `#carrete`, `rodar`: columnas que pasan como en una rueda) → "Continuar" → la app. Esa pantalla SOLO sale al crear cuenta;
   iniciar sesión, recuperar contraseña o un correo que ya existía entran directo (`entrarYa`). Con Google cuenta como nueva si se creó hace menos de 3 min.
 - **Las tarjetas de `#carrete` van EN BLANCO**: se hicieron menús de muestra y el usuario pidió quitarlos; los manda él. No inventes menús.
