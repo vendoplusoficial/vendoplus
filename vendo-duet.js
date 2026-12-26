@@ -29,7 +29,7 @@ const duCalma = () => { try{ return prefersLessMotion(); }catch(e){ return false
 /* SOLO estas llevan el diseño de Duet (26 dic 2026, lo pidió el usuario): las de la barra y lo que se abre desde ellas
    (horario = renglón de Perfil; portada = Stripe / Tienda digital sin Premium). Las demás siguen con el diseño viejo y SIN
    acceso en celular hasta que el usuario diga cómo van. */
-const DU_VISTAS = ['inicio', 'mas', 'sucursales', 'history', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'horario', 'pasos'];
+const DU_VISTAS = ['inicio', 'mas', 'sucursales', 'history', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'avisos', 'horario', 'pasos'];
 
 /* ---------- Pantalla de Inicio ---------- */
 /* Lo guardado es de cada cuenta (clave mesa_…: se sube a su nube y se borra al salir): { s:[secciones], d:[diseños] } */
@@ -149,11 +149,15 @@ setTimeout(duMide, 1800);
 document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(duMide, 600); });
 /* iPhone: en Inicio la página mide más que la pantalla para que el color llegue detrás de la dirección (html.du-hondo); si se mueve, regresa */
 window.addEventListener('scroll', () => { const c = document.documentElement.classList; if(c.contains('du-hondo') && c.contains('du-ini') && window.pageYOffset > 0) window.scrollTo(0, 0); }, { passive:true });
-function duCampana(e){
-  vpNotifToggle(e);
-  const z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1;
-  document.getElementById('vpNotifPop').style.top = Math.round((document.getElementById('duCamp').getBoundingClientRect().bottom + 10) / z) + 'px';
+/* Notificaciones: pantalla completa como la de Shop (captura del usuario, 26 dic 2026), sin botón; entra y sale como Cuenta */
+function duCampana(){ du.deAvisos = currentView === 'account' ? 'account' : 'inicio'; duEmpuja('du-entra', () => goTo('avisos')); }
+function duAvisosHTML(){
+  const l = vpNotifLista();
+  return l.length ? `<section class="du-avs"><div class="du-filas">${l.map((a, i) => `<button type="button" class="du-b-fila" onclick="vpNotifLista()[${i}].ir()"><span><b>${escapeHtml(a.t)}</b><small>${escapeHtml(a.s)}</small></span>${icon('chevronRight')}</button>`).join('')}</div></section>`
+    : `<section class="du-avs du-avs-cero"><h2>Aún no hay nada que ver</h2><p>Aquí recibirás avisos de tus pedidos y de los productos que se estén acabando.</p></section>`;
 }
+EXTRA_VIEWS.avisos = duAvisosHTML;
+VP_TOPNAMES.avisos = 'Notificaciones';
 
 /* Los 3 puntitos: SOLO guardar y compartir la sección (lo pidió así) */
 function duPuntos(e, id){
@@ -211,8 +215,8 @@ function duCuenta(){ du.volver = ['mas', 'inicio'].includes(currentView) ? curre
 { const antes = window.vpRegresar;
   window.vpRegresar = function(){
     /* Atrás del celular (popstate): directo a Inicio y sin animación (Safari ya pone la suya) */
-    if(!['account', 'datos'].includes(currentView) || vpCasa() !== 'inicio' || (window.event && window.event.type === 'popstate')) return antes.apply(this, arguments);
-    const a = currentView === 'datos' ? 'account' : du.volver || 'inicio'; duEmpuja('du-sale', () => goTo(a));
+    if(!['account', 'datos', 'avisos'].includes(currentView) || vpCasa() !== 'inicio' || (window.event && window.event.type === 'popstate')) return antes.apply(this, arguments);
+    const a = currentView === 'datos' ? 'account' : currentView === 'avisos' ? du.deAvisos || 'inicio' : du.volver || 'inicio'; duEmpuja('du-sale', () => goTo(a));
   }; }
 const duR = (d, x) => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/>${x || ''}</svg>`;
 const DU_CIC = {
@@ -594,7 +598,7 @@ function duBarra(){
   const c = document.querySelector('.topbar .topbar-right'); if(!c) return;
   let d = document.getElementById('duAcc'); if(!d){ d = document.createElement('div'); d.id = 'duAcc'; c.appendChild(d); }
   const x = currentView === 'menu' ? `${mdCfg().active ? `<button type="button" class="du-red" onclick="mdShareLink()" aria-label="Compartir tu Tienda digital">${icon('share')}</button>` : ''}<button type="button" class="du-red" onclick="mdSetCfgVisible(true)" aria-label="Configuración de la Tienda digital">${icon('gear')}</button>` : currentView === 'stripefin' && document.getElementById('stfPage') ? `<button type="button" class="du-red" onclick="stFin.giro = true; stFinCargar()" aria-label="Actualizar">${icon('refresh')}</button>`
-    : currentView === 'products' && can('gestionarProductos') ? `<div class="du-pr-ac"><button type="button" onclick="openProductForm()" aria-label="Agregar producto">${DU_PIC.mas}</button>${DB.getProducts().length ? `<button type="button" onclick="duProdMas(event)" aria-label="Más opciones">${DU_IC.puntos}</button>` : ''}</div>`
+    : currentView === 'products' && can('gestionarProductos') && DB.getProducts().length ? `<div class="du-pr-ac"><button type="button" onclick="openProductForm()" aria-label="Agregar producto">${DU_PIC.mas}</button><button type="button" onclick="duProdMas(event)" aria-label="Más opciones">${DU_IC.puntos}</button></div>`
     : currentView === 'account' ? `<button type="button" class="du-red du-campana" id="duCamp" onclick="duCampana(event)" aria-label="Notificaciones">${DU_IC.campana}${window.vpNotifHay && vpNotifHay() ? '<i></i>' : ''}</button>` : '';
   if(d._x !== x){ d._x = x; d.innerHTML = x; }
 }

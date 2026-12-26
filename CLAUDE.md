@@ -18,6 +18,8 @@
 - **Productos** (`duProductosHTML`, solo celular) parte de la de Shopify (captura del usuario): página BLANCA, (+) y 3 puntitos (Categorías, Escanear). Buscador y pastillas **Todos + sus categorías** FIJOS al bajar (`position:fixed`, nunca `sticky`: temblaban en iPhone);
   la lista va dividida por categoría. **Sin ordenar, filtrar ni pestañas de estado (los quitó)**: el estado (activo / borrador / `p.archived`) se cambia en el puntito de cada renglón. Menú chico: `duMenu`.
   Sin productos (`.du-pr-cero`): comida 3D (`primero.webp`), "Agrega tu primer producto" y 2 tarjetas con icono 3D: **Escanear con IA** (`escanear.webp`) y **Agregar manualmente** (`escribir.webp`). Celular NEGRO de pantalla blanca y tabla CAFÉ con hojas blancas, sin morado (lo pidió).
+  Sin productos tampoco sale el (+) de arriba. Título, buscador y pastillas van sobre vidrio: los productos se ven pasar difuminados por debajo (`.du-pr-fijo::before`; `#view` ahí va con `will-change:auto`, si no el vidrio no difumina).
+- **Notificaciones** (`duAvisosHTML`, vista `avisos`) = pantalla completa como la de Shop: "<", título en medio y "Aún no hay nada que ver", SIN botón. Entra y sale de lado como Cuenta. La ventanita `#vpNotifPop` queda solo en PC.
 - **3 puntitos = SOLO guardar y compartir la sección** (`duPuntos`; link `?seccion=id`). Lo guardado va en `mesa_du_guardado` (de cada cuenta).
 - **Barra** (`#vpCelNav`, cristal): Inicio, Tienda, Productos, **3 rayitas** (`renderMas`: Estadísticas, Historial, Stripe, Perfil) y a la derecha, en su círculo, **Sucursales** (pin con tiendita).
 - **Sucursales** (`renderSucursales`) solo enseña la tienda principal: falta que el usuario diga cómo funcionan las demás. No lo inventes.

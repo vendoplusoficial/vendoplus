@@ -5893,7 +5893,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=36">
+<link rel="stylesheet" href="vendo-duet.css?v=37">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -36284,7 +36284,7 @@ printTicket = function(venta){
     nav.querySelectorAll('.vp-cn').forEach(function(b){
       b.hidden = (b.dataset.view === 'sucursales' && !dueno) || (b.dataset.view === 'products' && !can('gestionarProductos'));
       if(b.hidden) return;
-      var si = b.dataset.view === (({ stats:'mas', history:'mas', stripefin:'mas', account:(typeof du !== 'undefined' && du.volver === 'mas') ? 'mas' : 'inicio', datos:(typeof du !== 'undefined' && du.volver === 'mas') ? 'mas' : 'inicio', horario:'mas', sale:'menu', pasos:'inicio' })[v] || v);      /* las de las 3 rayitas */
+      var si = b.dataset.view === (({ stats:'mas', history:'mas', stripefin:'mas', account:(typeof du !== 'undefined' && du.volver === 'mas') ? 'mas' : 'inicio', datos:(typeof du !== 'undefined' && du.volver === 'mas') ? 'mas' : 'inicio', avisos:'inicio', horario:'mas', sale:'menu', pasos:'inicio' })[v] || v);      /* las de las 3 rayitas */
       b.classList.toggle('is-on', si);
       if(si){ n = b.classList.contains('vp-cn-suc') ? -1 : k; b.setAttribute('aria-current', 'page'); } else b.removeAttribute('aria-current');
       k++;
@@ -36389,7 +36389,7 @@ printTicket = function(venta){
         if(st.level === 'out') agot++; else if(st.level === 'low') poco++;
       });
       if(agot) out.push({ ico:'box', cls:'bad', t:plural(agot, 'producto agotado', 'productos agotados'),
-        s:'Revisa tus existencias en Inventario', ir:function(){ goTo('products'); } });
+        s:'Revisa tus existencias en ' + (window.vpCasa && vpCasa() === 'inicio' ? 'Productos' : 'Inventario'), ir:function(){ goTo('products'); } });
       if(poco) out.push({ ico:'box', cls:'warn', t:plural(poco, 'producto con poco stock', 'productos con poco stock'),
         s:'Te quedan pocas piezas', ir:function(){ goTo('products'); } });
     }catch(e){}
@@ -36410,6 +36410,7 @@ printTicket = function(venta){
     var hay = lista().length > 0;
     if(d.hidden === hay) d.hidden = !hay;
   }
+  window.vpNotifLista = lista;
   window.vpNotifHay = function(){ return lista().length > 0; };
   window.vpNotifToggle = function(ev){
     if(ev) ev.stopPropagation();
@@ -37686,7 +37687,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=37"></script>
+<script src="vendo-duet.js?v=38"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */
