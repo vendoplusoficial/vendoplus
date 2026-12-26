@@ -162,16 +162,11 @@ function duActivar(){
   if(mdCfg().active) goTo('inicio');
 }
 
-/* Historial vive dentro de Estadísticas (lo pidió el usuario): en lo negro, Resumen | Historial. Solo celular */
+/* Historial vive dentro de Estadísticas (lo pidió el usuario): arriba, Resumen | Historial. Solo celular */
 const DU_PEST = { stats:'Resumen', history:'Historial' };
 window.duPestanas = () => vpCasa() !== 'inicio' ? '' : `<div class="du-cab du-pest"><div class="du-seg${currentView === 'history' ? ' dos' : ''}"><i aria-hidden="true"></i>${Object.entries(DU_PEST).map(([v, n]) => `<button type="button" aria-pressed="${v === currentView}" onclick="if(currentView !== '${v}') goTo('${v}')">${n}</button>`).join('')}</div></div>`;
 
-/* ---------- Entradas ----------
-   Lo negro está arriba, así que entra DE ARRIBA HACIA ABAJO, completo (el nombre y su dato van en la misma pieza: por eso no se
-   abre ninguna raya blanca en medio). Los nombres llegan desde la izquierda y lo de la hoja sube. NO uses la curva del
-   acceso aquí (se probó y el usuario pidió algo propio de cada sección).
-   TODO con transform / opacity en animaciones del navegador (nada cuadro por cuadro con JavaScript): así va fluido con
-   ahorro de energía y en Android de gama baja. */
+/* ---------- Entradas ---------- TODO con transform / opacity en animaciones del navegador */
 function duEsVista(){ return vpCasa() === 'inicio' && DU_VISTAS.includes(currentView); }
 const DU_SUAVE = 'cubic-bezier(.22,1,.36,1)';
 function duAnima(el, cuadros, ms, delay, ease){
@@ -182,27 +177,12 @@ function duAnima(el, cuadros, ms, delay, ease){
 /* Las secciones y subsecciones cambian DE GOLPE, sin animación (29 dic, lo pidió el usuario; antes todo entraba de lado).
    Solo las ventas del Historial entran de izquierda a derecha al elegir otras fechas. */
 const duDeLado = (els, ms) => { for(const n of els) if(n.offsetHeight && n.getBoundingClientRect().top < innerHeight * 1.5) duAnima(n, [{ opacity:0, transform:'translateX(-38vw)' }, { opacity:1, offset:.6 }, { opacity:1, transform:'none' }], ms); };
-/* LO NEGRO DE LAS SECCIONES ES UNA SOLA PIEZA (#duTela), siempre la misma: al cambiar de sección solo se mueve.
-   Antes cada sección traía la suya dentro de #view y, al entrar a Tienda digital y Perfil, el iPhone la dibujaba gris un rato.
-   duTelaPon la deja hasta donde termina lo negro (la barra, o el .du-cab si la sección trae) y dice hasta dónde quedó. */
-const DU_TELA = 640;
-let duMira = null;
-function duTelaPon(){
-  const app = document.querySelector('.app'), w = document.getElementById('view'), barra = app.querySelector(':scope > .topbar');
-  let t = document.getElementById('duTela');
-  if(!t){ t = document.createElement('div'); t.id = 'duTela'; app.insertBefore(t, w); }
-  const cab = w.querySelector('.du-cab'); let y = barra.offsetHeight - 1;
-  if(cab){ const a = app.getBoundingClientRect(), c = cab.getBoundingClientRect(); y = (c.bottom - a.top) * cab.offsetHeight / c.height - 28; }
-  t.style.top = (y - DU_TELA).toFixed(1) + 'px';
-  if(window.ResizeObserver && t._cab !== cab){ t._cab = cab; if(duMira) duMira.disconnect(); if(cab){ duMira = new ResizeObserver(() => { if(cab.isConnected) duTelaPon(); }); duMira.observe(cab); duMira.observe(barra); } }
-  return y;
-}
 /* La orilla de abajo (donde va la dirección de Safari). Safari solo se entera del color nuevo si la pieza es NUEVA */
 function duPiso(){
   const v = document.getElementById('duAbajo'); if(v) v.remove();
   const n = document.createElement('div'); n.id = 'duAbajo'; document.body.appendChild(n); return n;
 }
-/* Quita lo negro de la carga (du-carga-pre, en index.html) cuando la pantalla YA está lista: así nunca se ve otra antes */
+/* Quita lo morado de la carga (du-carga-pre, en index.html) cuando la pantalla YA está lista: así nunca se ve otra antes */
 function duCargaFin(){
   const c = document.documentElement.classList;
   if(!c.contains('du-carga')) return true;
@@ -235,7 +215,7 @@ function duAbrir(id, desde){
   document.body.appendChild(p); du.abierto = p;
   duFsClase();
   if(!window.VendoNative) try{ history.pushState(Object.assign({}, history.state, { duFs:1 }), ''); }catch(e){}
-  /* Un círculo azul crece desde el cuadro que tocaron y destapa el diseño (lo pidió de regreso el usuario) */
+  /* Un círculo morado crece desde el cuadro que tocaron y destapa el diseño (lo pidió de regreso el usuario) */
   if(p.animate && !duCalma()){
     const f = desde, r = f ? f.getBoundingClientRect() : { left:innerWidth / 2, top:innerHeight / 2, width:0, height:0 };
     const x = r.left + r.width / 2, y = r.top + r.height / 2, D = 2 * Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))), L = Math.round(D / 3);
@@ -382,7 +362,7 @@ function duStfListo(pg){
   if(b){ if(!b.firstElementChild) duBolas(b); }
 }
 
-/* Botones de la derecha en lo negro de arriba: en Tienda digital, compartir y la configuración */
+/* Botones de la derecha, arriba: en Tienda digital, compartir y la configuración */
 function duBarra(){
   const c = document.querySelector('.topbar .topbar-right'); if(!c) return;
   let d = document.getElementById('duAcc'); if(!d){ d = document.createElement('div'); d.id = 'duAcc'; c.appendChild(d); }
@@ -390,7 +370,7 @@ function duBarra(){
   if(d._x !== x){ d._x = x; d.innerHTML = x; }
 }
 
-/* ---------- Después de dibujar: el negro de arriba ---------- */
+/* ---------- Después de dibujar: colores de arriba y de abajo ---------- */
 (function(){
   const r0 = window.render; let vista = null, fondo = '', fechas = '', negro = '';
   window.render = render = function(){
@@ -399,22 +379,21 @@ function duBarra(){
     const h = document.documentElement, si = app && currentView === 'inicio';
     try{
       h.classList.toggle('du-ini', si);
-      const orilla = !app ? '' : si ? '#FFFFFF' : '#000000';
+      const orilla = !app ? '' : si ? '#FFFFFF' : '#F3F3F3';
       if(negro !== orilla){
         negro = orilla; h.classList.toggle('du-app', app);
-        /* Detrás de la hora: blanco en Inicio, negro en las demás secciones de Duet, blanco en lo demás. El elemento se cambia por otro para que Safari lo note */
+        /* Detrás de la hora: blanco en Inicio, gris clarito en las demás secciones, blanco en lo demás. El elemento se cambia por otro para que Safari lo note */
         const o = document.getElementById('duOrilla'); if(o) o.remove();
         if(app){ const n = document.createElement('div'); n.id = 'duOrilla'; document.body.appendChild(n); }
         const m = document.querySelector('meta[name="theme-color"]'); if(m) m.content = orilla || '#FFFFFF';
       }
-      const f = !app ? '' : '#FFFFFF';
+      const f = !app ? '' : si ? '#FFFFFF' : '#F3F3F3';
       if(fondo !== f){                                            /* también se cambia la pieza, para que Safari lo note */
         fondo = f; h.style.setProperty('--du-f', f || '#FFFFFF');
         const piso = duPiso(); if(!f) piso.remove();
       }
       if(app) duBarra();
       if(app && currentView === 'stripefin') duStripe();
-      if(app && !si) duTelaPon();
       /* Historial: al elegir otras fechas, todas las ventas entran JUNTAS de izquierda a derecha, rápido y sin esperar */
       const f1 = historyFilters.period + historyFilters.from + historyFilters.to;
       if(app && vista === 'history' && currentView === 'history' && f1 !== fechas && !duCalma()){ duDeLado(document.querySelectorAll('.period-bar, #historyList'), 300); }

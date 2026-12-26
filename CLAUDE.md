@@ -5,7 +5,9 @@
 - **3 puntitos = SOLO guardar y compartir la sección** (`duPuntos`; link `?seccion=id`). Lo guardado va en `mesa_du_guardado` (de cada cuenta).
 - **Barra** (`#vpCelNav`, cristal): Inicio, Tienda, Productos, **3 rayitas** (`renderMas`: Estadísticas, Historial, Stripe, Perfil) y a la derecha, en su círculo, **Sucursales** (pin con tiendita).
 - **Sucursales** (`renderSucursales`) solo enseña la tienda principal: falta que el usuario diga cómo funcionan las demás. No lo inventes.
-- Las demás secciones siguen con lo negro de arriba hasta que mande su captura. Detrás de la hora: blanco en Inicio.
+- **YA NO HAY NEGRO** (lo pidió el usuario): todas las secciones van como Inicio: fondo `#F3F3F3` (también detrás de la hora y abajo), nombre grande, botones blancos
+  que flotan, listas en tarjetas blancas de 24px, y lo principal (`.du-cab`) en tarjeta vino (verde en "Activa tu tienda"). Se borraron `#duTela` y las curvas negras.
+  Letra Figtree en todo y **morado `#5433EB` en lugar del azul** (botones, interruptores, gráfica, Premium, círculo al abrir un diseño). Las hojas de adentro van blancas.
 
 ## DUET UI · REDISEÑO DESDE CERO, POR PARTES (dic 2026, lo pidió el usuario; celular; lo último, manda sobre lo de abajo)
 - El acceso nuevo (bienvenida, crear cuenta, iniciar sesión, pantalla blanca) YA se publicó (lo pidió el usuario). Falta rediseñar lo de adentro. La carga (bolitas) también va morada, ya no negra. **Solo comida** (ya no ropa ni belleza).
