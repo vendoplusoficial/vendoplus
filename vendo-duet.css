@@ -282,7 +282,7 @@ html.duet-cel .modal-sheet:has(.vp-pr) :is([class^="vp-pr-"], [class*=" vp-pr-"]
   .du-dt-f:focus-within > span{ color:#0B0B0C; }
   .du-cta .du-cta-yo, .du-cta .du-cta-ped, .du-cta-lista{ background:#fff; border-radius:22px; box-shadow:0 4px 20px rgba(20,16,40,.05); }
   .du-cta h3{ margin:32px 0 10px; font-size:20px; font-weight:600; letter-spacing:-.02em; }
-  .du-cta .du-cta-ped{ display:flex; align-items:center; gap:16px; width:100%; padding:18px 16px; } .du-cta-ped img{ flex:none; width:auto; height:88px; margin:-6px 0; }
+  .du-cta .du-cta-ped{ display:flex; align-items:center; gap:16px; width:100%; padding:18px 16px; } .du-cta-ped img{ flex:none; width:112px; height:auto; margin:0 -2px 0 -6px; }
   .du-cta-ped b{ display:block; font-size:16.5px; font-weight:600; letter-spacing:-.01em; } .du-cta-ped small{ display:block; margin-top:3px; font-size:15px; line-height:1.38; color:var(--du-g); }
   .du-cta-lista{ margin-top:32px; padding:0 16px; }
   .du-cta-lista button{ display:flex; align-items:center; gap:14px; width:100%; min-height:55px; font-size:16px; font-weight:500; } .du-cta-lista button + button{ box-shadow:0 -1px 0 #EFEFF1; }
