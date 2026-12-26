@@ -22,6 +22,11 @@ const duDiseno = id => DU_DISENOS.find(d => d.id === id) || null;
 const duLista = () => DU_DISENOS.filter(d => du.tipo === 'todos' || d.tipo === du.tipo);
 const duCalma = () => { try{ return prefersLessMotion(); }catch(e){ return false; } };
 
+/* SOLO estas llevan el diseño de Duet (26 dic 2026, lo pidió el usuario): las de la barra y lo que se abre desde ellas
+   (horario = renglón de Perfil; portada = Stripe / Tienda digital sin Premium). Las demás siguen con el diseño viejo y SIN
+   acceso en celular hasta que el usuario diga cómo van; Nueva venta solo se abre con el "+". */
+const DU_VISTAS = ['inicio', 'history', 'stripefin', 'menu', 'portada', 'account', 'horario'];
+
 /* ---------- Pantalla de Inicio ---------- */
 function renderInicio(){
   const hoy = new Date(), h = hoy.getHours(), saludo = h >= 5 && h < 12 ? 'buenos días' : (h >= 12 && h < 19 ? 'buenas tardes' : 'buenas noches');
@@ -33,7 +38,7 @@ function renderInicio(){
       <div class="du-top"><h1>Hola, ${saludo}</h1>
         <button type="button" class="du-red" onclick="duBuscar()" aria-label="Buscar">${DU_IC.lupa}</button>
         <button type="button" class="du-red" onclick="goTo('sale')" aria-label="Nueva venta">${DU_IC.mas}</button></div>
-      <button type="button" class="du-din" onclick="goTo('stats')"><small>${ver ? 'Ganancia de hoy' : 'Vendido hoy'}</small><b>${formatMoney(monto)}</b></button>
+      <div class="du-din"><small>${ver ? 'Ganancia de hoy' : 'Vendido hoy'}</small><b>${formatMoney(monto)}</b></div>
     </header>
     <div class="du-hoja">
       <nav class="du-tipos" aria-label="Tipo de tienda">${DU_TIPOS.map(([k, n]) => `<button type="button" class="du-tipo${k === du.tipo ? ' on' : ''}" aria-pressed="${k === du.tipo}" onclick="duTipo('${k}', this)">${n}</button>`).join('')}</nav>
@@ -206,15 +211,10 @@ function duAtras(){ if(du.busca){ duBuscaCierra(true); return true; } if(du.abie
 /* Todavía no hay nada que poner: cuando lleguen los diseños, aquí se guarda el elegido en la Tienda digital */
 function duUsar(){ toast('Este diseño todavía no está listo'); }
 
-/* ---------- La lupa: secciones y productos ---------- */
+/* ---------- La lupa: las secciones de la barra ---------- */
 function duSecLista(){
-  const l = [...document.querySelectorAll('.bottomnav .navbtn[data-view]')].filter(b => {
-    const v = b.dataset.view, dueno = isOwner();
-    if(['home', 'premium', 'more', 'feedback', 'apps'].includes(v) || b.classList.contains('vp-more') || b.classList.contains('vp-fb')) return false;
-    if((b.classList.contains('nav-dueno') || b.classList.contains('st-nav') || v === 'stripefin') && !dueno) return false;
-    return !(v === 'cash' && typeof cajaApagada === 'function' && cajaApagada());
-  }).map(b => ({ v:b.dataset.view, n:b.dataset.view === 'account' ? 'Perfil y ajustes' : b.dataset.view === 'sale' ? 'Nueva venta' : (b.querySelector('span:last-child') || b).textContent.trim(), b }));
-  return l.filter((x, i) => l.findIndex(y => y.v === x.v) === i);
+  return [['history', 'Historial'], ['stripefin', 'Stripe'], ['menu', 'Tienda digital'], ['account', 'Perfil']]
+    .filter(x => x[0] !== 'stripefin' || isOwner()).map(([v, n]) => ({ v, n }));
 }
 function duBuscar(){
   if(du.busca) return;
@@ -231,19 +231,16 @@ function duBuscar(){
 }
 function duBuscaPinta(q){
   const w = mdiNorm(q || '').split(' ').filter(Boolean), si = t => { const n = mdiNorm(t); return w.every(x => n.includes(x)); };
-  const fila = (acc, tit, sub, img) => `<button type="button" class="du-b-fila" data-acc="${escapeHtml(acc)}">${img || ''}<span><b>${escapeHtml(tit)}</b>${sub ? `<small>${escapeHtml(sub)}</small>` : ''}</span>${icon('chevronRight')}</button>`;
-  const secs = duSecLista().filter(x => si(x.n)).map(x => fila('s:' + x.v, x.n));
-  const pr = w.length ? DB.getProducts().filter(p => p && si(p.name || '')).slice(0, 20).map(p => fila('p:' + p.id, p.name, formatMoney(p.price), `<i class="du-b-pic">${p.image ? `<img src="${escapeHtml(vpThumb(p.image))}" alt="">` : icon('plate')}</i>`)) : [];
+  const fila = (v, tit) => `<button type="button" class="du-b-fila" data-acc="${v}"><span><b>${escapeHtml(tit)}</b></span>${icon('chevronRight')}</button>`;
+  const secs = duSecLista().filter(x => si(x.n)).map(x => fila(x.v, x.n));
   const g = (t, l) => l.length ? `<h2>${t}</h2>${l.join('')}` : '';
   const r = du.busca.querySelector('.du-b-res');
-  r.innerHTML = g('Secciones', secs) + g('Productos', pr) || `<p class="du-b-nada">No encontramos “${escapeHtml(q)}”</p>`;
+  r.innerHTML = g('Secciones', secs) || `<p class="du-b-nada">No encontramos “${escapeHtml(q)}”</p>`;
   r.scrollTop = 0;
   r.onclick = e => {
     const b = e.target.closest('[data-acc]'); if(!b) return;
-    const [k, id] = [b.dataset.acc[0], b.dataset.acc.slice(2)];
     duBuscaCierra(true);
-    if(k === 's'){ const s = duSecLista().find(x => x.v === id); if(id === 'stripefin') stAbrir(); else if(s) s.b.click(); }
-    else { goTo('products'); if(can('gestionarProductos')) openProductForm(id); }
+    if(b.dataset.acc === 'stripefin') stAbrir(); else goTo(b.dataset.acc);
   };
 }
 function duBuscaCierra(yaSalio){
@@ -254,20 +251,31 @@ function duBuscaCierra(yaSalio){
   p.remove();
 }
 
+/* Botones de la derecha en lo negro de arriba: en Tienda digital, compartir y la configuración */
+function duBarra(){
+  const c = document.querySelector('.topbar .topbar-right'); if(!c) return;
+  let d = document.getElementById('duAcc'); if(!d){ d = document.createElement('div'); d.id = 'duAcc'; c.appendChild(d); }
+  const x = currentView === 'menu' && mdCfg().active ? `<button type="button" class="du-red" onclick="mdShareLink()" aria-label="Compartir tu Tienda digital">${icon('share')}</button><button type="button" class="du-red" onclick="mdSetCfgVisible(true)" aria-label="Configuración de la Tienda digital">${icon('gear')}</button>` : '';
+  if(d._x !== x){ d._x = x; d.innerHTML = x; }
+}
+
 /* ---------- Después de dibujar: armar la baraja y el negro de arriba ---------- */
 (function(){
   const r0 = window.render;
   window.render = render = function(){
     const x = r0.apply(this, arguments);
-    const si = currentView === 'inicio' && !document.body.classList.contains('dm-mode');
+    const cl = document.body.classList, app = vpCasa() === 'inicio' && DU_VISTAS.includes(currentView) && !cl.contains('dm-mode') && !cl.contains('auth-open');
+    const h = document.documentElement, si = app && currentView === 'inicio';
     try{
-      if(document.documentElement.classList.contains('du-ini') !== si){
-        document.documentElement.classList.toggle('du-ini', si);
-        /* Detrás de la hora: negro en Inicio, blanco en lo demás. El elemento se cambia por otro para que Safari lo note */
+      h.classList.toggle('du-ini', si);
+      if(h.classList.contains('du-app') !== app){
+        h.classList.toggle('du-app', app);
+        /* Detrás de la hora: negro en las secciones de Duet, blanco en lo demás. El elemento se cambia por otro para que Safari lo note */
         const o = document.getElementById('duOrilla'); if(o) o.remove();
-        if(si){ const n = document.createElement('div'); n.id = 'duOrilla'; document.body.appendChild(n); }
-        const m = document.querySelector('meta[name="theme-color"]'); if(m) m.content = si ? '#000000' : '#FFFFFF';
+        if(app){ const n = document.createElement('div'); n.id = 'duOrilla'; document.body.appendChild(n); }
+        const m = document.querySelector('meta[name="theme-color"]'); if(m) m.content = app ? '#000000' : '#FFFFFF';
       }
+      if(app) duBarra();
       if(si) duArma();
     }catch(e){ console.error('[inicio]', e); }
     return x;

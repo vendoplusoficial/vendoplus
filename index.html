@@ -5870,7 +5870,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=1">
+<link rel="stylesheet" href="vendo-duet.css?v=2">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -19362,7 +19362,7 @@ function renderAccount(){
     <h1 class="page-title">Perfil</h1>
     <p class="page-sub">${soyDueno ? 'Tus datos, tu negocio y la configuración de la app.' : 'Tu usuario y la configuración de la app.'}</p>
 
-    <div class="profile-hero">
+    <div class="profile-hero du-cab">
       <div class="profile-avatar">${(me ? userPhoto(me) : u.photo) ? `<img src="${me ? userPhoto(me) : u.photo}" alt="">` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.2" r="3.8"/><path d="M4.8 20.2c.9-3.6 3.8-5.6 7.2-5.6s6.3 2 7.2 5.6"/></svg>`}</div>
       <div class="profile-meta">
         <div class="profile-name">${escapeHtml(me ? me.name : displayName())}</div>
@@ -23333,6 +23333,8 @@ function mdIntroGo(){
 function renderMenuDigital(){
   const cfg = mdCfg();
   if(!cfg.active) return mdIntroHTML();
+  /* Celular (Duet): sin este encabezado; compartir y la ruedita van arriba, en lo negro (duBarra, vendo-duet.js) */
+  if(vpCasa() === 'inicio') return mdiSectionHTML();
   return `
     <div class="mdx-head">
       <div class="mdx-head-txt"><h1 class="page-title">Tienda digital</h1></div>
@@ -25082,9 +25084,13 @@ function mdiSectionHTML(){
   const nuevos = activos.length;
   const deHoy = all.filter(o => isSameDay(new Date(o.receivedAt || o.createdAt), new Date()));
   if(!activos.length) mdiEmptyFitSoon();
-  return `
+  /* Celular (Duet): lo de arriba en negro, con cuántos hay por cobrar en grande, y los pedidos en tarjetas sobre gris lila */
+  const cab = vpCasa() === 'inicio' ? `
+    <div class="du-cab du-ped" id="mdiSection"><div><span>Pedidos entrantes</span><b>${nuevos}</b><small>por cobrar</small></div>
+      <button type="button" class="du-todos" onclick="mdiOpenToday()">Todos <span>${deHoy.length}</span></button></div>` : '';
+  return (cab || `
     <div class="section-title mdi-title" id="mdiSection"><span>Pedidos entrantes</span>${nuevos ? `<span class="mdi-count">${nuevos} por cobrar</span>` : ''}
-      <button type="button" class="mdi-todos-btn" onclick="mdiOpenToday()">Todos <span>${deHoy.length}</span></button></div>
+      <button type="button" class="mdi-todos-btn" onclick="mdiOpenToday()">Todos <span>${deHoy.length}</span></button></div>`) + `
     ${typeof mdiCloudStatusHTML === 'function' ? mdiCloudStatusHTML() : ''}
     ${activos.length ? `<div class="mdi-list">${activos.map(o => mdiCardSimpleHTML(o, false)).join('')}</div>` : `
       <div class="mdi-empty mdi-empty-main" id="mdiEmptyMain">
@@ -25205,7 +25211,7 @@ function mdiOpenToday(volviendo){
         <b>Hoy todavía no hay pedidos</b>
         <span>Aquí verás los pedidos del día: cobrados, rechazados y cancelados.</span>
       </div>`}
-    <button class="btn ghost block" style="margin-top:16px;" onclick="closeModal(); statsOrigin='menu'; statsSel=null; goTo('stats');">${icon('chart')} Estadísticas del menú</button>
+    ${window.vpCasa && vpCasa() === 'inicio' ? '' : `<button class="btn ghost block" style="margin-top:16px;" onclick="closeModal(); statsOrigin='menu'; statsSel=null; goTo('stats');">${icon('chart')} Estadísticas del menú</button>`}
   `, { dismissible:true });
   if(volviendo === true && mdiTodayY){ const sh = document.querySelector('#modal-layer .modal-sheet'); if(sh) sh.scrollTop = mdiTodayY; }
 }
@@ -37658,7 +37664,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=1"></script>
+<script src="vendo-duet.js?v=2"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */

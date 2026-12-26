@@ -2,13 +2,21 @@
 - **Copia TAL CUAL las capturas del usuario; no le inventes nada** (textos, botones, secciones). Se hicieron 10 menús digitales con dibujos y
   pidió quitarlos: **los diseños los manda él**. Mientras: imágenes EN BLANCO, nombre / descripción de relleno (`DU_DISENOS`) y "Usar" solo avisa.
 - **Inicio** (`currentView 'inicio'`, `vendo-duet.js` + `vendo-duet.css`, clases `.du-*`) es la pantalla principal en celular (`vpCasa()`; en PC / tablet
-  sigue siendo Nueva venta, y ahí nada cambió). Negro arriba: "Hola, buenos días / tardes / noches", lupa (`duBuscar`: secciones y productos; por ahí
-  se llega a Inventario, Caja, Clientes…), **+ = punto de venta** y "Ganancia de hoy" (`computeProfit`). Hoja blanca: tipos de tienda y la baraja.
+  sigue siendo Nueva venta, y ahí nada cambió). Negro arriba: "Hola, buenos días / tardes / noches", lupa (`duBuscar`: las secciones de la barra), **+ = punto de venta** y "Ganancia de hoy" (`computeProfit`). Hoja blanca: tipos de tienda y la baraja.
   No se desliza la página: todo cabe. Deslizar a la **DERECHA = siguiente**, a la IZQUIERDA = anterior (`duPinta`, `duSuelta`).
 - **Botón azul** → `duAbrir` (se abre en círculo desde el botón): nombre, Usar, descripción, fotos corredizas, términos cortos y marca DUET UI/UX.
 - **Barra** (`#vpCelNav`): pastilla negra, solo iconos, bolita blanca que se desliza: casa, historial (2 flechitas), Stripe, tiendita, perfil.
-  Las portadas y secciones de adentro todavía son las de VendoPlus. El "<", deslizar y Atrás regresan a Inicio. Se apaga con `window.VP_DUET_APP = false`.
+  El "<", deslizar y Atrás regresan a Inicio. Se apaga con `window.VP_DUET_APP = false`.
 - Detrás de la hora: negro en Inicio (`html.du-ini`, `#duOrilla`), blanco en lo demás.
+
+## DUET UI · SOLO 4 SECCIONES CON EL DISEÑO NUEVO (26 dic 2026, lo pidió el usuario; celular; manda sobre lo de abajo)
+- Diseño nuevo **SOLO** en Inicio, **Historial, Stripe, Tienda digital y Perfil** (con las hojas que se abren desde ellas): `DU_VISTAS` en
+  `vendo-duet.js` pone `html.du-app`; estilos en `vendo-duet.css`. Encabezado negro con "<" en círculo, hoja blanca de esquinas redondas, Jakarta,
+  azul `#4695FE`, pastillas `#F1F0F5`. Perfil y Tienda digital llevan su dato en lo negro (`.du-cab`).
+- **Las demás (Inventario, Caja, Clientes, Graficas, Promociones, Empleados) NO se rediseñan y NO tienen acceso en celular** hasta que el usuario
+  diga cómo van (la lupa solo trae las 4). **Nueva venta sigue con su diseño viejo** y se abre con el "+". No hagas pantallas nuevas. PC no se toca.
+- **Tienda digital no va toda blanca**: arriba negro con cuántos pedidos hay por cobrar, abajo fondo lila `#F1F0F5` y pedidos en tarjetas blancas;
+  compartir y la ruedita van arriba en lo negro (`duBarra`). **Sin campanita ni usuario arriba** en celular.
 
 ## DUET UI = APP NUEVA, SOLO CELULAR (25 dic 2026, lo pidió el usuario)
 - Vive en `duet/` (index.html, duet.css, duet.js), aparte de VendoPlus. Será para **tiendas digitales / menús digitales** (comida, ropa…),
