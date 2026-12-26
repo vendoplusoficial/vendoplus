@@ -1222,17 +1222,19 @@ function duHoja(titulo, html, alta){
     const l = m.querySelector('.du-hj-l'), x = l.firstElementChild, a = x.getBoundingClientRect().top; f(l); const d = a - x.getBoundingClientRect().top;
     if(Math.abs(d) > 1 && !calma) x.animate([{ transform:`translateY(${d}px)` }, { transform:'none' }], { duration:300, easing:'cubic-bezier(.32,.72,0,1)' });
   };
-  const sinTecla = () => setTimeout(() => { if(m.isConnected && !ya && !m.querySelector('.du-hj-v').contains(document.activeElement)) suave(l => { l.classList.remove('sitio'); l.scrollTop = 0; }); }, 40);      /* al quitar el teclado, regresa a donde empezó */
+  const sinTecla = () => { setTimeout(() => { if(m.isConnected && !ya && !m.querySelector('.du-hj-v').contains(document.activeElement)) suave(l => { l.classList.remove('sitio'); l.scrollTop = 0; }); }, 40); [300, 700].forEach(t => setTimeout(() => { if(m.isConnected && !ya) mide(); }, t)); };      /* al quitar el teclado, regresa a donde empezó */
   const mide = () => {
     const b = m.querySelector('.du-hj-t'), a = b && b.getBoundingClientRect().top; sube(); if(!b || calma) return;
     const d = a - b.getBoundingClientRect().top; if(Math.abs(d) > 40) b.animate([{ transform:`translateY(${d}px)` }, { transform:'none' }], { duration:240, easing:'cubic-bezier(.32,.72,0,1)' });
   };
   const sube = () => {
     if(alta){
-      const vis = vv ? vv.height : innerHeight, arr = hondo ? yIni : vv ? vv.offsetTop : 0, l = m.querySelector('.du-hj-l'), a = document.activeElement; lleno = Math.max(lleno, vis); const tecla = lleno - vis > 90;
+      const vis = vv ? vv.height : innerHeight, arr = hondo ? yIni : vv ? vv.offsetTop : 0, l = m.querySelector('.du-hj-l'), a = document.activeElement; lleno = Math.max(lleno, vis); const tecla = lleno - vis > 90, lista = m.querySelector('.du-hj-m');
       c.style.top = `calc(env(safe-area-inset-top) + ${arr + 5}px)`; if(hondo) c.style.height = alto - arr - 5 + 'px';
-      c.firstElementChild.style.height = `calc(${vis - 5}px - env(safe-area-inset-top))`; m.classList.toggle('tecla', tecla); if(tecla && l.classList.contains('sitio')) suave(() => l.classList.remove('sitio'));      /* ya con el teclado, solo se baja hasta donde hay algo */
-      if(l.contains(a) && a.tagName === 'INPUT'){ const r = a.closest('label').getBoundingClientRect(), q = l.getBoundingClientRect(); if(r.bottom > q.bottom - 10) l.scrollTop += r.bottom - q.bottom + 10; else if(r.top < q.top) l.scrollTop += r.top - q.top - 6; }
+      /* Precio NO se encoge con el teclado: lo de adentro sigue por detrás de la dirección y las flechitas (encogerlo dejaba una franja blanca); solo gana lo justo para bajar hasta la última opción */
+      c.firstElementChild.style.height = `calc(${lista ? lleno + (hondo ? 90 : 0) - 5 : vis - 5}px - env(safe-area-inset-top))`;
+      if(lista) lista.style.paddingBottom = tecla ? lleno - vis + (hondo ? 90 : 0) + 20 + 'px' : ''; m.classList.toggle('tecla', tecla); if(tecla && l.classList.contains('sitio')) suave(() => l.classList.remove('sitio'));      /* ya con el teclado, solo se baja hasta donde hay algo */
+      if(l.contains(a) && a.tagName === 'INPUT'){ const r = a.closest('label').getBoundingClientRect(), fin = (hondo ? yIni - window.pageYOffset : vv ? vv.offsetTop : 0) + vis - 12, ini = m.querySelector('header').getBoundingClientRect().bottom + 8, d = r.bottom > fin ? r.bottom - fin : r.top < ini ? r.top - ini : 0; if(d) suave(() => { l.scrollTop += d; }); }
       return;
     }
     /* iPhone: la hoja es parte de la página, NO fija: si algo fijo toca la orilla (también al ir subiendo), Safari pinta de blanco la zona de la dirección */
@@ -1255,12 +1257,12 @@ function duHoja(titulo, html, alta){
     x.onclick = () => m.cierra(); ok.onclick = () => { if(alta() !== false) m.cierra(); };
     m.toco = () => { if(sucia) return; sucia = true; x.textContent = 'Cancelar'; x.removeAttribute('aria-label'); ok.hidden = false; };
     m.addEventListener('focusin', () => setTimeout(sube, 60)); m.addEventListener('focusout', sinTecla);
-    /* Una casilla que quedaría debajo del teclado se acomoda ANTES de abrirlo: así Safari no tiene que mover nada */
+    /* Las casillas las enfoca la app y no Safari, que al tocarlas las subía y luego regresaban; la que quedaría debajo del teclado se acomoda ANTES de abrirlo */
     let ty = 0; m.addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive:true });
     m.addEventListener('touchend', e => {
       const f = e.target.closest('.du-cp'), i = f && f.querySelector('input'); if(!i || i === document.activeElement || Math.abs(e.changedTouches[0].clientY - ty) > 8) return;
-      const l = m.querySelector('.du-hj-l'), tope = (m.classList.contains('tecla') ? (vv ? vv.height : innerHeight) : lleno * .46) - 12, de = f.getBoundingClientRect().bottom - tope; if(de <= 0) return;
-      e.preventDefault(); l.classList.add('sitio'); l.scrollTop += de; i.focus({ preventScroll:true });
+      const l = m.querySelector('.du-hj-l'), tope = (m.classList.contains('tecla') ? (vv ? vv.height : innerHeight) : lleno * .46) - 12, de = f.getBoundingClientRect().bottom - tope;
+      e.preventDefault(); if(de > 0){ if(!m.classList.contains('tecla')) l.classList.add('sitio'); suave(() => { l.scrollTop += de; }); } i.focus({ preventScroll:true });
     });
   }
   const esc = e => { if(e.key === 'Escape' && !document.querySelector('.du-al')){ e.stopPropagation(); quita(); } }; document.addEventListener('keydown', esc);
