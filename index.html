@@ -5897,7 +5897,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=59">
+<link rel="stylesheet" href="vendo-duet.css?v=60">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -7140,16 +7140,16 @@ html.vp-ob-foto .app::after{ display:none !important; }
   .app::after{ display:none; }
   .vp-celnav{ display:flex; justify-content:center; align-items:flex-start; gap:9px; position:fixed; left:0; right:0; bottom:0; z-index:40; pointer-events:none;
     height:calc(78px + env(safe-area-inset-bottom)); --cn:57px; }
-  .vp-cn-p, .vp-cn-suc{ background:rgba(240,240,237,.8); -webkit-backdrop-filter:blur(18px) saturate(1.7); backdrop-filter:blur(18px) saturate(1.7); box-shadow:inset 0 0 0 1px rgba(255,255,255,.75), 0 2px 13px rgba(20,16,40,.13); pointer-events:auto; }   /* sombra corta: Safari recorta lo que pase de 16px abajo y se veía una raya */
+  .vp-cn-p, .vp-cn-suc{ background:rgba(253,253,253,.84); -webkit-backdrop-filter:blur(18px) saturate(1.7); backdrop-filter:blur(18px) saturate(1.7); box-shadow:inset 0 0 0 1px rgba(255,255,255,.75), 0 2px 14px rgba(0,0,0,.1); pointer-events:auto; }   /* sombra corta: Safari recorta lo que pase de 16px abajo y se veía una raya */
   .vp-cn-p{ position:relative; display:flex; padding:6px; border-radius:999px; }
   .vp-cn{ position:relative; display:flex; align-items:center; justify-content:center; width:var(--cn); height:48px; padding:0; border:0; background:none;
     color:var(--du-nav); cursor:pointer; -webkit-tap-highlight-color:transparent; }
-  .vp-cn.vp-cn-suc{ width:60px; height:60px; border-radius:50%; background:rgba(240,240,237,.8); } .vp-cn.vp-cn-suc.is-on{ background:rgba(205,206,200,.92); }
+  .vp-cn.vp-cn-suc{ width:60px; height:60px; border-radius:50%; background:rgba(253,253,253,.84); } .vp-cn.vp-cn-suc.is-on{ background:#F1F1F1; }
   .vp-cn[hidden]{ display:none; }
   .vp-cn svg{ width:26px; height:26px; transition:transform .16s cubic-bezier(.23,1,.32,1); }
   .vp-cn:active svg{ transform:scale(.88); }
   .vp-cn.is-on{ color:#000; }
-  .vp-cn-bola{ position:absolute; top:6px; left:6px; width:var(--cn); height:48px; border-radius:999px; background:rgba(60,62,54,.17); opacity:0;
+  .vp-cn-bola{ position:absolute; top:6px; left:6px; width:var(--cn); height:48px; border-radius:999px; background:rgba(0,0,0,.05); opacity:0;
     transform:translateX(calc(var(--n, 0) * var(--cn))); transition:transform .3s cubic-bezier(.23,1,.32,1), opacity .2s; }
   .vp-cn-bola.ve{ opacity:1; }
   .vp-apps-pop{ padding-bottom:calc(84px + env(safe-area-inset-bottom)) !important; }

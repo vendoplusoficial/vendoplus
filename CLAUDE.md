@@ -38,7 +38,7 @@
   que ya existía ve "Salir", y las cuentas con empleados siguen pidiendo quién entra y su NIP (para que no entren como dueño). PC igual.
 - **Notificaciones** (`duAvisosHTML`, vista `avisos`) = pantalla completa como la de Shop: "<", título en medio y "Aún no hay nada que ver", SIN botón. Entra y sale de lado como Cuenta. La ventanita `#vpNotifPop` queda solo en PC.
 - **3 puntitos = SOLO guardar y compartir la sección** (`duPuntos`; link `?seccion=id`). Lo guardado va en `mesa_du_guardado` (de cada cuenta).
-- **Barra** (`#vpCelNav`, cristal): Inicio, Tienda, Productos, **3 rayitas** (`renderMas`: Estadísticas, Historial, Stripe, Perfil) y a la derecha, en su círculo, **Sucursales** (pin con tiendita).
+- **Barra** (`#vpCelNav`, cristal CLARO `#FDFDFD`, lo elegido `#F3F3F3`, medido en su captura; el usuario NO quiere grises cafés: ningún gris con menos azul que rojo): Inicio, Tienda, Productos, **3 rayitas** (`renderMas`: Estadísticas, Historial, Stripe, Perfil) y a la derecha, en su círculo, **Sucursales** (pin con tiendita).
 - **Sucursales** (`duSucursales`, captura del usuario): ya no es sección. El pin abre un cuadro blanco que CRECE desde ese botón (abajo a la derecha) con lo de atrás oscurecido; de abajo hacia arriba: Sucursal 1 (y las demás), Agregar sucursal, Editar sucursal (la elegida).
   Se guardan en `mesa_sucursales`. **Cada una tiene su propio menú** (lo pidió el usuario): al agregarla se COPIA el de la principal (`duSucCopia`) y luego cambiarlo no afecta a las demás.
   La principal usa las claves de siempre; las otras `mesa_products__<id>`, `mesa_categories__<id>`, `mesa_inv_moves__<id>`. Solo Productos en celular lee la elegida (`duSucKey`); PC usa la principal.

@@ -2,7 +2,7 @@
 
 @font-face{ font-family:Schibsted; src:url(duet/fonts/schibsted.woff2) format('woff2'); font-weight:400 900; font-display:block; }      /* la más parecida a la de Shopify (producto y sus hojas), comparada pixel por pixel con las capturas */
 @font-face{ font-family:Instrument; src:url(duet/fonts/instrument.woff2) format('woff2'); font-weight:400 700; font-display:swap; }      /* la libre más parecida a la de Shop: medida contra las capturas del usuario */
-:root{ --du-g:#6A6A6A; --du-sin:#8A8A8F; --du-nav:#5E5F5A; }      /* en variable: si va en #hex, el script vp-sin-contornos lo pinta de negro */
+:root{ --du-g:#6A6A6A; --du-sin:#8A8A8F; --du-nav:#5E5E5E; }      /* en variable: si va en #hex, el script vp-sin-contornos lo pinta de negro */
 
 /* ================= INICIO ================= */
 @media (max-width:699px){
@@ -171,7 +171,7 @@
 .du-riel{ padding:var(--du-h) 0 calc(var(--du-b) + var(--hondo) - 16px); } .du-pag{ height:calc(100dvh - var(--du-h) - var(--du-b)); margin-bottom:16px; scroll-snap-align:start; scroll-snap-stop:always; will-change:opacity; } .du-pag:has(> .du-libre){ height:auto; min-height:calc(100dvh - var(--du-h) - var(--du-b)); }
 .du-libre{ padding-bottom:8px; } 
 html.du-lento .du-arriba::before{ -webkit-backdrop-filter:none; backdrop-filter:none; background:linear-gradient(rgba(255,255,255,.98), rgba(250,250,250,.95) 62%, rgba(252,252,252,.8)); }
-html.du-lento :is(.vp-cn-p, .vp-cn-suc){ -webkit-backdrop-filter:none !important; backdrop-filter:none !important; background:rgba(243,243,240,.95) !important; } html.du-lento .vp-cn-suc.is-on{ background:#CDCEC8 !important; }
+html.du-lento :is(.vp-cn-p, .vp-cn-suc){ -webkit-backdrop-filter:none !important; backdrop-filter:none !important; background:rgba(253,253,253,.96) !important; } html.du-lento .vp-cn-suc.is-on{ background:#F1F1F1 !important; }
 html.du-lento .du-card{ box-shadow:none; }
 /* La tarjeta de una sección */
 .du-card{ display:flex; flex-direction:column; height:100%; box-sizing:border-box; padding:0 16px; border-radius:28px; background:linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,0) 40px) var(--cc); color:#fff; box-shadow:0 8px 28px -14px rgba(0,0,0,.35); }
@@ -380,8 +380,8 @@ html.du-app body[data-section="mas"] :is(.topbar, #vpCelNav){ display:none !impo
 .du-mz-sub{ display:none; } .du-mz li.ab .du-mz-sub{ display:block; } .du-mz .du-mz-sub button{ display:block; width:100%; min-height:48px; padding-left:36px; font-size:19.4px; font-weight:600; letter-spacing:0; }
 .du-mz button:active{ opacity:.55; }
 .du-mz-pie{ position:fixed; left:0; right:0; bottom:calc(env(safe-area-inset-bottom) + 18px); z-index:40; display:flex; justify-content:center; gap:9px; pointer-events:none; }
-.du-mz .du-mz-pie button{ display:flex; align-items:center; justify-content:center; gap:10px; width:58px; height:58px; border-radius:999px; pointer-events:auto; background:rgba(240,240,237,.8); -webkit-backdrop-filter:blur(18px) saturate(1.7); backdrop-filter:blur(18px) saturate(1.7); box-shadow:inset 0 0 0 1px rgba(255,255,255,.75), 0 2px 13px rgba(20,16,40,.13); font-size:17px; font-weight:600; }
-.du-mz-pie svg{ flex:none; width:24px; height:24px; } html.du-lento .du-mz .du-mz-pie button{ -webkit-backdrop-filter:none; backdrop-filter:none; background:#F1F1EF; }
+.du-mz .du-mz-pie button{ display:flex; align-items:center; justify-content:center; gap:10px; width:58px; height:58px; border-radius:999px; pointer-events:auto; background:rgba(253,253,253,.84); -webkit-backdrop-filter:blur(18px) saturate(1.7); backdrop-filter:blur(18px) saturate(1.7); box-shadow:inset 0 0 0 1px rgba(255,255,255,.75), 0 2px 14px rgba(0,0,0,.1); font-size:17px; font-weight:600; }
+.du-mz-pie svg{ flex:none; width:24px; height:24px; } html.du-lento .du-mz .du-mz-pie button{ -webkit-backdrop-filter:none; backdrop-filter:none; background:#FDFDFD; }
 html.du-app .prm-ink{ background:#5433EB !important; }
 
 /* ---------- Cuenta: Cerrar sesión, Datos y privacidad e Idioma (capturas de Shop, 26 dic 2026) ---------- */
