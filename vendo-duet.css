@@ -220,6 +220,8 @@ html.du-lento .du-card{ box-shadow:none; }
 
 /* Sucursales: cuadro que crece desde el pin (duSucursales) */
 .du-suc{ position:fixed; inset:0; z-index:95; background:rgba(0,0,0,.5); font-family:Figtree, system-ui, sans-serif; color:#0B0B0C; }
+html.du-hondo .du-suc{ position:absolute; bottom:auto; } html.du-hondo .du-suc > div{ position:fixed; }
+html.du-hondo .du-menu{ bottom:12px; }
 .du-suc > div{ position:absolute; left:16px; right:16px; max-width:440px; margin-left:auto; padding:8px; border-radius:26px; background:#fff; }
 .du-suc button{ display:flex; align-items:center; gap:14px; width:100%; min-height:54px; padding:0 14px; border:0; border-radius:18px; background:none; font:inherit; color:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
 .du-suc button > svg{ flex:none; box-sizing:border-box; width:44px; height:24px; padding:0 10px; } .du-suc button > b{ font-size:17px; font-weight:600; letter-spacing:-.01em; } .du-suc button:active{ background:rgba(20,16,40,.05); }
@@ -314,7 +316,7 @@ html.duet-cel .modal-sheet:has(.vp-pr) :is([class^="vp-pr-"], [class*=" vp-pr-"]
   .du-cta-pie{ display:flex; justify-content:center; flex-wrap:wrap; gap:0 22px; margin:18px 0 0; } .du-cta-pie a{ padding:12px 0; font-size:14.5px; color:var(--du-g); text-underline-offset:3px; }
 }
 /* La entrada y la salida de Cuenta (duEmpuja) */
-html.du-vt #vpCelNav{ view-transition-name:du-barra; }
+html.du-vt:not(.du-hondo) #vpCelNav{ view-transition-name:du-barra; }
 html.du-vt::view-transition{ pointer-events:none; }
 html.du-vt::view-transition-group(root){ background:#000; }
 html.du-vt::view-transition-group(du-barra){ animation:none; } html.du-vt::view-transition-old(du-barra){ display:none; } html.du-vt::view-transition-new(du-barra){ animation:none; }
@@ -322,6 +324,12 @@ html.du-vt::view-transition-image-pair(root){ isolation:auto; }
 html.du-vt:is(.du-entra, .du-sale)::view-transition-old(root), html.du-vt:is(.du-entra, .du-sale)::view-transition-new(root){ mix-blend-mode:normal; animation-duration:.5s; animation-timing-function:cubic-bezier(.32,.72,0,1); animation-fill-mode:both; }
 html.du-vt.du-entra::view-transition-old(root){ animation-name:duVtAtras; } html.du-vt.du-entra::view-transition-new(root){ animation-name:duVtEntra; }
 html.du-vt.du-sale::view-transition-old(root){ z-index:1; animation-name:duVtSale; } html.du-vt.du-sale::view-transition-new(root){ animation-name:duVtFrente; }
+.du-lamina{ position:absolute; top:0; left:0; right:0; z-index:30; overflow:hidden; pointer-events:none; display:grid; background:#FCFCFC; }
+.du-lamina > .app.du-lamina-h{ grid-area:1 / 1; zoom:1 !important; width:100% !important; max-width:none !important; margin:0 !important; min-height:0 !important; min-width:0; overflow:hidden !important; background:#FCFCFC !important; will-change:transform; }
+.du-lamina-h > #view.view{ width:100% !important; margin-left:0 !important; margin-right:0 !important; box-sizing:border-box; }
+.du-lamina-h > .topbar{ width:100% !important; box-sizing:border-box; }
+.du-lamina-h > .topbar.du-lam-b::before{ content:'' !important; position:absolute; z-index:-1; inset:0 0 -34px; background:linear-gradient(rgba(252,252,252,.86), rgba(252,252,252,.68) 55%, rgba(252,252,252,0)); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); -webkit-mask-image:linear-gradient(#000 52%, transparent); mask-image:linear-gradient(#000 52%, transparent); }
+html.du-lento .du-lamina-h > .topbar.du-lam-b::before{ -webkit-backdrop-filter:none; backdrop-filter:none; background:linear-gradient(rgba(252,252,252,.97), rgba(252,252,252,.9) 60%, rgba(252,252,252,0)); }
 @keyframes duVtEntra{ from{ transform:translateX(100%); } } @keyframes duVtSale{ to{ transform:translateX(100%); } }
 @keyframes duVtAtras{ to{ transform:translateX(-30%); opacity:.86; } } @keyframes duVtFrente{ from{ transform:translateX(-30%); opacity:.86; } }
 

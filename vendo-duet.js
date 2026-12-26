@@ -204,9 +204,44 @@ EXTRA_VIEWS.mas = renderMas;
 /* ---------- Cuenta: como la de Shop (video del usuario, 26 dic 2026) ----------
    Entra completa desde la derecha encima de donde estabas (que se recorre un poco y se oscurece) y al regresar se va a la derecha; la barra de abajo
    no se mueve. Lo hace el navegador con View Transitions (sin capas propias: no da el brinquito del zoom). Sin soporte o con "menos movimiento", de golpe. */
+/* iPhone: la foto que toma View Transitions no trae lo de detrás de la dirección y esa parte aparecía hasta el final.
+   Aquí se mueven dos copias normales de la página (la de antes y la nueva), que sí se pintan hasta abajo. */
+function duLamina(){
+  const app = document.querySelector('.app'), z = parseFloat(getComputedStyle(app).zoom) || 1, y = window.pageYOffset / z, l = document.createElement('div');
+  const barra = app.querySelector(':scope > .topbar'), v = document.getElementById('view'), cs = getComputedStyle(v), v2 = v.cloneNode(true);
+  l.className = 'app du-lamina-h'; l.style.setProperty('height', (innerHeight + 240) / z + 'px', 'important');
+  if(getComputedStyle(barra).display !== 'none'){
+    const b2 = barra.cloneNode(true), de = [barra, ...barra.querySelectorAll('*')], a = [b2, ...b2.querySelectorAll('*')];
+    /* lo que depende de la sección se deja escrito, porque al cambiar ya no aplica */
+    de.forEach((x, i) => { const c = getComputedStyle(x); ['display', 'position', 'left', 'transform', 'font-size', 'font-weight', 'letter-spacing', 'background', 'border-radius', 'overflow'].forEach(k => a[i].style.setProperty(k, c.getPropertyValue(k), 'important')); });
+    if(['account', 'datos', 'avisos'].includes(currentView)) b2.classList.add('du-lam-b');
+    b2.style.setProperty('position', 'relative', 'important'); b2.style.setProperty('top', y + 'px', 'important'); l.appendChild(b2);
+  }
+  ['padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'max-width'].forEach(k => v2.style.setProperty(k, cs.getPropertyValue(k), 'important'));
+  l.appendChild(v2); l.firstElementChild.style.setProperty('margin-top', -y + 'px', 'important');
+  const de = [...v.querySelectorAll('*')], a = [...v2.querySelectorAll('*')], sc = de.map((x, i) => [a[i], x.scrollTop, x.scrollLeft]).filter(x => x[1] || x[2]);
+  l._sube = () => sc.forEach(x => { x[0].scrollTop = x[1]; x[0].scrollLeft = x[2]; });
+  return l;
+}
+function duEmpujaIos(clase, cambia){
+  const h = document.documentElement, app = document.querySelector('.app'), caja = document.createElement('div'), entra = clase === 'du-entra', op = { duration:500, easing:'cubic-bezier(.32,.72,0,1)', fill:'both' };
+  let antes, nueva;
+  try{ antes = duLamina(); cambia(); nueva = duLamina(); }catch(e){ console.warn(e); if(!antes) cambia(); return; }
+  h.classList.add('du-vt', clase); caja.className = 'du-lamina'; caja.setAttribute('aria-hidden', 'true');
+  caja.append(...(entra ? [antes, nueva] : [nueva, antes])); app.insertBefore(caja, document.getElementById('vpCelNav')); antes._sube(); nueva._sube();
+  const fuera = { transform:'translateX(100%)' }, lado = { transform:'translateX(-30%)', opacity:.86 }, bien = { transform:'none', opacity:1 };
+  (entra ? antes : nueva).animate(entra ? [bien, lado] : [lado, bien], op);
+  const a = (entra ? nueva : antes).animate(entra ? [fuera, { transform:'none' }] : [{ transform:'none' }, fuera], op);
+  let ya = false; const fin = () => { if(ya) return; ya = true; caja.remove(); h.classList.remove('du-vt', clase); };
+  a.onfinish = fin; setTimeout(fin, 900);
+}
+/* La imagen de Cuenta se baja desde antes, para que salga junto con lo demás */
+if(matchMedia('(max-width:699px)').matches) window.addEventListener('load', () => setTimeout(() => { const i = window.__duCaja = new Image(); i.src = 'duet/comida/pedido-caja.webp'; if(i.decode) i.decode().catch(() => {}); }, 1200));
 function duEmpuja(clase, cambia){
   const h = document.documentElement;
-  if(!document.startViewTransition || duCalma() || h.classList.contains('du-vt') || !h.classList.contains('du-app')) return cambia();
+  if(duCalma() || h.classList.contains('du-vt') || !h.classList.contains('du-app')) return cambia();
+  if(h.classList.contains('du-hondo')) return duEmpujaIos(clase, cambia);
+  if(!document.startViewTransition) return cambia();
   h.classList.add('du-vt', clase);
   const fin = () => h.classList.remove('du-vt', clase);
   try{ const t = document.startViewTransition(cambia); t.ready.catch(() => {}); t.finished.then(fin, fin); }catch(e){ fin(); cambia(); }
@@ -240,7 +275,7 @@ function duCuentaHTML(){
     ${(q => dueno ? `<button type="button" class="du-cta-yo" onclick="duEmpuja('du-entra', () => goTo('datos'))" aria-label="Tus datos">${q}${icon('chevronRight')}</button>` : `<div class="du-cta-yo">${q}</div>`)(
       `<span class="du-cta-foto">${foto ? `<img src="${foto}" alt="">` : escapeHtml((quien || 'U')[0].toUpperCase())}</span><b>${escapeHtml(quien)}</b>`)}
     <h3>Historial de pedidos</h3>
-    <button type="button" class="du-cta-ped" onclick="goTo('history')"><img src="duet/comida/pedido-caja.webp" alt="" width="420" height="240"><span><b>${n ? 'Ver tus pedidos' : 'Aún no hay pedidos'}</b><small>${n ? 'Consulta tus pedidos y ventas de cualquier fecha' : 'Los pedidos que recibas en tu tienda digital aparecerán aquí'}</small></span></button>
+    <button type="button" class="du-cta-ped" onclick="goTo('history')"><img src="duet/comida/pedido-caja.webp" alt="" decoding="sync" width="420" height="240"><span><b>${n ? 'Ver tus pedidos' : 'Aún no hay pedidos'}</b><small>${n ? 'Consulta tus pedidos y ventas de cualquier fecha' : 'Los pedidos que recibas en tu tienda digital aparecerán aquí'}</small></span></button>
     <div class="du-cta-lista">${filas.map(f => `<button type="button" onclick="${f.ir}">${DU_CIC[f.k] || ''}<span>${f.n}</span>${icon('chevronRight')}</button>`).join('')}</div>
     <p class="du-cta-pie"><a data-hoja="t" href="legal.html?doc=t">Términos y condiciones</a><a data-hoja="p" href="legal.html?doc=p">Aviso de privacidad</a></p>
   </section>`;
@@ -418,6 +453,8 @@ function duSucursales(){
     <button type="button" role="menuitem" data-k="editar">${icon('edit')}<b>Editar sucursal</b></button>
     <button type="button" role="menuitem" data-k="nueva">${DU_PIC.mas}<b>Agregar sucursal</b></button>
     <div class="du-suc-l">${g.l.slice().reverse().map(x => `<button type="button" role="menuitemradio" aria-checked="${x.id === g.on}" data-id="${escapeHtml(x.id)}"><i style="background:${['#5433EB', '#C2571B', '#0B7A5B', '#B03A5B', '#1F5FA8'][g.l.indexOf(x) % 5]}">${escapeHtml(siglas(x.n))}</i><span><b>${escapeHtml(x.n)}</b><small>${escapeHtml(x.d || 'Sin dirección')}</small></span></button>`).join('')}</div></div>`;
+  /* iPhone: lo oscuro es parte de la página (no fijo), así también se ve detrás de la dirección */
+  if(document.documentElement.classList.contains('du-hondo')) m.style.height = Math.max(document.documentElement.scrollHeight, window.pageYOffset + innerHeight + 240) + 'px';
   document.body.appendChild(m);
   const c = m.firstElementChild, r = c.getBoundingClientRect(), calma = duCalma(), l = m.querySelector('.du-suc-l'), el = m.querySelector('[aria-checked="true"]');
   l.scrollTop = el.offsetTop - l.clientHeight + el.offsetHeight + 6;
