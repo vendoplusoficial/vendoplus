@@ -29,7 +29,7 @@ const duCalma = () => { try{ return prefersLessMotion(); }catch(e){ return false
 /* SOLO estas llevan el diseño de Duet (26 dic 2026, lo pidió el usuario): las de la barra y lo que se abre desde ellas
    (horario = renglón de Perfil; portada = Stripe / Tienda digital sin Premium). Las demás siguen con el diseño viejo y SIN
    acceso en celular hasta que el usuario diga cómo van. */
-const DU_VISTAS = ['inicio', 'mas', 'history', 'pedido', 'categorias', 'escaner', 'seccion', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'privacidad', 'idioma', 'clave', 'negocio', 'avisos', 'horario', 'sale', 'customers', 'promos'];
+const DU_VISTAS = ['inicio', 'mas', 'history', 'pedido', 'categorias', 'escaner', 'seccion', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'privacidad', 'idioma', 'clave', 'negocio', 'usuarios', 'usuario', 'facturacion', 'dominios', 'avisos', 'horario', 'sale', 'customers', 'promos'];
 
 /* ---------- Pantalla de Inicio ---------- */
 /* Lo guardado es de cada cuenta (clave mesa_…: se sube a su nube y se borra al salir): { s:[secciones], d:[diseños] } */
@@ -239,6 +239,9 @@ const DU_MIC = {
   descuentos:duL('<path d="M12 3l2.200 1.700 2.800-.3 1.100 2.600 2.600 1.100-.4 2.800L22 13l-1.700 2.200.4 2.800-2.600 1.100L17 21.700l-2.800-.4L12 23l-2.200-1.700-2.800.4-1.100-2.600L3.300 18l.4-2.800L2 13l1.700-2.200L3.300 8l2.600-1.100L7 4.300l2.800.4z" transform="translate(0 -1)"/><path d="m9 15 6-6"/><circle cx="9.300" cy="9.300" r=".9" fill="currentColor"/><circle cx="14.700" cy="14.700" r=".9" fill="currentColor"/>'),
   finanzas:duL('<path d="M3.500 9.500 12 4l8.500 5.500zM5.500 9.500v7.500M9.800 9.500v7.500M14.200 9.500v7.500M18.500 9.500v7.500M3.500 17h17M3 20.300h18"/>'),
   informes:duL('<rect x="3.500" y="3.500" width="17" height="17" rx="4"/><path d="M7 13.500h1.600l2-5 2.900 7.500 2-5.200H17"/>'),
+  usuarios:duL('<circle cx="9.200" cy="7.500" r="3.500"/><path d="M11.700 14.500C7.300 13.700 3.600 15.700 2.900 18.600c-.2.900.3 1.500 1.200 1.500h7.200M13.800 15.200h7v4.900h-7zM16 12.700v-.4a1.900 1.900 0 0 1 3.800 0v2.900"/>'),
+  facturacion:duL('<path d="M4.500 20.800V5.400A2.400 2.400 0 0 1 6.900 3h10.200a2.400 2.400 0 0 1 2.400 2.400v15.400l-3.700-2.300-3.800 2.300-3.800-2.300zM15 8.100h-3.900a1.850 1.850 0 0 0 0 3.700h1.800a1.850 1.850 0 0 1 0 3.700H9M12 6.700v1.400M12 15.500v1.300"/>'),
+  dominios:duL('<path d="M14.900 3.300H6.700a4.200 4.200 0 0 0-4.200 4.200v5M11.700 20.400H8.500a2.300 2.300 0 0 1-2.300-2.300V9.200a2.300 2.300 0 0 1 2.300-2.300h8.900a2.300 2.300 0 0 1 2.300 2.300v3M12.200 12.300l9.200 3.500-3.900 2-1.900 4z"/>'),
   negocio:duL('<path d="M4.300 9.200 5.700 4h12.600l1.400 5.200a2.500 2.500 0 0 1-5.100.4 2.600 2.600 0 0 1-5.200 0 2.500 2.500 0 0 1-5.100-.4zM5.500 12.500V20h13v-7.500M10 20v-4.200h4V20"/>')
 };
 const DU_BAJA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.500 6 6 6-6"/></svg>';
@@ -258,8 +261,8 @@ function renderMas(){
     ${fila('clientes', 'Clientes', "custFilter='todos'; goTo('customers')", [['Agregar cliente', "custFilter='todos'; goTo('customers'); openCustomerForm()"], ['Con deuda', "custFilter='deben'; goTo('customers')"]])}
     ${dueno ? fila('descuentos', 'Descuentos', "goTo('promos')") + fila('finanzas', 'Finanzas', 'stAbrir()') : ''}
     ${fila('informes', 'Informes y estadísticas', "goTo('stats')")}
-    ${dueno ? fila('negocio', 'Negocio', '', [['Tienda en línea', 'duTiendaLinea()'], ['Información de negocio', 'openBusinessForm()']]) : ''}</ul>
-    <div class="du-mz-pie"><button type="button" onclick="duCuenta()" aria-label="Cuenta y configuración">${icon('gear')}</button><button type="button" onclick="goTo(du.masDe || 'inicio')" aria-label="Cerrar">${icon('close')}</button></div></section>`;
+    ${dueno ? fila('negocio', 'Negocio', '', [['Tienda en línea', 'duTiendaLinea()'], ['Información de negocio', 'openBusinessForm()']]) + fila('usuarios', 'Usuarios', "duSub('usuarios')") + fila('facturacion', 'Facturación', "duSub('facturacion')") + fila('dominios', 'Dominios', "duSub('dominios')") : ''}</ul>
+    <div class="du-mz-pie"><button type="button" onclick="goTo(du.masDe || 'inicio')" aria-label="Cerrar">${icon('close')}</button></div></section>`;
 }
 /* Desplegar: lo de adentro aparece y los renglones de abajo se recorren (solo transform y opacity, para que vaya fluido) */
 function duMzAbre(k){
@@ -274,12 +277,12 @@ function duMzAbre(k){
   const fin = du.mzFin = () => { if(du.mzFin !== fin) return; du.mzFin = null; l.classList.toggle('ab', si); an.forEach(a => a.cancel()); };
   an[an.length - 1].onfinish = fin; setTimeout(fin, 420);
 }
-/* Al entrar a las 3 rayitas: la lista sube y aparece, y abajo la ruedita entra desde la izquierda y la X desde la derecha (lo pidió el usuario; nunca desde abajo: en iPhone nada fijo puede tocar la orilla) */
+/* Al entrar a las 3 rayitas: la lista sube y aparece, y abajo la X entra desde la derecha (lo pidió el usuario; la ruedita la quitó: a Cuenta se entra con la foto de Inicio; nunca desde abajo: en iPhone nada fijo puede tocar la orilla) */
 function duMzEntra(){
-  const l = document.querySelector('.du-mz ul'), pie = document.querySelectorAll('.du-mz-pie button'); if(!l || duCalma()) return;
+  const l = document.querySelector('.du-mz ul'), pie = document.querySelector('.du-mz-pie button'); if(!l || duCalma()) return;
   const op = { duration:380, easing:'cubic-bezier(.32,.72,0,1)', fill:'backwards' };
   l.animate([{ opacity:0, transform:'translateY(36px)' }, { opacity:1, transform:'none' }], op);
-  pie.forEach((b, i) => b.animate([{ opacity:0, transform:`translateX(${i ? '' : '-'}72px)` }, { opacity:1, transform:'none' }], op));      /* mismo tiempo y mismo desvanecido que la lista: todo junto */
+  pie.animate([{ opacity:0, transform:'translateX(72px)' }, { opacity:1, transform:'none' }], op);      /* mismo tiempo y mismo desvanecido que la lista: todo junto */
 }
 EXTRA_VIEWS.mas = renderMas;
 if(matchMedia('(max-width:699px)').matches) VP_TOPNAMES.promos = 'Descuentos';
@@ -346,6 +349,7 @@ function duCuenta(){ du.volver = ['mas', 'inicio'].includes(currentView) ? curre
     if(currentView === 'clave') duClaveCero();
     if(currentView === 'negocio') return duNegSale();
     if(currentView === 'sale'){ const a = du.dePed === 'mas' ? 'mas' : 'menu'; du.dePed = null; return duEmpuja('du-sale', () => goTo(a)); }
+    if(DU_MSUBS.includes(currentView)) return duEmpuja('du-sale', () => goTo(currentView === 'usuario' ? 'usuarios' : 'mas'));
     const a = DU_SUBS.includes(currentView) ? 'account' : currentView === 'avisos' ? du.deAvisos || 'inicio' : du.volver || 'inicio'; duEmpuja('du-sale', () => goTo(a));
   }; }
 const duR = (d, x) => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/>${x || ''}</svg>`;
@@ -382,7 +386,7 @@ function duCuentaHTML(){
 DU_CIC.datos = DU_CIC.seguridad;
 const duFilas = l => l.map(([k, n, ir]) => `<button type="button" onclick="${ir}">${DU_CIC[k] || ''}<span>${n}</span>${icon('chevronRight')}</button>`).join('');
 /* ---------- Lo de adentro de Cuenta (capturas de Shop, 26 dic 2026): pantallas sencillas, sin tarjetas, con la barra abajo y la misma entrada de lado ---------- */
-const DU_SUBS = ['datos', 'privacidad', 'idioma', 'clave', 'negocio'];
+const DU_MSUBS = ['usuarios', 'usuario', 'facturacion', 'dominios'], DU_SUBS = ['datos', 'privacidad', 'idioma', 'clave', 'negocio', ...DU_MSUBS];      /* DU_MSUBS: las de las 3 rayitas */
 Object.assign(VP_TOPNAMES, { privacidad:'Datos y privacidad', idioma:'Idioma', clave:'Contraseña', negocio:'Información de tu tienda' });
 const duSub = v => duEmpuja('du-entra', () => goTo(v));
 const duSbFila = (n, ir, ic) => `<button type="button" class="du-sb-f" onclick="${ir}"><span>${n}</span>${icon(ic || 'chevronRight')}</button>`;
@@ -833,30 +837,25 @@ function duVentaCobra(ya){
 }
 /* "Dominio" = el nombre que lleva su link (public_menus.id, único entre todas las tiendas). Nunca con "_": separa a las sucursales */
 const duDomLimpia = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+/, '').slice(0, 30);
+/* Se escribe en su hoja (duHojaDato). Con la tienda activa, cambiarlo deja sin funcionar el link anterior: se avisa ahí mismo */
 function duDominioAbre(){
-  const c = mdCfg(), b = (currentUser() || {}).business || {}, v = c.id || duDomLimpia(b.name).replace(/-+$/, '');
-  openModal(`<div class="sheet-header"><h2>Dominio de tu tienda</h2><button class="sheet-close" onclick="closeModal()" aria-label="Cerrar">${icon('close')}</button></div>
-    <div class="field"><label for="tiDom">Nombre de tu link</label><input id="tiDom" type="text" maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="nombre-de-tu-tienda" value="${escapeHtml(v)}" oninput="duDominioVe()"></div>
-    <p class="du-dom" id="tiDomVe"></p>
-    <button type="button" class="btn primary block" id="tiDomOk" onclick="duDominioGuarda()">Guardar</button>`, { dismissible:true, sheetClass:'vp-media' });
-  duDominioVe();
-}
-function duDominioVe(){
-  const e = document.getElementById('tiDom'), v = duDomLimpia(e.value); if(e.value !== v) e.value = v;
-  document.getElementById('tiDomVe').innerHTML = `${escapeHtml(mdLink({ id:'' }).replace(/^https?:\/\//, ''))}<b>${escapeHtml(v.replace(/-+$/, '') || 'nombre-de-tu-tienda')}</b>`;
-}
-async function duDominioGuarda(){
   if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return;
-  const v = duDomLimpia(document.getElementById('tiDom').value).replace(/-+$/, ''), ok = document.getElementById('tiDomOk');
-  if(v.length < 4) return toast('Escribe al menos 4 letras');
+  const c = mdCfg(), b = bizData(), base = escapeHtml(mdLink({ id:'' }).replace(/^https?:\/\//, '')), sin = v => v.replace(/-+$/, '');
+  const ve = v => `<span class="du-dom">${base}<b>${escapeHtml(sin(v) || 'nombre-de-tu-tienda')}</b></span>`;
+  const m = duHojaDato({ titulo:'Dominio de tu tienda', label:'Nombre de tu link', valor:c.id || sin(duDomLimpia(b.name)), atr:'id="tiDom" maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"',
+    nota:ve(c.id || duDomLimpia(b.name)) + (c.active && c.id ? '<br>Si lo cambias, el link que ya compartiste deja de funcionar.' : ''),
+    limpia:(i, m) => { const v = duDomLimpia(i.value); if(i.value !== v) i.value = v; m.querySelector('.du-dom').outerHTML = ve(v); },
+    guarda:(i, m) => { duDominioGuarda(sin(i.value), m); return false; } });
+  if(m){ m.estado0 = c.id || ''; m.toco(); }
+}
+async function duDominioGuarda(v, m){
+  const ok = m.querySelector('header .ok'); if(ok.disabled) return; if(v.length < 4) return toast('Escribe al menos 4 letras');
   if(v !== mdCfg().id){
-    ok.disabled = true; ok.textContent = 'Revisando…';
-    const r = await dmrFetch(v); if(!ok.isConnected) return;
-    ok.disabled = false; ok.textContent = 'Guardar';
+    ok.disabled = true; ok.textContent = 'Revisando…'; const r = await dmrFetch(v); if(!m.isConnected) return; ok.disabled = false; ok.textContent = 'Guardar';
     if(r.status === 'ok') return toast('Ese nombre ya lo usa otra tienda', { subtitle:'Prueba con otro' });
     if(r.status === 'error') return toast('No se pudo revisar', { subtitle:'Revisa tu internet e inténtalo otra vez' });
   }
-  const c = mdCfg(); c.id = v; mdSaveCfg(c); closeModal(); render(); toast('Dominio guardado');
+  const c = mdCfg(); c.id = v; mdSaveCfg(c); m.cierra(); render(); toast('Dominio guardado');
 }
 function duActivar(){
   const c = mdCfg();
@@ -2091,7 +2090,7 @@ function duNegFoto(e){
   duMenu(e, [{ n:'Cambiar foto', ic:icon('camera'), ir:pide }, { n:'Quitar foto', ic:icon('trash'), rojo:true, ir:() => duNegPon({ logo:null }) }]);
 }
 /* Foto = llena el círculo. Logo (orilla transparente o blanca) = se ve completo, sin cortarlo */
-function duNegFotoLee(f){
+function duNegFotoLee(f, listo){
   const a = f.files && f.files[0]; f.value = ''; if(!a) return; if(!a.type.startsWith('image/')) return toast('Selecciona un archivo de imagen');
   const u = URL.createObjectURL(a), im = new Image();
   im.onerror = () => { URL.revokeObjectURL(u); toast('No se pudo abrir esa foto'); };
@@ -2100,11 +2099,84 @@ function duNegFotoLee(f){
     x.drawImage(im, 0, 0, T, T); const claro = [[2, 2], [T - 3, 2], [2, T - 3], [T - 3, T - 3]].every(([p, q]) => { const d = x.getImageData(p, q, 1, 1).data; return d[3] < 20 || d[0] > 244 && d[1] > 244 && d[2] > 244; });
     const k = Math[claro ? 'min' : 'max'](T / im.width, T / im.height), w = im.width * k, h = im.height * k;
     x.clearRect(0, 0, T, T); x.drawImage(im, (T - w) / 2, (T - h) / 2, w, h); URL.revokeObjectURL(u);
-    duNegPon({ logo:claro ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .88) });
+    const d = claro ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .88); listo ? listo(d) : duNegPon({ logo:d });
   };
   im.src = u;
 }
 { const antes = openCategoryManager; window.openCategoryManager = openCategoryManager = function(){ return vpCasa() === 'inicio' ? duCats() : antes.apply(this, arguments); }; }
+/* ---------- Usuarios, Facturación y Dominios (3 rayitas, 27 dic 2026, lo pidió el usuario con capturas de Shopify) ----------
+   Usuarios regresó al celular: la lista, y cada quien en su página (foto, nombre, NIP, cargo y permisos), que se guarda sola. Agregar es de Premium, como en PC */
+Object.assign(VP_TOPNAMES, { usuario:'Usuario', facturacion:'Facturación', dominios:'Dominios' }); if(matchMedia('(max-width:699px)').matches) VP_TOPNAMES.usuarios = 'Usuarios';
+const duUsFoto = u => { const f = userPhoto(u); return f ? `<img src="${escapeHtml(f)}" alt="">` : icon('person'); };
+const duSwitch = (si, f) => `<span class="switch"><input type="checkbox"${si ? ' checked' : ''} onchange="${f}"><span class="track"></span></span>`;
+{ const antes = EXTRA_VIEWS.usuarios; EXTRA_VIEWS.usuarios = function(){
+  if(vpCasa() !== 'inicio') return antes.apply(this, arguments); if(!isOwner()) return duCuentaHTML();
+  const l = DB.getUsers(), yo = activeUser() || {};
+  return `<section class="du-cta du-us">${l.map(u => `<button type="button" class="du-us-f" onclick="duUsVe('${escapeHtml(u.id)}')"><span class="du-us-a">${duUsFoto(u)}</span><span class="t"><b>${escapeHtml(u.name)}</b><small>${roleOf(u.role).name}${u.id === yo.id ? ' · Tú' : ''}</small></span>${icon('chevronRight')}</button>`).join('')}
+    <button type="button" class="du-sb-b" onclick="duUsNuevo()">Agregar usuario</button>
+    ${l.length > 1 ? '<button type="button" class="du-us-c" onclick="switchUser()">Cambiar de usuario</button>' : `<p>Cada persona entra con su propio NIP y solo usa lo que le permitas.${usersLimitReached() ? ' Viene incluido en Premium.' : ''}</p>`}</section>`;
+}; }
+{ const antes = pickUser; window.pickUser = pickUser = function(){ antes.apply(this, arguments); const i = vpCasa() === 'inicio' && document.getElementById('userPinInput'); if(i) i.focus({ preventScroll:true }); }; }      /* el teclado sale desde el mismo toque */
+function duUsVe(id){ du.us = id; duSub('usuario'); }
+function duUsPon(x){
+  const l = DB.getUsers(), u = l.find(y => y.id === du.us); if(!u || !requireOwner('Solo el Dueño puede modificar usuarios')) return; Object.assign(u, x); DB.saveUsers(l);
+  if(u.role === 'dueno' && ('name' in x || 'photo' in x)) updateUser({ name:u.name, photo:u.photo || null }); paintChrome(); render();
+}
+EXTRA_VIEWS.usuario = () => {
+  const u = isOwner() && userById(du.us); if(!u) return isOwner() ? EXTRA_VIEWS.usuarios() : duCuentaHTML();
+  const jefe = u.role === 'dueno', p = Object.assign(defaultPerms(u.role), u.perms || {}), foto = userPhoto(u), ult = DB.getSales().filter(v => v.userId === u.id && !v.cancelled);
+  const caja = (ir, n, v) => `<button type="button" class="du-ng-b${v ? ' si' : ''}" onclick="${ir}"><span>${n}</span>${v ? `<b>${escapeHtml(v)}</b>` : ''}</button>`;
+  return `<section class="du-cta du-ng du-us-p"><div class="du-dt-foto"><button type="button" class="du-ng-foto" onclick="duUsFotoPide(event)" aria-label="${foto ? 'Cambiar' : 'Agregar'} foto">${duUsFoto(u)}</button><button type="button" class="du-dt-lapiz" onclick="duUsFotoPide(event)" aria-label="Editar foto">${icon('edit')}</button>
+      <input id="duUsF" type="file" accept="image/*" hidden onchange="duNegFotoLee(this, d => duUsPon({ photo:d }))"></div>
+    <h3>Datos</h3><div class="du-ng-c">${caja('duUsNombre()', 'Nombre', u.name)}${caja('duUsNip()', 'NIP de 4 dígitos', u.pin ? '••••' : '')}<p>Con su NIP entra a la app</p></div>
+    ${jefe ? '' : `<h3>Cargo</h3><div class="du-ng-c du-us-g" role="radiogroup" aria-label="Cargo">${ROLES.filter(x => x.id !== 'dueno').map(x => `<button type="button" role="radio" aria-checked="${u.role === x.id}" onclick="duUsCargo('${x.id}')"><span class="t"><b>${x.name}</b><small>${x.sub}</small></span><i></i></button>`).join('')}</div>
+    <h3>Permisos</h3><div class="du-ng-c du-us-g">${PERMS.filter(x => x.id !== 'manejarCaja').map(x => `<label><span class="t"><b>${x.label}</b><small>${x.sub}</small></span>${duSwitch(p[x.id], `duUsPermiso('${x.id}', this.checked)`)}</label>`).join('')}</div>`}
+    ${ult.length ? `<h3>Actividad</h3><div class="du-ng-c du-pe-t"><div class="du-pe-p"><div><i>Pedidos cobrados</i><span>${ult.length}</span></div></div><div class="du-pe-p"><div><i>Ha vendido</i><span>${formatMoney(ult.reduce((s, v) => s + (Number(v.total) || 0), 0))}</span></div></div></div>` : ''}
+    ${jefe ? '' : '<button type="button" class="du-us-x" onclick="duUsBorra()">Eliminar usuario</button>'}</section>`;
+};
+function duUsFotoPide(e){
+  const pide = () => document.getElementById('duUsF').click(); if(!userPhoto(userById(du.us))) return pide();
+  duMenu(e, [{ n:'Cambiar foto', ic:icon('camera'), ir:pide }, { n:'Quitar foto', ic:icon('trash'), rojo:true, ir:() => duUsPon({ photo:null }) }]);
+}
+function duUsNombre(){ duHojaDato({ titulo:'Nombre', label:'Nombre', valor:userById(du.us).name, atr:'maxlength="40" autocomplete="off" autocapitalize="words"', guarda(i){ const n = i.value.trim(); if(n.length < 2){ toast('Escribe el nombre'); return false; } duUsPon({ name:n }); } }); }
+const DU_NIP = 'inputmode="numeric" autocomplete="off" maxlength="4"', duNipLimpia = i => { const v = i.value.replace(/\D/g, '').slice(0, 4); if(v !== i.value) i.value = v; }, duNipMal = v => v.length !== 4 && (toast('El NIP debe tener 4 dígitos'), true);
+function duUsNip(){ duHojaDato({ titulo:'NIP', label:'NIP de 4 dígitos', valor:'', tipo:'tel', atr:DU_NIP, nota:userById(du.us).pin ? 'Escribe el nuevo. El anterior deja de servir.' : 'Con este número entra a la app.', limpia:duNipLimpia, guarda(i){ if(duNipMal(i.value)) return false; duUsPon({ pin:i.value }); toast('NIP guardado'); } }); }
+/* Al cambiar el cargo se ponen los permisos de ese cargo; después se mueven uno por uno */
+function duUsCargo(r){ if(userById(du.us).role !== r) duUsPon({ role:r, perms:defaultPerms(r) }); }
+function duUsPermiso(k, si){ const u = userById(du.us); duUsPon({ perms:Object.assign(defaultPerms(u.role), u.perms || {}, { [k]:si }) }); }
+function duUsBorra(){
+  const u = userById(du.us); if(!u || u.role === 'dueno') return;
+  duAlerta(`¿Eliminar a ${escapeHtml(u.name)}?`, 'Ya no podrá entrar a la app. Los pedidos que cobró se quedan en tu historial.', 'Eliminar', () => {
+    if(!requireOwner('Solo el Dueño puede eliminar usuarios')) return; const yo = activeUser(); DB.saveUsers(DB.getUsers().filter(x => x.id !== u.id)); if(yo) setActiveUser(yo.id); paintChrome(); duEmpuja('du-sale', () => goTo('usuarios')); toast('Usuario eliminado');
+  });
+}
+/* El dueño necesita su propio NIP desde que hay alguien más: si no tiene, se pide en la misma hoja. Al crearlo se entra a su página, donde van los permisos */
+function duUsNuevo(){
+  if(!requireOwner('Solo el Dueño puede agregar usuarios')) return; if(usersLimitReached()) return offerMoreUsers();
+  const falta = !(ownerUser() || {}).pin, tel = `type="tel" ${DU_NIP}`;
+  const m = duPedHoja('Agregar usuario', duPedCaja('Nombre', 'nom', '', 'type="text" maxlength="40" autocomplete="off" autocapitalize="words"') + duPedCaja('NIP de 4 dígitos para esta persona', 'nip', '', tel) + (falta ? duPedCaja('Tu NIP de Dueño', 'mio', '', tel) + '<p class="du-cn">Al haber más de una persona, cada quien entra con su NIP. Crea también el tuyo.</p>' : ''), I => {
+    const n = I('nom').value.trim(), nip = I('nip').value, mio = falta ? I('mio').value : ''; if(n.length < 2){ toast('Escribe el nombre'); return false; } if(duNipMal(nip)) return false;
+    if(falta && mio.length !== 4){ toast('Escribe tu NIP de Dueño', { subtitle:'Son 4 dígitos' }); return false; }
+    const l = DB.getUsers(), id = 'u' + Date.now(); if(falta) l.find(u => u.role === 'dueno').pin = mio;
+    l.push({ id, name:n, role:'empleado', pin:nip, phone:'', country:(currentUser() || {}).country || 'MX', perms:defaultPerms('empleado'), photo:null, createdAt:new Date().toISOString() }); DB.saveUsers(l);
+    const yo = activeUser(); if(yo) setActiveUser(yo.id); openUserSession(); if(!currentShift()) openShiftFor(activeUser());      /* el dueño sigue adentro, sin que le pida su NIP */
+    paintChrome(); render(); toast('Usuario agregado'); duUsVe(id);
+  }, 'nom');
+  if(m) m.pinta = () => ['nip', 'mio'].forEach(k => m.I(k) && duNipLimpia(m.I(k)));
+}
+EXTRA_VIEWS.facturacion = () => {
+  if(!isOwner()) return duCuentaHTML();
+  const P = window.VPPremium, si = !!P && P.activo(), s = (window.Cloud || Cloud).sub || {}, hasta = s.vp_play_pagado_hasta || s.paid_until, n = P ? P.ventasMes().n : 0, precio = P ? P.precioTxt() : '';
+  const fila = (a, b) => `<div class="du-pe-p"><div><i>${a}</i><span>${escapeHtml(b)}</span></div></div>`;
+  return `<section class="du-cta du-ng du-fa"><h3>Tu plan</h3><div class="du-ng-c du-pe-t"><div class="du-fa-p"><b>${si ? 'Premium' : 'Plan gratis'}</b><em class="du-sus-e">Activo</em></div>
+      ${si ? fila('Precio', precio + ' al mes') + (hasta ? fila('Pagado hasta', new Date(hasta).toLocaleDateString('es-MX', { day:'numeric', month:'long', year:'numeric' })) : '') + fila('Se paga con', s.vp_play_pagado_hasta ? 'Google Play' : 'Tarjeta') : fila('Precio', '$0') + fila('Ventas este mes', n + ' de 300')}</div>
+    ${si ? '' : `<h3>Premium</h3><div class="du-ng-c du-pe-t">${fila('Precio', precio + ' al mes')}${fila('Ventas', 'Sin límite')}${fila('Tienda digital', 'Incluida')}${fila('Usuarios', 'Incluidos')}</div><button type="button" class="du-sb-b" onclick="VPPremium.abrir()">Ver Premium</button>`}</section>`;
+};
+EXTRA_VIEWS.dominios = () => {
+  if(!isOwner()) return duCuentaHTML(); const c = mdCfg(), link = c.id ? mdLink(c).replace(/^https?:\/\//, '') : '';
+  return `<section class="du-cta du-ng du-fa"><h3>Dominio de tu tienda</h3><div class="du-ng-c"><button type="button" class="du-ng-b la${link ? ' si' : ''}" onclick="duDominioAbre()"><span>${link ? 'Tu link' : 'Escoge el nombre de tu link'}</span>${link ? `<b>${escapeHtml(link)}</b>` : ''}${icon('edit')}</button><p>${!link ? 'Es la dirección que le mandas a tus clientes' : c.active ? 'Tus clientes ya pueden abrirlo' : 'Va a funcionar cuando actives tu tienda digital'}</p></div>
+    ${link && c.active ? `<div class="du-ng-c du-us-g"><button type="button" onclick="mdCopyLink()"><span class="t"><b>Copiar link</b></span>${icon('copy')}</button><button type="button" onclick="mdShareLink()"><span class="t"><b>Compartir</b></span>${icon('share')}</button><button type="button" onclick="mdOpenLink()"><span class="t"><b>Abrir mi tienda</b></span>${icon('chevronRight')}</button></div>` : ''}</section>`;
+};
 /* Nueva categoría / Editar categoría: se abre encima, con el teclado listo; no se desliza. c = la que se edita; listo(id, nombre, nueva) */
 function duCatForm(c, listo){
   const m = duHoja(c ? 'Editar categoría' : 'Nueva categoría', `<div class="du-hj-l"><label class="du-cp"><span>Nombre de la categoría</span><div><input type="text" maxlength="40" autocomplete="off" enterkeyhint="done" value="${c ? escapeHtml(c.name) : ''}"></div></label></div>`, () => {

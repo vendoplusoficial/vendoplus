@@ -393,8 +393,7 @@
 
   /* Pantalla principal: comparación clásica de planes, Básico vs Premium,
      lado a lado. Cada fila: palomita (incluido) o tache (no incluido). */
-  /* Celular (Shop UI): sin usuarios ni empleados (26 dic 2026, lo pidió el usuario) */
-  function vaAqui(k) { return !(k === 'usuarios' && vpCasa() === 'inicio'); }
+  function vaAqui() { return true; }
   var PLAN_FILAS = [
     { k: 'ventas',   t: 'Ventas y cobros',               basico: 'Hasta 300 al mes', premium: 'Ilimitadas' },
     { k: 'tickets',  t: 'Tickets e impresora',           basico: true },
