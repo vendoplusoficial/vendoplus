@@ -1315,13 +1315,18 @@ function duSelInicia(el){
   (hoja && hoja.querySelector('.du-hj-v') || document.body).appendChild(b); duSel.barra = b; duSelPinta(true);
   if(!duCalma()) b.animate([{ opacity:0, transform:'translateY(26px)' }, { opacity:1, transform:'none' }], { duration:260, easing:'cubic-bezier(.32,.72,0,1)' });
 }
+/* La palomita crece escribiendo `scale` cuadro por cuadro: con el.animate Safari pasa a otra capa lo que va después (el nombre) y sus letras salían dobles */
+function duBrota(i, de){
+  if(duCalma()) return; let t0 = 0; i.style.scale = de;
+  const f = t => { if(!t0) t0 = t - 16; const k = Math.min(1, (t - t0) / 190); i.style.scale = k < 1 ? de + (1 - de) * (1 - (1 - k) * (1 - k)) : ''; if(k < 1 && i.isConnected) requestAnimationFrame(f); }; requestAnimationFrame(f);
+}
 function duSelPinta(entra){
   if(!duSel) return;
   if(duSel.hoja ? !duSel.hoja.isConnected || duSel.hoja.style.pointerEvents === 'none' : currentView !== 'products' || document.querySelector('#modal-layer .modal-sheet')) return duSelFin(true);
   const hay = new Set((duSel.cat ? DB.getCategories() : DB.getProducts()).map(x => x.id)); duSel.ids.forEach(x => { if(!hay.has(x)) duSel.ids.delete(x); }); if(!duSel.ids.size) return duSelFin();
   duSelEls().forEach(e => {
     let i = e.querySelector(':scope > .du-sl'); const si = duSel.ids.has(duSelId(e)), nuevo = !i; if(nuevo){ i = document.createElement('i'); i.className = 'du-sl'; i.innerHTML = DU_PIC.si; e.prepend(i); }
-    if(entra === true && !duCalma()) i.animate([{ opacity:0, transform:'scale(.5)' }, { opacity:1, transform:'none' }], { duration:200, easing:'ease-out' }); else if(!nuevo && si && !i.classList.contains('si') && !duCalma()) i.animate([{ transform:'scale(.7)' }, { transform:'none' }], { duration:180, easing:'ease-out' });
+    if(entra === true) duBrota(i, .5); else if(!nuevo && si && !i.classList.contains('si')) duBrota(i, .7);
     i.classList.toggle('si', si); e.classList.toggle('du-si', si);
   });
   (duSel.hoja || document.documentElement).classList.add('du-elige'); duSel.barra.querySelector('b').textContent = duSel.ids.size;
@@ -1339,13 +1344,13 @@ document.addEventListener('click', e => {
   else if(duSel.cat && !duSel.hoja && e.target.closest('.du-pr')){ e.preventDefault(); e.stopPropagation(); }
 }, true);
 {
-  const CUAL = '.du-pr[data-pid], .du-pr-pest button[data-c], .du-prs h3[data-c], .du-hj-o[data-cat]'; let t = 0, x0 = 0, y0 = 0, hecho = false, anim = null;
-  const suelta = () => { clearTimeout(t); t = 0; if(anim){ const a = anim, el = a.effect.target; anim = null; const de = getComputedStyle(el).transform; a.cancel(); if(de !== 'none') el.animate([{ transform:de }, { transform:'none' }], { duration:180, easing:'cubic-bezier(.32,.72,0,1)' }); } };
+  const CUAL = '.du-pr[data-pid], .du-pr-pest button[data-c], .du-prs h3[data-c], .du-hj-o[data-cat]'; let t = 0, x0 = 0, y0 = 0, hecho = false;
+  /* Aquí NO va ninguna animación: el iPhone movía una copia del renglón y dejaba las letras DOBLES (dos veces lo reportó el usuario). Lo que se siente al presionar lo hace PRESIONAR, sin mover letras */
+  const suelta = () => { clearTimeout(t); t = 0; };
   document.addEventListener('touchstart', e => {
     suelta(); hecho = false; const el = e.touches.length === 1 && e.target.closest && e.target.closest(CUAL); if(!el || e.target.closest('button.du-pr-pt') || !can('gestionarProductos')) return;
     const cat = el.dataset.cat || el.dataset.c; if(!el.dataset.pid && (!cat || cat === '-')) return;
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
-    if(!duCalma()) anim = el.animate([{ transform:'none' }, { transform:'none', offset:.3 }, { transform:'scale(.965)' }], { duration:430, easing:'ease-out', fill:'forwards' });      /* se hunde mientras se deja presionado */
     t = setTimeout(() => {
       suelta(); if(!el.isConnected || document.querySelector('.du-al')) return; hecho = true; document.dispatchEvent(new Event('du-suelta')); try{ navigator.vibrate && navigator.vibrate(12); }catch(_){}
       duSelInicia(el);
@@ -1736,7 +1741,7 @@ function duPfPrecio(){
   let u = x.uprice && VP_MEDIDAS[x.uprice.unit] ? x.uprice.unit : 'g';
   const impuesto = taxRateDe({ tax:x.tax }) > 0;
   const m = duHoja('Precio', `<div class="du-hj-l"><div class="du-hj-m">${tam ? tam.map((f, i) => caja(escapeHtml(f.querySelector('.pf-size-label').value || 'Tamaño'), 't' + i, f.querySelector('.pf-size-price').value)).join('')
-      : caja('Precio', 'precio', duPfE('pfPrice').value) + (costo ? caja('Costo por artículo', 'costo', duPfE('pfCost').value, 'Los clientes no verán esto') : '')}
+      : caja('Precio', 'precio', duPfE('pfPrice').value) + (costo ? caja('Costo por producto', 'costo', duPfE('pfCost').value, 'Los clientes no verán esto') : '')}
     <div class="du-cks">${marca('Cobrar impuesto sobre las ventas', 'iva', impuesto)}${tam ? '' : marca('Mostrar precio unitario', 'uni', !!x.uprice, '<em>--</em>')}</div>
     ${tam ? '' : `<div class="du-cu"><label class="du-cp"><span>Medida total del producto</span><div><input type="number" inputmode="decimal" min="0" step="any" data-k="medida" placeholder="0" value="${x.uprice ? escapeHtml(String(x.uprice.qty)) : ''}"></div></label><button type="button" aria-label="Unidad de medida"><b>${u}</b>${DU_SUBE}</button></div>`}</div></div>`, () => {
     const n = k => I(k).value === '' ? '' : Math.max(0, Number(I(k).value) || 0);
@@ -2334,32 +2339,34 @@ function duImprimir(id){
   const enLista = (el, pasos, queda) => {
     const T = pasos[pasos.length - 1][2], letras = !!el.textContent.trim(), a = el._an; el._an = el.animate(pasos.map(p => Object.assign({ opacity:p[1], offset:(p[2] || 0) / T, easing:'ease-out' }, letras ? {} : { scale:p[0] })), { duration:T, fill:queda ? 'forwards' : 'none' }); if(a) a.cancel();
   };
+  /* Lo que se deja presionado para elegir (productos y categorías) no se achica: se aclara y solo se hunde su foto. Así no hay letras que se muevan ni salgan dobles en iPhone */
+  const cual = el => el.matches('.du-pr-ir, .du-pr-pest button, .du-hj-o[data-cat]') ? el.querySelector('.du-pr-foto') : el, escala = el => { const h = cual(el); return h ? Number(getComputedStyle(h).scale) || 1 : 1; };
   const mueve = (el, pasos, o, queda) => {
     if(el.closest('.du-lista')) return enLista(el, pasos, queda);
     cancelAnimationFrame(vivos.get(el)); let t0 = 0; const [s0, o0] = pasos[0], n = pasos.length;
-    const pon = (s, op) => { el.style.scale = s; el.style.opacity = op; }; pon(s0, o0);
+    const h = cual(el), pon = (s, op) => { if(h) h.style.scale = s; el.style.opacity = op; }; pon(s0, o0);
     const cada = ahora => {
       if(!t0) t0 = ahora - 16; const d = ahora - t0; let i = 1; while(i < n - 1 && d > pasos[i][2]) i++;
       const a = pasos[i - 1], b = pasos[i], de = a[2] || 0, k = suave(Math.min(1, Math.max(0, (d - de) / (b[2] - de)))); pon(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k);
       if(d < pasos[n - 1][2] && el.isConnected) return vivos.set(el, requestAnimationFrame(cada));
-      vivos.delete(el); if(!queda){ el.style.scale = ''; el.style.opacity = o; }
+      vivos.delete(el); if(!queda){ if(h) h.style.scale = ''; el.style.opacity = o; }
     };
     vivos.set(el, requestAnimationFrame(cada));
   };
   const hunde = () => {
     clearTimeout(t); t = 0; if(!p || p.a) return; const el = p.el, sigue = vivos.has(el) || !!el._an && el._an.playState === 'running', e = getComputedStyle(el), calma = duCalma(); if(!sigue) el._o = el.style.opacity; p.a = true; p.op = Number(sigue ? el._op : e.opacity) || 1; el._op = p.op;
-    mueve(el, [[calma ? 1 : Number(e.scale) || 1, Number(e.opacity)], [calma ? 1 : p.s, p.op * .8, 110]], '', true);
+    mueve(el, [[calma ? 1 : escala(el), Number(e.opacity)], [calma ? 1 : p.s, p.op * .8, 110]], '', true);
   };
   const suelta = toco => {
     clearTimeout(t); t = 0; const x = p; p = null; if(!x) return; if(!x.a){ if(!toco) return; p = x; hunde(); p = null; }
-    const e = getComputedStyle(x.el), s = Number(e.scale) || 1, op = Number(e.opacity), o = x.op, d = 1 - x.s, fin = x.el._o || ''; if(!x.el.isConnected) return; if(toco) ultimo = { el:x.el, t:performance.now() };
+    const e = getComputedStyle(x.el), s = escala(x.el), op = Number(e.opacity), o = x.op, d = 1 - x.s, fin = x.el._o || ''; if(!x.el.isConnected) return; if(toco) ultimo = { el:x.el, t:performance.now() };
     if(duCalma() || !toco) return mueve(x.el, [[s, op], [1, o, 150]], fin);
     mueve(x.el, [[s, op], [x.s, o * .8, 60], [1 + d * .42, o, 215], [1 - d * .12, o, 327], [1, o, 430]], fin);
   };
   document.addEventListener('pointerdown', e => {
     suelta(false); if(e.button > 0 || !e.isPrimary || vpCasa() !== 'inicio' || !e.target.closest || document.body.classList.contains('dm-mode')) return;
     const el = e.target.closest(CUAL); if(!el || el.matches(NO) || e.target.closest('input, textarea, select, .du-ct-g')) return;
-    p = { el, s:hondo(el), x:e.clientX, y:e.clientY, a:null }; if(el.closest(QUIETO)) hunde(); else t = setTimeout(hunde, 45);
+    p = { el, s:hondo(cual(el) || el), x:e.clientX, y:e.clientY, a:null }; if(el.closest(QUIETO)) hunde(); else t = setTimeout(hunde, 45);
   }, { passive:true, capture:true });
   document.addEventListener('pointermove', e => { if(p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 10) suelta(false); }, { passive:true, capture:true });
   document.addEventListener('pointerup', () => suelta(true), { passive:true, capture:true });
