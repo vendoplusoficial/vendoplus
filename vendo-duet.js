@@ -704,8 +704,7 @@ function duSucursales(){
     const b = e.target.closest('button'); if(!b) return void (c.contains(e.target) || cierra());
     if(b.dataset.k === 'nueva') return cierra(() => duSucLista()); if(b.dataset.k === 'editar') return edita(true); if(b.matches('.du-ct-g')) return;
     if(b.dataset.listo) return edita(false); if(b.matches('.du-sus-x')) return duSucQuita(b.parentNode, () => edita(true, true)); if(b.closest('.du-ct')) return duSucNombre(b.closest('.du-ct').dataset.id, () => edita(true, true));
-    const otra = duSucVa(b.dataset.id), n = duSucs();
-    cierra(() => { if(otra) toast('Estás en ' + n.l.find(x => x.id === n.on).n); });
+    duSucEntra(b.dataset.id); cierra();
   });
 }
 /* Agregar sucursal (captura de Shopify "Agregar tienda", 27 dic): hoja con Listo, la lista y un +. El + la crea EN EL MOMENTO, sin pedir nada: la dirección se pone en
@@ -714,24 +713,31 @@ const duSiglas = n => { const p = String(n).trim().split(/\s+/); return (p[0][0]
 const duSucEti = '<em class="du-sus-e">Elegido</em>', duSucDir = s => s.d ? `<small>${escapeHtml(s.d)}</small>` : '';
 /* Cambia de sucursal; dice si de verdad cambió */
 function duSucVa(id){ const g = duSucs(); if(g.on === id || !g.l.some(x => x.id === id)) return false; g.on = id; if(id !== '1' && !duSucHay(id)) duSucCopia(id); duSucsPon(g); return true; }
+/* "Entrando a Sucursal 2" (lo pidió el usuario): pantalla blanca con las bolitas moradas, segundo y medio, cada vez que se cambia o se crea una */
+async function duSucEntra(id){
+  const h = document.documentElement; if(h.classList.contains('du-espera')) return false; const x = duSucs().l.find(y => y.id === id); if(!x || duSucs().on === id) return false;
+  const t = document.createElement('div'), c = document.getElementById('duCarga'), calma = duCalma(); t.className = 'du-entrando'; t.setAttribute('role', 'status'); t.innerHTML = `<span>Entrando a</span><b>${escapeHtml(x.n)}</b>`;
+  const aparece = [{ opacity:0 }, { opacity:1 }]; duEspera(true); document.body.appendChild(t); c.animate(aparece, { duration:160 });
+  t.animate(calma ? aparece : [{ opacity:0, transform:'translateY(12px)' }, { opacity:1, transform:'none' }], { duration:320, easing:'cubic-bezier(.32,.72,0,1)' });
+  const rato = duRato(); setTimeout(() => { duSucVa(id); if(['negocio', 'menu'].includes(currentView)) render(); }, 180);      /* el cambio se hace ya tapado */
+  await rato; const va = [{ opacity:1 }, { opacity:0 }], op = { duration:220, easing:'ease-out', fill:'forwards' }; t.animate(va, op); const a = c.animate(va, op);
+  await new Promise(ok => setTimeout(ok, 220)); duEspera(false); t.remove(); a.cancel(); return true;
+}
 /* Información enseña SOLO la dirección de la sucursal elegida (lo pidió el usuario): desde el paso pendiente se entra a la que le falta */
-function duSucFalta(){ const l = duSucFaltan(), on = duSucs().on; if(l.length && !l.some(x => x.id === on) && duSucVa(l[0].id)) toast('Estás en ' + l[0].n); openBusinessForm(); }
+async function duSucFalta(){ const l = duSucFaltan(), on = duSucs().on; if(l.length && !l.some(x => x.id === on)) await duSucEntra(l[0].id); openBusinessForm(); }
 function duSucFaltan(){ const l = duSucs().l; return l.filter(x => !x.d && (x.id !== '1' || l.length > 1)); }
 function duSucLista(){
   const m = duHoja('Agregar sucursal', '<div class="du-hj-l"><div class="du-hj-m"></div></div>', () => {}, true); if(!m) return; m.classList.add('du-sus');
   const x = m.querySelector('header .x'), l = m.querySelector('.du-hj-m'), b = document.createElement('button'); x.textContent = 'Listo'; x.removeAttribute('aria-label');
-  const pinta = nueva => {
-    const g = duSucs(); l.innerHTML = g.l.map(s => `<div class="du-ct" data-id="${escapeHtml(s.id)}"><button type="button" class="du-hj-o"><i class="du-sus-s">${escapeHtml(duSiglas(s.n))}</i><span><b>${escapeHtml(s.n)}</b>${duSucDir(s)}</span>${s.id === g.on ? duSucEti : ''}</button></div>`).join('');
-    const f = nueva && [...l.children].find(e => e.dataset.id === nueva); if(!f) return; f.scrollIntoView({ block:'nearest' }); if(!duCalma()) f.animate([{ opacity:0, transform:'translateY(14px)' }, { opacity:1, transform:'none' }], { duration:300, easing:'cubic-bezier(.32,.72,0,1)' });
-  };
-  l.addEventListener('click', e => { const f = e.target.closest('.du-ct'); if(f && duSucVa(f.dataset.id)) pinta(); });
-  b.type = 'button'; b.className = 'mas'; b.setAttribute('aria-label', 'Agregar sucursal'); b.innerHTML = DU_PIC.mas; m.querySelector('header').appendChild(b); let t = 0;
+  { const g = duSucs(); l.innerHTML = g.l.map(s => `<div class="du-ct" data-id="${escapeHtml(s.id)}"><button type="button" class="du-hj-o"><i class="du-sus-s">${escapeHtml(duSiglas(s.n))}</i><span><b>${escapeHtml(s.n)}</b>${duSucDir(s)}</span>${s.id === g.on ? duSucEti : ''}</button></div>`).join(''); }
+  const entra = id => { duSucEntra(id); setTimeout(() => m.cierra(), 180); };
+  l.addEventListener('click', e => { const f = e.target.closest('.du-ct'); if(f) f.dataset.id === duSucs().on ? m.cierra() : entra(f.dataset.id); });
+  b.type = 'button'; b.className = 'mas'; b.setAttribute('aria-label', 'Agregar sucursal'); b.innerHTML = DU_PIC.mas; m.querySelector('header').appendChild(b); 
   b.onclick = () => {
-    if(Date.now() - t < 700) return; t = Date.now(); const g = duSucs(), id = 's' + t.toString(36); let k = g.l.length + 1; while(g.l.some(y => y.n === 'Sucursal ' + k)) k++;
+    if(document.documentElement.classList.contains('du-espera')) return; const g = duSucs(), id = 's' + Date.now().toString(36); let k = g.l.length + 1; while(g.l.some(y => y.n === 'Sucursal ' + k)) k++;
     if(!duSucCopia(id)) return toast('No se pudo copiar el menú', { subtitle:'Tu celular se quedó sin espacio' });
-    g.on = id; g.l.push({ id, n:'Sucursal ' + k, d:'' }); duSucsPon(g); if(['negocio', 'menu'].includes(currentView)) render(); pinta(id); toast(`Sucursal ${k} agregada`);
+    g.l.push({ id, n:'Sucursal ' + k, d:'' }); duSucsPon(g); entra(id);      /* se crea y se entra a ella */
   };
-  pinta();
 }
 function duSucNombre(id, listo){
   const x = duSucs().l.find(y => y.id === id); if(!x) return;
