@@ -1082,7 +1082,7 @@ function duBorraCat(ids, listo){
   });
 }
 /* ---------- Dejar presionado = SELECCIONAR (captura de Shopify, lo pidió el usuario) ----------
-   Palomita azul en lo elegido, tocar otros los suma o los quita, y barra negra arriba de la de secciones: cuántos van (tocarlo cancela), Eliminar y "…" (Seleccionar todos).
+   Palomita azul en lo elegido, tocar otros los suma o los quita, y barra blanca arriba de la de secciones: cuántos van (tocarlo cancela), Eliminar y "…" (Seleccionar todos).
    duSel = { cat: true si son categorías, ids, hoja: la hoja donde va (Categoría / Categorías) o null si es en Productos }. Las palomitas se ponen después de cada dibujo (duSelPinta) */
 let duSel = null;
 const duSelId = el => el.dataset.pid || el.dataset.cat || el.dataset.c || '';
