@@ -310,6 +310,7 @@ function duLamina(){
   ['padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'max-width'].forEach(k => v2.style.setProperty(k, cs.getPropertyValue(k), 'important'));
   const fija = l.firstElementChild && getComputedStyle(barra).position === 'fixed'; if(fija) l.firstElementChild.style.setProperty('position', 'absolute', 'important');      /* fija: el hueco ya lo deja #view */
   l.appendChild(v2); if(fija){ l.firstElementChild.style.setProperty('top', '0px', 'important'); v2.style.setProperty('margin-top', -yv + 'px', 'important'); } else l.firstElementChild.style.setProperty('margin-top', -y + 'px', 'important');
+  l.querySelectorAll('[style*="scale"]').forEach(x => { x.style.scale = ''; x.style.opacity = ''; });      /* el botón que se acaba de tocar, sin hundir */
   const de = [...v.querySelectorAll('*')], a = [...v2.querySelectorAll('*')], sc = de.map((x, i) => [a[i], x.scrollTop, x.scrollLeft]).filter(x => x[1] || x[2]);
   l._sube = () => sc.forEach(x => { x[0].scrollTop = x[1]; x[0].scrollLeft = x[2]; });
   return l;
@@ -319,6 +320,7 @@ function duEmpujaIos(clase, cambia){
   let antes, nueva;
   try{ antes = duLamina(); cambia(); nueva = duLamina(); }catch(e){ console.warn(e); if(!antes) cambia(); return; }
   h.classList.add('du-vt', clase); caja.className = 'du-lamina'; caja.setAttribute('aria-hidden', 'true');
+  caja.style.top = window.pageYOffset + 'px';      /* al regresar a media lista: la copia va donde se está viendo, no hasta arriba de la página (salía partida) */
   caja.append(...(entra ? [antes, nueva] : [nueva, antes])); app.insertBefore(caja, document.getElementById('vpCelNav')); antes._sube(); nueva._sube();
   const fuera = { transform:'translateX(100%)' }, lado = { transform:'translateX(-30%)', opacity:.86 }, bien = { transform:'none', opacity:1 };
   (entra ? antes : nueva).animate(entra ? [bien, lado] : [lado, bien], op);
@@ -1270,7 +1272,7 @@ document.addEventListener('click', e => {
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
     if(!duCalma()) anim = el.animate([{ transform:'none' }, { transform:'none', offset:.3 }, { transform:'scale(.965)' }], { duration:430, easing:'ease-out', fill:'forwards' });      /* se hunde mientras se deja presionado */
     t = setTimeout(() => {
-      suelta(); if(!el.isConnected || document.querySelector('.du-al')) return; hecho = true; try{ navigator.vibrate && navigator.vibrate(12); }catch(_){}
+      suelta(); if(!el.isConnected || document.querySelector('.du-al')) return; hecho = true; document.dispatchEvent(new Event('du-suelta')); try{ navigator.vibrate && navigator.vibrate(12); }catch(_){}
       duSelInicia(el);
     }, 430);
   }, { passive:true });
@@ -2132,15 +2134,29 @@ function duImprimir(id){
   const LUEGO = '.du-mz button:not(.du-mz-v), .du-pr-ac [aria-label="Agregar producto"], #duAcc [aria-label="Crear pedido"], button.du-pr-ir, .du-pr-cero button, .du-cta:not(.du-ng) button, .du-hi-f';
   let p = null, ultimo = null, t = 0;
   const hondo = el => { const r = el.getBoundingClientRect(), l = Math.max(r.width, r.height); return 1 - Math.max(.024, Math.min(.14, 9.500 / Math.max(l, 1))); };
+  /* iPhone: con el.animate Safari mueve una copia aparte y deja la original pintada debajo (letras DOBLES al dejar presionado, video del usuario).
+     Por eso aquí, y solo aquí, se escribe `scale` cuadro por cuadro: es una pieza chica, menos de medio segundo y sin capa nueva. pasos = [[s, op, hasta ms], …] */
+  const vivos = new WeakMap(), suave = k => 1 - (1 - k) * (1 - k);
+  const mueve = (el, pasos, o, queda) => {
+    cancelAnimationFrame(vivos.get(el)); let t0 = 0; const [s0, o0] = pasos[0], n = pasos.length;
+    const pon = (s, op) => { el.style.scale = s; el.style.opacity = op; }; pon(s0, o0);
+    const cada = ahora => {
+      if(!t0) t0 = ahora - 16; const d = ahora - t0; let i = 1; while(i < n - 1 && d > pasos[i][2]) i++;
+      const a = pasos[i - 1], b = pasos[i], de = a[2] || 0, k = suave(Math.min(1, Math.max(0, (d - de) / (b[2] - de)))); pon(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k);
+      if(d < pasos[n - 1][2] && el.isConnected) return vivos.set(el, requestAnimationFrame(cada));
+      vivos.delete(el); if(!queda){ el.style.scale = ''; el.style.opacity = o; }
+    };
+    vivos.set(el, requestAnimationFrame(cada));
+  };
   const hunde = () => {
-    clearTimeout(t); t = 0; if(!p || p.a) return; const o = Number(p.op = getComputedStyle(p.el).opacity) || 1, calma = duCalma();
-    p.a = p.el.animate([{ scale:1, opacity:o }, { scale:calma ? 1 : p.s, opacity:o * .8 }], { duration:110, easing:'cubic-bezier(.2,.8,.3,1)', fill:'forwards' });
+    clearTimeout(t); t = 0; if(!p || p.a) return; const el = p.el, sigue = vivos.has(el), e = getComputedStyle(el), calma = duCalma(); if(!sigue) el._o = el.style.opacity; p.a = true; p.op = Number(sigue ? el._op : e.opacity) || 1; el._op = p.op;
+    mueve(el, [[calma ? 1 : Number(e.scale) || 1, Number(e.opacity)], [calma ? 1 : p.s, p.op * .8, 110]], '', true);
   };
   const suelta = toco => {
     clearTimeout(t); t = 0; const x = p; p = null; if(!x) return; if(!x.a){ if(!toco) return; p = x; hunde(); p = null; }
-    const e = getComputedStyle(x.el), s = Number(e.scale) || 1, op = Number(e.opacity), o = Number(x.op) || 1, d = 1 - x.s; x.a.cancel(); if(!x.el.isConnected) return; if(toco) ultimo = { el:x.el, t:performance.now() };
-    if(duCalma() || !toco) return void x.el.animate([{ scale:s, opacity:op }, { scale:1, opacity:o }], { duration:150, easing:'ease-out' });
-    x.el.animate([{ scale:s, opacity:op, easing:'ease-out' }, { scale:x.s, opacity:o * .8, offset:.14, easing:'cubic-bezier(.3,.1,.3,1)' }, { scale:1 + d * .42, opacity:o, offset:.5, easing:'ease-in-out' }, { scale:1 - d * .12, opacity:o, offset:.76, easing:'ease-in-out' }, { scale:1, opacity:o }], { duration:430 });
+    const e = getComputedStyle(x.el), s = Number(e.scale) || 1, op = Number(e.opacity), o = x.op, d = 1 - x.s, fin = x.el._o || ''; if(!x.el.isConnected) return; if(toco) ultimo = { el:x.el, t:performance.now() };
+    if(duCalma() || !toco) return mueve(x.el, [[s, op], [1, o, 150]], fin);
+    mueve(x.el, [[s, op], [x.s, o * .8, 60], [1 + d * .42, o, 215], [1 - d * .12, o, 327], [1, o, 430]], fin);
   };
   document.addEventListener('pointerdown', e => {
     suelta(false); if(e.button > 0 || !e.isPrimary || vpCasa() !== 'inicio' || !e.target.closest || document.body.classList.contains('dm-mode')) return;
@@ -2150,6 +2166,7 @@ function duImprimir(id){
   document.addEventListener('pointermove', e => { if(p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 10) suelta(false); }, { passive:true, capture:true });
   document.addEventListener('pointerup', () => suelta(true), { passive:true, capture:true });
   document.addEventListener('pointercancel', () => suelta(false), { passive:true, capture:true });
+  document.addEventListener('du-suelta', () => suelta(false));      /* ya se seleccionó dejando presionado: el renglón regresa sin esperar a que levante el dedo */
   let pasa = null;
   document.addEventListener('click', e => {
     const u = ultimo; if(!e.isTrusted || e.defaultPrevented || !u || duSel || duCalma() || performance.now() - u.t > 400 || !u.el.contains(e.target) || !u.el.matches(LUEGO)) return;
