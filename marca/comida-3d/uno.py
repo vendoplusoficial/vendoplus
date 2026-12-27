@@ -378,6 +378,16 @@ def disenar():
     for o in set(bpy.context.scene.objects) - ant: o.matrix_world = M @ o.matrix_world
     render(OUT + 'disenar.png', rot=(0, .04, -.34), elev=9, px=PX, muestras=MU)
 
+def guardado():
+    """celular con un menu de comida: un taco que sale de su portada y sus platillos con precio (seccion Guardado)"""
+    mo = mat('mo', '#17171A', rough=.24, coat=.8, coat_r=.06); pa = mat('pa', '#FFFFFF', rough=.35, coat=.5, coat_r=.05); g = mat('g', '#CFCBC6', rough=.5); ne = mat('ne', '#2A2A2E', rough=.5)
+    c = lambda n, h: mat(n, h, rough=.3, coat=.6, coat_r=.08); ve = c('ve', '#2FA866')
+    placa('cel', 1.72, 3.05, .22, .32, mo, bis=.07); placa('pan', 1.54, 2.87, .03, .24, pa, (0, -.112, 0), bis=.012); placa('isla', .44, .11, .02, .055, mo, (0, -.133, 1.28), bis=.008)
+    placa('ban', 1.34, .92, .09, .16, c('ro', '#F0523D'), (0, -.16, .64), bis=.03); mete(taco, .86, (0, -.62, .22), .15)
+    for k, m in enumerate((c('am', '#FFC93C'), c('na', '#FF9A3D'), ve)):
+        z = -.14 - k * .44; placa('f', .33, .33, .08, .10, m, (-.48, -.15, z), bis=.03); placa('l', .52, .085, .03, .042, ne, (.02, -.13, z + .07), bis=.012); placa('l2', .36, .07, .03, .035, g, (-.06, -.13, z - .08), bis=.012); placa('p', .26, .15, .05, .075, ve if k == 0 else g, (.54, -.14, z), bis=.02)
+    render(OUT + 'guardado.png', rot=(0, .05, .34), elev=9, px=PX, muestras=MU)
+
 def letrero():
     """puesto de comida con toldo y letrero"""
     pa = mat('pa', '#FFF4E3', rough=.55); cr = mat('cr', '#FFFFFF', rough=.4, coat=.4); na = mat('na', '#F4642F', rough=.35, coat=.5, coat_r=.1); ma = mat('ma', '#A8683A', rough=.5, coat=.3, bump=.05, bs=30); os_ = mat('os', '#4A2C18', rough=.5); vi = mat('vi', '#BFE3F2', rough=.08, coat=1, coat_r=.02); do = mat('do', '#FFC93C', rough=.2, metal=.6, coat=.5)
