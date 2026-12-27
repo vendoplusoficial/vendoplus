@@ -326,6 +326,20 @@ function duEmpujaIos(clase, cambia){
 }
 /* La imagen de Cuenta se baja desde antes, para que salga junto con lo demás */
 if(matchMedia('(max-width:699px)').matches) window.addEventListener('load', () => setTimeout(() => { const i = window.__duCaja = new Image(); i.src = 'duet/comida/pedido-caja.webp'; if(i.decode) i.decode().catch(() => {}); }, 1200));
+/* Si la página venía deslizándose con vuelo al cambiar de pantalla, ese vuelo SEGUÍA en la nueva y la bajaba sola (lo reportó el usuario).
+   Se corta (sin poder deslizarse dos cuadros) y se cuida un momento que se quede donde la dejó el código; en cuanto se vuelve a tocar, ya no se mete */
+let duFrenaQuita = null, duMovio = 0; window.addEventListener('scroll', () => { duMovio = Date.now(); }, { passive:true });
+function duFrena(){
+  if(vpCasa() !== 'inicio' || (Date.now() - duMovio > 250 && !duFrenaQuita)) return; if(duFrenaQuita) duFrenaQuita();      /* quieta: no hay nada que frenar */
+  const h = document.documentElement; let meta = null; h.style.setProperty('overflow-y', 'hidden', 'important');
+  const suelta = () => h.style.removeProperty('overflow-y'), cuida = () => { if(meta !== null && Math.abs(window.pageYOffset - meta) > 1) window.scrollTo(0, meta); };
+  const quita = duFrenaQuita = () => { if(duFrenaQuita !== quita) return; duFrenaQuita = null; clearTimeout(t); suelta(); window.removeEventListener('scroll', cuida); ['touchstart', 'wheel', 'keydown', 'focusin'].forEach(k => window.removeEventListener(k, quita, true)); };
+  const t = setTimeout(quita, 900);
+  Promise.resolve().then(() => { meta = window.pageYOffset; });      /* después de que el código la regresó a donde iba (Categorías, un pedido, un cliente) */
+  requestAnimationFrame(() => requestAnimationFrame(() => { if(duFrenaQuita === quita) suelta(); }));
+  window.addEventListener('scroll', cuida, { passive:true }); ['touchstart', 'wheel', 'keydown', 'focusin'].forEach(k => window.addEventListener(k, quita, { capture:true, passive:true }));
+}
+{ const antes = goTo; window.goTo = goTo = function(){ const v = currentView, r = antes.apply(this, arguments); if(currentView !== v) duFrena(); return r; }; }
 function duEmpuja(clase, cambia){
   const h = document.documentElement;
   if(duCalma() || h.classList.contains('du-vt') || !h.classList.contains('du-app')) return cambia();
@@ -1180,7 +1194,7 @@ function duProductosHTML(){
     <nav class="du-pr-pest" aria-label="Categorías">${[{ id:'', n:'Todos' }].concat(grupos).map(g => `<button type="button" data-c="${escapeHtml(g.id)}" aria-pressed="${duPr.cat === g.id}" onclick="duProdCat(this)">${escapeHtml(g.n)}</button>`).join('')}</nav></div>
     ${!l.length ? nada : duPr.cat ? grupos.filter(g => g.id === duPr.cat).map(g => de(g).map(fila).join('')).join('') : grupos.map(g => { const x = de(g); return x.length ? `<h3 data-c="${escapeHtml(g.id)}">${escapeHtml(g.n)}</h3>${x.map(fila).join('')}` : ''; }).join('')}</section>`;
 }
-function duProdSube(){ if(window.pageYOffset > 0) window.scrollTo(0, 0); }
+function duProdSube(){ if(window.pageYOffset > 0){ window.scrollTo(0, 0); duFrena(); } }
 function duProdCat(b){ duPr.cat = b.dataset.c; render(); duProdSube(); const n = b.parentNode; n.scrollTo({ left:b.offsetLeft - (n.clientWidth - b.offsetWidth) / 2, behavior:duCalma() ? 'instant' : 'smooth' }); }
 /* Menú chico que sale junto a lo que se tocó: filas = [{ n, ic, si, rojo, ir }] */
 function duMenu(e, filas, clase){
