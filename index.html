@@ -5898,7 +5898,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=78">
+<link rel="stylesheet" href="vendo-duet.css?v=79">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -10430,7 +10430,7 @@ function goTo(view){
   if(view === 'premium'){ if(window.VPPremium){ if(VPPremium.funciones) VPPremium.funciones(); else VPPremium.abrir(); } return; }  /* Funciones premium = pantalla "Todo lo que incluye Premium" */
   const antes = currentView;
   /* Historial SIEMPRE empieza en "Hoy" al entrar (lo pidió el usuario) */
-  if(view === 'history' && antes !== 'history'){ historyFilters.period = 'today'; historyFilters.from = ''; historyFilters.to = ''; }
+  if(view === 'history' && antes !== 'history'){ historyFilters.period = vpCasa() === 'inicio' ? 'all' : 'today'; historyFilters.from = ''; historyFilters.to = ''; if(vpCasa() === 'inicio') historyFilters.search = ''; }
   currentView = view;
   render.fresh = true;
   render();
@@ -10556,7 +10556,7 @@ const VP_TOPNAMES = { inicio:'Inicio', mas:'Más', sale:'Nueva venta', products:
   stripefin:'Stripe', apps:'Apps de delivery', account:'Ajustes', profile:'Perfil', promos:'Promociones', horario:'Horario del negocio', usuarios:'Empleados' };
 function vpTopName(){
   const el = document.querySelector('.vp-topname'); if(!el) return;
-  let t = (currentView === 'stats' || currentView === 'history') && vpCasa() === 'inicio' ? 'Estadísticas' : VP_TOPNAMES[currentView];
+  let t = currentView === 'stats' && vpCasa() === 'inicio' ? 'Estadísticas' : currentView === 'history' && vpCasa() === 'inicio' ? 'Historial de pedidos' : VP_TOPNAMES[currentView];
   if(currentView === 'products' && vpCasa() === 'inicio') t = 'Productos';
   if(currentView === 'sale' && vpCasa() === 'inicio') t = 'Crear pedido';
   if(currentView === 'account' && matchMedia('(max-width:699px)').matches) t = vpCasa() === 'inicio' ? 'Cuenta' : 'Perfil';
@@ -14811,7 +14811,7 @@ function renderSaleRow(sale){
 
 function renderHistoryShell(){
   const activeCount = ['period','status','service','payment'].filter(k => historyFilters[k] !== (k === 'period' ? 'week' : 'all')).length;
-  return `${window.duPestanas ? duPestanas() : ''}
+  return `
     <h1 class="page-title">Historial</h1>
     <p class="page-sub">${historyFilters.period === 'week' ? (can('verTodasVentas') ? 'Las ventas de esta semana' : 'Tus ventas de esta semana') : (can('verTodasVentas') ? 'Todas las ventas registradas' : 'Tus ventas registradas')}</p>
 
@@ -15286,7 +15286,7 @@ function renderStats(){
   }catch(e){ dormidos = []; }
 
   /* El "<" (solo celular) va hasta arriba, encima de la gráfica, como en las demás secciones */
-  return `${window.duPestanas ? duPestanas() : ''}<div id="statsCharts" class="vz-banner-wrap">${statsChartsHTML()}</div>` + head + `
+  return `<div id="statsCharts" class="vz-banner-wrap">${statsChartsHTML()}</div>` + head + `
     <div class="vz-ctrls">
       <button type="button" class="filters-trigger-btn period-btn" onclick="openSalesPeriod()"><span class="fti-icon">${icon('calendar')}</span><span>${reportState.period === 'custom' ? 'Otras fechas' : periodName(reportState.period)}</span><span class="pb-chev">${icon('chevronDown')}</span></button>
       <!--vz-origin-->
@@ -36352,7 +36352,7 @@ printTicket = function(venta){
     nav.querySelectorAll('.vp-cn').forEach(function(b){
       b.hidden = (b.dataset.view === 'sucursales' && !dueno) || (b.dataset.view === 'products' && !can('gestionarProductos'));
       if(b.hidden) return;
-      var vv = ['datos', 'privacidad', 'idioma', 'clave'].indexOf(v) >= 0 ? 'account' : v === 'negocio' ? (typeof du !== 'undefined' && du.deNeg === 'menu' ? 'menu' : 'mas') : v;      /* lo de adentro de Cuenta */
+      var vv = ['datos', 'privacidad', 'idioma', 'clave'].indexOf(v) >= 0 ? 'account' : v === 'history' && typeof du !== 'undefined' && du.deHist === 'account' ? 'account' : v === 'negocio' ? (typeof du !== 'undefined' && du.deNeg === 'menu' ? 'menu' : 'mas') : v;      /* lo de adentro de Cuenta */
       var si = b.dataset.view === (({ stats:'mas', history:'mas', stripefin:'mas', account:(typeof du !== 'undefined' && du.volver === 'mas') ? 'mas' : 'inicio', avisos:'inicio', horario:'mas', customers:'mas', promos:'mas', sale:'menu' })[vv] || vv);      /* las de las 3 rayitas */
       b.classList.toggle('is-on', si);
       if(si){ n = b.classList.contains('vp-cn-suc') ? -1 : k; b.setAttribute('aria-current', 'page'); } else b.removeAttribute('aria-current');
@@ -37756,7 +37756,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=83"></script>
+<script src="vendo-duet.js?v=84"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */

@@ -249,7 +249,7 @@ function renderMas(){
   };
   return `<section class="du-mz"><ul>
     ${fila('inicio', 'Inicio', "goTo('inicio')")}
-    ${fila('pedidos', 'Pedidos', "goTo('menu')", [['Crear pedido', 'duPedidoNuevo()'], ['Historial de pedidos', "goTo('history')"]])}
+    ${fila('pedidos', 'Pedidos', "goTo('menu')", [['Crear pedido', 'duPedidoNuevo()'], ['Historial de pedidos', 'duHistorial()']])}
     ${prod ? fila('productos', 'Productos', "goTo('products')", [['Agregar producto', "goTo('products'); openProductForm()"], ['Categorías', 'openCategoryManager()'], typeof vpIaAbrir === 'function' && ['Escanear con IA', 'vpIaAbrir()']]) : ''}
     ${fila('clientes', 'Clientes', "custFilter='todos'; goTo('customers')", [['Agregar cliente', "custFilter='todos'; goTo('customers'); openCustomerForm()"], ['Con deuda', "custFilter='deben'; goTo('customers')"]])}
     ${dueno ? fila('descuentos', 'Descuentos', "goTo('promos')") + fila('finanzas', 'Finanzas', 'stAbrir()') : ''}
@@ -331,7 +331,8 @@ function duCuenta(){ du.volver = ['mas', 'inicio'].includes(currentView) ? curre
 { const antes = window.vpRegresar;
   window.vpRegresar = function(){
     /* Atrás del celular (popstate): directo a Inicio y sin animación (Safari ya pone la suya) */
-    if(!['account', 'avisos', 'sale', ...DU_SUBS].includes(currentView) || vpCasa() !== 'inicio' || (window.event && window.event.type === 'popstate')) return antes.apply(this, arguments);
+    if(!['account', 'avisos', 'sale', 'history', ...DU_SUBS].includes(currentView) || vpCasa() !== 'inicio' || (window.event && window.event.type === 'popstate')) return antes.apply(this, arguments);
+    if(currentView === 'history') return duEmpuja('du-sale', () => goTo(du.deHist || 'mas'));
     if(currentView === 'clave') duClaveCero();
     if(currentView === 'negocio') return duNegSale();
     if(currentView === 'sale'){ const a = du.dePed === 'mas' ? 'mas' : 'menu'; du.dePed = null; return duEmpuja('du-sale', () => goTo(a)); }
@@ -362,7 +363,7 @@ function duCuentaHTML(){
     ${(q => dueno ? `<button type="button" class="du-cta-yo" onclick="duEmpuja('du-entra', () => goTo('datos'))" aria-label="Tus datos">${q}${icon('chevronRight')}</button>` : `<div class="du-cta-yo">${q}</div>`)(
       `<span class="du-cta-foto">${foto ? `<img src="${foto}" alt="">` : escapeHtml((quien || 'U')[0].toUpperCase())}</span><b>${escapeHtml(quien)}</b>`)}
     <h3>Historial de pedidos</h3>
-    <button type="button" class="du-cta-ped" onclick="goTo('history')"><img src="duet/comida/pedido-caja.webp" alt="" decoding="sync" width="420" height="240"><span><b>${n ? 'Ver historial de pedidos' : 'Aún no hay pedidos'}</b><small>${n ? 'Consulta tu historial de pedidos de cualquier fecha' : 'Los pedidos que recibas en tu tienda digital aparecerán aquí'}</small></span></button>
+    <button type="button" class="du-cta-ped" onclick="duHistorial()"><img src="duet/comida/pedido-caja.webp" alt="" decoding="sync" width="420" height="240"><span><b>${n ? 'Ver historial de pedidos' : 'Aún no hay pedidos'}</b><small>${n ? 'Consulta tu historial de pedidos de cualquier fecha' : 'Los pedidos que recibas en tu tienda digital aparecerán aquí'}</small></span></button>
     <div class="du-cta-lista">${duFilas(filas)}</div>
     <button type="button" class="du-cta-salir" onclick="${dueno ? 'confirmLogout()' : 'switchUser()'}">${DU_CIC.salir}${dueno ? 'Cerrar sesión' : 'Salir'}</button>
     <p class="du-cta-pie"><a data-hoja="t" href="legal.html?doc=t">Términos y condiciones</a><a data-hoja="p" href="legal.html?doc=p">Aviso de privacidad</a></p>
@@ -777,9 +778,42 @@ function duActivar(){
   if(mdCfg().active) goTo('inicio');
 }
 
-/* Historial vive dentro de Estadísticas (lo pidió el usuario): arriba, Resumen | Historial. Solo celular */
-const DU_PEST = { stats:'Resumen', history:'Historial' };
-window.duPestanas = () => vpCasa() !== 'inicio' ? '' : `<div class="du-cab du-pest"><div class="du-seg${currentView === 'history' ? ' dos' : ''}"><i aria-hidden="true"></i>${Object.entries(DU_PEST).map(([v, n]) => `<button type="button" aria-pressed="${v === currentView}" onclick="if(currentView !== '${v}') goTo('${v}')">${n}</button>`).join('')}</div></div>`;
+/* ---------- Historial de pedidos (captura de Shopify, sin pastillas, filtros, + ni "…"): "<" y el nombre en medio como Cuenta, buscador con las 2 flechitas (ordenar)
+   y los pedidos por día. Ya no vive en Estadísticas. Se buscan todas las fechas; también se puede escribir la fecha ("24 dic") ---------- */
+const DU_ORD = { nuevo:'Más recientes', viejo:'Más antiguos', mayor:'Mayor total', menor:'Menor total' };
+const DU_FLE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 19.500V5M3.700 9.200 8 4.900l4.300 4.300M16 4.500V19M11.700 14.800l4.300 4.300 4.300-4.300"/></svg>';
+function duHistorial(){ du.deHist = currentView === 'account' ? 'account' : 'mas'; duEmpuja('du-entra', () => goTo('history')); }
+function duHistOrden(e){ duMenu(e, Object.keys(DU_ORD).map(k => ({ n:DU_ORD[k], si:du.ord === k, ir:() => { du.ord = k; renderHistoryList(); window.scrollTo(0, 0); } }))); }
+const duDia = f => { const d = new Date(f), h = new Date(), n = Math.round((new Date(h.getFullYear(), h.getMonth(), h.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return n === 0 ? 'Hoy' : n === 1 ? 'Ayer' : `${d.getDate()} de ${d.toLocaleDateString('es-MX', { month:'long' })}${d.getFullYear() === h.getFullYear() ? '' : ' de ' + d.getFullYear()}`; };
+function duHistFila(x){
+  const a = x.__abono, f = new Date(x.date), dinero = ['mayor', 'menor'].includes(du.ord), dia = duDia(x.date); let t = '';
+  if(!dinero && dia !== du.hDia){ du.hDia = dia; t = `<h3>${dia}</h3>`; }
+  const ret = !a && saleIsReturn(x), it = a ? [] : (x.items || []).filter(i => i.name !== 'Envío a domicilio'), n = it.reduce((q, i) => q + (i.unit === 'kg' ? 1 : Math.abs(+i.qty || 0)), 0), foto = it.map(i => du.hFotos.get(i.productId)).find(Boolean);
+  const eti = (a || x).cancelled ? 'Cancelado' : ret ? 'Devolución' : !a && (x.paymentMethod === 'credito' || x.credit > 0) ? 'Fiado' : '';
+  const datos = [dinero ? dia.replace(/ de (.{3})\w*/, ' $1').replace(' de ', ' ') : f.toLocaleTimeString('es-MX', { hour:'numeric', minute:'2-digit' }), a ? a.customerName : `${fmtQty(n)} ${n === 1 ? 'artículo' : 'artículos'}`, a ? paymentOf(a.method).name : !x.simple || x.origin === 'menu' ? serviceOf(x.serviceType).name : ''].filter(Boolean);
+  return `${t}<button type="button" class="du-hi-f${(a || x).cancelled ? ' no' : ''}" onclick="${a ? `openPaymentDetail('${a.id}', false, true)` : `openSaleDetail('${x.id}')`}"><span class="du-pr-foto">${foto ? `<img src="${vpThumb(foto)}" alt="" ${vpImgA(vpThumb(foto))}>` : icon(a ? 'card' : 'plate')}</span>
+    <span class="du-hi-t"><span><b>${a ? 'Abono' : ret && x.folio ? escapeHtml(x.folio) : orderNumberLabel(x.number)}</b><b>${formatMoney(a ? a.amount : x.total)}</b></span>${eti ? `<em>${eti}</em>` : ''}<small>${datos.map(d => `<i>${escapeHtml(d)}</i>`).join('')}</small></span></button>`;
+}
+{ const cel = () => vpCasa() === 'inicio' && currentView === 'history';
+  const s0 = window.renderHistoryShell, l0 = window.renderHistoryList, f0 = window.renderSaleRow;
+  window.renderSaleRow = renderSaleRow = function(x){ return cel() ? duHistFila(x) : f0.apply(this, arguments); };
+  window.renderHistoryShell = renderHistoryShell = function(){
+    if(!cel()) return s0.apply(this, arguments);
+    return `<section class="du-prs du-hi"><div class="du-pr-fijo"><div class="du-pr-busca"><span>${DU_IC.lupa}</span><input type="search" id="historySearch" placeholder="Buscar" aria-label="Buscar pedidos" autocomplete="off" enterkeyhint="search" value="${escapeHtml(historyFilters.search)}" oninput="onHistorySearch(this.value); duProdSube()"><button type="button" class="du-hi-o" onclick="duHistOrden(event)" aria-label="Ordenar">${DU_FLE}</button></div></div>
+      <div id="historyList"></div><div class="du-hi-b" aria-hidden="true"></div></section>`;
+  };
+  window.renderHistoryList = renderHistoryList = function(){
+    if(!cel()) return l0.apply(this, arguments);
+    const c = document.getElementById('historyList'); if(!c) return;
+    const q = historyFilters.search.trim(), w = saleNorm(q).split(/\s+/), enFecha = x => { const d = new Date(x.date), t = saleNorm(`${duDia(x.date)} ${d.getDate()} ${d.toLocaleDateString('es-MX', { month:'long', year:'numeric' })}`); return w.every(p => t.split(/\s+/).some(y => /^\d+$/.test(p) ? y === p : y.startsWith(p))); };
+    const todos = visibleSales().concat(histAbonos()), l = todos.filter(x => (x.__abono ? histAbonoMatch(x) : matchesHistoryFilters(x)) || (q && enFecha(x)));
+    const v = x => x.__abono ? +x.__abono.amount || 0 : +x.total || 0, k = du.ord, t = x => +new Date(x.date); l.sort(k === 'viejo' ? (a, b) => t(a) - t(b) : k === 'mayor' ? (a, b) => v(b) - v(a) || t(b) - t(a) : k === 'menor' ? (a, b) => v(a) - v(b) || t(b) - t(a) : (a, b) => t(b) - t(a));
+    du.hDia = ''; du.hFotos = new Map(DB.getProducts().filter(p => p.image).map(p => [p.id, p.image]));
+    c.innerHTML = l.length ? histFirstPage(l) : `<div class="empty-state"><div class="empty-title">${q ? 'Sin resultados' : 'Aún no hay pedidos'}</div><div class="empty-text">${q ? `No hay pedidos que coincidan con “${escapeHtml(q)}”.` : 'Los pedidos que cobres aparecerán aquí.'}</div></div>`;
+    histWatchMore();
+  };
+}
+du.ord = 'nuevo';
 
 /* ---------- Entradas ---------- TODO con transform / opacity en animaciones del navegador */
 function duEsVista(){ return vpCasa() === 'inicio' && DU_VISTAS.includes(currentView); }
@@ -791,7 +825,6 @@ function duAnima(el, cuadros, ms, delay, ease){
 }
 /* Las secciones y subsecciones cambian DE GOLPE, sin animación (29 dic, lo pidió el usuario; antes todo entraba de lado).
    Solo las ventas del Historial entran de izquierda a derecha al elegir otras fechas. */
-const duDeLado = (els, ms) => { for(const n of els) if(n.offsetHeight && n.getBoundingClientRect().top < innerHeight * 1.5) duAnima(n, [{ opacity:0, transform:'translateX(-38vw)' }, { opacity:1, offset:.6 }, { opacity:1, transform:'none' }], ms); };
 /* La orilla de abajo (donde va la dirección de Safari). Safari solo se entera del color nuevo si la pieza es NUEVA */
 function duPiso(){
   const v = document.getElementById('duAbajo'); if(v) v.remove();
@@ -878,7 +911,7 @@ function duUsar(id){
 
 /* ---------- La lupa: abre las secciones ---------- */
 function duSecLista(){
-  return [['menu', 'Tienda digital'], ['products', 'Productos'], ['sucursales', 'Sucursales'], ['stripefin', 'Stripe'], ['stats', 'Estadísticas'], ['history', 'Historial'], ['account', 'Perfil']]
+  return [['menu', 'Tienda digital'], ['products', 'Productos'], ['sucursales', 'Sucursales'], ['stripefin', 'Stripe'], ['stats', 'Estadísticas'], ['history', 'Historial de pedidos'], ['account', 'Perfil']]
     .filter(x => (!['stripefin', 'sucursales'].includes(x[0]) || isOwner()) && (x[0] !== 'products' || can('gestionarProductos'))).map(([v, n]) => ({ v, n }));
 }
 function duBuscar(){
@@ -1183,7 +1216,7 @@ function duBarra(){
 
 /* ---------- Después de dibujar: colores de arriba y de abajo ---------- */
 (function(){
-  const r0 = window.render; let vista = null, fondo = '', fechas = '', negro = '';
+  const r0 = window.render; let vista = null, fondo = '', negro = '';
   window.render = render = function(){
     if(currentView === 'inicio' && vista === 'inicio' && du.mueve && document.querySelector('.du')){ du.debe = true; return; }
     if(['inicio', 'menu', 'products'].includes(currentView)) du.masDe = currentView;      /* a dónde regresa la X de las 3 rayitas */
@@ -1214,10 +1247,6 @@ function duBarra(){
       if(app && currentView === 'mas' && vista !== 'mas') duMzEntra();
       if(app) duBarra();
       if(app && currentView === 'stripefin') duStripe();
-      /* Historial: al elegir otras fechas, todas las ventas entran JUNTAS de izquierda a derecha, rápido y sin esperar */
-      const f1 = historyFilters.period + historyFilters.from + historyFilters.to;
-      if(app && vista === 'history' && currentView === 'history' && f1 !== fechas && !duCalma()){ duDeLado(document.querySelectorAll('.period-bar, #historyList'), 300); }
-      fechas = f1;
       vista = currentView;
     }catch(e){ console.error('[inicio]', e); }
     return x;
@@ -2039,7 +2068,7 @@ function duImprimir(id){
 {
   const CUAL = 'button, a[href], summary, [role="button"], label.du-ck, .acc-row, .sale-row, .prod-row, .mdi-card', NO = '.du-co-b, .cjx-hold, .du-ct-g, .vpk-k, .leaflet-container, [disabled], [aria-disabled="true"], #dmRoot *';
   const QUIETO = '.topbar, #vpCelNav, .du-menu, .du-suc, .du-al, .du-slb, header, .du-mz-pie, .du-hj-t, .du-co-l';      /* aquí nunca se desliza: responde al instante */
-  const LUEGO = '.du-mz button:not(.du-mz-v), .du-pr-ac [aria-label="Agregar producto"], #duAcc [aria-label="Crear pedido"], button.du-pr-ir, .du-pr-cero button, .du-cta:not(.du-ng) button';
+  const LUEGO = '.du-mz button:not(.du-mz-v), .du-pr-ac [aria-label="Agregar producto"], #duAcc [aria-label="Crear pedido"], button.du-pr-ir, .du-pr-cero button, .du-cta:not(.du-ng) button, .du-hi-f';
   let p = null, ultimo = null, t = 0;
   const hondo = el => { const r = el.getBoundingClientRect(), l = Math.max(r.width, r.height); return 1 - Math.max(.024, Math.min(.14, 9.500 / Math.max(l, 1))); };
   const hunde = () => {
