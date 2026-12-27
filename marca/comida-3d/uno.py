@@ -379,14 +379,36 @@ def disenar():
     render(OUT + 'disenar.png', rot=(0, .04, -.34), elev=9, px=PX, muestras=MU)
 
 def guardado():
-    """celular con un menu de comida: un taco que sale de su portada y sus platillos con precio (seccion Guardado)"""
-    mo = mat('mo', '#17171A', rough=.24, coat=.8, coat_r=.06); pa = mat('pa', '#FFFFFF', rough=.35, coat=.5, coat_r=.05); g = mat('g', '#CFCBC6', rough=.5); ne = mat('ne', '#2A2A2E', rough=.5)
-    c = lambda n, h: mat(n, h, rough=.3, coat=.6, coat_r=.08); ve = c('ve', '#2FA866')
-    placa('cel', 1.72, 3.05, .22, .32, mo, bis=.07); placa('pan', 1.54, 2.87, .03, .24, pa, (0, -.112, 0), bis=.012); placa('isla', .44, .11, .02, .055, mo, (0, -.133, 1.28), bis=.008)
-    placa('ban', 1.34, .92, .09, .16, c('ro', '#F0523D'), (0, -.16, .64), bis=.03); mete(taco, .86, (0, -.62, .22), .15)
-    for k, m in enumerate((c('am', '#FFC93C'), c('na', '#FF9A3D'), ve)):
-        z = -.14 - k * .44; placa('f', .33, .33, .08, .10, m, (-.48, -.15, z), bis=.03); placa('l', .52, .085, .03, .042, ne, (.02, -.13, z + .07), bis=.012); placa('l2', .36, .07, .03, .035, g, (-.06, -.13, z - .08), bis=.012); placa('p', .26, .15, .05, .075, ve if k == 0 else g, (.54, -.14, z), bis=.02)
-    render(OUT + 'guardado.png', rot=(0, .05, .34), elev=9, px=PX, muestras=MU)
+    """tres menus en abanico, el de enfrente con su hamburguesa (seccion Guardado)"""
+    c = lambda n, h: mat(n, h, rough=.32, coat=.5, coat_r=.1); pa = c('pa', '#FFFFFF'); g = mat('g', '#CFCBC6', rough=.5); ne = mat('ne', '#2A2A2E', rough=.5); ro, am, ve = c('ro', '#F0523D'), c('am', '#FFC93C'), c('ve', '#2FA866')
+    def menu(fondo, giro, pos, dentro):
+        ant = set(bpy.context.scene.objects); placa('hoja', 1.50, 2.36, .10, .20, fondo, bis=.035); dentro(); bpy.context.view_layer.update()
+        M = Matrix.Translation(pos) @ Matrix.Translation((0, 0, -1.3)) @ Matrix.Rotation(giro, 4, 'Y') @ Matrix.Translation((0, 0, 1.3))
+        for o in set(bpy.context.scene.objects) - ant: o.matrix_world = M @ o.matrix_world
+    def renglones(m, x=0):
+        for k in range(3):
+            z = .72 - k * .62; placa('f', .40, .40, .06, .12, m, (-.42 + x, -.07, z), bis=.025); placa('l', .52, .09, .03, .045, pa, (.22 + x, -.06, z + .08), bis=.012); placa('l2', .34, .07, .03, .035, pa, (.13 + x, -.06, z - .09), bis=.012)
+    menu(ve, -.30, (-.30, .34, .0), lambda: renglones(am)); menu(am, .30, (.30, .17, .0), lambda: renglones(ro))
+    def frente():
+        placa('ban', 1.26, 1.04, .06, .15, ro, (0, -.06, .50), bis=.025); mete(hamburguesa, .92, (0, -.50, .02), .2)
+        placa('t', .66, .12, .03, .06, ne, (-.26, -.06, -.26), bis=.012); placa('p', .30, .17, .05, .085, ve, (.46, -.06, -.26), bis=.02)
+        for k, w in enumerate((.98, .76)): placa('l', w, .075, .03, .037, g, (-.61 + w / 2 + .02, -.06, -.52 - k * .19), bis=.012)
+        placa('b', 1.18, .20, .05, .10, ne, (0, -.06, -.95), bis=.02)
+    menu(pa, 0, (0, 0, 0), frente)
+    render(OUT + 'guardado.png', rot=(0, 0, -.20), elev=9, px=PX, muestras=MU)
+
+def leer():
+    """un menu de papel que se esta escaneando: esquinas de la camara y la rayita que lo recorre (Escanear con IA)"""
+    c = lambda n, h: mat(n, h, rough=.3, coat=.6, coat_r=.08); pap = mat('pap', '#FFFDF8', rough=.55); ne = mat('ne', '#2A2A2E', rough=.5); g = mat('g', '#CFCBC6', rough=.5); mo = mat('mo', '#17171A', rough=.24, coat=.8, coat_r=.06); ra = mat('ra', '#FF5A36', rough=.2, coat=.8, coat_r=.05)
+    placa('hoja', 1.72, 2.36, .07, .12, pap, bis=.02); placa('tit', .84, .14, .03, .07, ne, (0, -.05, .92), bis=.012); placa('sub', .48, .07, .03, .035, g, (0, -.05, .74), bis=.012)
+    for k, m in enumerate((c('na', '#FF9A3D'), c('ve', '#2FA866'), c('am', '#FFC93C'))):
+        z = .36 - k * .58; placa('f', .40, .40, .07, .12, m, (-.54, -.06, z), bis=.03); placa('l', .60, .09, .03, .045, ne, (.06, -.05, z + .09), bis=.012); placa('l2', .42, .07, .03, .035, g, (-.03, -.05, z - .08), bis=.012); placa('p', .22, .10, .03, .05, g, (.62, -.05, z + .09), bis=.012)
+    X, Z, L = 1.12, 1.45, .46
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            tubo('m', [(sx * X, -.16, sz * (Z - L)), (sx * X, -.16, sz * (Z - .20)), (sx * (X - .06), -.16, sz * (Z - .06)), (sx * (X - .20), -.16, sz * Z), (sx * (X - L), -.16, sz * Z)], romo(.062, .10), mo, nu=24, nv=80)
+    tubo('ray', [(-1.26, -.26, .06), (0, -.26, .06), (1.26, -.26, .06)], romo(.055, .06), ra, nu=24, nv=80)
+    render(OUT + 'leer.png', rot=(0, -.05, .34), elev=9, px=PX, muestras=MU)
 
 def letrero():
     """puesto de comida con toldo y letrero"""

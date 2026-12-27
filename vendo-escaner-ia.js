@@ -644,6 +644,8 @@
     /* Siempre entra, pague o no. Si ya no le quedan escaneos gratis, la
        pantalla se pinta con los botones apagados y el aviso de Premium. */
     estilos();
+    /* Celular: si se salió mientras leía (o sin terminar de revisar), regresa a donde iba */
+    if(movil() && S && (enVuelo || paso === 'revision' && S.items && S.items.length)){ du.iaAbre = true; try{ ir(paso, datos); }finally{ du.iaAbre = false; } return; }
     S = nuevoEstado();
     pantallaInicio();
     consumo();
@@ -758,6 +760,7 @@
   function pantallaInicio(){
     var fin = agotado();
     enInicio = true;
+    if(movil()) return ir('inicio');
     var html =
       '<i id="vpIaInicio" hidden></i>' +
       '<div class="sheet-header">' +
@@ -789,6 +792,7 @@
 
   function pantallaCargando(txt){
     enInicio = false;
+    if(movil()) return ir('carga');
     var html =
       '<div class="sheet-header">' +
         '<h2>Leyendo la foto</h2>' +
@@ -802,6 +806,7 @@
 
   function pantallaError(titulo, texto, reintentar){
     enInicio = false;
+    if(movil()) return ir('error', { t:titulo, p:texto, otra:reintentar && S && S.foto });
     var html =
       '<div class="sheet-header">' +
         '<h2>' + esc(titulo) + '</h2>' +
@@ -951,6 +956,7 @@
   /* 5) Respuesta → lista editable                                    */
   /* --------------------------------------------------------------- */
   function aplicarRespuesta(data, deCacheLocal){
+    if(!S) return;
     S.cache   = !!(data.cache || deCacheLocal);
     S.nota    = String(data.nota || '');
     S.legible = data.legible !== false;
@@ -1159,6 +1165,7 @@
 
   function pantallaRevision(){
     estilos();
+    if(movil()) return ir('revision');
     var c = cuentas();
     var h =
       '<div class="sheet-header">' +
@@ -1220,7 +1227,8 @@
 
   /* Se refrescan solo los contadores: así no se pierde el cursor al escribir */
   function refrescarCuentas(){
-    var c = cuentas();
+    var c = cuentas(), ag = document.getElementById('duIaAgrega');
+    if(ag){ ag.textContent = textoAgrega(c); ag.disabled = !c.sel; }
     var box = document.getElementById('vpIaCount');
     if(!box) return;
     /* El tercero es un <button>, no un <div>: se toman los hijos tal cual */
@@ -1322,7 +1330,9 @@
 
     var card = document.getElementById('c_' + S.items[sig]._id);
     var caja = document.querySelector('.vp-ia-scroll');
-    if(!card || !caja) return;
+    if(card && movil()) window.scrollTo({ top:Math.max(0, card.getBoundingClientRect().top + window.pageYOffset - 100), behavior: prefiereQuieto() ? 'auto' : 'smooth' });
+    else if(!card || !caja) return;
+    else
     /* Se deja un respiro arriba para que no quede pegado al borde */
     caja.scrollTo({ top: Math.max(0, card.offsetTop - 12), behavior: prefiereQuieto() ? 'auto' : 'smooth' });
     card.classList.remove('vp-ia-salta');
@@ -1337,7 +1347,7 @@
   /* Lo único que vuelve a gastar IA, y con límite del servidor */
   function otraVez(){
     if(typeof askConfirm !== 'function'){ analizar(true); return; }
-    askConfirm({
+    preguntar({
       title:'¿Volver a analizar la foto?',
       text:'Esto usa otro escaneo y reemplaza lo que ves ahora. Si solo quieres corregir un nombre o un precio, hazlo directo en la lista: eso no gasta nada.',
       ok:'Volver a analizar', icon:ico('camera')
@@ -1352,7 +1362,57 @@
     analizar(false);
   }
 
+  /* --------------------------------------------------------------- */
+  /* CELULAR: el escáner es una SUBSECCIÓN (vista `escaner`, 27 dic, lo pidió el usuario): entra de lado, "<" y título en
+     medio, blanca. Aquí se arma lo que se ve según el paso; la vista, las entradas y los estilos (.du-ia) están en vendo-duet.
+     Se arma de nuevo en cada render() a partir de S, para no perder lo que ya se corrigió. PC sigue con sus hojas. */
+  /* --------------------------------------------------------------- */
+  var paso = null, datos = null;
+  function movil(){ return typeof duIaVa === 'function' && typeof vpCasa === 'function' && vpCasa() === 'inicio'; }
+  function ir(p, d){ var otro = paso !== p; paso = p; datos = d || null; duIaVa(p, otro); }
+  function textoAgrega(c){ return c.sel ? 'Agregar ' + c.sel + ' producto' + (c.sel === 1 ? '' : 's') : 'Elige al menos uno'; }
+  function preguntar(o, si){
+    if(!movil()) return askConfirm(o, si);
+    duAlerta(o.title, o.text, o.ok, si, o.cancel || 'Volver');
+    var b = document.querySelector('.du-al .rojo'); if(b) b.classList.remove('rojo');
+  }
+  function botonesCel(solo){
+    return '<button type="button" class="du-ia-m" onclick="document.getElementById(\'vpIaCamC\').click()">' + (solo || 'Tomar foto') + '</button>' +
+           '<button type="button" class="du-ia-w" onclick="document.getElementById(\'vpIaGalC\').click()">Elegir de la galería</button>' + campoFoto('vpIaCamC', true) + campoFoto('vpIaGalC', false);
+  }
+  function vistaCel(){
+    if(paso === 'carga') return '<div class="du-ia-c">' + (S && S.foto ? '<div class="du-ia-foto"><img src="' + S.foto + '" alt="Tu foto"><i></i></div>' : '') +
+      '<div class="du-ia-bo"></div><h2>Leyendo tu menú</h2><p>Tarda unos segundos. No cierres la app.</p></div>';
+    if(paso === 'error' && datos) return '<div class="du-ia-c">' + (S && S.foto ? '<div class="du-ia-foto chica"><img src="' + S.foto + '" alt="La foto que mandaste"></div>' : '') +
+      '<h2>' + esc(datos.t) + '</h2><p>' + esc(datos.p) + '</p>' + (datos.otra ? '<button type="button" class="du-ia-m" onclick="vpIaReintentar()">Intentar con esta foto</button>' : '') +
+      botonesCel('Tomar otra foto').replace('du-ia-m', datos.otra ? 'du-ia-w' : 'du-ia-m') + '</div>';
+    if(paso === 'revision' && S && S.items){
+      var c = cuentas();
+      return '<p class="du-ia-p">Revisa los nombres y los precios antes de agregarlos. Corregir no gasta escaneos.</p>' +
+        '<div class="vp-ia-count" id="vpIaCount"><div><b>' + c.total + '</b><span>Detectados</span></div><div><b>' + c.sel + '</b><span>Elegidos</span></div><button type="button" class="' + (c.pend ? 'on' : '') + '" onclick="vpIaIrPendiente()"><b>' + c.pend + '</b><span>Por revisar</span></button></div>' +
+        (S.nota ? '<p class="du-ia-n">' + esc(S.nota) + '</p>' : '') +
+        '<div id="vpIaLista">' + S.items.map(tarjeta).join('') + '</div>' +
+        '<div class="du-ia-2"><button type="button" class="du-ia-w" onclick="vpIaVerFoto()">' + (S.verFoto ? 'Ocultar foto' : 'Ver la foto') + '</button><button type="button" class="du-ia-w" onclick="vpIaOtraVez()">Volver a leer</button></div>' +
+        (S.verFoto && S.foto ? '<img class="vp-ia-foto" src="' + S.foto + '" alt="Foto original">' : '') +
+        '<div class="du-ia-b"><button type="button" class="du-ia-m" id="duIaAgrega" onclick="vpIaGuardar()"' + (c.sel ? '' : ' disabled') + '>' + textoAgrega(c) + '</button></div>';
+    }
+    var fin = agotado(), t = function(n, x){ return '<li><i>' + n + '</i><span>' + x + '</span></li>'; };
+    return '<div class="du-ia-c"><i id="vpIaInicio" hidden></i><img class="du-ia-3d" src="duet/comida/leer.webp" alt="" width="336" height="440" decoding="sync"><h2>Pasa tu menú con una foto</h2><p>Tómale foto a tu menú o lista de precios y la IA escribe los platillos por ti</p>' +
+      '<ol>' + t(1, 'Con buena luz, de frente y sin sombras') + t(2, 'Una hoja a la vez. Si es largo, por partes') + t(3, 'Tú lo revisas todo antes de agregarlo') + '</ol>' +
+      (fin ? '<button type="button" class="du-ia-m" onclick="vpIaPremium()">Contratar Premium</button><small>Ya usaste tus ' + GRATIS_AL_MES + ' pruebas gratis. Con Premium escaneas sin límite.</small>'
+           : botonesCel() + '<small id="vpIaRestantes">' + esc(notaConsumo()) + '</small>') + '</div>';
+  }
+  /* El "<": con productos sin agregar pregunta; si está leyendo, sigue leyendo y al volver a entrar aparece donde iba */
+  function regresaCel(){
+    if(paso === 'error'){ S = nuevoEstado(); pantallaInicio(); return; }
+    if(paso === 'revision' && S && S.items && S.items.length){ preguntar({ title:'¿Salir sin agregar?', text:'Los productos que leyó la IA todavía no están en tu menú.', ok:'Salir', cancel:'Seguir revisando' }, function(){ cerrar(); }); return; }
+    if(paso === 'carga') return duIaSale();
+    cerrar();
+  }
+  window.vpIaVista = vistaCel; window.vpIaRegresa = regresaCel; window.vpIaPaso = function(){ return paso; };
+
   function cerrar(){
+    if(movil()){ S = null; paso = null; enInicio = false; duIaSale(); return; }
     if(typeof closeModal === 'function') closeModal();
     S = null;
   }
@@ -1418,7 +1478,7 @@
     var pend = elegidos.filter(dudoso).length;
 
     if(pend){
-      askConfirm({
+      preguntar({
         title:'¿Agregar con ' + pend + ' aviso' + (pend === 1 ? '' : 's') + ' sin revisar?',
         text:'Puedes corregirlos ahora en la lista (corregir no gasta nada) o agregarlos así y arreglarlos después.',
         ok:'Agregarlos así', cancel:'Seguir revisando', icon:ico('alert')

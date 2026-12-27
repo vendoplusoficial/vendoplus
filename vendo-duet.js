@@ -29,7 +29,7 @@ const duCalma = () => { try{ return prefersLessMotion(); }catch(e){ return false
 /* SOLO estas llevan el diseño de Duet (26 dic 2026, lo pidió el usuario): las de la barra y lo que se abre desde ellas
    (horario = renglón de Perfil; portada = Stripe / Tienda digital sin Premium). Las demás siguen con el diseño viejo y SIN
    acceso en celular hasta que el usuario diga cómo van. */
-const DU_VISTAS = ['inicio', 'mas', 'history', 'pedido', 'categorias', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'privacidad', 'idioma', 'clave', 'negocio', 'avisos', 'horario', 'sale', 'customers', 'promos'];
+const DU_VISTAS = ['inicio', 'mas', 'history', 'pedido', 'categorias', 'escaner', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'privacidad', 'idioma', 'clave', 'negocio', 'avisos', 'horario', 'sale', 'customers', 'promos'];
 
 /* ---------- Pantalla de Inicio ---------- */
 /* Lo guardado es de cada cuenta (clave mesa_…: se sube a su nube y se borra al salir): { s:[secciones], d:[diseños] } */
@@ -64,7 +64,7 @@ const duGuardaDis = d => `<article class="du-pant du-gd"><div><button type="butt
   <span>${escapeHtml((DU_TIPOS.find(t => t.id === d.tipo) || {}).n || '')}</span><b>${escapeHtml(d.name)}</b>${mdCfg().du === d.id ? '<small>En uso</small>' : ''}</article>`;
 function duGuardadoHTML(g){
   const s = DU_TIPOS.filter(t => g.s.includes(t.id)), d = DU_DISENOS.filter(x => g.d.includes(x.id));
-  if(!s.length && !d.length) return `<div class="du-nada"><div aria-hidden="true"><i></i><span><img src="duet/comida/guardado.webp" alt="" width="240" height="400" decoding="sync"><b>${DU_IC.corazon}</b></span></div>
+  if(!s.length && !d.length) return `<div class="du-nada"><div aria-hidden="true"><i></i><span><img src="duet/comida/guardado.webp?v=2" alt="" width="416" height="331" decoding="sync"><b>${DU_IC.corazon}</b></span></div>
     <h2>Aún no has guardado ningún diseño</h2><p>Toca el ícono de corazón en cualquier diseño de menú para guardarlo y encontrarlo aquí</p><button type="button" onclick="duIndice('para')">Ver diseños</button></div>`;
   return duPaginas((d.length ? [`<div class="du-libre"><div class="du-dos du-suelto">${d.map(duGuardaDis).join('')}</div></div>`] : []).concat(s.map(t => duSeccion(t, g))));
 }
@@ -83,7 +83,13 @@ function renderInicio(){
 EXTRA_VIEWS.inicio = renderInicio;
 function duIndice(k){
   if(k === du.ind) return duPagina(0);
-  du.ind = k; du.pag = 0; du.mueve = false; render(); duPagina(0, true); document.querySelector('.du')._pinta();
+  /* Para ti está a la izquierda y Guardado a la derecha: la lista de antes se va hacia un lado y la nueva entra por el otro */
+  const l = document.querySelector('.du-lista'), Y = l.scrollTop, v = duCalma() ? null : l.cloneNode(true), d = k === 'para' ? -1 : 1;
+  du.ind = k; du.pag = 0; du.mueve = false; render(); duPagina(0, true); document.querySelector('.du')._pinta(); if(!v) return;
+  const n = document.querySelector('.du-lista'), caja = n.parentNode, op = { duration:420, easing:'cubic-bezier(.32,.72,0,1)' }; caja.querySelectorAll('.du-lista.va').forEach(x => x.remove());
+  v.classList.add('va'); v.setAttribute('aria-hidden', 'true'); caja.appendChild(v); v.scrollTop = Y; caja.classList.add('cambia');
+  n.animate([{ transform:`translateX(${d * 100}%)`, opacity:.4 }, { transform:'none', opacity:1 }], op); const a = v.animate([{ transform:'none', opacity:1 }, { transform:`translateX(${-d * 100}%)`, opacity:.4 }], Object.assign({ fill:'forwards' }, op));
+  const fin = () => { v.remove(); if(!caja.querySelector('.du-lista.va')) caja.classList.remove('cambia'); }; a.onfinish = fin; setTimeout(fin, 600);
 }
 const duPags = l => [...l.querySelectorAll('.du-pag')], duTope = (l, p) => p.offsetTop - parseFloat(getComputedStyle(l).scrollPaddingTop);
 function duPagina(n, yaMismo){
@@ -298,7 +304,7 @@ function duLamina(){
     const b2 = barra.cloneNode(true), de = [barra, ...barra.querySelectorAll('*')], a = [b2, ...b2.querySelectorAll('*')];
     /* lo que depende de la sección se deja escrito, porque al cambiar ya no aplica */
     de.forEach((x, i) => { const c = getComputedStyle(x); ['display', 'position', 'left', 'transform', 'font-size', 'font-weight', 'letter-spacing', 'background', 'border-radius', 'overflow'].forEach(k => a[i].style.setProperty(k, c.getPropertyValue(k), 'important')); });
-    if(['account', 'avisos', 'sale', 'categorias', ...DU_SUBS].includes(currentView)) b2.classList.add('du-lam-b');
+    if(['account', 'avisos', 'sale', 'categorias', 'escaner', ...DU_SUBS].includes(currentView)) b2.classList.add('du-lam-b');
     b2.style.setProperty('position', 'relative', 'important'); b2.style.setProperty('top', y + 'px', 'important'); l.appendChild(b2);
   }
   ['padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'max-width'].forEach(k => v2.style.setProperty(k, cs.getPropertyValue(k), 'important'));
@@ -335,7 +341,8 @@ function duCuenta(){ du.volver = ['mas', 'inicio'].includes(currentView) ? curre
 { const antes = window.vpRegresar;
   window.vpRegresar = function(){
     /* Atrás del celular (popstate): directo a Inicio y sin animación (Safari ya pone la suya) */
-    if(!['account', 'avisos', 'sale', 'history', 'pedido', 'categorias', ...DU_SUBS].includes(currentView) || vpCasa() !== 'inicio' || (window.event && window.event.type === 'popstate')) return antes.apply(this, arguments);
+    if(!['account', 'avisos', 'sale', 'history', 'pedido', 'categorias', 'escaner', ...DU_SUBS].includes(currentView) || vpCasa() !== 'inicio' || (window.event && window.event.type === 'popstate')) return antes.apply(this, arguments);
+    if(currentView === 'escaner') return vpIaRegresa();
     if(currentView === 'categorias'){ duSelFin(true); return duEmpuja('du-sale', () => { goTo(du.deCat || 'products'); if(du.catY) window.scrollTo(0, du.catY); }); }
     if(currentView === 'pedido') return duEmpuja('du-sale', duVentaSale);
     if(currentView === 'history') return duEmpuja('du-sale', () => goTo(du.deHist || 'mas'));
@@ -1664,6 +1671,17 @@ function duPfCategoria(){
 }
 /* ---------- Categorías (3 puntitos de Productos y 3 rayitas): SUBSECCIÓN como las de Cuenta (vista `categorias`, lo pidió el usuario): "<", título en medio, entra de lado y sin la rayita gris ----------
    Tocar una cambia su nombre, dejarla presionada la selecciona y de las rayitas de la derecha se arrastra para cambiar el orden. */
+/* Escanear con IA (vista `escaner`): lo que se ve lo arma vendo-escaner-ia.js (vpIaVista) según el paso; aquí va cómo entra, cambia de paso y sale */
+VP_TOPNAMES.escaner = 'Escanear con IA';
+EXTRA_VIEWS.escaner = () => { VP_TOPNAMES.escaner = window.vpIaPaso && vpIaPaso() === 'revision' ? 'Productos detectados' : 'Escanear con IA'; setTimeout(() => { const b = document.querySelector('.du-ia-bo'); if(b && !b.firstElementChild) duBolas(b); }); return `<section class="du-ia">${window.vpIaVista ? vpIaVista() : ''}</section>`; };
+function duIaVa(p, otro){
+  if(currentView !== 'escaner'){
+    if(p !== 'inicio' && !du.iaAbre){ if(p !== 'carga') toast(p === 'revision' ? 'Tu menú ya está listo para revisar' : 'No se pudo leer la foto', { subtitle:'Entra a Escanear con IA para verlo' }); return; }      /* terminó de leer y ya estaba en otra sección */
+    du.deIa = currentView === 'mas' ? 'mas' : 'products'; return duEmpuja('du-entra', () => goTo('escaner'));
+  }
+  const cambia = () => { render(); window.scrollTo(0, 0); }; if(!otro) return render(); if(p === 'revision' || p === 'error') duEmpuja('du-entra', cambia); else cambia();
+}
+function duIaSale(){ if(currentView !== 'escaner') return; duEmpuja('du-sale', () => goTo(du.deIa || 'products')); }
 VP_TOPNAMES.categorias = 'Categorías';
 function duCats(){
   if(!requirePerm('gestionarProductos', 'No tienes permiso para administrar productos') || currentView === 'categorias') return;
