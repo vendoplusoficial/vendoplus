@@ -255,9 +255,9 @@ function renderMas(){
   };
   return `<section class="du-mz"><ul>
     ${fila('inicio', 'Inicio', "goTo('inicio')")}
-    ${fila('pedidos', 'Pedidos', '', [['Tienda en línea', "goTo('menu')"], ['Crear pedido', 'duPedidoNuevo()'], ['Historial de pedidos', 'duHistorial()']])}
-    ${prod ? fila('productos', 'Productos', '', [['Inventario', "goTo('products')"], ['Agregar producto', "goTo('products'); openProductForm()"], ['Categorías', 'openCategoryManager()'], typeof vpIaAbrir === 'function' && ['Escanear con IA', 'vpIaAbrir()']]) : ''}
-    ${fila('clientes', 'Clientes', '', [['Clientes', 'duClientes()'], ['Agregar cliente', 'openCustomerForm()']])}
+    ${fila('pedidos', 'Pedidos', "goTo('menu')", [['Crear pedido', 'duPedidoNuevo()'], ['Historial de pedidos', 'duHistorial()']])}
+    ${prod ? fila('productos', 'Productos', "goTo('products')", [['Agregar producto', "goTo('products'); openProductForm()"], ['Categorías', 'openCategoryManager()'], typeof vpIaAbrir === 'function' && ['Escanear con IA', 'vpIaAbrir()']]) : ''}
+    ${fila('clientes', 'Clientes', 'duClientes()', [['Agregar cliente', 'openCustomerForm()']])}
     ${dueno ? fila('descuentos', 'Descuentos', "goTo('promos')") + fila('finanzas', 'Finanzas', 'stAbrir()') : ''}
     ${fila('informes', 'Informes y estadísticas', "goTo('stats')")}
     ${dueno ? fila('negocio', 'Negocio', '', [['Información de negocio', 'openBusinessForm()']]) + fila('usuarios', 'Usuarios', "duSub('usuarios')") + fila('facturacion', 'Facturación', "duSub('facturacion')") + fila('dominios', 'Dominios', "duSub('dominios')") : ''}</ul>
