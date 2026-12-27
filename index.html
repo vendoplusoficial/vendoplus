@@ -5898,7 +5898,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=81">
+<link rel="stylesheet" href="vendo-duet.css?v=82">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -10430,7 +10430,7 @@ function goTo(view){
   if(view === 'premium'){ if(window.VPPremium){ if(VPPremium.funciones) VPPremium.funciones(); else VPPremium.abrir(); } return; }  /* Funciones premium = pantalla "Todo lo que incluye Premium" */
   const antes = currentView;
   /* Historial SIEMPRE empieza en "Hoy" al entrar (lo pidió el usuario) */
-  if(view === 'history' && antes !== 'history'){ historyFilters.period = vpCasa() === 'inicio' ? 'all' : 'today'; historyFilters.from = ''; historyFilters.to = ''; if(vpCasa() === 'inicio') historyFilters.search = ''; }
+  if(view === 'history' && antes !== 'history' && antes !== 'pedido'){ historyFilters.period = vpCasa() === 'inicio' ? 'all' : 'today'; historyFilters.from = ''; historyFilters.to = ''; if(vpCasa() === 'inicio') historyFilters.search = ''; }
   currentView = view;
   render.fresh = true;
   render();
@@ -14494,7 +14494,8 @@ function tkRenderImage(spec){
       const MONO = v('--mono', "ui-monospace, 'Courier New', Courier, monospace");
       const C = { bg:v('--bg', '#F8F9FB'), card:v('--surface', '#FFFFFF'), ink:v('--ink', '#111827'),
                   soft:v('--ink-soft', '#9CA3AF'), faint:v('--ink-faint', '#C4C8CF'), acc:v('--accent-2', '#E1594C') };
-      const W = 440, M = 14, PAD = 20, S = 3, X0 = M + PAD, X1 = W - M - PAD, IW = X1 - X0;
+      if(spec.limpio) C.bg = C.card = '#FFFFFF';      /* para verlo dentro de la app: sin fondo gris ni orilla punteada */
+      const W = spec.limpio ? 348 : 440, M = spec.limpio ? 4 : 14, PAD = 20, S = 3, X0 = M + PAD, X1 = W - M - PAD, IW = X1 - X0;
 
       const pass = (ctx, draw) => {
         let y = M + PAD;
@@ -14591,7 +14592,7 @@ function tkRenderImage(spec){
       ctx.moveTo(x + r, y0); ctx.arcTo(x + w, y0, x + w, y0 + h, r); ctx.arcTo(x + w, y0 + h, x, y0 + h, r);
       ctx.arcTo(x, y0 + h, x, y0, r); ctx.arcTo(x, y0, x + w, y0, r); ctx.closePath();
       ctx.fillStyle = C.card; ctx.fill();
-      ctx.save(); ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5; ctx.strokeStyle = C.faint; ctx.stroke(); ctx.restore();
+      if(!spec.limpio){ ctx.save(); ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5; ctx.strokeStyle = C.faint; ctx.stroke(); ctx.restore(); }
       pass(ctx, true);
       cv.toBlob(b => b ? resolve(b) : reject(new Error('sin imagen')), 'image/png');
     }catch(e){ reject(e); }
@@ -36352,8 +36353,8 @@ printTicket = function(venta){
     nav.querySelectorAll('.vp-cn').forEach(function(b){
       b.hidden = (b.dataset.view === 'sucursales' && !dueno) || (b.dataset.view === 'products' && !can('gestionarProductos'));
       if(b.hidden) return;
-      var vv = ['datos', 'privacidad', 'idioma', 'clave'].indexOf(v) >= 0 ? 'account' : v === 'history' && typeof du !== 'undefined' && du.deHist === 'account' ? 'account' : v === 'negocio' ? (typeof du !== 'undefined' && du.deNeg === 'menu' ? 'menu' : 'mas') : v;      /* lo de adentro de Cuenta */
-      var si = b.dataset.view === (({ stats:'mas', history:'mas', stripefin:'mas', account:(typeof du !== 'undefined' && du.volver === 'mas') ? 'mas' : 'inicio', avisos:'inicio', horario:'mas', customers:'mas', promos:'mas', sale:'menu' })[vv] || vv);      /* las de las 3 rayitas */
+      var vv = ['datos', 'privacidad', 'idioma', 'clave'].indexOf(v) >= 0 ? 'account' : (v === 'history' || v === 'pedido') && typeof du !== 'undefined' && du.deHist === 'account' ? 'account' : v === 'negocio' ? (typeof du !== 'undefined' && du.deNeg === 'menu' ? 'menu' : 'mas') : v;      /* lo de adentro de Cuenta */
+      var si = b.dataset.view === (({ stats:'mas', history:'mas', pedido:'mas', stripefin:'mas', account:(typeof du !== 'undefined' && du.volver === 'mas') ? 'mas' : 'inicio', avisos:'inicio', horario:'mas', customers:'mas', promos:'mas', sale:'menu' })[vv] || vv);      /* las de las 3 rayitas */
       b.classList.toggle('is-on', si);
       if(si){ n = b.classList.contains('vp-cn-suc') ? -1 : k; b.setAttribute('aria-current', 'page'); } else b.removeAttribute('aria-current');
       k++;
@@ -37756,7 +37757,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=85"></script>
+<script src="vendo-duet.js?v=86"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */

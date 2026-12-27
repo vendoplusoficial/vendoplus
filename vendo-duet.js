@@ -29,7 +29,7 @@ const duCalma = () => { try{ return prefersLessMotion(); }catch(e){ return false
 /* SOLO estas llevan el diseño de Duet (26 dic 2026, lo pidió el usuario): las de la barra y lo que se abre desde ellas
    (horario = renglón de Perfil; portada = Stripe / Tienda digital sin Premium). Las demás siguen con el diseño viejo y SIN
    acceso en celular hasta que el usuario diga cómo van. */
-const DU_VISTAS = ['inicio', 'mas', 'history', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'privacidad', 'idioma', 'clave', 'negocio', 'avisos', 'horario', 'sale', 'customers', 'promos'];
+const DU_VISTAS = ['inicio', 'mas', 'history', 'pedido', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'privacidad', 'idioma', 'clave', 'negocio', 'avisos', 'horario', 'sale', 'customers', 'promos'];
 
 /* ---------- Pantalla de Inicio ---------- */
 /* Lo guardado es de cada cuenta (clave mesa_…: se sube a su nube y se borra al salir): { s:[secciones], d:[diseños] } */
@@ -331,7 +331,8 @@ function duCuenta(){ du.volver = ['mas', 'inicio'].includes(currentView) ? curre
 { const antes = window.vpRegresar;
   window.vpRegresar = function(){
     /* Atrás del celular (popstate): directo a Inicio y sin animación (Safari ya pone la suya) */
-    if(!['account', 'avisos', 'sale', 'history', ...DU_SUBS].includes(currentView) || vpCasa() !== 'inicio' || (window.event && window.event.type === 'popstate')) return antes.apply(this, arguments);
+    if(!['account', 'avisos', 'sale', 'history', 'pedido', ...DU_SUBS].includes(currentView) || vpCasa() !== 'inicio' || (window.event && window.event.type === 'popstate')) return antes.apply(this, arguments);
+    if(currentView === 'pedido') return duEmpuja('du-sale', duVentaSale);
     if(currentView === 'history') return duEmpuja('du-sale', () => goTo(du.deHist || 'mas'));
     if(currentView === 'clave') duClaveCero();
     if(currentView === 'negocio') return duNegSale();
@@ -446,11 +447,11 @@ function duBorraFin(){ localStorage.removeItem('mesa_meta'); location.replace('.
   duAlerta('¿Cerrar sesión?', 'Tendrás que ingresar tu correo y tu contraseña para volver a entrar. Tu menú y tus pedidos se quedan guardados.', 'Cerrar sesión', duSaleYa);
 }; }
 /* Aviso como el de Shop (captura del usuario): cuadro de vidrio en medio, lo que se va a hacer en rojo y Cancelar */
-function duAlerta(titulo, texto, boton, luego){
+function duAlerta(titulo, texto, boton, luego, no2){
   if(document.querySelector('.du-al')) return;
   const m = document.createElement('div'), foco = document.activeElement, calma = duCalma(); m.className = 'du-al';
   m.innerHTML = `<div role="alertdialog" aria-modal="true" aria-labelledby="duAlT" aria-describedby="duAlP"><h2 id="duAlT">${titulo}</h2><p id="duAlP">${texto}</p>
-    <button type="button" class="rojo">${boton}</button><button type="button">Cancelar</button></div>`;
+    <button type="button" class="rojo">${boton}</button><button type="button">${no2 || 'Cancelar'}</button></div>`;
   /* iPhone: lo oscuro es parte de la página, para que también se vea detrás de la dirección (igual que en Sucursales) */
   if(document.documentElement.classList.contains('du-hondo')) m.style.height = Math.max(document.documentElement.scrollHeight, window.pageYOffset + innerHeight + 240) + 'px';
   document.body.appendChild(m);
@@ -813,6 +814,46 @@ function duHistFila(x){
   };
 }
 du.ord = 'nuevo';
+
+/* ---------- Un pedido del Historial (captura de Shopify): arriba "<" y la pastilla Imprimir | Compartir; número, estado y fecha; el ticket EN IMAGEN (la misma que se comparte) y Cancelar ---------- */
+VP_TOPNAMES.pedido = ' ';
+const duVentaDe = id => DB.getSales().find(s => s.id === id);
+/* La imagen se dibuja antes de entrar, para que ya venga puesta en la animación */
+async function duTicketImg(s){
+  const k = JSON.stringify([s.id, s.cancelled, (s.returns || []).length]); if(du.tk && du.tk.k === k) return du.tk;
+  const b = await tkRenderImage(Object.assign(ticketImageSpec(s), { limpio:true })), i = new Image(), u = i.src = URL.createObjectURL(b); try{ await i.decode(); }catch(e){}
+  if(du.tk) URL.revokeObjectURL(du.tk.u); return du.tk = { k, id:s.id, u, w:i.naturalWidth, h:i.naturalHeight };
+}
+function duVentaHTML(){
+  const s = duVentaDe(du.venta); if(!s){ setTimeout(() => { if(currentView === 'pedido') duVentaSale(); }); return '<section class="du-ve"></section>'; }
+  const ret = saleIsReturn(s), f = new Date(s.date), tk = du.tk && du.tk.id === s.id ? du.tk : null, cancela = !ret && !s.cancelled && can('cancelarVentas') && !(s.returns || []).length;
+  const eti = s.cancelled ? 'Cancelado' : ret ? 'Devolución' : s.paymentMethod === 'credito' || s.credit > 0 ? 'Fiado' : 'Pagado';
+  const datos = [`${f.toLocaleDateString('es-MX', { day:'numeric', month:'short', year:'numeric' })} a las ${f.toLocaleTimeString('es-MX', { hour:'numeric', minute:'2-digit' })}`, s.origin === 'menu' ? 'Tienda digital' : s.simple ? '' : serviceOf(s.serviceType).name].filter(Boolean).join(' • ');
+  if(!(tk && tk.k === JSON.stringify([s.id, s.cancelled, (s.returns || []).length]))) duTicketImg(s).then(t => { const i = document.querySelector('.du-ve-t img'); if(i && du.venta === t.id){ i.width = t.w; i.height = t.h; i.src = t.u; i.hidden = false; } }).catch(() => { const c = document.querySelector('.du-ve-t'); if(c) c.innerHTML = ticketHTML(s); });
+  return `<section class="du-ve"><h1><span>${ret && s.folio ? escapeHtml(s.folio) : orderNumberLabel(s.number)}</span><em>${eti}</em></h1><p>${escapeHtml(datos)}</p>
+    <div class="du-ve-t"><img alt="${escapeHtml(ticketPlainText(s).replace(/\*/g, ''))}" decoding="sync" ${tk ? `src="${tk.u}" width="${tk.w}" height="${tk.h}"` : 'hidden'}></div>
+    ${cancela ? `<button type="button" onclick="duVentaPregunta(() => cancelSale('${s.id}'))">Cancelar pedido</button>` : ''}${s.cancelled && isOwner() ? `<button type="button" onclick="duVentaPregunta(() => deleteSale('${s.id}'))">Eliminar del historial</button>` : ''}</section>`;
+}
+EXTRA_VIEWS.pedido = duVentaHTML;
+/* Las mismas funciones de siempre para cancelar / eliminar, pero preguntan con el cuadro nuevo (duAlerta) */
+function duVentaPregunta(hazlo){
+  const antes = window.askConfirm;
+  window.askConfirm = askConfirm = (o, si) => {
+    const alInv = /cnRestock/.test(o.extraHTML || ''); let m = null;
+    duAlerta(o.title.replace('la venta #', 'el pedido #').replace('esta venta', 'este pedido'), o.text.replace('como cancelada', 'como cancelado') + (alInv ? `<label class="du-ck"><input type="checkbox" id="cnRestock" checked><i>${DU_PIC.si}</i><span>Regresar los productos al inventario</span></label>` : ''), o.ok.replace('venta', 'pedido'), () => si(m), 'Volver'); m = document.querySelector('.du-al');
+  };
+  try{ hazlo(); }finally{ window.askConfirm = askConfirm = antes; }
+}
+/* Regresa al Historial justo a donde iba */
+function duVentaSale(){ goTo('history'); while(histPending.length && document.documentElement.scrollHeight < du.hY + innerHeight + 200) histAppendMore(); window.scrollTo(0, du.hY || 0); }
+{ const antes = window.openSaleDetail;
+  window.openSaleDetail = openSaleDetail = function(id){
+    const s = duVentaDe(id); if(vpCasa() !== 'inicio' || currentView !== 'history' || document.querySelector('#modal-layer .modal-sheet') || !s || !canSeeSale(s)) return antes.apply(this, arguments);
+    if(du.ventaVa) return; du.ventaVa = true; let ya = false; du.hY = window.pageYOffset;
+    const entra = () => { if(ya) return; ya = true; du.ventaVa = false; if(currentView !== 'history') return; du.venta = id; lastTicketSale = s; duEmpuja('du-entra', () => goTo('pedido')); };
+    duTicketImg(s).then(entra, entra); setTimeout(entra, 450);
+  };
+}
 
 /* ---------- Entradas ---------- TODO con transform / opacity en animaciones del navegador */
 function duEsVista(){ return vpCasa() === 'inicio' && DU_VISTAS.includes(currentView); }
@@ -1209,6 +1250,7 @@ function duBarra(){
   let d = document.getElementById('duAcc'); if(!d){ d = document.createElement('div'); d.id = 'duAcc'; c.appendChild(d); }
   const x = currentView === 'menu' ? `${mdCfg().active ? `<button type="button" class="du-red" onclick="mdShareLink()" aria-label="Compartir tu Tienda digital">${icon('share')}</button><button type="button" class="du-red" onclick="mdSetCfgVisible(true)" aria-label="Configuración de la Tienda digital">${icon('gear')}</button>` : ''}<button type="button" class="du-red" onclick="duPedidoNuevo()" aria-label="Crear pedido">${DU_PIC.mas}</button>` : currentView === 'stripefin' && document.getElementById('stfPage') ? `<button type="button" class="du-red" onclick="stFin.giro = true; stFinCargar()" aria-label="Actualizar">${icon('refresh')}</button>`
     : currentView === 'products' && can('gestionarProductos') && DB.getProducts().length ? `<div class="du-pr-ac"><button type="button" onclick="openProductForm()" aria-label="Agregar producto">${DU_PIC.mas}</button><button type="button" onclick="duProdMas(event)" aria-label="Más opciones">${DU_IC.puntos}</button></div>`
+    : currentView === 'pedido' ? `<div class="du-pr-ac"><button type="button" onclick="duImprimir(du.venta)" aria-label="Imprimir ticket">${DU_IMP}</button><button type="button" onclick="sendTicketWhatsApp(du.venta)" aria-label="Compartir ticket">${icon('share')}</button></div>`
     : currentView === 'account' ? `<button type="button" class="du-red du-campana" id="duCamp" onclick="duCampana(event)" aria-label="Notificaciones">${DU_IC.campana}${window.vpNotifHay && vpNotifHay() ? '<i></i>' : ''}</button>` : '';
   if(d._x !== x){ d._x = x; d.innerHTML = x; }
 }
