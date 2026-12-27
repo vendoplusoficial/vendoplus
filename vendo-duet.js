@@ -262,12 +262,14 @@ const DU_MIL = {
   negocio:duL('<path fill="currentColor" d="M4.300 9.200 5.700 4h12.600l1.400 5.200a2.500 2.500 0 0 1-5.100.4 2.600 2.600 0 0 1-5.200 0 2.500 2.500 0 0 1-5.100-.4zM5.500 13.900V20h13v-6.100z"/>' + duH('<path fill="var(--mz-f)" stroke="none" d="M10.300 21v-3.700a1.700 1.700 0 0 1 3.400 0V21z"/>'))
 };
 const DU_MZ_DE = { inicio:'inicio', seccion:'inicio', menu:'pedidos', sale:'pedidos', history:'pedidos', pedido:'pedidos', products:'productos', categorias:'productos', escaner:'productos', customers:'clientes', cliente:'clientes', promos:'descuentos', stripefin:'finanzas', portada:'finanzas', stats:'informes', negocio:'negocio', horario:'negocio', usuarios:'usuarios', usuario:'usuarios', facturacion:'facturacion', dominios:'dominios' };
+/* Si estabas en algo de adentro, su grupo sale abierto y se marca ESE renglón, no el grupo (lo pidió el usuario) */
+const DU_MZ_SUB = { sale:'Crear pedido', history:'Historial de pedidos', pedido:'Historial de pedidos', categorias:'Categorías', escaner:'Escanear con IA', negocio:'Información de negocio' };
 function renderMas(){
   const dueno = isOwner(), prod = can('gestionarProductos'), abre = du.mz || (du.mz = {});
   const fila = (k, n, ir, sub) => {
-    sub = (sub || []).filter(Boolean); const si = !!abre[k], aqui = DU_MZ_DE[du.antes] === k, t = `${(aqui ? DU_MIL : DU_MIC)[k]}<b>${n}</b>`, f = `duMzAbre('${k}')`;
+    sub = (sub || []).filter(Boolean); const si = !!abre[k], aqui = DU_MZ_DE[du.antes] === k && !DU_MZ_SUB[du.antes], t = `${(aqui ? DU_MIL : DU_MIC)[k]}<b>${n}</b>`, f = `duMzAbre('${k}')`;
     return `<li class="${si ? 'ab gira' : ''}${aqui ? ' aqui' : ''}" data-k="${k}"${aqui ? ' aria-current="page"' : ''}><div><button type="button" class="du-mz-ir" onclick="${ir || f}"${ir ? '' : ` aria-expanded="${si}"`}>${t}</button>${sub.length ? `<button type="button" class="du-mz-v" onclick="${f}" aria-expanded="${si}" aria-label="Ver lo de ${n}">${DU_BAJA}</button>` : ''}</div>
-      ${sub.length ? `<div class="du-mz-sub">${sub.map(([a, b]) => `<button type="button" onclick="${b}">${a}</button>`).join('')}</div>` : ''}</li>`;
+      ${sub.length ? `<div class="du-mz-sub">${sub.map(([a, b]) => `<button type="button"${DU_MZ_SUB[du.antes] === a ? ' class="aqui" aria-current="page"' : ''} onclick="${b}">${a}</button>`).join('')}</div>` : ''}</li>`;
   };
   return `<section class="du-mz"><ul>
     ${fila('inicio', 'Inicio', "goTo('inicio')")}
@@ -1366,7 +1368,7 @@ function duBarra(){
     if(currentView !== 'mas') du.antes = currentView;
     if(['inicio', 'menu', 'products'].includes(currentView)) du.masDe = currentView;      /* a dónde regresa la X de las 3 rayitas */
     if(vista !== currentView){ duMideOtra(); document.querySelectorAll('.du-hj').forEach(x => x.cierra && x.cierra()); }      /* si se cambia de sección (Atrás del celular), la hoja no se queda encima */
-    if(currentView === 'mas' && vista !== 'mas') du.mz = {};      /* siempre se entra con todo cerrado */
+    if(currentView === 'mas' && vista !== 'mas') du.mz = DU_MZ_SUB[du.antes] ? { [DU_MZ_DE[du.antes]]:true } : {};      /* se entra con todo cerrado, menos lo de donde estabas */
     const x = r0.apply(this, arguments); duSelPinta();
     const cl = document.body.classList, app = vpCasa() === 'inicio' && DU_VISTAS.includes(currentView) && !cl.contains('dm-mode') && !cl.contains('auth-open');
     const h = document.documentElement, si = app && currentView === 'inicio';
