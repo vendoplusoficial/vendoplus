@@ -246,11 +246,13 @@ const DU_MIC = {
 };
 const DU_BAJA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.500 6 6 6-6"/></svg>';
 function duPedidoNuevo(){ if(duSoloRapida()) cart = []; if(!cart.length){ customItems = {}; checkout = newCheckout(); } du.dePed = currentView; duEmpuja('du-entra', () => goTo('sale')); }
+/* La opción de la sección donde estabas sale marcada (lo pidió el usuario) */
+const DU_MZ_DE = { inicio:'inicio', seccion:'inicio', menu:'pedidos', sale:'pedidos', history:'pedidos', pedido:'pedidos', products:'productos', categorias:'productos', escaner:'productos', customers:'clientes', cliente:'clientes', promos:'descuentos', stripefin:'finanzas', portada:'finanzas', stats:'informes', negocio:'negocio', horario:'negocio', usuarios:'usuarios', usuario:'usuarios', facturacion:'facturacion', dominios:'dominios' };
 function renderMas(){
   const dueno = isOwner(), prod = can('gestionarProductos'), abre = du.mz || (du.mz = {});
   const fila = (k, n, ir, sub) => {
     sub = (sub || []).filter(Boolean); const si = !!abre[k], t = `${DU_MIC[k]}<b>${n}</b>`, f = `duMzAbre('${k}')`;
-    return `<li${si ? ' class="ab gira"' : ''} data-k="${k}"><div><button type="button" class="du-mz-ir" onclick="${ir || f}"${ir ? '' : ` aria-expanded="${si}"`}>${t}</button>${sub.length ? `<button type="button" class="du-mz-v" onclick="${f}" aria-expanded="${si}" aria-label="Ver lo de ${n}">${DU_BAJA}</button>` : ''}</div>
+    const aqui = DU_MZ_DE[du.antes] === k; return `<li class="${si ? 'ab gira' : ''}${aqui ? ' aqui' : ''}" data-k="${k}"${aqui ? ' aria-current="page"' : ''}><div><button type="button" class="du-mz-ir" onclick="${ir || f}"${ir ? '' : ` aria-expanded="${si}"`}>${t}</button>${sub.length ? `<button type="button" class="du-mz-v" onclick="${f}" aria-expanded="${si}" aria-label="Ver lo de ${n}">${DU_BAJA}</button>` : ''}</div>
       ${sub.length ? `<div class="du-mz-sub">${sub.map(([a, b]) => `<button type="button" onclick="${b}">${a}</button>`).join('')}</div>` : ''}</li>`;
   };
   return `<section class="du-mz"><ul>
@@ -1347,6 +1349,7 @@ function duBarra(){
   const r0 = window.render; let vista = null, fondo = '', negro = '';
   window.render = render = function(){
     if(currentView === 'inicio' && vista === 'inicio' && du.mueve && document.querySelector('.du')){ du.debe = true; return; }
+    if(currentView !== 'mas') du.antes = currentView;
     if(['inicio', 'menu', 'products'].includes(currentView)) du.masDe = currentView;      /* a dónde regresa la X de las 3 rayitas */
     if(vista !== currentView){ duMideOtra(); document.querySelectorAll('.du-hj').forEach(x => x.cierra && x.cierra()); }      /* si se cambia de sección (Atrás del celular), la hoja no se queda encima */
     if(currentView === 'mas' && vista !== 'mas') du.mz = {};      /* siempre se entra con todo cerrado */
@@ -1897,7 +1900,7 @@ const duBandera = c => `<img src="img/banderas/${c.toLowerCase()}.svg" alt="" wi
 function duClienteNuevo(nombre, listo, c0){
   const mio = countryOf((currentUser() || {}).country).code, n0 = c0 ? c0.name.trim().split(/\s+/) : [], t0 = c0 ? String(c0.phone || '') : '', p0 = t0.startsWith('+') ? (COUNTRIES.find(c => t0.startsWith(c.dial + ' ')) || {}).code || mio : mio; let nota = c0 ? c0.notes || '' : '';
   const caja = (n, k, atr, v) => `<label class="du-cp du-cf"><span>${n}</span><div><input data-k="${k}" placeholder=" " ${atr} value="${escapeHtml(v || '')}"></div></label>`;
-  const m = duPedHoja(c0 ? 'Editar cliente' : 'Crear cliente', `<div class="du-cc">${caja('Nombre', 'nom', 'type="text" maxlength="40" autocomplete="off" autocapitalize="words"', c0 ? n0[0] : nombre)}${caja('Apellido', 'ape', 'type="text" maxlength="40" autocomplete="off" autocapitalize="words"', n0.slice(1).join(' '))}
+  const m = duPedHoja(c0 ? 'Información de contacto' : 'Crear cliente', `<div class="du-cc">${caja('Nombre', 'nom', 'type="text" maxlength="40" autocomplete="off" autocapitalize="words"', c0 ? n0[0] : nombre)}${caja('Apellido', 'ape', 'type="text" maxlength="40" autocomplete="off" autocapitalize="words"', n0.slice(1).join(' '))}
       <div class="du-cl"><div class="du-cp du-cl-p"><span></span>${DU_SUBE}<select aria-label="País">${COUNTRIES.map(c => `<option value="${c.code}"${c.code === p0 ? ' selected' : ''}>${escapeHtml(c.name)} (${c.dial})</option>`).join('')}</select></div>${caja('Teléfono', 'tel', 'type="tel" inputmode="numeric" autocomplete="off"', (t0.startsWith('+') ? t0.slice(countryOf(p0).dial.length) : t0).replace(/\D/g, ''))}</div>
       ${caja('Dirección', 'dir', 'type="text" maxlength="120" autocomplete="off" autocapitalize="words"', c0 ? c0.address : '')}</div>
     ${c0 ? '' : `<h3>Nota</h3><button type="button" class="du-cc du-cc-n">${DU_PF_IC.mas}<span>Agregar nota</span>${DU_PF_IC.fl}</button>`}`, I => {
@@ -1948,10 +1951,10 @@ function duCliPinta(){ const l = document.getElementById('duCliL'); if(l) l.inne
 function duCliSale(){ duEmpuja('du-sale', () => { goTo(du.deCli || 'mas'); if(du.deCli === 'customers') window.scrollTo(0, du.cliY || 0); }); }
 EXTRA_VIEWS.cliente = () => {
   const c = customerById(du.cli); if(!c){ setTimeout(() => { if(currentView === 'cliente') duCliSale(); }); return '<section class="du-cli-p"></section>'; }
-  const masB = (n, ir) => `<button type="button" class="du-cli-m" onclick="${ir}">${DU_PF_IC.mas}<span>${n}</span></button>`, dato = (n, v) => v ? `<span><small>${n}</small><b>${escapeHtml(v)}</b></span>` : '';
+  const masB = (n, ir) => `<button type="button" class="du-cli-m" onclick="${ir}">${DU_PF_IC.mas}<span>${n}</span></button>`;
   return `<section class="du-cli-p"><h1>${escapeHtml(c.name)}</h1>${c.createdAt ? `<p>Desde ${new Date(c.createdAt).toLocaleDateString('es-MX', { day:'numeric', month:'short', year:'numeric' })}</p>` : ''}
-    <h3>Información de contacto</h3>${c.phone || c.address ? `<button type="button" class="du-cli-c" onclick="openCustomerForm(du.cli)" aria-label="Editar información de contacto"><span>${dato('Teléfono', c.phone)}${dato('Dirección', c.address)}</span>${icon('edit')}</button>` : masB('Agregar información de contacto', 'openCustomerForm(du.cli)')}
-    <h3>Nota</h3>${c.notes ? `<button type="button" class="du-cli-c" onclick="duCliNota()" aria-label="Editar nota"><span class="n">${escapeHtml(c.notes)}</span>${icon('edit')}</button>` : masB('Agregar nota', 'duCliNota()')}</section>`;
+    <h3>Información de contacto</h3>${c.phone || c.address ? `<button type="button" class="du-cli-m" onclick="openCustomerForm(du.cli)">${DU_MIC.clientes}<span>Ver información de contacto</span>${icon('chevronRight')}</button>` : masB('Agregar información de contacto', 'openCustomerForm(du.cli)')}
+    <h3>Nota</h3>${c.notes ? `<button type="button" class="du-cli-c" onclick="duCliNota()" aria-label="Cambiar nota">${escapeHtml(c.notes)}</button>` : masB('Agregar nota', 'duCliNota()')}</section>`;
 };
 function duCliNota(){ const c = customerById(du.cli); if(c) duHojaNota(c.notes || '', 5000, v => { const l = DB.getCustomers(), x = l.find(y => y.id === c.id); if(!x) return; x.notes = v; x.updatedAt = new Date().toISOString(); DB.saveCustomers(l); render(); }); }
 function duCliMas(e){ duMenu(e, [{ n:'Editar cliente', ic:icon('edit'), ir:() => openCustomerForm(du.cli) }].concat(isOwner() ? [{ n:'Eliminar cliente', ic:icon('trash'), rojo:true, ir:() => duVentaPregunta(() => deleteCustomer(du.cli)) }] : [])); }
