@@ -737,12 +737,13 @@ function duTapa(t){
   const y = window.pageYOffset, hondo = document.documentElement.classList.contains('du-hondo'); t.style.position = hondo ? 'absolute' : 'fixed'; t.style.top = (hondo ? y : 0) - 300 + 'px'; t.style.bottom = hondo ? 'auto' : '-300px';
   t.style.height = hondo ? Math.max(document.documentElement.scrollHeight - y, innerHeight + 240) + 300 + 'px' : 'auto'; t.style.setProperty('--y', 300 + innerHeight / 2 + 'px');
 }
-/* La app entra: el encabezado baja, la barra sube y lo de en medio sube y aparece, todo junto. Un transform en algo que lleva cosas fijas adentro las movería de lugar: ahí se anima lo de adentro */
+/* Lo FIJO (la barra, el pie de las 3 rayitas) crece en su lugar y NO sube desde abajo: si toca la orilla un instante, Safari la deja pintada de blanco.
+   La app entra: el encabezado baja, la barra crece y lo de en medio sube y aparece, todo junto. Un transform en algo que lleva cosas fijas adentro las movería de lugar: ahí se anima lo de adentro */
 function duArranca(){
-  const v = document.getElementById('view'), op = { duration:480, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards' }, va = (e, y) => e && e.animate([{ opacity:0, transform:`translateY(${y}px)` }, { opacity:1, transform:'none' }], op);
-  va(document.querySelector('.app > .topbar'), -18); va(document.getElementById('vpCelNav'), 34); if(!v) return;
+  const v = document.getElementById('view'), op = { duration:480, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards' }, va = (e, y) => e && e.animate([{ opacity:0, transform:y ? `translateY(${y}px)` : 'scale(.86)' }, { opacity:1, transform:'none' }], op);
+  va(document.querySelector('.app > .topbar'), -18); va(document.getElementById('vpCelNav'), 0); if(!v) return;
   const fijas = [...v.querySelectorAll('*')].filter(e => getComputedStyle(e).position === 'fixed');
-  const entra = (e, n) => { const r = e.getBoundingClientRect(); if(!r.width || r.top > innerHeight) return; if(n < 5 && fijas.some(f => f !== e && e.contains(f))) return [...e.children].forEach(h => entra(h, n + 1)); va(e, 30); }; [...v.children].forEach(e => entra(e, 0));
+  const entra = (e, n) => { const r = e.getBoundingClientRect(); if(!r.width || r.top > innerHeight) return; if(n < 5 && fijas.some(f => f !== e && e.contains(f))) return [...e.children].forEach(h => entra(h, n + 1)); va(e, fijas.includes(e) && r.bottom > innerHeight / 2 ? 0 : 30); }; [...v.children].forEach(e => entra(e, 0));
 }
 /* Falta la dirección de la sucursal ELEGIDA (solo esa: Información enseña su dirección y nada más). Tocar el paso abre Información directo, sin cambiar de sucursal ni pantalla de carga (lo pidió el usuario) */
 function duSucFaltan(){ const g = duSucs(); return g.l.filter(x => x.id === g.on && !x.d && (x.id !== '1' || g.l.length > 1)); }
