@@ -714,9 +714,9 @@ const duSucEti = '<em class="du-sus-e">Elegido</em>', duSucDir = s => s.d ? `<sm
 /* Cambia de sucursal; dice si de verdad cambió */
 function duSucVa(id){ const g = duSucs(); if(g.on === id || !g.l.some(x => x.id === id)) return false; g.on = id; if(id !== '1' && !duSucHay(id)) duSucCopia(id); duSucsPon(g); return true; }
 /* "Entrando a Sucursal 2" (lo pidió el usuario): pantalla blanca con las bolitas moradas, segundo y medio, cada vez que se cambia o se crea una */
-async function duSucEntra(id){
+async function duSucEntra(id, nueva){
   const h = document.documentElement; if(h.classList.contains('du-espera')) return false; const x = duSucs().l.find(y => y.id === id); if(!x || duSucs().on === id) return false;
-  const t = document.createElement('div'), c = document.getElementById('duCarga'), calma = duCalma(); t.className = 'du-entrando'; t.setAttribute('role', 'status'); t.innerHTML = `<span>Entrando a</span><b>${escapeHtml(x.n)}</b>`;
+  const t = document.createElement('div'), c = document.getElementById('duCarga'), calma = duCalma(); t.className = 'du-entrando'; t.setAttribute('role', 'status'); t.innerHTML = `<span>${nueva ? 'Creando y entrando a' : 'Entrando a'}</span><b>${escapeHtml(x.n)}</b>`;
   const aparece = [{ opacity:0 }, { opacity:1 }]; duEspera(true); document.body.appendChild(t); c.animate(aparece, { duration:160 });
   t.animate(calma ? aparece : [{ opacity:0, transform:'translateY(12px)' }, { opacity:1, transform:'none' }], { duration:320, easing:'cubic-bezier(.32,.72,0,1)' });
   const rato = duRato(); setTimeout(() => { duSucVa(id); if(['negocio', 'menu'].includes(currentView)) render(); }, 180);      /* el cambio se hace ya tapado */
@@ -730,13 +730,13 @@ function duSucLista(){
   const m = duHoja('Agregar sucursal', '<div class="du-hj-l"><div class="du-hj-m"></div></div>', () => {}, true); if(!m) return; m.classList.add('du-sus');
   const x = m.querySelector('header .x'), l = m.querySelector('.du-hj-m'), b = document.createElement('button'); x.textContent = 'Listo'; x.removeAttribute('aria-label');
   { const g = duSucs(); l.innerHTML = g.l.map(s => `<div class="du-ct" data-id="${escapeHtml(s.id)}"><button type="button" class="du-hj-o"><i class="du-sus-s">${escapeHtml(duSiglas(s.n))}</i><span><b>${escapeHtml(s.n)}</b>${duSucDir(s)}</span>${s.id === g.on ? duSucEti : ''}</button></div>`).join(''); }
-  const entra = id => { duSucEntra(id); setTimeout(() => m.cierra(), 180); };
+  const entra = (id, nueva) => { duSucEntra(id, nueva); setTimeout(() => m.cierra(), 180); };
   l.addEventListener('click', e => { const f = e.target.closest('.du-ct'); if(f) f.dataset.id === duSucs().on ? m.cierra() : entra(f.dataset.id); });
   b.type = 'button'; b.className = 'mas'; b.setAttribute('aria-label', 'Agregar sucursal'); b.innerHTML = DU_PIC.mas; m.querySelector('header').appendChild(b); 
   b.onclick = () => {
     if(document.documentElement.classList.contains('du-espera')) return; const g = duSucs(), id = 's' + Date.now().toString(36); let k = g.l.length + 1; while(g.l.some(y => y.n === 'Sucursal ' + k)) k++;
     if(!duSucCopia(id)) return toast('No se pudo copiar el menú', { subtitle:'Tu celular se quedó sin espacio' });
-    g.l.push({ id, n:'Sucursal ' + k, d:'' }); duSucsPon(g); entra(id);      /* se crea y se entra a ella */
+    g.l.push({ id, n:'Sucursal ' + k, d:'' }); duSucsPon(g); entra(id, true);      /* se crea y se entra a ella */
   };
 }
 function duSucNombre(id, listo){
