@@ -479,6 +479,31 @@ function duAlerta(titulo, texto, boton, luego, no2){
   m.addEventListener('touchmove', e => e.preventDefault(), { passive:false });
   m.addEventListener('click', e => { if(!c.contains(e.target)) cierra(); }); si.onclick = () => cierra(luego); no.onclick = () => cierra();
 }
+/* Ver una foto POR ENCIMA de la pantalla (Productos detectados): crece en medio con lo de atrás oscurecido. Tocar la foto la acerca para leerla; la X, tocar afuera o Atrás la cierran */
+function duVeFoto(src){
+  if(!src || document.querySelector('.du-al')) return;
+  const m = document.createElement('div'), foco = document.activeElement, calma = duCalma(); m.className = 'du-al du-vf';
+  m.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Tu foto"><section><img alt="Tu foto. Tócala para acercarla"></section><button type="button" aria-label="Cerrar">${icon('close')}</button></div>`;
+  if(document.documentElement.classList.contains('du-hondo')) m.style.height = Math.max(document.documentElement.scrollHeight, window.pageYOffset + innerHeight + 240) + 'px';
+  const c = m.firstElementChild, s = c.firstElementChild, img = s.firstElementChild, x = c.lastElementChild; img.src = src; document.body.appendChild(m);
+  const chico = calma ? { opacity:0 } : { opacity:0, transform:'scale(.9)' }, bien = calma ? { opacity:1 } : { opacity:1, transform:'none' };
+  m.animate([{ backgroundColor:'rgba(0,0,0,0)' }, { backgroundColor:'rgba(0,0,0,.42)' }], { duration:220 }); c.animate([chico, bien], { duration:280, easing:'cubic-bezier(.32,.72,0,1)' }); x.focus({ preventScroll:true });
+  let ya = false;
+  const cierra = () => {
+    if(ya) return; ya = true; document.removeEventListener('keydown', tecla); window.removeEventListener('popstate', cierra); m.style.pointerEvents = 'none';
+    const fin = () => { if(!m.isConnected) return; m.remove(); if(foco && foco.isConnected) foco.focus({ preventScroll:true }); };
+    m.animate([{ backgroundColor:'rgba(0,0,0,.42)' }, { backgroundColor:'rgba(0,0,0,0)' }], { duration:170, fill:'forwards' }); c.animate([bien, chico], { duration:170, fill:'forwards' }).onfinish = fin; setTimeout(fin, 280);
+  };
+  const tecla = e => { if(e.key === 'Escape') cierra(); else if(e.key === 'Tab') e.preventDefault(); }; document.addEventListener('keydown', tecla); window.addEventListener('popstate', cierra);
+  /* sin acercar no se mueve nada; acercada, se desliza solo la foto */
+  m.addEventListener('touchmove', e => { if(!s.classList.contains('cerca') || !s.contains(e.target)) e.preventDefault(); }, { passive:false });
+  img.onclick = e => {
+    if(s.classList.contains('cerca')){ s.classList.remove('cerca'); s.style.cssText = ''; return; }
+    const r = img.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height, b = s.getBoundingClientRect(), k = b.width / s.offsetWidth;
+    s.style.width = s.offsetWidth + 'px'; s.style.height = s.offsetHeight + 'px'; s.classList.add('cerca'); s.scrollLeft = s.scrollWidth * fx - (e.clientX - b.left) / k; s.scrollTop = s.scrollHeight * fy - (e.clientY - b.top) / k;
+  };
+  m.addEventListener('click', e => { if(e.target !== img) cierra(); });
+}
 /* ---------- Tus datos (captura del usuario, 26 dic 2026): se abre desde la tarjeta del correo ----------
    Se guarda SOLO, sin botón. El teléfono es privado (u.telefono): NO va en u.phone porque ese se publica como WhatsApp de la tienda. Sin sexo ni tallas (los quitó). */
 function duNombre(u){

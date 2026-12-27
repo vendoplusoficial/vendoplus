@@ -1312,7 +1312,7 @@
     if(!S.items.length) pantallaError('Ya no queda ningún producto', 'Toma otra foto para volver a intentarlo.', false);
   }
 
-  function verFoto(){ S.verFoto = !S.verFoto; pantallaRevision(); }
+  function verFoto(){ if(movil()){ duVeFoto(S && S.foto); return; } S.verFoto = !S.verFoto; pantallaRevision(); }
 
   /* Toca "Por revisar" y te lleva al siguiente producto con aviso.
      Si vuelves a tocar, al que sigue, y al final regresa al primero. */
@@ -1392,8 +1392,7 @@
         '<div class="vp-ia-count" id="vpIaCount"><div><b>' + c.total + '</b><span>Detectados</span></div><div><b>' + c.sel + '</b><span>Elegidos</span></div><button type="button" class="' + (c.pend ? 'on' : '') + '" onclick="vpIaIrPendiente()"><b>' + c.pend + '</b><span>Por revisar</span></button></div>' +
         (S.nota ? '<p class="du-ia-n">' + esc(S.nota) + '</p>' : '') +
         '<div id="vpIaLista">' + S.items.map(tarjeta).join('') + '</div>' +
-        '<div class="du-ia-2"><button type="button" class="du-ia-w" onclick="vpIaVerFoto()">' + (S.verFoto ? 'Ocultar foto' : 'Ver la foto') + '</button><button type="button" class="du-ia-w" onclick="vpIaOtraVez()">Volver a leer</button></div>' +
-        (S.verFoto && S.foto ? '<img class="vp-ia-foto" src="' + S.foto + '" alt="Foto original">' : '') +
+        '<div class="du-ia-2"><button type="button" class="du-ia-w" onclick="vpIaVerFoto()">Ver la foto</button><button type="button" class="du-ia-w" onclick="vpIaOtraVez()">Volver a leer</button></div>' +
         '<div class="du-ia-b"><button type="button" class="du-ia-m" id="duIaAgrega" onclick="vpIaGuardar()"' + (c.sel ? '' : ' disabled') + '>' + textoAgrega(c) + '</button></div>';
     }
     var fin = agotado(), t = function(n, x){ return '<li><i>' + n + '</i><span>' + x + '</span></li>'; };
