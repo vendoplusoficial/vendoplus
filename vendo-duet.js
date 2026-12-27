@@ -726,10 +726,7 @@ function duTiendaHTML(){
   return `${typeof mdiCloudStatusHTML === 'function' ? mdiCloudStatusHTML() : ''}<section class="du-prs du-pr-cero du-ti-cero"><img src="duet/comida/recibir.webp" alt="" width="560" height="560"><h2>Recibe tu primer pedido</h2><p>Comparte el link de tu tienda y aquí te llegarán los pedidos de tus clientes</p>
     <button type="button" class="btn primary block" onclick="mdShareLink()">Compartir mi tienda</button></section>`;
 }
-/* El + de arriba: Venta rápida (un monto) y Crear pedido (productos del menú) */
-function duTiendaMas(e){
-  duMenu(e, [{ n:'Venta rápida', ic:DU_PIC.toque, ir:duVentaAbre }, { n:'Crear pedido', ic:DU_PIC.charola, ir:duPedidoNuevo }]);
-}
+/* El + de arriba abre DIRECTO Crear pedido (lo pidió el usuario). Venta rápida (un monto) se queda programada pero sin acceso */
 function duSoloRapida(){ return cart.length > 0 && cart.every(l => l.rapida); }      /* una venta rápida que no se cobró */
 function duVentaAbre(){
   openModal(`<div class="sheet-header"><h2>Venta rápida</h2><button class="sheet-close" onclick="closeModal()" aria-label="Cerrar">${icon('close')}</button></div>
@@ -1178,7 +1175,7 @@ document.addEventListener('click', e => {
 function duBarra(){
   const c = document.querySelector('.topbar .topbar-right'); if(!c) return;
   let d = document.getElementById('duAcc'); if(!d){ d = document.createElement('div'); d.id = 'duAcc'; c.appendChild(d); }
-  const x = currentView === 'menu' ? `${mdCfg().active ? `<button type="button" class="du-red" onclick="mdShareLink()" aria-label="Compartir tu Tienda digital">${icon('share')}</button><button type="button" class="du-red" onclick="mdSetCfgVisible(true)" aria-label="Configuración de la Tienda digital">${icon('gear')}</button>` : ''}<button type="button" class="du-red" onclick="duTiendaMas(event)" aria-label="Vender">${DU_PIC.mas}</button>` : currentView === 'stripefin' && document.getElementById('stfPage') ? `<button type="button" class="du-red" onclick="stFin.giro = true; stFinCargar()" aria-label="Actualizar">${icon('refresh')}</button>`
+  const x = currentView === 'menu' ? `${mdCfg().active ? `<button type="button" class="du-red" onclick="mdShareLink()" aria-label="Compartir tu Tienda digital">${icon('share')}</button><button type="button" class="du-red" onclick="mdSetCfgVisible(true)" aria-label="Configuración de la Tienda digital">${icon('gear')}</button>` : ''}<button type="button" class="du-red" onclick="duPedidoNuevo()" aria-label="Crear pedido">${DU_PIC.mas}</button>` : currentView === 'stripefin' && document.getElementById('stfPage') ? `<button type="button" class="du-red" onclick="stFin.giro = true; stFinCargar()" aria-label="Actualizar">${icon('refresh')}</button>`
     : currentView === 'products' && can('gestionarProductos') && DB.getProducts().length ? `<div class="du-pr-ac"><button type="button" onclick="openProductForm()" aria-label="Agregar producto">${DU_PIC.mas}</button><button type="button" onclick="duProdMas(event)" aria-label="Más opciones">${DU_IC.puntos}</button></div>`
     : currentView === 'account' ? `<button type="button" class="du-red du-campana" id="duCamp" onclick="duCampana(event)" aria-label="Notificaciones">${DU_IC.campana}${window.vpNotifHay && vpNotifHay() ? '<i></i>' : ''}</button>` : '';
   if(d._x !== x){ d._x = x; d.innerHTML = x; }
@@ -2042,7 +2039,7 @@ function duImprimir(id){
 {
   const CUAL = 'button, a[href], summary, [role="button"], label.du-ck, .acc-row, .sale-row, .prod-row, .mdi-card', NO = '.du-co-b, .cjx-hold, .du-ct-g, .vpk-k, .leaflet-container, [disabled], [aria-disabled="true"], #dmRoot *';
   const QUIETO = '.topbar, #vpCelNav, .du-menu, .du-suc, .du-al, .du-slb, header, .du-mz-pie, .du-hj-t, .du-co-l';      /* aquí nunca se desliza: responde al instante */
-  const LUEGO = '.du-mz button:not(.du-mz-v), .du-pr-ac [aria-label="Agregar producto"], button.du-pr-ir, .du-pr-cero button, .du-cta:not(.du-ng) button';
+  const LUEGO = '.du-mz button:not(.du-mz-v), .du-pr-ac [aria-label="Agregar producto"], #duAcc [aria-label="Crear pedido"], button.du-pr-ir, .du-pr-cero button, .du-cta:not(.du-ng) button';
   let p = null, ultimo = null, t = 0;
   const hondo = el => { const r = el.getBoundingClientRect(), l = Math.max(r.width, r.height); return 1 - Math.max(.024, Math.min(.14, 9.500 / Math.max(l, 1))); };
   const hunde = () => {

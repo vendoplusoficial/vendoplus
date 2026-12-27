@@ -62,7 +62,7 @@
 - **Tienda digital en celular** (`duTiendaHTML`, capturas de Shopify): sin activar enseña **4 pasos** (`duPasosHTML`: productos, diseño, nombre, dominio) con dibujo 3D y círculo; el del paso que sigue se llena y su barrita baja, desaparece y vuelve a bajar hasta completarse.
   Con los 4 listos salen WhatsApp, Entrega y "Activar mi tienda". Reemplaza la vista `pasos` ("Activa tu tienda", borrada). Activa y sin pedidos = `recibir.webp` y "Compartir mi tienda".
   **"Dominio" = el nombre de su link** (`mdCfg().id`, 4 a 30 letras, NUNCA con "_"); un .com propio no se puede todavía.
-  **Botón + arriba**: **Venta rápida** (`duVentaAbre`, un monto → Cobrar) y **Crear pedido** (vista `sale` con diseño nuevo y el menú de la sucursal elegida). Manda sobre "SIN VENTA LIBRE EN CELULAR". Al cobrar regresa a Tienda digital.
+  **Botón + arriba: va DIRECTO a Crear pedido, sin menú** (27 dic, lo pidió el usuario; Venta rápida quedó sin acceso). Antes: **Venta rápida** (`duVentaAbre`, un monto → Cobrar) y **Crear pedido** (vista `sale` con diseño nuevo y el menú de la sucursal elegida). Manda sobre "SIN VENTA LIBRE EN CELULAR". Al cobrar regresa a Tienda digital.
 - **Sin anuncios al entrar** (los quitó el usuario, celular y PC): se borró todo el bloque de `vendo-premium.js`. Las fotos `promo-*` siguen porque son las portadas de Premium. No los regreses.
 - **YA NO HAY NEGRO** (lo pidió el usuario): todas las secciones van como Inicio: fondo BLANCO `#FFFFFF` y las tarjetas blancas con un filito (también detrás de la hora y abajo), nombre grande, botones blancos
   que flotan, listas en tarjetas blancas de 24px, y lo principal (`.du-cab`) en tarjeta vino (verde en "Activa tu tienda"). Se borraron `#duTela` y las curvas negras.
