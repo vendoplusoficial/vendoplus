@@ -1,4 +1,4 @@
-"""Iconos REALISTAS (materiales y luz de foto de producto) para Productos sin nada.  PX=720 MU=96 python reales.py campana|foto|libreta"""
+"""Iconos REALISTAS (materiales y luz de foto de producto) para Productos sin nada.  PX=720 MU=96 python reales.py platillos|foto|libreta"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from base import *
@@ -126,15 +126,40 @@ def carta(w=1000, h=1400):
         y += 34
     return i
 
-def campana():
-    """campana de acero para servir, sobre plato de ceramica y tabla de nogal"""
-    ac = acero(.07); ce = mat('ce', '#F4F1EB', rough=.16, coat=.6, coat_r=.04); no = madera()
-    torno('tabla', [(0, 0), (1.80, 0), (1.90, .03), (1.93, .09), (1.90, .16), (1.82, .185), (0, .185)], no, 200, 90)
-    torno('plato', [(0, .19), (1.02, .19), (1.10, .21), (1.36, .30), (1.60, .355), (1.635, .375), (1.61, .392), (1.36, .345), (1.10, .27), (0, .26)], ce, 220, 120)
-    z = .335; R = 1.24
-    torno('camp', [(R - .02, z), (R + .085, z), (R + .10, z + .02), (R + .085, z + .045), (R + .02, z + .06), (R, z + .10), (R * .995, z + .26), (R * .95, z + .50), (R * .85, z + .74), (R * .69, z + .95), (R * .48, z + 1.10), (R * .24, z + 1.18), (.09, z + 1.20), (0, z + 1.20)], ac, 260, 200)
-    t = z + 1.19; torno('asa', [(.17, t), (.165, t + .025), (.085, t + .05), (.055, t + .10), (.075, t + .16), (.15, t + .215), (.172, t + .285), (.145, t + .35), (.07, t + .385), (0, t + .39)], ac, 120, 120)
-    foto(OUT + 'campana.png', 17, 4.45, (0, 0, .86), expo=-.05, hdri=float(os.environ.get('HD', 1.05)), giro=float(os.environ.get('GI', .6)), sol=260, claro=float(os.environ.get('CL', .12)), cual='interior')
+def cambia(m, rough=None, coat=0, sss=None, sat=1, val=1, manchas=0, esc=6, grano=0, ge=60, c=None):
+    """a un material de uno.py le quita lo de plastico: menos brillo, color disparejo y grano fino"""
+    nt = m.node_tree; b = nt.nodes['Principled BSDF']; N = nt.nodes.new; L = nt.links.new
+    if rough is not None: b.inputs['Roughness'].default_value = rough
+    b.inputs['Coat Weight'].default_value = coat; b.inputs['Coat Roughness'].default_value = .3
+    if sss is not None: b.inputs['Subsurface Weight'].default_value = sss
+    e = b.inputs['Base Color']; h = N('ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value = sat; h.inputs['Value'].default_value = val
+    if e.is_linked: L(e.links[0].from_socket, h.inputs['Color'])
+    else: h.inputs['Color'].default_value = e.default_value
+    out = h.outputs[0]; tc = N('ShaderNodeTexCoord')
+    if manchas:
+        n = N('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = esc; n.inputs['Detail'].default_value = 8; n.inputs['Roughness'].default_value = .62; L(tc.outputs['Object'], n.inputs['Vector'])
+        r = rampa(nt, [(.32, c or '#8A4A1E'), (.62, '#FFFFFF')]); L(n.outputs[0], r.inputs[0]); x = N('ShaderNodeMixRGB'); x.blend_type = 'MULTIPLY'; x.inputs[0].default_value = manchas; L(out, x.inputs[1]); L(r.outputs[0], x.inputs[2]); out = x.outputs[0]
+    L(out, e)
+    if grano: n = N('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = ge; n.inputs['Detail'].default_value = 6; L(tc.outputs['Object'], n.inputs['Vector']); bump(nt, b, n.outputs[0], grano, .02)
+
+def platillos():
+    """hamburguesa con papas en su bolsita de papel y un cafe, sobre una tabla de nogal"""
+    av = sys.argv; sys.argv = av[:1]; import uno; sys.argv = av
+    no = madera(('#6B4226', '#96623A', '#B98452'), (.8, 13, 13)); no.node_tree.nodes['Principled BSDF'].inputs['Coat Weight'].default_value = .08
+    losa('tabla', 4.05, 2.55, .17, .42, no, 0, .05); z = .17
+    G = lambda ns: {k: [m for m in bpy.data.materials if m.name.split('.')[0] == k] for k in ns}
+    uno.R.seed(4); uno.mete(uno.hamburguesa, 1.62, (-.62, -.22, z), .35)
+    m = G(['pan', 'lech', 'tom', 'que', 'car', 'ajo']); f = lambda k, **q: [cambia(x, **q) for x in m[k]]
+    f('pan', rough=.46, coat=.10, sss=.12, sat=.92, val=.80, manchas=.55, esc=3.2, grano=.10, ge=70, c='#A9632C')
+    f('lech', rough=.40, coat=.05, sss=.22, sat=.86, val=.98, manchas=.55, esc=5, grano=.45, ge=9, c='#7FA040')
+    f('tom', rough=.22, coat=.3, sss=.2, sat=.95, val=.80, manchas=.4, esc=7, c='#B03018'); f('que', rough=.42, coat=.05, sss=.25, sat=.9, val=.92, manchas=.15, esc=4, c='#D98A20')
+    f('car', rough=.62, coat=.22, sat=.95, val=.62, manchas=.7, esc=9, grano=.9, ge=26, c='#3A1C10'); f('ajo', rough=.5, sat=.9, val=.95)
+    uno.mete(uno.papas, 1.60, (1.18, .28, z), -.30); m = G(['rojo', 'bl', 'pp'])
+    kr = lambda x: (setattr(x.node_tree.nodes['Principled BSDF'].inputs['Base Color'], 'default_value', (*lin('#C39A6B'), 1)), cambia(x, rough=.86, sat=1, val=1, manchas=.22, esc=30, grano=.25, ge=120, c='#8E6A44'))
+    [kr(x) for x in m['rojo']]; [setattr(x.node_tree.nodes['Principled BSDF'].inputs['Base Color'], 'default_value', (*lin('#2B1D14'), 1)) for x in m['bl']]
+    f('pp', rough=.5, coat=.08, sss=.2, sat=1.02, val=1.08, manchas=.45, esc=8, grano=.35, ge=40, c='#B9732B')
+    uno.mete(uno.cafe, 2.05, (.42, .86, z), .3); m = G(['pap', 'kra']); f('kra', rough=.9, sat=.95, val=.95, manchas=.25, esc=30, grano=.25, ge=120, c='#7C5632')
+    foto(OUT + 'platillos.png', 17, 4.6, (0, 0, 1.0), expo=float(os.environ.get('EX', .1)), hdri=.95, giro=1.2, sol=430, claro=.10)
 
 def foto_():
     """un celular tomandole foto a la carta"""
