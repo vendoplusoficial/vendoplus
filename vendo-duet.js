@@ -238,7 +238,7 @@ const DU_MIC = {
   negocio:duL('<path d="M4.300 9.200 5.700 4h12.600l1.400 5.200a2.500 2.500 0 0 1-5.100.4 2.600 2.600 0 0 1-5.200 0 2.500 2.500 0 0 1-5.100-.4zM5.500 12.500V20h13v-7.500M10 20v-4.200h4V20"/>')
 };
 const DU_BAJA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.500 6 6 6-6"/></svg>';
-function duPedidoNuevo(){ if(duSoloRapida()) cart = []; goTo('sale'); }
+function duPedidoNuevo(){ if(duSoloRapida()) cart = []; if(!cart.length){ customItems = {}; checkout = newCheckout(); } du.dePed = currentView; duEmpuja('du-entra', () => goTo('sale')); }
 function duTiendaLinea(){ if(mdCfg().active) mdSetCfgVisible(true); else goTo('menu'); }      /* sin activar: los pasos */
 function renderMas(){
   const dueno = isOwner(), prod = can('gestionarProductos'), abre = du.mz || (du.mz = {});
@@ -294,7 +294,7 @@ function duLamina(){
     const b2 = barra.cloneNode(true), de = [barra, ...barra.querySelectorAll('*')], a = [b2, ...b2.querySelectorAll('*')];
     /* lo que depende de la sección se deja escrito, porque al cambiar ya no aplica */
     de.forEach((x, i) => { const c = getComputedStyle(x); ['display', 'position', 'left', 'transform', 'font-size', 'font-weight', 'letter-spacing', 'background', 'border-radius', 'overflow'].forEach(k => a[i].style.setProperty(k, c.getPropertyValue(k), 'important')); });
-    if(['account', 'avisos', ...DU_SUBS].includes(currentView)) b2.classList.add('du-lam-b');
+    if(['account', 'avisos', 'sale', ...DU_SUBS].includes(currentView)) b2.classList.add('du-lam-b');
     b2.style.setProperty('position', 'relative', 'important'); b2.style.setProperty('top', y + 'px', 'important'); l.appendChild(b2);
   }
   ['padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'max-width'].forEach(k => v2.style.setProperty(k, cs.getPropertyValue(k), 'important'));
@@ -331,9 +331,10 @@ function duCuenta(){ du.volver = ['mas', 'inicio'].includes(currentView) ? curre
 { const antes = window.vpRegresar;
   window.vpRegresar = function(){
     /* Atrás del celular (popstate): directo a Inicio y sin animación (Safari ya pone la suya) */
-    if(!['account', 'avisos', ...DU_SUBS].includes(currentView) || vpCasa() !== 'inicio' || (window.event && window.event.type === 'popstate')) return antes.apply(this, arguments);
+    if(!['account', 'avisos', 'sale', ...DU_SUBS].includes(currentView) || vpCasa() !== 'inicio' || (window.event && window.event.type === 'popstate')) return antes.apply(this, arguments);
     if(currentView === 'clave') duClaveCero();
     if(currentView === 'negocio') return duNegSale();
+    if(currentView === 'sale'){ const a = du.dePed === 'mas' ? 'mas' : 'menu'; du.dePed = null; return duEmpuja('du-sale', () => goTo(a)); }
     const a = DU_SUBS.includes(currentView) ? 'account' : currentView === 'avisos' ? du.deAvisos || 'inicio' : du.volver || 'inicio'; duEmpuja('du-sale', () => goTo(a));
   }; }
 const duR = (d, x) => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/>${x || ''}</svg>`;
@@ -1085,6 +1086,7 @@ function duBorraCat(ids, listo){
    Palomita azul en lo elegido, tocar otros los suma o los quita, y barra blanca arriba de la de secciones: cuántos van (tocarlo cancela), Eliminar y "…" (Seleccionar todos).
    duSel = { cat: true si son categorías, ids, hoja: la hoja donde va (Categoría / Categorías) o null si es en Productos }. Las palomitas se ponen después de cada dibujo (duSelPinta) */
 let duSel = null;
+const DU_IC_QUITA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>';
 const duSelId = el => el.dataset.pid || el.dataset.cat || el.dataset.c || '';
 const duSelEls = () => duSel.hoja ? [...duSel.hoja.querySelectorAll('.du-hj-o[data-cat]')] : [...document.querySelectorAll(duSel.cat ? '.du-pr-pest button[data-c], .du-prs h3[data-c]' : '.du-pr[data-pid]')].filter(x => !['', '-'].includes(duSelId(x)));
 function duSelToca(id){ duSel.ids.has(id) ? duSel.ids.delete(id) : duSel.ids.add(id); duSelPinta(); }
@@ -1093,7 +1095,7 @@ function duSelInicia(el){
   if(duSel && duSel.cat === cat && duSel.hoja === hoja) return duSelToca(id);
   duSelFin(true); duSel = { cat, hoja, ids:new Set([id]) }; if(document.activeElement && document.activeElement.id === 'productsSearch') document.activeElement.blur();
   const b = document.createElement('div'); b.className = 'du-slb'; b.setAttribute('role', 'toolbar');
-  b.innerHTML = `<button type="button" aria-label="Cancelar la selección"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg><b aria-live="polite"></b></button><button type="button" class="rojo">Eliminar</button><button type="button" aria-label="Más opciones">${DU_IC.puntos}</button>`;
+  b.innerHTML = `<button type="button" aria-label="Cancelar la selección">${DU_IC_QUITA}<b aria-live="polite"></b></button><button type="button" class="rojo">Eliminar</button><button type="button" aria-label="Más opciones">${DU_IC.puntos}</button>`;
   const [x, del, mas] = b.children; x.onclick = () => duSelFin();
   del.onclick = () => { const ids = [...duSel.ids], h = duSel.hoja; if(!duSel.cat) return duBorraProd(...ids); const bs = h ? duSelEls().filter(e => ids.includes(duSelId(e))) : null; duBorraCat(ids, bs && (() => bs.forEach(e => e._borrada()))); };
   mas.onclick = () => { const r = mas.getBoundingClientRect(); duMenu({ currentTarget:{ getBoundingClientRect:() => ({ top:r.top, bottom:r.top - 86, left:r.left, right:r.right, width:r.width, height:r.height }) } }, [{ n:'Seleccionar todos', ic:DU_PIC.si, ir:() => { if(duSel){ duSelEls().forEach(e => duSel.ids.add(duSelId(e))); duSelPinta(); } } }], hoja ? 'du-vid' : ''); };
@@ -1624,6 +1626,144 @@ function duCtArrastra(e, f, lista){
     }, duCalma() ? 0 : 210);
   };
   g.addEventListener('pointermove', pm); g.addEventListener('pointerup', fin); g.addEventListener('pointercancel', fin); raf = requestAnimationFrame(orilla);
+}
+/* ---------- Crear pedido (capturas de Shopify, 27 dic 2026) ----------
+   Usa el MISMO carrito (cart), cliente, descuento y cobro de siempre: solo cambia la pantalla. El envío es un renglón del carrito con envio:true, que se enseña en Pago.
+   Sin "Enviar factura" (no existe en la app). En PC sigue renderSale */
+const duPedEnvio = c => !!c && (c.envio === true || isCustomId(c.productId) && (customItems[c.productId] || {}).name === 'Envío a domicilio');
+const DU_MENOS = duTr('<path d="M6 12h12"/>'), DU_SUMA = duTr('<path d="M12 6v12M6 12h12"/>');
+function duPedidoHTML(){
+  const t = computeTotals(), l = cart.map((c, i) => ({ c, i })).filter(x => !duPedEnvio(x.c)), env = round2(cart.filter(duPedEnvio).reduce((a, c) => a + cartLineBase(c) * c.qty, 0)), cl = checkout.customerId ? customerById(checkout.customerId) : null, hay = l.length > 0, esp = parkedCount(), desc = round2(t.lineDisc + t.orderDisc), d = checkout.discount;
+  const fila = ({ c, i }) => {
+    const p = findProduct(c.productId) || {}, n = escapeHtml(p.name || 'Producto') + (c.sizeLabel ? ` · ${escapeHtml(c.sizeLabel)}` : '');
+    return `<div class="du-pe-l"><span class="du-pr-foto">${p.image ? `<img src="${vpThumb(p.image)}" alt="" ${vpImgA(vpThumb(p.image))}>` : icon('plate')}</span>
+      <button type="button" class="du-pe-n" onclick="duPedNota(${i})" aria-label="Nota de ${n}"><b>${n}</b><small>${formatMoney(cartLineBase(c))}</small><small class="${c.note ? '' : 'va'}">${c.note ? escapeHtml(c.note) : 'Agregar nota'}</small></button>
+      <div class="du-pe-c"><button type="button" onclick="duPedCant(${i}, -1)" aria-label="${c.qty <= 1 ? 'Quitar' : 'Uno menos'}">${c.qty <= 1 ? icon('trash') : DU_MENOS}</button><b>${fmtNum(c.qty)}</b><button type="button" onclick="duPedCant(${i}, 1)" aria-label="Uno más">${DU_SUMA}</button></div></div>`;
+  };
+  const pago = (n, v, liga, ir) => `<div class="du-pe-p"><div><span>${n}</span><i>${v}</i></div>${liga ? `<button type="button" onclick="${ir}"${hay ? '' : ' disabled'}>${liga}</button>` : ''}</div>`;
+  return `<section class="du-cta du-ng du-pe">
+    ${esp ? `<button type="button" class="du-pe-b" onclick="openParkedList()">Pedidos en espera (${esp})</button>` : ''}
+    <div class="du-ng-c du-pe-cl"><h3>Detalles de contacto</h3>${cl ? `<button type="button" class="du-ng-b si la" onclick="duPedCliente(event)"><span>${escapeHtml(cl.phone || 'Cliente')}</span><b>${escapeHtml(cl.name)}</b>${icon('edit')}</button>` : `<button type="button" class="du-pe-a" onclick="duPedCliente(event)">${DU_PF_IC.mas}<span>Agregar cliente</span></button>`}</div>
+    <h3>Productos</h3>
+    <div class="du-ng-c">${l.map(fila).join('')}<button type="button" class="du-pe-b mor" onclick="duPedElige()">Agregar producto</button><button type="button" class="du-pe-b" onclick="duPedLibre()">Agregar artículo personalizado</button></div>
+    <h3>Pago</h3>
+    <div class="du-ng-c du-pe-t">${pago('Subtotal', formatMoney(round2(t.list - env)))}${t.promoDisc > 0 ? pago('Promoción', '−' + formatMoney(t.promoDisc)) : ''}
+      ${pago('Descuento' + (d && d.type === 'pct' && t.orderDisc > 0 ? ` (${fmtPct(d.value)}%)` : ''), (desc > 0 ? '−' : '') + formatMoney(desc), d ? 'Cambiar descuento' : 'Agregar descuento', 'duPedDescuento()')}
+      ${pago('Envío', formatMoney(env), env || checkout.serviceType === 'domicilio' ? 'Cambiar envío' : 'Agregar envío o entrega', 'duPedEnvioHoja()')}${t.iva > 0 ? pago('IVA incluido', formatMoney(t.iva)) : ''}
+      <div class="du-pe-p to"><div><span>Total</span><i>${formatMoney(t.total)}</i></div></div></div>
+    <button type="button" class="du-pe-b mor co" onclick="openCartSheet('checkout')"${hay ? '' : ' disabled'}>${hay ? 'Cobrar ' + formatMoney(t.total) : 'Cobrar'}</button>
+  </section>`;
+}
+{ const antes = renderSale; window.renderSale = renderSale = function(){ return vpCasa() === 'inicio' ? duPedidoHTML() : antes.apply(this, arguments); }; }
+/* ¿Cabe uno más de lo que hay en existencia? */
+function duPedCabe(p, extra){
+  const s = p && stockInfo(p); if(!s || !s.control || cartStockUse(p.id) + extra <= s.stock + 1e-9) return true;
+  toast(s.stock <= 0 ? 'Se acabó este producto' : 'Solo te quedan ' + fmtStock(p, s.stock), { subtitle:p.name }); return false;
+}
+function duPedCant(i, dir){
+  const c = cart[i]; if(!c) return; const p = findProduct(c.productId), paso = c.sizeId || !p || !isFracProduct(p) ? 1 : productStep(p);
+  if(dir > 0 && p && !duPedCabe(p, c.sizeId ? lineStockUse(p, { sizeId:c.sizeId, qty:1 }) : paso)) return;
+  c.qty = r3(c.qty + dir * paso); if(c.qty < paso / 2) duPedQuita(c); render();
+}
+function duPedQuita(c){ cart = cart.filter(x => x !== c); cartLinkCheck(); if(isCustomId(c.productId) && !cart.some(x => x.productId === c.productId)) delete customItems[c.productId]; }
+function duPedNota(i){
+  const c = cart[i]; if(!c) return;
+  duHojaDato({ titulo:'Nota', label:(findProduct(c.productId) || {}).name || 'Nota', valor:c.note, atr:'maxlength="120" autocomplete="off" autocapitalize="sentences"', nota:'Sale en el pedido y en el ticket', guarda(x){ const v = x.value.trim(); if(v) c.note = v; else delete c.note; render(); } });
+}
+/* Casillas de estas hojas. mas = botones − y + a la derecha */
+const duPedCaja = (n, k, v, atr, o) => { o = o || {}; const c = `<label class="du-cp"><span>${n}</span><div>${o.antes || ''}<input data-k="${k}" ${atr} value="${v == null ? '' : escapeHtml(String(v))}"></div></label>`; return o.mas ? `<div class="du-cu du-cm">${c}<button type="button" data-m="${k}" aria-label="Menos">${DU_MENOS}</button><button type="button" data-p="${k}" aria-label="Más">${DU_SUMA}</button></div>` : o.lado ? `<div class="du-cu">${c}${o.lado}</div>` : c; };
+const DU_NUM = 'type="number" inputmode="decimal" min="0" step="any" placeholder="0"';
+/* Hoja con varias casillas: guarda(I, m) → false = no cerrar */
+function duPedHoja(titulo, html, guarda, foco){
+  const m = duHoja(titulo, `<div class="du-hj-l"><div class="du-hj-m du-pe-h">${html}</div></div>`, () => guarda(I, m), true); if(!m) return;
+  const I = k => m.querySelector(`[data-k="${k}"]`), ins = [...m.querySelectorAll('input')], mas = {};
+  m.estado = () => JSON.stringify([ins.map(i => i.type === 'checkbox' ? i.checked : i.type === 'number' && i.value !== '' ? Number(i.value) : i.value.trim()), m.extra || '']); m.estado0 = m.estado();
+  ins.forEach(i => i.oninput = () => { if(m.pinta) m.pinta(); m.toco(); });
+  m.querySelectorAll('.du-cm button').forEach(b => b.onclick = e => { e.preventDefault(); const i = I(b.dataset.m || b.dataset.p), min = Number(i.dataset.min) || 0; i.value = r3(Math.max(min, (Number(i.value) || 0) + (b.dataset.p ? 1 : -1))); i.oninput(); });
+  if(foco){ const f = I(foco), pon = () => { f.focus({ preventScroll:true }); }; if(!document.documentElement.classList.contains('du-hondo') || duCalma()) pon(); else duPuente(f, m, window.pageYOffset + 110, pon); }
+  m.I = I; return m;
+}
+function duPedLibre(){
+  const imp = taxRateDe({ tax:null }) > 0, marca = (n, k, si) => `<label class="du-ck"><input type="checkbox" data-k="${k}"${si ? ' checked' : ''}><i>${duTr('<path d="m6.500 12.500 3.700 3.700 7.300-8"/>')}</i><span>${n}</span></label>`; let u = 'kg';
+  const m = duPedHoja('Agregar artículo personalizado', duPedCaja('Nombre del artículo', 'nom', '', 'type="text" maxlength="60" autocomplete="off" autocapitalize="sentences"') + duPedCaja('Precio', 'precio', '', DU_NUM.replace('"0"', '"0.00"').replace('placeholder="0"', 'placeholder="0.00"'), { antes:'<i>$</i>' }) + duPedCaja('Cantidad', 'cant', 1, DU_NUM + ' data-min="1"', { mas:true })
+    + `<div class="du-cks">${marca('El artículo está sujeto a impuestos', 'iva', imp)}${marca('El artículo es un producto físico', 'fis', true)}</div><div class="du-pe-fi">${duPedCaja('Peso del artículo (opcional)', 'peso', '', DU_NUM, { mas:true })}<p class="du-cn">Sale como nota en el pedido</p>${`<button type="button" class="du-cp du-pe-u"><span>Unidad de peso</span><b>${u}</b>${DU_RT.sube}</button>`}</div>`, I => {
+    const precio = round2(Number(I('precio').value) || 0), qty = r3(Number(I('cant').value) || 0), peso = r3(Number(I('peso').value) || 0);
+    if(!(precio > 0)){ toast('Escribe el precio'); return false; } if(!(qty > 0)){ toast('Escribe la cantidad'); return false; }
+    const id = '_libre_' + uid(''); customItems[id] = { name:I('nom').value.trim().slice(0, 60) || 'Artículo personalizado', price:precio }; if(I('iva').checked !== imp) customItems[id].tax = I('iva').checked;
+    const c = { productId:id, qty }; if(I('fis').checked && peso > 0) c.note = fmtNum(peso) + ' ' + u; cart.push(c); render();
+  }, 'nom'); if(!m) return;
+  m.pinta = () => { m.querySelector('.du-pe-fi').hidden = !m.I('fis').checked; };
+  m.querySelector('.du-pe-u').onclick = e => { const b = e.currentTarget; duLista(b, ['kg', 'g', 'lb', 'oz'].map(k => ({ n:k, si:k === u })), o => { u = o.n; b.querySelector('b').textContent = u; }); };
+}
+function duPedDescuento(){
+  const d = checkout.discount || {}; let u = d.type === 'pct' ? '%' : '$';
+  const m = duPedHoja('Descuento', duPedCaja('Descuento al pedido', 'v', d.value || '', DU_NUM, { lado:`<button type="button" aria-label="Tipo de descuento"><b>${u}</b>${DU_RT.sube}</button>` }), I => {
+    const v = round2(Number(I('v').value) || 0); if(u === '%' && v > 100){ toast('El descuento no puede pasar de 100%'); return false; }
+    checkout.discount = v > 0 ? { type:u === '%' ? 'pct' : 'amt', value:v } : null; render();
+  }, 'v'); if(!m) return; m.extra = u; m.estado0 = m.estado();
+  m.querySelector('.du-cu button').onclick = e => { const b = e.currentTarget; duLista(b, [['$', 'Pesos ($)'], ['%', 'Porcentaje (%)']].map(([k, n]) => ({ n, k, si:k === u })), o => { u = m.extra = o.k; b.querySelector('b').textContent = u; m.toco(); }); };
+}
+function duPedEnvioHoja(){
+  const c = cart.find(duPedEnvio), dom = checkout.serviceType === 'domicilio';
+  duPedHoja('Envío', duPedCaja('Costo de envío', 'v', c ? cartLineBase(c) : '', DU_NUM.replace('placeholder="0"', 'placeholder="0.00"'), { antes:'<i>$</i>' }) + duPedCaja('Dirección o referencia', 'dir', dom ? checkout.table : '', 'type="text" maxlength="60" autocomplete="off" autocapitalize="sentences"'), I => {
+    const v = round2(Number(I('v').value) || 0), dir = I('dir').value.trim(); cart.filter(duPedEnvio).forEach(duPedQuita);
+    if(v > 0){ const id = '_libre_' + uid(''); customItems[id] = { name:'Envío a domicilio', price:v }; cart.push({ productId:id, qty:1, envio:true }); }
+    if(v > 0 || dir){ checkout.serviceType = 'domicilio'; checkout.table = dir; } else if(dom){ checkout.serviceType = 'comer'; checkout.table = ''; } render();
+  }, 'v');
+}
+/* Cliente: buscar uno o agregarlo nuevo */
+function duPedCliente(e){
+  if(checkout.customerId) return duMenu(e, [{ n:'Cambiar cliente', ic:icon('person'), ir:() => duPedClientes() }, { n:'Quitar cliente', ic:icon('trash'), rojo:true, ir:() => { checkout.customerId = null; if(checkout.paymentMethod === 'credito') checkout.paymentMethod = 'efectivo'; render(); } }]);
+  duPedClientes();
+}
+function duPedClientes(){
+  const m = duHoja('Cliente', `${duPedBusca('Buscar cliente')}<div class="du-hj-l"><div class="du-hj-m"></div></div>`, () => {}); if(!m) return; m.classList.add('du-sp'); duPedQuieta(m);
+  const caja = m.querySelector('.du-hj-m'), b = m.querySelector('.du-sp-t input'), pon = id => { checkout.customerId = id; m.cierra(); render(); };
+  const pinta = () => {
+    const q = saleNorm(b.value).trim(), l = DB.getCustomers().filter(c => !q || saleNorm([c.name, c.phone].join(' ')).includes(q)).sort((x, y) => String(x.name).localeCompare(String(y.name))).slice(0, 80);
+    caja.innerHTML = `<button type="button" class="du-hj-o mas">${DU_PF_IC.mas}<span><b>Nuevo cliente</b></span>${DU_PF_IC.fl}</button>${l.map(c => duHojaOp(escapeHtml(c.name), escapeHtml(c.phone || ''), c.id === checkout.customerId)).join('')}`;
+    caja.querySelectorAll('.du-hj-o:not(.mas)').forEach((x, i) => x.onclick = () => pon(l[i].id));
+    caja.querySelector('.mas').onclick = () => duPedHoja('Nuevo cliente', duPedCaja('Nombre', 'nom', b.value.trim(), 'type="text" maxlength="80" autocomplete="off" autocapitalize="words"') + duPedCaja('Teléfono', 'tel', '', 'type="tel" inputmode="tel" maxlength="16" autocomplete="off"'), I => {
+      const n = I('nom').value.trim(), s = DB.getCustomers(); if(n.length < 2){ toast('Escribe el nombre del cliente'); return false; }
+      if(s.some(x => saleNorm(x.name) === saleNorm(n))){ toast('Ya tienes un cliente con ese nombre'); return false; }
+      const f = new Date().toISOString(), c = { id:uid('c'), createdAt:f, createdBy:meName(), name:n, phone:I('tel').value.replace(/[^\d+ ]/g, '').trim(), email:'', rfc:'', address:'', notes:'', creditLimit:null, updatedAt:f }; s.push(c); DB.saveCustomers(s); pon(c.id);
+    }, 'nom');
+  };
+  b.oninput = pinta; pinta();
+}
+const duPedBusca = (ph, mas) => `<div class="du-sp-t"><div class="du-pr-busca"><span>${DU_IC.lupa}</span><input type="search" placeholder="${ph}" aria-label="${ph}" autocomplete="off" enterkeyhint="search"></div>${mas || ''}</div>`;
+/* El buscador y las categorías no jalan la hoja; se deslizan solos de lado */
+function duPedQuieta(m){ const t = m.querySelector('.du-sp-t'); ['touchstart', 'touchmove'].forEach(k => t.addEventListener(k, e => e.stopPropagation(), { passive:true })); t.querySelector('input').onkeydown = e => { if(e.key === 'Enter') e.target.blur(); }; }
+/* Seleccionar productos: buscador, categorías y lista con palomitas. Lo que ya va en el pedido sale elegido; al guardar se suman los nuevos y se quitan los que se desmarcaron. Cada tamaño es un renglón */
+function duPedElige(){
+  const cats = DB.getCategories(), suya = p => cats.some(c => c.id === p.category) ? p.category : '-', items = [];
+  DB.getProducts().filter(p => p.active).forEach(p => { if(hasSizes(p)) p.sizes.forEach(z => items.push({ k:p.id + '|' + z.id, p, z, n:`${p.name} · ${z.label}`, v:z.price })); else items.push({ k:p.id, p, n:p.name, v:p.price }); });
+  const de = c => c.sizeId ? c.productId + '|' + c.sizeId : c.productId, ya = new Set(cart.map(de).filter(k => items.some(x => x.k === k))), si = new Set(ya); let cat = '', solo = false;
+  const gr = cats.filter(c => items.some(x => x.p.category === c.id)).map(c => [c.id, c.name]).concat(items.some(x => suya(x.p) === '-') ? [['-', 'Sin categoría']] : []);
+  const m = duHoja('Seleccionar productos', `${duPedBusca('Buscar', `<nav class="du-pr-pest" aria-label="Categorías">${[['', 'Todos']].concat(gr).map(([id, n]) => `<button type="button" data-g="${escapeHtml(id)}" aria-pressed="${!id}">${escapeHtml(n)}</button>`).join('')}</nav>`)}<div class="du-hj-l"><div class="du-hj-m"></div></div>`, () => {
+    cart = cart.filter(c => { const k = de(c); return !ya.has(k) || si.has(k); });
+    items.forEach(x => { if(si.has(x.k) && !ya.has(x.k)) cart.push(x.z ? { productId:x.p.id, qty:1, sizeId:x.z.id, sizeLabel:x.z.label, unitPrice:x.z.price } : { productId:x.p.id, qty:1 }); }); cartLinkCheck(); render();
+  }); if(!m) return; m.classList.add('du-sp'); duPedQuieta(m);
+  const caja = m.querySelector('.du-hj-m'), l = m.querySelector('.du-hj-l'), b = m.querySelector('.du-sp-t input'), barra = document.createElement('div'); barra.className = 'du-slb'; barra.hidden = true;
+  barra.innerHTML = `<button type="button" aria-label="Quitar todos">${DU_IC_QUITA}<b aria-live="polite"></b></button><button type="button">Ver seleccionados</button>`; m.querySelector('.du-hj-v').appendChild(barra); const [x, ver] = barra.children;
+  m.estado = () => [...si].sort().join(); m.estado0 = m.estado();
+  const cuenta = () => {
+    const n = si.size, sale = n > 0; if(!sale && solo){ solo = false; pinta(); } barra.querySelector('b').textContent = n; ver.textContent = solo ? 'Ver todos' : 'Ver seleccionados';
+    if(barra.hidden === sale){ barra.hidden = !sale; if(sale && !duCalma()) barra.animate([{ opacity:0, transform:'translateY(26px)' }, { opacity:1, transform:'none' }], { duration:260, easing:'cubic-bezier(.32,.72,0,1)' }); } m.toco();
+  };
+  const pinta = () => {
+    const q = b.value.trim(), f = items.filter(i => solo ? si.has(i.k) : q ? saleMatches(i.p, q) : !cat || suya(i.p) === cat);
+    caja.innerHTML = f.map(i => { const s = stockInfo(i.p); return `<button type="button" class="du-sp-i" role="checkbox" aria-checked="${si.has(i.k)}" data-k="${escapeHtml(i.k)}"><i class="du-sl${si.has(i.k) ? ' si' : ''}">${DU_PIC.si}</i><span class="du-pr-foto">${i.p.image ? `<img src="${vpThumb(i.p.image)}" alt="" ${vpImgA(vpThumb(i.p.image))}>` : icon('plate')}</span><span class="du-pr-txt"><b>${escapeHtml(i.n)}</b><small>${formatMoney(i.v)}${s.control ? ` · <i class="${s.level}">${fmtStock(i.p, s.stock)} disponibles</i>` : ''}</small></span></button>`; }).join('') || `<p class="du-sp-n">${items.length ? 'No hay productos aquí' : 'Todavía no tienes productos activos'}</p>`;
+    m.querySelectorAll('.du-pr-pest button').forEach(g => g.setAttribute('aria-pressed', !solo && g.dataset.g === (q ? '' : cat)));
+  };
+  caja.onclick = e => {
+    const f = e.target.closest('.du-sp-i'); if(!f) return; const i = items.find(z => z.k === f.dataset.k), s = stockInfo(i.p);
+    if(!si.has(i.k) && !ya.has(i.k) && s.control && s.stock <= 0) return toast('Se acabó este producto', { subtitle:i.p.name });
+    si.has(i.k) ? si.delete(i.k) : si.add(i.k); const v = si.has(i.k), c = f.firstElementChild; f.setAttribute('aria-checked', v); c.classList.toggle('si', v); if(v && !duCalma()) c.animate([{ transform:'scale(.7)' }, { transform:'none' }], { duration:180, easing:'ease-out' }); cuenta();
+  };
+  m.querySelectorAll('.du-pr-pest button').forEach(g => g.onclick = () => { cat = g.dataset.g; solo = false; l.scrollTop = 0; pinta(); cuenta(); });
+  b.oninput = () => { solo = false; l.scrollTop = 0; pinta(); cuenta(); }; x.onclick = () => { si.clear(); pinta(); cuenta(); }; ver.onclick = () => { solo = !solo; l.scrollTop = 0; pinta(); cuenta(); };
+  pinta(); cuenta();
 }
 /* ---------- Información de tu tienda (captura de Shopify, 27 dic 2026) ----------
    Foto, nombre, teléfono y la dirección de cada sucursal. Cada casilla se escribe en su hoja completa (duHojaDato), con el teclado listo y sin deslizarse.

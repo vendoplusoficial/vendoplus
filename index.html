@@ -5898,7 +5898,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=73">
+<link rel="stylesheet" href="vendo-duet.css?v=74">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -10339,7 +10339,7 @@ function isCustomId(id){ return typeof id === 'string' && id.indexOf('_libre') =
 /** Producto "virtual" para una venta libre (no está en el catálogo). */
 function customProduct(id){
   const c = customItems[id] || { name:'Artículo varios', price:0 };
-  return { id, name:c.name || 'Artículo varios', price:Number(c.price) || 0, cost:null, category:'_libre', active:true,
+  return { id, name:c.name || 'Artículo varios', price:Number(c.price) || 0, tax:c.tax, cost:null, category:'_libre', active:true,
            image:null, stock:null, minStock:0, sizesOn:false, sizeUnit:'litro', sizes:[], unit:'pieza', custom:true };
 }
 function categoryOf(id){
@@ -11352,7 +11352,8 @@ function computeTotals(){
     productId:c.productId, qty:c.qty, price:c.qty > 0 ? (cartLineBase(c) * c.qty - lineDiscAmount(c)) / c.qty : 0 })));
   const promoDisc = round2(Math.min(promo.total, list - lineDisc));
   const afterLines = round2(list - lineDisc - promoDisc);
-  const orderDisc = orderDiscAmount(afterLines);
+  const envioT = checkout.discount && checkout.discount.type === 'pct' ? cart.reduce((a, c) => a + (c.envio === true ? cartLineBase(c) * c.qty : 0), 0) : 0;   /* el % no descuenta el envío (Crear pedido, celular) */
+  const orderDisc = orderDiscAmount(round2(afterLines - envioT));
   const base = round2(afterLines - orderDisc);
   const t = calcTaxLineas(base, cart.map(c => ({ productId:c.productId, m:cartLineBase(c) * c.qty - lineDiscAmount(c) })));
   const tip = tipAmount(t.total);
@@ -37753,7 +37754,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=77"></script>
+<script src="vendo-duet.js?v=78"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */
