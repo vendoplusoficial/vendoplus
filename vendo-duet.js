@@ -1178,6 +1178,10 @@ const DU_EST = { activo:'Activo', borrador:'Desactivado', archivado:'Archivado' 
 const duPr = { cat:'' };
 const duEstado = p => p.active ? 'activo' : p.archived ? 'archivado' : 'borrador';
 const duPrecio = p => hasSizes(p) ? Math.min.apply(null, p.sizes.map(s => s.price)) : Number(p.price) || 0;
+/* Las 2 flechitas del buscador, como en Historial y Clientes: ordena dentro de cada categoría */
+const DU_PORD = { menu:'Orden del menú', nuevo:'Más recientes', nombre:'Nombre (A a Z)', menor:'Menor precio', mayor:'Mayor precio' };
+const DU_PORDF = { nuevo:(a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')), nombre:(a, b) => String(a.name).localeCompare(String(b.name), 'es', { numeric:true, sensitivity:'base' }), menor:(a, b) => duPrecio(a) - duPrecio(b), mayor:(a, b) => duPrecio(b) - duPrecio(a) };
+function duProdOrden(e){ duMenu(e, Object.keys(DU_PORD).map(k => ({ n:DU_PORD[k], si:(duPr.ord || 'menu') === k, ir:() => { duPr.ord = k; render(); duProdSube(); } }))); }
 function duProductosHTML(){
   vpQuitarEjemplos();
   const todos = DB.getProducts(), cats = DB.getCategories(), edita = can('gestionarProductos'), q = productsSearch.trim();
@@ -1186,7 +1190,7 @@ function duProductosHTML(){
   if(todos.some(p => suya(p) === '-')) grupos.push({ id:'-', n:'Sin categoría' });
   if(!grupos.some(g => g.id === duPr.cat)) duPr.cat = '';
   const l = todos.filter(p => (!q || saleMatches(p, q)) && (!duPr.cat || suya(p) === duPr.cat));
-  const de = g => l.filter(p => suya(p) === g.id).sort((a, b) => (duEstado(a) === 'archivado') - (duEstado(b) === 'archivado'));
+  const de = g => l.filter(p => suya(p) === g.id).sort((a, b) => (duEstado(a) === 'archivado') - (duEstado(b) === 'archivado') || (DU_PORDF[duPr.ord] ? DU_PORDF[duPr.ord](a, b) : 0));
   const fila = p => {
     const s = stockInfo(p), e = duEstado(p);
     const dentro = `<span class="du-pr-foto">${p.image ? `<img src="${vpThumb(p.image)}" alt="" ${vpImgA(vpThumb(p.image))}>` : icon('plate')}</span>
@@ -1199,7 +1203,7 @@ function duProductosHTML(){
   const sg = duSucs(), suc = sg.l.length > 1 ? 'Buscar en ' + sg.l.find(x => x.id === sg.on).n : 'Buscar';   /* dice de qué sucursal es este menú */
   const nada = `<div class="empty-state"><div class="empty-title">${q ? 'Sin resultados' : 'No hay productos aquí'}</div><div class="empty-text">${q ? `No hay productos que coincidan con “${escapeHtml(q)}”.` : 'Todavía no agregas productos a esta categoría.'}</div></div>`;
   return `<section class="du-prs"><div class="du-pr-fijo">
-    <div class="du-pr-busca"><span>${DU_IC.lupa}</span><input type="search" id="productsSearch" placeholder="${escapeHtml(suc)}" aria-label="Buscar productos" autocomplete="off" enterkeyhint="search" value="${escapeHtml(productsSearch)}" oninput="onProductsSearch(this.value); duProdSube()"></div>
+    <div class="du-pr-busca"><span>${DU_IC.lupa}</span><input type="search" id="productsSearch" placeholder="${escapeHtml(suc)}" aria-label="Buscar productos" autocomplete="off" enterkeyhint="search" value="${escapeHtml(productsSearch)}" oninput="onProductsSearch(this.value); duProdSube()"><button type="button" class="du-hi-o" onclick="duProdOrden(event)" aria-label="Ordenar">${DU_FLE}</button></div>
     <nav class="du-pr-pest" aria-label="Categorías">${[{ id:'', n:'Todos' }].concat(grupos).map(g => `<button type="button" data-c="${escapeHtml(g.id)}" aria-pressed="${duPr.cat === g.id}" onclick="duProdCat(this)">${escapeHtml(g.n)}</button>`).join('')}</nav></div>
     ${!l.length ? nada : duPr.cat ? grupos.filter(g => g.id === duPr.cat).map(g => de(g).map(fila).join('')).join('') : grupos.map(g => { const x = de(g); return x.length ? `<h3 data-c="${escapeHtml(g.id)}">${escapeHtml(g.n)}</h3>${x.map(fila).join('')}` : ''; }).join('')}</section>`;
 }
