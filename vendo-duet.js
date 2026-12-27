@@ -788,11 +788,10 @@ const duDia = f => { const d = new Date(f), h = new Date(), n = Math.round((new 
 function duHistFila(x){
   const a = x.__abono, f = new Date(x.date), dinero = ['mayor', 'menor'].includes(du.ord), dia = duDia(x.date); let t = '';
   if(!dinero && dia !== du.hDia){ du.hDia = dia; t = `<h3>${dia}</h3>`; }
-  const ret = !a && saleIsReturn(x), it = a ? [] : (x.items || []).filter(i => i.name !== 'Envío a domicilio'), n = it.reduce((q, i) => q + (i.unit === 'kg' ? 1 : Math.abs(+i.qty || 0)), 0), foto = it.map(i => du.hFotos.get(i.productId)).find(Boolean);
+  const ret = !a && saleIsReturn(x), it = a ? [] : (x.items || []).filter(i => i.name !== 'Envío a domicilio'), n = it.reduce((q, i) => q + (i.unit === 'kg' ? 1 : Math.abs(+i.qty || 0)), 0);
   const eti = (a || x).cancelled ? 'Cancelado' : ret ? 'Devolución' : !a && (x.paymentMethod === 'credito' || x.credit > 0) ? 'Fiado' : '';
   const datos = [dinero ? dia.replace(/ de (.{3})\w*/, ' $1').replace(' de ', ' ') : f.toLocaleTimeString('es-MX', { hour:'numeric', minute:'2-digit' }), a ? a.customerName : `${fmtQty(n)} ${n === 1 ? 'artículo' : 'artículos'}`, a ? paymentOf(a.method).name : !x.simple || x.origin === 'menu' ? serviceOf(x.serviceType).name : ''].filter(Boolean);
-  return `${t}<button type="button" class="du-hi-f${(a || x).cancelled ? ' no' : ''}" onclick="${a ? `openPaymentDetail('${a.id}', false, true)` : `openSaleDetail('${x.id}')`}"><span class="du-pr-foto">${foto ? `<img src="${vpThumb(foto)}" alt="" ${vpImgA(vpThumb(foto))}>` : icon(a ? 'card' : 'plate')}</span>
-    <span class="du-hi-t"><span><b>${a ? 'Abono' : ret && x.folio ? escapeHtml(x.folio) : orderNumberLabel(x.number)}</b><b>${formatMoney(a ? a.amount : x.total)}</b></span>${eti ? `<em>${eti}</em>` : ''}<small>${datos.map(d => `<i>${escapeHtml(d)}</i>`).join('')}</small></span></button>`;
+  return `${t}<button type="button" class="du-hi-f${(a || x).cancelled ? ' no' : ''}" onclick="${a ? `openPaymentDetail('${a.id}', false, true)` : `openSaleDetail('${x.id}')`}"><span class="du-hi-t"><span><b>${a ? 'Abono' : ret && x.folio ? escapeHtml(x.folio) : orderNumberLabel(x.number)}</b><b>${formatMoney(a ? a.amount : x.total)}</b></span>${eti ? `<em>${eti}</em>` : ''}<small>${datos.map(d => `<i>${escapeHtml(d)}</i>`).join('')}</small></span></button>`;
 }
 { const cel = () => vpCasa() === 'inicio' && currentView === 'history';
   const s0 = window.renderHistoryShell, l0 = window.renderHistoryList, f0 = window.renderSaleRow;
@@ -808,7 +807,7 @@ function duHistFila(x){
     const q = historyFilters.search.trim(), w = saleNorm(q).split(/\s+/), enFecha = x => { const d = new Date(x.date), t = saleNorm(`${duDia(x.date)} ${d.getDate()} ${d.toLocaleDateString('es-MX', { month:'long', year:'numeric' })}`); return w.every(p => t.split(/\s+/).some(y => /^\d+$/.test(p) ? y === p : y.startsWith(p))); };
     const todos = visibleSales().concat(histAbonos()), l = todos.filter(x => (x.__abono ? histAbonoMatch(x) : matchesHistoryFilters(x)) || (q && enFecha(x)));
     const v = x => x.__abono ? +x.__abono.amount || 0 : +x.total || 0, k = du.ord, t = x => +new Date(x.date); l.sort(k === 'viejo' ? (a, b) => t(a) - t(b) : k === 'mayor' ? (a, b) => v(b) - v(a) || t(b) - t(a) : k === 'menor' ? (a, b) => v(a) - v(b) || t(b) - t(a) : (a, b) => t(b) - t(a));
-    du.hDia = ''; du.hFotos = new Map(DB.getProducts().filter(p => p.image).map(p => [p.id, p.image]));
+    du.hDia = '';
     c.innerHTML = l.length ? histFirstPage(l) : `<div class="empty-state"><div class="empty-title">${q ? 'Sin resultados' : 'Aún no hay pedidos'}</div><div class="empty-text">${q ? `No hay pedidos que coincidan con “${escapeHtml(q)}”.` : 'Los pedidos que cobres aparecerán aquí.'}</div></div>`;
     histWatchMore();
   };
