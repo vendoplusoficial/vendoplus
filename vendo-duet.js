@@ -29,7 +29,7 @@ const duCalma = () => { try{ return prefersLessMotion(); }catch(e){ return false
 /* SOLO estas llevan el diseño de Duet (26 dic 2026, lo pidió el usuario): las de la barra y lo que se abre desde ellas
    (horario = renglón de Perfil; portada = Stripe / Tienda digital sin Premium). Las demás siguen con el diseño viejo y SIN
    acceso en celular hasta que el usuario diga cómo van. */
-const DU_VISTAS = ['inicio', 'mas', 'history', 'pedido', 'categorias', 'escaner', 'seccion', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'privacidad', 'idioma', 'clave', 'negocio', 'cliente', 'usuarios', 'usuario', 'facturacion', 'dominios', 'avisos', 'horario', 'sale', 'customers', 'promos'];
+const DU_VISTAS = ['inicio', 'mas', 'history', 'pedido', 'categorias', 'escaner', 'agregar', 'seccion', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'privacidad', 'idioma', 'clave', 'negocio', 'cliente', 'usuarios', 'usuario', 'facturacion', 'dominios', 'avisos', 'horario', 'sale', 'customers', 'promos'];
 
 /* ---------- Pantalla de Inicio ---------- */
 /* Lo guardado es de cada cuenta (clave mesa_…: se sube a su nube y se borra al salir): { s:[secciones], d:[diseños] } */
@@ -300,7 +300,7 @@ function duLamina(){
     const b2 = barra.cloneNode(true), de = [barra, ...barra.querySelectorAll('*')], a = [b2, ...b2.querySelectorAll('*')];
     /* lo que depende de la sección se deja escrito, porque al cambiar ya no aplica */
     de.forEach((x, i) => { const c = getComputedStyle(x); ['display', 'position', 'left', 'transform', 'font-size', 'font-weight', 'letter-spacing', 'background', 'border-radius', 'overflow'].forEach(k => a[i].style.setProperty(k, c.getPropertyValue(k), 'important')); });
-    if(['account', 'avisos', 'sale', 'categorias', 'escaner', 'seccion', ...DU_SUBS].includes(currentView)) b2.classList.add('du-lam-b');
+    if(['account', 'avisos', 'sale', 'categorias', 'escaner', 'agregar', 'seccion', ...DU_SUBS].includes(currentView)) b2.classList.add('du-lam-b');
     b2.style.setProperty('position', 'relative', 'important'); b2.style.setProperty('top', y + 'px', 'important'); l.appendChild(b2);
   }
   ['padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'max-width'].forEach(k => v2.style.setProperty(k, cs.getPropertyValue(k), 'important'));
@@ -353,8 +353,9 @@ function duCuenta(){ du.volver = ['mas', 'inicio'].includes(currentView) ? curre
 { const antes = window.vpRegresar;
   window.vpRegresar = function(){
     /* Atrás del celular (popstate): directo a Inicio y sin animación (Safari ya pone la suya) */
-    if(!['account', 'avisos', 'sale', 'history', 'pedido', 'categorias', 'escaner', 'seccion', ...DU_DE_MAS, ...DU_SUBS].includes(currentView) || vpCasa() !== 'inicio' || (window.event && window.event.type === 'popstate')) return antes.apply(this, arguments);
+    if(!['account', 'avisos', 'sale', 'history', 'pedido', 'categorias', 'escaner', 'agregar', 'seccion', ...DU_DE_MAS, ...DU_SUBS].includes(currentView) || vpCasa() !== 'inicio' || (window.event && window.event.type === 'popstate')) return antes.apply(this, arguments);
     if(currentView === 'escaner') return vpIaRegresa();
+    if(currentView === 'agregar') return duEmpuja('du-sale', () => goTo('products'));
     if(DU_DE_MAS.includes(currentView)) return duEmpuja('du-sale', () => goTo('mas'));
     if(currentView === 'seccion') return duEmpuja('du-sale', () => goTo('inicio'));
     if(currentView === 'categorias'){ duSelFin(true); return duEmpuja('du-sale', () => { goTo(du.deCat || 'products'); if(du.catY) window.scrollTo(0, du.catY); }); }
@@ -1184,9 +1185,7 @@ function duProductosHTML(){
       : `<div class="du-pr-ir">${dentro}</div><span class="du-pr-pt ${e}" role="img" aria-label="${DU_EST[e]}"></span>`}</div>`;
   };
   /* Todavía sin productos: como la de Shopify (captura del usuario), sin buscador ni categorías */
-  if(!todos.length) return `<section class="du-prs du-pr-cero"><img src="duet/comida/primero.webp" alt="" width="620" height="516"><h2>${edita ? 'Agrega tu primer producto' : 'Todavía no hay productos'}</h2>${edita ? `<p>Comienza a llenar tu menú con platillos que a tus clientes les encantarán</p>
-    ${typeof vpIaAbrir === 'function' ? `<button type="button" onclick="vpIaAbrir()"><img src="duet/comida/escanear.webp?v=2" alt="" width="202" height="240"><span><b>Escanear con IA</b><small>Tómale foto a tu menú y se llena solo</small></span>${ICONS.chevronRight}</button>` : ''}
-    <button type="button" onclick="openProductForm()"><img src="duet/comida/escribir.webp?v=2" alt="" width="217" height="240"><span><b>Agregar manualmente</b><small>Escribe cada platillo con su foto y precio</small></span>${ICONS.chevronRight}</button>` : ''}</section>`;
+  if(!todos.length) return `<section class="du-prs du-pr-cero du-pr-nada"><img src="duet/comida/campana.webp" alt="" width="720" height="469"><h2>${edita ? 'Agrega tu primer producto' : 'Todavía no hay productos'}</h2>${edita ? `<button type="button" class="du-pr-negro" onclick="duAgrega()">Agregar productos</button>` : ''}</section>`;
   const sg = duSucs(), suc = sg.l.length > 1 ? 'Buscar en ' + sg.l.find(x => x.id === sg.on).n : 'Buscar';   /* dice de qué sucursal es este menú */
   const nada = `<div class="empty-state"><div class="empty-title">${q ? 'Sin resultados' : 'No hay productos aquí'}</div><div class="empty-text">${q ? `No hay productos que coincidan con “${escapeHtml(q)}”.` : 'Todavía no agregas productos a esta categoría.'}</div></div>`;
   return `<section class="du-prs"><div class="du-pr-fijo">
@@ -1535,7 +1534,7 @@ function duPfGuarda(){
   const g = DB.saveProducts;
   DB.saveProducts = function(l){ const x = id ? l.find(y => y.id === id) : l[l.length - 1]; if(x){ x.active = activo; if(activo) delete x.archived; Object.keys(mas).forEach(k => { if(mas[k] == null) delete x[k]; else x[k] = mas[k]; }); } return g.apply(this, arguments); };
   try{ vpSaveProduct(id); }finally{ DB.saveProducts = g; }
-  if(!duPf && currentView === 'mas') goTo('products');      /* se agregó desde las 3 rayitas: se ve en su lista */
+  if(!duPf && ['mas', 'agregar'].includes(currentView)) goTo('products');      /* se agregó desde las 3 rayitas: se ve en su lista */
 }
 function duPfSale(luego){
   const fin = () => { closeModal(); if(luego) luego(); };
@@ -1770,11 +1769,16 @@ EXTRA_VIEWS.escaner = () => { VP_TOPNAMES.escaner = window.vpIaPaso && vpIaPaso(
 function duIaVa(p, otro){
   if(currentView !== 'escaner'){
     if(p !== 'inicio' && !du.iaAbre){ if(p !== 'carga') toast(p === 'revision' ? 'Tu menú ya está listo para revisar' : 'No se pudo leer la foto', { subtitle:'Entra a Escanear con IA para verlo' }); return; }      /* terminó de leer y ya estaba en otra sección */
-    du.deIa = currentView === 'mas' ? 'mas' : 'products'; return duEmpuja('du-entra', () => goTo('escaner'));
+    du.deIa = ['mas', 'agregar'].includes(currentView) ? currentView : 'products'; return duEmpuja('du-entra', () => goTo('escaner'));
   }
   const cambia = () => { render(); window.scrollTo(0, 0); }; if(!otro) return render(); if(p === 'revision' || p === 'error') duEmpuja('du-entra', cambia); else cambia();
 }
-function duIaSale(){ if(currentView !== 'escaner') return; duEmpuja('du-sale', () => goTo(du.deIa || 'products')); }
+function duIaSale(){ if(currentView !== 'escaner') return; duEmpuja('du-sale', () => goTo(du.deIa === 'agregar' && DB.getProducts().length ? 'products' : du.deIa || 'products')); }
+/* Agregar productos (vista `agregar`, 27 dic, lo pidió el usuario): sin productos solo sale la campana y un botón negro; aquí adentro se elige cómo */
+VP_TOPNAMES.agregar = 'Agregar productos';
+function duAgrega(){ if(requirePerm('gestionarProductos', 'No tienes permiso para administrar productos') && currentView !== 'agregar') duEmpuja('du-entra', () => goTo('agregar')); }
+EXTRA_VIEWS.agregar = () => { const c = (ir, img, h, t, s) => `<button type="button" onclick="${ir}"><img src="duet/comida/${img}.webp" alt="" width="560" height="${h}"><b>${t}</b><small>${s}</small></button>`;
+  return `<section class="du-prs du-ag">${typeof vpIaAbrir === 'function' ? c('vpIaAbrir()', 'foto', '523', 'Escanear con IA', 'Tómale foto a tu menú y se llena solo') : ''}${c('openProductForm()', 'libreta', '486', 'Agregar manualmente', 'Escribe cada platillo con su foto y precio')}</section>`; };
 VP_TOPNAMES.categorias = 'Categorías';
 function duCats(){
   if(!requirePerm('gestionarProductos', 'No tienes permiso para administrar productos') || currentView === 'categorias') return;
@@ -2309,7 +2313,7 @@ function duImprimir(id){
 {
   const CUAL = 'button, a[href], summary, [role="button"], label.du-ck, .acc-row, .sale-row, .prod-row, .mdi-card', NO = '.du-co-b, .cjx-hold, .du-ct-g, .vpk-k, .leaflet-container, [disabled], [aria-disabled="true"], #dmRoot *';
   const QUIETO = '.topbar, #vpCelNav, .du-menu, .du-suc, .du-al, .du-slb, header, .du-mz-pie, .du-co-l';      /* aquí nunca se desliza: responde al instante */
-  const LUEGO = '.du-mz button:not(.du-mz-v), .du-pr-ac [aria-label="Agregar producto"], #duAcc [aria-label="Crear pedido"], button.du-pr-ir, .du-pr-cero button, .du-cta:not(.du-ng) button, .du-hi-f';
+  const LUEGO = '.du-mz button:not(.du-mz-v), .du-pr-ac [aria-label="Agregar producto"], #duAcc [aria-label="Crear pedido"], button.du-pr-ir, .du-pr-cero button, .du-ag button, .du-cta:not(.du-ng) button, .du-hi-f';
   let p = null, ultimo = null, t = 0;
   const hondo = el => { const r = el.getBoundingClientRect(), l = Math.max(r.width, r.height); return 1 - Math.max(.024, Math.min(.14, 9.500 / Math.max(l, 1))); };
   /* iPhone: con el.animate Safari mueve una copia aparte y deja la original pintada debajo (letras DOBLES al dejar presionado, video del usuario).

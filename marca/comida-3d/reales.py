@@ -1,0 +1,188 @@
+"""Iconos REALISTAS (materiales y luz de foto de producto) para Productos sin nada.  PX=720 MU=96 python reales.py campana|foto|libreta"""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base import *
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+OUT = os.environ.get('OUT', 'out/'); PX = int(os.environ.get('PX', 720)); MU = int(os.environ.get('MU', 96)); TMP = os.path.abspath(OUT)
+FT = '/usr/share/fonts/truetype/liberation/'
+fu = lambda n, t: ImageFont.truetype(FT + n + '.ttf', t)
+SE, SB, SI, SA = 'LiberationSerif-Regular', 'LiberationSerif-Bold', 'LiberationSerif-Italic', 'LiberationSans-Bold'
+
+# ---------- materiales
+def nodos(n, **k):
+    m = mat(n, '#FFFFFF', **k); nt = m.node_tree; return m, nt, nt.nodes['Principled BSDF'], nt.nodes.new
+def rampa(nt, pts):
+    r = nt.nodes.new('ShaderNodeValToRGB'); e = r.color_ramp.elements
+    while len(e) < len(pts): e.new(.5)
+    for x, (p, c) in zip(e, pts): x.position = p; x.color = (*lin(c), 1)
+    return r
+def bump(nt, b, src, f, d=.02):
+    u = nt.nodes.new('ShaderNodeBump'); u.inputs['Strength'].default_value = f; u.inputs['Distance'].default_value = d
+    nt.links.new(src, u.inputs['Height'])
+    if b.inputs['Normal'].is_linked: nt.links.new(b.inputs['Normal'].links[0].from_socket, u.inputs['Normal'])
+    nt.links.new(u.outputs['Normal'], b.inputs['Normal'])
+def madera(c=('#4A2A16', '#7A4A28', '#9C6538'), esc=(1.0, 9, 9)):
+    m, nt, b, N = nodos('madera', rough=.42, coat=.18, coat_r=.3); L = nt.links.new
+    tc = N('ShaderNodeTexCoord'); mp = N('ShaderNodeMapping'); mp.inputs['Scale'].default_value = esc; L(tc.outputs['Object'], mp.inputs['Vector'])
+    n = N('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 1.5; n.inputs['Detail'].default_value = 10; n.inputs['Distortion'].default_value = 1.1; L(mp.outputs[0], n.inputs['Vector'])
+    r = rampa(nt, [(.32, c[0]), (.5, c[1]), (.68, c[2])]); L(n.outputs[0], r.inputs[0]); L(r.outputs[0], b.inputs['Base Color']); bump(nt, b, n.outputs[0], .25); return m
+def piel(c1='#5B3016', c2='#7C4726'):
+    m, nt, b, N = nodos('piel', rough=.46, spec=.45); L = nt.links.new
+    tc = N('ShaderNodeTexCoord'); v = N('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 46; L(tc.outputs['Object'], v.inputs['Vector'])
+    n = N('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 2.6; n.inputs['Detail'].default_value = 6; L(tc.outputs['Object'], n.inputs['Vector'])
+    r = rampa(nt, [(.3, c1), (.7, c2)]); L(n.outputs[0], r.inputs[0]); L(r.outputs[0], b.inputs['Base Color']); bump(nt, b, v.outputs['Distance'], .38, .012); return m
+def acero(rough=.10, c='#E4E2DF'):
+    m, nt, b, N = nodos('acero', rough=rough, metal=1); b.inputs['Base Color'].default_value = (*lin(c), 1); return m
+def impreso(n, img, rough=.6, luz=0, coat=0):
+    p = f'{TMP}/{n}.png'; img.save(p); m, nt, b, N = nodos(n, rough=rough, coat=coat, coat_r=.03); L = nt.links.new
+    t = N('ShaderNodeTexImage'); t.image = bpy.data.images.load(p, check_existing=False); t.interpolation = 'Cubic'
+    L(t.outputs['Color'], b.inputs['Base Color'])
+    if img.mode == 'RGBA': L(t.outputs['Alpha'], b.inputs['Alpha'])
+    if luz: L(t.outputs['Color'], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = luz
+    return m
+
+# ---------- piezas acostadas (z hacia arriba)
+def losa(n, w, h, t, r, m, z=0, bis=.02, x=0, y=0):
+    """rectangulo de esquinas redondas acostado; z = su cara de ABAJO"""
+    K = 14; P = []
+    for cx, cy, a0 in ((w/2-r, h/2-r, 0), (-w/2+r, h/2-r, pi/2), (-w/2+r, -h/2+r, pi), (w/2-r, -h/2+r, 1.5*pi)):
+        P += [(cx + r * cos(a0 + k / K * pi / 2), cy + r * sin(a0 + k / K * pi / 2)) for k in range(K + 1)]
+    q = len(P); V = [(a, b, 0) for a, b in P] + [(a, b, t) for a, b in P]
+    F = [tuple(range(q))[::-1], tuple(range(q, 2 * q))] + [(i, (i + 1) % q, q + (i + 1) % q, q + i) for i in range(q)]
+    ob = malla(n, V, F, m); ob.location = (x, y, z)
+    b = ob.modifiers.new('b', 'BEVEL'); b.width = min(bis, t * .49); b.segments = 5; b.limit_method = 'ANGLE'; b.angle_limit = .9; b.harden_normals = True; return ob
+def lamina(n, w, h, m, f=lambda x, y: 0, z=0, x=0, y=0, nu=60, nv=60):
+    """hoja con imagen, doblada por f(x,y)"""
+    V = []; F = []; U = []
+    for j in range(nv + 1):
+        for i in range(nu + 1):
+            u, v = i / nu, j / nv; a, b = (u - .5) * w, (v - .5) * h; V.append((a, b, f(a, b))); U.append((u, v))
+    for j in range(nv):
+        for i in range(nu): a = j * (nu + 1) + i; F.append((a, a + 1, a + nu + 2, a + nu + 1))
+    ob = malla(n, V, F, m); uv = ob.data.uv_layers.new(name='u')
+    for l in ob.data.loops: uv.data[l.index].uv = U[l.vertex_index]
+    ob.location = (x, y, z); return ob
+def junta(obs, pos=(0, 0, 0), rot=(0, 0, 0)):
+    e = bpy.data.objects.new('e', None); bpy.context.scene.collection.objects.link(e)
+    for o in obs:
+        if not o.parent: o.parent = e
+    e.location = pos; e.rotation_euler = rot; return e
+def nuevos(ant): return [o for o in bpy.context.scene.objects if o not in ant]
+def costura(w, h, r, z, m, paso=.075):
+    """puntadas alrededor"""
+    P = []; K = 10
+    for cx, cy, a0 in ((w/2-r, h/2-r, 0), (-w/2+r, h/2-r, pi/2), (-w/2+r, -h/2+r, pi), (w/2-r, -h/2+r, 1.5*pi)): P += [Vector((cx + r * cos(a0 + k / K * pi / 2), cy + r * sin(a0 + k / K * pi / 2), 0)) for k in range(K + 1)]
+    P.append(P[0]); L = [0]
+    for a, b in zip(P, P[1:]): L.append(L[-1] + (b - a).length)
+    n = int(L[-1] / paso); base = None
+    def en(s):
+        i = max(k for k in range(len(L) - 1) if L[k] <= s + 1e-9); g = (s - L[i]) / max(L[i + 1] - L[i], 1e-9); return P[i].lerp(P[i + 1], min(g, 1)), (P[i + 1] - P[i])
+    for k in range(n):
+        p, d = en((k + .5) * L[-1] / n)
+        if base is None: base = tubo('pt', [(-.024, 0, 0), (0, 0, .004), (.024, 0, 0)], romo(.0085, .2), m, 10, 12); o = base
+        else: o = copia(base, (0, 0, 0))
+        o.location = (p.x, p.y, z); o.rotation_euler = (0, 0, math.atan2(d.y, d.x))
+
+def foto(salida, elev, alto, centro=(0, 0, 0), expo=0, hdri=.9, giro=0, sol=420, lente=100, claro=.12, cual='studio'):
+    """luz de estudio (HDRI de Blender), sombra suave en el piso y fondo transparente"""
+    sc = bpy.context.scene; bpy.ops.mesh.primitive_plane_add(size=60); pi_ = bpy.context.object; pi_.is_shadow_catcher = True
+    a = math.radians(elev); cam = bpy.data.cameras.new('c'); cam.lens = lente; o = bpy.data.objects.new('c', cam); sc.collection.objects.link(o); sc.camera = o
+    d = alto * lente / 36; o.location = Vector(centro) + Vector((0, -d * cos(a), d * sin(a))); o.rotation_euler = (pi / 2 - a, 0, 0); cam.clip_end = 200
+    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; nt = w.node_tree; bg = nt.nodes.get('Background') or nt.nodes.new('ShaderNodeBackground')
+    t = nt.nodes.new('ShaderNodeTexEnvironment'); t.image = bpy.data.images.load(os.path.join(bpy.utils.resource_path('LOCAL'), 'datafiles/studiolights/world', os.environ.get('LUZ', cual) + '.exr'))
+    tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Rotation'].default_value = (0, 0, giro)
+    nt.links.new(tc.outputs['Generated'], mp.inputs[0]); nt.links.new(mp.outputs[0], t.inputs[0]); 
+    ad = nt.nodes.new('ShaderNodeVectorMath'); ad.operation = 'ADD'; ad.inputs[1].default_value = (claro, claro * .985, claro * .96); nt.links.new(t.outputs[0], ad.inputs[0]); nt.links.new(ad.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = hdri
+    if not any(l.to_node.type == 'OUTPUT_WORLD' for l in bg.outputs[0].links):
+        wo = nt.nodes.new('ShaderNodeOutputWorld'); nt.links.new(bg.outputs[0], wo.inputs[0])
+    luz((-4.2, 2.2, 6.2), 3.2, sol, (1, .97, .93)); luz((4.6, -3, 3.6), 4, sol * .28, (.95, .97, 1))
+    r = sc.render; r.engine = 'CYCLES'; sc.cycles.samples = MU; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 10; sc.cycles.sample_clamp_indirect = 6
+    r.film_transparent = True; r.resolution_x = r.resolution_y = PX; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'
+    try: sc.view_settings.view_transform = os.environ.get('VT', 'Khronos PBR Neutral')
+    except Exception as e: print('look', e)
+    sc.view_settings.exposure = expo; r.filepath = os.path.abspath(salida); bpy.ops.render.render(write_still=True); sombra(salida)
+
+def sombra(p):
+    """la sombra se queda pegada al objeto y se acaba suave (sin manchas ni cortes en la orilla)"""
+    import numpy as np
+    i = np.asarray(Image.open(p).convert('RGBA')).astype(float); a = i[..., 3] / 255; solido = Image.fromarray(((a > .97) * 255).astype('uint8'))
+    k = PX / 720; cerca = np.asarray(solido.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(34 * k))).astype(float) / 255
+    n = np.where(a > .93, a, np.clip((a - .10) / .9, 0, 1) * np.clip(cerca * 2.6, 0, 1)); borde = np.asarray(solido.filter(ImageFilter.MaxFilter(5))) > 0; n = np.where(borde, np.maximum(n, a), n)
+    i[..., 3] = n * 255; Image.fromarray(i.astype('uint8')).save(p)
+
+# ---------- dibujos de papel
+def centra(d, y, s, f, c, w): d.text(((w - d.textlength(s, font=f)) / 2, y), s, font=f, fill=c)
+def carta(w=1000, h=1400):
+    i = Image.new('RGB', (w, h), '#FBF8F2'); d = ImageDraw.Draw(i); ne = '#2A211B'; gr = '#7C6F63'; ro = '#9A3B1E'
+    d.rectangle((44, 44, w - 44, h - 44), outline=ne, width=4); d.rectangle((58, 58, w - 58, h - 58), outline=gr, width=2)
+    centra(d, 104, 'MENÚ', fu(SB, 150), ne, w); d.line((330, 290, w - 330, 290), fill=ro, width=5)
+    y = 340
+    for t, L in (('Tacos', [('Pastor', '25'), ('Bistec', '28'), ('Suadero', '28')]), ('Hamburguesas', [('Clásica', '95'), ('Doble queso', '125')]), ('Bebidas', [('Agua fresca', '30'), ('Café de olla', '35')])):
+        centra(d, y, t, fu('LiberationSerif-BoldItalic', 72), ro, w); y += 104
+        for a, b in L:
+            f = fu(SE, 54); d.text((130, y), a, font=f, fill=ne); x0 = 130 + d.textlength(a, font=f) + 16; x1 = w - 130 - d.textlength('$' + b, font=f) - 16
+            for x in range(int(x0), int(x1), 18): d.ellipse((x, y + 42, x + 5, y + 47), fill=gr)
+            d.text((x1 + 16, y), '$' + b, font=f, fill=ne); y += 74
+        y += 34
+    return i
+
+def campana():
+    """campana de acero para servir, sobre plato de ceramica y tabla de nogal"""
+    ac = acero(.07); ce = mat('ce', '#F4F1EB', rough=.16, coat=.6, coat_r=.04); no = madera()
+    torno('tabla', [(0, 0), (1.80, 0), (1.90, .03), (1.93, .09), (1.90, .16), (1.82, .185), (0, .185)], no, 200, 90)
+    torno('plato', [(0, .19), (1.02, .19), (1.10, .21), (1.36, .30), (1.60, .355), (1.635, .375), (1.61, .392), (1.36, .345), (1.10, .27), (0, .26)], ce, 220, 120)
+    z = .335; R = 1.24
+    torno('camp', [(R - .02, z), (R + .085, z), (R + .10, z + .02), (R + .085, z + .045), (R + .02, z + .06), (R, z + .10), (R * .995, z + .26), (R * .95, z + .50), (R * .85, z + .74), (R * .69, z + .95), (R * .48, z + 1.10), (R * .24, z + 1.18), (.09, z + 1.20), (0, z + 1.20)], ac, 260, 200)
+    t = z + 1.19; torno('asa', [(.17, t), (.165, t + .025), (.085, t + .05), (.055, t + .10), (.075, t + .16), (.15, t + .215), (.172, t + .285), (.145, t + .35), (.07, t + .385), (0, t + .39)], ac, 120, 120)
+    foto(OUT + 'campana.png', 17, 4.45, (0, 0, .86), expo=-.05, hdri=float(os.environ.get('HD', 1.05)), giro=float(os.environ.get('GI', .6)), sol=260, claro=float(os.environ.get('CL', .12)), cual='interior')
+
+def foto_():
+    """un celular tomandole foto a la carta"""
+    pi1 = piel(); hilo = mat('hilo', '#D9B383', rough=.8); C = carta()
+    ant = set(bpy.context.scene.objects)
+    losa('tapa', 2.62, 3.56, .09, .11, pi1, 0, .035); costura(2.50, 3.44, .08, .092, hilo)
+    lamina('hoja', 2.24, 3.136, impreso('carta', C, .62), lambda x, y: .012 + .02 * (abs(x) / 1.12) ** 3 + .012 * sin(y * 1.7), .094)
+    junta(nuevos(ant), (-.42, .10, 0), (0, 0, .20))
+    ant = set(bpy.context.scene.objects); ti = mat('ti', '#2B2B2E', rough=.27, metal=1); ne = mat('ne', '#050506', rough=.08, coat=1, coat_r=.02)
+    W, H = 1.56, 3.26; losa('cel', W, H, .19, .27, ti, 0, .045); losa('vid', W - .045, H - .045, .02, .25, ne, .178, .009)
+    # lo que ve la camara: la carta, con su marco de escaneo
+    w, h = 700, 1512; s = Image.new('RGB', (w, h), '#3B2A20'); g = C.resize((760, 1064), Image.LANCZOS).rotate(5, expand=True, fillcolor='#3B2A20', resample=Image.BICUBIC); s.paste(g, ((w - g.width) // 2, 150)); d = ImageDraw.Draw(s, 'RGBA')
+    d.rectangle((0, 0, w, 130), fill=(0, 0, 0, 255)); d.rectangle((0, h - 300, w, h), fill=(0, 0, 0, 255))
+    a, b, c_, e = 60, 210, w - 60, h - 370; k = 120
+    for x, y, sx, sy in ((a, b, 1, 1), (c_, b, -1, 1), (a, e, 1, -1), (c_, e, -1, -1)):
+        for p in ((x, y, x + sx * k, y), (x, y, x, y + sy * k)): d.line(p, fill=(255, 190, 30, 255), width=22)
+        d.ellipse((x - 11, y - 11, x + 11, y + 11), fill=(255, 190, 30, 255))
+    X, Y = w // 2, h - 160; d.ellipse((X - 92, Y - 92, X + 92, Y + 92), outline=(255, 255, 255, 255), width=12); d.ellipse((X - 72, Y - 72, X + 72, Y + 72), fill=(255, 255, 255, 255))
+    d.rounded_rectangle((X - 105, 34, X + 105, 92), 29, fill=(0, 0, 0, 255)); ma = Image.new('L', (w, h), 0); ImageDraw.Draw(ma).rounded_rectangle((0, 0, w - 1, h - 1), 96, fill=255); s.putalpha(ma)
+    lamina('pan', W - .11, H - .11, impreso('pan', s, .1, .55, 1), z=.2, nu=2, nv=2)
+    losa('b1', .03, .42, .07, .012, ti, .06, .01, W / 2 + .008, .52); losa('b2', .03, .24, .07, .012, ti, .06, .01, -W / 2 - .008, .72); losa('b3', .03, .24, .07, .012, ti, .06, .01, -W / 2 - .008, .38)
+    junta(nuevos(ant), (.80, -.42, .62), (.16, .05, -.17))
+    foto(OUT + 'foto.png', 62, 4.75, (.10, -.02, .2), expo=.35, hdri=.95, giro=1.2, sol=430)
+
+def libreta():
+    """libreta de piel cafe con hojas blancas y una pluma negra"""
+    pi1 = piel(); hilo = mat('hilo', '#D9B383', rough=.8); pap = mat('pap', '#F7F4EE', rough=.7); w, h = 1000, 1400
+    i = Image.new('RGB', (w, h), '#FCFAF6'); d = ImageDraw.Draw(i)
+    d.text((110, 96), 'Mi menú', font=fu('LiberationSerif-BoldItalic', 128), fill='#231C17'); d.line((110, 262, 520, 262), fill='#9A3B1E', width=7)
+    for k, (a, b) in enumerate((('Tacos al pastor', '$25'), ('Quesadilla', '$45'), ('Hamburguesa', '$95'), ('Papas', '$50'), ('', ''), ('', ''))):
+        y = 340 + k * 168; d.line((110, y + 104, w - 110, y + 104), fill='#D8D2C8', width=4); f = fu(SI, 78); d.text((118, y), a, font=f, fill='#231C17'); d.text((w - 118 - d.textlength(b, font=f), y), b, font=f, fill='#231C17')
+    ant = set(bpy.context.scene.objects)
+    losa('tapa', 2.72, 3.62, .10, .15, pi1, 0, .04); costura(2.60, 3.50, .11, .102, hilo)
+    for k in range(9): losa('h', 2.40 + .006 * (k % 3), 3.30 + .005 * (k % 2), .017, .07, pap, .10 + k * .0185, .003, .02, .003 * (k % 4))
+    lamina('hoja', 2.36, 3.26, impreso('lista', i, .66), lambda x, y: .002 + .16 * max(0, (x + y * .7 - 1.55) / 1.0) ** 2, .268)
+    el = mat('el', '#141416', rough=.55); losa('liga', .085, 3.66, .012, .03, el, .272, .004, -1.02) if 0 else None
+    # argollas de laton
+    la = mat('la', '#C79A4B', rough=.2, metal=1)
+    for k in range(9):
+        x = -1.0 + k * .25; tubo('ar', [(x + .012 * sin(q), 1.60 + .155 * cos(q), .19 + .175 * sin(q)) for q in [tau * j / 24 for j in range(25)]], .022, la, 14, 90)
+    junta(nuevos(ant), (-.1, .02, 0), (0, 0, .16))
+    ant = set(bpy.context.scene.objects); ng = mat('ng', '#0C0C0E', rough=.13, coat=1, coat_r=.03); cr = acero(.09, '#E9DFC9')
+    torno('cu', [(.050, .42), (.092, .62), (.118, 1.0), (.124, 1.5)], ng, 90, 60); torno('an', [(.124, 1.5), (.134, 1.51), (.134, 1.57), (.124, 1.58)], cr, 90, 30)
+    torno('ta', [(.126, 1.58), (.132, 2.0), (.126, 2.55), (.112, 2.72), (.098, 2.76)], ng, 90, 60); torno('fi', [(.099, 2.755), (.102, 2.78), (.085, 2.82), (0, 2.835)], cr, 80, 30)
+    torno('pt', [(0, 0), (.011, .012), (.018, .06), (.040, .30), (.052, .43)], cr, 60, 40)
+    tubo('cl', [(0, -.10, 2.74), (0, -.155, 2.70), (0, -.165, 2.5), (0, -.158, 2.1), (0, -.145, 1.86)], lambda t: .021 + .006 * t, cr, 16, 80)
+    junta(nuevos(ant), (.02, -.72, .29), (0, 1.40, .62))
+    foto(OUT + 'libreta.png', 60, 4.75, (.12, 0, .15), expo=.35, hdri=.95, giro=1.2, sol=430)
+
+for n in sys.argv[1:]:
+    limpia(); random.seed(4); globals()[{'foto': 'foto_'}.get(n, n)]()
