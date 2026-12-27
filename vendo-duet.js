@@ -123,14 +123,15 @@ function duDesliza(caja){
   };
   let alto = l.clientHeight, ay = l.scrollTop, va = 0, ult = 0;      /* va: hacia dónde se viene moviendo (1 baja, -1 sube) */
   l.addEventListener('scroll', () => { if(l.clientHeight !== alto && !g && !du.mueve) return; const y = l.scrollTop; if(y !== ay) va = y > ay ? 1 : -1; ay = y; ult = Date.now(); du.mueve = true; if(!pide) pide = requestAnimationFrame(pinta); espera(160); }, { passive:true });
-  l.addEventListener('touchstart', e => { g = e.touches.length > 1 ? null : { y:e.touches[0].clientY, u:e.touches[0].clientY, t:e.timeStamp, v:0, quieta:!du.mueve, n:du.pag, meta:du.meta, va:du.mueve ? va : 0 }; du.va = null; }, { passive:true });
+  l.addEventListener('touchstart', e => { g = e.touches.length > 1 ? null : { y:e.touches[0].clientY, u:e.touches[0].clientY, t:e.timeStamp, v:0, quieta:!du.mueve, n:du.pag, meta:du.meta, va:du.mueve ? va : 0, s0:l.scrollTop }; du.va = null; }, { passive:true });
   l.addEventListener('touchmove', e => { if(!g) return; const y = e.touches[0].clientY; g.lej = g.s ? g.s > 0 ? Math.max(g.lej, y) : Math.min(g.lej, y) : y; if(!g.s && Math.abs(y - g.y) > 10) g.s = y > g.y ? 1 : -1; else if(g.s && (g.lej - y) * g.s > 14){ g.y = g.lej; g.s = -g.s; g.lej = y; g.quieta = false; g.meta = null; g.giro = true; }      /* cambió de rumbo sin soltar: cuenta desde ahí */
     const dt = e.timeStamp - g.t; if(dt > 0){ g.v = (y - g.u) / dt; g.u = y; g.t = e.timeStamp; } }, { passive:true });
   l.addEventListener('touchcancel', () => { g = null; espera(160); }, { passive:true });
   l.addEventListener('touchend', e => {
     const a = g; g = null; if(du.mueve) espera(160);
     if(!a) return;
-    const p = duPags(l), d = a.u - a.y, v = e.timeStamp - a.t > 60 ? 0 : a.v, baja = d < 0;
+    /* Si iba con vuelo, a veces Safari no manda los movimientos del dedo: entonces manda lo que de verdad se movió la lista */
+    const p = duPags(l), corrio = l.scrollTop - a.s0, d = Math.abs(a.u - a.y) < 14 && a.va && corrio * a.va < -5 ? (corrio > 0 ? -1 : 1) * Math.max(15, Math.abs(corrio)) : a.u - a.y, v = e.timeStamp - a.t > 60 ? 0 : a.v, baja = d < 0;
     /* Iba con vuelo y el dedo solo la DETUVO: sigue hacia donde iba. Si se deja sola, el celular la acomoda en la más cercana y se regresaba a la de arriba */
     if(Math.abs(d) < 14 && a.va && p.length && !p.some(x => x.querySelector('.du-libre'))){
       const y = l.scrollTop, t = p.map(x => duTope(l, x)), poco = l.clientHeight * .06, baja = a.va > 0;
@@ -2183,7 +2184,13 @@ function duImprimir(id){
   /* iPhone: con el.animate Safari mueve una copia aparte y deja la original pintada debajo (letras DOBLES al dejar presionado, video del usuario).
      Por eso aquí, y solo aquí, se escribe `scale` cuadro por cuadro: es una pieza chica, menos de medio segundo y sin capa nueva. pasos = [[s, op, hasta ms], …] */
   const vivos = new WeakMap(), suave = k => 1 - (1 - k) * (1 - k);
+  /* Inicio se desliza con scroll-snap: escribir `scale` ahí hace que Safari vuelva a acomodar la lista en la sección de ANTES (bajabas, subías y "de la nada" te regresaba abajo).
+     Dentro de .du-lista va con el.animate, y lo que lleva letras solo se aclara (para que no salgan dobles) */
+  const enLista = (el, pasos, queda) => {
+    const T = pasos[pasos.length - 1][2], letras = !!el.textContent.trim(), a = el._an; el._an = el.animate(pasos.map(p => Object.assign({ opacity:p[1], offset:(p[2] || 0) / T, easing:'ease-out' }, letras ? {} : { scale:p[0] })), { duration:T, fill:queda ? 'forwards' : 'none' }); if(a) a.cancel();
+  };
   const mueve = (el, pasos, o, queda) => {
+    if(el.closest('.du-lista')) return enLista(el, pasos, queda);
     cancelAnimationFrame(vivos.get(el)); let t0 = 0; const [s0, o0] = pasos[0], n = pasos.length;
     const pon = (s, op) => { el.style.scale = s; el.style.opacity = op; }; pon(s0, o0);
     const cada = ahora => {
@@ -2195,7 +2202,7 @@ function duImprimir(id){
     vivos.set(el, requestAnimationFrame(cada));
   };
   const hunde = () => {
-    clearTimeout(t); t = 0; if(!p || p.a) return; const el = p.el, sigue = vivos.has(el), e = getComputedStyle(el), calma = duCalma(); if(!sigue) el._o = el.style.opacity; p.a = true; p.op = Number(sigue ? el._op : e.opacity) || 1; el._op = p.op;
+    clearTimeout(t); t = 0; if(!p || p.a) return; const el = p.el, sigue = vivos.has(el) || !!el._an && el._an.playState === 'running', e = getComputedStyle(el), calma = duCalma(); if(!sigue) el._o = el.style.opacity; p.a = true; p.op = Number(sigue ? el._op : e.opacity) || 1; el._op = p.op;
     mueve(el, [[calma ? 1 : Number(e.scale) || 1, Number(e.opacity)], [calma ? 1 : p.s, p.op * .8, 110]], '', true);
   };
   const suelta = toco => {
