@@ -114,7 +114,8 @@ function duDesliza(caja){
   let alto = l.clientHeight, ay = l.scrollTop, va = 0, ult = 0;      /* va: hacia dónde se viene moviendo (1 baja, -1 sube) */
   l.addEventListener('scroll', () => { if(l.clientHeight !== alto && !g && !du.mueve) return; const y = l.scrollTop; if(y !== ay) va = y > ay ? 1 : -1; ay = y; ult = Date.now(); du.mueve = true; if(!pide) pide = requestAnimationFrame(pinta); espera(160); }, { passive:true });
   l.addEventListener('touchstart', e => { g = e.touches.length > 1 ? null : { y:e.touches[0].clientY, u:e.touches[0].clientY, t:e.timeStamp, v:0, quieta:!du.mueve, n:du.pag, meta:du.meta, va:du.mueve ? va : 0 }; du.va = null; }, { passive:true });
-  l.addEventListener('touchmove', e => { if(!g) return; const y = e.touches[0].clientY, dt = e.timeStamp - g.t; if(dt > 0){ g.v = (y - g.u) / dt; g.u = y; g.t = e.timeStamp; } }, { passive:true });
+  l.addEventListener('touchmove', e => { if(!g) return; const y = e.touches[0].clientY; g.lej = g.s ? g.s > 0 ? Math.max(g.lej, y) : Math.min(g.lej, y) : y; if(!g.s && Math.abs(y - g.y) > 10) g.s = y > g.y ? 1 : -1; else if(g.s && (g.lej - y) * g.s > 14){ g.y = g.lej; g.s = -g.s; g.lej = y; g.quieta = false; g.meta = null; g.giro = true; }      /* cambió de rumbo sin soltar: cuenta desde ahí */
+    const dt = e.timeStamp - g.t; if(dt > 0){ g.v = (y - g.u) / dt; g.u = y; g.t = e.timeStamp; } }, { passive:true });
   l.addEventListener('touchcancel', () => { g = null; espera(160); }, { passive:true });
   l.addEventListener('touchend', e => {
     const a = g; g = null; if(du.mueve) espera(160);
@@ -127,7 +128,7 @@ function duDesliza(caja){
       if(m < 0 || m >= p.length) m = baja ? p.length - 1 : 0;
       duPagina(m); du.va = { y:baja ? Math.min(y, t[m]) : Math.max(y, t[m]), baja, a:m }; return;
     }
-    if(Math.abs(d) < 14 || !p.length || p[a.n].querySelector('.du-libre') || (Math.abs(v) > .1 && v < 0 !== baja)) return;
+    if(Math.abs(d) < 14 || !p.length || p[a.n].querySelector('.du-libre')) return;
     /* A cuál va: quieta = la de al lado; si ya iba a una, la que sigue de esa; si venía con vuelo, la primera que queda hacia donde se jaló */
     let m = a.quieta ? a.n + (baja ? 1 : -1) : a.meta != null ? a.meta + (baja ? 1 : -1) : -1;
     if(m < 0 && !a.quieta){ const y = l.scrollTop, t = p.map(x => duTope(l, x)); m = baja ? t.findIndex(x => x > y + 2) : t.filter(x => x < y - 2).length - 1; if(m < 0) m = baja ? p.length - 1 : 0; }
@@ -135,7 +136,7 @@ function duDesliza(caja){
     if(a.quieta && m === a.n) return;
     /* iPhone, jalón con vuelo: el celular llega solo y es lo más fluido; si no alcanza, se le lleva */
     const y = l.scrollTop;
-    if(a.meta != null || !/iP(hone|od|ad)/.test(navigator.userAgent) || Math.abs(d + v * 420) < l.clientHeight * .5) duPagina(m); else espera(180);
+    if(a.meta != null || !/iP(hone|od|ad)/.test(navigator.userAgent) || a.giro || Math.abs(d + v * 420) < l.clientHeight * .5) duPagina(m); else espera(180);
     du.va = { y, baja, a:m };
   }, { passive:true });
   /* Si cambia el alto (la dirección de Safari se encoge), se queda en la misma sección */
@@ -285,9 +286,10 @@ if(matchMedia('(max-width:699px)').matches) VP_TOPNAMES.promos = 'Descuentos';
 /* iPhone: la foto que toma View Transitions no trae lo de detrás de la dirección y esa parte aparecía hasta el final.
    Aquí se mueven dos copias normales de la página (la de antes y la nueva), que sí se pintan hasta abajo. */
 function duLamina(){
-  const app = document.querySelector('.app'), z = parseFloat(getComputedStyle(app).zoom) || 1, y = window.pageYOffset / z, l = document.createElement('div');
-  const barra = app.querySelector(':scope > .topbar'), v = document.getElementById('view'), cs = getComputedStyle(v), v2 = v.cloneNode(true);
-  l.className = 'app du-lamina-h'; l.style.setProperty('height', (innerHeight + 240) / z + 'px', 'important');
+  const app = document.querySelector('.app'), l = document.createElement('div'), zo = x => parseFloat(getComputedStyle(x).zoom) || 1, Y = window.pageYOffset;
+  const barra = app.querySelector(':scope > .topbar'), v = document.getElementById('view'), cs = getComputedStyle(v), v2 = v.cloneNode(true), y = Y / zo(barra), yv = Y / zo(v);
+  v2.style.setProperty('zoom', cs.zoom, 'important'); v2.style.setProperty('--z', cs.getPropertyValue('--z'));      /* cada sección con su tamaño */
+  l.className = 'app du-lamina-h'; l.style.setProperty('height', innerHeight + 240 + 'px', 'important');
   if(getComputedStyle(barra).display !== 'none'){
     const b2 = barra.cloneNode(true), de = [barra, ...barra.querySelectorAll('*')], a = [b2, ...b2.querySelectorAll('*')];
     /* lo que depende de la sección se deja escrito, porque al cambiar ya no aplica */
@@ -297,7 +299,7 @@ function duLamina(){
   }
   ['padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'max-width'].forEach(k => v2.style.setProperty(k, cs.getPropertyValue(k), 'important'));
   const fija = l.firstElementChild && getComputedStyle(barra).position === 'fixed'; if(fija) l.firstElementChild.style.setProperty('position', 'absolute', 'important');      /* fija: el hueco ya lo deja #view */
-  l.appendChild(v2); if(fija){ l.firstElementChild.style.setProperty('top', '0px', 'important'); v2.style.setProperty('margin-top', -y + 'px', 'important'); } else l.firstElementChild.style.setProperty('margin-top', -y + 'px', 'important');
+  l.appendChild(v2); if(fija){ l.firstElementChild.style.setProperty('top', '0px', 'important'); v2.style.setProperty('margin-top', -yv + 'px', 'important'); } else l.firstElementChild.style.setProperty('margin-top', -y + 'px', 'important');
   const de = [...v.querySelectorAll('*')], a = [...v2.querySelectorAll('*')], sc = de.map((x, i) => [a[i], x.scrollTop, x.scrollLeft]).filter(x => x[1] || x[2]);
   l._sube = () => sc.forEach(x => { x[0].scrollTop = x[1]; x[0].scrollLeft = x[2]; });
   return l;
@@ -799,11 +801,13 @@ function duPiso(){
   const n = document.createElement('div'); n.id = 'duAbajo'; document.body.appendChild(n); return n;
 }
 /* Quita lo morado de la carga (du-carga-pre, en index.html) cuando la pantalla YA está lista: así nunca se ve otra antes */
+/* La pantalla se enseña hasta que ya está la letra (máx. 1.2 s): si no, salía con la del celular, más ancha, y luego se hacía chica */
+let duLetra = vpCasa() !== 'inicio' || !document.fonts; if(!duLetra){ const ya = () => { duLetra = true; }; Promise.all([400, 600].map(n => document.fonts.load(n + ' 16px Instrument'))).then(ya, ya); setTimeout(ya, 1200); }
 function duCargaFin(){
   const c = document.documentElement.classList;
   if(!c.contains('du-carga')) return true;
   const acceso = document.body.classList.contains('auth-open');
-  if(c.contains('vp-cargando') || window.__duEspera || !(acceso || (AUTH.isLogged() && document.getElementById('view').firstElementChild))) return false;
+  if(c.contains('vp-cargando') || !duLetra || window.__duEspera || !(acceso || (AUTH.isLogged() && document.getElementById('view').firstElementChild))) return false;
   c.remove('du-carga'); duPiso();                              /* negro hasta la dirección mientras carga; luego del color de la sección */
   return true;
 }
