@@ -1194,7 +1194,7 @@ function duProductosHTML(){
       : `<div class="du-pr-ir">${dentro}</div><span class="du-pr-pt ${e}" role="img" aria-label="${DU_EST[e]}"></span>`}</div>`;
   };
   /* Todavía sin productos: como la de Shopify (captura del usuario), sin buscador ni categorías */
-  if(!todos.length) return `<section class="du-prs du-pr-cero du-pr-nada"><img src="duet/comida/productos.webp" alt="" width="720" height="539" decoding="sync"><h2>${edita ? 'Agrega tu primer producto' : 'Todavía no hay productos'}</h2>${edita ? `<p>Sube tus platillos con foto y precio, y empieza a recibir pedidos</p><button type="button" class="du-pr-negro" onclick="openProductForm()">${duTr('<path d="M12 5v14M5 12h14"/>')}Agregar producto</button>` : ''}</section>`;
+  if(!todos.length) return `<section class="du-prs du-pr-cero du-pr-nada"><img src="duet/comida/productos.webp" alt="" width="720" height="539" decoding="sync"><h2>${edita ? 'Agrega tu primer producto' : 'Todavía no hay productos'}</h2>${edita ? `<p>Sube tus productos con foto y precio, y empieza a recibir pedidos</p><button type="button" class="du-pr-negro" onclick="openProductForm()">${duTr('<path d="M12 5v14M5 12h14"/>')}Agregar producto</button>` : ''}</section>`;
   const sg = duSucs(), suc = sg.l.length > 1 ? 'Buscar en ' + sg.l.find(x => x.id === sg.on).n : 'Buscar';   /* dice de qué sucursal es este menú */
   const nada = `<div class="empty-state"><div class="empty-title">${q ? 'Sin resultados' : 'No hay productos aquí'}</div><div class="empty-text">${q ? `No hay productos que coincidan con “${escapeHtml(q)}”.` : 'Todavía no agregas productos a esta categoría.'}</div></div>`;
   return `<section class="du-prs"><div class="du-pr-fijo">
@@ -1437,7 +1437,7 @@ function duPfPinta(){
 /* Hay cambios solo si algo quedó distinto a como estaba: si se regresa a lo de antes, no hay nada que guardar ni que preguntar */
 function duPfFirma(){
   const v = k => duPfE(k).value.trim(), n = k => v(k) === '' ? '' : Number(v(k)), x = duPf.x, t = duPfTam();
-  return JSON.stringify([v('pfName'), v('pfDesc'), v('pfCategory'), t ? t.map(f => Number(f.querySelector('.pf-size-price').value)) : [n('pfPrice'), n('pfCost')], duPfE('pfStockOn').checked ? n('pfStock') : '', duPf.activo, productFormImage || '', x.compareAt || 0, x.tax ?? null, x.uprice ? [Number(x.uprice.qty), x.uprice.unit] : 0, x.descHtml || '']);
+  return JSON.stringify([v('pfName'), v('pfDesc'), v('pfCategory'), t ? t.map(f => ['label', 'price', 'cost'].map(c => { const i = f.querySelector('.pf-size-' + c); return !i || i.value === '' ? '' : c === 'label' ? i.value : Number(i.value); })) : [n('pfPrice'), n('pfCost')], duPfE('pfStockOn').checked ? n('pfStock') : '', duPf.activo, productFormImage || '', x.tax ?? null, x.uprice ? [Number(x.uprice.qty), x.uprice.unit] : 0, x.descHtml || '']);
 }
 function duPfToco(){ duPf.toco = duPfFirma() !== duPf.firma; duPfPinta(); }
 const DU_PF_IC = {
@@ -1453,7 +1453,7 @@ const DU_PF_IC = {
   if(!viejo || vpCasa() !== 'inicio') return;
   const p = id ? DB.getProducts().find(x => x.id === id) : null;
   viejo.className = 'du-pf-viejo'; viejo.hidden = true; viejo.append(...sh.childNodes);
-  sh.className = 'modal-sheet du-pf'; duPf = { id:id || '', nuevo:!p, activo:p ? !!p.active : true, x:{ compareAt:p ? p.compareAt : null, tax:p ? p.tax : null, uprice:p ? p.uprice : null, descHtml:p ? p.descHtml : null }, toco:false, foto:0, y };
+  sh.className = 'modal-sheet du-pf'; duPf = { id:id || '', nuevo:!p, activo:p ? !!p.active : true, med:p && vpMedidas(p) ? p.sizes.map(z => ({ id:z.id, qty:Number(z.m.qty), unit:z.m.unit, price:z.price, cost:z.cost == null ? '' : z.cost })) : null, x:{ tax:p ? p.tax : null, uprice:p ? p.uprice : null, descHtml:p ? p.descHtml : null }, toco:false, foto:0, y };
   sh.innerHTML = `<header class="du-pf-top"><button type="button" onclick="duPfSale()" ${currentView === 'mas' ? `aria-label="Regresar">${DU_IC.atras}` : `aria-label="Cerrar">${icon('close')}`}</button><h2 class="vz-sr">${p ? 'Editar producto' : 'Agregar producto'}</h2><button type="button" id="duPfOk" onclick="duPfGuarda()">Guardar</button></header>
     <button type="button" class="du-pf-c du-pf-est" onclick="duPfEstado()"><b>Estado del producto</b><em id="duPfEst"></em>${DU_PF_IC.fl}</button>
     <h3>Multimedia</h3><button type="button" class="du-pf-foto" id="duPfFoto" onclick="duPfE('pfPhotoInput').click()"></button><button type="button" class="du-pf-sin" id="duPfSinFoto" onclick="removeProductPhoto(); duPfToco()">Quitar imagen</button>
@@ -1537,11 +1537,11 @@ function duPfRueda(va, viene, d){
 function duPfSumaYa(d){ const n = duPfE('duPfCant'), v = n.value === '' ? (d > 0 ? 1 : '') : Number(n.value) + d; n.value = v === '' || v < 0 ? '' : r3(v); duPfCantidad(n.value); }
 function duPfGuarda(){
   if(!duPf || duPfE('duPfOk').disabled) return;
-  const t = duPfTam(), id = duPf.id, activo = duPf.activo, mas = duPf.x;
+  const t = duPfTam(), id = duPf.id, activo = duPf.activo, mas = duPf.x, med = duPf.med;
   if(!t && duPfE('pfPrice').value === '') return duPfPrecio();
   /* El estado se guarda junto con lo demás */
   const g = DB.saveProducts;
-  DB.saveProducts = function(l){ const x = id ? l.find(y => y.id === id) : l[l.length - 1]; if(x){ x.active = activo; if(activo) delete x.archived; Object.keys(mas).forEach(k => { if(mas[k] == null) delete x[k]; else x[k] = mas[k]; }); } return g.apply(this, arguments); };
+  DB.saveProducts = function(l){ const x = id ? l.find(y => y.id === id) : l[l.length - 1]; if(x){ x.active = activo; if(activo) delete x.archived; Object.keys(mas).forEach(k => { if(mas[k] == null) delete x[k]; else x[k] = mas[k]; }); if(med){ x.sizes.forEach((z, i) => { z.m = { qty:med[i].qty, unit:med[i].unit }; z.unitQty = 1; }); const c = x.sizes.map(z => z.cost).filter(v => v != null); x.cost = c.length ? round2(c.reduce((a, v) => a + v, 0) / c.length) : null; } } return g.apply(this, arguments); };
   try{ vpSaveProduct(id); }finally{ DB.saveProducts = g; }
   if(!duPf && currentView === 'mas') goTo('products');      /* se agregó desde las 3 rayitas: se ve en su lista */
 }
@@ -1723,40 +1723,67 @@ function duPfDescribe(){
   const f = document.createElement('input'); f.className = 'du-foco'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.style.top = window.pageYOffset + 110 + 'px'; m.appendChild(f); f.focus({ preventScroll:true });
   setTimeout(() => { if(m.isConnected && document.activeElement === f) pon(f.value); f.remove(); }, 380);
 }
-/* ---------- Precio (captura de Shopify; sin "Medida base", la quitó el usuario) ---------- */
+/* ---------- Precio (captura de Shopify; sin "Medida base" ni precio de comparación, los quitó el usuario) ----------
+   Con una medida, "precio unitario" (500 ml → $60/L). Con el + se agregan más medidas, cada una con su precio (lo pidió el usuario): por dentro son
+   los tamaños de siempre (sizes) con su medida en `m`, así que carrito, tienda digital y cobro ya las conocen. Cada una descuenta 1 de Disponibles */
+const duMedN = (q, u) => `${r3(q)} ${u}`;
+function duPfMedidas(l){
+  duPf.med = l; duPfE('pfSizesOn').checked = !!l; duPfE('pfSizeUnit').value = l && /g$/.test(l[0].unit) ? 'kilo' : l && /^(c?m|mm|m²)$/.test(l[0].unit) ? 'metro' : 'litro';
+  duPfE('pfSizeRows').innerHTML = (l || [{}]).map((x, i) => sizeRowHTML(l ? { id:x.id, label:duMedN(x.qty, x.unit), price:x.price, cost:x.cost } : {}, null, i)).join('');
+}
 function duPfPrecio(){
-  const tam = duPfTam(), x = duPf.x, costo = can('verGanancias');
-  const caja = (n, k, v, nota) => `<label class="du-cp"><span>${n}</span><div><i>$</i><input type="number" inputmode="decimal" min="0" step="any" data-k="${k}" value="${v == null ? '' : escapeHtml(String(v))}"></div></label>${nota ? `<p class="du-cn" data-n="${k}">${nota}</p>` : ''}`;
+  const med = duPf.med, tam = med ? null : duPfTam(), x = duPf.x, costo = can('verGanancias'), uno = med ? med[0] : { id:'', qty:x.uprice ? x.uprice.qty : '', unit:x.uprice ? x.uprice.unit : 'g', price:duPfE('pfPrice').value, cost:duPfE('pfCost').value };
+  const caja = (n, k, v, nota) => `<label class="du-cp"><span>${n}</span><div><i>$</i><input type="number" inputmode="decimal" min="0" step="any" data-k="${k}" value="${v == null ? '' : escapeHtml(String(v))}"></div></label>${nota ? `<p class="du-cn">${nota}</p>` : ''}`;
   const marca = (n, k, si, mas) => `<label class="du-ck"><input type="checkbox" data-k="${k}"${si ? ' checked' : ''}><i>${duTr('<path d="m6.500 12.500 3.700 3.700 7.300-8"/>')}</i><span>${n}</span>${mas || ''}</label>`;
-  let u = x.uprice && VP_MEDIDAS[x.uprice.unit] ? x.uprice.unit : 'g';
+  const medida = (n, z) => `<div class="du-cu"><label class="du-cp"><span>${n}</span><div><input type="number" inputmode="decimal" min="0" step="any" data-k="medida" placeholder="0" value="${escapeHtml(String(z.qty))}"></div></label><button type="button" aria-label="Unidad de medida"><b>${VP_MEDIDAS[z.unit] ? z.unit : 'g'}</b>${DU_SUBE}</button></div>`;
+  const otra = z => `<section class="du-md" data-id="${escapeHtml(z.id || '')}"><div class="du-md-h"><b></b><em></em><button type="button" class="du-md-q">${icon('minus')}</button></div>${medida('Medida', z)}<div class="du-md-d">${caja('Precio', 'precio', z.price)}${costo ? caja('Costo', 'costo', z.cost) : ''}</div></section>`;
   const impuesto = taxRateDe({ tax:x.tax }) > 0;
   const m = duHoja('Precio', `<div class="du-hj-l"><div class="du-hj-m">${tam ? tam.map((f, i) => caja(escapeHtml(f.querySelector('.pf-size-label').value || 'Tamaño'), 't' + i, f.querySelector('.pf-size-price').value)).join('')
-      : caja('Precio', 'precio', duPfE('pfPrice').value) + caja('Precio de comparación', 'antes', x.compareAt, 'Tiene que ser mayor que el precio para que salga tachado') + (costo ? caja('Costo por artículo', 'costo', duPfE('pfCost').value, 'Los clientes no verán esto') : '')}
-    <div class="du-cks">${marca('Cobrar impuesto sobre las ventas', 'iva', impuesto)}${tam ? '' : marca('Mostrar precio unitario', 'uni', !!x.uprice, '<em>--</em>')}</div>
-    ${tam ? '' : `<div class="du-cu"><label class="du-cp"><span>Medida total del producto</span><div><input type="number" inputmode="decimal" min="0" step="any" data-k="medida" placeholder="0" value="${x.uprice ? escapeHtml(String(x.uprice.qty)) : ''}"></div></label><button type="button" aria-label="Unidad de medida"><b>${u}</b>${DU_SUBE}</button></div>`}</div></div>`, () => {
-    const n = k => I(k).value === '' ? '' : Math.max(0, Number(I(k).value) || 0);
-    if(tam) tam.forEach((f, i) => { f.querySelector('.pf-size-price').value = n('t' + i); });
+      : caja('Precio', 'precio', uno.price) + (costo ? caja('Costo por artículo', 'costo', uno.cost, 'Los clientes no verán esto') : '')}
+    <div class="du-cks">${marca('Cobrar impuesto sobre las ventas', 'iva', impuesto)}${tam ? '' : marca('Mostrar precio unitario', 'uni', !!(med || x.uprice), '<em>--</em>')}</div>
+    ${tam ? '' : `<div class="du-mds">${medida('Medida total del producto', uno)}${(med || []).slice(1).map(otra).join('')}<button type="button" class="du-md-mas" hidden>${DU_PF_IC.mas}<span>Agregar otra medida</span></button></div>`}</div></div>`, () => {
+    if(tam) tam.forEach((f, i) => { f.querySelector('.pf-size-price').value = N(m, 't' + i); });
     else {
-      duPfE('pfPrice').value = n('precio'); if(costo) duPfE('pfCost').value = n('costo');
-      x.compareAt = n('antes') > 0 ? n('antes') : null; x.uprice = I('uni').checked && n('medida') > 0 ? { qty:n('medida'), unit:u } : null;
+      const l = lee().filter((z, i) => !i || z.qty !== '' || z.price !== ''), a = l[0], mal = (t, sub) => { toast(t, sub ? { subtitle:sub } : undefined); return false; };
+      if(l.length > 1){
+        if(l.some(z => !(z.qty > 0))) return mal('Falta una medida', 'Escribe cuánto trae cada una'); if(l.some(z => !(z.price > 0))) return mal('Falta un precio', 'Cada medida lleva su precio');
+        if(new Set(l.map(z => duMedN(z.qty, z.unit))).size < l.length) return mal('Tienes una medida repetida'); if(l.some(z => z.cost !== '' && z.cost > z.price)) return mal('Una medida cuesta más de lo que la vendes', 'Revisa su precio y su costo');
+      }
+      duPfE('pfPrice').value = a.price; if(costo) duPfE('pfCost').value = a.cost;
+      x.uprice = I('uni').checked && a.qty > 0 ? { qty:a.qty, unit:a.unit } : null; if(l.length > 1 || med) duPfMedidas(l.length > 1 ? l : null);
     }
     if(I('iva').checked !== impuesto) x.tax = I('iva').checked === showsTax() ? null : I('iva').checked;
     duPfToco();
   }); if(!m) return;
-  const I = k => m.querySelector(`[data-k="${k}"]`), N = k => m.querySelector(`[data-n="${k}"]`);
+  const I = k => m.querySelector(`[data-k="${k}"]`), N = (c, k) => { const i = c.querySelector(`[data-k="${k}"]`); return !i || i.value === '' ? '' : Math.max(0, Number(i.value) || 0); }, mds = m.querySelector('.du-mds'), mas = m.querySelector('.du-md-mas');
+  const otras = () => [...m.querySelectorAll('.du-md')], lee1 = (c, id) => ({ id, qty:N(c, 'medida'), unit:c.querySelector('.du-cu b').textContent, price:N(c, 'precio'), cost:costo ? N(c, 'costo') : '' });
+  /* Todas las medidas; la primera es la de arriba (su precio es el del producto). Sin "precio unitario" solo queda esa */
+  const lee = () => [Object.assign(lee1(m, uno.id), costo ? {} : { cost:uno.cost })].concat(I('uni').checked ? otras().map(c => { const z = lee1(c, c.dataset.id), v = !costo && med && med.find(y => y.id === z.id); if(v) z.cost = v.cost; return z; }) : []);
   const pinta = () => {
-    if(tam) return;
-    const p = Number(I('precio').value), a = Number(I('antes').value); N('antes').hidden = !(a > 0 && a <= p);
-    const cu = m.querySelector('.du-cu'), si = I('uni').checked;
-    if(cu.dataset.si !== String(si)){      /* la medida baja y aparece; al quitarla se recoge */
-      const una = cu.dataset.si === undefined || duCalma(), k = [{ opacity:0, transform:'translateY(-18px) scale(.97)' }, { opacity:1, transform:'none' }]; cu.dataset.si = si; cu.getAnimations().forEach(a => a.cancel());
-      if(si || una) cu.hidden = !si; if(!una) cu.animate(si ? k : k.reverse(), { duration:si ? 320 : 200, easing:'cubic-bezier(.32,.72,0,1)' }).onfinish = () => { cu.hidden = cu.dataset.si !== 'true'; };
+    if(tam) return; const l = lee(), si = I('uni').checked;
+    if(mds.dataset.si !== String(si)){      /* la medida baja y aparece; al quitarla se recoge */
+      const una = mds.dataset.si === undefined || duCalma(), k = [{ opacity:0, transform:'translateY(-18px) scale(.97)' }, { opacity:1, transform:'none' }]; mds.dataset.si = si; mds.getAnimations().forEach(a => a.cancel());
+      if(si || una) mds.hidden = !si; if(!una) mds.animate(si ? k : k.reverse(), { duration:si ? 320 : 200, easing:'cubic-bezier(.32,.72,0,1)' }).onfinish = () => { mds.hidden = mds.dataset.si !== 'true'; };
     }
-    m.querySelector('.du-ck em').textContent = I('uni').checked && vpPorMedida(p, Number(I('medida').value), u) || '--';
+    m.querySelector('.du-ck em').textContent = si && vpPorMedida(l[0].price, l[0].qty, l[0].unit) || '--';
+    m.querySelector('.du-cp > span').textContent = l.length > 1 && l[0].qty > 0 ? 'Precio de ' + duMedN(l[0].qty, l[0].unit) : 'Precio';
+    if(si) otras().forEach((c, i) => { const z = l[i + 1]; c.querySelector(".du-md-h b").textContent = 'Medida ' + (i + 2); c.querySelector(".du-md-h em").textContent = vpPorMedida(z.price, z.qty, z.unit); c.querySelector('.du-md-q').setAttribute('aria-label', 'Quitar medida ' + (i + 2)); });
+    /* El + sale cuando la última ya está llena */
+    const ver = si && l.every(z => z.qty > 0) && l.slice(1).every(z => z.price > 0) && l.length < 12; if(mas.hidden === ver){ mas.hidden = !ver; if(ver && !duCalma()) mas.animate([{ opacity:0, transform:'translateY(-10px)' }, { opacity:1, transform:'none' }], { duration:260, easing:'cubic-bezier(.32,.72,0,1)' }); }
   };
-  m.estado = () => JSON.stringify([...m.querySelectorAll('input')].filter(i => i.dataset.k !== 'medida').map(i => i.type === 'checkbox' ? i.checked : i.value === '' ? '' : Number(i.value)).concat(!tam && I('uni').checked && I('medida').value !== '' ? [Number(I('medida').value), u] : [])); m.estado0 = m.estado();
-  m.querySelectorAll('input').forEach(i => i.oninput = () => { m.toco(); pinta(); });
-  if(!tam) m.querySelector('.du-cu button').onclick = e => { const b = e.currentTarget; duLista(b, Object.keys(VP_MEDIDAS).map(k => ({ n:k, si:k === u })), o => { u = o.n; b.firstElementChild.textContent = u; m.toco(); pinta(); }); };
+  m.estado = () => JSON.stringify([...m.querySelectorAll('input')].filter(i => !mds || !mds.contains(i)).map(i => i.type === 'checkbox' ? i.checked : i.value === '' ? '' : Number(i.value)).concat(!tam && I('uni').checked ? lee().filter((z, i) => z.qty !== '' || i && z.price !== '').map(z => [z.qty, z.unit, z.price, z.cost].join()) : [])); m.estado0 = m.estado();
+  m.addEventListener('input', () => { m.toco(); pinta(); });
+  if(mds) mds.addEventListener('click', e => {
+    const b = e.target.closest('button'), c = b && b.closest('.du-md'), ease = 'cubic-bezier(.32,.72,0,1)'; if(!b) return;
+    if(b === mas){
+      const l = m.querySelector('.du-hj-l'), t = lee().pop(); mas.insertAdjacentHTML('beforebegin', otra({ qty:'', unit:t.unit, price:'', cost:'' })); const n = mas.previousElementSibling; pinta(); m.toco();
+      if(!duCalma()) n.animate([{ opacity:0, transform:'translateY(-18px) scale(.97)' }, { opacity:1, transform:'none' }], { duration:320, easing:ease });
+      const d = n.getBoundingClientRect().bottom - ((window.visualViewport ? visualViewport.height : innerHeight) - 24); if(d > 0) l.scrollTo({ top:l.scrollTop + d, behavior:duCalma() ? 'auto' : 'smooth' });
+    }else if(b.classList.contains('du-md-q')){
+      const sig = []; for(let y = c.nextElementSibling; y; y = y.nextElementSibling) sig.push([y, y.getBoundingClientRect().top]); const h = c.contains(document.activeElement); if(h) document.activeElement.blur();
+      c.remove(); pinta(); m.toco(); if(!duCalma()) sig.forEach(([y, a]) => { const d = a - y.getBoundingClientRect().top; if(d) y.animate([{ transform:`translateY(${d}px)` }, { transform:'none' }], { duration:260, easing:ease }); });
+    }else{ const u = b.firstElementChild; duLista(b, Object.keys(VP_MEDIDAS).map(k => ({ n:k, si:k === u.textContent })), o => { u.textContent = o.n; m.toco(); pinta(); }); }
+  });
   pinta();
 }
 /* Pantalla completa como Precio y Descripción (lo pidió el usuario) */
@@ -1984,15 +2011,16 @@ function duCliMas(e){ duMenu(e, [{ n:'Editar cliente', ic:icon('edit'), ir:() =>
 const duPedBusca = (ph, mas) => `<div class="du-sp-t"><div class="du-pr-busca"><span>${DU_IC.lupa}</span><input type="search" placeholder="${ph}" aria-label="${ph}" autocomplete="off" enterkeyhint="search"></div>${mas || ''}</div>`;
 /* El buscador y las categorías no jalan la hoja; se deslizan solos de lado */
 function duPedQuieta(m){ const t = m.querySelector('.du-sp-t'); ['touchstart', 'touchmove'].forEach(k => t.addEventListener(k, e => e.stopPropagation(), { passive:true })); t.querySelector('input').onkeydown = e => { if(e.key === 'Enter') e.target.blur(); }; }
-/* Seleccionar productos: buscador, categorías y lista con palomitas. Lo que ya va en el pedido sale elegido; al guardar se suman los nuevos y se quitan los que se desmarcaron. Cada tamaño es un renglón */
+/* Seleccionar productos: buscador, categorías y lista con palomitas. Lo que ya va en el pedido sale elegido; al guardar se suman los nuevos y se quitan los que se desmarcaron. Lo que tiene medidas (o tamaños) va en UN renglón y al tocarlo se eligen en su pantalla (duPedMedida) */
 function duPedElige(){
   const cats = DB.getCategories(), suya = p => cats.some(c => c.id === p.category) ? p.category : '-', items = [];
-  DB.getProducts().filter(p => p.active).forEach(p => { if(hasSizes(p)) p.sizes.forEach(z => items.push({ k:p.id + '|' + z.id, p, z, n:`${p.name} · ${z.label}`, v:z.price })); else items.push({ k:p.id, p, n:p.name, v:p.price }); });
-  const de = c => c.sizeId ? c.productId + '|' + c.sizeId : c.productId, ya = new Set(cart.map(de).filter(k => items.some(x => x.k === k))), si = new Set(ya); let cat = '', solo = false;
+  DB.getProducts().filter(p => p.active).forEach(p => items.push({ k:p.id, p, n:p.name, v:duPrecio(p), zs:hasSizes(p) ? p.sizes.map(z => ({ k:p.id + '|' + z.id, z })) : null }));
+  const todas = items.flatMap(x => x.zs ? x.zs.map(y => ({ k:y.k, p:x.p, z:y.z })) : [x]), va = i => i.zs ? i.zs.some(y => si.has(y.k)) : si.has(i.k);
+  const de = c => c.sizeId ? c.productId + '|' + c.sizeId : c.productId, ya = new Set(cart.map(de).filter(k => todas.some(x => x.k === k))), si = new Set(ya); let cat = '', solo = false;
   const gr = cats.filter(c => items.some(x => x.p.category === c.id)).map(c => [c.id, c.name]).concat(items.some(x => suya(x.p) === '-') ? [['-', 'Sin categoría']] : []);
   const m = duHoja('Seleccionar productos', `${duPedBusca('Buscar', `<nav class="du-pr-pest" aria-label="Categorías">${[['', 'Todos']].concat(gr).map(([id, n]) => `<button type="button" data-g="${escapeHtml(id)}" aria-pressed="${!id}">${escapeHtml(n)}</button>`).join('')}</nav>`)}<div class="du-hj-l"><div class="du-hj-m"></div></div>`, () => {
     cart = cart.filter(c => { const k = de(c); return !ya.has(k) || si.has(k); });
-    items.forEach(x => { if(si.has(x.k) && !ya.has(x.k)) cart.push(x.z ? { productId:x.p.id, qty:1, sizeId:x.z.id, sizeLabel:x.z.label, unitPrice:x.z.price } : { productId:x.p.id, qty:1 }); }); cartLinkCheck(); render();
+    todas.forEach(x => { if(si.has(x.k) && !ya.has(x.k)) cart.push(x.z ? { productId:x.p.id, qty:1, sizeId:x.z.id, sizeLabel:x.z.label, unitPrice:x.z.price } : { productId:x.p.id, qty:1 }); }); cartLinkCheck(); render();
   }); if(!m) return; m.classList.add('du-sp'); duPedQuieta(m);
   const caja = m.querySelector('.du-hj-m'), l = m.querySelector('.du-hj-l'), b = m.querySelector('.du-sp-t input'), barra = document.createElement('div'); barra.className = 'du-slb'; barra.hidden = true;
   barra.innerHTML = `<button type="button" aria-label="Quitar todos">${DU_IC_QUITA}<b aria-live="polite"></b></button><button type="button">Ver seleccionados</button>`; m.querySelector('.du-hj-v').appendChild(barra); const [x, ver] = barra.children;
@@ -2002,18 +2030,30 @@ function duPedElige(){
     if(barra.hidden === sale){ barra.hidden = !sale; if(sale && !duCalma()) barra.animate([{ opacity:0, transform:'translateY(26px)' }, { opacity:1, transform:'none' }], { duration:260, easing:'cubic-bezier(.32,.72,0,1)' }); } m.toco();
   };
   const pinta = () => {
-    const q = b.value.trim(), f = items.filter(i => solo ? si.has(i.k) : q ? saleMatches(i.p, q) : !cat || suya(i.p) === cat);
-    caja.innerHTML = f.map(i => { const s = stockInfo(i.p); return `<button type="button" class="du-sp-i" role="checkbox" aria-checked="${si.has(i.k)}" data-k="${escapeHtml(i.k)}"><i class="du-sl${si.has(i.k) ? ' si' : ''}">${DU_PIC.si}</i><span class="du-pr-foto">${i.p.image ? `<img src="${vpThumb(i.p.image)}" alt="" ${vpImgA(vpThumb(i.p.image))}>` : icon('plate')}</span><span class="du-pr-txt"><b>${escapeHtml(i.n)}</b><small>${formatMoney(i.v)}${s.control ? ` · <i class="${s.level}">${fmtStock(i.p, s.stock)} disponibles</i>` : ''}</small></span></button>`; }).join('') || `<p class="du-sp-n">${items.length ? 'No hay productos aquí' : 'Todavía no tienes productos activos'}</p>`;
+    const q = b.value.trim(), f = items.filter(i => solo ? va(i) : q ? saleMatches(i.p, q) : !cat || suya(i.p) === cat);
+    caja.innerHTML = f.map(i => { const s = stockInfo(i.p); return `<button type="button" class="du-sp-i" role="checkbox" aria-checked="${va(i)}" data-k="${escapeHtml(i.k)}"><i class="du-sl${va(i) ? ' si' : ''}">${DU_PIC.si}</i><span class="du-pr-foto">${i.p.image ? `<img src="${vpThumb(i.p.image)}" alt="" ${vpImgA(vpThumb(i.p.image))}>` : icon('plate')}</span><span class="du-pr-txt"><b>${escapeHtml(i.n)}</b><small>${i.zs ? `Desde ${formatMoney(i.v)} · ${va(i) ? escapeHtml(i.zs.filter(y => si.has(y.k)).map(y => y.z.label).join(', ')) : i.zs.length + (vpMedidas(i.p) ? ' medidas' : ' tamaños')}` : formatMoney(i.v)}${s.control && !i.zs ? ` · <i class="${s.level}">${fmtStock(i.p, s.stock)} disponibles</i>` : ''}</small></span>${i.zs ? DU_PF_IC.fl : ''}</button>`; }).join('') || `<p class="du-sp-n">${items.length ? 'No hay productos aquí' : 'Todavía no tienes productos activos'}</p>`;
     m.querySelectorAll('.du-pr-pest button').forEach(g => g.setAttribute('aria-pressed', !solo && g.dataset.g === (q ? '' : cat)));
   };
   caja.onclick = e => {
     const f = e.target.closest('.du-sp-i'); if(!f) return; const i = items.find(z => z.k === f.dataset.k), s = stockInfo(i.p);
-    if(!si.has(i.k) && !ya.has(i.k) && s.control && s.stock <= 0) return toast('Se acabó este producto', { subtitle:i.p.name });
+    if(!va(i) && !ya.has(i.k) && s.control && s.stock <= 0) return toast('Se acabó este producto', { subtitle:i.p.name });
+    if(i.zs) return duPedMedida(i.p, i.zs.filter(y => si.has(y.k)).map(y => y.z.id), l => { i.zs.forEach(y => l.includes(y.z.id) ? si.add(y.k) : si.delete(y.k)); pinta(); cuenta(); });
     si.has(i.k) ? si.delete(i.k) : si.add(i.k); const v = si.has(i.k), c = f.firstElementChild; f.setAttribute('aria-checked', v); c.classList.toggle('si', v); if(v && !duCalma()) c.animate([{ transform:'scale(.7)' }, { transform:'none' }], { duration:180, easing:'ease-out' }); cuenta();
   };
   m.querySelectorAll('.du-pr-pest button').forEach(g => g.onclick = () => { cat = g.dataset.g; solo = false; l.scrollTop = 0; pinta(); cuenta(); });
   b.oninput = () => { solo = false; l.scrollTop = 0; pinta(); cuenta(); }; x.onclick = () => { si.clear(); pinta(); cuenta(); }; ver.onclick = () => { solo = !solo; l.scrollTop = 0; pinta(); cuenta(); };
   pinta(); cuenta();
+}
+/* Elegir la medida (o el tamaño) de un producto al agregarlo al pedido (lo pidió el usuario): foto, nombre y una tarjeta por medida con su precio. Se puede elegir más de una. listo([ids]) */
+function duPedMedida(p, van, listo){
+  const med = vpMedidas(p), si = new Set(van), t = med ? 'Elige la medida' : 'Elige el tamaño', s = stockInfo(p);
+  const m = duHoja(t, `<div class="du-hj-l"><div class="du-hj-m"><div class="du-me-p"><span class="du-pr-foto">${p.image ? `<img src="${vpThumb(p.image)}" alt="">` : icon('plate')}</span><b>${escapeHtml(p.name)}</b><small>Puedes elegir ${med ? 'más de una' : 'más de uno'}${s.control ? ` · ${fmtStock(p, s.stock)} disponibles` : ''}</small></div>
+    <div class="du-me" role="group" aria-label="${t}">${p.sizes.map(z => { const u = z.m ? vpPorMedida(z.price, z.m.qty, z.m.unit) : ''; return `<button type="button" role="checkbox" aria-checked="${si.has(z.id)}" data-z="${escapeHtml(z.id)}"><i class="du-sl${si.has(z.id) ? ' si' : ''}">${DU_PIC.si}</i><span><b>${escapeHtml(z.label)}</b>${u ? `<small>${u}</small>` : ''}</span><em>${formatMoney(z.price)}</em></button>`; }).join('')}</div></div></div>`, () => listo([...si]), true); if(!m) return;
+  m.classList.add('du-me-h'); m.estado = () => [...si].sort().join(); m.estado0 = m.estado();
+  m.querySelector('.du-me').onclick = e => {
+    const b = e.target.closest('button'); if(!b) return; const id = b.dataset.z, v = !si.has(id), c = b.firstElementChild; v ? si.add(id) : si.delete(id);
+    b.setAttribute('aria-checked', v); c.classList.toggle('si', v); if(v && !duCalma()) c.animate([{ transform:'scale(.7)' }, { transform:'none' }], { duration:180, easing:'ease-out' }); m.toco();
+  };
 }
 /* ---------- Información de tu tienda (captura de Shopify, 27 dic 2026) ----------
    Foto, nombre, teléfono y la dirección de cada sucursal. Cada casilla se escribe en su hoja completa (duHojaDato), con el teclado listo y sin deslizarse.
