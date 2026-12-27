@@ -2172,7 +2172,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .dm-pd-name{ font-size:21px; font-weight:800; margin:0; line-height:1.25; }
   .dm-pd-price{ font-size:19px; font-weight:800; white-space:nowrap; text-align:right; }
   .dm-pd-price small{ display:block; font-size:12px; color:var(--ink-soft); font-weight:700; }
-  .cg-price .vp-uni{ display:block; margin-top:3px; font-size:13px; }
+ .cg-price .vp-uni{ display:block; margin-top:3px; font-size:13px; }
   .vp-rico > :first-child{ margin-top:0; } .vp-rico :is(p, h3, h4, ul, ol){ margin:0 0 6px; } .vp-rico h3{ font-size:1.25em; font-weight:700; line-height:1.3; } .vp-rico h4{ font-size:1.1em; font-weight:700; line-height:1.3; } .vp-rico :is(ul, ol){ padding-left:1.4em; } .vp-rico ul{ list-style:disc; } .vp-rico ol{ list-style:decimal; } .vp-rico b{ font-weight:700; }
   .dm-pd-desc{ font-size:14px; line-height:1.55; color:var(--ink-soft); font-weight:500; margin:8px 0 12px; }
   .dm-pd-tags{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px; }
@@ -5898,7 +5898,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=111">
+<link rel="stylesheet" href="vendo-duet.css?v=112">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -16718,7 +16718,6 @@ function cleanSizeUnit(id){ return SIZE_UNITS[id] ? id : 'litro'; }
 /* Unidad que se muestra junto a las existencias ("2.5 kg", "3"). */
 function stockUnitShort(p){
   if(!p) return '';
-  if(vpMedidas(p)) return '';      /* cada medida descuenta 1 pieza */
   if(p.sizesOn && p.sizes && p.sizes.length) return sizeUnitOf(p.sizeUnit).short;
   const u = (typeof unitOf === 'function') ? unitOf(p.unit) : null;
   return (u && !u.plain) ? u.short : '';
@@ -17516,7 +17515,6 @@ function saveProductForm(productId){
         sCost = round2(sCost);
       }
       sizes.push({ id: row.dataset.id || ('sz' + Date.now() + Math.floor(Math.random()*1000)), label, price: round2(sPrice), cost: sCost, unitQty: parseSizeQty(label) });
-      { const o = sizesAntes.find(z => z.id === row.dataset.id && z.m && z.label === label); if(o) Object.assign(sizes[sizes.length - 1], { m:o.m, unitQty:1 }); }      /* medida puesta en el celular */
     });
     if(sizeError){
       toast('Cada tamaño necesita un nombre y un precio válido', { variant:'toast-danger', icon:icon('close') });
@@ -22441,7 +22439,7 @@ function lineQtyLabel(it){
 }
 /* Etiqueta de la tarjeta: "Por kilo", "Por tamaño"… Sin unidad no lleva etiqueta. */
 function unitTagText(p){
-  if(hasSizes(p)) return vpMedidas(p) ? '' : 'Por tamaño';
+  if(hasSizes(p)) return 'Por tamaño';
   const u = productUnit(p);
   return u.plain ? '' : 'Por ' + u.label.toLowerCase();
 }
@@ -24233,7 +24231,7 @@ function dmProductHTML(){
     ${vpComboTag(p, 'dm-pd-combo')}
     <div class="dm-pd-head">
       <h2 class="dm-pd-name">${escapeHtml(p.name)}</h2>
-      <div class="dm-pd-price">${formatMoney(price)}<small>${size ? escapeHtml(size.label) : (u.plain ? 'c/u' : 'por ' + u.label.toLowerCase())}${vpUnitario(p, size) ? ' · ' + vpUnitario(p, size) : ''}</small></div>
+      <div class="dm-pd-price">${formatMoney(price)}<small>${size ? escapeHtml(size.label) : (u.plain ? 'c/u' : 'por ' + u.label.toLowerCase())}${vpUnitario(p) ? ' · ' + vpUnitario(p) : ''}</small></div>
     </div>
     ${p.descHtml ? `<div class="dm-pd-desc vp-rico">${vpRico(p.descHtml)}</div>` : (p.description || '').trim() ? `<p class="dm-pd-desc">${escapeHtml(p.description)}</p>` : '<div style="height:12px"></div>'}
     <div class="dm-pd-tags">
@@ -24241,7 +24239,7 @@ function dmProductHTML(){
       ${unitTagText(p) ? `<span class="dm-unit" style="margin:0;">${unitTagText(p)}${!hasSizes(p) && u.frac ? ' · de ' + fmtQty(step, u.id) + ' en ' + fmtQty(step, u.id) : ''}</span>` : ''}
       ${out ? '<span class="md-pill st-pendiente">Agotado</span>' : ''}
     </div>
-    ${hasSizes(p) ? `<div class="field"><label style="display:block; font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:7px;">${vpMedidas(p) ? 'Elige la medida' : 'Elige el tamaño'}</label>
+    ${hasSizes(p) ? `<div class="field"><label style="display:block; font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:7px;">Elige el tamaño</label>
       <div class="dm-sizes">${p.sizes.map(s => `<button class="dm-size ${s.id === dm.pd.sizeId ? 'active' : ''}" onclick="dmPickSize('${s.id}')"><span>${escapeHtml(s.label)}</span><span>${formatMoney(s.price)}</span></button>`).join('')}</div></div>` : ''}
     ${dmModsHTML(p)}
     <div class="field">
@@ -33031,7 +33029,7 @@ function mdPublicSnapshot(){
     if(p.sizesOn && Array.isArray(p.sizes) && p.sizes.length){
       o.sizesOn = true;
       o.sizeUnit = p.sizeUnit || 'litro';
-      o.sizes = p.sizes.map(z => ({ id:z.id, label:z.label, price:Number(z.price) || 0, unitQty:z.unitQty == null ? null : z.unitQty, ...(z.m ? { m:{ qty:Number(z.m.qty), unit:z.m.unit } } : {}) }));
+      o.sizes = p.sizes.map(z => ({ id:z.id, label:z.label, price:Number(z.price) || 0, unitQty:z.unitQty == null ? null : z.unitQty }));
     }
     /* Existencias: para marcar "Agotado" y no dejar pedir de más */
     if(p.stock !== null && p.stock !== undefined){ o.stock = Number(p.stock); o.minStock = p.minStock == null ? 2 : Number(p.minStock); }
@@ -34885,11 +34883,10 @@ function fdRefresh(){
    un marco delgado y aparece − / +. Abajo, la canasta blanca.
 ========================================================================= */
 const cg = { cat:'all' };
-/* Precio por kilo / litro / metro. Las medidas de un producto (500 ml, 1 L…) son sus tamaños con `m:{ qty, unit }` */
+/* Precio por kilo / litro / metro */
 const VP_MEDIDAS = { ml:['L', .001], cl:['L', .01], L:['L', 1], 'm³':['m³', 1], mg:['kg', .000001], g:['kg', .001], kg:['kg', 1], mm:['m', .001], cm:['m', .01], m:['m', 1], 'm²':['m²', 1] };
-function vpMedidas(p){ return hasSizes(p) && p.sizes.every(z => z && z.m && VP_MEDIDAS[z.m.unit] && z.m.qty > 0); }
 function vpPorMedida(precio, cant, u){ const m = VP_MEDIDAS[u]; return m && precio > 0 && cant > 0 ? formatMoney(round2(precio / (cant * m[1]))) + '/' + m[0] : ''; }
-function vpUnitario(p, z){ if(z && z.m) return vpPorMedida(Number(z.price), Number(z.m.qty), z.m.unit); return !hasSizes(p) && p.uprice ? vpPorMedida(Number(p.price), Number(p.uprice.qty), p.uprice.unit) : ''; }
+function vpUnitario(p){ return !hasSizes(p) && p.uprice ? vpPorMedida(Number(p.price), Number(p.uprice.qty), p.uprice.unit) : ''; }
 /* Descripción con formato: se arma de nuevo SOLO con lo permitido (nunca se pinta tal cual lo guardado: la ven los clientes) */
 const VP_RT_COLOR = ['#6A6A6A', '#C70A34', '#C2560A', '#1E7B34', '#1F5FD0', '#5433EB'];
 function vpRicoColor(c){
@@ -37758,7 +37755,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=124"></script>
+<script src="vendo-duet.js?v=125"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */
