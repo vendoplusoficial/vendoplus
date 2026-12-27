@@ -29,7 +29,7 @@ const duCalma = () => { try{ return prefersLessMotion(); }catch(e){ return false
 /* SOLO estas llevan el diseño de Duet (26 dic 2026, lo pidió el usuario): las de la barra y lo que se abre desde ellas
    (horario = renglón de Perfil; portada = Stripe / Tienda digital sin Premium). Las demás siguen con el diseño viejo y SIN
    acceso en celular hasta que el usuario diga cómo van. */
-const DU_VISTAS = ['inicio', 'mas', 'history', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'privacidad', 'idioma', 'clave', 'avisos', 'horario', 'sale', 'customers', 'promos'];
+const DU_VISTAS = ['inicio', 'mas', 'history', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'privacidad', 'idioma', 'clave', 'negocio', 'avisos', 'horario', 'sale', 'customers', 'promos'];
 
 /* ---------- Pantalla de Inicio ---------- */
 /* Lo guardado es de cada cuenta (clave mesa_…: se sube a su nube y se borra al salir): { s:[secciones], d:[diseños] } */
@@ -331,6 +331,7 @@ function duCuenta(){ du.volver = ['mas', 'inicio'].includes(currentView) ? curre
     /* Atrás del celular (popstate): directo a Inicio y sin animación (Safari ya pone la suya) */
     if(!['account', 'avisos', ...DU_SUBS].includes(currentView) || vpCasa() !== 'inicio' || (window.event && window.event.type === 'popstate')) return antes.apply(this, arguments);
     if(currentView === 'clave') duClaveCero();
+    if(currentView === 'negocio') return duNegSale();
     const a = DU_SUBS.includes(currentView) ? 'account' : currentView === 'avisos' ? du.deAvisos || 'inicio' : du.volver || 'inicio'; duEmpuja('du-sale', () => goTo(a));
   }; }
 const duR = (d, x) => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/>${x || ''}</svg>`;
@@ -367,8 +368,8 @@ function duCuentaHTML(){
 DU_CIC.datos = DU_CIC.seguridad;
 const duFilas = l => l.map(([k, n, ir]) => `<button type="button" onclick="${ir}">${DU_CIC[k] || ''}<span>${n}</span>${icon('chevronRight')}</button>`).join('');
 /* ---------- Lo de adentro de Cuenta (capturas de Shop, 26 dic 2026): pantallas sencillas, sin tarjetas, con la barra abajo y la misma entrada de lado ---------- */
-const DU_SUBS = ['datos', 'privacidad', 'idioma', 'clave'];
-Object.assign(VP_TOPNAMES, { privacidad:'Datos y privacidad', idioma:'Idioma', clave:'Contraseña' });
+const DU_SUBS = ['datos', 'privacidad', 'idioma', 'clave', 'negocio'];
+Object.assign(VP_TOPNAMES, { privacidad:'Datos y privacidad', idioma:'Idioma', clave:'Contraseña', negocio:'Información de tu tienda' });
 const duSub = v => duEmpuja('du-entra', () => goTo(v));
 const duSbFila = (n, ir, ic) => `<button type="button" class="du-sb-f" onclick="${ir}"><span>${n}</span>${icon(ic || 'chevronRight')}</button>`;
 EXTRA_VIEWS.privacidad = () => `<section class="du-cta du-sb"><h3>Uso de tus datos</h3>
@@ -1575,6 +1576,85 @@ function duCtArrastra(e, f, lista){
     }, duCalma() ? 0 : 210);
   };
   g.addEventListener('pointermove', pm); g.addEventListener('pointerup', fin); g.addEventListener('pointercancel', fin); raf = requestAnimationFrame(orilla);
+}
+/* ---------- Información de tu tienda (captura de Shopify, 27 dic 2026) ----------
+   Foto, nombre, teléfono y la dirección de cada sucursal. Cada casilla se escribe en su hoja completa (duHojaDato), con el teclado listo y sin deslizarse.
+   El teléfono ES el WhatsApp de los pedidos (mdCfg().whatsapp). El giro ya no se pide aquí, pero se conserva. */
+{ const antes = openBusinessForm; window.openBusinessForm = openBusinessForm = function(){
+  if(vpCasa() !== 'inicio' || !isOwner()) return antes.apply(this, arguments);
+  du.negCfg = currentView === 'menu' && mdCfgSheetOn; if(currentView !== 'negocio') du.deNeg = currentView;
+  if(du.negCfg){ mdCfgSheetOn = false; _mdCloseModalBase(); } else if(document.querySelector('#modal-layer .modal-sheet')) closeModal();
+  duEmpuja('du-entra', () => goTo('negocio'));
+}; }
+function duNegSale(){ const cfg = du.negCfg; du.negCfg = false; duEmpuja('du-sale', () => { goTo(du.deNeg || 'mas'); if(cfg) mdOpenCfgSheet(true); }); }
+function duNegocioHTML(){
+  if(!isOwner()) return duCuentaHTML();
+  const b = bizData(), g = duSucs(), nom = (b.name || '').trim(), tel = mdWhatsappLabel();
+  const caja = (ir, n, v) => `<button type="button" class="du-ng-b${v ? ' si' : ''}" onclick="${ir}"><span>${escapeHtml(n)}</span>${v ? `<b>${escapeHtml(v)}</b>` : ''}</button>`;
+  return `<section class="du-cta du-ng">
+    <div class="du-dt-foto"><button type="button" class="du-ng-foto" onclick="duNegFoto(event)" aria-label="${b.logo ? 'Cambiar' : 'Agregar'} foto de tu tienda">${b.logo ? `<img src="${escapeHtml(b.logo)}" alt="">` : icon('store')}</button><button type="button" class="du-dt-lapiz" onclick="duNegFoto(event)" aria-label="Editar foto de tu tienda">${icon(b.logo ? 'edit' : 'camera')}</button>
+      <input id="duNegF" type="file" accept="image/*" hidden onchange="duNegFotoLee(this)"></div>
+    <h3>Nombre de la tienda</h3>
+    <div class="du-ng-c">${caja('duNegNombre()', 'Nombre de la tienda', nom)}<p>Se muestra en tu tienda digital</p></div>
+    <h3>Detalles de contacto de la tienda</h3>
+    <div class="du-ng-c">${caja('duNegTel()', 'Teléfono de la tienda', tel)}<p>A este número te llegan los pedidos por WhatsApp</p></div>
+    <h3>${g.l.length > 1 ? 'Dirección de tus sucursales' : 'Dirección de la sucursal'}</h3>
+    <div class="du-ng-c">${g.l.map(x => caja(`duNegDir('${escapeHtml(x.id)}')`, x.d ? x.n : 'Dirección de ' + x.n, x.d || '')).join('')}<p>${g.l.length > 1 ? 'Tus clientes la ven al elegir sucursal' : 'Se muestra en tus tickets'}</p></div>
+  </section>`;
+}
+EXTRA_VIEWS.negocio = duNegocioHTML;
+/* Una casilla en hoja completa. extra = más casillas; lee(i, m) regresa lo que se va a guardar (sirve para saber si cambió); guarda(i, m) → false = no cerrar */
+function duHojaDato(o){
+  const m = duHoja(o.titulo, `<div class="du-hj-l"><label class="du-cp"><span>${escapeHtml(o.label)}</span><div>${o.antes || ''}<input type="${o.tipo || 'text'}" ${o.atr || ''} enterkeyhint="done" value="${escapeHtml(o.valor || '')}"></div></label>${o.nota ? `<p class="du-cn">${o.nota}</p>` : ''}</div>`, () => o.guarda(i, m), true); if(!m) return;
+  const i = m.querySelector('.du-cp input'); m.fija = true; m.estado = () => o.lee ? o.lee(i, m) : i.value.trim(); m.estado0 = m.estado();
+  i.oninput = () => { if(o.limpia) o.limpia(i, m); m.toco(); };
+  i.onkeydown = e => { if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); const k = m.querySelector('header .ok'); if(!k.hidden) k.click(); } };
+  m.enfoca = () => { const yo = document.activeElement === i; i.focus({ preventScroll:true }); if(!yo) try{ i.setSelectionRange(i.value.length, i.value.length); }catch(e){} };
+  m.addEventListener('touchend', e => { if(document.activeElement === i || e.target.closest('button, .du-cp') || !e.target.closest('.du-hj-l')) return; e.preventDefault(); m.enfoca(); });
+  if(!document.documentElement.classList.contains('du-hondo') || duCalma()) m.enfoca(); else duPuente(i, m, window.pageYOffset + 110, m.enfoca);
+  return m;
+}
+function duNegPon(x){ updateUser({ business:Object.assign({}, bizData(), x) }); paintChrome(); render(); }
+function duNegNombre(){
+  duHojaDato({ titulo:'Nombre de la tienda', label:'Nombre de la tienda', valor:bizData().name, atr:'maxlength="60" autocomplete="organization" autocapitalize="words"',
+    guarda(i){ const n = i.value.trim(); if(!n){ toast('Escribe el nombre de tu tienda'); return false; } duNegPon({ name:n }); } });
+}
+function duNegTel(){
+  const w = mdWhatsapp() || { country:(currentUser() || {}).country || 'MX', number:'' }, lada = c => countryOf(c).dial;
+  const m = duHojaDato({ titulo:'Teléfono de la tienda', label:'Teléfono de la tienda', valor:w.number, tipo:'tel', atr:'inputmode="numeric" autocomplete="tel-national"',
+    antes:`<span class="du-ng-l"><i>${lada(w.country)}</i>${icon('chevronDown')}<select aria-label="País">${COUNTRIES.map(c => `<option value="${c.code}"${c.code === w.country ? ' selected' : ''}>${escapeHtml(c.name)} (${c.dial})</option>`).join('')}</select></span>`,
+    nota:'A este número te llegan los pedidos. Debe tener WhatsApp.',
+    lee:(i, m) => m.querySelector('select').value + i.value, limpia:(i, m) => { const c = countryOf(m.querySelector('select').value), l = c.dial.replace(/\D/g, ''); let d = i.value.replace(/\D/g, ''); if(d.length > c.digits && d.startsWith(l)) d = d.slice(l.length); d = d.slice(0, c.digits); if(d !== i.value) i.value = d; },
+    guarda(i, m){
+      const country = m.querySelector('select').value, c = countryOf(country), number = i.value.replace(/\D/g, '');
+      if(number.length !== c.digits){ toast(`El número de ${c.name} lleva ${c.digits} dígitos`); return false; }
+      const f = mdCfg(); f.whatsapp = { country, number }; mdSaveCfg(f); render();
+    } });
+  if(!m) return; const s = m.querySelector('select'), i = m.querySelector('input');
+  s.onchange = () => { m.querySelector('.du-ng-l i').textContent = lada(s.value); i.oninput(); };
+}
+function duNegDir(id){
+  const x = duSucs().l.find(y => y.id === id); if(!x) return;
+  duHojaDato({ titulo:'Dirección', label:'Dirección de ' + x.n, valor:x.d, atr:'maxlength="160" autocomplete="street-address" autocapitalize="words"', nota:'Calle, número, colonia y ciudad',
+    guarda(i){ const g = duSucs(), y = g.l.find(z => z.id === id), d = i.value.trim(); if(!y) return; y.d = d; if(id === '1') updateUser({ business:Object.assign({}, bizData(), { address:d }) }); duSucsPon(g); render(); } });
+}
+function duNegFoto(e){
+  const pide = () => document.getElementById('duNegF').click(); if(!bizData().logo) return pide();
+  duMenu(e, [{ n:'Cambiar foto', ic:icon('camera'), ir:pide }, { n:'Quitar foto', ic:icon('trash'), rojo:true, ir:() => duNegPon({ logo:null }) }]);
+}
+/* Foto = llena el círculo. Logo (orilla transparente o blanca) = se ve completo, sin cortarlo */
+function duNegFotoLee(f){
+  const a = f.files && f.files[0]; f.value = ''; if(!a) return; if(!a.type.startsWith('image/')) return toast('Selecciona un archivo de imagen');
+  const u = URL.createObjectURL(a), im = new Image();
+  im.onerror = () => { URL.revokeObjectURL(u); toast('No se pudo abrir esa foto'); };
+  im.onload = () => {
+    const T = 320, c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently:true }); c.width = c.height = T;
+    x.drawImage(im, 0, 0, T, T); const claro = [[2, 2], [T - 3, 2], [2, T - 3], [T - 3, T - 3]].every(([p, q]) => { const d = x.getImageData(p, q, 1, 1).data; return d[3] < 20 || d[0] > 244 && d[1] > 244 && d[2] > 244; });
+    const k = Math[claro ? 'min' : 'max'](T / im.width, T / im.height), w = im.width * k, h = im.height * k;
+    x.clearRect(0, 0, T, T); x.drawImage(im, (T - w) / 2, (T - h) / 2, w, h); URL.revokeObjectURL(u);
+    duNegPon({ logo:claro ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .88) });
+  };
+  im.src = u;
 }
 { const antes = openCategoryManager; window.openCategoryManager = openCategoryManager = function(){ return vpCasa() === 'inicio' ? duCats() : antes.apply(this, arguments); }; }
 /* Nueva categoría / Editar categoría: se abre encima, con el teclado listo; no se desliza. c = la que se edita; listo(id, nombre, nueva) */
