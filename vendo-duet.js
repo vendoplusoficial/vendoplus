@@ -192,15 +192,15 @@ VP_TOPNAMES.avisos = 'Notificaciones';
 
 /* Los 3 puntitos: SOLO guardar y compartir la sección (lo pidió así) */
 function duPuntos(e, id){
-  const t = DU_TIPOS.find(x => x.id === id), r = e.currentTarget.getBoundingClientRect(), m = document.createElement('div');
+  const t = DU_TIPOS.find(x => x.id === id), el = e.currentTarget, r = el.getBoundingClientRect(), m = document.createElement('div');
   m.className = 'du-menu';
-  m.innerHTML = `<div role="menu" style="top:${Math.min(r.bottom + 4, innerHeight - 130)}px;right:${innerWidth - r.right}px">
+  m.innerHTML = `<div role="menu" style="top:${Math.min(r.top - 4, innerHeight - 130)}px;right:${innerWidth - r.right}px">
     <button type="button" role="menuitem">${DU_IC.guardar}${duGuardado().s.includes(id) ? 'Quitar de guardado' : 'Guardar sección'}</button>
     <button type="button" role="menuitem">${icon('share')}Compartir sección</button></div>`;
   const [a, b] = m.querySelectorAll('button');
   a.onclick = () => toast(duGuarda('s', id) ? 'Sección guardada' : 'Sección quitada de Guardado');
   b.onclick = () => duComparte(t);
-  duMenuSale(m, r);
+  duMenuSale(m, r, el);
 }
 function duComparte(t){
   const url = 'https://vendoplusoficial.com/?seccion=' + t.id, texto = `Mira los menús de ${t.n} en Shop UI`;
@@ -641,18 +641,17 @@ function duSucursales(){
   /* iPhone: lo oscuro es parte de la página (no fijo), así también se ve detrás de la dirección */
   if(document.documentElement.classList.contains('du-hondo')) m.style.height = Math.max(document.documentElement.scrollHeight, window.pageYOffset + innerHeight + 240) + 'px';
   document.body.appendChild(m);
-  const c = m.firstElementChild, r = c.getBoundingClientRect(), calma = duCalma(), l = m.querySelector('.du-suc-l'), el = m.querySelector('[aria-checked="true"]');
+  const c = m.firstElementChild, calma = duCalma(), l = m.querySelector('.du-suc-l'), el = m.querySelector('[aria-checked="true"]');
   l.scrollTop = el.offsetTop - l.clientHeight + el.offsetHeight + 6;
-  c.style.transformOrigin = `${pin.left + pin.width / 2 - r.left}px ${pin.top + pin.height / 2 - r.top}px`;
-  const chico = calma ? { opacity:0 } : { opacity:0, transform:'scale(.12)' }, grande = calma ? { opacity:1 } : { opacity:1, transform:'none' };
+  const regresa = calma ? null : duGota(c, pin);
   m.animate([{ backgroundColor:'rgba(0,0,0,0)' }, { backgroundColor:'rgba(0,0,0,.5)' }], { duration:260, easing:'ease-out' });
-  c.animate(calma ? [chico, grande] : [chico, { opacity:1, offset:.45 }, grande], { duration:340, easing:'cubic-bezier(.32,.72,0,1)' });
+  if(calma) c.animate([{ opacity:0 }, { opacity:1 }], { duration:160 });
   let ya = false;
   const cierra = luego => {
     if(ya) return; ya = true; document.removeEventListener('keydown', esc); m.style.pointerEvents = 'none';
     m.animate([{ backgroundColor:'rgba(0,0,0,.5)' }, { backgroundColor:'rgba(0,0,0,0)' }], { duration:200, fill:'forwards' });
     const fin = () => { if(!m.isConnected) return; m.remove(); if(luego) luego(); };
-    c.animate([grande, chico], { duration:200, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards' }).onfinish = fin; setTimeout(fin, 320);
+    if(!calma) return void setTimeout(fin, regresa()); c.animate([{ opacity:1 }, { opacity:0 }], { duration:160, fill:'forwards' }).onfinish = fin; setTimeout(fin, 240);
   };
   const esc = e => { if(e.key === 'Escape') cierra(); }; document.addEventListener('keydown', esc);
   m.addEventListener('touchmove', e => { if(!e.target.closest('.du-suc-l')) e.preventDefault(); }, { passive:false });
@@ -1028,19 +1027,49 @@ function duProdSube(){ if(window.pageYOffset > 0) window.scrollTo(0, 0); }
 function duProdCat(b){ duPr.cat = b.dataset.c; render(); duProdSube(); const n = b.parentNode; n.scrollTo({ left:b.offsetLeft - (n.clientWidth - b.offsetWidth) / 2, behavior:duCalma() ? 'instant' : 'smooth' }); }
 /* Menú chico que sale junto a lo que se tocó: filas = [{ n, ic, si, rojo, ir }] */
 function duMenu(e, filas, clase){
-  const r = e.currentTarget.getBoundingClientRect(), m = document.createElement('div'), alto = Math.min(filas.length * 48 + 12, innerHeight * .6);
+  /* El menú queda ENCIMA del botón (es el botón el que se estira, video de Shopify); si lo tocado es ancho o va abajo, junto a él */
+  const t = e.currentTarget, chico = t instanceof Element && t.getBoundingClientRect().width <= 64, el = chico ? t.closest('.du-pr-ac') || t : null, r = (el || t).getBoundingClientRect(), m = document.createElement('div'), alto = Math.min(filas.length * 48 + 12, innerHeight * .6);
   m.className = 'du-menu' + (clase ? ' ' + clase : '');
-  m.innerHTML = `<div role="menu" style="max-height:60vh;overflow-y:auto;top:${Math.max(12, Math.min(r.bottom + 8, innerHeight - alto - 100))}px;right:${Math.min(innerWidth - 236, Math.max(14, innerWidth - r.right))}px">${filas.map(f => `<button type="button" role="menuitem"${f.rojo ? ' class="rojo"' : ''}>${f.ic || ''}<span>${escapeHtml(f.n)}</span>${f.si ? DU_PIC.si : ''}</button>`).join('')}</div>`;
+  m.innerHTML = `<div role="menu" style="max-height:60vh;overflow-y:auto;top:${Math.max(12, Math.min(el ? r.top - 4 : r.bottom + 8, innerHeight - alto - 100))}px;right:${Math.min(innerWidth - 236, Math.max(14, innerWidth - r.right))}px">${filas.map(f => `<button type="button" role="menuitem"${f.rojo ? ' class="rojo"' : ''}>${f.ic || ''}<span>${escapeHtml(f.n)}</span>${f.si ? DU_PIC.si : ''}</button>`).join('')}</div>`;
   m.querySelectorAll('button').forEach((b, i) => b.onclick = filas[i].ir);
-  duMenuSale(m, r);
+  duMenuSale(m, r, el);
 }
-/* Los menús chicos (+ y 3 puntitos) crecen desde el botón que se tocó y regresan a él (lo pidió el usuario); solo transform y opacity */
-function duMenuSale(m, b){
+/* GOTA (video de Shopify que mandó el usuario, medido cuadro por cuadro): el botón se estira como gota de agua, se vuelve el menú y al cerrar se recoge otra vez en el botón.
+   Cada orilla va con su propio resorte (la de abajo primero, la de la izquierda al final). Es UNA sola forma: la redondez se corrige en cada cuadro para que no se deforme al estirarse (es chiquita: no pesa; en celulares lentos no se corrige) */
+const duResorte = (t, amort, giro) => { const w = giro * Math.sqrt(1 - amort * amort); return t >= 1 ? 1 : 1 - Math.exp(-amort * giro * t) * (Math.cos(w * t) + amort * giro / w * Math.sin(w * t)); };
+function duGota(c, b, el){
+  const q = c.getBoundingClientRect(), g = document.createElement('div'), ancho = b.width > 64 && !el, ini = ancho ? { left:b.right - 46, right:b.right, top:b.top + b.height / 2 - 23, bottom:b.top + b.height / 2 + 23 } : { left:b.left, right:b.right, top:b.top, bottom:b.bottom };
+  g.className = 'du-gota'; g.innerHTML = '<i></i>'; g.style.cssText = `position:${getComputedStyle(c).position};left:${q.left}px;top:${q.top}px;width:${q.width}px;height:${q.height}px`; const f = g.firstChild, rf = parseFloat(getComputedStyle(c).borderRadius) || 20, lento = document.documentElement.classList.contains('du-lento'); f.style.borderRadius = rf + 'px';
+  c.parentNode.insertBefore(g, c); c.classList.add('du-gota-c');
+  /* cuadros del recorrido: dónde va la gota y qué tan redonda (cierra: de menú a botón) */
+  const corre = (de, a, v, ms, cierra) => {
+    const T = [], B = [];
+    for(let i = 0; i <= 24; i++){
+      const t = i / 24, p = k => de[k] + (a[k] - de[k]) * v[k](t), l = p('left'), u = p('top'), an = Math.max(6, p('right') - l), al = Math.max(6, p('bottom') - u), x = an / q.width, y = al / q.height;
+      const k = cierra ? Math.min(1, t * 2.2) : 1 - Math.min(1, Math.max(0, t - .12) / .62), R = rf + (Math.min(an, al) / 2 - rf) * k * k * (3 - 2 * k);
+      T.push({ transform:`translate(${(l - q.left).toFixed(2)}px,${(u - q.top).toFixed(2)}px) scale(${x.toFixed(4)},${y.toFixed(4)})` }); B.push({ borderRadius:`${(R / x).toFixed(1)}px / ${(R / y).toFixed(1)}px` });
+    }
+    g.animate(T, { duration:ms, fill:'both' }); if(!lento) f.animate(B, { duration:ms, fill:'both' });
+  };
+  const turbio = lento ? {} : { filter:'blur(5px)' }, claro = lento ? {} : { filter:'blur(0)' }, ox = (ini.left + ini.right) / 2 - q.left, oy = (ini.top + ini.bottom) / 2 - q.top;
+  c.style.transformOrigin = `${ox}px ${oy}px`; let quita = null;
+  corre(ini, q, { bottom:t => duResorte(t, .72, 11), right:t => duResorte(t, .8, 10), left:t => duResorte(t, .84, 8.500), top:t => duResorte(t, .9, 9) }, 460); if(lento || !el) f.animate([{ opacity:0 }, { opacity:1 }], { duration:90 });
+  c.animate([{ opacity:0, transform:'scale(.72)', ...turbio }, { opacity:1, transform:'none', ...claro }], { duration:270, delay:q.height > 170 ? 150 : 90, easing:'cubic-bezier(.23,1,.32,1)', fill:'backwards' });
+  if(el) quita = el.animate([{ opacity:1, transform:'none' }, { opacity:0, transform:'scale(.8)' }], { duration:110, fill:'forwards' });
+  /* Regreso: lo de adentro se borra, la gota se junta en el botón y el botón brinca tantito al recibirla */
+  return () => {
+    const e = { easing:'ease-out', fill:'forwards' };
+    c.animate([{ opacity:getComputedStyle(c).opacity, transform:'none', ...claro }, { opacity:0, transform:'scale(.74)', ...turbio }], { duration:80, ...e });
+    corre(q, ini, { bottom:t => duResorte(t, .95, 6.500), right:t => duResorte(t, .95, 9), left:t => duResorte(t, .92, 9.500), top:t => duResorte(t, .95, 9) }, 290, true);
+    f.animate([{ opacity:1 }, { opacity:1, offset:.7 }, { opacity:el && !lento ? 1 : 0 }], { duration:290, fill:'forwards' });
+    if(quita){ quita.cancel(); el.animate([{ opacity:0, transform:'scale(.7)' }, { opacity:0, transform:'scale(.7)', offset:.34 }, { opacity:1, transform:'scale(1.07)', offset:.66 }, { opacity:1, transform:'scale(.985)', offset:.84 }, { opacity:1, transform:'none' }], { duration:520, easing:'ease-out' }); }
+    return 290;
+  };
+}
+function duMenuSale(m, b, el){
   document.querySelectorAll('.du-menu').forEach(x => x.remove()); document.body.appendChild(m);
-  const c = m.firstElementChild, q = c.getBoundingClientRect(), calma = duCalma(), chico = calma ? { opacity:0 } : { opacity:0, transform:'scale(.3)' }, bien = calma ? { opacity:1 } : { opacity:1, transform:'scale(1)' };
-  c.style.transformOrigin = `${b.left + b.width / 2 - q.left}px ${b.top + b.height / 2 - q.top}px`; c.style.willChange = 'transform, opacity';
-  c.animate([chico, bien], { duration:260, easing:'cubic-bezier(.32,.72,0,1)' });
-  m.addEventListener('click', () => { m.style.pointerEvents = 'none'; const fin = () => m.remove(); c.animate([bien, chico], { duration:160, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards' }).onfinish = fin; setTimeout(fin, 240); }, { once:true });
+  const c = m.firstElementChild, calma = duCalma(), regresa = calma ? null : duGota(c, b, el); if(calma) c.animate([{ opacity:0 }, { opacity:1 }], { duration:160 });
+  m.addEventListener('click', () => { m.style.pointerEvents = 'none'; const fin = () => m.remove(); if(!calma) return void setTimeout(fin, regresa()); c.animate([{ opacity:1 }, { opacity:0 }], { duration:120, fill:'forwards' }).onfinish = fin; setTimeout(fin, 200); }, { once:true });
 }
 function duProdMas(e){ duMenu(e, [{ n:'Categorías', ic:icon('tag'), ir:() => openCategoryManager() }].concat(typeof vpIaAbrir === 'function' ? [{ n:'Escanear con IA', ic:icon('camera'), ir:() => vpIaAbrir() }] : [])); }
 function duProdEstado(e, id){
@@ -1494,7 +1523,7 @@ function duLista(b, ops, elige, arriba){
   m.className = 'du-menu du-vid'; m.innerHTML = `<div role="menu" style="top:${top}px;left:${Math.max(14, Math.min(arriba ? r.left - 8 : r.right - ancho, innerWidth - ancho - 14))}px;width:${ancho}px;max-height:${alto}px">${ops.map(o => `<button type="button" role="menuitemradio" aria-checked="${!!o.si}"><i>${o.si ? DU_PIC.si : ''}</i>${o.ic || ''}<span>${o.n}</span></button>`).join('')}</div>`;
   m.addEventListener('mousedown', e => e.preventDefault());
   m.querySelectorAll('button').forEach((x, i) => x.onclick = () => elige(ops[i], i));
-  duMenuSale(m, r); m.firstElementChild.scrollTop = Math.max(0, (n + .5) * 46.4 - alto / 2);
+  duMenuSale(m, r); m.querySelector('[role="menu"]').scrollTop = Math.max(0, (n + .5) * 46.4 - alto / 2);
 }
 function duPfDescribe(){
   const o = duPfE('pfDesc'), MAX = 500; let rango = null;
@@ -2005,4 +2034,38 @@ function duImprimir(id){
   if(typeof printerReady === 'function' && printerReady()) return printTicket(id);
   const h = duHoja('Imprimir ticket', duHojaOp('Desde este celular', 'Elige una impresora que ya reconozca tu celular, o guárdalo en PDF') + duHojaOp('Impresora de tickets', 'Conecta una por Bluetooth o Wi-Fi'), false, true), o = h.querySelectorAll('.du-hj-o');
   o[0].onclick = () => { h.cierra(); printTicketBrowser(id); }; o[1].onclick = () => { h.cierra(); printTicket(id); };
+}
+
+/* ===== PRESIONAR (lo pidió el usuario: que se sienta aunque no vibre) =====
+   TODO lo que se toca se hunde al poner el dedo y al soltar regresa con un rebotito. Va en la propiedad `scale` (no pisa el transform de nadie) y en un solo lugar:
+   no pongas `:active` con transform en botones nuevos. Lo que abre una pantalla espera a que se vea el toque y luego entra (DU_LUEGO) */
+{
+  const CUAL = 'button, a[href], summary, [role="button"], label.du-ck, .acc-row, .sale-row, .prod-row, .mdi-card', NO = '.du-co-b, .cjx-hold, .du-ct-g, .vpk-k, .leaflet-container, [disabled], [aria-disabled="true"], #dmRoot *';
+  const QUIETO = '.topbar, #vpCelNav, .du-menu, .du-suc, .du-al, .du-slb, header, .du-mz-pie, .du-hj-t, .du-co-l';      /* aquí nunca se desliza: responde al instante */
+  const LUEGO = '.du-mz button:not(.du-mz-v), .du-pr-ac [aria-label="Agregar producto"], button.du-pr-ir, .du-pr-cero button, .du-cta:not(.du-ng) button';
+  let p = null, ultimo = null, t = 0;
+  const hondo = el => { const r = el.getBoundingClientRect(), l = Math.max(r.width, r.height); return 1 - Math.max(.024, Math.min(.14, 9.500 / Math.max(l, 1))); };
+  const hunde = () => {
+    clearTimeout(t); t = 0; if(!p || p.a) return; const o = Number(p.op = getComputedStyle(p.el).opacity) || 1, calma = duCalma();
+    p.a = p.el.animate([{ scale:1, opacity:o }, { scale:calma ? 1 : p.s, opacity:o * .8 }], { duration:110, easing:'cubic-bezier(.2,.8,.3,1)', fill:'forwards' });
+  };
+  const suelta = toco => {
+    clearTimeout(t); t = 0; const x = p; p = null; if(!x) return; if(!x.a){ if(!toco) return; p = x; hunde(); p = null; }
+    const e = getComputedStyle(x.el), s = Number(e.scale) || 1, op = Number(e.opacity), o = Number(x.op) || 1, d = 1 - x.s; x.a.cancel(); if(!x.el.isConnected) return; if(toco) ultimo = { el:x.el, t:performance.now() };
+    if(duCalma() || !toco) return void x.el.animate([{ scale:s, opacity:op }, { scale:1, opacity:o }], { duration:150, easing:'ease-out' });
+    x.el.animate([{ scale:s, opacity:op, easing:'ease-out' }, { scale:x.s, opacity:o * .8, offset:.14, easing:'cubic-bezier(.3,.1,.3,1)' }, { scale:1 + d * .42, opacity:o, offset:.5, easing:'ease-in-out' }, { scale:1 - d * .12, opacity:o, offset:.76, easing:'ease-in-out' }, { scale:1, opacity:o }], { duration:430 });
+  };
+  document.addEventListener('pointerdown', e => {
+    suelta(false); if(e.button > 0 || !e.isPrimary || vpCasa() !== 'inicio' || !e.target.closest || document.body.classList.contains('dm-mode')) return;
+    const el = e.target.closest(CUAL); if(!el || el.matches(NO) || e.target.closest('input, textarea, select, .du-ct-g')) return;
+    p = { el, s:hondo(el), x:e.clientX, y:e.clientY, a:null }; if(el.closest(QUIETO)) hunde(); else t = setTimeout(hunde, 45);
+  }, { passive:true, capture:true });
+  document.addEventListener('pointermove', e => { if(p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 10) suelta(false); }, { passive:true, capture:true });
+  document.addEventListener('pointerup', () => suelta(true), { passive:true, capture:true });
+  document.addEventListener('pointercancel', () => suelta(false), { passive:true, capture:true });
+  let pasa = null;
+  document.addEventListener('click', e => {
+    const u = ultimo; if(!e.isTrusted || e.defaultPrevented || !u || duSel || duCalma() || performance.now() - u.t > 400 || !u.el.contains(e.target) || !u.el.matches(LUEGO)) return;
+    e.preventDefault(); e.stopImmediatePropagation(); if(pasa) return; pasa = setTimeout(() => { pasa = null; if(u.el.isConnected) u.el.click(); }, 130);
+  }, true);
 }
