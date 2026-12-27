@@ -410,6 +410,29 @@ def leer():
     tubo('ray', [(-1.26, -.26, .06), (0, -.26, .06), (1.26, -.26, .06)], romo(.055, .06), ra, nu=24, nv=80)
     render(OUT + 'leer.png', rot=(0, -.05, .34), elev=9, px=PX, muestras=MU)
 
+def clientes():
+    """tres personas de vidrio esmerilado (seccion Clientes sin nadie)"""
+    v = mat('v', '#EDEDF3', rough=.24, sss=.35, radio=(1, 1, 1), escala=.25, coat=1, coat_r=.05); v2 = mat('v2', '#A3A2BC', rough=.16, sss=.2, radio=(1, 1, 1), escala=.2, coat=1, coat_r=.04)
+    def persona(pos, giro, esc):
+        P = [(-.98, -1.12), (-1.02, -.86), (-.90, -.52), (-.55, -.30), (-.30, -.14), (-.27, .06), (-.46, .30), (-.54, .66), (-.44, 1.04), (-.18, 1.26), (0, 1.29)]
+        C = P + [(-x, z) for x, z in reversed(P[:-1])] + [(.86, -1.24), (0, -1.25), (-.86, -1.24)]
+        n = 220; B = [spline([(x, z, 0) for x, z in C + [C[0]]], k / n) for k in range(n)]; t = .30; c = Vector((0, -.2, 0)); r = .13; V = []; F = []
+        perf = [(-t / 2, r)] + [(-t / 2 + r * (1 - cos(a)), r * (1 - sin(a))) for a in [k * pi / 16 for k in range(1, 9)]] + [(t / 2 - r * (1 - cos(a)), r * (1 - sin(a))) for a in [k * pi / 16 for k in range(8, 0, -1)]] + [(t / 2, r)]
+        N = []
+        for k in range(n):
+            d = (B[(k + 1) % n] - B[k - 1]).normalized(); N.append(Vector((d.y, -d.x, 0)))
+        for y, q in perf: V += [(B[k].x + N[k].x * q * SG, y, B[k].y + N[k].y * q * SG) for k in range(n)]
+        for j in range(len(perf) - 1): F += [(j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k) for k in range(n)]
+        F += [tuple(range(n - 1, -1, -1)), tuple((len(perf) - 1) * n + k for k in range(n))]
+        o = malla('p', V, F, v); o.data.materials.append(v2)
+        for f in o.data.polygons:
+            if len(f.vertices) > 4: f.use_smooth = False
+            elif abs(f.normal.y) < .75: f.material_index = 1
+        o.location = pos; o.rotation_euler = giro; o.scale = (esc,) * 3
+    SG = -1
+    persona((-.05, .85, .86), (.05, .06, -.42), .92); persona((1.22, .10, .10), (.02, .10, -.40), .92); persona((-1.02, -.75, -.30), (.02, -.13, -.44), 1.02)
+    render(OUT + 'clientes.png', rot=(0, 0, 0), elev=6, px=PX, muestras=MU, relleno=22, expo=.0)
+
 def letrero():
     """puesto de comida con toldo y letrero"""
     pa = mat('pa', '#FFF4E3', rough=.55); cr = mat('cr', '#FFFFFF', rough=.4, coat=.4); na = mat('na', '#F4642F', rough=.35, coat=.5, coat_r=.1); ma = mat('ma', '#A8683A', rough=.5, coat=.3, bump=.05, bs=30); os_ = mat('os', '#4A2C18', rough=.5); vi = mat('vi', '#BFE3F2', rough=.08, coat=1, coat_r=.02); do = mat('do', '#FFC93C', rough=.2, metal=.6, coat=.5)

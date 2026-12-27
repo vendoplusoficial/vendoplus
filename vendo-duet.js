@@ -29,7 +29,7 @@ const duCalma = () => { try{ return prefersLessMotion(); }catch(e){ return false
 /* SOLO estas llevan el diseño de Duet (26 dic 2026, lo pidió el usuario): las de la barra y lo que se abre desde ellas
    (horario = renglón de Perfil; portada = Stripe / Tienda digital sin Premium). Las demás siguen con el diseño viejo y SIN
    acceso en celular hasta que el usuario diga cómo van. */
-const DU_VISTAS = ['inicio', 'mas', 'history', 'pedido', 'categorias', 'escaner', 'seccion', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'privacidad', 'idioma', 'clave', 'negocio', 'usuarios', 'usuario', 'facturacion', 'dominios', 'avisos', 'horario', 'sale', 'customers', 'promos'];
+const DU_VISTAS = ['inicio', 'mas', 'history', 'pedido', 'categorias', 'escaner', 'seccion', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'privacidad', 'idioma', 'clave', 'negocio', 'cliente', 'usuarios', 'usuario', 'facturacion', 'dominios', 'avisos', 'horario', 'sale', 'customers', 'promos'];
 
 /* ---------- Pantalla de Inicio ---------- */
 /* Lo guardado es de cada cuenta (clave mesa_…: se sube a su nube y se borra al salir): { s:[secciones], d:[diseños] } */
@@ -246,7 +246,6 @@ const DU_MIC = {
 };
 const DU_BAJA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.500 6 6 6-6"/></svg>';
 function duPedidoNuevo(){ if(duSoloRapida()) cart = []; if(!cart.length){ customItems = {}; checkout = newCheckout(); } du.dePed = currentView; duEmpuja('du-entra', () => goTo('sale')); }
-function duTiendaLinea(){ if(mdCfg().active) mdSetCfgVisible(true); else goTo('menu'); }      /* sin activar: los pasos */
 function renderMas(){
   const dueno = isOwner(), prod = can('gestionarProductos'), abre = du.mz || (du.mz = {});
   const fila = (k, n, ir, sub) => {
@@ -256,12 +255,12 @@ function renderMas(){
   };
   return `<section class="du-mz"><ul>
     ${fila('inicio', 'Inicio', "goTo('inicio')")}
-    ${fila('pedidos', 'Pedidos', "goTo('menu')", [['Crear pedido', 'duPedidoNuevo()'], ['Historial de pedidos', 'duHistorial()']])}
-    ${prod ? fila('productos', 'Productos', "goTo('products')", [['Agregar producto', "goTo('products'); openProductForm()"], ['Categorías', 'openCategoryManager()'], typeof vpIaAbrir === 'function' && ['Escanear con IA', 'vpIaAbrir()']]) : ''}
-    ${fila('clientes', 'Clientes', "custFilter='todos'; goTo('customers')", [['Agregar cliente', "custFilter='todos'; goTo('customers'); openCustomerForm()"], ['Con deuda', "custFilter='deben'; goTo('customers')"]])}
+    ${fila('pedidos', 'Pedidos', '', [['Tienda en línea', "goTo('menu')"], ['Crear pedido', 'duPedidoNuevo()'], ['Historial de pedidos', 'duHistorial()']])}
+    ${prod ? fila('productos', 'Productos', '', [['Inventario', "goTo('products')"], ['Agregar producto', "goTo('products'); openProductForm()"], ['Categorías', 'openCategoryManager()'], typeof vpIaAbrir === 'function' && ['Escanear con IA', 'vpIaAbrir()']]) : ''}
+    ${fila('clientes', 'Clientes', '', [['Clientes', 'duClientes()'], ['Agregar cliente', 'openCustomerForm()']])}
     ${dueno ? fila('descuentos', 'Descuentos', "goTo('promos')") + fila('finanzas', 'Finanzas', 'stAbrir()') : ''}
     ${fila('informes', 'Informes y estadísticas', "goTo('stats')")}
-    ${dueno ? fila('negocio', 'Negocio', '', [['Tienda en línea', 'duTiendaLinea()'], ['Información de negocio', 'openBusinessForm()']]) + fila('usuarios', 'Usuarios', "duSub('usuarios')") + fila('facturacion', 'Facturación', "duSub('facturacion')") + fila('dominios', 'Dominios', "duSub('dominios')") : ''}</ul>
+    ${dueno ? fila('negocio', 'Negocio', '', [['Información de negocio', 'openBusinessForm()']]) + fila('usuarios', 'Usuarios', "duSub('usuarios')") + fila('facturacion', 'Facturación', "duSub('facturacion')") + fila('dominios', 'Dominios', "duSub('dominios')") : ''}</ul>
     <div class="du-mz-pie"><button type="button" onclick="goTo(du.masDe || 'inicio')" aria-label="Cerrar">${icon('close')}</button></div></section>`;
 }
 /* Desplegar: lo de adentro aparece y los renglones de abajo se recorren (solo transform y opacity, para que vaya fluido) */
@@ -277,12 +276,12 @@ function duMzAbre(k){
   const fin = du.mzFin = () => { if(du.mzFin !== fin) return; du.mzFin = null; l.classList.toggle('ab', si); an.forEach(a => a.cancel()); };
   an[an.length - 1].onfinish = fin; setTimeout(fin, 420);
 }
-/* Al entrar a las 3 rayitas: la lista sube y aparece, y abajo la X entra desde la derecha (lo pidió el usuario; la ruedita la quitó: a Cuenta se entra con la foto de Inicio; nunca desde abajo: en iPhone nada fijo puede tocar la orilla) */
+/* Al entrar a las 3 rayitas: la lista sube y aparece, y la X sale desde abajo (lo pidió el usuario). En iPhone nada fijo puede tocar la orilla: ahí empieza chiquita en su lugar más bajo y crece mientras sube */
 function duMzEntra(){
   const l = document.querySelector('.du-mz ul'), pie = document.querySelector('.du-mz-pie button'); if(!l || duCalma()) return;
   const op = { duration:380, easing:'cubic-bezier(.32,.72,0,1)', fill:'backwards' };
   l.animate([{ opacity:0, transform:'translateY(36px)' }, { opacity:1, transform:'none' }], op);
-  pie.animate([{ opacity:0, transform:'translateX(72px)' }, { opacity:1, transform:'none' }], op);      /* mismo tiempo y mismo desvanecido que la lista: todo junto */
+  pie.animate([{ opacity:0, transform:document.documentElement.classList.contains('du-hondo') ? 'translateY(24px) scale(.4)' : 'translateY(84px)' }, { opacity:1, transform:'none' }], op);      /* mismo tiempo y mismo desvanecido que la lista: todo junto */
 }
 EXTRA_VIEWS.mas = renderMas;
 if(matchMedia('(max-width:699px)').matches) VP_TOPNAMES.promos = 'Descuentos';
@@ -349,6 +348,7 @@ function duCuenta(){ du.volver = ['mas', 'inicio'].includes(currentView) ? curre
     if(currentView === 'clave') duClaveCero();
     if(currentView === 'negocio') return duNegSale();
     if(currentView === 'sale'){ const a = du.dePed === 'mas' ? 'mas' : 'menu'; du.dePed = null; return duEmpuja('du-sale', () => goTo(a)); }
+    if(currentView === 'cliente') return duCliSale();
     if(DU_MSUBS.includes(currentView)) return duEmpuja('du-sale', () => goTo(currentView === 'usuario' ? 'usuarios' : 'mas'));
     const a = DU_SUBS.includes(currentView) ? 'account' : currentView === 'avisos' ? du.deAvisos || 'inicio' : du.volver || 'inicio'; duEmpuja('du-sale', () => goTo(a));
   }; }
@@ -386,7 +386,7 @@ function duCuentaHTML(){
 DU_CIC.datos = DU_CIC.seguridad;
 const duFilas = l => l.map(([k, n, ir]) => `<button type="button" onclick="${ir}">${DU_CIC[k] || ''}<span>${n}</span>${icon('chevronRight')}</button>`).join('');
 /* ---------- Lo de adentro de Cuenta (capturas de Shop, 26 dic 2026): pantallas sencillas, sin tarjetas, con la barra abajo y la misma entrada de lado ---------- */
-const DU_MSUBS = ['usuarios', 'usuario', 'facturacion', 'dominios'], DU_SUBS = ['datos', 'privacidad', 'idioma', 'clave', 'negocio', ...DU_MSUBS];      /* DU_MSUBS: las de las 3 rayitas */
+const DU_MSUBS = ['usuarios', 'usuario', 'facturacion', 'dominios', 'customers', 'cliente'], DU_SUBS = ['datos', 'privacidad', 'idioma', 'clave', 'negocio', ...DU_MSUBS];      /* DU_MSUBS: las de las 3 rayitas */
 Object.assign(VP_TOPNAMES, { privacidad:'Datos y privacidad', idioma:'Idioma', clave:'Contraseña', negocio:'Información de tu tienda' });
 const duSub = v => duEmpuja('du-entra', () => goTo(v));
 const duSbFila = (n, ir, ic) => `<button type="button" class="du-sb-f" onclick="${ir}"><span>${n}</span>${icon(ic || 'chevronRight')}</button>`;
@@ -1335,6 +1335,8 @@ function duBarra(){
   const x = currentView === 'menu' ? `${mdCfg().active ? `<button type="button" class="du-red du-izq" onclick="mdShareLink()" aria-label="Compartir tu Tienda digital">${icon('share')}</button><button type="button" class="du-red" onclick="mdSetCfgVisible(true)" aria-label="Configuración de la Tienda digital">${icon('gear')}</button>` : ''}<button type="button" class="du-red" onclick="duPedidoNuevo()" aria-label="Crear pedido">${DU_PIC.mas}</button>` : currentView === 'stripefin' && document.getElementById('stfPage') ? `<button type="button" class="du-red" onclick="stFin.giro = true; stFinCargar()" aria-label="Actualizar">${icon('refresh')}</button>`
     : currentView === 'products' && can('gestionarProductos') && DB.getProducts().length ? `<div class="du-pr-ac"><button type="button" onclick="openProductForm()" aria-label="Agregar producto">${DU_PIC.mas}</button><button type="button" onclick="duProdMas(event)" aria-label="Más opciones">${DU_IC.puntos}</button></div>`
     : currentView === 'pedido' ? `<div class="du-pr-ac"><button type="button" onclick="duImprimir(du.venta)" aria-label="Imprimir ticket">${DU_IMP}</button><button type="button" onclick="sendTicketWhatsApp(du.venta)" aria-label="Compartir ticket">${icon('share')}</button></div>`
+    : currentView === 'customers' ? `<button type="button" class="du-red" onclick="openCustomerForm()" aria-label="Agregar cliente">${DU_PIC.mas}</button>`
+    : currentView === 'cliente' ? `<button type="button" class="du-red" onclick="duCliMas(event)" aria-label="Opciones del cliente">${DU_IC.puntos}</button>`
     : currentView === 'seccion' ? `<button type="button" class="du-red" onclick="duPuntos(event, du.sec)" aria-label="Opciones de la sección">${DU_IC.puntos}</button>`
     : currentView === 'account' ? `<button type="button" class="du-red du-campana" id="duCamp" onclick="duCampana(event)" aria-label="Notificaciones">${DU_IC.campana}${window.vpNotifHay && vpNotifHay() ? '<i></i>' : ''}</button>` : '';
   if(d._x !== x){ d._x = x; d.innerHTML = x; }
@@ -1891,29 +1893,68 @@ function duPedClientes(){
 }
 /* Crear cliente (captura de Shopify; lo dejó SOLO con nombre, apellido, teléfono, dirección y nota). listo(id) al guardar */
 const duBandera = c => `<img src="img/banderas/${c.toLowerCase()}.svg" alt="" width="20" height="20">`;
-function duClienteNuevo(nombre, listo){
-  const mio = countryOf((currentUser() || {}).country).code; let nota = '';
+/* c = el que se edita: mismas casillas; correo, RFC y límite que ya tuviera se conservan */
+function duClienteNuevo(nombre, listo, c0){
+  const mio = countryOf((currentUser() || {}).country).code, n0 = c0 ? c0.name.trim().split(/\s+/) : [], t0 = c0 ? String(c0.phone || '') : '', p0 = t0.startsWith('+') ? (COUNTRIES.find(c => t0.startsWith(c.dial + ' ')) || {}).code || mio : mio; let nota = c0 ? c0.notes || '' : '';
   const caja = (n, k, atr, v) => `<label class="du-cp du-cf"><span>${n}</span><div><input data-k="${k}" placeholder=" " ${atr} value="${escapeHtml(v || '')}"></div></label>`;
-  const m = duPedHoja('Crear cliente', `<div class="du-cc">${caja('Nombre', 'nom', 'type="text" maxlength="40" autocomplete="off" autocapitalize="words"', nombre)}${caja('Apellido', 'ape', 'type="text" maxlength="40" autocomplete="off" autocapitalize="words"')}
-      <div class="du-cl"><div class="du-cp du-cl-p"><span></span>${DU_SUBE}<select aria-label="País">${COUNTRIES.map(c => `<option value="${c.code}"${c.code === mio ? ' selected' : ''}>${escapeHtml(c.name)} (${c.dial})</option>`).join('')}</select></div>${caja('Teléfono', 'tel', 'type="tel" inputmode="numeric" autocomplete="off"')}</div>
-      ${caja('Dirección', 'dir', 'type="text" maxlength="120" autocomplete="off" autocapitalize="words"')}</div>
-    <h3>Nota</h3><button type="button" class="du-cc du-cc-n">${DU_PF_IC.mas}<span>Agregar nota</span>${DU_PF_IC.fl}</button>`, I => {
+  const m = duPedHoja(c0 ? 'Editar cliente' : 'Crear cliente', `<div class="du-cc">${caja('Nombre', 'nom', 'type="text" maxlength="40" autocomplete="off" autocapitalize="words"', c0 ? n0[0] : nombre)}${caja('Apellido', 'ape', 'type="text" maxlength="40" autocomplete="off" autocapitalize="words"', n0.slice(1).join(' '))}
+      <div class="du-cl"><div class="du-cp du-cl-p"><span></span>${DU_SUBE}<select aria-label="País">${COUNTRIES.map(c => `<option value="${c.code}"${c.code === p0 ? ' selected' : ''}>${escapeHtml(c.name)} (${c.dial})</option>`).join('')}</select></div>${caja('Teléfono', 'tel', 'type="tel" inputmode="numeric" autocomplete="off"', (t0.startsWith('+') ? t0.slice(countryOf(p0).dial.length) : t0).replace(/\D/g, ''))}</div>
+      ${caja('Dirección', 'dir', 'type="text" maxlength="120" autocomplete="off" autocapitalize="words"', c0 ? c0.address : '')}</div>
+    ${c0 ? '' : `<h3>Nota</h3><button type="button" class="du-cc du-cc-n">${DU_PF_IC.mas}<span>Agregar nota</span>${DU_PF_IC.fl}</button>`}`, I => {
     const n = [I('nom'), I('ape')].map(i => i.value.trim()).filter(Boolean).join(' '), l = DB.getCustomers(), c = countryOf(sel.value), t = I('tel').value.replace(/\D/g, '');
-    if(I('nom').value.trim().length < 2){ toast('Escribe el nombre del cliente'); return false; } if(l.some(x => saleNorm(x.name) === saleNorm(n))){ toast('Ya tienes un cliente con ese nombre'); return false; }
+    if(I('nom').value.trim().length < 2){ toast('Escribe el nombre del cliente'); return false; } if(l.some(x => !(c0 && x.id === c0.id) && saleNorm(x.name) === saleNorm(n))){ toast('Ya tienes un cliente con ese nombre'); return false; }
     if(t && t.length !== c.digits){ toast(`El número de ${c.name} lleva ${c.digits} dígitos`); return false; }
+    if(c0){ const y = l.find(z => z.id === c0.id); if(!y) return; Object.assign(y, { name:n, phone:t ? (c.code === mio ? '' : c.dial + ' ') + formatPhone(t, c.code) : '', address:I('dir').value.trim(), updatedAt:new Date().toISOString() }); DB.saveCustomers(l); toast('Cliente guardado'); return listo(y.id); }
     const f = new Date().toISOString(), x = { id:uid('c'), createdAt:f, createdBy:meName(), name:n, phone:t ? (c.code === mio ? '' : c.dial + ' ') + formatPhone(t, c.code) : '', email:'', rfc:'', address:I('dir').value.trim(), notes:nota, creditLimit:null, updatedAt:f };
     l.push(x); DB.saveCustomers(l); toast('Cliente agregado'); listo(x.id);
   }); if(!m) return;
-  const x = m.querySelector('header .x'), sel = m.querySelector('select'), b = m.querySelector('.du-cc-n'), tel = m.I('tel'); m.atras = true; x.innerHTML = DU_IC.atras; x.setAttribute('aria-label', 'Regresar');
+  const x = m.querySelector('header .x'), sel = m.querySelector('select'), b = m.querySelector('.du-cc-n'), tel = m.I('tel'); if(currentView === 'sale'){ m.atras = true; x.innerHTML = DU_IC.atras; x.setAttribute('aria-label', 'Regresar'); }
   const pais = () => { const c = countryOf(sel.value); m.querySelector('.du-cl-p span').innerHTML = `${duBandera(c.code)}<b>${c.dial}</b>`; }; sel.onchange = () => { pais(); m.pinta(); m.toco(); }; pais();
   m.pinta = () => { const c = countryOf(sel.value), l = c.dial.replace(/\D/g, ''); let d = tel.value.replace(/\D/g, ''); if(d.length > c.digits && d.startsWith(l)) d = d.slice(l.length); d = d.slice(0, c.digits); if(d !== tel.value) tel.value = d; };
-  b.onclick = () => duHojaNota(nota, 5000, v => { nota = m.extra = v; b.querySelector('span').textContent = nota || 'Agregar nota'; m.toco(); });
+  if(b) b.onclick = () => duHojaNota(nota, 5000, v => { nota = m.extra = v; b.querySelector('span').textContent = nota || 'Agregar nota'; m.toco(); });
 }
 /* En Clientes también se crea así; editar sigue con el formulario de siempre */
 { const antes = openCustomerForm; window.openCustomerForm = openCustomerForm = function(id, de){
-  if(id || vpCasa() !== 'inicio') return antes.apply(this, arguments);
-  duClienteNuevo(custPickerSearch || '', x => { if(de === 'cart' || de === 'checkout') pickCustomer(x, de); else { if(currentView === 'customers') render(); openCustomer(x); } });
+  if(vpCasa() !== 'inicio') return antes.apply(this, arguments);
+  if(id) return duClienteNuevo('', () => render(), customerById(id));
+  duClienteNuevo(de ? custPickerSearch || '' : '', x => { if(de === 'cart' || de === 'checkout') pickCustomer(x, de); else openCustomer(x); });
 }; }
+/* ---------- Clientes (capturas de Shopify, 27 dic 2026): lista con buscador y las 2 flechitas, y la página de cada uno: SOLO nombre, contacto y nota (lo pidió el usuario).
+   Sin "Con deuda" ni saldos en celular. "<" regresa a las 3 rayitas ---------- */
+Object.assign(VP_TOPNAMES, { cliente:' ' });
+const DU_CORD = { nuevo:'Más recientes', nombre:'Nombre (A-Z)', total:'Más gastado', pedidos:'Más pedidos' }; du.cord = 'nuevo';
+function duClientes(){ custSearch = ''; duEmpuja('du-entra', () => goTo('customers')); }
+function duCliOrden(e){ duMenu(e, Object.keys(DU_CORD).map(k => ({ n:DU_CORD[k], si:du.cord === k, ir:() => { du.cord = k; duCliPinta(); window.scrollTo(0, 0); } }))); }
+function duCliLista(){
+  const q = saleNorm(custSearch).trim(), T = {}; DB.getSales().forEach(s => { if(!s.customerId || s.cancelled) return; const t = T[s.customerId] = T[s.customerId] || { n:0, v:0 }; t.v += Number(s.total) || 0; if(!saleIsReturn(s)) t.n++; });
+  const t = c => T[c.id] || { n:0, v:0 }, nom = (a, b) => String(a.name).localeCompare(String(b.name)), k = du.cord;
+  const l = DB.getCustomers().filter(c => !q || saleNorm([c.name, c.phone, c.address].join(' ')).includes(q) || /^[\d\s+()-]+$/.test(q) && /\d/.test(q) && String(c.phone || '').replace(/\D/g, '').includes(q.replace(/\D/g, '')))
+    .sort((a, b) => k === 'nombre' ? nom(a, b) : k === 'total' ? t(b).v - t(a).v || nom(a, b) : k === 'pedidos' ? t(b).n - t(a).n || nom(a, b) : String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+  return l.map(c => `<button type="button" class="du-hi-f" onclick="openCustomer('${escapeHtml(c.id)}')"><span class="du-hi-t"><span><b>${escapeHtml(c.name)}</b></span><small><i>${formatMoney(t(c).v)}</i><i>${t(c).n} ${t(c).n === 1 ? 'pedido' : 'pedidos'}</i></small></span></button>`).join('')
+    || `<div class="empty-state"><div class="empty-title">Sin resultados</div><div class="empty-text">No hay clientes que coincidan con “${escapeHtml(custSearch.trim())}”.</div></div>`;
+}
+function duCliPinta(){ const l = document.getElementById('duCliL'); if(l) l.innerHTML = duCliLista(); }
+{ const antes = EXTRA_VIEWS.customers; EXTRA_VIEWS.customers = function(){
+  if(vpCasa() !== 'inicio') return antes.apply(this, arguments);
+  if(!DB.getCustomers().length) return `<section class="du-cli-0"><img src="duet/comida/clientes.webp" alt="" width="454" height="437" decoding="sync"><h2>Conoce a tus clientes</h2><p>Aquí se guardan los clientes que agregas, con su teléfono, su dirección y tus notas.</p><button type="button" onclick="openCustomerForm()">Crear cliente</button></section>`;
+  return `<section class="du-prs du-hi du-cli"><div class="du-pr-fijo"><div class="du-pr-busca"><span>${DU_IC.lupa}</span><input type="search" placeholder="Buscar" aria-label="Buscar clientes" autocomplete="off" enterkeyhint="search" value="${escapeHtml(custSearch)}" oninput="custSearch = this.value; duCliPinta(); duProdSube()"><button type="button" class="du-hi-o" onclick="duCliOrden(event)" aria-label="Ordenar">${DU_FLE}</button></div></div>
+    <div id="duCliL">${duCliLista()}</div><div class="du-hi-b" aria-hidden="true"></div></section>`;
+}; }
+{ const antes = openCustomer; window.openCustomer = openCustomer = function(id){
+  if(vpCasa() !== 'inicio') return antes.apply(this, arguments); if(!customerById(id)) return;
+  if(document.querySelector('#modal-layer .modal-sheet')) closeModal(); du.cli = id; if(currentView === 'cliente') return render();
+  du.deCli = currentView; du.cliY = window.pageYOffset; duEmpuja('du-entra', () => goTo('cliente'));
+}; }
+function duCliSale(){ duEmpuja('du-sale', () => { goTo(du.deCli || 'mas'); if(du.deCli === 'customers') window.scrollTo(0, du.cliY || 0); }); }
+EXTRA_VIEWS.cliente = () => {
+  const c = customerById(du.cli); if(!c){ setTimeout(() => { if(currentView === 'cliente') duCliSale(); }); return '<section class="du-cli-p"></section>'; }
+  const masB = (n, ir) => `<button type="button" class="du-cli-m" onclick="${ir}">${DU_PF_IC.mas}<span>${n}</span></button>`, dato = (n, v) => v ? `<span><small>${n}</small><b>${escapeHtml(v)}</b></span>` : '';
+  return `<section class="du-cli-p"><h1>${escapeHtml(c.name)}</h1>${c.createdAt ? `<p>Desde ${new Date(c.createdAt).toLocaleDateString('es-MX', { day:'numeric', month:'short', year:'numeric' })}</p>` : ''}
+    <h3>Información de contacto</h3>${c.phone || c.address ? `<button type="button" class="du-cli-c" onclick="openCustomerForm(du.cli)" aria-label="Editar información de contacto"><span>${dato('Teléfono', c.phone)}${dato('Dirección', c.address)}</span>${icon('edit')}</button>` : masB('Agregar información de contacto', 'openCustomerForm(du.cli)')}
+    <h3>Nota</h3>${c.notes ? `<button type="button" class="du-cli-c" onclick="duCliNota()" aria-label="Editar nota"><span class="n">${escapeHtml(c.notes)}</span>${icon('edit')}</button>` : masB('Agregar nota', 'duCliNota()')}</section>`;
+};
+function duCliNota(){ const c = customerById(du.cli); if(c) duHojaNota(c.notes || '', 5000, v => { const l = DB.getCustomers(), x = l.find(y => y.id === c.id); if(!x) return; x.notes = v; x.updatedAt = new Date().toISOString(); DB.saveCustomers(l); render(); }); }
+function duCliMas(e){ duMenu(e, [{ n:'Editar cliente', ic:icon('edit'), ir:() => openCustomerForm(du.cli) }].concat(isOwner() ? [{ n:'Eliminar cliente', ic:icon('trash'), rojo:true, ir:() => duVentaPregunta(() => deleteCustomer(du.cli)) }] : [])); }
 const duPedBusca = (ph, mas) => `<div class="du-sp-t"><div class="du-pr-busca"><span>${DU_IC.lupa}</span><input type="search" placeholder="${ph}" aria-label="${ph}" autocomplete="off" enterkeyhint="search"></div>${mas || ''}</div>`;
 /* El buscador y las categorías no jalan la hoja; se deslizan solos de lado */
 function duPedQuieta(m){ const t = m.querySelector('.du-sp-t'); ['touchstart', 'touchmove'].forEach(k => t.addEventListener(k, e => e.stopPropagation(), { passive:true })); t.querySelector('input').onkeydown = e => { if(e.key === 'Enter') e.target.blur(); }; }
