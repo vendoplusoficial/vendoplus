@@ -1417,7 +1417,7 @@ function duHoja(titulo, html, alta, encima){
     /* Si lo que se cambió vuelve a quedar como estaba, regresa la X y se quita Guardar */
     m.toco = () => {
       const si = !m.estado || m.estado() !== m.estado0; if(si === sucia) return; sucia = si; const de = x.offsetWidth, op = getComputedStyle(ok).opacity, vio = !ok.hidden; [x, ok].forEach(b => b.getAnimations().forEach(a => a.cancel()));
-      if(si){ x.textContent = 'Cancelar'; x.removeAttribute('aria-label'); } else { x.innerHTML = icon('close'); x.setAttribute('aria-label', 'Cerrar'); }
+      if(si){ x.textContent = 'Cancelar'; x.removeAttribute('aria-label'); } else { x.innerHTML = m.atras ? DU_IC.atras : icon('close'); x.setAttribute('aria-label', m.atras ? 'Regresar' : 'Cerrar'); }
       ok.style.pointerEvents = si ? '' : 'none'; if(si) ok.hidden = false; if(calma){ ok.hidden = !si; return; }
       /* La X se estira hasta ser Cancelar y Guardar crece desde su orilla; al regresar se recogen igual */
       const t = { duration:si ? 300 : 220, easing:'cubic-bezier(.32,.72,0,1)' }, chico = { opacity:0, transform:'scale(.7)' }, bien = { opacity:1, transform:'none' };
@@ -1684,16 +1684,14 @@ function duPedHoja(titulo, html, guarda, foco){
   m.I = I; return m;
 }
 function duPedLibre(){
-  const imp = taxRateDe({ tax:null }) > 0, marca = (n, k, si) => `<label class="du-ck"><input type="checkbox" data-k="${k}"${si ? ' checked' : ''}><i>${duTr('<path d="m6.500 12.500 3.700 3.700 7.300-8"/>')}</i><span>${n}</span></label>`; let u = 'kg';
-  const m = duPedHoja('Agregar artículo personalizado', duPedCaja('Nombre del artículo', 'nom', '', 'type="text" maxlength="60" autocomplete="off" autocapitalize="sentences"') + duPedCaja('Precio', 'precio', '', DU_NUM.replace('"0"', '"0.00"').replace('placeholder="0"', 'placeholder="0.00"'), { antes:'<i>$</i>' }) + duPedCaja('Cantidad', 'cant', 1, DU_NUM + ' data-min="1"', { mas:true })
-    + `<div class="du-cks">${marca('El artículo está sujeto a impuestos', 'iva', imp)}${marca('El artículo es un producto físico', 'fis', true)}</div><div class="du-pe-fi">${duPedCaja('Peso del artículo (opcional)', 'peso', '', DU_NUM, { mas:true })}<p class="du-cn">Sale como nota en el pedido</p>${`<button type="button" class="du-cp du-pe-u"><span>Unidad de peso</span><b>${u}</b>${DU_RT.sube}</button>`}</div>`, I => {
-    const precio = round2(Number(I('precio').value) || 0), qty = r3(Number(I('cant').value) || 0), peso = r3(Number(I('peso').value) || 0);
+  const imp = taxRateDe({ tax:null }) > 0;
+  duPedHoja('Agregar artículo personalizado', duPedCaja('Nombre del artículo', 'nom', '', 'type="text" maxlength="60" autocomplete="off" autocapitalize="sentences"') + duPedCaja('Precio', 'precio', '', DU_NUM.replace('placeholder="0"', 'placeholder="0.00"'), { antes:'<i>$</i>' }) + duPedCaja('Cantidad', 'cant', 1, DU_NUM + ' data-min="1"', { mas:true })
+    + `<div class="du-cks"><label class="du-ck"><input type="checkbox" data-k="iva"${imp ? ' checked' : ''}><i>${duTr('<path d="m6.500 12.500 3.700 3.700 7.300-8"/>')}</i><span>El artículo está sujeto a impuestos</span></label></div>`, I => {
+    const precio = round2(Number(I('precio').value) || 0), qty = r3(Number(I('cant').value) || 0);
     if(!(precio > 0)){ toast('Escribe el precio'); return false; } if(!(qty > 0)){ toast('Escribe la cantidad'); return false; }
     const id = '_libre_' + uid(''); customItems[id] = { name:I('nom').value.trim().slice(0, 60) || 'Artículo personalizado', price:precio }; if(I('iva').checked !== imp) customItems[id].tax = I('iva').checked;
-    const c = { productId:id, qty }; if(I('fis').checked && peso > 0) c.note = fmtNum(peso) + ' ' + u; cart.push(c); render();
-  }, 'nom'); if(!m) return;
-  m.pinta = () => { m.querySelector('.du-pe-fi').hidden = !m.I('fis').checked; };
-  m.querySelector('.du-pe-u').onclick = e => { const b = e.currentTarget; duLista(b, ['kg', 'g', 'lb', 'oz'].map(k => ({ n:k, si:k === u })), o => { u = o.n; b.querySelector('b').textContent = u; }); };
+    cart.push({ productId:id, qty }); render();
+  });
 }
 function duPedDescuento(){
   const d = checkout.discount || {}; let u = d.type === 'pct' ? '%' : '$';
@@ -1717,20 +1715,41 @@ function duPedCliente(e){
   duPedClientes();
 }
 function duPedClientes(){
-  const m = duHoja('Cliente', `${duPedBusca('Buscar cliente')}<div class="du-hj-l"><div class="du-hj-m"></div></div>`, () => {}); if(!m) return; m.classList.add('du-sp'); duPedQuieta(m);
-  const caja = m.querySelector('.du-hj-m'), b = m.querySelector('.du-sp-t input'), pon = id => { checkout.customerId = id; m.cierra(); render(); };
+  const m = duHoja('Seleccionar cliente', `${duPedBusca('Buscar')}<div class="du-hj-l"><div class="du-hj-m"></div></div>`, () => {}); if(!m) return; m.classList.add('du-sp'); duPedQuieta(m);
+  const caja = m.querySelector('.du-hj-m'), b = m.querySelector('.du-sp-t input'), mas = document.createElement('button'), pon = id => { checkout.customerId = id; m.cierra(); render(); };
+  mas.type = 'button'; mas.className = 'mas'; mas.setAttribute('aria-label', 'Crear cliente'); mas.innerHTML = DU_PIC.mas; mas.onclick = () => duClienteNuevo(b.value.trim(), pon); m.querySelector('header').appendChild(mas);
   const pinta = () => {
     const q = saleNorm(b.value).trim(), l = DB.getCustomers().filter(c => !q || saleNorm([c.name, c.phone].join(' ')).includes(q)).sort((x, y) => String(x.name).localeCompare(String(y.name))).slice(0, 80);
-    caja.innerHTML = `<button type="button" class="du-hj-o mas">${DU_PF_IC.mas}<span><b>Nuevo cliente</b></span>${DU_PF_IC.fl}</button>${l.map(c => duHojaOp(escapeHtml(c.name), escapeHtml(c.phone || ''), c.id === checkout.customerId)).join('')}`;
-    caja.querySelectorAll('.du-hj-o:not(.mas)').forEach((x, i) => x.onclick = () => pon(l[i].id));
-    caja.querySelector('.mas').onclick = () => duPedHoja('Nuevo cliente', duPedCaja('Nombre', 'nom', b.value.trim(), 'type="text" maxlength="80" autocomplete="off" autocapitalize="words"') + duPedCaja('Teléfono', 'tel', '', 'type="tel" inputmode="tel" maxlength="16" autocomplete="off"'), I => {
-      const n = I('nom').value.trim(), s = DB.getCustomers(); if(n.length < 2){ toast('Escribe el nombre del cliente'); return false; }
-      if(s.some(x => saleNorm(x.name) === saleNorm(n))){ toast('Ya tienes un cliente con ese nombre'); return false; }
-      const f = new Date().toISOString(), c = { id:uid('c'), createdAt:f, createdBy:meName(), name:n, phone:I('tel').value.replace(/[^\d+ ]/g, '').trim(), email:'', rfc:'', address:'', notes:'', creditLimit:null, updatedAt:f }; s.push(c); DB.saveCustomers(s); pon(c.id);
-    }, 'nom');
+    caja.innerHTML = l.map(c => duHojaOp(escapeHtml(c.name), '', c.id === checkout.customerId)).join('') || `<p class="du-sp-n">${q ? 'No encontramos ese cliente' : 'Toca el + para crear tu primer cliente'}</p>`;
+    caja.querySelectorAll('.du-hj-o').forEach((x, i) => x.onclick = () => pon(l[i].id));
   };
   b.oninput = pinta; pinta();
 }
+/* Crear cliente (captura de Shopify; lo dejó SOLO con nombre, apellido, teléfono, dirección y nota). listo(id) al guardar */
+const duBandera = c => `<img src="img/banderas/${c.toLowerCase()}.svg" alt="" width="20" height="20">`;
+function duClienteNuevo(nombre, listo){
+  const mio = countryOf((currentUser() || {}).country).code; let nota = '';
+  const caja = (n, k, atr, v) => `<label class="du-cp du-cf"><span>${n}</span><div><input data-k="${k}" placeholder=" " ${atr} value="${escapeHtml(v || '')}"></div></label>`;
+  const m = duPedHoja('Crear cliente', `<div class="du-cc">${caja('Nombre', 'nom', 'type="text" maxlength="40" autocomplete="off" autocapitalize="words"', nombre)}${caja('Apellido', 'ape', 'type="text" maxlength="40" autocomplete="off" autocapitalize="words"')}
+      <div class="du-cl"><div class="du-cp du-cl-p"><span></span>${DU_RT.sube}<select aria-label="País">${COUNTRIES.map(c => `<option value="${c.code}"${c.code === mio ? ' selected' : ''}>${escapeHtml(c.name)} (${c.dial})</option>`).join('')}</select></div>${caja('Teléfono', 'tel', 'type="tel" inputmode="numeric" autocomplete="off"')}</div>
+      ${caja('Dirección', 'dir', 'type="text" maxlength="120" autocomplete="off" autocapitalize="words"')}</div>
+    <h3>Nota</h3><button type="button" class="du-cc du-cc-n">${DU_PF_IC.mas}<span>Agregar nota</span>${DU_PF_IC.fl}</button>`, I => {
+    const n = [I('nom'), I('ape')].map(i => i.value.trim()).filter(Boolean).join(' '), l = DB.getCustomers(), c = countryOf(sel.value), t = I('tel').value.replace(/\D/g, '');
+    if(I('nom').value.trim().length < 2){ toast('Escribe el nombre del cliente'); return false; } if(l.some(x => saleNorm(x.name) === saleNorm(n))){ toast('Ya tienes un cliente con ese nombre'); return false; }
+    if(t && t.length !== c.digits){ toast(`El número de ${c.name} lleva ${c.digits} dígitos`); return false; }
+    const f = new Date().toISOString(), x = { id:uid('c'), createdAt:f, createdBy:meName(), name:n, phone:t ? (c.code === mio ? '' : c.dial + ' ') + formatPhone(t, c.code) : '', email:'', rfc:'', address:I('dir').value.trim(), notes:nota, creditLimit:null, updatedAt:f };
+    l.push(x); DB.saveCustomers(l); toast('Cliente agregado'); listo(x.id);
+  }); if(!m) return;
+  const x = m.querySelector('header .x'), sel = m.querySelector('select'), b = m.querySelector('.du-cc-n'), tel = m.I('tel'); m.atras = true; x.innerHTML = DU_IC.atras; x.setAttribute('aria-label', 'Regresar');
+  const pais = () => { const c = countryOf(sel.value); m.querySelector('.du-cl-p span').innerHTML = `${duBandera(c.code)}<b>${c.dial}</b>`; }; sel.onchange = () => { pais(); m.pinta(); m.toco(); }; pais();
+  m.pinta = () => { const c = countryOf(sel.value), l = c.dial.replace(/\D/g, ''); let d = tel.value.replace(/\D/g, ''); if(d.length > c.digits && d.startsWith(l)) d = d.slice(l.length); d = d.slice(0, c.digits); if(d !== tel.value) tel.value = d; };
+  b.onclick = () => duHojaDato({ titulo:'Nota', label:'Nota', valor:nota, atr:'maxlength="160" autocomplete="off" autocapitalize="sentences"', guarda(i){ nota = m.extra = i.value.trim(); b.querySelector('span').textContent = nota || 'Agregar nota'; m.toco(); } });
+}
+/* En Clientes también se crea así; editar sigue con el formulario de siempre */
+{ const antes = openCustomerForm; window.openCustomerForm = openCustomerForm = function(id, de){
+  if(id || vpCasa() !== 'inicio') return antes.apply(this, arguments);
+  duClienteNuevo(custPickerSearch || '', x => { if(de === 'cart' || de === 'checkout') pickCustomer(x, de); else { if(currentView === 'customers') render(); openCustomer(x); } });
+}; }
 const duPedBusca = (ph, mas) => `<div class="du-sp-t"><div class="du-pr-busca"><span>${DU_IC.lupa}</span><input type="search" placeholder="${ph}" aria-label="${ph}" autocomplete="off" enterkeyhint="search"></div>${mas || ''}</div>`;
 /* El buscador y las categorías no jalan la hoja; se deslizan solos de lado */
 function duPedQuieta(m){ const t = m.querySelector('.du-sp-t'); ['touchstart', 'touchmove'].forEach(k => t.addEventListener(k, e => e.stopPropagation(), { passive:true })); t.querySelector('input').onkeydown = e => { if(e.key === 'Enter') e.target.blur(); }; }
