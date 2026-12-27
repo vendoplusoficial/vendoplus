@@ -262,7 +262,7 @@ function renderMas(){
     ${fila('clientes', 'Clientes', 'duClientes()')}
     ${dueno ? fila('descuentos', 'Descuentos', "duSub('promos')") + fila('finanzas', 'Finanzas', "duEmpuja('du-entra', stAbrir)") : ''}
     ${fila('informes', 'Informes y estadísticas', "duSub('stats')")}
-    ${dueno ? fila('negocio', 'Información de negocio', 'openBusinessForm()') + fila('usuarios', 'Usuarios', "duSub('usuarios')") + fila('facturacion', 'Facturación', "duSub('facturacion')") + fila('dominios', 'Dominios', "duSub('dominios')") : ''}</ul></section>`;
+    ${dueno ? fila('negocio', 'Información de negocio', 'openBusinessForm()') + fila('usuarios', 'Usuarios', "duSub('usuarios')") + fila('facturacion', 'Facturación', "duSub('facturacion')") + fila('dominios', 'Dominios', "duSub('dominios')") : multiUser() ? fila('usuarios', 'Usuarios', "duSub('usuarios')") : ''}</ul></section>`;
 }
 /* Al entrar, la lista sube y aparece (la pidió con animación) */
 function duMzEntra(){
@@ -724,14 +724,18 @@ function duSucVa(id){ const g = duSucs(); if(g.on === id || !g.l.some(x => x.id 
 /* "Entrando a Sucursal 2" (lo pidió el usuario): pantalla blanca con las bolitas moradas, segundo y medio, cada vez que se cambia o se crea una.
    Lleva sus propias bolitas (duBolas): las de #duCarga a veces no arrancaban en iPhone. Al terminar, la app entra (duArranca) */
 let duEntrando = false;
-async function duSucEntra(id, nueva){
-  if(duEntrando) return false; const x = duSucs().l.find(y => y.id === id); if(!x || duSucs().on === id) return false;
-  duEntrando = true; const t = document.createElement('div'), calma = duCalma(), op = { duration:160, easing:'ease-out' }; t.className = 'du-entrando'; t.setAttribute('role', 'status');
-  t.innerHTML = `<div><i></i><span>${nueva ? 'Creando y entrando a' : 'Entrando a'}</span><b>${escapeHtml(x.n)}</b></div>`; duTapa(t); document.body.appendChild(t); duBolas(t.querySelector('i')); t.addEventListener('touchmove', e => e.preventDefault(), { passive:false });
+function duSucEntra(id, nueva){
+  const x = duSucs().l.find(y => y.id === id); if(!x || duSucs().on === id) return Promise.resolve(false);
+  return duCubre(nueva ? 'Creando y entrando a' : 'Entrando a', x.n, () => { duSucVa(id); if(['negocio', 'menu'].includes(currentView)) render(); });
+}
+/* La misma pantalla para cambiar de sucursal y de usuario. haz() = el cambio, ya con todo tapado */
+async function duCubre(dice, quien, haz){
+  if(duEntrando) return false; duEntrando = true; const t = document.createElement('div'), calma = duCalma(), op = { duration:160, easing:'ease-out' }; t.className = 'du-entrando'; t.setAttribute('role', 'status');
+  t.innerHTML = `<div><i></i><span>${escapeHtml(dice)}</span><b>${escapeHtml(quien)}</b></div>`; duTapa(t); document.body.appendChild(t); duBolas(t.querySelector('i')); t.addEventListener('touchmove', e => e.preventDefault(), { passive:false });
   if(!calma) t.animate([{ opacity:0 }, { opacity:1 }], op);
   try{
     const rato = duRato(); await new Promise(ok => setTimeout(ok, 180));      /* el cambio se hace ya tapado */
-    duSucVa(id); if(['negocio', 'menu'].includes(currentView)) render(); window.scrollTo(0, 0); duTapa(t); await rato;
+    haz(); window.scrollTo(0, 0); duTapa(t); await rato;
     if(!calma){ t.firstElementChild.animate([{ opacity:1, transform:'none' }, { opacity:0, transform:'scale(.94)' }], { duration:150, easing:'ease-out', fill:'forwards' }); await new Promise(ok => setTimeout(ok, 140)); }      /* primero se va el letrero */
   }finally{
     if(calma) t.remove(); else{ duArranca(); t.style.pointerEvents = 'none'; const fin = () => t.remove(); t.animate([{ opacity:1 }, { opacity:0 }], { duration:240, easing:'ease-out', fill:'forwards' }).onfinish = fin; setTimeout(fin, 320); }
@@ -785,17 +789,17 @@ function duSucQuita(f, listo){
 }
 
 /* ---------- Tienda digital: pasos, vacío y botón + (26 dic, lo pidió el usuario con capturas de Shopify) ----------
-   Sin configurar: 4 pasos con su dibujo 3D y su círculo. El círculo del paso que sigue se llena y su barrita corre hacia abajo,
+   Sin configurar: 4 pasos con su círculo, SIN dibujos (los quitó el usuario el 27 dic). El círculo del paso que sigue se llena y su barrita corre hacia abajo,
    desaparece y vuelve a correr, hasta que se completa (entonces se queda morado). Todo con transform / opacity. */
 function duPasosEstado(){
   const c = mdCfg(), b = (currentUser() || {}).business || {}, d = duDiseno(c.du), n = duSucFuera(() => DB.getProducts().filter(p => p.active && !p.demo).length), nom = (b.name || '').trim(), g = duSucs(), suc = g.l.find(x => x.id === g.on) || {};
   /* Información queda lista SOLO con todo: nombre, teléfono y la dirección de la sucursal elegida; mientras, dice qué falta (lo pidió el usuario) */
   const sin = [!nom && 'el nombre', !mdWhatsapp() && 'el teléfono', !(suc.d || '').trim() && (g.l.length > 1 ? 'la dirección de ' + suc.n : 'la dirección')].filter(Boolean);
   return [
-    { k:'productos', t:'Agrega productos', s:n ? (n === 1 ? '1 producto en tu menú' : n + ' productos en tu menú') : 'Llena tu menú con tus platillos', img:'primero.webp', ok:n > 0, ir:"duSucPrin(); goTo('products')" },
-    { k:'nombre', t:'Información de tu tienda', s:sin.length === 3 ? 'Nombre, teléfono y dirección' : sin.length ? 'Falta ' + sin.join(' y ') : nom, img:'letrero.webp', ok:!sin.length, ir:'openBusinessForm()' },
-    { k:'diseno', t:'Diseña tu tienda', s:d ? d.name : 'Elige cómo se verá tu menú', img:'disenar.webp', ok:!!d, ir:"goTo('inicio')" },
-    { k:'dominio', t:'Agrega un dominio', s:c.id ? '#menu/' + c.id : 'Escoge el link de tu tienda', img:'dominio.webp', ok:!!c.id, ir:'duDominioAbre()' }
+    { k:'productos', t:'Agrega productos', s:n ? (n === 1 ? '1 producto en tu menú' : n + ' productos en tu menú') : 'Llena tu menú con tus platillos', ok:n > 0, ir:"duSucPrin(); goTo('products')" },
+    { k:'nombre', t:'Información de tu tienda', s:sin.length === 3 ? 'Nombre, teléfono y dirección' : sin.length ? 'Falta ' + sin.join(' y ') : nom, ok:!sin.length, ir:'openBusinessForm()' },
+    { k:'diseno', t:'Diseña tu tienda', s:d ? d.name : 'Elige cómo se verá tu menú', ok:!!d, ir:"goTo('inicio')" },
+    { k:'dominio', t:'Agrega un dominio', s:c.id ? '#menu/' + c.id : 'Escoge el link de tu tienda', ok:!!c.id, ir:'duDominioAbre()' }
   ];
 }
 function duPasosHTML(){
@@ -811,7 +815,7 @@ function duPasosHTML(){
 }
 function duPasoLi(x, i, va, solo){
   return `<li class="${x.ok ? 'ok' : va ? 'va' : ''}" data-paso="${x.k}"><i class="du-aro" aria-hidden="true"><u></u><u></u><b>${x.ok ? DU_PIC.si : solo ? '!' : i + 1}</b></i>${i < 3 && !solo ? '<i class="du-hilo" aria-hidden="true"></i>' : ''}
-      <button type="button" onclick="${x.ir}" aria-label="${solo ? '' : `Paso ${i + 1}: `}${x.t}. ${x.ok ? 'Listo' : 'Pendiente'}"><span><b>${x.t}</b><small>${escapeHtml(x.s)}</small></span><img src="duet/comida/${x.img}" alt=""></button></li>`;
+      <button type="button" onclick="${x.ir}" aria-label="${solo ? '' : `Paso ${i + 1}: `}${x.t}. ${x.ok ? 'Listo' : 'Pendiente'}"><span><b>${x.t}</b><small>${escapeHtml(x.s)}</small></span>${x.ok ? '' : icon('chevronRight')}</button></li>`;
 }
 function duTiendaHTML(){
   const hay = MDI.all(), curso = hay.some(o => ['nuevo', 'pendiente'].includes(mdiStage(o).id));
@@ -820,7 +824,7 @@ function duTiendaHTML(){
   const falta = duSucFaltan().length ? `<section class="du-pas du-pas-1"><ol>${duPasoLi(duPasosEstado().find(x => x.k === 'nombre'), 0, true, true)}</ol></section>` : '';
   if(hay.length) return falta + mdiSectionHTML();
   mdiMigrate(); try{ MdiCloud.soon(); }catch(e){}
-  return `${falta}${typeof mdiCloudStatusHTML === 'function' ? mdiCloudStatusHTML() : ''}<section class="du-prs du-pr-cero du-ti-cero"><img src="duet/comida/recibir.webp" alt="" width="560" height="560"><h2>Recibe tu primer pedido</h2><p>Comparte el link de tu tienda y aquí te llegarán los pedidos de tus clientes</p>
+  return `${falta}${typeof mdiCloudStatusHTML === 'function' ? mdiCloudStatusHTML() : ''}<section class="du-prs du-pr-cero du-ti-cero"><h2>Recibe tu primer pedido</h2><p>Comparte el link de tu tienda y aquí te llegarán los pedidos de tus clientes</p>
     <button type="button" class="btn primary block" onclick="mdShareLink()">Compartir mi tienda</button></section>`;
 }
 /* El + de arriba abre DIRECTO Crear pedido y sale SOLO con la tienda activa: preparándola no hay ningún botón arriba (lo pidió el usuario). Venta rápida (un monto) se queda programada pero sin acceso */
@@ -1176,7 +1180,7 @@ function duProductosHTML(){
       : `<div class="du-pr-ir">${dentro}</div><span class="du-pr-pt ${e}" role="img" aria-label="${DU_EST[e]}"></span>`}</div>`;
   };
   /* Todavía sin productos: como la de Shopify (captura del usuario), sin buscador ni categorías */
-  if(!todos.length) return `<section class="du-prs du-pr-cero du-pr-nada"><img src="duet/comida/productos.webp" alt="" width="720" height="539" decoding="sync"><h2>${edita ? 'Agrega tu primer producto' : 'Todavía no hay productos'}</h2>${edita ? `<p>Sube tus productos con foto y precio, y empieza a recibir pedidos</p><button type="button" class="du-pr-negro" onclick="openProductForm()">${duTr('<path d="M12 5v14M5 12h14"/>')}Agregar producto</button>` : ''}</section>`;
+  if(!todos.length) return `<section class="du-prs du-pr-cero du-pr-nada"><h2>${edita ? 'Agrega tu primer producto' : 'Todavía no hay productos'}</h2>${edita ? `<p>Sube tus productos con foto y precio, y empieza a recibir pedidos</p><button type="button" class="du-pr-negro" onclick="openProductForm()">${duTr('<path d="M12 5v14M5 12h14"/>')}Agregar producto</button>` : ''}</section>`;
   const sg = duSucs(), suc = sg.l.length > 1 ? 'Buscar en ' + sg.l.find(x => x.id === sg.on).n : 'Buscar';   /* dice de qué sucursal es este menú */
   const nada = `<div class="empty-state"><div class="empty-title">${q ? 'Sin resultados' : 'No hay productos aquí'}</div><div class="empty-text">${q ? `No hay productos que coincidan con “${escapeHtml(q)}”.` : 'Todavía no agregas productos a esta categoría.'}</div></div>`;
   return `<section class="du-prs"><div class="du-pr-fijo">
@@ -1348,6 +1352,7 @@ function duBarra(){
     : currentView === 'products' && can('gestionarProductos') && DB.getProducts().length ? `<div class="du-pr-ac"><button type="button" onclick="openProductForm()" aria-label="Agregar producto">${DU_PIC.mas}</button><button type="button" onclick="duProdMas(event)" aria-label="Más opciones">${DU_IC.puntos}</button></div>`
     : currentView === 'pedido' ? `<div class="du-pr-ac"><button type="button" onclick="duImprimir(du.venta)" aria-label="Imprimir ticket">${DU_IMP}</button><button type="button" onclick="sendTicketWhatsApp(du.venta)" aria-label="Compartir ticket">${icon('share')}</button></div>`
     : currentView === 'customers' ? `<button type="button" class="du-red" onclick="openCustomerForm()" aria-label="Agregar cliente">${DU_PIC.mas}</button>`
+    : currentView === 'usuarios' && isOwner() ? `<button type="button" class="du-red" onclick="duUsNuevo()" aria-label="Agregar usuario">${DU_PIC.mas}</button>`
     : currentView === 'cliente' ? `<button type="button" class="du-red" onclick="duCliMas(event)" aria-label="Opciones del cliente">${DU_IC.puntos}</button>`
     : currentView === 'seccion' ? `<button type="button" class="du-red" onclick="duPuntos(event, du.sec)" aria-label="Opciones de la sección">${DU_IC.puntos}</button>`
     : currentView === 'account' ? `<button type="button" class="du-red du-campana" id="duCamp" onclick="duCampana(event)" aria-label="Notificaciones">${DU_IC.campana}${window.vpNotifHay && vpNotifHay() ? '<i></i>' : ''}</button>` : '';
@@ -2163,13 +2168,23 @@ Object.assign(VP_TOPNAMES, { usuario:'Usuario', facturacion:'Facturación', domi
 const duUsFoto = u => { const f = userPhoto(u); return f ? `<img src="${escapeHtml(f)}" alt="">` : icon('person'); };
 const duSwitch = (si, f) => `<span class="switch"><input type="checkbox"${si ? ' checked' : ''} onchange="${f}"><span class="track"></span></span>`;
 { const antes = EXTRA_VIEWS.usuarios; EXTRA_VIEWS.usuarios = function(){
-  if(vpCasa() !== 'inicio') return antes.apply(this, arguments); if(!isOwner()) return duCuentaHTML();
-  const l = DB.getUsers(), yo = activeUser() || {};
-  return `<section class="du-cta du-us">${l.map(u => `<button type="button" class="du-us-f" onclick="duUsVe('${escapeHtml(u.id)}')"><span class="du-us-a">${duUsFoto(u)}</span><span class="t"><b>${escapeHtml(u.name)}</b><small>${roleOf(u.role).name}${u.id === yo.id ? ' · Tú' : ''}</small></span>${icon('chevronRight')}</button>`).join('')}
-    <button type="button" class="du-sb-b" onclick="duUsNuevo()">Agregar usuario</button>
-    ${l.length > 1 ? '<button type="button" class="du-us-c" onclick="switchUser()">Cambiar de usuario</button>' : `<p>Cada persona entra con su propio NIP y solo usa lo que le permitas.${usersLimitReached() ? ' Viene incluido en Premium.' : ''}</p>`}</section>`;
+  if(vpCasa() !== 'inicio') return antes.apply(this, arguments); if(!isOwner() && !multiUser()) return duCuentaHTML();
+  const l = DB.getUsers(), yo = activeUser() || {}, dueno = isOwner();
+  return `<section class="du-cta du-us">${l.map(u => { const id = escapeHtml(u.id), n = escapeHtml(u.name), on = u.id === yo.id; return `<div class="du-us-r"><button type="button" class="du-us-f" onclick="duUsCambia('${id}')" aria-label="${on ? n + ', elegido' : 'Cambiar a ' + n}"><span class="du-us-a">${duUsFoto(u)}</span><span class="t"><b>${n}</b><small>${roleOf(u.role).name}</small></span>${on ? duSucEti : ''}</button>${dueno ? `<button type="button" class="du-us-l" onclick="duUsVe('${id}')" aria-label="Editar a ${n}">${icon('edit')}</button>` : ''}</div>`; }).join('')}
+    ${l.length > 1 ? '' : `<p>Agrega a tu equipo con el +. Cada quien entra con su NIP y solo usa lo que le permitas.${usersLimitReached() ? ' Viene incluido en Premium.' : ''}</p>`}</section>`;
 }; }
 { const antes = pickUser; window.pickUser = pickUser = function(){ antes.apply(this, arguments); const i = vpCasa() === 'inicio' && document.getElementById('userPinInput'); if(i) i.focus({ preventScroll:true }); }; }      /* el teclado sale desde el mismo toque */
+/* Tocar a alguien cambia de usuario ahí mismo, con la pantalla de las sucursales ("Cambiando de Alex a" Ana). El Dueño pasa directo;
+   los demás escriben el NIP de a quién van: si no, un empleado entraría como Dueño. NO quites esa pregunta */
+function duUsCambia(id){
+  const u = userById(id), yo = activeUser() || {}; if(!u || u.id === yo.id || duEntrando) return;
+  const va = () => duCubre(`Cambiando de ${userFirstName(yo) || yo.name || ''} a`, u.name, () => { setActiveUser(u.id); openUserSession(); markAppUnlocked(); openShiftFor(u); cart = []; checkout = newCheckout(); customItems = {}; paintChrome(); render(); });
+  if(isOwner() || !u.pin) return va();
+  const m = duHojaDato({ titulo:'NIP de ' + (userFirstName(u) || u.name), label:'NIP de 4 dígitos', valor:'', tipo:'tel', atr:DU_NIP + ' style="-webkit-text-security:disc"', nota:'Escríbelo para cambiar de usuario.',
+    limpia(i, m){ duNipLimpia(i); if(i.value.length === 4) setTimeout(() => { if(m.isConnected && i.value.length === 4) m.querySelector('header .ok').click(); }, 120); },
+    guarda(i){ if(duNipMal(i.value)) return false; if(i.value !== u.pin){ i.value = ''; toast('NIP incorrecto'); return false; } i.blur(); setTimeout(va, 380); } });
+  if(m) m.querySelector('header .ok').textContent = 'Entrar';
+}
 function duUsVe(id){ du.us = id; duSub('usuario'); }
 function duUsPon(x){
   const l = DB.getUsers(), u = l.find(y => y.id === du.us); if(!u || !requireOwner('Solo el Dueño puede modificar usuarios')) return; Object.assign(u, x); DB.saveUsers(l);
