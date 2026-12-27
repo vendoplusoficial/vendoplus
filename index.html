@@ -2169,6 +2169,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .dm-pd-photo > svg{ width:44px; height:44px; }
   .dm-pd-photo .sheet-close{ position:absolute; top:10px; right:10px; background:rgba(255,255,255,.92); color:var(--ink); }
   .dm-pd-head{ display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+  @media (max-width:699px){ .vp-par{ font-size:.76em; font-weight:500; } }
   .dm-pd-name{ font-size:21px; font-weight:800; margin:0; line-height:1.25; }
   .dm-pd-price{ font-size:19px; font-weight:800; white-space:nowrap; text-align:right; }
   .dm-pd-price small{ display:block; font-size:12px; color:var(--ink-soft); font-weight:700; }
@@ -5898,7 +5899,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=113">
+<link rel="stylesheet" href="vendo-duet.css?v=114">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -10352,6 +10353,8 @@ function orderNumberLabel(n){ return '#' + String(n).padStart(4,'0'); }
 function escapeHtml(str){
   return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+/* Nombre de un producto: lo que va entre paréntesis (con todo y paréntesis) sale más chico en celular, solo se ve así (lo pidió el usuario) */
+function vpNom(n){ return escapeHtml(n).replace(/\([^()]*\)/g, '<span class="vp-par">$&</span>'); }
 
 function isSameDay(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
 function startOfWeek(d){
@@ -24102,7 +24105,7 @@ function dmCardHTML(p, c, paused){
       <button class="dm-tap" onclick="dmOpenProduct('${p.id}')">
         <div class="dm-photo">${dmPhoto(p.image, p.name)}${out ? '<span class="dm-flag">Agotado</span>' : ''}${vpPromoIcons(p)}</div>
         <div class="dm-inner">
-          ${vpComboTag(p)}<div class="dm-cname">${escapeHtml(p.name)}</div>
+          ${vpComboTag(p)}<div class="dm-cname">${vpNom(p.name)}</div>
           ${(p.description || '').trim() ? `<div class="dm-cdesc">${escapeHtml(p.description)}</div>` : ''}
           ${unitTagText(p) ? `<span class="dm-unit">${unitTagText(p)}</span>` : ''}
         </div>
@@ -24230,7 +24233,7 @@ function dmProductHTML(){
     <div class="dm-pd-photo">${dmPhoto(p.image, p.name)}<button class="sheet-close" onclick="dmCloseSheet()" aria-label="Cerrar">${icon('close')}</button></div>
     ${vpComboTag(p, 'dm-pd-combo')}
     <div class="dm-pd-head">
-      <h2 class="dm-pd-name">${escapeHtml(p.name)}</h2>
+      <h2 class="dm-pd-name">${vpNom(p.name)}</h2>
       <div class="dm-pd-price">${formatMoney(price)}<small>${size ? escapeHtml(size.label) : (u.plain ? 'c/u' : 'por ' + u.label.toLowerCase())}${vpUnitario(p) ? ' · ' + vpUnitario(p) : ''}</small></div>
     </div>
     ${p.descHtml ? `<div class="dm-pd-desc vp-rico">${vpRico(p.descHtml)}</div>` : (p.description || '').trim() ? `<p class="dm-pd-desc">${escapeHtml(p.description)}</p>` : '<div style="height:12px"></div>'}
@@ -24311,7 +24314,7 @@ function dmModsHTML(p){
   let h = '';
   const tile = (img, name, precio, n, mas, menos) => `<button type="button" class="dmo-t ${n ? 'on' : ''}" onclick="${mas}">
       <span class="dmo-t-img">${dmPhoto(img, name)}${n ? `<span class="dmo-t-n1" role="button" aria-label="Quitar uno" onclick="event.stopPropagation(); ${menos}">${n}</span>` : ''}<span class="dmo-t-mk">${icon('plus')}</span></span>
-      <span class="dmo-t-n">${escapeHtml(name)}</span><span class="dmo-t-p">${precio}</span></button>`;
+      <span class="dmo-t-n">${vpNom(name)}</span><span class="dmo-t-p">${precio}</span></button>`;
   (p.comboGroups || []).forEach(g => {
     if(g.id === 'ext'){
       const vistos = {};
@@ -24363,7 +24366,7 @@ function dmLinesHTML(editable){
     return `<div class="dm-line">
       <div class="dm-thumb">${dmPhoto(p && p.image, l.productId)}</div>
       <div class="dm-line-main">
-        <div class="dm-line-name">${escapeHtml(p ? p.name : 'Producto')}</div>
+        <div class="dm-line-name">${vpNom(p ? p.name : 'Producto')}</div>
         <div class="dm-line-sub">${editable ? unitTxt : escapeHtml(lineQtyLabel(l)) + ' · ' + unitTxt}</div>
         ${l.modTxt ? `<div class="dm-line-sub">${escapeHtml(l.modTxt)}</div>` : ''}
         ${l.note ? `<div class="dm-line-note">${icx('note')}${escapeHtml(l.note)}</div>` : ''}
@@ -34947,7 +34950,7 @@ function cgCardHTML(p){
     <div class="dm-card cg-card ${q > 0 ? 'in-cart' : ''} ${out ? 'out' : ''}" id="dmc-${escapeHtml(p.id)}">
       <button type="button" class="cg-tap" onclick="dmOpenProduct('${escapeHtml(p.id)}')">
         <div class="cg-photo">${pic}${out ? '<span class="cg-flag">Agotado</span>' : ''}${vpPromoIcons(p)}</div>
-        ${vpComboTag(p)}<div class="cg-name">${escapeHtml(p.name)}</div>
+        ${vpComboTag(p)}<div class="cg-name">${vpNom(p.name)}</div>
         ${unitTagText(p) ? `<div class="cg-unit">${unitTagText(p)}</div>` : ''}
       </button>
       <div class="dm-slot">${dmCardBar(p)}</div>
@@ -35066,7 +35069,7 @@ function cgSearchRowHTML(p){
   const pic = p.image ? `<img src="${escapeHtml(p.image)}" alt="" loading="lazy" decoding="async">` : icon('plate');
   return `<button type="button" class="cgs-row ${out ? 'out' : ''}" onclick="dmOpenProduct('${escapeHtml(p.id)}')">
     <span class="cgs-pic">${pic}</span>
-    <span class="cgs-txt"><b>${escapeHtml(p.name)}</b>${(p.description || '').trim() ? `<small>${escapeHtml(p.description)}</small>` : ''}<span class="cgs-pr">${out ? 'Agotado' : cgPriceHTML(p)}</span></span>
+    <span class="cgs-txt"><b>${vpNom(p.name)}</b>${(p.description || '').trim() ? `<small>${escapeHtml(p.description)}</small>` : ''}<span class="cgs-pr">${out ? 'Agotado' : cgPriceHTML(p)}</span></span>
     <span class="cgs-add ${q > 0 ? 'on' : ''}">${q > 0 ? fmtNum(q) : icon('plus')}</span>
   </button>`;
 }
@@ -37755,7 +37758,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=127"></script>
+<script src="vendo-duet.js?v=128"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */

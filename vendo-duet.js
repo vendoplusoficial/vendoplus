@@ -1194,7 +1194,7 @@ function duProductosHTML(){
   const fila = p => {
     const s = stockInfo(p), e = duEstado(p);
     const dentro = `<span class="du-pr-foto">${p.image ? `<img src="${vpThumb(p.image)}" alt="" ${vpImgA(vpThumb(p.image))}>` : icon('plate')}</span>
-      <span class="du-pr-txt"><b>${escapeHtml(p.name)}</b><small>${hasSizes(p) ? 'Desde ' : ''}${formatMoney(duPrecio(p))}${s.control ? ` · <i class="${s.level}"><b>${fmtStock(p, s.stock)}</b> disponibles</i>` : ''}</small></span>`;
+      <span class="du-pr-txt"><b>${vpNom(p.name)}</b><small>${hasSizes(p) ? 'Desde ' : ''}${formatMoney(duPrecio(p))}${s.control ? ` · <i class="${s.level}"><b>${fmtStock(p, s.stock)}</b> disponibles</i>` : ''}</small></span>`;
     return `<div class="prod-row du-pr" data-pid="${p.id}">${edita ? `<button type="button" class="du-pr-ir" onclick="openProductForm('${p.id}')">${dentro}</button><button type="button" class="du-pr-pt ${e}" onclick="duProdEstado(event, '${p.id}')" aria-label="${DU_EST[e]}. Cambiar estado de ${escapeHtml(p.name)}"></button>`
       : `<div class="du-pr-ir">${dentro}</div><span class="du-pr-pt ${e}" role="img" aria-label="${DU_EST[e]}"></span>`}</div>`;
   };
@@ -1839,7 +1839,7 @@ function duPedidoHTML(){
   const fila = ({ c, i }) => {
     const p = findProduct(c.productId) || {}, n = escapeHtml(p.name || 'Producto') + (c.sizeLabel ? ` · ${escapeHtml(c.sizeLabel)}` : '');
     return `<div class="du-pe-l"><span class="du-pr-foto">${p.image ? `<img src="${vpThumb(p.image)}" alt="" ${vpImgA(vpThumb(p.image))}>` : icon('plate')}</span>
-      <button type="button" class="du-pe-n" onclick="duPedNota(${i})" aria-label="Nota de ${n}"><b>${n}</b><small>${formatMoney(cartLineBase(c))}</small><small class="${c.note ? '' : 'va'}">${c.note ? escapeHtml(c.note) : 'Agregar nota'}</small></button>
+      <button type="button" class="du-pe-n" onclick="duPedNota(${i})" aria-label="Nota de ${n}"><b>${vpNom(p.name || 'Producto')}${c.sizeLabel ? ` · ${escapeHtml(c.sizeLabel)}` : ''}</b><small>${formatMoney(cartLineBase(c))}</small><small class="${c.note ? '' : 'va'}">${c.note ? escapeHtml(c.note) : 'Agregar nota'}</small></button>
       <div class="du-pe-c"><button type="button" onclick="duPedCant(${i}, -1)" aria-label="${c.qty <= 1 ? 'Quitar' : 'Uno menos'}">${c.qty <= 1 ? icon('trash') : DU_MENOS}</button><b>${fmtNum(c.qty)}</b><button type="button" onclick="duPedCant(${i}, 1)" aria-label="Uno más">${DU_SUMA}</button></div></div>`;
   };
   const pago = (n, v, liga, ir) => `<div class="du-pe-p"><div><span>${n}</span><i>${v}</i></div>${liga ? `<button type="button" onclick="${ir}"${hay ? '' : ' disabled'}>${liga}</button>` : ''}</div>`;
@@ -1972,7 +1972,7 @@ function duCliLista(){
 function duCliPinta(){ const l = document.getElementById('duCliL'); if(l) l.innerHTML = duCliLista(); }
 { const antes = EXTRA_VIEWS.customers; EXTRA_VIEWS.customers = function(){
   if(vpCasa() !== 'inicio') return antes.apply(this, arguments);
-  if(!DB.getCustomers().length) return `<section class="du-cli-0"><img src="duet/comida/clientes.webp" alt="" width="454" height="437" decoding="sync"><h2>Conoce a tus clientes</h2><p>Aquí se guardan los clientes que agregas, con su teléfono, su dirección y tus notas.</p><button type="button" onclick="openCustomerForm()">Crear cliente</button></section>`;
+  if(!DB.getCustomers().length) return `<section class="du-cli-0"><img src="duet/comida/clientes.webp?v=2" alt="" width="680" height="671" decoding="sync"><h2>Haz que siempre regresen</h2><p>Guarda sus datos y lo que les gusta, para atenderlos como de casa</p><button type="button" onclick="openCustomerForm()">${duTr('<path d="M12 5v14M5 12h14"/>')}Crear cliente</button></section>`;
   return `<section class="du-prs du-hi du-cli"><div class="du-pr-fijo"><div class="du-pr-busca"><span>${DU_IC.lupa}</span><input type="search" placeholder="Buscar" aria-label="Buscar clientes" autocomplete="off" enterkeyhint="search" value="${escapeHtml(custSearch)}" oninput="custSearch = this.value; duCliPinta(); duProdSube()"><button type="button" class="du-hi-o" onclick="duCliOrden(event)" aria-label="Ordenar">${DU_FLE}</button></div></div>
     <div id="duCliL">${duCliLista()}</div><div class="du-hi-b" aria-hidden="true"></div></section>`;
 }; }
@@ -2013,7 +2013,7 @@ function duPedElige(){
   };
   const pinta = () => {
     const q = b.value.trim(), f = items.filter(i => solo ? si.has(i.k) : q ? saleMatches(i.p, q) : !cat || suya(i.p) === cat);
-    caja.innerHTML = f.map(i => { const s = stockInfo(i.p); return `<button type="button" class="du-sp-i" role="checkbox" aria-checked="${si.has(i.k)}" data-k="${escapeHtml(i.k)}"><i class="du-sl${si.has(i.k) ? ' si' : ''}">${DU_PIC.si}</i><span class="du-pr-foto">${i.p.image ? `<img src="${vpThumb(i.p.image)}" alt="" ${vpImgA(vpThumb(i.p.image))}>` : icon('plate')}</span><span class="du-pr-txt"><b>${escapeHtml(i.n)}</b><small>${formatMoney(i.v)}${s.control ? ` · <i class="${s.level}">${fmtStock(i.p, s.stock)} disponibles</i>` : ''}</small></span></button>`; }).join('') || `<p class="du-sp-n">${items.length ? 'No hay productos aquí' : 'Todavía no tienes productos activos'}</p>`;
+    caja.innerHTML = f.map(i => { const s = stockInfo(i.p); return `<button type="button" class="du-sp-i" role="checkbox" aria-checked="${si.has(i.k)}" data-k="${escapeHtml(i.k)}"><i class="du-sl${si.has(i.k) ? ' si' : ''}">${DU_PIC.si}</i><span class="du-pr-foto">${i.p.image ? `<img src="${vpThumb(i.p.image)}" alt="" ${vpImgA(vpThumb(i.p.image))}>` : icon('plate')}</span><span class="du-pr-txt"><b>${vpNom(i.n)}</b><small>${formatMoney(i.v)}${s.control ? ` · <i class="${s.level}">${fmtStock(i.p, s.stock)} disponibles</i>` : ''}</small></span></button>`; }).join('') || `<p class="du-sp-n">${items.length ? 'No hay productos aquí' : 'Todavía no tienes productos activos'}</p>`;
     m.querySelectorAll('.du-pr-pest button').forEach(g => g.setAttribute('aria-pressed', !solo && g.dataset.g === (q ? '' : cat)));
   };
   caja.onclick = e => {

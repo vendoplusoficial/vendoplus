@@ -232,5 +232,58 @@ def libreta():
     junta(nuevos(ant), (.02, -.72, .29), (0, 1.40, .62))
     foto(OUT + 'libreta.png', 60, 4.75, (.12, 0, .15), expo=.35, hdri=.95, giro=1.2, sol=430)
 
+def corazon(m, esc=1):
+    """corazon inflado, como globo"""
+    def f(u, v):
+        t = u * tau; q = sin(v * pi); x = 16 * sin(t) ** 3; y = 13 * cos(t) - 5 * cos(2 * t) - 2 * cos(3 * t) - cos(4 * t); return (x * q / 16 * esc, -cos(v * pi) * .42 * esc, (y * q + 2.5) / 16 * esc)
+    return sup('cora', f, 160, 60, m, cu=True)
+def tarjeta():
+    """la tarjeta del cliente que va en la bolsa: carita, nombre y sus datos"""
+    w, h = 900, 1000; i = Image.new('RGB', (w, h), '#FFFFFF'); d = ImageDraw.Draw(i); F = os.environ.get('FUENTE'); f = lambda t: ImageFont.truetype(F, t) if F else fu(SA, t); X = w // 2
+    d.ellipse((X - 185, 80, X + 185, 450), fill='#FFC93C'); m = Image.new('L', (w, h), 0); ImageDraw.Draw(m).ellipse((X - 185, 80, X + 185, 450), fill=255)
+    c = Image.new('RGB', (w, h), '#FFC93C'); q = ImageDraw.Draw(c); q.ellipse((X - 128, 130, X + 128, 400), fill='#4A2413'); q.rounded_rectangle((X - 128, 260, X + 128, 440), 40, fill='#4A2413'); q.ellipse((X - 160, 372, X + 160, 640), fill='#E3061E'); q.rounded_rectangle((X - 34, 330, X + 34, 410), 30, fill='#E8A878'); q.ellipse((X - 86, 176, X + 86, 366), fill='#F6BE92'); q.pieslice((X - 100, 140, X + 100, 300), 180, 360, fill='#4A2413')
+    q.ellipse((X - 46, 258, X - 26, 282), fill='#2A1710'); q.ellipse((X + 26, 258, X + 46, 282), fill='#2A1710'); q.arc((X - 36, 270, X + 36, 326), 20, 160, fill='#B23A2A', width=8); i.paste(c, (0, 0), m)
+    d.text((X, 560), 'Ana', font=f(190), fill='#1B1B1F', anchor='mm')
+    for k in range(5):
+        x = X - 220 + k * 110; P = []
+        for j in range(10): r = 48 if j % 2 == 0 else 21; a = -pi / 2 + j * pi / 5; P.append((x + r * cos(a), 735 + r * sin(a)))
+        d.polygon(P, fill='#FFB800')
+    d.rounded_rectangle((X - 230, 832, X + 230, 922), 45, fill='#5433EB'); d.text((X, 875), 'Cliente fiel', font=f(58), fill='#FFFFFF', anchor='mm'); return i
+def clientes():
+    """el pedido de un cliente de siempre: bolsa morada con su tarjeta, papas y un corazon"""
+    av = sys.argv; sys.argv = av[:1]; import uno; sys.argv = av
+    m, nt, b, N = nodos('bolsa', rough=.52, spec=.4); b.inputs['Base Color'].default_value = (*lin('#4A1FE0'), 1); L = nt.links.new
+    tc = N('ShaderNodeTexCoord'); n = N('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 1.9; n.inputs['Detail'].default_value = 3; n.inputs['Distortion'].default_value = .15; L(tc.outputs['Object'], n.inputs['Vector']); bump(nt, b, n.outputs[0], .45, .16)
+    n = N('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 60; L(tc.outputs['Object'], n.inputs['Vector']); bump(nt, b, n.outputs[0], .10, .01)
+    W, D, H = 1.86, 1.02, 2.10; ant = set(bpy.context.scene.objects); V = []; F = []; nu = 240; nv = 50; ri = .05
+    def borde(a):   # rectangulo de orillas casi rectas; los costados se hunden como fuelle
+        per = [(W, 0), (D, 1), (W, 2), (D, 3)]; s = a * 2 * (W + D)
+        for l, k in per:
+            if s <= l: break
+            s -= l
+        g = s / l - .5; return [(g * W, -D / 2), (W / 2, g * D), (-g * W, D / 2), (-W / 2, -g * D)][k], k, g
+    for j in range(nv + 1):
+        z = H * j / nv; t = j / nv
+        for i in range(nu):
+            (x, y), k, g = borde(i / nu); hu = max(0, 1 - abs(g) * 2)
+            if k in (1, 3): x -= math.copysign(.17 * hu * t, x)
+            else: y += math.copysign(.03 * sin(t * 3) * hu, y)
+            V.append((x * (1 + .015 * t), y, z + (.014 if j == nv and i % 6 < 3 else 0)))
+    for j in range(nv):
+        for i in range(nu): a, c = j * nu + i, j * nu + (i + 1) % nu; F.append((a, c, c + nu, a + nu))
+    F.append(tuple(range(nu))[::-1]); o = malla('bolsa', V, F, m)
+    for p in o.data.polygons: p.use_smooth = False
+    s = o.modifiers.new('s', 'SOLIDIFY'); s.thickness = .02
+    cu = mat('cuerda', '#FFFFFF', rough=.7)
+    for y in (-D / 2 - .012, D / 2 + .012): tubo('asa', [(-.40, y, H - .28), (-.40, y, H + .02), (-.36, y * .95, H + .30), (-.20, y * .9, H + .47), (0, y * .88, H + .52), (.20, y * .9, H + .47), (.36, y * .95, H + .30), (.40, y, H + .02), (.40, y, H - .28)], .034, cu, 16, 120)
+    ant2 = set(bpy.context.scene.objects); losa('tar', 1.20, 1.34, .03, .10, mat('tb', '#FFFFFF', rough=.35), 0, .01); lamina('car', 1.12, 1.244, impreso('tarjeta', tarjeta(), .35, coat=.3), z=.0315, nu=2, nv=2)
+    junta(nuevos(ant2), (.02, -D / 2 - .01, .98), (pi / 2, .045, 0)); bpy.context.view_layer.update()
+    acomoda(nuevos(ant), 1, (-.28, .12, 1.32), (0, 0, .26))
+    pon(uno.papas, .62, (1.12, -.50, .66), (0, 0, -.22))
+    ro = mat('ro', '#C90018', rough=.16, coat=.8, coat_r=.04); c = corazon(ro, .46); acomoda([c], 1, (1.16, .10, 2.30), (.05, .16, -.18))
+    f = lambda k, **q: [cambia(x, **q) for x in bpy.data.materials if x.name.split('.')[0] == k]
+    f('pp', rough=.5, sss=.2, sat=1.1, val=1.08, manchas=.75, esc=3.4, grano=.25, ge=40, c='#E08A1E')
+    luz((-3, -6, 3), 3, 150); foto(OUT + 'clientes.png', 13, 3.62, (.12, 0, 1.30), expo=.02, hdri=.78, giro=1.2, sol=430, claro=.05)
+
 for n in sys.argv[1:]:
     limpia(); random.seed(4); globals()[{'foto': 'foto_'}.get(n, n)]()
