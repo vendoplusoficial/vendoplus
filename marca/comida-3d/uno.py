@@ -444,36 +444,5 @@ def recibir():
     moneda((1.22, -.30, 1.02), (1.25, .25, .35), .50); moneda((-1.30, -.95, -.72), (.95, -.35, -.2), .52); moneda((1.02, -1.25, -1.18), (1.15, .35, .5), .46)
     render(OUT + 'recibir.png', rot=(0, 0, 0), elev=16, px=PX, muestras=MU)
 
-def impresora():
-    """impresora de tickets de frente: el papel (HTML) sale por la ranura de arriba"""
-    bl = mat('bl', '#F4F3F6', rough=.34, coat=.25, coat_r=.2, bump=.015, bs=160); ne = mat('ne', '#131316', rough=.2, coat=.8, coat_r=.06); os_ = mat('os', '#050506', rough=.8)
-    gr = mat('gr', '#D6D5DB', rough=.4); me_ = mat('me', '#B9B8BC', rough=.22, metal=1); mo = mat('mo', '#5433EB', rough=.3, coat=.5, coat_r=.08); go = mat('go', '#202024', rough=.7)
-    def prisma(nombre, P, w, m, bis, seg=8):
-        """contorno (y,z) estirado a lo ancho"""
-        n = len(P); V = [(x, y, z) for x in (-w / 2, w / 2) for y, z in P]
-        F = [tuple(range(n - 1, -1, -1)), tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
-        ob = malla(nombre, V, F, m); b = ob.modifiers.new('b', 'BEVEL'); b.width = bis; b.segments = seg; b.limit_method = 'ANGLE'; b.angle_limit = .3; return ob
-    prisma('base', [(-1.25, 0), (1.25, 0), (1.25, .42), (-1.25, .42)], 3.10, gr, .13)
-    prisma('cuerpo', [(-1.32, .30), (1.32, .30), (1.32, 1.95), (-.62, 1.95), (-1.32, 1.52)], 3.24, bl, .19, 10)
-    a = math.atan2(.43, .70)
-    # tapa negra brillante arriba, con la ranura
-    caja('tapa', (2.72, 1.50, .08), ne, .035, (0, .42, 1.955), seg=6)
-    caja('hueco', (2.26, .20, .05), os_, .012, (0, -.12, 1.985)); caja('labio', (2.36, .07, .10), ne, .03, (0, -.27, 1.995), seg=6)
-    n = 58; V = []; F = []
-    for i in range(n):
-        x = -1.10 + 2.20 * i / n; d = 2.20 / n; k = len(V); V += [(x, .02, 1.99), (x + d, .02, 1.99), (x + d / 2, .02, 2.055)]; F.append((k, k + 1, k + 2))
-    cu = malla('cuchilla', V, F, me_, suave=False); m = cu.modifiers.new('g', 'SOLIDIFY'); m.thickness = .012; caja('riel', (2.30, .05, .035), me_, .008, (0, .035, 1.995))
-    # frente inclinado: boton y foquito
-    c = Vector((0, -.97, 1.735)); nor = Vector((0, -sin(a), cos(a))); rot = (a, 0, 0)
-    caja('btn', (.40, .20, .05), gr, .09, tuple(c + Vector((1.08, 0, 0)) + nor * .012), rot, 8)
-    for i, m in enumerate((mat('ver', '#16C15B', rough=.3), gr, gr)):
-        if i == 0:
-            b = m.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value = (*lin('#23E070'), 1); b.inputs['Emission Strength'].default_value = 1.6
-        caja('led', (.12, .05, .03), m, .02, tuple(c + Vector((-1.18 + i * .20, 0, 0)) + nor * .012), rot, 5)
-    # frente: linea de la tapa, placa y patitas
-    caja('linea', (3.10, .02, .022), os_, .006, (0, -1.322, 1.06)); caja('placa', (.74, .05, .17), mo, .05, (0, -1.325, .74), seg=8)
-    for x in (-1.2, 1.2): caja('pata', (.42, .42, .10), go, .03, (x, -.95, -.03))
-    render(OUT + 'impresora.png', rot=(0, 0, 0), elev=20, px=PX, muestras=MU, expo=-.42, relleno=14)
-
 for n in sys.argv[1:]:
     limpia(); R.seed(4); globals()[n]()
