@@ -744,9 +744,8 @@ function duArranca(){
   const fijas = [...v.querySelectorAll('*')].filter(e => getComputedStyle(e).position === 'fixed');
   const entra = (e, n) => { const r = e.getBoundingClientRect(); if(!r.width || r.top > innerHeight) return; if(n < 5 && fijas.some(f => f !== e && e.contains(f))) return [...e.children].forEach(h => entra(h, n + 1)); va(e, 30); }; [...v.children].forEach(e => entra(e, 0));
 }
-/* Información enseña SOLO la dirección de la sucursal elegida (lo pidió el usuario): desde el paso pendiente se entra a la que le falta */
-async function duSucFalta(){ const l = duSucFaltan(), on = duSucs().on; if(l.length && !l.some(x => x.id === on)) await duSucEntra(l[0].id); openBusinessForm(); }
-function duSucFaltan(){ const l = duSucs().l; return l.filter(x => !x.d && (x.id !== '1' || l.length > 1)); }
+/* Falta la dirección de la sucursal ELEGIDA (solo esa: Información enseña su dirección y nada más). Tocar el paso abre Información directo, sin cambiar de sucursal ni pantalla de carga (lo pidió el usuario) */
+function duSucFaltan(){ const g = duSucs(); return g.l.filter(x => x.id === g.on && !x.d && (x.id !== '1' || g.l.length > 1)); }
 function duSucLista(){
   const m = duHoja('Agregar sucursal', '<div class="du-hj-l"><div class="du-hj-m"></div></div>', () => {}, true); if(!m) return; m.classList.add('du-sus');
   const x = m.querySelector('header .x'), l = m.querySelector('.du-hj-m'), b = document.createElement('button'); x.textContent = 'Listo'; x.removeAttribute('aria-label');
@@ -784,7 +783,7 @@ function duPasosEstado(){
   const c = mdCfg(), b = (currentUser() || {}).business || {}, d = duDiseno(c.du), n = duSucFuera(() => DB.getProducts().filter(p => p.active && !p.demo).length), nom = (b.name || '').trim(), sin = duSucFaltan();
   return [
     { k:'productos', t:'Agrega productos', s:n ? (n === 1 ? '1 producto en tu menú' : n + ' productos en tu menú') : 'Llena tu menú con tus platillos', img:'primero.webp', ok:n > 0, ir:"duSucPrin(); goTo('products')" },
-    { k:'nombre', t:'Información de tu tienda', s:nom && sin.length ? 'Falta la dirección de ' + sin.map(x => x.n).join(', ') : nom || 'Nombre, logo y dirección', img:'letrero.webp', ok:!!nom && !sin.length, ir:'duSucFalta()' },
+    { k:'nombre', t:'Información de tu tienda', s:nom && sin.length ? 'Falta la dirección de ' + sin.map(x => x.n).join(', ') : nom || 'Nombre, logo y dirección', img:'letrero.webp', ok:!!nom && !sin.length, ir:'openBusinessForm()' },
     { k:'diseno', t:'Diseña tu tienda', s:d ? d.name : 'Elige cómo se verá tu menú', img:'disenar.webp', ok:!!d, ir:"goTo('inicio')" },
     { k:'dominio', t:'Agrega un dominio', s:c.id ? '#menu/' + c.id : 'Escoge el link de tu tienda', img:'dominio.webp', ok:!!c.id, ir:'duDominioAbre()' }
   ];
