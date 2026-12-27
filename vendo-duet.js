@@ -565,7 +565,7 @@ function duSucsPon(g){
   const de = duSucs().on;
   try{ localStorage.setItem('vp_suc_on', g.on); const l = JSON.stringify({ l:g.l }); if(localStorage.getItem(DU_SUC) !== l) localStorage.setItem(DU_SUC, l); }catch(e){}
   if(g.on !== de){ duPr.cat = ''; productsSearch = ''; cart = []; checkout = newCheckout(); }      /* lo que llevaba era del menú de la otra */
-  if(currentView === 'products' || currentView === 'sale') render();
+  if(['products', 'sale', 'negocio'].includes(currentView)) render();
 }
 /* ---- El menú de cada sucursal (lo pidió el usuario) ----
    Una sucursal nueva empieza con una COPIA del menú de la principal y luego cada una cambia el suyo. La principal sigue en las claves
@@ -714,6 +714,8 @@ const duSiglas = n => { const p = String(n).trim().split(/\s+/); return (p[0][0]
 const duSucEti = '<em class="du-sus-e">Elegido</em>', duSucDir = s => s.d ? `<small>${escapeHtml(s.d)}</small>` : '';
 /* Cambia de sucursal; dice si de verdad cambió */
 function duSucVa(id){ const g = duSucs(); if(g.on === id || !g.l.some(x => x.id === id)) return false; g.on = id; if(id !== '1' && !duSucHay(id)) duSucCopia(id); duSucsPon(g); return true; }
+/* Información enseña SOLO la dirección de la sucursal elegida (lo pidió el usuario): desde el paso pendiente se entra a la que le falta */
+function duSucFalta(){ const l = duSucFaltan(), on = duSucs().on; if(l.length && !l.some(x => x.id === on) && duSucVa(l[0].id)) toast('Estás en ' + l[0].n); openBusinessForm(); }
 function duSucFaltan(){ const l = duSucs().l; return l.filter(x => !x.d && (x.id !== '1' || l.length > 1)); }
 function duSucLista(){
   const m = duHoja('Agregar sucursal', '<div class="du-hj-l"><div class="du-hj-m"></div></div>', () => {}, true); if(!m) return; m.classList.add('du-sus');
@@ -755,7 +757,7 @@ function duPasosEstado(){
   const c = mdCfg(), b = (currentUser() || {}).business || {}, d = duDiseno(c.du), n = duSucFuera(() => DB.getProducts().filter(p => p.active && !p.demo).length), nom = (b.name || '').trim(), sin = duSucFaltan();
   return [
     { k:'productos', t:'Agrega productos', s:n ? (n === 1 ? '1 producto en tu menú' : n + ' productos en tu menú') : 'Llena tu menú con tus platillos', img:'primero.webp', ok:n > 0, ir:"duSucPrin(); goTo('products')" },
-    { k:'nombre', t:'Información de tu tienda', s:nom && sin.length ? 'Falta la dirección de ' + sin.map(x => x.n).join(', ') : nom || 'Nombre, logo y dirección', img:'letrero.webp', ok:!!nom && !sin.length, ir:'openBusinessForm()' },
+    { k:'nombre', t:'Información de tu tienda', s:nom && sin.length ? 'Falta la dirección de ' + sin.map(x => x.n).join(', ') : nom || 'Nombre, logo y dirección', img:'letrero.webp', ok:!!nom && !sin.length, ir:'duSucFalta()' },
     { k:'diseno', t:'Diseña tu tienda', s:d ? d.name : 'Elige cómo se verá tu menú', img:'disenar.webp', ok:!!d, ir:"goTo('inicio')" },
     { k:'dominio', t:'Agrega un dominio', s:c.id ? '#menu/' + c.id : 'Escoge el link de tu tienda', img:'dominio.webp', ok:!!c.id, ir:'duDominioAbre()' }
   ];
@@ -1944,8 +1946,8 @@ function duNegocioHTML(){
     <div class="du-ng-c">${caja('duNegNombre()', 'Nombre de la tienda', nom)}<p>Se muestra en tu tienda digital</p></div>
     <h3>Detalles de contacto de la tienda</h3>
     <div class="du-ng-c">${caja('duNegTel()', 'Teléfono de la tienda', tel)}<p>A este número te llegan los pedidos por WhatsApp</p></div>
-    <h3>${g.l.length > 1 ? 'Dirección de tus sucursales' : 'Dirección de la sucursal'}</h3>
-    <div class="du-ng-c">${g.l.map(x => caja(`duNegDir('${escapeHtml(x.id)}', event)`, x.d ? x.n : 'Dirección de ' + x.n, x.d || '', !!x.d)).join('')}<p>${g.l.length > 1 ? 'Tus clientes la ven al elegir sucursal' : 'Se muestra en tus tickets'}</p></div>
+    <h3>Dirección de la sucursal</h3>
+    <div class="du-ng-c">${g.l.filter(x => x.id === g.on).map(x => caja(`duNegDir('${escapeHtml(x.id)}', event)`, x.d ? x.n : 'Dirección de ' + x.n, x.d || '', !!x.d)).join('')}<p>${g.l.length > 1 ? 'Tus clientes la ven al elegir sucursal' : 'Se muestra en tus tickets'}</p></div>
   </section>`;
 }
 EXTRA_VIEWS.negocio = duNegocioHTML;
