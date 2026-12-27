@@ -811,10 +811,12 @@ function duSucQuita(f, listo){
    Sin configurar: 4 pasos con su dibujo 3D y su círculo. El círculo del paso que sigue se llena y su barrita corre hacia abajo,
    desaparece y vuelve a correr, hasta que se completa (entonces se queda morado). Todo con transform / opacity. */
 function duPasosEstado(){
-  const c = mdCfg(), b = (currentUser() || {}).business || {}, d = duDiseno(c.du), n = duSucFuera(() => DB.getProducts().filter(p => p.active && !p.demo).length), nom = (b.name || '').trim(), sin = duSucFaltan();
+  const c = mdCfg(), b = (currentUser() || {}).business || {}, d = duDiseno(c.du), n = duSucFuera(() => DB.getProducts().filter(p => p.active && !p.demo).length), nom = (b.name || '').trim(), g = duSucs(), suc = g.l.find(x => x.id === g.on) || {};
+  /* Información queda lista SOLO con todo: nombre, teléfono y la dirección de la sucursal elegida; mientras, dice qué falta (lo pidió el usuario) */
+  const sin = [!nom && 'el nombre', !mdWhatsapp() && 'el teléfono', !(suc.d || '').trim() && (g.l.length > 1 ? 'la dirección de ' + suc.n : 'la dirección')].filter(Boolean);
   return [
     { k:'productos', t:'Agrega productos', s:n ? (n === 1 ? '1 producto en tu menú' : n + ' productos en tu menú') : 'Llena tu menú con tus platillos', img:'primero.webp', ok:n > 0, ir:"duSucPrin(); goTo('products')" },
-    { k:'nombre', t:'Información de tu tienda', s:nom && sin.length ? 'Falta la dirección de ' + sin.map(x => x.n).join(', ') : nom || 'Nombre, logo y dirección', img:'letrero.webp', ok:!!nom && !sin.length, ir:'openBusinessForm()' },
+    { k:'nombre', t:'Información de tu tienda', s:sin.length === 3 ? 'Nombre, teléfono y dirección' : sin.length ? 'Falta ' + sin.join(' y ') : nom, img:'letrero.webp', ok:!sin.length, ir:'openBusinessForm()' },
     { k:'diseno', t:'Diseña tu tienda', s:d ? d.name : 'Elige cómo se verá tu menú', img:'disenar.webp', ok:!!d, ir:"goTo('inicio')" },
     { k:'dominio', t:'Agrega un dominio', s:c.id ? '#menu/' + c.id : 'Escoge el link de tu tienda', img:'dominio.webp', ok:!!c.id, ir:'duDominioAbre()' }
   ];
@@ -844,7 +846,7 @@ function duTiendaHTML(){
   return `${falta}${typeof mdiCloudStatusHTML === 'function' ? mdiCloudStatusHTML() : ''}<section class="du-prs du-pr-cero du-ti-cero"><img src="duet/comida/recibir.webp" alt="" width="560" height="560"><h2>Recibe tu primer pedido</h2><p>Comparte el link de tu tienda y aquí te llegarán los pedidos de tus clientes</p>
     <button type="button" class="btn primary block" onclick="mdShareLink()">Compartir mi tienda</button></section>`;
 }
-/* El + de arriba abre DIRECTO Crear pedido (lo pidió el usuario). Venta rápida (un monto) se queda programada pero sin acceso */
+/* El + de arriba abre DIRECTO Crear pedido y sale SOLO con la tienda activa: preparándola no hay ningún botón arriba (lo pidió el usuario). Venta rápida (un monto) se queda programada pero sin acceso */
 function duSoloRapida(){ return cart.length > 0 && cart.every(l => l.rapida); }      /* una venta rápida que no se cobró */
 function duVentaAbre(){
   openModal(`<div class="sheet-header"><h2>Venta rápida</h2><button class="sheet-close" onclick="closeModal()" aria-label="Cerrar">${icon('close')}</button></div>
@@ -866,13 +868,12 @@ const duDomLimpia = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036
 /* Se escribe en su hoja (duHojaDato). Con la tienda activa, cambiarlo deja sin funcionar el link anterior: se avisa ahí mismo */
 function duDominioAbre(){
   if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return;
-  const c = mdCfg(), b = bizData(), base = escapeHtml(mdLink({ id:'' }).replace(/^https?:\/\//, '')), sin = v => v.replace(/-+$/, '');
+  const c = mdCfg(), base = escapeHtml(mdLink({ id:'' }).replace(/^https?:\/\//, '')), sin = v => v.replace(/-+$/, '');
   const ve = v => `<span class="du-dom">${base}<b>${escapeHtml(sin(v) || 'nombre-de-tu-tienda')}</b></span>`;
-  const m = duHojaDato({ titulo:'Dominio de tu tienda', label:'Nombre de tu link', valor:c.id || sin(duDomLimpia(b.name)), atr:'id="tiDom" maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"',
-    nota:ve(c.id || duDomLimpia(b.name)) + (c.active && c.id ? '<br>Si lo cambias, el link que ya compartiste deja de funcionar.' : ''),
+  const m = duHojaDato({ titulo:'Dominio de tu tienda', label:'Nombre de tu link', valor:c.id || '', sinFoco:true, atr:'id="tiDom" maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"',
+    nota:ve(c.id || '') + (c.active && c.id ? '<br>Si lo cambias, el link que ya compartiste deja de funcionar.' : ''),
     limpia:(i, m) => { const v = duDomLimpia(i.value); if(i.value !== v) i.value = v; m.querySelector('.du-dom').outerHTML = ve(v); },
     guarda:(i, m) => { duDominioGuarda(sin(i.value), m); return false; } });
-  if(m){ m.estado0 = c.id || ''; m.toco(); }
 }
 async function duDominioGuarda(v, m){
   const ok = m.querySelector('header .ok'); if(ok.disabled) return; if(v.length < 4) return toast('Escribe al menos 4 letras');
@@ -1356,7 +1357,7 @@ document.addEventListener('click', e => {
 function duBarra(){
   const c = document.querySelector('.topbar .topbar-right'); if(!c) return;
   let d = document.getElementById('duAcc'); if(!d){ d = document.createElement('div'); d.id = 'duAcc'; c.appendChild(d); }
-  const x = currentView === 'menu' ? `${mdCfg().active ? `<button type="button" class="du-red du-izq" onclick="mdShareLink()" aria-label="Compartir tu Tienda digital">${icon('share')}</button><button type="button" class="du-red" onclick="mdSetCfgVisible(true)" aria-label="Configuración de la Tienda digital">${icon('gear')}</button>` : ''}<button type="button" class="du-red" onclick="duPedidoNuevo()" aria-label="Crear pedido">${DU_PIC.mas}</button>` : currentView === 'stripefin' && document.getElementById('stfPage') ? `<button type="button" class="du-red" onclick="stFin.giro = true; stFinCargar()" aria-label="Actualizar">${icon('refresh')}</button>`
+  const x = currentView === 'menu' ? `${mdCfg().active ? `<button type="button" class="du-red du-izq" onclick="mdShareLink()" aria-label="Compartir tu Tienda digital">${icon('share')}</button><button type="button" class="du-red" onclick="mdSetCfgVisible(true)" aria-label="Configuración de la Tienda digital">${icon('gear')}</button><button type="button" class="du-red" onclick="duPedidoNuevo()" aria-label="Crear pedido">${DU_PIC.mas}</button>` : ''}` : currentView === 'stripefin' && document.getElementById('stfPage') ? `<button type="button" class="du-red" onclick="stFin.giro = true; stFinCargar()" aria-label="Actualizar">${icon('refresh')}</button>`
     : currentView === 'products' && can('gestionarProductos') && DB.getProducts().length ? `<div class="du-pr-ac"><button type="button" onclick="openProductForm()" aria-label="Agregar producto">${DU_PIC.mas}</button><button type="button" onclick="duProdMas(event)" aria-label="Más opciones">${DU_IC.puntos}</button></div>`
     : currentView === 'pedido' ? `<div class="du-pr-ac"><button type="button" onclick="duImprimir(du.venta)" aria-label="Imprimir ticket">${DU_IMP}</button><button type="button" onclick="sendTicketWhatsApp(du.venta)" aria-label="Compartir ticket">${icon('share')}</button></div>`
     : currentView === 'customers' ? `<button type="button" class="du-red" onclick="openCustomerForm()" aria-label="Agregar cliente">${DU_PIC.mas}</button>`
@@ -2051,6 +2052,7 @@ function duHojaDato(o){
   i.onkeydown = e => { if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); const k = m.querySelector('header .ok'); if(!k.hidden) k.click(); } };
   m.enfoca = () => { const yo = document.activeElement === i; i.focus({ preventScroll:true }); if(!yo) try{ i.setSelectionRange(i.value.length, i.value.length); }catch(e){} };
   m.addEventListener('touchend', e => { if(document.activeElement === i || e.target.closest('button, .du-cp') || !e.target.closest('.du-hj-l')) return; e.preventDefault(); m.enfoca(); });
+  if(o.sinFoco) return m;      /* entra sin teclado: sale al tocar la casilla */
   if(!document.documentElement.classList.contains('du-hondo') || duCalma()) m.enfoca(); else duPuente(i, m, window.pageYOffset + 110, m.enfoca);
   return m;
 }
