@@ -1396,7 +1396,7 @@
         '<div class="du-ia-b"><button type="button" class="du-ia-m" id="duIaAgrega" onclick="vpIaGuardar()"' + (c.sel ? '' : ' disabled') + '>' + textoAgrega(c) + '</button></div>';
     }
     var fin = agotado(), t = function(n, x){ return '<li><i>' + n + '</i><span>' + x + '</span></li>'; };
-    return '<div class="du-ia-c"><i id="vpIaInicio" hidden></i><img class="du-ia-3d" src="duet/comida/leer.webp" alt="" width="336" height="440" decoding="sync"><h2>Pasa tu menú con una foto</h2><p>Tómale foto a tu menú o lista de precios y la IA escribe los platillos por ti</p>' +
+    return '<div class="du-ia-c"><i id="vpIaInicio" hidden></i><img class="du-ia-3d" src="duet/comida/foto.webp?v=2" alt="" width="560" height="531" decoding="sync"><h2>Pasa tu menú con una foto</h2><p>Tómale foto a tu menú o lista de precios y la IA escribe los platillos por ti</p>' +
       '<ol>' + t(1, 'Con buena luz, de frente y sin sombras') + t(2, 'Una hoja a la vez. Si es largo, por partes') + t(3, 'Tú lo revisas todo antes de agregarlo') + '</ol>' +
       (fin ? '<button type="button" class="du-ia-m" onclick="vpIaPremium()">Contratar Premium</button><small>Ya usaste tus ' + GRATIS_AL_MES + ' pruebas gratis. Con Premium escaneas sin límite.</small>'
            : botonesCel() + '<small id="vpIaRestantes">' + esc(notaConsumo()) + '</small>') + '</div>';

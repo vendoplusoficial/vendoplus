@@ -2,7 +2,7 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from base import *
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont
 OUT = os.environ.get('OUT', 'out/'); PX = int(os.environ.get('PX', 720)); MU = int(os.environ.get('MU', 96)); TMP = os.path.abspath(OUT)
 FT = '/usr/share/fonts/truetype/liberation/'
 fu = lambda n, t: ImageFont.truetype(FT + n + '.ttf', t)
@@ -84,8 +84,8 @@ def costura(w, h, r, z, m, paso=.075):
         o.location = (p.x, p.y, z); o.rotation_euler = (0, 0, math.atan2(d.y, d.x))
 
 def foto(salida, elev, alto, centro=(0, 0, 0), expo=0, hdri=.9, giro=0, sol=420, lente=100, claro=.12, cual='studio'):
-    """luz de estudio (HDRI de Blender), sombra suave en el piso y fondo transparente"""
-    sc = bpy.context.scene; bpy.ops.mesh.primitive_plane_add(size=60); pi_ = bpy.context.object; pi_.is_shadow_catcher = True
+    """luz de estudio (HDRI de Blender) y fondo transparente. SIN sombra en el piso: en Android se veia como una mancha gris"""
+    sc = bpy.context.scene
     a = math.radians(elev); cam = bpy.data.cameras.new('c'); cam.lens = lente; o = bpy.data.objects.new('c', cam); sc.collection.objects.link(o); sc.camera = o
     d = alto * lente / 36; o.location = Vector(centro) + Vector((0, -d * cos(a), d * sin(a))); o.rotation_euler = (pi / 2 - a, 0, 0); cam.clip_end = 200
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; nt = w.node_tree; bg = nt.nodes.get('Background') or nt.nodes.new('ShaderNodeBackground')
@@ -100,15 +100,7 @@ def foto(salida, elev, alto, centro=(0, 0, 0), expo=0, hdri=.9, giro=0, sol=420,
     r.film_transparent = True; r.resolution_x = r.resolution_y = PX; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'
     try: sc.view_settings.view_transform = os.environ.get('VT', 'Khronos PBR Neutral')
     except Exception as e: print('look', e)
-    sc.view_settings.exposure = expo; r.filepath = os.path.abspath(salida); bpy.ops.render.render(write_still=True); sombra(salida)
-
-def sombra(p):
-    """la sombra se queda pegada al objeto y se acaba suave (sin manchas ni cortes en la orilla)"""
-    import numpy as np
-    i = np.asarray(Image.open(p).convert('RGBA')).astype(float); a = i[..., 3] / 255; solido = Image.fromarray(((a > .97) * 255).astype('uint8'))
-    k = PX / 720; cerca = np.asarray(solido.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(34 * k))).astype(float) / 255
-    n = np.where(a > .93, a, np.clip((a - .10) / .9, 0, 1) * np.clip(cerca * 2.6, 0, 1)); borde = np.asarray(solido.filter(ImageFilter.MaxFilter(5))) > 0; n = np.where(borde, np.maximum(n, a), n)
-    i[..., 3] = n * 255; Image.fromarray(i.astype('uint8')).save(p)
+    sc.view_settings.exposure = expo; r.filepath = os.path.abspath(salida); bpy.ops.render.render(write_still=True)
 
 # ---------- dibujos de papel
 def centra(d, y, s, f, c, w): d.text(((w - d.textlength(s, font=f)) / 2, y), s, font=f, fill=c)
