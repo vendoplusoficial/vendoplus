@@ -671,10 +671,10 @@ function duSucursales(){
   const menu = g => `
     <button type="button" role="menuitem" data-k="editar">${icon('edit')}<b>Editar sucursal</b></button>
     <button type="button" role="menuitem" data-k="nueva">${DU_PIC.mas}<b>Agregar sucursal</b></button>
-    <div class="du-suc-l">${g.l.slice().reverse().map(x => `<button type="button" role="menuitemradio" aria-checked="${x.id === g.on}" data-id="${escapeHtml(x.id)}"><i style="background:${duSucCol(x)}">${escapeHtml(duSiglas(x.n))}</i><span><b>${escapeHtml(x.n)}</b><small>${escapeHtml(x.d || 'Falta la dirección')}</small></span></button>`).join('')}</div>`;
+    <div class="du-suc-l">${g.l.slice().reverse().map(x => `<button type="button" role="menuitemradio" aria-checked="${x.id === g.on}" data-id="${escapeHtml(x.id)}"><i>${escapeHtml(duSiglas(x.n))}</i><span><b>${escapeHtml(x.n)}</b>${duSucDir(x)}</span>${x.id === g.on ? duSucEti : ''}</button>`).join('')}</div>`;
   /* Editar (captura de Shopify): en el MISMO cuadro. Puntitos para arrastrar, nombre, el círculo con − y Listo */
   const PUNTOS = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.700"/><circle cx="15" cy="6" r="1.700"/><circle cx="9" cy="12" r="1.700"/><circle cx="15" cy="12" r="1.700"/><circle cx="9" cy="18" r="1.700"/><circle cx="15" cy="18" r="1.700"/></svg>', MENOS = duTr('<circle cx="12" cy="12" r="9.500"/><path d="M7.800 12h8.400"/>');
-  const cambio = g => `<div class="du-suc-l">${g.l.slice().reverse().map(x => `<div class="du-ct${x.id === g.on ? ' on' : ''}" data-id="${escapeHtml(x.id)}">${g.l.length > 1 ? `<button type="button" class="du-ct-g" aria-label="Arrastrar ${escapeHtml(x.n)} para cambiar el orden">${PUNTOS}</button>` : ''}<button type="button" class="du-suc-n"><i style="background:${duSucCol(x)}">${escapeHtml(duSiglas(x.n))}</i><span><b>${escapeHtml(x.n)}</b><small>${escapeHtml(x.d || 'Falta la dirección')}</small></span></button>${x.id === '1' ? '' : `<button type="button" class="du-sus-x" aria-label="Eliminar ${escapeHtml(x.n)}">${MENOS}</button>`}</div>`).join('')}</div><button type="button" class="du-suc-ok" data-listo="1">Listo</button>`;
+  const cambio = g => `<div class="du-suc-l">${g.l.slice().reverse().map(x => `<div class="du-ct${x.id === g.on ? ' on' : ''}" data-id="${escapeHtml(x.id)}">${g.l.length > 1 ? `<button type="button" class="du-ct-g" aria-label="Arrastrar ${escapeHtml(x.n)} para cambiar el orden">${PUNTOS}</button>` : ''}<button type="button" class="du-suc-n"><i>${escapeHtml(duSiglas(x.n))}</i><span><b>${escapeHtml(x.n)}</b>${duSucDir(x)}</span></button>${x.id === '1' ? '' : `<button type="button" class="du-sus-x" aria-label="Eliminar ${escapeHtml(x.n)}">${MENOS}</button>`}</div>`).join('')}</div><button type="button" class="du-suc-ok" data-listo="1">Listo</button>`;
   m.innerHTML = `<div role="menu" aria-label="Sucursales" style="bottom:${Math.round(innerHeight - pin.top + 12)}px">${menu(g)}</div>`;
   /* iPhone: lo oscuro es parte de la página (no fijo), así también se ve detrás de la dirección */
   if(document.documentElement.classList.contains('du-hondo')) m.style.height = Math.max(document.documentElement.scrollHeight, window.pageYOffset + innerHeight + 240) + 'px';
@@ -704,25 +704,25 @@ function duSucursales(){
     const b = e.target.closest('button'); if(!b) return void (c.contains(e.target) || cierra());
     if(b.dataset.k === 'nueva') return cierra(() => duSucLista()); if(b.dataset.k === 'editar') return edita(true); if(b.matches('.du-ct-g')) return;
     if(b.dataset.listo) return edita(false); if(b.matches('.du-sus-x')) return duSucQuita(b.parentNode, () => edita(true, true)); if(b.closest('.du-ct')) return duSucNombre(b.closest('.du-ct').dataset.id, () => edita(true, true));
-    const n = duSucs(), otra = n.on !== b.dataset.id; n.on = b.dataset.id;
-    if(otra){ if(n.on !== '1' && !duSucHay(n.on)) duSucCopia(n.on); duSucsPon(n); }
+    const otra = duSucVa(b.dataset.id), n = duSucs();
     cierra(() => { if(otra) toast('Estás en ' + n.l.find(x => x.id === n.on).n); });
   });
 }
 /* Agregar sucursal (captura de Shopify "Agregar tienda", 27 dic): hoja con Listo, la lista y un +. El + la crea EN EL MOMENTO, sin pedir nada: la dirección se pone en
-   Información de tu tienda y, mientras falte, Tienda digital la enseña como paso pendiente y los clientes no la ven (lo pidió el usuario). Tocar una cambia su nombre */
-const duSucCol = x => ['#5433EB', '#C2571B', '#0B7A5B', '#B03A5B', '#1F5FA8'][x.id === '1' ? 0 : 1 + [...x.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 4];
+   Información de tu tienda y, mientras falte, Tienda digital la enseña como paso pendiente y los clientes no la ven (lo pidió el usuario). Tocar una la elige (etiqueta Elegida); el nombre se cambia en Editar */
 const duSiglas = n => { const p = String(n).trim().split(/\s+/); return (p[0][0] + (p.length > 1 ? p[p.length - 1][0] : (p[0][1] || ''))).toUpperCase(); };
+const duSucEti = '<em class="du-sus-e">Elegida</em>', duSucDir = s => s.d ? `<small>${escapeHtml(s.d)}</small>` : '';
+/* Cambia de sucursal; dice si de verdad cambió */
+function duSucVa(id){ const g = duSucs(); if(g.on === id || !g.l.some(x => x.id === id)) return false; g.on = id; if(id !== '1' && !duSucHay(id)) duSucCopia(id); duSucsPon(g); return true; }
 function duSucFaltan(){ const l = duSucs().l; return l.filter(x => !x.d && (x.id !== '1' || l.length > 1)); }
 function duSucLista(){
   const m = duHoja('Agregar sucursal', '<div class="du-hj-l"><div class="du-hj-m"></div></div>', () => {}, true); if(!m) return; m.classList.add('du-sus');
   const x = m.querySelector('header .x'), l = m.querySelector('.du-hj-m'), b = document.createElement('button'); x.textContent = 'Listo'; x.removeAttribute('aria-label');
   const pinta = nueva => {
-    l.innerHTML = duSucs().l.map(s => `<div class="du-ct" data-id="${escapeHtml(s.id)}"><button type="button" class="du-hj-o"><i class="du-sus-s" style="background:${duSucCol(s)}">${escapeHtml(duSiglas(s.n))}</i><span><b>${escapeHtml(s.n)}</b><small${s.d ? '' : ' class="falta"'}>${escapeHtml(s.d || 'Falta la dirección')}</small></span></button></div>`).join('') +
-      `<p class="du-cn">Toca + para agregar otra. Empieza con el mismo menú de tu principal y después lo cambias sin afectar a las demás.${duSucFaltan().length ? ' Para que reciba pedidos, pon su dirección en Información de tu tienda.' : ''}</p>`;
+    const g = duSucs(); l.innerHTML = g.l.map(s => `<div class="du-ct" data-id="${escapeHtml(s.id)}"><button type="button" class="du-hj-o"><i class="du-sus-s">${escapeHtml(duSiglas(s.n))}</i><span><b>${escapeHtml(s.n)}</b>${duSucDir(s)}</span>${s.id === g.on ? duSucEti : ''}</button></div>`).join('');
     const f = nueva && [...l.children].find(e => e.dataset.id === nueva); if(!f) return; f.scrollIntoView({ block:'nearest' }); if(!duCalma()) f.animate([{ opacity:0, transform:'translateY(14px)' }, { opacity:1, transform:'none' }], { duration:300, easing:'cubic-bezier(.32,.72,0,1)' });
   };
-  l.addEventListener('click', e => { const f = e.target.closest('.du-ct'); if(f) duSucNombre(f.dataset.id, () => pinta()); });
+  l.addEventListener('click', e => { const f = e.target.closest('.du-ct'); if(f && duSucVa(f.dataset.id)) pinta(); });
   b.type = 'button'; b.className = 'mas'; b.setAttribute('aria-label', 'Agregar sucursal'); b.innerHTML = DU_PIC.mas; m.querySelector('header').appendChild(b); let t = 0;
   b.onclick = () => {
     if(Date.now() - t < 700) return; t = Date.now(); const g = duSucs(), id = 's' + t.toString(36); let k = g.l.length + 1; while(g.l.some(y => y.n === 'Sucursal ' + k)) k++;
@@ -1586,7 +1586,7 @@ function duHoja(titulo, html, alta, encima){
   const esc = e => { if(e.key === 'Escape' && !document.querySelector('.du-al') && [...document.querySelectorAll('.du-hj')].pop() === m){ e.stopPropagation(); quita(); } }; document.addEventListener('keydown', esc, true);
   /* Se cierra tocando afuera o jalándola hacia abajo; lo de atrás no se mueve */
   /* La hoja va pegada al dedo, SIN transition: Safari la reinicia desde cero en cada movimiento y la hoja vibraba entre dos lugares (medido en el video del usuario) */
-  const arrastra = d => { dy = d; c.style.transform = `translate3d(0,${d.toFixed(1)}px,0)`; if(tapa) tapa.style.opacity = Math.max(0, 1 - d / 40).toFixed(2); };
+  const arrastra = d => { dy = d; if(alta) c.style.boxShadow = d > 0 ? '0 -1px 14px rgba(0,0,0,.055)' : ''; c.style.transform = `translate3d(0,${d.toFixed(1)}px,0)`; if(tapa) tapa.style.opacity = Math.max(0, 1 - d / 40).toFixed(2); };
   let y0 = null, dy = 0, yT = 0, tT = 0, fijo = null, vel = 0, uY = 0, uT = 0;
   m.addEventListener('touchstart', e => { yT = uY = e.touches[0].clientY; tT = uT = e.timeStamp; fijo = null; vel = 0; const l = e.target.closest('.du-hj-l'); y0 = l && (alta || l.scrollTop > 0) ? null : e.touches[0].clientY; dy = 0; }, { passive:true });
   m.addEventListener('touchmove', e => {
