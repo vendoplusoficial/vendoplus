@@ -1478,10 +1478,7 @@ function duHoja(titulo, html, alta, encima){
     if(Math.abs(d) > 1 && !calma) x.animate([{ transform:`translateY(${d}px)` }, { transform:'none' }], { duration:300, easing:'cubic-bezier(.32,.72,0,1)' });
   };
   const sinTecla = () => { setTimeout(() => { if(m.isConnected && !ya && !m.querySelector('.du-hj-v').contains(document.activeElement) && !document.activeElement.classList.contains('du-foco')){ cae = Date.now() + 650; mide(); suave(l => { l.classList.remove('sitio'); l.scrollTop = 0; }); } }, 0); [300, 700].forEach(t => setTimeout(() => { if(m.isConnected && !ya) mide(); }, t)); };      /* al quitar el teclado, regresa a donde empezó */
-  const mide = () => {
-    const b = m.querySelector('.du-hj-t'), a = b && b.getBoundingClientRect().top; sube(); if(!b || calma) return;
-    const d = a - b.getBoundingClientRect().top; if(Math.abs(d) > 40) b.animate([{ transform:`translateY(${d}px)` }, { transform:'none' }], { duration:300, easing:'cubic-bezier(.32,.72,0,1)' });
-  };
+  const mide = () => sube();
   const sube = () => {
     if(alta){
       const vis = Date.now() < cae ? lleno : vv ? vv.height : innerHeight, arr = hondo ? yIni : vv ? vv.offsetTop : 0, l = m.querySelector('.du-hj-l'), a = document.activeElement; lleno = Math.max(lleno, vis); const tecla = lleno - vis > 90, lista = m.querySelector('.du-hj-m');
@@ -1537,7 +1534,7 @@ function duHoja(titulo, html, alta, encima){
   m.addEventListener('touchstart', e => { yT = uY = e.touches[0].clientY; tT = uT = e.timeStamp; fijo = null; vel = 0; const l = e.target.closest('.du-hj-l'); y0 = l && (alta || l.scrollTop > 0) ? null : e.touches[0].clientY; dy = 0; }, { passive:true });
   m.addEventListener('touchmove', e => {
     /* De la rayita gris y el título se jala la hoja: se va con el dedo, el teclado se cierra al empezar, y al soltar se cierra o regresa */
-    if(alta && !e.target.closest('.du-hj-l, .du-hj-t')){
+    if(alta && !e.target.closest('.du-hj-l')){
       const t = e.touches[0].clientY, a = document.activeElement; if(e.cancelable) e.preventDefault(); if(e.timeStamp > uT){ vel = (t - uY) / (e.timeStamp - uT); uY = t; uT = e.timeStamp; }
       /* Con algo escrito sin guardar solo baja un poco, con resistencia, y no se cierra (lo pidió el usuario) */
       const d = Math.max(0, t - yT - 6); if(d && !sucia && m.contains(a) && a !== document.body) a.blur(); arrastra(sucia ? 76 * (1 - Math.exp(-d / 150)) : d); return;
@@ -1571,18 +1568,8 @@ function duPfEstado(){
   const m = duHoja('Estado del producto', duHojaOp('Activo', 'Tus clientes lo ven y lo pueden pedir en tu tienda digital', duPf.activo) + duHojaOp('Desactivado', 'No aparece en tu tienda digital, pero no se borra', !duPf.activo));
   if(m) m.querySelectorAll('.du-hj-o').forEach((b, i) => b.onclick = () => { duPf.activo = !i; duPfToco(); m.cierra(); });
 }
-/* ---------- Descripción con formato (captura de Shopify) ---------- */
 const duTr = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const DU_RT = {
-  b:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.500h6a3.700 3.700 0 0 1 0 7.400H7zM7 11.900h7a3.800 3.800 0 0 1 0 7.600H7z"/></svg>',
-  i:duTr('<path d="M10.500 4.500h7M6.500 19.500h7M14.200 4.500l-4.400 15"/>'), u:duTr('<path d="M7 3.500v7a5 5 0 0 0 10 0v-7M5 20.500h14"/>'), a:duTr('<path d="m6.500 16 5.500-13 5.500 13M8.400 11.700h7.200M4.500 20.500h15"/>'),
-  left:duTr('<path d="M4 5.500h16M4 12h9M4 18.500h13"/>'), center:duTr('<path d="M4 5.500h16M7.500 12h9M5.500 18.500h13"/>'), right:duTr('<path d="M4 5.500h16M11 12h9M7 18.500h13"/>'),
-  v:duTr('<path d="m6 9 6 6 6-6"/>'), mas:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="4.500" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19.500" cy="12" r="2"/></svg>',
-  ul:duTr('<path d="M9.500 6H20M9.500 12H20M9.500 18H20M4.500 6h.01M4.500 12h.01M4.500 18h.01"/>'), ol:duTr('<path d="M10 6h10M10 12h10M10 18h10M4 4.500l1.500-.7V9M4 14.500h2.500L4 18.500h2.700"/>'), no:duTr('<path d="M5 5h13M11.500 5 9 19M14 14l6 6M20 14l-6 6"/>'),
-  sube:duTr('<path d="m7 9 5-5 5 5M7 15l5 5 5-5"/>')
-};
-const DU_RT_COLOR = [['Negro', ''], ['Gris', '#6A6A6A'], ['Rojo', '#C70A34'], ['Naranja', '#C2560A'], ['Verde', '#1E7B34'], ['Azul', '#1F5FD0'], ['Morado', '#5433EB']];
-const DU_RT_PARR = [['Párrafo', 'p'], ['Título', 'h3'], ['Subtítulo', 'h4']];
+const DU_SUBE = duTr('<path d="m7 9 5-5 5 5M7 15l5 5 5-5"/>');
 /* Lista de vidrio que sale del botón tocado, siempre dentro de lo que deja ver el teclado, y sin quitar el cursor de donde va */
 function duLista(b, ops, elige, arriba){
   const r = b.getBoundingClientRect(), vv = window.visualViewport, y0 = (vv ? vv.offsetTop : 0) + 14, vis = (vv ? vv.height : innerHeight) - 28, n = Math.max(0, ops.findIndex(o => o.si)), alto = Math.min(ops.length * 46.4 + 14, vis * .82), m = document.createElement('div');
@@ -1592,40 +1579,28 @@ function duLista(b, ops, elige, arriba){
   m.querySelectorAll('button').forEach((x, i) => x.onclick = () => elige(ops[i], i));
   duMenuSale(m, r); m.querySelector('[role="menu"]').scrollTop = Math.max(0, (n + .5) * 46.4 - alto / 2);
 }
+/* ---------- Descripción: SOLO texto (el usuario quitó Párrafo, B, I, U, color y todo lo de formato) ---------- */
 function duPfDescribe(){
   const o = duPfE('pfDesc'), MAX = 500; let rango = null;
-  const m = duHoja('Descripción', `<div class="du-hj-l"><div class="du-rt vp-rico" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Descripción">${duPf.x.descHtml ? vpRico(duPf.x.descHtml) : o.value.trim() ? o.value.trim().split('\n').map(x => `<p>${escapeHtml(x) || '<br>'}</p>`).join('') : '<p><br></p>'}</div></div>
-    <div class="du-hj-t" role="toolbar" aria-label="Formato"><button type="button" class="tx" data-k="p"><span>Párrafo</span>${DU_RT.v}</button><u></u><button type="button" data-k="bold" aria-label="Negritas">${DU_RT.b}</button><button type="button" data-k="italic" aria-label="Cursiva">${DU_RT.i}</button><button type="button" data-k="underline" aria-label="Subrayado">${DU_RT.u}</button><button type="button" class="dos" data-k="color" aria-label="Color de la letra">${DU_RT.a}${DU_RT.v}</button><u></u><button type="button" class="dos" data-k="al" aria-label="Alineación"><b>${DU_RT.left}</b>${DU_RT.v}</button><u></u><button type="button" data-k="mas" aria-label="Más opciones">${DU_RT.mas}</button></div>`, () => {
-    const h = vpRico(t.innerHTML), x = vpRicoTexto(h); if(x.length > MAX){ toast('La descripción es muy larga', { subtitle:`Puede llevar hasta ${MAX} letras` }); return false; }
-    o.value = x; duPf.x.descHtml = x && /<(b|i|u|span|h3|h4|ul|ol)\b|text-align/.test(h) ? h : null; duPfToco();
+  const m = duHoja('Descripción', `<div class="du-hj-l"><div class="du-rt" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Descripción">${o.value.trim() ? o.value.trim().split('\n').map(x => `<p>${escapeHtml(x) || '<br>'}</p>`).join('') : '<p><br></p>'}</div></div>`, () => {
+    const x = vpRicoTexto(t.innerHTML); if(x.length > MAX){ toast('La descripción es muy larga', { subtitle:`Puede llevar hasta ${MAX} letras` }); return false; }
+    o.value = x; duPf.x.descHtml = null; duPfToco();
   }); if(!m) return;
-  const t = m.querySelector('.du-rt'), bar = m.querySelector('.du-hj-t'), B = k => bar.querySelector(`[data-k="${k}"]`), dentro = () => { const s = getSelection(); return s.rangeCount && t.contains(s.anchorNode); };
-  const q = k => { try{ return document.queryCommandState(k); }catch(_){ return false; } }, bloque = () => { let x = ''; try{ x = String(document.queryCommandValue('formatBlock')).toLowerCase(); }catch(_){} return x === 'h3' || x === 'h4' ? x : 'p'; }, al = () => q('justifyCenter') ? 'center' : q('justifyRight') ? 'right' : 'left';
-  const pinta = () => {
-    if(!m.isConnected) return document.removeEventListener('selectionchange', pinta);
-    if(!dentro()) return; rango = getSelection().getRangeAt(0).cloneRange();
-    ['bold', 'italic', 'underline'].forEach(k => B(k).setAttribute('aria-pressed', q(k)));
-    const b = bloque(), a = al(); B('p').firstElementChild.textContent = DU_RT_PARR.find(x => x[1] === b)[0]; if(B('al')._a !== a){ B('al')._a = a; B('al').firstElementChild.innerHTML = DU_RT[a]; }
-  };
-  const haz = (k, v) => { t.focus({ preventScroll:true }); if(!dentro() && rango){ const s = getSelection(); s.removeAllRanges(); s.addRange(rango); } document.execCommand('styleWithCSS', false, k === 'foreColor'); document.execCommand(k, false, v); m.toco(); pinta(); };
+  const t = m.querySelector('.du-rt');
+  const pinta = () => { if(!m.isConnected) return document.removeEventListener('selectionchange', pinta); const s = getSelection(); if(s.rangeCount && t.contains(s.anchorNode)) rango = s.getRangeAt(0).cloneRange(); };
   document.addEventListener('selectionchange', pinta); try{ document.execCommand('defaultParagraphSeparator', false, 'p'); }catch(_){}
-  bar.addEventListener('mousedown', e => e.preventDefault());      /* que no se cierre el teclado */
-  ['bold', 'italic', 'underline'].forEach(k => B(k).onclick = () => haz(k));
-  B('p').onclick = () => { const b = bloque(); duLista(B('p'), DU_RT_PARR.map(x => ({ n:x[0], si:x[1] === b, v:x[1] })), x => haz('formatBlock', `<${x.v}>`), true); };
-  B('color').onclick = () => { let c = ''; try{ c = vpRicoColor(document.queryCommandValue('foreColor')); }catch(_){} duLista(B('color'), DU_RT_COLOR.map(x => ({ n:x[0], si:x[1] === c, v:x[1], ic:`<em style="background:${x[1] || '#0B0B0C'}"></em>` })), x => haz('foreColor', x.v || '#0B0B0C'), true); };
-  B('al').onclick = () => { const a = al(); duLista(B('al'), [['Izquierda', 'left', 'justifyLeft'], ['Centro', 'center', 'justifyCenter'], ['Derecha', 'right', 'justifyRight']].map(x => ({ n:x[0], si:x[1] === a, ic:DU_RT[x[1]], v:x[2] })), x => haz(x.v), true); };
-  B('mas').onclick = () => duLista(B('mas'), [{ n:'Lista con puntos', ic:DU_RT.ul, si:q('insertUnorderedList'), v:'insertUnorderedList' }, { n:'Lista con números', ic:DU_RT.ol, si:q('insertOrderedList'), v:'insertOrderedList' }, { n:'Quitar formato', ic:DU_RT.no, v:'removeFormat' }], x => { haz(x.v); if(x.v === 'removeFormat') haz('formatBlock', '<p>'); }, true);
-  t.addEventListener('beforeinput', e => { if(/^insert(Text|LineBreak|Paragraph)$/.test(e.inputType) && t.textContent.length >= MAX && getSelection().isCollapsed) e.preventDefault(); });
+  /* Tampoco con el menú del iPhone ni con el teclado (negritas, cursiva…) */
+  t.addEventListener('beforeinput', e => { if(/^format/.test(e.inputType) || (/^insert(Text|LineBreak|Paragraph)$/.test(e.inputType) && t.textContent.length >= MAX && getSelection().isCollapsed)) e.preventDefault(); });
   t.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData.getData('text/plain') || '').slice(0, Math.max(0, MAX - t.textContent.length))); });
   t.addEventListener('drop', e => e.preventDefault());
   t.oninput = () => m.toco();
   /* Tocar lo blanco de abajo también pone el cursor */
   m.querySelector('.du-hj-l').addEventListener('click', e => { if(e.target === e.currentTarget) t.focus({ preventScroll:true }); });
   m.fija = true;
-  m.estado = () => { const h = vpRico(t.innerHTML).replace(/&nbsp;|\u00a0/g, ' ').replace(/<br>(?=<\/)/g, '').replace(/<p><\/p>/g, ''); return /<(b|i|u|span|h3|h4|ul|ol)\b|text-align/.test(h) ? h : vpRicoTexto(h); }; m.estado0 = m.estado();
+  m.estado = () => vpRicoTexto(t.innerHTML); m.estado0 = m.estado();
   /* La palomita de Safari sí lo quita y no deja reabrirlo solo: con tocar cualquier parte regresa, con el cursor donde iba */
   m.addEventListener('touchend', e => {
-    if(document.activeElement === t || e.target.closest('button, .du-rt') || !e.target.closest('.du-hj-l, .du-hj-t')) return;
+    if(document.activeElement === t || e.target.closest('button, .du-rt') || !e.target.closest('.du-hj-l')) return;
     e.preventDefault(); m.enfoca();
   });
   m.enfoca = () => { t.focus({ preventScroll:true }); if(rango){ const s = getSelection(); s.removeAllRanges(); s.addRange(rango); } };
@@ -1645,7 +1620,7 @@ function duPfPrecio(){
   const m = duHoja('Precio', `<div class="du-hj-l"><div class="du-hj-m">${tam ? tam.map((f, i) => caja(escapeHtml(f.querySelector('.pf-size-label').value || 'Tamaño'), 't' + i, f.querySelector('.pf-size-price').value)).join('')
       : caja('Precio', 'precio', duPfE('pfPrice').value) + caja('Precio de comparación', 'antes', x.compareAt, 'Tiene que ser mayor que el precio para que salga tachado') + (costo ? caja('Costo por artículo', 'costo', duPfE('pfCost').value, 'Los clientes no verán esto') : '')}
     <div class="du-cks">${marca('Cobrar impuesto sobre las ventas', 'iva', impuesto)}${tam ? '' : marca('Mostrar precio unitario', 'uni', !!x.uprice, '<em>--</em>')}</div>
-    ${tam ? '' : `<div class="du-cu"><label class="du-cp"><span>Medida total del producto</span><div><input type="number" inputmode="decimal" min="0" step="any" data-k="medida" placeholder="0" value="${x.uprice ? escapeHtml(String(x.uprice.qty)) : ''}"></div></label><button type="button" aria-label="Unidad de medida"><b>${u}</b>${DU_RT.sube}</button></div>`}</div></div>`, () => {
+    ${tam ? '' : `<div class="du-cu"><label class="du-cp"><span>Medida total del producto</span><div><input type="number" inputmode="decimal" min="0" step="any" data-k="medida" placeholder="0" value="${x.uprice ? escapeHtml(String(x.uprice.qty)) : ''}"></div></label><button type="button" aria-label="Unidad de medida"><b>${u}</b>${DU_SUBE}</button></div>`}</div></div>`, () => {
     const n = k => I(k).value === '' ? '' : Math.max(0, Number(I(k).value) || 0);
     if(tam) tam.forEach((f, i) => { f.querySelector('.pf-size-price').value = n('t' + i); });
     else {
@@ -1791,7 +1766,7 @@ function duPedLibre(){
 }
 function duPedDescuento(){
   const d = checkout.discount || {}; let u = d.type === 'pct' ? '%' : '$';
-  const m = duPedHoja('Descuento', duPedCaja('Descuento al pedido', 'v', d.value || '', DU_NUM, { lado:`<button type="button" aria-label="Tipo de descuento"><b>${u}</b>${DU_RT.sube}</button>` }), I => {
+  const m = duPedHoja('Descuento', duPedCaja('Descuento al pedido', 'v', d.value || '', DU_NUM, { lado:`<button type="button" aria-label="Tipo de descuento"><b>${u}</b>${DU_SUBE}</button>` }), I => {
     const v = round2(Number(I('v').value) || 0); if(u === '%' && v > 100){ toast('El descuento no puede pasar de 100%'); return false; }
     checkout.discount = v > 0 ? { type:u === '%' ? 'pct' : 'amt', value:v } : null; render();
   }, 'v'); if(!m) return; m.extra = u; m.estado0 = m.estado();
@@ -1827,7 +1802,7 @@ function duClienteNuevo(nombre, listo){
   const mio = countryOf((currentUser() || {}).country).code; let nota = '';
   const caja = (n, k, atr, v) => `<label class="du-cp du-cf"><span>${n}</span><div><input data-k="${k}" placeholder=" " ${atr} value="${escapeHtml(v || '')}"></div></label>`;
   const m = duPedHoja('Crear cliente', `<div class="du-cc">${caja('Nombre', 'nom', 'type="text" maxlength="40" autocomplete="off" autocapitalize="words"', nombre)}${caja('Apellido', 'ape', 'type="text" maxlength="40" autocomplete="off" autocapitalize="words"')}
-      <div class="du-cl"><div class="du-cp du-cl-p"><span></span>${DU_RT.sube}<select aria-label="País">${COUNTRIES.map(c => `<option value="${c.code}"${c.code === mio ? ' selected' : ''}>${escapeHtml(c.name)} (${c.dial})</option>`).join('')}</select></div>${caja('Teléfono', 'tel', 'type="tel" inputmode="numeric" autocomplete="off"')}</div>
+      <div class="du-cl"><div class="du-cp du-cl-p"><span></span>${DU_SUBE}<select aria-label="País">${COUNTRIES.map(c => `<option value="${c.code}"${c.code === mio ? ' selected' : ''}>${escapeHtml(c.name)} (${c.dial})</option>`).join('')}</select></div>${caja('Teléfono', 'tel', 'type="tel" inputmode="numeric" autocomplete="off"')}</div>
       ${caja('Dirección', 'dir', 'type="text" maxlength="120" autocomplete="off" autocapitalize="words"')}</div>
     <h3>Nota</h3><button type="button" class="du-cc du-cc-n">${DU_PF_IC.mas}<span>Agregar nota</span>${DU_PF_IC.fl}</button>`, I => {
     const n = [I('nom'), I('ape')].map(i => i.value.trim()).filter(Boolean).join(' '), l = DB.getCustomers(), c = countryOf(sel.value), t = I('tel').value.replace(/\D/g, '');
@@ -2108,7 +2083,7 @@ function duImprimir(id){
    no pongas `:active` con transform en botones nuevos. Lo que abre una pantalla espera a que se vea el toque y luego entra (DU_LUEGO) */
 {
   const CUAL = 'button, a[href], summary, [role="button"], label.du-ck, .acc-row, .sale-row, .prod-row, .mdi-card', NO = '.du-co-b, .cjx-hold, .du-ct-g, .vpk-k, .leaflet-container, [disabled], [aria-disabled="true"], #dmRoot *';
-  const QUIETO = '.topbar, #vpCelNav, .du-menu, .du-suc, .du-al, .du-slb, header, .du-mz-pie, .du-hj-t, .du-co-l';      /* aquí nunca se desliza: responde al instante */
+  const QUIETO = '.topbar, #vpCelNav, .du-menu, .du-suc, .du-al, .du-slb, header, .du-mz-pie, .du-co-l';      /* aquí nunca se desliza: responde al instante */
   const LUEGO = '.du-mz button:not(.du-mz-v), .du-pr-ac [aria-label="Agregar producto"], #duAcc [aria-label="Crear pedido"], button.du-pr-ir, .du-pr-cero button, .du-cta:not(.du-ng) button, .du-hi-f';
   let p = null, ultimo = null, t = 0;
   const hondo = el => { const r = el.getBoundingClientRect(), l = Math.max(r.width, r.height); return 1 - Math.max(.024, Math.min(.14, 9.500 / Math.max(l, 1))); };
