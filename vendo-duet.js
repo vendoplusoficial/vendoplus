@@ -709,9 +709,9 @@ function duSucursales(){
   });
 }
 /* Agregar sucursal (captura de Shopify "Agregar tienda", 27 dic): hoja con Listo, la lista y un +. El + la crea EN EL MOMENTO, sin pedir nada: la dirección se pone en
-   Información de tu tienda y, mientras falte, Tienda digital la enseña como paso pendiente y los clientes no la ven (lo pidió el usuario). Tocar una la elige (etiqueta Elegida); el nombre se cambia en Editar */
+   Información de tu tienda y, mientras falte, Tienda digital la enseña como paso pendiente y los clientes no la ven (lo pidió el usuario). Tocar una la elige (etiqueta Elegido); el nombre se cambia en Editar */
 const duSiglas = n => { const p = String(n).trim().split(/\s+/); return (p[0][0] + (p.length > 1 ? p[p.length - 1][0] : (p[0][1] || ''))).toUpperCase(); };
-const duSucEti = '<em class="du-sus-e">Elegida</em>', duSucDir = s => s.d ? `<small>${escapeHtml(s.d)}</small>` : '';
+const duSucEti = '<em class="du-sus-e">Elegido</em>', duSucDir = s => s.d ? `<small>${escapeHtml(s.d)}</small>` : '';
 /* Cambia de sucursal; dice si de verdad cambió */
 function duSucVa(id){ const g = duSucs(); if(g.on === id || !g.l.some(x => x.id === id)) return false; g.on = id; if(id !== '1' && !duSucHay(id)) duSucCopia(id); duSucsPon(g); return true; }
 function duSucFaltan(){ const l = duSucs().l; return l.filter(x => !x.d && (x.id !== '1' || l.length > 1)); }
