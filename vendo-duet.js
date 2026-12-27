@@ -238,10 +238,9 @@ function duVerHTML(){ const t = DU_TIPOS.find(x => x.id === du.sec) || DU_TIPOS[
 VP_TOPNAMES.seccion = 'Diseños'; EXTRA_VIEWS.seccion = duVerHTML;
 
 /* ---------- Las 3 rayitas: menú a pantalla completa como el de Shopify, en BLANCO (captura del usuario, 26 dic 2026) ----------
-   Sin Crecimiento, Contenido ni Mercados (los quitó). El renglón abre la sección y la flechita enseña lo de adentro. Abajo: Cuenta y X (Venta rápida la quitó). */
+   SOLO lo que no está en la barra de abajo ni en otro lado (lo pidió el usuario); la barra con Sucursales se queda a la vista, sin X ni flechitas que despliegan. */
 const duL = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const DU_MIC = {
-  inicio:duL('<path d="M4 10.200 10.600 4.300a2.100 2.100 0 0 1 2.800 0L20 10.200V17.500a2.800 2.800 0 0 1-2.800 2.800H6.800A2.800 2.800 0 0 1 4 17.500zM8.500 16.500h7"/>'),
   pedidos:duL('<path d="M7.300 4.500h9.400a2.300 2.300 0 0 1 2.200 1.700L21 13.300v3.400a2.800 2.800 0 0 1-2.800 2.800H5.800A2.800 2.800 0 0 1 3 16.700v-3.400l2.100-7.100a2.300 2.300 0 0 1 2.200-1.700zM3.200 13.200h4.300l1.400 2.500h6.200l1.400-2.500h4.300"/>'),
   productos:duL('<path d="M9.300 4.300 15 3.400a2 2 0 0 1 2.300 1.700l.8 5.300a2.600 2.600 0 0 1-.4 1.800l-4.600 7a2.300 2.300 0 0 1-3.200.6L5 16.600a2.300 2.300 0 0 1-.6-3.200l3.400-8a2 2 0 0 1 1.500-1.100zM20.300 12.500l.3 2a2.600 2.600 0 0 1-.4 1.800l-2.400 3.500"/><circle cx="13.700" cy="7.600" r=".6" fill="currentColor"/>'),
   clientes:duL('<circle cx="12" cy="7.300" r="3.500"/><path d="M12 13.800c4 0 7 1.700 7 4.200 0 1.700-1.200 2.500-2.800 2.500H7.800C6.200 20.500 5 19.700 5 18c0-2.500 3-4.200 7-4.200z"/>'),
@@ -253,44 +252,22 @@ const DU_MIC = {
   dominios:duL('<path d="M14.900 3.300H6.700a4.200 4.200 0 0 0-4.200 4.200v5M11.700 20.400H8.500a2.300 2.300 0 0 1-2.300-2.300V9.200a2.300 2.300 0 0 1 2.300-2.300h8.900a2.300 2.300 0 0 1 2.300 2.300v3M12.200 12.300l9.200 3.500-3.900 2-1.900 4z"/>'),
   negocio:duL('<path d="M4.300 9.200 5.700 4h12.600l1.400 5.200a2.500 2.500 0 0 1-5.100.4 2.600 2.600 0 0 1-5.200 0 2.500 2.500 0 0 1-5.100-.4zM5.500 12.500V20h13v-7.500M10 20v-4.200h4V20"/>')
 };
-const DU_BAJA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.500 6 6 6-6"/></svg>';
 function duPedidoNuevo(){ if(duSoloRapida()) cart = []; if(!cart.length){ customItems = {}; checkout = newCheckout(); } du.dePed = currentView; duEmpuja('du-entra', () => goTo('sale')); }
 function renderMas(){
-  const dueno = isOwner(), prod = can('gestionarProductos'), abre = du.mz || (du.mz = {});
-  const fila = (k, n, ir, sub) => {
-    sub = (sub || []).filter(Boolean); const si = !!abre[k], t = `${DU_MIC[k]}<b>${n}</b>`, f = `duMzAbre('${k}')`;
-    return `<li${si ? ' class="ab gira"' : ''} data-k="${k}"><div><button type="button" class="du-mz-ir" onclick="${ir || f}"${ir ? '' : ` aria-expanded="${si}"`}>${t}</button>${sub.length ? `<button type="button" class="du-mz-v" onclick="${f}" aria-expanded="${si}" aria-label="Ver lo de ${n}">${DU_BAJA}</button>` : ''}</div>
-      ${sub.length ? `<div class="du-mz-sub">${sub.map(([a, b]) => `<button type="button" onclick="${b}">${a}</button>`).join('')}</div>` : ''}</li>`;
-  };
+  const dueno = isOwner(), fila = (k, n, ir) => `<li data-k="${k}"><button type="button" class="du-mz-ir" onclick="${ir}">${DU_MIC[k]}<b>${n}</b></button></li>`;
+  /* Escanear y Crear pedido solo salen mientras no tengan otra entrada: con productos está en sus 3 puntitos y con la tienda activa está el + */
   return `<section class="du-mz"><ul>
-    ${fila('inicio', 'Inicio', "goTo('inicio')")}
-    ${fila('pedidos', 'Pedidos', "goTo('menu')", [['Crear pedido', 'duPedidoNuevo()'], ['Historial de pedidos', 'duHistorial()']])}
-    ${prod ? fila('productos', 'Productos', "goTo('products')", [['Agregar producto', 'openProductForm()'], ['Categorías', 'openCategoryManager()'], typeof vpIaAbrir === 'function' && ['Escanear con IA', 'vpIaAbrir()']]) : ''}
-    ${fila('clientes', 'Clientes', 'duClientes()', [['Agregar cliente', 'openCustomerForm()']])}
+    ${mdCfg().active ? '' : fila('pedidos', 'Crear pedido', 'duPedidoNuevo()')}
+    ${can('gestionarProductos') && typeof vpIaAbrir === 'function' && !DB.getProducts().length ? fila('productos', 'Escanear con IA', 'vpIaAbrir()') : ''}
+    ${fila('clientes', 'Clientes', 'duClientes()')}
     ${dueno ? fila('descuentos', 'Descuentos', "duSub('promos')") + fila('finanzas', 'Finanzas', "duEmpuja('du-entra', stAbrir)") : ''}
     ${fila('informes', 'Informes y estadísticas', "duSub('stats')")}
-    ${dueno ? fila('negocio', 'Negocio', '', [['Información de negocio', 'openBusinessForm()']]) + fila('usuarios', 'Usuarios', "duSub('usuarios')") + fila('facturacion', 'Facturación', "duSub('facturacion')") + fila('dominios', 'Dominios', "duSub('dominios')") : ''}</ul>
-    <div class="du-mz-pie"><button type="button" onclick="goTo(du.masDe || 'inicio')" aria-label="Cerrar">${icon('close')}</button></div></section>`;
+    ${dueno ? fila('negocio', 'Información de negocio', 'openBusinessForm()') + fila('usuarios', 'Usuarios', "duSub('usuarios')") + fila('facturacion', 'Facturación', "duSub('facturacion')") + fila('dominios', 'Dominios', "duSub('dominios')") : ''}</ul></section>`;
 }
-/* Desplegar: lo de adentro aparece y los renglones de abajo se recorren (solo transform y opacity, para que vaya fluido) */
-function duMzAbre(k){
-  const l = document.querySelector(`.du-mz li[data-k="${k}"]`), si = du.mz[k] = !du.mz[k]; if(!l) return;
-  if(du.mzFin) du.mzFin();
-  l.querySelectorAll('[aria-expanded]').forEach(b => b.setAttribute('aria-expanded', si));
-  const sub = l.querySelector('.du-mz-sub'), abajo = []; for(let n = l.nextElementSibling; n; n = n.nextElementSibling) abajo.push(n);
-  l.classList.toggle('gira', si); if(si) l.classList.add('ab');
-  if(duCalma()) return void l.classList.toggle('ab', si);
-  const h = sub.getBoundingClientRect().height, op = { duration:si ? 300 : 230, easing:'cubic-bezier(.32,.72,0,1)', fill:'both' }, va = (a, b) => si ? [a, b] : [b, a];
-  const an = abajo.map(x => x.animate(va({ transform:`translateY(${-h}px)` }, { transform:'none' }), op)).concat(sub.animate(va({ opacity:0, transform:'translateY(-10px)' }, { opacity:1, transform:'none' }), op));
-  const fin = du.mzFin = () => { if(du.mzFin !== fin) return; du.mzFin = null; l.classList.toggle('ab', si); an.forEach(a => a.cancel()); };
-  an[an.length - 1].onfinish = fin; setTimeout(fin, 420);
-}
-/* Al entrar a las 3 rayitas: la lista sube y aparece, y la X sale desde abajo (lo pidió el usuario). En iPhone nada fijo puede tocar la orilla: ahí empieza chiquita en su lugar más bajo y crece mientras sube */
+/* Al entrar, la lista sube y aparece (la pidió con animación) */
 function duMzEntra(){
-  const l = document.querySelector('.du-mz ul'), pie = document.querySelector('.du-mz-pie button'); if(!l || duCalma()) return;
-  const op = { duration:380, easing:'cubic-bezier(.32,.72,0,1)', fill:'backwards' };
-  l.animate([{ opacity:0, transform:'translateY(36px)' }, { opacity:1, transform:'none' }], op);
-  pie.animate([{ opacity:0, transform:document.documentElement.classList.contains('du-hondo') ? 'translateY(24px) scale(.4)' : 'translateY(84px)' }, { opacity:1, transform:'none' }], op);      /* mismo tiempo y mismo desvanecido que la lista: todo junto */
+  const l = document.querySelector('.du-mz ul'); if(!l || duCalma()) return;
+  l.animate([{ opacity:0, transform:'translateY(36px)' }, { opacity:1, transform:'none' }], { duration:380, easing:'cubic-bezier(.32,.72,0,1)', fill:'backwards' });
 }
 EXTRA_VIEWS.mas = renderMas;
 if(matchMedia('(max-width:699px)').matches) VP_TOPNAMES.promos = 'Descuentos';
@@ -1382,9 +1359,7 @@ function duBarra(){
   const r0 = window.render; let vista = null, fondo = '', negro = '';
   window.render = render = function(){
     if(currentView === 'inicio' && vista === 'inicio' && du.mueve && document.querySelector('.du')){ du.debe = true; return; }
-    if(['inicio', 'menu', 'products'].includes(currentView)) du.masDe = currentView;      /* a dónde regresa la X de las 3 rayitas */
     if(vista !== currentView){ duMideOtra(); document.querySelectorAll('.du-hj').forEach(x => x.cierra && x.cierra()); }      /* si se cambia de sección (Atrás del celular), la hoja no se queda encima */
-    if(currentView === 'mas' && vista !== 'mas') du.mz = {};      /* siempre se entra con todo cerrado */
     const x = r0.apply(this, arguments); duSelPinta();
     const cl = document.body.classList, app = vpCasa() === 'inicio' && DU_VISTAS.includes(currentView) && !cl.contains('dm-mode') && !cl.contains('auth-open');
     const h = document.documentElement, si = app && currentView === 'inicio';
@@ -1972,7 +1947,7 @@ function duCliLista(){
 function duCliPinta(){ const l = document.getElementById('duCliL'); if(l) l.innerHTML = duCliLista(); }
 { const antes = EXTRA_VIEWS.customers; EXTRA_VIEWS.customers = function(){
   if(vpCasa() !== 'inicio') return antes.apply(this, arguments);
-  if(!DB.getCustomers().length) return `<section class="du-cli-0"><img src="duet/comida/clientes.webp?v=2" alt="" width="680" height="671" decoding="sync"><h2>Haz que siempre regresen</h2><p>Guarda sus datos y lo que les gusta, para atenderlos como de casa</p><button type="button" onclick="openCustomerForm()">${duTr('<path d="M12 5v14M5 12h14"/>')}Crear cliente</button></section>`;
+  if(!DB.getCustomers().length) return `<section class="du-cli-0"><img src="duet/comida/clientes.webp" alt="" width="454" height="437" decoding="sync"><h2>Haz que siempre regresen</h2><p>Guarda sus datos y lo que les gusta, para atenderlos como de casa</p><button type="button" onclick="openCustomerForm()">${duTr('<path d="M12 5v14M5 12h14"/>')}Crear cliente</button></section>`;
   return `<section class="du-prs du-hi du-cli"><div class="du-pr-fijo"><div class="du-pr-busca"><span>${DU_IC.lupa}</span><input type="search" placeholder="Buscar" aria-label="Buscar clientes" autocomplete="off" enterkeyhint="search" value="${escapeHtml(custSearch)}" oninput="custSearch = this.value; duCliPinta(); duProdSube()"><button type="button" class="du-hi-o" onclick="duCliOrden(event)" aria-label="Ordenar">${DU_FLE}</button></div></div>
     <div id="duCliL">${duCliLista()}</div><div class="du-hi-b" aria-hidden="true"></div></section>`;
 }; }
@@ -2327,8 +2302,8 @@ function duImprimir(id){
    no pongas `:active` con transform en botones nuevos. Lo que abre una pantalla espera a que se vea el toque y luego entra (DU_LUEGO) */
 {
   const CUAL = 'button, a[href], summary, [role="button"], label.du-ck, .acc-row, .sale-row, .prod-row, .mdi-card', NO = '.du-co-b, .cjx-hold, .du-ct-g, .vpk-k, .leaflet-container, [disabled], [aria-disabled="true"], #dmRoot *';
-  const QUIETO = '.topbar, #vpCelNav, .du-menu, .du-suc, .du-al, .du-slb, header, .du-mz-pie, .du-co-l';      /* aquí nunca se desliza: responde al instante */
-  const LUEGO = '.du-mz button:not(.du-mz-v), .du-pr-ac [aria-label="Agregar producto"], #duAcc [aria-label="Crear pedido"], button.du-pr-ir, .du-pr-cero button, .du-cta:not(.du-ng) button, .du-hi-f';
+  const QUIETO = '.topbar, #vpCelNav, .du-menu, .du-suc, .du-al, .du-slb, header, .du-co-l';      /* aquí nunca se desliza: responde al instante */
+  const LUEGO = '.du-mz button, .du-pr-ac [aria-label="Agregar producto"], #duAcc [aria-label="Crear pedido"], button.du-pr-ir, .du-pr-cero button, .du-cta:not(.du-ng) button, .du-hi-f';
   let p = null, ultimo = null, t = 0;
   const hondo = el => { const r = el.getBoundingClientRect(), l = Math.max(r.width, r.height); return 1 - Math.max(.024, Math.min(.14, 9.500 / Math.max(l, 1))); };
   /* iPhone: con el.animate Safari mueve una copia aparte y deja la original pintada debajo (letras DOBLES al dejar presionado, video del usuario).
