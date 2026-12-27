@@ -1054,7 +1054,6 @@ function duProdEstado(e, id){
   duMenu(e, ['activo', 'borrador', 'archivado'].map(k => ({ n:DU_EST[k], ic:punto(k), si:duEstado(p) === k, ir:pon(k) }))
     .concat(stockInfo(p).control ? [{ n:'Existencias', ic:icon('boxes'), ir:() => openStockForm(id) }] : [], [{ n:'Eliminar', ic:icon('trash'), rojo:true, ir:() => duBorraProd(id) }]));
 }
-/* ---------- Dejar presionado un producto o una categoría: sale "Eliminar" (lo pidió el usuario) ---------- */
 /* Lo que se elimina se va hacia un lado y se desvanece antes de quitarse */
 function duSeVa(els, fin){
   els = els.filter(Boolean); if(!els.length || duCalma()) return fin();
@@ -1063,22 +1062,67 @@ function duSeVa(els, fin){
   /* morphHTML reusa el renglón para el producto que sigue: si la animación se queda, ese sale invisible */
   setTimeout(() => { fin(); an.forEach(a => a.cancel()); els.forEach(x => { x.style.pointerEvents = ''; }); }, 200);
 }
-function duBorraProd(id){
+function duBorraProd(...ids){
   if(!requirePerm('gestionarProductos', 'No tienes permiso para administrar productos')) return;
-  const p = DB.getProducts().find(x => x.id === id); if(!p) return;
-  duAlerta('¿Eliminar este producto?', `“${escapeHtml(p.name)}” se quita de tu menú. Las ventas donde aparece se quedan en tu historial.`, 'Eliminar', () => duSeVa([document.querySelector(`.du-pr[data-pid="${CSS.escape(id)}"]`)], () => {
-    DB.saveProducts(DB.getProducts().filter(x => x.id !== id)); cart = cart.filter(c => c.productId !== id); cartLinkCheck(); dismissDemoHint(); toast('Producto eliminado'); render();
-  }));
-}
-function duBorraCat(id, listo){
-  if(!requirePerm('gestionarProductos', 'No tienes permiso para administrar productos')) return;
-  const c = DB.getCategories().find(x => x.id === id), n = DB.getProducts().filter(p => p.category === id).length; if(!c) return;
-  duAlerta('¿Eliminar esta categoría?', `“${escapeHtml(c.name)}” ${n ? `tiene ${n} producto${n === 1 ? '' : 's'}. No se ${n === 1 ? 'borra: pasa' : 'borran: pasan'} a “Sin categoría”.` : 'no tiene productos.'}`, 'Eliminar', () => {
-    DB.saveCategories(DB.getCategories().filter(x => x.id !== id));
-    if(n){ const l = DB.getProducts(); l.forEach(p => { if(p.category === id) p.category = UNCATEGORIZED.id; }); DB.saveProducts(l); }
-    if(saleCategoryFilter === id) saleCategoryFilter = 'todos'; toast('Categoría eliminada'); if(listo) listo(); else render();
+  const l = DB.getProducts().filter(x => ids.includes(x.id)), uno = l.length === 1; if(!l.length) return;
+  duAlerta(uno ? '¿Eliminar este producto?' : `¿Eliminar ${l.length} productos?`, `${uno ? `“${escapeHtml(l[0].name)}” se quita` : 'Se quitan'} de tu menú. Las ventas donde aparece${uno ? '' : 'n'} se quedan en tu historial.`, 'Eliminar', () => {
+    duSelFin();
+    duSeVa([...document.querySelectorAll('.du-pr[data-pid]')].filter(x => ids.includes(x.dataset.pid)), () => {
+      DB.saveProducts(DB.getProducts().filter(x => !ids.includes(x.id))); cart = cart.filter(c => !ids.includes(c.productId)); cartLinkCheck(); dismissDemoHint(); toast(uno ? 'Producto eliminado' : l.length + ' productos eliminados'); render();
+    });
   });
 }
+function duBorraCat(ids, listo){
+  if(!requirePerm('gestionarProductos', 'No tienes permiso para administrar productos')) return;
+  const l = DB.getCategories().filter(x => ids.includes(x.id)), uno = l.length === 1, n = DB.getProducts().filter(p => ids.includes(p.category)).length; if(!l.length) return;
+  duAlerta(uno ? '¿Eliminar esta categoría?' : `¿Eliminar ${l.length} categorías?`, `${uno ? `“${escapeHtml(l[0].name)}” ` : ''}${n ? `${uno ? 'tiene' : 'Tienen'} ${n} producto${n === 1 ? '' : 's'}. No se ${n === 1 ? 'borra: pasa' : 'borran: pasan'} a “Sin categoría”.` : uno ? 'no tiene productos.' : 'No tienen productos.'}`, 'Eliminar', () => {
+    duSelFin(); DB.saveCategories(DB.getCategories().filter(x => !ids.includes(x.id)));
+    if(n){ const q = DB.getProducts(); q.forEach(p => { if(ids.includes(p.category)) p.category = UNCATEGORIZED.id; }); DB.saveProducts(q); }
+    if(ids.includes(saleCategoryFilter)) saleCategoryFilter = 'todos'; toast(uno ? 'Categoría eliminada' : l.length + ' categorías eliminadas'); if(listo) listo(); else render();
+  });
+}
+/* ---------- Dejar presionado = SELECCIONAR (captura de Shopify, lo pidió el usuario) ----------
+   Palomita azul en lo elegido, tocar otros los suma o los quita, y barra negra arriba de la de secciones: cuántos van (tocarlo cancela), Eliminar y "…" (Seleccionar todos).
+   duSel = { cat: true si son categorías, ids, hoja: la hoja donde va (Categoría / Categorías) o null si es en Productos }. Las palomitas se ponen después de cada dibujo (duSelPinta) */
+let duSel = null;
+const duSelId = el => el.dataset.pid || el.dataset.cat || el.dataset.c || '';
+const duSelEls = () => duSel.hoja ? [...duSel.hoja.querySelectorAll('.du-hj-o[data-cat]')] : [...document.querySelectorAll(duSel.cat ? '.du-pr-pest button[data-c], .du-prs h3[data-c]' : '.du-pr[data-pid]')].filter(x => !['', '-'].includes(duSelId(x)));
+function duSelToca(id){ duSel.ids.has(id) ? duSel.ids.delete(id) : duSel.ids.add(id); duSelPinta(); }
+function duSelInicia(el){
+  const hoja = el.closest('.du-hj'), cat = !el.dataset.pid, id = duSelId(el);
+  if(duSel && duSel.cat === cat && duSel.hoja === hoja) return duSelToca(id);
+  duSelFin(true); duSel = { cat, hoja, ids:new Set([id]) }; if(document.activeElement && document.activeElement.id === 'productsSearch') document.activeElement.blur();
+  const b = document.createElement('div'); b.className = 'du-slb'; b.setAttribute('role', 'toolbar');
+  b.innerHTML = `<button type="button" aria-label="Cancelar la selección"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg><b aria-live="polite"></b></button><button type="button" class="rojo">Eliminar</button><button type="button" aria-label="Más opciones">${DU_IC.puntos}</button>`;
+  const [x, del, mas] = b.children; x.onclick = () => duSelFin();
+  del.onclick = () => { const ids = [...duSel.ids], h = duSel.hoja; if(!duSel.cat) return duBorraProd(...ids); const bs = h ? duSelEls().filter(e => ids.includes(duSelId(e))) : null; duBorraCat(ids, bs && (() => bs.forEach(e => e._borrada()))); };
+  mas.onclick = () => { const r = mas.getBoundingClientRect(); duMenu({ currentTarget:{ getBoundingClientRect:() => ({ top:r.top, bottom:r.top - 86, left:r.left, right:r.right, width:r.width, height:r.height }) } }, [{ n:'Seleccionar todos', ic:DU_PIC.si, ir:() => { if(duSel){ duSelEls().forEach(e => duSel.ids.add(duSelId(e))); duSelPinta(); } } }], hoja ? 'du-vid' : ''); };
+  (hoja ? hoja.querySelector('.du-hj-v') : document.body).appendChild(b); duSel.barra = b; duSelPinta(true);
+  if(!duCalma()) b.animate([{ opacity:0, transform:'translateY(26px)' }, { opacity:1, transform:'none' }], { duration:260, easing:'cubic-bezier(.32,.72,0,1)' });
+}
+function duSelPinta(entra){
+  if(!duSel) return;
+  if(duSel.hoja ? !duSel.hoja.isConnected || duSel.hoja.style.pointerEvents === 'none' : currentView !== 'products' || document.querySelector('#modal-layer .modal-sheet')) return duSelFin(true);
+  const hay = new Set((duSel.cat ? DB.getCategories() : DB.getProducts()).map(x => x.id)); duSel.ids.forEach(x => { if(!hay.has(x)) duSel.ids.delete(x); }); if(!duSel.ids.size) return duSelFin();
+  duSelEls().forEach(e => {
+    let i = e.querySelector(':scope > .du-sl'); const si = duSel.ids.has(duSelId(e)), nuevo = !i; if(nuevo){ i = document.createElement('i'); i.className = 'du-sl'; i.innerHTML = DU_PIC.si; e.prepend(i); }
+    if(entra === true && !duCalma()) i.animate([{ opacity:0, transform:'scale(.5)' }, { opacity:1, transform:'none' }], { duration:200, easing:'ease-out' }); else if(!nuevo && si && !i.classList.contains('si') && !duCalma()) i.animate([{ transform:'scale(.7)' }, { transform:'none' }], { duration:180, easing:'ease-out' });
+    i.classList.toggle('si', si); e.classList.toggle('du-si', si);
+  });
+  (duSel.hoja || document.documentElement).classList.add('du-elige'); duSel.barra.querySelector('b').textContent = duSel.ids.size;
+}
+function duSelFin(ya){
+  if(!duSel) return; const s = duSel, b = s.barra; duSelEls().forEach(e => { const i = e.querySelector(':scope > .du-sl'); if(i) i.remove(); e.classList.remove('du-si'); }); duSel = null;
+  (s.hoja || document.documentElement).classList.remove('du-elige'); b.style.pointerEvents = 'none'; const fin = () => b.remove(); if(ya || duCalma()) return fin();
+  b.animate([{ opacity:1, transform:'none' }, { opacity:0, transform:'translateY(26px)' }], { duration:170, easing:'ease-in', fill:'forwards' }).onfinish = fin; setTimeout(fin, 260);
+}
+/* Mientras se elige, tocar un renglón lo suma o lo quita en lugar de abrirlo */
+document.addEventListener('click', e => {
+  if(!duSel || !e.target.closest) return; const el = duSelEls().find(x => x.contains(e.target));
+  if(el){ e.preventDefault(); e.stopPropagation(); duSelToca(duSelId(el)); }
+  else if(e.target.closest(duSel.hoja ? '.du-ct-g, .du-hj-o.mas' : '#duAcc, #vpCelNav button')) duSelFin();
+  else if(duSel.cat && !duSel.hoja && e.target.closest('.du-pr')){ e.preventDefault(); e.stopPropagation(); }
+}, true);
 {
   const CUAL = '.du-pr[data-pid], .du-pr-pest button[data-c], .du-prs h3[data-c], .du-hj-o[data-cat]'; let t = 0, x0 = 0, y0 = 0, hecho = false, anim = null;
   const suelta = () => { clearTimeout(t); t = 0; if(anim){ const a = anim, el = a.effect.target; anim = null; const de = getComputedStyle(el).transform; a.cancel(); if(de !== 'none') el.animate([{ transform:de }, { transform:'none' }], { duration:180, easing:'cubic-bezier(.32,.72,0,1)' }); } };
@@ -1089,7 +1133,7 @@ function duBorraCat(id, listo){
     if(!duCalma()) anim = el.animate([{ transform:'none' }, { transform:'none', offset:.3 }, { transform:'scale(.965)' }], { duration:430, easing:'ease-out', fill:'forwards' });      /* se hunde mientras se deja presionado */
     t = setTimeout(() => {
       suelta(); if(!el.isConnected || document.querySelector('.du-al')) return; hecho = true; try{ navigator.vibrate && navigator.vibrate(12); }catch(_){}
-      duMenu({ currentTarget:el }, [{ n:el.dataset.pid ? 'Eliminar producto' : 'Eliminar categoría', ic:icon('trash'), rojo:true, ir:() => el.dataset.pid ? duBorraProd(el.dataset.pid) : duBorraCat(cat, el._borrada) }], el.dataset.cat ? 'du-vid' : '');
+      duSelInicia(el);
     }, 430);
   }, { passive:true });
   document.addEventListener('touchmove', e => { if(t && (Math.abs(e.touches[0].clientX - x0) > 8 || Math.abs(e.touches[0].clientY - y0) > 8)) suelta(); }, { passive:true });
@@ -1117,7 +1161,7 @@ function duBarra(){
     if(['inicio', 'menu', 'products'].includes(currentView)) du.masDe = currentView;      /* a dónde regresa la X de las 3 rayitas */
     if(vista !== currentView){ duMideOtra(); document.querySelectorAll('.du-hj').forEach(x => x.cierra && x.cierra()); }      /* si se cambia de sección (Atrás del celular), la hoja no se queda encima */
     if(currentView === 'mas' && vista !== 'mas') du.mz = {};      /* siempre se entra con todo cerrado */
-    const x = r0.apply(this, arguments);
+    const x = r0.apply(this, arguments); duSelPinta();
     const cl = document.body.classList, app = vpCasa() === 'inicio' && DU_VISTAS.includes(currentView) && !cl.contains('dm-mode') && !cl.contains('auth-open');
     const h = document.documentElement, si = app && currentView === 'inicio';
     try{
@@ -1319,7 +1363,7 @@ function duHoja(titulo, html, alta, encima){
   const hondo = document.documentElement.classList.contains('du-hondo'), alto = Math.max(document.documentElement.scrollHeight, window.pageYOffset + innerHeight + 240);
   if(hondo) m.style.height = alto + 'px';
   document.body.appendChild(m);
-  const c = m.firstElementChild;
+  const c = m.firstElementChild; if(!encima) duSelFin(true);
   /* Blanco detrás de la orilla de arriba: por el huequito y las esquinas se asomaba cortado lo del producto ("Multimedia") */
   let tapa = null; if(alta){ tapa = document.createElement('i'); tapa.className = 'du-hj-w'; if(hondo) tapa.style.top = yIni - 160 + 'px';      /* más arriba: Safari enseña lo de la página detrás de la hora */
     m.insertBefore(tapa, c); if(!calma) tapa.animate([{ opacity:0 }, { opacity:0, offset:.6 }, { opacity:1 }], { duration:340 }); }
@@ -1357,7 +1401,7 @@ function duHoja(titulo, html, alta, encima){
   if(vv){ vv.addEventListener('resize', alCambiar); vv.addEventListener('scroll', alMover); } if(alta && hondo) window.addEventListener('scroll', quieto, { passive:true });
   let ya = false;
   m.cierra = () => {
-    if(ya) return; ya = true; document.removeEventListener('keydown', esc, true); if(vv){ vv.removeEventListener('resize', alCambiar); vv.removeEventListener('scroll', alMover); } window.removeEventListener('scroll', quieto); clearTimeout(tq); m.style.pointerEvents = 'none'; if(m.contains(document.activeElement)) document.activeElement.blur();
+    if(ya) return; ya = true; if(duSel && duSel.hoja === m) duSelFin(true); document.removeEventListener('keydown', esc, true); if(vv){ vv.removeEventListener('resize', alCambiar); vv.removeEventListener('scroll', alMover); } window.removeEventListener('scroll', quieto); clearTimeout(tq); m.style.pointerEvents = 'none'; if(m.contains(document.activeElement)) document.activeElement.blur();
     if(tapa) tapa.remove(); else m.animate([{ backgroundColor:'rgba(0,0,0,.2)' }, { backgroundColor:'rgba(0,0,0,0)' }], { duration:200, fill:'forwards' });
     if(alta && hondo && window.pageYOffset !== yIni) window.scrollTo(0, yIni);
     const fin = () => m.remove(), dedo = dy > 0; c.animate([dedo ? { transform:`translateY(${dy}px)` } : bien, abajo], { duration:dedo ? 260 : 200, easing:dedo ? 'cubic-bezier(.32,.72,0,1)' : 'cubic-bezier(.4,0,1,1)', fill:'forwards' }).onfinish = fin; setTimeout(fin, 320);
