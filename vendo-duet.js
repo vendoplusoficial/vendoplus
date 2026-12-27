@@ -408,7 +408,7 @@ EXTRA_VIEWS.clave = () => {
   const listo = cpConfirm; window.cpConfirm = cpConfirm = async function(){ const era = pwChange, r = await listo.apply(this, arguments); if(currentView === 'clave' && pwChange !== era) duAtrasSub(); return r; }; }
 function duAtrasSub(){ duEmpuja('du-sale', () => goTo('account')); }
 /* Pantalla blanca con las bolitas moradas (#duCarga) al salir o eliminar la cuenta: mínimo segundo y medio (lo pidió el usuario) */
-const duEspera = on => document.documentElement.classList.toggle('du-espera', on), duRato = () => new Promise(ok => setTimeout(ok, 1500));
+const duEspera = on => { const c = document.getElementById('duCarga'); document.documentElement.classList.toggle('du-espera', on); if(on) duTapa(c); else c.removeAttribute('style'); }, duRato = () => new Promise(ok => setTimeout(ok, 1500));
 async function duSaleYa(){
   duEspera(true); await duRato();
   try{ await doLogout(); }
@@ -713,15 +713,35 @@ const duSiglas = n => { const p = String(n).trim().split(/\s+/); return (p[0][0]
 const duSucEti = '<em class="du-sus-e">Elegido</em>', duSucDir = s => s.d ? `<small>${escapeHtml(s.d)}</small>` : '';
 /* Cambia de sucursal; dice si de verdad cambió */
 function duSucVa(id){ const g = duSucs(); if(g.on === id || !g.l.some(x => x.id === id)) return false; g.on = id; if(id !== '1' && !duSucHay(id)) duSucCopia(id); duSucsPon(g); return true; }
-/* "Entrando a Sucursal 2" (lo pidió el usuario): pantalla blanca con las bolitas moradas, segundo y medio, cada vez que se cambia o se crea una */
+/* "Entrando a Sucursal 2" (lo pidió el usuario): pantalla blanca con las bolitas moradas, segundo y medio, cada vez que se cambia o se crea una.
+   Lleva sus propias bolitas (duBolas): las de #duCarga a veces no arrancaban en iPhone. Al terminar, la app entra (duArranca) */
+let duEntrando = false;
 async function duSucEntra(id, nueva){
-  const h = document.documentElement; if(h.classList.contains('du-espera')) return false; const x = duSucs().l.find(y => y.id === id); if(!x || duSucs().on === id) return false;
-  const t = document.createElement('div'), c = document.getElementById('duCarga'), calma = duCalma(); t.className = 'du-entrando'; t.setAttribute('role', 'status'); t.innerHTML = `<span>${nueva ? 'Creando y entrando a' : 'Entrando a'}</span><b>${escapeHtml(x.n)}</b>`;
-  const aparece = [{ opacity:0 }, { opacity:1 }]; duEspera(true); document.body.appendChild(t); c.animate(aparece, { duration:160 });
-  t.animate(calma ? aparece : [{ opacity:0, transform:'translateY(12px)' }, { opacity:1, transform:'none' }], { duration:320, easing:'cubic-bezier(.32,.72,0,1)' });
-  const rato = duRato(); setTimeout(() => { duSucVa(id); if(['negocio', 'menu'].includes(currentView)) render(); }, 180);      /* el cambio se hace ya tapado */
-  await rato; const va = [{ opacity:1 }, { opacity:0 }], op = { duration:220, easing:'ease-out', fill:'forwards' }; t.animate(va, op); const a = c.animate(va, op);
-  await new Promise(ok => setTimeout(ok, 220)); duEspera(false); t.remove(); a.cancel(); return true;
+  if(duEntrando) return false; const x = duSucs().l.find(y => y.id === id); if(!x || duSucs().on === id) return false;
+  duEntrando = true; const t = document.createElement('div'), calma = duCalma(), op = { duration:160, easing:'ease-out' }; t.className = 'du-entrando'; t.setAttribute('role', 'status');
+  t.innerHTML = `<div><i></i><span>${nueva ? 'Creando y entrando a' : 'Entrando a'}</span><b>${escapeHtml(x.n)}</b></div>`; duTapa(t); document.body.appendChild(t); duBolas(t.querySelector('i')); t.addEventListener('touchmove', e => e.preventDefault(), { passive:false });
+  if(!calma) t.animate([{ opacity:0 }, { opacity:1 }], op);
+  try{
+    const rato = duRato(); await new Promise(ok => setTimeout(ok, 180));      /* el cambio se hace ya tapado */
+    duSucVa(id); if(['negocio', 'menu'].includes(currentView)) render(); window.scrollTo(0, 0); duTapa(t); await rato;
+    if(!calma){ t.firstElementChild.animate([{ opacity:1, transform:'none' }, { opacity:0, transform:'scale(.94)' }], { duration:150, easing:'ease-out', fill:'forwards' }); await new Promise(ok => setTimeout(ok, 140)); }      /* primero se va el letrero */
+  }finally{
+    if(calma) t.remove(); else{ duArranca(); t.style.pointerEvents = 'none'; const fin = () => t.remove(); t.animate([{ opacity:1 }, { opacity:0 }], { duration:240, easing:'ease-out', fill:'forwards' }).onfinish = fin; setTimeout(fin, 320); }
+    duEntrando = false;
+  }
+  return true;
+}
+/* Tapa TODO: en iPhone lo fijo no llega detrás de la dirección (se veía la app abajo), así que es parte de la página, más alto que la pantalla. --y es la mitad de lo que se ve */
+function duTapa(t){
+  const y = window.pageYOffset, hondo = document.documentElement.classList.contains('du-hondo'); t.style.position = hondo ? 'absolute' : 'fixed'; t.style.top = (hondo ? y : 0) - 300 + 'px'; t.style.bottom = hondo ? 'auto' : '-300px';
+  t.style.height = hondo ? Math.max(document.documentElement.scrollHeight - y, innerHeight + 240) + 300 + 'px' : 'auto'; t.style.setProperty('--y', 300 + innerHeight / 2 + 'px');
+}
+/* La app entra: el encabezado baja, la barra sube y lo de en medio sube y aparece, todo junto. Un transform en algo que lleva cosas fijas adentro las movería de lugar: ahí se anima lo de adentro */
+function duArranca(){
+  const v = document.getElementById('view'), op = { duration:480, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards' }, va = (e, y) => e && e.animate([{ opacity:0, transform:`translateY(${y}px)` }, { opacity:1, transform:'none' }], op);
+  va(document.querySelector('.app > .topbar'), -18); va(document.getElementById('vpCelNav'), 34); if(!v) return;
+  const fijas = [...v.querySelectorAll('*')].filter(e => getComputedStyle(e).position === 'fixed');
+  const entra = (e, n) => { const r = e.getBoundingClientRect(); if(!r.width || r.top > innerHeight) return; if(n < 5 && fijas.some(f => f !== e && e.contains(f))) return [...e.children].forEach(h => entra(h, n + 1)); va(e, 30); }; [...v.children].forEach(e => entra(e, 0));
 }
 /* Información enseña SOLO la dirección de la sucursal elegida (lo pidió el usuario): desde el paso pendiente se entra a la que le falta */
 async function duSucFalta(){ const l = duSucFaltan(), on = duSucs().on; if(l.length && !l.some(x => x.id === on)) await duSucEntra(l[0].id); openBusinessForm(); }
@@ -734,7 +754,7 @@ function duSucLista(){
   l.addEventListener('click', e => { const f = e.target.closest('.du-ct'); if(f) f.dataset.id === duSucs().on ? m.cierra() : entra(f.dataset.id); });
   b.type = 'button'; b.className = 'mas'; b.setAttribute('aria-label', 'Agregar sucursal'); b.innerHTML = DU_PIC.mas; m.querySelector('header').appendChild(b); 
   b.onclick = () => {
-    if(document.documentElement.classList.contains('du-espera')) return; const g = duSucs(), id = 's' + Date.now().toString(36); let k = g.l.length + 1; while(g.l.some(y => y.n === 'Sucursal ' + k)) k++;
+    if(duEntrando) return; const g = duSucs(), id = 's' + Date.now().toString(36); let k = g.l.length + 1; while(g.l.some(y => y.n === 'Sucursal ' + k)) k++;
     if(!duSucCopia(id)) return toast('No se pudo copiar el menú', { subtitle:'Tu celular se quedó sin espacio' });
     g.l.push({ id, n:'Sucursal ' + k, d:'' }); duSucsPon(g); entra(id, true);      /* se crea y se entra a ella */
   };
