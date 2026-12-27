@@ -634,7 +634,7 @@ function duSucNom(o){
 function duSucFilas(base){
   const cfg = mdCfg(), l = duSucs().l.filter(x => x.id === '1' || duSucHay(x.id)); if(l.length < 2) return [{ id:cfg.id, data:base }];
   const fila = id => id === '1' ? cfg.id : cfg.id + '_' + id, dir = x => cfg.delivery.ghost === true ? '' : String(x.d || '').slice(0, 160);
-  base.sucs = l.map(x => ({ f:fila(x.id), n:String(x.n).slice(0, 40), d:dir(x) })); base.suc = { id:'1', n:base.sucs[0].n };
+  base.sucs = l.map(x => ({ f:fila(x.id), n:String(x.n).slice(0, 40), d:dir(x) })); base.suc = { id:'1', n:base.sucs.find(x => x.f === cfg.id).n };
   return [{ id:cfg.id, data:base }].concat(l.filter(x => x.id !== '1').map(x => {
     const m = duSucEn(x.id, duSucFoto); m.raiz = cfg.id; m.suc = { id:x.id, n:String(x.n).slice(0, 40) }; return { id:fila(x.id), data:m };
   }));
@@ -667,12 +667,11 @@ function dmSucCambia(){
 function duSucursales(){
   if(document.querySelector('.du-suc')) return;
   const g = duSucs(), pin = document.querySelector('#vpCelNav .vp-cn-suc').getBoundingClientRect(), m = document.createElement('div');
-  const siglas = n => { const p = n.trim().split(/\s+/); return (p[0][0] + (p.length > 1 ? p[p.length - 1][0] : (p[0][1] || ''))).toUpperCase(); };
   m.className = 'du-suc';
   m.innerHTML = `<div role="menu" aria-label="Sucursales" style="bottom:${Math.round(innerHeight - pin.top + 12)}px">
     <button type="button" role="menuitem" data-k="editar">${icon('edit')}<b>Editar sucursal</b></button>
     <button type="button" role="menuitem" data-k="nueva">${DU_PIC.mas}<b>Agregar sucursal</b></button>
-    <div class="du-suc-l">${g.l.slice().reverse().map(x => `<button type="button" role="menuitemradio" aria-checked="${x.id === g.on}" data-id="${escapeHtml(x.id)}"><i style="background:${['#5433EB', '#C2571B', '#0B7A5B', '#B03A5B', '#1F5FA8'][g.l.indexOf(x) % 5]}">${escapeHtml(siglas(x.n))}</i><span><b>${escapeHtml(x.n)}</b><small>${escapeHtml(x.d || 'Sin dirección')}</small></span></button>`).join('')}</div></div>`;
+    <div class="du-suc-l">${g.l.slice().reverse().map(x => `<button type="button" role="menuitemradio" aria-checked="${x.id === g.on}" data-id="${escapeHtml(x.id)}"><i style="background:${duSucCol(x)}">${escapeHtml(duSiglas(x.n))}</i><span><b>${escapeHtml(x.n)}</b><small>${escapeHtml(x.d || 'Sin dirección')}</small></span></button>`).join('')}</div></div>`;
   /* iPhone: lo oscuro es parte de la página (no fijo), así también se ve detrás de la dirección */
   if(document.documentElement.classList.contains('du-hondo')) m.style.height = Math.max(document.documentElement.scrollHeight, window.pageYOffset + innerHeight + 240) + 'px';
   document.body.appendChild(m);
@@ -692,41 +691,60 @@ function duSucursales(){
   m.addEventListener('touchmove', e => { if(!e.target.closest('.du-suc-l')) e.preventDefault(); }, { passive:false });
   m.addEventListener('click', e => {
     const b = e.target.closest('button'); if(!b) return void (c.contains(e.target) || cierra());
-    if(b.dataset.k) return cierra(() => duSucForm(b.dataset.k === 'editar' ? duSucs().on : ''));
+    if(b.dataset.k) return cierra(() => duSucLista(b.dataset.k === 'editar'));
     const n = duSucs(), otra = n.on !== b.dataset.id; n.on = b.dataset.id;
     if(otra){ if(n.on !== '1' && !duSucHay(n.on)) duSucCopia(n.on); duSucsPon(n); }
     cierra(() => { if(otra) toast('Estás en ' + n.l.find(x => x.id === n.on).n); });
   });
 }
-function duSucForm(id){
-  const g = duSucs(), x = g.l.find(y => y.id === id);
-  let k = g.l.length + 1; while(g.l.some(y => y.n === 'Sucursal ' + k)) k++;
-  openModal(`<div class="sheet-header"><h2>${x ? 'Editar sucursal' : 'Agregar sucursal'}</h2><button class="sheet-close" onclick="closeModal()" aria-label="Cerrar">${icon('close')}</button></div>
-    <div class="field"><label>Nombre</label><input id="sucNom" type="text" maxlength="40" autocomplete="off" placeholder="Nombre de la sucursal" value="${escapeHtml(x ? x.n : 'Sucursal ' + k)}"></div>
-    <div class="field"><label>Dirección</label><input id="sucDir" type="text" maxlength="160" autocomplete="off" placeholder="Dirección" value="${escapeHtml(x ? x.d || '' : '')}"></div>
-    <p class="du-nota">${x ? '' : `Empieza con el mismo menú de ${escapeHtml(g.l.find(y => y.id === '1').n)}. Después puedes cambiar sus productos sin afectar a las demás. `}${x && g.l.length < 2 ? '' : 'Tu tienda usa un solo link: tus clientes eligen ahí la sucursal.'}</p>
-    <button type="button" class="btn primary block" onclick="duSucGuarda('${x ? escapeHtml(x.id) : ''}')">${x ? 'Guardar' : 'Agregar sucursal'}</button>
-    ${x && x.id !== '1' ? `<button type="button" class="btn white block du-suc-del" onclick="duSucQuita('${escapeHtml(x.id)}')">Eliminar sucursal</button>` : ''}`, { dismissible:true, sheetClass:'vp-media du-suc-f' });
+/* Agregar / Editar sucursales (captura de Shopify "Agregar tienda", 27 dic): hoja con Listo y la lista de sucursales.
+   Agregar lleva el + arriba; Editar, un círculo rojo con − para eliminar y las rayitas para cambiar el orden (así las ven también los clientes). Tocar una abre su nombre y dirección */
+const duSucCol = x => ['#5433EB', '#C2571B', '#0B7A5B', '#B03A5B', '#1F5FA8'][x.id === '1' ? 0 : 1 + [...x.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 4];
+const duSiglas = n => { const p = String(n).trim().split(/\s+/); return (p[0][0] + (p.length > 1 ? p[p.length - 1][0] : (p[0][1] || ''))).toUpperCase(); };
+function duSucLista(edita){
+  const m = duHoja(edita ? 'Editar sucursales' : 'Agregar sucursal', '<div class="du-hj-l"><div class="du-hj-m"></div></div>', () => {}, true); if(!m) return; m.classList.add('du-sus');
+  const x = m.querySelector('header .x'), l = m.querySelector('.du-hj-m'); x.textContent = 'Listo'; x.removeAttribute('aria-label');
+  const pinta = nueva => {
+    const g = duSucs(), varias = g.l.length > 1;
+    l.innerHTML = g.l.map(s => `<div class="du-ct" data-id="${escapeHtml(s.id)}">${edita && varias ? s.id === '1' ? '<i class="du-sus-h"></i>' : `<button type="button" class="du-sus-x" aria-label="Eliminar ${escapeHtml(s.n)}"><i>${DU_MENOS}</i></button>` : ''}<button type="button" class="du-hj-o"><i class="du-sus-s" style="background:${duSucCol(s)}">${escapeHtml(duSiglas(s.n))}</i><span><b>${escapeHtml(s.n)}</b><small${s.d ? '' : ' class="falta"'}>${escapeHtml(s.d || 'Falta la dirección')}</small></span></button>${edita && varias ? `<button type="button" class="du-ct-g" aria-label="Arrastrar ${escapeHtml(s.n)} para cambiar el orden">${duTr('<path d="M5 9h14M5 15h14"/>')}</button>` : ''}</div>`).join('') +
+      `<p class="du-cn">${edita ? varias ? 'Arrastra las rayitas para cambiar el orden. Así las ven tus clientes al elegir sucursal. La principal no se puede eliminar.' : 'Toca tu sucursal para cambiar su nombre o su dirección.' : 'Toca + para agregar otra. Empieza con el mismo menú de tu principal y después lo cambias sin afectar a las demás.'}</p>`;
+    const f = nueva && [...l.children].find(e => e.dataset.id === nueva); if(f && !duCalma()) f.animate([{ opacity:0, transform:'translateY(14px)' }, { opacity:1, transform:'none' }], { duration:300, easing:'cubic-bezier(.32,.72,0,1)' });
+  };
+  l.addEventListener('click', e => { const b = e.target.closest('button'), f = b && b.closest('.du-ct'); if(!f || b.matches('.du-ct-g')) return; if(b.matches('.du-sus-x')) duSucQuita(f, pinta); else duSucForm(f.dataset.id, pinta); });
+  l.addEventListener('pointerdown', e => { const b = e.target.closest('.du-ct-g'); if(b) duCtArrastra(e, b.parentNode, ids => { const g = duSucs(); g.l.sort((a, c) => ids.indexOf(a.id) - ids.indexOf(c.id)); duSucsPon(g); }, b); });
+  if(!edita){ const b = document.createElement('button'); b.type = 'button'; b.className = 'mas'; b.setAttribute('aria-label', 'Agregar sucursal'); b.innerHTML = DU_PIC.mas; b.onclick = () => duSucForm('', pinta); m.querySelector('header').appendChild(b); }
+  pinta();
 }
-function duSucGuarda(id){
-  const g = duSucs(), n = document.getElementById('sucNom').value.trim(), d = document.getElementById('sucDir').value.trim();
-  if(!n) return toast('Escribe el nombre de la sucursal');
-  if(g.l.some(y => y.id !== id && y.n.toLowerCase() === n.toLowerCase())) return toast('Ya tienes una sucursal con ese nombre');
-  const x = g.l.find(y => y.id === id);
-  if(x) Object.assign(x, { n, d }); else {
-    const nueva = 's' + Date.now().toString(36);
-    if(!duSucCopia(nueva)) return toast('No se pudo copiar el menú', { subtitle:'Tu celular se quedó sin espacio' });
-    g.on = nueva; g.l.push({ id:nueva, n, d });
-  }
-  if(id === '1') updateUser({ business:Object.assign({}, (currentUser() || {}).business, { address:d }) });
-  duSucsPon(g); closeModal(); toast(x ? 'Sucursal guardada' : 'Sucursal agregada');
+/* Nombre y dirección. La dirección es OBLIGATORIA (lo pidió el usuario): sin ella Guardar no aparece */
+function duSucForm(id, listo){
+  const g0 = duSucs(), x = g0.l.find(y => y.id === id); let k = g0.l.length + 1; while(g0.l.some(y => y.n === 'Sucursal ' + k)) k++;
+  let d = x ? x.d || '' : '', p = x ? mdValidLatLng(x.lat, x.lng) : null, otraP = false;
+  const m = duHoja(x ? 'Editar sucursal' : 'Nueva sucursal', `<div class="du-hj-l"><label class="du-cp"><span>Nombre de la sucursal</span><div><input type="text" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="${escapeHtml(x ? x.n : 'Sucursal ' + k)}"></div></label>
+    <button type="button" class="du-suf"></button><p class="du-cn">${x ? 'Tus clientes la ven al elegir sucursal.' : 'La dirección es obligatoria: sin ella no puede recibir pedidos.'}</p></div>`, () => {
+    const n = i.value.trim(), g = duSucs(); if(!n){ toast('Escribe el nombre de la sucursal'); return false; } if(!d){ toast('Pon la dirección de la sucursal'); return false; }
+    if(g.l.some(y => y.id !== id && y.n.toLowerCase() === n.toLowerCase())){ toast('Ya tienes una sucursal con ese nombre'); return false; }
+    let suya = id;
+    if(x){ const y = g.l.find(z => z.id === id); if(!y) return; y.n = n; duSucsPon(g); if(d !== (x.d || '') || otraP) duNegDirPon(id, d, otraP ? p : null); }
+    else{
+      suya = 's' + Date.now().toString(36); if(!duSucCopia(suya)){ toast('No se pudo copiar el menú', { subtitle:'Tu celular se quedó sin espacio' }); return false; }
+      g.on = suya; g.l.push(Object.assign({ id:suya, n, d }, p ? { lat:p.lat, lng:p.lng } : {})); duSucsPon(g);
+    }
+    if(currentView === 'negocio') render(); listo(x ? '' : suya); toast(x ? 'Sucursal guardada' : 'Sucursal agregada');
+  }, true); if(!m) return;
+  const i = m.querySelector('input'), b = m.querySelector('.du-suf'), firma = () => JSON.stringify([i.value.trim(), d, otraP]);
+  const pinta = () => { b.classList.toggle('si', !!d); b.innerHTML = `<span>Dirección</span>${d ? `<b>${escapeHtml(d)}</b>` : ''}${d ? icon('edit') : icon('pin')}`; };
+  pinta(); const igual = firma(); m.estado = () => d ? firma() : igual; m.estado0 = igual; i.oninput = () => m.toco(); i.onkeydown = e => { if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); i.blur(); } };
+  const pon = (dir, q) => { d = dir; if(q){ p = q; otraP = true; } pinta(); m.toco(); };
+  const mano = () => duHojaDato({ titulo:'Dirección', label:'Dirección de la sucursal', valor:d, atr:'maxlength="160" autocomplete="street-address" autocapitalize="words"', nota:'Calle, número, colonia y ciudad', guarda(c){ const v = c.value.trim(); if(!v){ toast('Escribe la dirección'); return false; } pon(v); } });
+  const mapa = () => duNegMapa(id, { x:{ n:i.value.trim() || 'la sucursal', d, lat:p && p.lat, lng:p && p.lng }, pon, mano });
+  b.onclick = e => { i.blur(); if(!d) return mapa(); duMenu(e, [{ n:'Mover en el mapa', ic:icon('pin'), ir:mapa }, { n:'Corregir a mano', ic:icon('edit'), ir:mano }], 'du-vid du-suf-v'); };
 }
-function duSucQuita(id){
-  const x = duSucs().l.find(y => y.id === id); if(!x || id === '1') return;
+function duSucQuita(f, listo){
+  const id = f.dataset.id, x = duSucs().l.find(y => y.id === id); if(!x || id === '1') return;
   if(MDI.all().some(o => o.suc === id && (o.status === 'nuevo' || o.status === 'confirmado') && !o.saleId)) return toast('Esta sucursal tiene pedidos por cobrar', { subtitle:'Cóbralos o cancélalos antes de eliminarla' });
-  askConfirm({ title:`¿Eliminar ${escapeHtml(x.n)}?`, text:'Se borra su menú. El de tus otras sucursales y tus pedidos no cambian.', ok:'Eliminar', danger:true }, () => {
-    const g = duSucs(); g.l = g.l.filter(y => y.id !== id); if(g.on === id) g.on = '1'; duSucsPon(g); duSucBorra(id); closeModal(); toast('Sucursal eliminada');
-  });
+  duAlerta(`¿Eliminar ${escapeHtml(x.n)}?`, 'Se borra su menú. El de tus otras sucursales y tus pedidos no cambian.', 'Eliminar', () => duSeVa([f], () => {
+    const g = duSucs(); g.l = g.l.filter(y => y.id !== id); if(g.on === id) g.on = '1'; duSucsPon(g); duSucBorra(id); if(currentView === 'negocio') render(); listo(); toast('Sucursal eliminada');
+  }));
 }
 
 /* ---------- Tienda digital: pasos, vacío y botón + (26 dic, lo pidió el usuario con capturas de Shopify) ----------
@@ -1715,10 +1733,10 @@ function duCatsHTML(){
 EXTRA_VIEWS.categorias = duCatsHTML;
 function duCatEdita(id){ const c = DB.getCategories().find(x => x.id === id); if(c) duCatForm(c, () => render()); }
 /* Cambiar el orden: la que se arrastra va pegada al dedo y las demás le hacen lugar */
-function duCtArrastra(e, f){
-  const lista = { get scrollTop(){ return window.pageYOffset; }, set scrollTop(v){ window.scrollTo(0, v); }, getBoundingClientRect:() => ({ top:0, bottom:innerHeight - 40 }) };      /* se desliza la página */
+function duCtArrastra(e, f, guarda, asa){
+  const lista = f.closest('.du-hj-l') || { get scrollTop(){ return window.pageYOffset; }, set scrollTop(v){ window.scrollTo(0, v); }, getBoundingClientRect:() => ({ top:0, bottom:innerHeight - 40 }) };      /* se desliza la página */
   if(e.pointerType === 'mouse' && e.button) return; e.preventDefault();
-  const g = e.currentTarget, filas = [...f.parentNode.querySelectorAll('.du-ct')], de = filas.indexOf(f), alto = f.offsetHeight, y0 = e.clientY, s0 = lista.scrollTop, ease = 'cubic-bezier(.32,.72,0,1)'; let a = de, y = y0, raf = 0, ya = false;
+  const g = asa || e.currentTarget, filas = [...f.parentNode.querySelectorAll('.du-ct')], de = filas.indexOf(f), alto = f.offsetHeight, y0 = e.clientY, s0 = lista.scrollTop, ease = 'cubic-bezier(.32,.72,0,1)'; let a = de, y = y0, raf = 0, ya = false;
   try{ g.setPointerCapture(e.pointerId); }catch(_){} f.classList.add('va'); try{ navigator.vibrate && navigator.vibrate(8); }catch(_){}
   const va = (x, k) => { const v = duCorrido(x); x.getAnimations().forEach(n => n.cancel()); x.style.transform = k ? `translateY(${k}px)` : ''; if(!duCalma()) x.animate([{ transform:`translateY(${v}px)` }, { transform:`translateY(${k}px)` }], { duration:200, easing:ease }); };
   const mueve = () => {
@@ -1734,7 +1752,7 @@ function duCtArrastra(e, f){
     va(f, (a - de) * alto);
     setTimeout(() => {
       filas.forEach(q => { q.getAnimations().forEach(n => n.cancel()); q.style.transform = ''; q._k = 0; }); f.classList.remove('va'); if(a === de) return;
-      const o = filas.filter(q => q !== f); o.splice(a, 0, f); o.forEach(q => f.parentNode.appendChild(q)); const ids = o.map(q => q.dataset.id), l = DB.getCategories(); DB.saveCategories(ids.map(id => l.find(c => c.id === id)).filter(Boolean).concat(l.filter(c => !ids.includes(c.id)))); render();
+      const o = filas.filter(q => q !== f); o.splice(a, 0, f); const ids = o.map(q => q.dataset.id), tras = filas[filas.length - 1].nextSibling; o.forEach(q => f.parentNode.insertBefore(q, tras)); if(guarda) return guarda(ids); const l = DB.getCategories(); DB.saveCategories(ids.map(id => l.find(c => c.id === id)).filter(Boolean).concat(l.filter(c => !ids.includes(c.id)))); render();
     }, duCalma() ? 0 : 210);
   };
   g.addEventListener('pointermove', pm); g.addEventListener('pointerup', fin); g.addEventListener('pointercancel', fin); raf = requestAnimationFrame(orilla);
@@ -1982,7 +2000,7 @@ function duNegDirPon(id, d, p){
 }
 function duNegMano(id){
   const x = duSucs().l.find(y => y.id === id); if(!x) return;
-  duHojaDato({ titulo:'Dirección', label:'Dirección de ' + x.n, valor:x.d, atr:'maxlength="160" autocomplete="street-address" autocapitalize="words"', nota:'Calle, número, colonia y ciudad', guarda(i){ duNegDirPon(id, i.value.trim()); } });
+  duHojaDato({ titulo:'Dirección', label:'Dirección de ' + x.n, valor:x.d, atr:'maxlength="160" autocomplete="street-address" autocapitalize="words"', nota:'Calle, número, colonia y ciudad', guarda(i){ const v = i.value.trim(); if(!v && id !== '1'){ toast('Escribe la dirección', { subtitle:'Sin ella la sucursal no puede recibir pedidos' }); return false; } duNegDirPon(id, v); } });
 }
 /* Coordenadas → calle, colonia, ciudad y estado (OpenStreetMap). Sin nombre de calle regresa '' */
 async function duCalle(p){
@@ -1993,14 +2011,15 @@ async function duBuscaDir(t){
   try{ const r = await conLimiteCloud(fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=es&q=' + encodeURIComponent(t)), 8000), d = r.ok ? await r.json() : []; return d[0] ? mdValidLatLng(+d[0].lat, +d[0].lon) : null; }catch(e){ return null; }
 }
 /* El pin se queda quieto en medio y lo que se arrastra es el mapa. Al soltar se escribe sola la dirección en la tarjeta de abajo */
-function duNegMapa(id){
-  const x = duSucs().l.find(y => y.id === id); if(!x) return;
+/* ajena = { x, pon, mano }: la usa el formulario de una sucursal, que todavía no se guarda */
+function duNegMapa(id, ajena){
+  const x = ajena ? ajena.x : duSucs().l.find(y => y.id === id); if(!x) return; const pon = ajena ? ajena.pon : (d, q) => duNegDirPon(id, d, q), mano = ajena ? ajena.mano : () => duNegMano(id);
   const b = bizData().ubicacion || {}, c0 = mdCfg().delivery, ini = mdValidLatLng(x.lat, x.lng) || (id === '1' ? mdValidLatLng(b.lat, b.lng) || mdValidLatLng(c0.lat, c0.lng) : null), clave = p => p ? p.lat.toFixed(5) + ',' + p.lng.toFixed(5) : '';
   let p = x.d ? ini : null, dir = p ? x.d : '', busca = false, n = 0, tq = 0, mapa = null;
   const m = duHoja('Dirección', `<div class="du-hj-l du-mp"><div class="du-mp-m"></div><div class="du-mp-p" aria-hidden="true"><i></i><b>${DU_IC_TIENDA}</b></div>
     <div class="du-mp-c"><button type="button" class="du-mp-y" aria-label="Usar mi ubicación">${DU_IC_MIRA}</button><div aria-live="polite"><span>Dirección de ${escapeHtml(x.n)}</span><b></b><small>Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></small></div></div></div>`, () => {
     if(!p) return false; if(busca){ toast('Espera, estamos buscando la calle'); return false; }
-    duNegDirPon(id, dir || x.d || '', p); if(!dir) setTimeout(() => duNegMano(id), 380);
+    pon(dir || x.d || '', p); if(!dir) setTimeout(mano, 380);
   }, true); if(!m) return;
   m.fija = true; m.estado = () => clave(p); m.estado0 = x.d ? clave(p) : '';
   const caja = m.querySelector('.du-mp-c'), t = caja.querySelector('b'), el = m.querySelector('.du-mp-m'), pin = m.querySelector('.du-mp-p'), yo = m.querySelector('.du-mp-y'), di = (s, suave) => { t.textContent = s; t.classList.toggle('va', !!suave); };
@@ -2030,7 +2049,7 @@ function duNegMapa(id){
     });
     if(p) return; di('Arrastra el mapa hasta que el pin quede en tu tienda', true); if(ini) return pide(ini);
     const k = n, q = x.d && await duBuscaDir(x.d); if(!m.isConnected || k !== n) return; if(q){ ir(q, 17); return pide(q); } aqui(true);
-  }).catch(() => { if(m.isConnected){ di('No se pudo cargar el mapa. Revisa tu internet.', true); const h = document.createElement('button'); h.type = 'button'; h.className = 'du-mp-h'; h.textContent = 'Escribirla a mano'; h.onclick = () => { m.cierra(); setTimeout(() => duNegMano(id), 340); }; t.after(h); } }), 360);      /* cuando la hoja ya subió: cargarlo antes la trababa */
+  }).catch(() => { if(m.isConnected){ di('No se pudo cargar el mapa. Revisa tu internet.', true); const h = document.createElement('button'); h.type = 'button'; h.className = 'du-mp-h'; h.textContent = 'Escribirla a mano'; h.onclick = () => { m.cierra(); setTimeout(mano, 340); }; t.after(h); } }), 360);      /* cuando la hoja ya subió: cargarlo antes la trababa */
   const cierra = m.cierra; m.cierra = () => { n++; clearTimeout(tq); cierra(); setTimeout(() => { if(mapa){ mapa.remove(); mapa = null; } }, 330); };
 }
 function duNegFoto(e){
