@@ -246,13 +246,27 @@ const DU_MIC = {
 };
 const DU_BAJA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.500 6 6 6-6"/></svg>';
 function duPedidoNuevo(){ if(duSoloRapida()) cart = []; if(!cart.length){ customItems = {}; checkout = newCheckout(); } du.dePed = currentView; duEmpuja('du-entra', () => goTo('sale')); }
-/* La opción de la sección donde estabas sale marcada (lo pidió el usuario) */
+/* La opción de la sección donde estabas sale marcada como en Shopify (captura del usuario): cuadro clarito que no llega a la flechita y su icono LLENO. duH = lo de adentro, del color del cuadro */
+const duH = d => `<g stroke="var(--mz-f)" stroke-width="1.8">${d}</g>`;
+const DU_MIL = {
+  inicio:duL('<path fill="currentColor" d="M4 10.200 10.600 4.300a2.100 2.100 0 0 1 2.800 0L20 10.200V17.500a2.800 2.800 0 0 1-2.800 2.800H6.800A2.800 2.800 0 0 1 4 17.500z"/>' + duH('<path d="M8.500 16.300h7"/>')),
+  pedidos:duL('<path fill="currentColor" d="M7.300 4.500h9.400a2.300 2.300 0 0 1 2.200 1.700L21 13.300v3.400a2.800 2.800 0 0 1-2.800 2.800H5.800A2.800 2.800 0 0 1 3 16.700v-3.400l2.100-7.100a2.300 2.300 0 0 1 2.200-1.700z"/>' + duH('<path d="M4.600 12.700h3l1.400 2.500h6l1.400-2.500h3"/>')),
+  productos:duL('<path fill="currentColor" d="M9.300 4.300 15 3.400a2 2 0 0 1 2.300 1.700l.8 5.300a2.600 2.600 0 0 1-.4 1.800l-4.600 7a2.300 2.300 0 0 1-3.200.6L5 16.600a2.300 2.300 0 0 1-.6-3.200l3.400-8a2 2 0 0 1 1.500-1.100z"/><path d="m20.700 12.500.2 2a2.600 2.600 0 0 1-.4 1.800l-2.400 3.500"/><circle cx="13.600" cy="7.800" r="1.500" fill="var(--mz-f)" stroke="none"/>'),
+  clientes:duL('<g fill="currentColor"><circle cx="12" cy="7.300" r="3.500"/><path d="M12 13.800c4 0 7 1.700 7 4.200 0 1.700-1.200 2.500-2.800 2.500H7.800C6.200 20.500 5 19.700 5 18c0-2.500 3-4.200 7-4.200z"/></g>'),
+  descuentos:duL('<path fill="currentColor" d="M12 3l2.200 1.700 2.800-.3 1.100 2.600 2.600 1.100-.4 2.800L22 13l-1.700 2.200.4 2.800-2.600 1.100L17 21.700l-2.800-.4L12 23l-2.200-1.700-2.800.4-1.100-2.600L3.300 18l.4-2.800L2 13l1.700-2.200L3.300 8l2.600-1.100L7 4.300l2.800.4z" transform="translate(0 -1)"/>' + duH('<path d="m9 15 6-6"/><circle cx="9.300" cy="9.300" r=".7"/><circle cx="14.700" cy="14.700" r=".7"/>')),
+  finanzas:duL('<path fill="currentColor" d="M3.500 9.500 12 4l8.500 5.500z"/><path stroke-width="2.500" d="M5.800 10v7M9.900 10v7M14.100 10v7M18.200 10v7"/><path d="M3.500 17h17M3 20.300h18"/>'),
+  informes:duL('<rect fill="currentColor" x="3.500" y="3.500" width="17" height="17" rx="4"/>' + duH('<path d="M6.500 13.500h2.100l2-5 2.900 7.500 2-5.200h2"/>')),
+  usuarios:duL('<g fill="currentColor"><circle cx="9.200" cy="7.500" r="3.500"/><path d="M11.700 14.500C7.300 13.700 3.600 15.700 2.900 18.600c-.2.900.3 1.500 1.200 1.500h7.200zM13.800 15.200h7v4.900h-7z"/></g><path d="M16 12.700v-.4a1.900 1.900 0 0 1 3.800 0v2.900"/>'),
+  facturacion:duL('<path fill="currentColor" d="M4.500 20.800V5.400A2.400 2.400 0 0 1 6.900 3h10.200a2.400 2.400 0 0 1 2.400 2.400v15.400l-3.700-2.300-3.800 2.300-3.800-2.300z"/>' + duH('<path d="M15 8.100h-3.900a1.850 1.850 0 0 0 0 3.700h1.800a1.850 1.850 0 0 1 0 3.700H9M12 6.500v1.600M12 15.500v1.300"/>')),
+  dominios:duL('<path d="M14.900 3.300H6.700a4.200 4.200 0 0 0-4.200 4.200v5"/><path fill="currentColor" d="M8.500 20.400a2.300 2.300 0 0 1-2.300-2.300V9.200a2.300 2.300 0 0 1 2.300-2.300h8.900a2.300 2.300 0 0 1 2.300 2.300v8.900a2.300 2.300 0 0 1-2.300 2.300z"/><path fill="currentColor" stroke="var(--mz-f)" stroke-width="1.700" d="M11.200 11.300l11 4-4.500 2.300-2.200 4.700z"/>'),
+  negocio:duL('<path fill="currentColor" d="M4.300 9.200 5.700 4h12.600l1.400 5.200a2.500 2.500 0 0 1-5.100.4 2.600 2.600 0 0 1-5.200 0 2.500 2.500 0 0 1-5.100-.4zM5.500 13.900V20h13v-6.100z"/>' + duH('<path fill="var(--mz-f)" stroke="none" d="M10.300 21v-3.700a1.700 1.700 0 0 1 3.400 0V21z"/>'))
+};
 const DU_MZ_DE = { inicio:'inicio', seccion:'inicio', menu:'pedidos', sale:'pedidos', history:'pedidos', pedido:'pedidos', products:'productos', categorias:'productos', escaner:'productos', customers:'clientes', cliente:'clientes', promos:'descuentos', stripefin:'finanzas', portada:'finanzas', stats:'informes', negocio:'negocio', horario:'negocio', usuarios:'usuarios', usuario:'usuarios', facturacion:'facturacion', dominios:'dominios' };
 function renderMas(){
   const dueno = isOwner(), prod = can('gestionarProductos'), abre = du.mz || (du.mz = {});
   const fila = (k, n, ir, sub) => {
-    sub = (sub || []).filter(Boolean); const si = !!abre[k], t = `${DU_MIC[k]}<b>${n}</b>`, f = `duMzAbre('${k}')`;
-    const aqui = DU_MZ_DE[du.antes] === k; return `<li class="${si ? 'ab gira' : ''}${aqui ? ' aqui' : ''}" data-k="${k}"${aqui ? ' aria-current="page"' : ''}><div><button type="button" class="du-mz-ir" onclick="${ir || f}"${ir ? '' : ` aria-expanded="${si}"`}>${t}</button>${sub.length ? `<button type="button" class="du-mz-v" onclick="${f}" aria-expanded="${si}" aria-label="Ver lo de ${n}">${DU_BAJA}</button>` : ''}</div>
+    sub = (sub || []).filter(Boolean); const si = !!abre[k], aqui = DU_MZ_DE[du.antes] === k, t = `${(aqui ? DU_MIL : DU_MIC)[k]}<b>${n}</b>`, f = `duMzAbre('${k}')`;
+    return `<li class="${si ? 'ab gira' : ''}${aqui ? ' aqui' : ''}" data-k="${k}"${aqui ? ' aria-current="page"' : ''}><div><button type="button" class="du-mz-ir" onclick="${ir || f}"${ir ? '' : ` aria-expanded="${si}"`}>${t}</button>${sub.length ? `<button type="button" class="du-mz-v" onclick="${f}" aria-expanded="${si}" aria-label="Ver lo de ${n}">${DU_BAJA}</button>` : ''}</div>
       ${sub.length ? `<div class="du-mz-sub">${sub.map(([a, b]) => `<button type="button" onclick="${b}">${a}</button>`).join('')}</div>` : ''}</li>`;
   };
   return `<section class="du-mz"><ul>
