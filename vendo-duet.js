@@ -274,10 +274,10 @@ function renderMas(){
   return `<section class="du-mz"><ul>
     ${fila('inicio', 'Inicio', "goTo('inicio')")}
     ${fila('pedidos', 'Pedidos', "goTo('menu')", [['Crear pedido', 'duPedidoNuevo()'], ['Historial de pedidos', 'duHistorial()']])}
-    ${prod ? fila('productos', 'Productos', "goTo('products')", [['Agregar producto', "goTo('products'); openProductForm()"], ['Categorías', 'openCategoryManager()'], typeof vpIaAbrir === 'function' && ['Escanear con IA', 'vpIaAbrir()']]) : ''}
+    ${prod ? fila('productos', 'Productos', "goTo('products')", [['Agregar producto', 'openProductForm()'], ['Categorías', 'openCategoryManager()'], typeof vpIaAbrir === 'function' && ['Escanear con IA', 'vpIaAbrir()']]) : ''}
     ${fila('clientes', 'Clientes', 'duClientes()', [['Agregar cliente', 'openCustomerForm()']])}
-    ${dueno ? fila('descuentos', 'Descuentos', "goTo('promos')") + fila('finanzas', 'Finanzas', 'stAbrir()') : ''}
-    ${fila('informes', 'Informes y estadísticas', "goTo('stats')")}
+    ${dueno ? fila('descuentos', 'Descuentos', "duSub('promos')") + fila('finanzas', 'Finanzas', "duEmpuja('du-entra', stAbrir)") : ''}
+    ${fila('informes', 'Informes y estadísticas', "duSub('stats')")}
     ${dueno ? fila('negocio', 'Negocio', '', [['Información de negocio', 'openBusinessForm()']]) + fila('usuarios', 'Usuarios', "duSub('usuarios')") + fila('facturacion', 'Facturación', "duSub('facturacion')") + fila('dominios', 'Dominios', "duSub('dominios')") : ''}</ul>
     <div class="du-mz-pie"><button type="button" onclick="goTo(du.masDe || 'inicio')" aria-label="Cerrar">${icon('close')}</button></div></section>`;
 }
@@ -357,8 +357,9 @@ function duCuenta(){ du.volver = ['mas', 'inicio'].includes(currentView) ? curre
 { const antes = window.vpRegresar;
   window.vpRegresar = function(){
     /* Atrás del celular (popstate): directo a Inicio y sin animación (Safari ya pone la suya) */
-    if(!['account', 'avisos', 'sale', 'history', 'pedido', 'categorias', 'escaner', 'seccion', ...DU_SUBS].includes(currentView) || vpCasa() !== 'inicio' || (window.event && window.event.type === 'popstate')) return antes.apply(this, arguments);
+    if(!['account', 'avisos', 'sale', 'history', 'pedido', 'categorias', 'escaner', 'seccion', ...DU_DE_MAS, ...DU_SUBS].includes(currentView) || vpCasa() !== 'inicio' || (window.event && window.event.type === 'popstate')) return antes.apply(this, arguments);
     if(currentView === 'escaner') return vpIaRegresa();
+    if(DU_DE_MAS.includes(currentView)) return duEmpuja('du-sale', () => goTo('mas'));
     if(currentView === 'seccion') return duEmpuja('du-sale', () => goTo('inicio'));
     if(currentView === 'categorias'){ duSelFin(true); return duEmpuja('du-sale', () => { goTo(du.deCat || 'products'); if(du.catY) window.scrollTo(0, du.catY); }); }
     if(currentView === 'pedido') return duEmpuja('du-sale', duVentaSale);
@@ -404,6 +405,8 @@ function duCuentaHTML(){
 DU_CIC.datos = DU_CIC.seguridad;
 const duFilas = l => l.map(([k, n, ir]) => `<button type="button" onclick="${ir}">${DU_CIC[k] || ''}<span>${n}</span>${icon('chevronRight')}</button>`).join('');
 /* ---------- Lo de adentro de Cuenta (capturas de Shop, 26 dic 2026): pantallas sencillas, sin tarjetas, con la barra abajo y la misma entrada de lado ---------- */
+/* Todo lo que se abre desde las 3 rayitas y no está en la barra lleva "<" y regresa a las 3 rayitas (lo pidió el usuario) */
+const DU_DE_MAS = ['promos', 'stats', 'stripefin', 'portada'];
 const DU_MSUBS = ['usuarios', 'usuario', 'facturacion', 'dominios', 'customers', 'cliente'], DU_SUBS = ['datos', 'privacidad', 'idioma', 'clave', 'negocio', ...DU_MSUBS];      /* DU_MSUBS: las de las 3 rayitas */
 Object.assign(VP_TOPNAMES, { privacidad:'Datos y privacidad', idioma:'Idioma', clave:'Contraseña', negocio:'Información de tu tienda' });
 const duSub = v => duEmpuja('du-entra', () => goTo(v));
@@ -1448,7 +1451,7 @@ const DU_PF_IC = {
   const p = id ? DB.getProducts().find(x => x.id === id) : null;
   viejo.className = 'du-pf-viejo'; viejo.hidden = true; viejo.append(...sh.childNodes);
   sh.className = 'modal-sheet du-pf'; duPf = { id:id || '', nuevo:!p, activo:p ? !!p.active : true, x:{ compareAt:p ? p.compareAt : null, tax:p ? p.tax : null, uprice:p ? p.uprice : null, descHtml:p ? p.descHtml : null }, toco:false, foto:0, y };
-  sh.innerHTML = `<header class="du-pf-top"><button type="button" onclick="duPfSale()" aria-label="Cerrar">${icon('close')}</button><h2 class="vz-sr">${p ? 'Editar producto' : 'Agregar producto'}</h2><button type="button" id="duPfOk" onclick="duPfGuarda()">Guardar</button></header>
+  sh.innerHTML = `<header class="du-pf-top"><button type="button" onclick="duPfSale()" ${currentView === 'mas' ? `aria-label="Regresar">${DU_IC.atras}` : `aria-label="Cerrar">${icon('close')}`}</button><h2 class="vz-sr">${p ? 'Editar producto' : 'Agregar producto'}</h2><button type="button" id="duPfOk" onclick="duPfGuarda()">Guardar</button></header>
     <button type="button" class="du-pf-c du-pf-est" onclick="duPfEstado()"><b>Estado del producto</b><em id="duPfEst"></em>${DU_PF_IC.fl}</button>
     <h3>Multimedia</h3><button type="button" class="du-pf-foto" id="duPfFoto" onclick="duPfE('pfPhotoInput').click()"></button><button type="button" class="du-pf-sin" id="duPfSinFoto" onclick="removeProductPhoto(); duPfToco()">Quitar imagen</button>
     <div class="du-pf-c"><input id="duPfNom" type="text" maxlength="80" autocomplete="off" placeholder="Nombre del producto" aria-label="Nombre del producto" value="${escapeHtml(p ? p.name : '')}">
@@ -1537,6 +1540,7 @@ function duPfGuarda(){
   const g = DB.saveProducts;
   DB.saveProducts = function(l){ const x = id ? l.find(y => y.id === id) : l[l.length - 1]; if(x){ x.active = activo; if(activo) delete x.archived; Object.keys(mas).forEach(k => { if(mas[k] == null) delete x[k]; else x[k] = mas[k]; }); } return g.apply(this, arguments); };
   try{ vpSaveProduct(id); }finally{ DB.saveProducts = g; }
+  if(!duPf && currentView === 'mas') goTo('products');      /* se agregó desde las 3 rayitas: se ve en su lista */
 }
 function duPfSale(luego){
   const fin = () => { closeModal(); if(luego) luego(); };
@@ -1927,7 +1931,7 @@ function duClienteNuevo(nombre, listo, c0){
     const f = new Date().toISOString(), x = { id:uid('c'), createdAt:f, createdBy:meName(), name:n, phone:t ? (c.code === mio ? '' : c.dial + ' ') + formatPhone(t, c.code) : '', email:'', rfc:'', address:I('dir').value.trim(), notes:nota, creditLimit:null, updatedAt:f };
     l.push(x); DB.saveCustomers(l); toast('Cliente agregado'); listo(x.id);
   }); if(!m) return;
-  const x = m.querySelector('header .x'), sel = m.querySelector('select'), b = m.querySelector('.du-cc-n'), tel = m.I('tel'); if(currentView === 'sale'){ m.atras = true; x.innerHTML = DU_IC.atras; x.setAttribute('aria-label', 'Regresar'); }
+  const x = m.querySelector('header .x'), sel = m.querySelector('select'), b = m.querySelector('.du-cc-n'), tel = m.I('tel'); if(['sale', 'mas'].includes(currentView)){ m.atras = true; x.innerHTML = DU_IC.atras; x.setAttribute('aria-label', 'Regresar'); }
   const pais = () => { const c = countryOf(sel.value); m.querySelector('.du-cl-p span').innerHTML = `${duBandera(c.code)}<b>${c.dial}</b>`; }; sel.onchange = () => { pais(); m.pinta(); m.toco(); }; pais();
   m.pinta = () => { const c = countryOf(sel.value), l = c.dial.replace(/\D/g, ''); let d = tel.value.replace(/\D/g, ''); if(d.length > c.digits && d.startsWith(l)) d = d.slice(l.length); d = d.slice(0, c.digits); if(d !== tel.value) tel.value = d; };
   if(b) b.onclick = () => duHojaNota(nota, 5000, v => { nota = m.extra = v; b.querySelector('span').textContent = nota || 'Agregar nota'; m.toco(); });

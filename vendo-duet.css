@@ -48,7 +48,8 @@
   html.du-app .topbar .vp-back svg{ width:21px; height:21px; }
   html.du-app .topbar .vp-topname{ display:flex; align-items:center; min-height:46px; }
   /* Las de la barra de abajo son principales: sin "<" (26 dic 2026, lo pidió el usuario) */
-  html.du-app body:is([data-section="stripefin"], [data-section="menu"], [data-section="portada"], [data-section="products"], [data-section="stats"], [data-section="customers"], [data-section="promos"]) .topbar .vp-back{ display:none !important; }
+  html.du-app body:is([data-section="menu"], [data-section="products"]) .topbar .vp-back{ display:none !important; }
+  html.du-app body:is([data-section="stripefin"], [data-section="portada"], [data-section="stats"], [data-section="promos"]) .topbar .vp-back{ display:grid !important; place-items:center; border-radius:50% !important; }
   html.du-app .app > .topbar{ isolation:isolate; overflow-x:clip; }
   /* Fondo casi blanco (#FFFFFF, el de la app Shop): las tarjetas blancas se distinguen por un filito, no por el color de atrás */
   .du-app #view :is(.du-filas, .du-pas li > button, .du-act, .du-cta-yo, .du-cta-ped, .du-cta-lista, .mdi-card, .card, .stf-card, .vz-kpi, .vz-banner){ box-shadow:0 0 0 1px rgba(20,16,40,.06), 0 4px 20px rgba(20,16,40,.035) !important; }
