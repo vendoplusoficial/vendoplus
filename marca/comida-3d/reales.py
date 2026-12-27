@@ -1,4 +1,4 @@
-"""Iconos REALISTAS (materiales y luz de foto de producto) para Productos sin nada.  PX=720 MU=96 python reales.py platillos|foto|libreta"""
+"""Iconos REALISTAS (materiales y luz de foto de producto) para Productos sin nada.  PX=720 MU=96 python reales.py productos|foto|libreta"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from base import *
@@ -134,24 +134,55 @@ def cambia(m, rough=None, coat=0, sss=None, sat=1, val=1, manchas=0, esc=6, gran
     L(out, e)
     if grano: n = N('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = ge; n.inputs['Detail'].default_value = 6; L(tc.outputs['Object'], n.inputs['Vector']); bump(nt, b, n.outputs[0], grano, .02)
 
-def platillos():
-    """hamburguesa con papas en su bolsita de papel y un cafe, sobre una tabla de nogal"""
+def pon(fn, esc, pos, rot=(0, 0, 0)):
+    """arma una comida de uno.py y la pone con su centro en pos, girada como sea"""
+    import uno; antes = set(bpy.context.scene.objects); r = uno.render; uno.render = lambda *a, **k: None; uno.R.seed(4)
+    try: fn()
+    finally: uno.render = r
+    acomoda([o for o in bpy.context.scene.objects if o not in antes], esc, pos, rot)
+def acomoda(obs, esc, pos, rot):
+    obs = [o for o in obs if o.type == 'MESH']; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
+    P = [o.evaluated_get(dg).matrix_world @ Vector(c) for o in obs for c in o.evaluated_get(dg).bound_box]
+    c = Vector([(min(p[k] for p in P) + max(p[k] for p in P)) / 2 for k in range(3)])
+    M = Matrix.Translation(Vector(pos)) @ Euler(rot).to_matrix().to_4x4() @ Matrix.Scale(esc, 4) @ Matrix.Translation(-c); W = [(o, o.matrix_world.copy()) for o in obs]
+    for o, w in W: o.parent = None; o.matrix_world = M @ w
+def etiqueta():
+    """lata de refresco SIN marca de nadie (Coca-Cola es marca registrada: no se copia)"""
+    w, h = 1800, 1100; i = Image.new('RGB', (w, h), '#E3061E'); d = ImageDraw.Draw(i); F = os.environ.get('FUENTE')
+    for k in range(3):
+        x = 100 + k * 600; f = ImageFont.truetype(F, 285) if F else fu(SB, 330); t = Image.new('RGBA', (760, 420), (0, 0, 0, 0)); q = ImageDraw.Draw(t); q.text((380, 210), 'Cola', font=f, fill='#FFFFFF', anchor='mm'); t = t.rotate(9, expand=True, resample=Image.BICUBIC); i.paste(t, (x + 200 - t.width // 2, 520 - t.height // 2), t)
+        for a, b, r in ((330, 250, 26), (395, 190, 16), (300, 160, 11), (20, 860, 24), (-40, 920, 14), (60, 940, 10)): d.ellipse((x + a - r, b - r, x + a + r, b + r), outline='#FFFFFF', width=7)
+    d.rectangle((0, 0, w, 60), fill='#FFFFFF'); d.rectangle((0, h - 60, w, h), fill='#FFFFFF'); return i
+def lata():
+    al = acero(.16, '#E9EAEC'); im = impreso('lata', etiqueta(), .20, coat=.7); b = im.node_tree.nodes['Principled BSDF']; b.inputs['Metallic'].default_value = .35
+    R = .50; H = 1.62; nu = 180; V = []; F = []; U = []
+    for j in range(2):
+        for k in range(nu + 1): a = tau * k / nu; V.append((R * cos(a), R * sin(a), .13 + j * (H - .30))); U.append((k / nu, j))
+    for k in range(nu): F.append((k, k + 1, nu + 2 + k, nu + 1 + k))
+    ob = malla('cuerpo', V, F, im); uv = ob.data.uv_layers.new(name='u')
+    for l in ob.data.loops: uv.data[l.index].uv = U[l.vertex_index]
+    torno('pie', [(0, .03), (.30, .03), (.34, 0), (.38, .0), (.42, .04), (.49, .12), (R, .135)], al, 160, 60)
+    z = H - .17; torno('hombro', [(R, z), (.485, z + .05), (.435, z + .13), (.425, z + .155), (.437, z + .17), (.437, z + .19), (.42, z + .195), (.408, z + .17), (.395, z + .125), (.38, z + .12), (.36, z + .14), (0, z + .14)], al, 180, 160)
+    t = z + .155; tubo('ani', [(.09 * cos(q) * 1.1, -.05 + .13 * sin(q), t + .012) for q in [tau * k / 24 for k in range(25)]], .017, al, 12, 90); torno('rem', [(0, t + .02), (.03, t + .018), (.036, t)], al, 40, 16); sup('boca', lambda u, v: (.10 * v * cos(u * tau), -.21 + .085 * v * sin(u * tau), t - .012), 50, 6, mat('boca', '#8C8F94', rough=.3, metal=1), cu=True)
+    ag = mat('agua', '#FFFFFF', rough=.02, trans=1, spec=.5); ag.node_tree.nodes['Principled BSDF'].inputs['IOR'].default_value = 1.33; g = sup('gota', lambda u, v: (sin(v * pi) * cos(u * tau), sin(v * pi) * sin(u * tau), cos(v * pi)), 16, 10, ag, cu=True); g.location = (0, 0, .5); g.scale = (.01,) * 3; r = random.Random(9)
+    for _ in range(330):
+        a = r.random() * tau; q = .008 + .017 * r.random() ** 3; o = copia(g, (R * cos(a), R * sin(a), r.uniform(.16, H - .2)), (0, 0, a), (q * .45, q, q * r.uniform(1, 1.35)))
+
+def productos():
+    """varios productos de un menu: hamburguesa, pizza, lata de refresco y sushi, con colores vivos"""
     av = sys.argv; sys.argv = av[:1]; import uno; sys.argv = av
-    no = madera(('#6B4226', '#96623A', '#B98452'), (.8, 13, 13)); no.node_tree.nodes['Principled BSDF'].inputs['Coat Weight'].default_value = .08
-    losa('tabla', 4.05, 2.55, .17, .42, no, 0, .05); z = .17
-    G = lambda ns: {k: [m for m in bpy.data.materials if m.name.split('.')[0] == k] for k in ns}
-    uno.R.seed(4); uno.mete(uno.hamburguesa, 1.62, (-.62, -.22, z), .35)
-    m = G(['pan', 'lech', 'tom', 'que', 'car', 'ajo']); f = lambda k, **q: [cambia(x, **q) for x in m[k]]
-    f('pan', rough=.46, coat=.10, sss=.12, sat=.92, val=.80, manchas=.55, esc=3.2, grano=.10, ge=70, c='#A9632C')
-    f('lech', rough=.40, coat=.05, sss=.22, sat=.86, val=.98, manchas=.55, esc=5, grano=.45, ge=9, c='#7FA040')
-    f('tom', rough=.22, coat=.3, sss=.2, sat=.95, val=.80, manchas=.4, esc=7, c='#B03018'); f('que', rough=.42, coat=.05, sss=.25, sat=.9, val=.92, manchas=.15, esc=4, c='#D98A20')
-    f('car', rough=.62, coat=.22, sat=.95, val=.62, manchas=.7, esc=9, grano=.9, ge=26, c='#3A1C10'); f('ajo', rough=.5, sat=.9, val=.95)
-    uno.mete(uno.papas, 1.60, (1.18, .28, z), -.30); m = G(['rojo', 'bl', 'pp'])
-    kr = lambda x: (setattr(x.node_tree.nodes['Principled BSDF'].inputs['Base Color'], 'default_value', (*lin('#C39A6B'), 1)), cambia(x, rough=.86, sat=1, val=1, manchas=.22, esc=30, grano=.25, ge=120, c='#8E6A44'))
-    [kr(x) for x in m['rojo']]; [setattr(x.node_tree.nodes['Principled BSDF'].inputs['Base Color'], 'default_value', (*lin('#2B1D14'), 1)) for x in m['bl']]
-    f('pp', rough=.5, coat=.08, sss=.2, sat=1.02, val=1.08, manchas=.45, esc=8, grano=.35, ge=40, c='#B9732B')
-    uno.mete(uno.cafe, 2.05, (.42, .86, z), .3); m = G(['pap', 'kra']); f('kra', rough=.9, sat=.95, val=.95, manchas=.25, esc=30, grano=.25, ge=120, c='#7C5632')
-    foto(OUT + 'platillos.png', 17, 4.6, (0, 0, 1.0), expo=float(os.environ.get('EX', .1)), hdri=.95, giro=1.2, sol=430, claro=.10)
+    pon(uno.pizza, 1.02, (-1.00, .62, 1.22), (1.30, .24, 0))
+    ant = set(bpy.context.scene.objects); lata(); acomoda([o for o in bpy.context.scene.objects if o not in ant], 1.32, (1.10, .42, 1.12), (0, .13, -2.32))
+    pon(uno.hamburguesa, .84, (-.08, -.42, .74), (0, 0, .35))
+    pon(uno.sushi, .47, (1.02, -1.02, .27), (0, 0, .42)); pon(uno.sushi, .47, (-1.22, -.92, .27), (0, 0, -.30))
+    f = lambda k, **q: [cambia(x, **q) for x in bpy.data.materials if x.name.split('.')[0] == k]
+    f('pan', rough=.40, coat=.16, sss=.15, sat=1.12, val=.98, manchas=.38, esc=3.2, grano=.08, ge=70, c='#C4762E')
+    f('lech', rough=.36, coat=.10, sss=.25, sat=1.12, val=1.10, manchas=.35, esc=5, grano=.45, ge=9, c='#7DB02E')
+    f('tom', rough=.18, coat=.45, sss=.25, sat=1.1, val=1.02, manchas=.2, esc=7, c='#C8301A'); f('que', rough=.36, coat=.12, sss=.3, sat=1.12, val=1.05)
+    f('car', rough=.55, coat=.3, sat=1.1, val=.85, manchas=.6, esc=9, grano=.9, ge=26, c='#4A2413')
+    f('queso', rough=.30, coat=.35, sss=.35, sat=1.12, val=1.04, grano=.2, ge=14); f('masa', rough=.55, sss=.2, sat=1.1, val=1.0, manchas=.3, esc=5, grano=.2, ge=40, c='#B8722E'); f('pep', rough=.38, coat=.3, sss=.2, sat=1.15, val=1.05, manchas=.3, esc=14, grano=.35, ge=50, c='#8E1E12')
+    f('alb', rough=.35, coat=.2, sss=.25, sat=1.15, val=1.15); f('sal', rough=.18, coat=.6, sss=.35, sat=1.12, val=1.02, grano=.04, ge=30)
+    luz((0, -6, 2.2), 4, 190); foto(OUT + 'productos.png', 13, 4.5, (0, 0, 1.12), expo=float(os.environ.get('EX', .13)), hdri=1.0, giro=1.2, sol=430, claro=.14)
 
 def foto_():
     """un celular tomandole foto a la carta"""

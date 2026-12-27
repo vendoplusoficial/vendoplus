@@ -1194,7 +1194,7 @@ function duProductosHTML(){
       : `<div class="du-pr-ir">${dentro}</div><span class="du-pr-pt ${e}" role="img" aria-label="${DU_EST[e]}"></span>`}</div>`;
   };
   /* Todavía sin productos: como la de Shopify (captura del usuario), sin buscador ni categorías */
-  if(!todos.length) return `<section class="du-prs du-pr-cero du-pr-nada"><img src="duet/comida/platillos.webp?v=2" alt="" width="720" height="490"><h2>${edita ? 'Agrega tu primer producto' : 'Todavía no hay productos'}</h2>${edita ? `<button type="button" class="du-pr-negro" onclick="duAgrega()">Agregar productos</button>` : ''}</section>`;
+  if(!todos.length) return `<section class="du-prs du-pr-cero du-pr-nada"><img src="duet/comida/productos.webp" alt="" width="720" height="539" decoding="sync"><h2>${edita ? 'Agrega tu primer producto' : 'Todavía no hay productos'}</h2>${edita ? `<p>Comienza a llenar tu menú con platillos que a tus clientes les encantarán</p><button type="button" class="du-pr-negro" onclick="duAgrega()">${duTr('<path d="M12 5v14M5 12h14"/>')}Agregar producto</button>` : ''}</section>`;
   const sg = duSucs(), suc = sg.l.length > 1 ? 'Buscar en ' + sg.l.find(x => x.id === sg.on).n : 'Buscar';   /* dice de qué sucursal es este menú */
   const nada = `<div class="empty-state"><div class="empty-title">${q ? 'Sin resultados' : 'No hay productos aquí'}</div><div class="empty-text">${q ? `No hay productos que coincidan con “${escapeHtml(q)}”.` : 'Todavía no agregas productos a esta categoría.'}</div></div>`;
   return `<section class="du-prs"><div class="du-pr-fijo">
@@ -1783,7 +1783,7 @@ function duIaVa(p, otro){
   const cambia = () => { render(); window.scrollTo(0, 0); }; if(!otro) return render(); if(p === 'revision' || p === 'error') duEmpuja('du-entra', cambia); else cambia();
 }
 function duIaSale(){ if(currentView !== 'escaner') return; duEmpuja('du-sale', () => goTo(du.deIa === 'agregar' && DB.getProducts().length ? 'products' : du.deIa || 'products')); }
-/* Agregar productos (vista `agregar`, 27 dic, lo pidió el usuario): sin productos solo salen unos platillos y un botón negro; aquí adentro se elige cómo */
+/* Agregar productos (vista `agregar`, 27 dic, lo pidió el usuario): sin productos solo salen varios productos y un botón negro; aquí adentro se elige cómo */
 VP_TOPNAMES.agregar = 'Agregar productos';
 function duAgrega(){ if(requirePerm('gestionarProductos', 'No tienes permiso para administrar productos') && currentView !== 'agregar') duEmpuja('du-entra', () => goTo('agregar')); }
 EXTRA_VIEWS.agregar = () => { const c = (ir, img, h, t, s) => `<button type="button" onclick="${ir}"><img src="duet/comida/${img}.webp?v=2" alt="" width="560" height="${h}"><b>${t}</b><small>${s}</small></button>`;
