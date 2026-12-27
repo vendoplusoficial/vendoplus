@@ -1352,7 +1352,7 @@ function duBarra(){
     : currentView === 'products' && can('gestionarProductos') && DB.getProducts().length ? `<div class="du-pr-ac"><button type="button" onclick="openProductForm()" aria-label="Agregar producto">${DU_PIC.mas}</button><button type="button" onclick="duProdMas(event)" aria-label="Más opciones">${DU_IC.puntos}</button></div>`
     : currentView === 'pedido' ? `<div class="du-pr-ac"><button type="button" onclick="duImprimir(du.venta)" aria-label="Imprimir ticket">${DU_IMP}</button><button type="button" onclick="sendTicketWhatsApp(du.venta)" aria-label="Compartir ticket">${icon('share')}</button></div>`
     : currentView === 'customers' ? `<button type="button" class="du-red" onclick="openCustomerForm()" aria-label="Agregar cliente">${DU_PIC.mas}</button>`
-    : currentView === 'usuarios' && isOwner() ? `<button type="button" class="du-red" onclick="duUsNuevo()" aria-label="Agregar usuario">${DU_PIC.mas}</button>`
+    : currentView === 'usuarios' && isOwner() && (ownerUser() || {}).pin ? `<button type="button" class="du-red" onclick="duUsNuevo()" aria-label="Agregar usuario">${DU_PIC.mas}</button>`
     : currentView === 'cliente' ? `<button type="button" class="du-red" onclick="duCliMas(event)" aria-label="Opciones del cliente">${DU_IC.puntos}</button>`
     : currentView === 'seccion' ? `<button type="button" class="du-red" onclick="duPuntos(event, du.sec)" aria-label="Opciones de la sección">${DU_IC.puntos}</button>`
     : currentView === 'account' ? `<button type="button" class="du-red du-campana" id="duCamp" onclick="duCampana(event)" aria-label="Notificaciones">${DU_IC.campana}${window.vpNotifHay && vpNotifHay() ? '<i></i>' : ''}</button>` : '';
@@ -2163,27 +2163,37 @@ function duNegFotoLee(f, listo){
 }
 { const antes = openCategoryManager; window.openCategoryManager = openCategoryManager = function(){ return vpCasa() === 'inicio' ? duCats() : antes.apply(this, arguments); }; }
 /* ---------- Usuarios, Facturación y Dominios (3 rayitas, 27 dic 2026, lo pidió el usuario con capturas de Shopify) ----------
-   Usuarios regresó al celular: la lista, y cada quien en su página (foto, nombre, NIP, cargo y permisos), que se guarda sola. Agregar es de Premium, como en PC */
+   Usuarios regresó al celular: la lista, y cada quien en su página (foto, nombre, contraseña, cargo y permisos), que se guarda sola. Agregar es de Premium, como en PC */
 Object.assign(VP_TOPNAMES, { usuario:'Usuario', facturacion:'Facturación', dominios:'Dominios' }); if(matchMedia('(max-width:699px)').matches) VP_TOPNAMES.usuarios = 'Usuarios';
 const duUsFoto = u => { const f = userPhoto(u); return f ? `<img src="${escapeHtml(f)}" alt="">` : icon('person'); };
 const duSwitch = (si, f) => `<span class="switch"><input type="checkbox"${si ? ' checked' : ''} onchange="${f}"><span class="track"></span></span>`;
 { const antes = EXTRA_VIEWS.usuarios; EXTRA_VIEWS.usuarios = function(){
   if(vpCasa() !== 'inicio') return antes.apply(this, arguments); if(!isOwner() && !multiUser()) return duCuentaHTML();
   const l = DB.getUsers(), yo = activeUser() || {}, dueno = isOwner();
-  return `<section class="du-cta du-us">${l.map(u => { const id = escapeHtml(u.id), n = escapeHtml(u.name), on = u.id === yo.id; return `<div class="du-us-r"><button type="button" class="du-us-f" onclick="duUsCambia('${id}')" aria-label="${on ? n + ', elegido' : 'Cambiar a ' + n}"><span class="du-us-a">${duUsFoto(u)}</span><span class="t"><b>${n}</b><small>${roleOf(u.role).name}</small></span>${on ? duSucEti : ''}</button>${dueno ? `<button type="button" class="du-us-l" onclick="duUsVe('${id}')" aria-label="Editar a ${n}">${icon('edit')}</button>` : ''}</div>`; }).join('')}
-    ${l.length > 1 ? '' : `<p>Agrega a tu equipo con el +. Cada quien entra con su NIP y solo usa lo que le permitas.${usersLimitReached() ? ' Viene incluido en Premium.' : ''}</p>`}</section>`;
+  return `<section class="du-cta du-us">${l.map(u => { const id = escapeHtml(u.id), n = escapeHtml(u.name), on = u.id === yo.id; return `<div class="du-us-r"><button type="button" class="du-us-f" onclick="duUsCambia('${id}')" aria-label="${on ? n + (u.pin ? ', elegido' : ', poner contraseña') : 'Cambiar a ' + n}"><span class="du-us-a">${duUsFoto(u)}</span><span class="t"><b>${n}</b><small>${roleOf(u.role).name}</small></span>${dueno && !u.pin ? '<em class="du-us-e">Poner contraseña</em>' : on ? duSucEti : ''}</button>${dueno ? `<button type="button" class="du-us-l" onclick="duUsVe('${id}')" aria-label="Editar a ${n}">${icon('edit')}</button>` : ''}</div>`; }).join('')}</section>`;
 }; }
 { const antes = pickUser; window.pickUser = pickUser = function(){ antes.apply(this, arguments); const i = vpCasa() === 'inicio' && document.getElementById('userPinInput'); if(i) i.focus({ preventScroll:true }); }; }      /* el teclado sale desde el mismo toque */
 /* Tocar a alguien cambia de usuario ahí mismo, con la pantalla de las sucursales ("Cambiando de Alex a" Ana). El Dueño pasa directo;
-   los demás escriben el NIP de a quién van: si no, un empleado entraría como Dueño. NO quites esa pregunta */
+   los demás escriben la contraseña de a quién van: si no, un empleado entraría como Dueño. NO quites esa pregunta */
 function duUsCambia(id){
-  const u = userById(id), yo = activeUser() || {}; if(!u || u.id === yo.id || duEntrando) return;
+  const u = userById(id), yo = activeUser() || {}; if(!u || duEntrando) return; if(isOwner() && !u.pin) return duUsClave(id); if(u.id === yo.id) return;
   const va = () => duCubre(`Cambiando de ${userFirstName(yo) || yo.name || ''} a`, u.name, () => { setActiveUser(u.id); openUserSession(); markAppUnlocked(); openShiftFor(u); cart = []; checkout = newCheckout(); customItems = {}; paintChrome(); render(); });
   if(isOwner() || !u.pin) return va();
-  const m = duHojaDato({ titulo:'NIP de ' + (userFirstName(u) || u.name), label:'NIP de 4 dígitos', valor:'', tipo:'tel', atr:DU_NIP + ' style="-webkit-text-security:disc"', nota:'Escríbelo para cambiar de usuario.',
-    limpia(i, m){ duNipLimpia(i); if(i.value.length === 4) setTimeout(() => { if(m.isConnected && i.value.length === 4) m.querySelector('header .ok').click(); }, 120); },
-    guarda(i){ if(duNipMal(i.value)) return false; if(i.value !== u.pin){ i.value = ''; toast('NIP incorrecto'); return false; } i.blur(); setTimeout(va, 380); } });
+  let ya = false; const m = duPedHoja('Cambiar de usuario', duClaveCaja('Contraseña de ' + escapeHtml(userFirstName(u) || u.name), 'c1') + '<p class="du-cn">¿La olvidaste? En Cuenta toca Salir y ahí elige “¿Olvidaste tu contraseña?”</p>', I => {
+    const i = I('c1'); if(!i.value || ya) return false; ya = true;
+    vpClaveVa(u, i.value).then(si => { if(!m.isConnected) return; if(!si){ i.value = ''; m.toco(); toast('Contraseña incorrecta'); return; } i.blur(); m.cierra(); setTimeout(va, 380); }).finally(() => ya = false); return false;
+  }, 'c1');
   if(m) m.querySelector('header .ok').textContent = 'Entrar';
+}
+/* Contraseña completa (ya no NIP, lo pidió el usuario): mínimo 8 y se repite. Son type="text" con puntitos a propósito: con type="password" el celular ofrece guardarla encima de la de la cuenta */
+const duClaveCaja = (n, k) => duPedCaja(n, k, '', VP_CLAVE_ATR, { lado:`<button type="button" class="du-ojo" onclick="duOjo(this)" aria-label="Ver contraseña">${duTr(OB_IC_OJO)}</button>` });
+function duOjo(b){ const i = b.parentNode.querySelector('input'), ver = i.style.webkitTextSecurity !== 'none'; i.style.webkitTextSecurity = ver ? 'none' : 'disc'; b.innerHTML = duTr(ver ? OB_IC_OJO_NO : OB_IC_OJO); b.setAttribute('aria-label', ver ? 'Ocultar contraseña' : 'Ver contraseña'); }
+function duUsClave(id){
+  if(!requireOwner('Solo el Dueño puede modificar usuarios')) return; const u = userById(id); if(!u) return; let ya = false;
+  const m = duPedHoja(u.pin ? 'Cambiar contraseña' : 'Poner contraseña', duClaveCaja('Contraseña', 'c1') + duClaveCaja('Repite la contraseña', 'c2') + '<p class="du-cn">Mínimo 8 letras o números. Con ella entra a la app.</p>', I => {
+    const a = I('c1').value; if(ya || vpClaveMal(a, I('c2').value)) return false; ya = true;
+    vpClaveHace(a).then(h => { const l = DB.getUsers(), x = l.find(y => y.id === id); if(!x) return; x.pin = h; DB.saveUsers(l); paintChrome(); render(); m.cierra(); toast('Contraseña guardada'); }).catch(() => { ya = false; toast('No se pudo guardar la contraseña'); }); return false;
+  });
 }
 function duUsVe(id){ du.us = id; duSub('usuario'); }
 function duUsPon(x){
@@ -2196,7 +2206,7 @@ EXTRA_VIEWS.usuario = () => {
   const caja = (ir, n, v) => `<button type="button" class="du-ng-b${v ? ' si' : ''}" onclick="${ir}"><span>${n}</span>${v ? `<b>${escapeHtml(v)}</b>` : ''}</button>`;
   return `<section class="du-cta du-ng du-us-p"><div class="du-dt-foto"><button type="button" class="du-ng-foto" onclick="duUsFotoPide(event)" aria-label="${foto ? 'Cambiar' : 'Agregar'} foto">${duUsFoto(u)}</button><button type="button" class="du-dt-lapiz" onclick="duUsFotoPide(event)" aria-label="Editar foto">${icon('edit')}</button>
       <input id="duUsF" type="file" accept="image/*" hidden onchange="duNegFotoLee(this, d => duUsPon({ photo:d }))"></div>
-    <h3>Datos</h3><div class="du-ng-c">${caja('duUsNombre()', 'Nombre', u.name)}${caja('duUsNip()', 'NIP de 4 dígitos', u.pin ? '••••' : '')}<p>Con su NIP entra a la app</p></div>
+    <h3>Datos</h3><div class="du-ng-c">${caja('duUsNombre()', 'Nombre', u.name)}${caja('duUsClave(du.us)', 'Contraseña', u.pin ? '••••••••' : '')}<p>Con ella entra a la app</p></div>
     ${jefe ? '' : `<h3>Cargo</h3><div class="du-ng-c du-us-g" role="radiogroup" aria-label="Cargo">${ROLES.filter(x => x.id !== 'dueno').map(x => `<button type="button" role="radio" aria-checked="${u.role === x.id}" onclick="duUsCargo('${x.id}')"><span class="t"><b>${x.name}</b><small>${x.sub}</small></span><i></i></button>`).join('')}</div>
     <h3>Permisos</h3><div class="du-ng-c du-us-g">${PERMS.filter(x => x.id !== 'manejarCaja').map(x => `<label><span class="t"><b>${x.label}</b><small>${x.sub}</small></span>${duSwitch(p[x.id], `duUsPermiso('${x.id}', this.checked)`)}</label>`).join('')}</div>`}
     ${ult.length ? `<h3>Actividad</h3><div class="du-ng-c du-pe-t"><div class="du-pe-p"><div><i>Pedidos cobrados</i><span>${ult.length}</span></div></div><div class="du-pe-p"><div><i>Ha vendido</i><span>${formatMoney(ult.reduce((s, v) => s + (Number(v.total) || 0), 0))}</span></div></div></div>` : ''}
@@ -2207,8 +2217,6 @@ function duUsFotoPide(e){
   duMenu(e, [{ n:'Cambiar foto', ic:icon('camera'), ir:pide }, { n:'Quitar foto', ic:icon('trash'), rojo:true, ir:() => duUsPon({ photo:null }) }]);
 }
 function duUsNombre(){ duHojaDato({ titulo:'Nombre', label:'Nombre', valor:userById(du.us).name, atr:'maxlength="40" autocomplete="off" autocapitalize="words"', guarda(i){ const n = i.value.trim(); if(n.length < 2){ toast('Escribe el nombre'); return false; } duUsPon({ name:n }); } }); }
-const DU_NIP = 'inputmode="numeric" autocomplete="off" maxlength="4"', duNipLimpia = i => { const v = i.value.replace(/\D/g, '').slice(0, 4); if(v !== i.value) i.value = v; }, duNipMal = v => v.length !== 4 && (toast('El NIP debe tener 4 dígitos'), true);
-function duUsNip(){ duHojaDato({ titulo:'NIP', label:'NIP de 4 dígitos', valor:'', tipo:'tel', atr:DU_NIP, nota:userById(du.us).pin ? 'Escribe el nuevo. El anterior deja de servir.' : 'Con este número entra a la app.', limpia:duNipLimpia, guarda(i){ if(duNipMal(i.value)) return false; duUsPon({ pin:i.value }); toast('NIP guardado'); } }); }
 /* Al cambiar el cargo se ponen los permisos de ese cargo; después se mueven uno por uno */
 function duUsCargo(r){ if(userById(du.us).role !== r) duUsPon({ role:r, perms:defaultPerms(r) }); }
 function duUsPermiso(k, si){ const u = userById(du.us); duUsPon({ perms:Object.assign(defaultPerms(u.role), u.perms || {}, { [k]:si }) }); }
@@ -2218,19 +2226,17 @@ function duUsBorra(){
     if(!requireOwner('Solo el Dueño puede eliminar usuarios')) return; const yo = activeUser(); DB.saveUsers(DB.getUsers().filter(x => x.id !== u.id)); if(yo) setActiveUser(yo.id); paintChrome(); duEmpuja('du-sale', () => goTo('usuarios')); toast('Usuario eliminado');
   });
 }
-/* El dueño necesita su propio NIP desde que hay alguien más: si no tiene, se pide en la misma hoja. Al crearlo se entra a su página, donde van los permisos */
+/* El dueño necesita su propia contraseña desde que hay alguien más: sin ella no sale el + (se pone tocando "Poner contraseña"). Entra SIN teclado (lo pidió el usuario). Al crearlo se entra a su página, donde van los permisos */
 function duUsNuevo(){
-  if(!requireOwner('Solo el Dueño puede agregar usuarios')) return; if(usersLimitReached()) return offerMoreUsers();
-  const falta = !(ownerUser() || {}).pin, tel = `type="tel" ${DU_NIP}`;
-  const m = duPedHoja('Agregar usuario', duPedCaja('Nombre', 'nom', '', 'type="text" maxlength="40" autocomplete="off" autocapitalize="words"') + duPedCaja('NIP de 4 dígitos para esta persona', 'nip', '', tel) + (falta ? duPedCaja('Tu NIP de Dueño', 'mio', '', tel) + '<p class="du-cn">Al haber más de una persona, cada quien entra con su NIP. Crea también el tuyo.</p>' : ''), I => {
-    const n = I('nom').value.trim(), nip = I('nip').value, mio = falta ? I('mio').value : ''; if(n.length < 2){ toast('Escribe el nombre'); return false; } if(duNipMal(nip)) return false;
-    if(falta && mio.length !== 4){ toast('Escribe tu NIP de Dueño', { subtitle:'Son 4 dígitos' }); return false; }
-    const l = DB.getUsers(), id = 'u' + Date.now(); if(falta) l.find(u => u.role === 'dueno').pin = mio;
-    l.push({ id, name:n, role:'empleado', pin:nip, phone:'', country:(currentUser() || {}).country || 'MX', perms:defaultPerms('empleado'), photo:null, createdAt:new Date().toISOString() }); DB.saveUsers(l);
-    const yo = activeUser(); if(yo) setActiveUser(yo.id); openUserSession(); if(!currentShift()) openShiftFor(activeUser());      /* el dueño sigue adentro, sin que le pida su NIP */
-    paintChrome(); render(); toast('Usuario agregado'); duUsVe(id);
-  }, 'nom');
-  if(m) m.pinta = () => ['nip', 'mio'].forEach(k => m.I(k) && duNipLimpia(m.I(k)));
+  if(!requireOwner('Solo el Dueño puede agregar usuarios')) return; const yo0 = ownerUser() || {}; if(!yo0.pin) return duUsClave(yo0.id); if(usersLimitReached()) return offerMoreUsers();
+  let ya = false; const m = duPedHoja('Agregar usuario', duPedCaja('Nombre', 'nom', '', 'type="text" maxlength="40" autocomplete="off" autocapitalize="words"') + duClaveCaja('Contraseña', 'c1') + duClaveCaja('Repite la contraseña', 'c2') + '<p class="du-cn">Mínimo 8 letras o números. Con ella entra a la app.</p>', I => {
+    const n = I('nom').value.trim(), a = I('c1').value; if(ya) return false; if(n.length < 2){ toast('Escribe el nombre'); return false; } if(vpClaveMal(a, I('c2').value)) return false; ya = true;
+    vpClaveHace(a).then(h => {
+      const l = DB.getUsers(), id = 'u' + Date.now(); l.push({ id, name:n, role:'empleado', pin:h, phone:'', country:(currentUser() || {}).country || 'MX', perms:defaultPerms('empleado'), photo:null, createdAt:new Date().toISOString() }); DB.saveUsers(l);
+      const yo = activeUser(); if(yo) setActiveUser(yo.id); openUserSession(); if(!currentShift()) openShiftFor(activeUser());      /* el dueño sigue adentro, sin que le pida su contraseña */
+      paintChrome(); m.cierra(); toast('Usuario agregado'); duUsVe(id);
+    }).catch(() => { ya = false; toast('No se pudo guardar la contraseña'); }); return false;
+  });
 }
 EXTRA_VIEWS.facturacion = () => {
   if(!isOwner()) return duCuentaHTML();

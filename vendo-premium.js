@@ -112,7 +112,7 @@
       texto: 'Toma una foto de tu carta y la IA carga los productos y precios por ti.',
       ico: 'camera'
     },
-    usuarios: { titulo: 'Acceso para tus empleados', texto: 'Cada empleado entra con su propio NIP y solo puede usar las funciones que le permitas.', ico: 'users' },
+    usuarios: { titulo: 'Acceso para tus empleados', texto: 'Cada empleado entra con su propia clave y solo puede usar las funciones que le permitas.', ico: 'users' },
   stats: {
       titulo: 'Reportes de ventas y ganancias',
       texto: 'Consulta cuánto vendes, cuánto ganas y cuáles son tus productos más vendidos.',
@@ -1434,7 +1434,7 @@
     menu: 'Tus clientes ven tu menú y hacen su pedido desde el celular. Tú lo recibes en VendoPlus.',
     escaner: 'Toma una foto de tu carta y la IA carga los productos y precios por ti.',
     stats: 'Consulta cuánto vendes, cuánto ganas y cuáles son tus productos más vendidos.',
-    usuarios: 'Cada empleado entra con su propio NIP y solo puede usar las funciones que le permitas.'
+    usuarios: 'Cada empleado entra con su propia clave y solo puede usar las funciones que le permitas.'
   };
   /* Esta lista es la de la pantalla "Funciones premium". */
   var ORDEN_SECCION = ['menu', 'escaner', 'usuarios'];

@@ -1464,6 +1464,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   .pin-dots{ display:flex; gap:14px; justify-content:center; margin:26px 0 8px; }
   .pin-dot{ width:16px; height:16px; border-radius:50%; background:var(--surface-alt); border:1.8px solid var(--border); transition:background .15s, transform .15s; }
   .pin-dot.on{ transform:scale(1.12); }
+  .up-clave{ max-width:340px; margin:22px auto 0; } .up-clave .btn{ margin-top:14px; }
 
   /* =========================================================
      MI CUENTA
@@ -5899,7 +5900,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=116">
+<link rel="stylesheet" href="vendo-duet.css?v=117">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -20970,7 +20971,7 @@ function authUsersHTML(){
     <div class="auth-top"></div>
     <div class="auth-body">
       <h1 class="auth-title" style="text-align:center; margin-top:14px;">¿Quién va a usar ${vpCasa() === 'inicio' ? 'Shop UI' : APP_NAME}?</h1>
-      <p class="auth-sub" style="text-align:center;">Elige tu nombre y escribe tu NIP.</p>
+      <p class="auth-sub" style="text-align:center;">Elige tu nombre y escribe tu ${vpCasa() === 'inicio' || list.some(vpClaveEs) ? 'contraseña' : 'NIP'}.</p>
       <div class="user-pick-grid">
         ${list.map(u => `
           <button class="user-pick" onclick="pickUser('${u.id}')">
@@ -20987,6 +20988,25 @@ function authUsersHTML(){
   `;
 }
 
+/* CONTRASEÑA de cada usuario (27 dic 2026, en celular ya no hay NIP). Va en el mismo campo `pin`, pero nunca el texto: 'pb1$sal$huella' (PBKDF2).
+   Los NIP de 4 dígitos que ya existían, y los que se ponen en PC, siguen sirviendo hasta que se cambien */
+const VP_CLAVE_ATR = 'type="text" maxlength="64" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" data-lpignore="true" data-1p-ignore style="-webkit-text-security:disc"';
+function vpClaveEs(u){ return !!u && /^pb1\$/.test(u.pin || ''); }
+async function vpClaveHuella(t, sal){
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(t.normalize('NFC')), 'PBKDF2', false, ['deriveBits']);
+  const b = await crypto.subtle.deriveBits({ name:'PBKDF2', hash:'SHA-256', salt:Uint8Array.from(atob(sal), c => c.charCodeAt(0)), iterations:120000 }, k, 256);
+  return btoa(String.fromCharCode(...new Uint8Array(b)));
+}
+async function vpClaveHace(t){ const sal = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))); return 'pb1$' + sal + '$' + await vpClaveHuella(t, sal); }
+async function vpClaveVa(u, t){ if(!u || !u.pin || !t) return false; if(!vpClaveEs(u)) return t === u.pin; const p = u.pin.split('$'); return await vpClaveHuella(t, p[1]) === p[2]; }
+function vpClaveMal(a, b){ const x = a.length < 8 ? 'La contraseña debe tener mínimo 8 letras o números' : a !== b ? 'Las contraseñas no son iguales' : ''; if(x) toast(x); return !!x; }
+let vpClaveRevisa = false;
+async function userClaveEntra(){
+  const el = document.getElementById('userPinInput'), u = userById(authState.pickedUser); if(!el || !u || !el.value || vpClaveRevisa) return;
+  vpClaveRevisa = true; let si = false; try{ si = await vpClaveVa(u, el.value); }finally{ vpClaveRevisa = false; }
+  if(!el.isConnected) return; if(si){ el.blur(); return enterAsUser(u); } el.value = ''; toast('Contraseña incorrecta', { variant:'toast-danger' });
+}
+
 function pickUser(id){
   const u = userById(id);
   if(!u) return;
@@ -21001,6 +21021,17 @@ function pickUser(id){
 function authUserPinHTML(){
   const u = userById(authState.pickedUser);
   if(!u){ return authUsersHTML(); }
+  if(vpCasa() === 'inicio' || vpClaveEs(u)) return `
+    <div class="auth-top"><button class="auth-back" onclick="authGo('users')">${icon('chevronLeft')}</button></div>
+    <div class="auth-body">
+      <div style="text-align:center; margin-top:10px;"><span class="up-avatar" style="margin:0 auto;">${userPickAvatar(u)}</span></div>
+      <h1 class="auth-title" style="text-align:center; margin-top:16px;">Hola, ${escapeHtml(userFirstName(u) || u.name)}</h1>
+      <p class="auth-sub" style="text-align:center;">Escribe tu contraseña para entrar.</p>
+      <div class="up-clave"><input id="userPinInput" class="phone-input" ${VP_CLAVE_ATR} aria-label="Contraseña" placeholder="Contraseña" enterkeyhint="go" onkeydown="if(event.key==='Enter' && !event.isComposing){ event.preventDefault(); userClaveEntra(); }">
+        <button type="button" class="btn dark block" onclick="userClaveEntra()">Entrar</button></div>
+      <div class="auth-actions"><button type="button" class="auth-help-link" onclick="openNipRecovery('${u.id}')">¿Olvidaste tu contraseña?</button></div>
+    </div>
+  `;
   return `
     <div class="auth-top">
       <button class="auth-back" onclick="authGo('users')">${icon('chevronLeft')}</button>
@@ -21994,8 +22025,8 @@ function openSetPinForm(id, mine){
     </p>
     ${(esMio && u.pin) ? `
       <div class="field">
-        <label for="spOld">NIP actual</label>
-        <input id="spOld" type="tel" inputmode="numeric" maxlength="4" placeholder="••••" style="letter-spacing:8px; text-align:center;">
+        <label for="spOld">${vpClaveEs(u) ? 'Contraseña actual' : 'NIP actual'}</label>
+        <input id="spOld" ${vpClaveEs(u) ? VP_CLAVE_ATR : 'type="tel" inputmode="numeric" maxlength="4" placeholder="••••" style="letter-spacing:8px; text-align:center;"'}>
       </div>` : ''}
     <div class="field">
       <label for="spPin1">NIP nuevo</label>
@@ -22012,14 +22043,14 @@ function openSetPinForm(id, mine){
   `, { dismissible:true });
 }
 
-function saveSetPin(id, esMio){
+async function saveSetPin(id, esMio){
   const list = DB.getUsers();
   const u = list.find(x => x.id === id);
   if(!u) return;
   const yo = activeUser();
   if(!isOwner() && !(yo && yo.id === u.id)){ requireOwner('Solo el Dueño puede cambiar el NIP de otros'); return; }
   const oldEl = document.getElementById('spOld');
-  if(oldEl && u.pin && oldEl.value.replace(/\D/g,'') !== u.pin){
+  if(oldEl && u.pin && !await vpClaveVa(u, vpClaveEs(u) ? oldEl.value : oldEl.value.replace(/\D/g,''))){
     toast('Tu NIP actual no es correcto', { variant:'toast-danger', icon:icon('close') });
     return;
   }
@@ -22143,14 +22174,15 @@ function nipStartResend(){
 }
 
 function renderNipRecovery(){
+  const cel = vpCasa() === 'inicio';      /* en celular es contraseña; en PC sigue el NIP */
   const list = DB.getUsers();
   const u = userById(nipRecover.userId);
   const back = `<button class="sheet-close" onclick="closeNipRecovery()">${icon('close')}</button>`;
 
   if(nipRecover.step === 1){
     openModal(`
-      <div class="sheet-header"><h2>Olvidé mi NIP</h2>${back}</div>
-      <p class="sheet-text">¿De quién es el NIP que quieres recuperar?</p>
+      <div class="sheet-header"><h2>${cel ? 'Olvidé mi contraseña' : 'Olvidé mi NIP'}</h2>${back}</div>
+      <p class="sheet-text">¿De quién es ${cel ? 'la contraseña' : 'el NIP'} que quieres recuperar?</p>
       <div class="acc-list">
         ${list.map(x => `
           <button class="acc-row" onclick="nipPickUser('${x.id}')">
@@ -22171,12 +22203,12 @@ function renderNipRecovery(){
     const tiene = !!(u && email);
     const esDueno = !!(u && u.role === 'dueno');
     openModal(`
-      <div class="sheet-header"><h2>Olvidé mi NIP</h2>${back}</div>
+      <div class="sheet-header"><h2>${cel ? 'Olvidé mi contraseña' : 'Olvidé mi NIP'}</h2>${back}</div>
       <p class="sheet-text">
         ${!u ? '' : tiene
           ? (esDueno
               ? 'Te mandamos un código a tu correo para confirmar que eres tú.'
-              : 'El NIP de <b>' + escapeHtml(u.name) + '</b> se recupera con un código que le llega al Dueño a su correo. Pídeselo cuando le llegue.')
+              : (cel ? 'La contraseña' : 'El NIP') + ' de <b>' + escapeHtml(u.name) + '</b> se recupera con un código que le llega al Dueño a su correo. Pídeselo cuando le llegue.')
           : 'La cuenta todavía no tiene correo. El Dueño lo puede agregar en Mi cuenta → Seguridad.'}
       </p>
       ${tiene ? `
@@ -22223,6 +22255,20 @@ function renderNipRecovery(){
       </div>
     `, { dismissible:true });
     setTimeout(() => { const el = document.getElementById('nrCode'); if(el) el.focus(); }, 80);
+    return;
+  }
+
+  if(cel){
+    openModal(`
+    <div class="sheet-header"><h2>Contraseña nueva</h2>${back}</div>
+    <p class="sheet-text">Listo. Ahora crea la contraseña nueva de <b>${escapeHtml(u ? u.name : '')}</b>. Mínimo 8 letras o números.</p>
+    <div class="field"><label for="nrPin1">Contraseña nueva</label><input id="nrPin1" ${VP_CLAVE_ATR}></div>
+    <div class="field"><label for="nrPin2">Repite la contraseña</label><input id="nrPin2" ${VP_CLAVE_ATR}></div>
+    <div class="sheet-actions">
+      <button class="btn ghost block" onclick="closeNipRecovery()">Cancelar</button>
+      <button class="btn white block" onclick="nipSaveNewPin()">Guardar contraseña</button>
+    </div>
+  `, { dismissible:true });
     return;
   }
 
@@ -22275,18 +22321,17 @@ function nipCodeOk(){
   renderNipRecovery();
 }
 
-function nipSaveNewPin(){
-  const list = DB.getUsers();
-  const u = list.find(x => x.id === nipRecover.userId);
-  if(!u) return;
-  const a = document.getElementById('nrPin1').value.replace(/\D/g,'');
-  const b = document.getElementById('nrPin2').value.replace(/\D/g,'');
-  if(a.length !== 4){ toast('El NIP debe tener 4 dígitos'); return; }
-  if(a !== b){ toast('Los dos NIP no son iguales'); return; }
-  u.pin = a;
+async function nipSaveNewPin(){
+  const cel = vpCasa() === 'inicio', id = nipRecover.userId, lee = k => { const v = document.getElementById(k).value; return cel ? v : v.replace(/\D/g,''); };
+  const a = lee('nrPin1'), b = lee('nrPin2');
+  if(cel){ if(vpClaveMal(a, b)) return; }
+  else{ if(a.length !== 4){ toast('El NIP debe tener 4 dígitos'); return; } if(a !== b){ toast('Los dos NIP no son iguales'); return; } }
+  const nueva = cel ? await vpClaveHace(a) : a, list = DB.getUsers(), u = list.find(x => x.id === id);
+  if(!u || nipRecover.userId !== id || nipRecover.step !== 4) return;
+  u.pin = nueva;
   DB.saveUsers(list);
   nipRecover = { userId:null, code:'', step:1, resendIn:0 };
-  toast('NIP actualizado', { variant:'toast-success', icon:icon('check') });
+  toast(cel ? 'Contraseña actualizada' : 'NIP actualizado', { variant:'toast-success', icon:icon('check') });
   if(document.getElementById('authLayer').classList.contains('show')){
     closeModal();
     authGo('users');
@@ -37633,7 +37678,7 @@ window.VP_PROMOS_IMG = {
   'stripe-h': 'img/promo-stripe-h.webp?v=2'
 };
 </script>
-<script src="vendo-premium.js?v=20261227u"></script>
+<script src="vendo-premium.js?v=20261227v"></script>
 <script src="vendo-apps.js?v=20261209ab"></script>
 <script id="vp-busca-quieto">
 /* Al BUSCAR (21 dic 2026, lo pidió el usuario): mientras un buscador tiene el foco o algo escrito, la pantalla solo
@@ -37758,7 +37803,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=130"></script>
+<script src="vendo-duet.js?v=131"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */

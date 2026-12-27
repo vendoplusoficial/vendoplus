@@ -6,7 +6,7 @@
 (function(){
   'use strict';
 
-  const ACT = '2026-12-26';
+  const ACT = '2026-12-27';
   const CORREO = 'soporte.vendoplus@gmail.com';
   /* Si el usuario da su razón social y domicilio, se ponen aquí y salen en los dos documentos. */
   const EMPRESA = { razon:'', domicilio:'' };
@@ -81,7 +81,7 @@
         'Para crear tu cuenta necesitas un correo electrónico y una contraseña, o entrar con Google o Facebook cuando esas opciones estén disponibles. Para activar tu Tienda digital te pediremos además los datos de tu negocio, como nombre, dirección y número de WhatsApp. Todos deben ser verdaderos, completos y estar actualizados.',
         'Debes ser mayor de 18 años y tener capacidad legal para obligarte en nombre del negocio que registras.',
         'Si te registras con un número de teléfono, ese número solo puede estar en una cuenta. No le enviamos códigos; lo usamos para identificar al negocio y contactarte si es necesario.',
-        'Si te registras con tu correo, lo confirmas con un código que te enviamos. Eres responsable de mantener la confidencialidad de tu contraseña, de tus NIP de usuario y de toda actividad que ocurra en tu cuenta. Avísanos de inmediato a ' + mail + ' si sospechas un uso no autorizado.',
+        'Si te registras con tu correo, lo confirmas con un código que te enviamos. Eres responsable de mantener la confidencialidad de tu contraseña, de las contraseñas o NIP de tus usuarios y de toda actividad que ocurra en tu cuenta. Avísanos de inmediato a ' + mail + ' si sospechas un uso no autorizado.',
         'Si agregas empleados a tu cuenta, cada uno puede tener sus propios permisos. Tú eres responsable de quién tiene acceso a tu cuenta y de lo que hagan dentro de ella.'
       ])),
       sec(4, 'Planes, Premium y pagos', ul([
@@ -128,7 +128,7 @@
         '<b>Cuenta:</b> correo electrónico y contraseña (guardada cifrada; nunca la vemos), país e idioma. Si entras con Google o Facebook, recibimos tu nombre, tu correo y tu foto de perfil; nunca tu contraseña de esas cuentas.',
         '<b>Perfil y negocio:</b> tu nombre, foto, teléfono y cumpleaños si los agregas, nombre del negocio, tipo de comida, logotipo, número de WhatsApp, horarios, dirección y, si usas tu ubicación, sus coordenadas.',
         '<b>Tu menú y tus ventas:</b> diseño elegido y diseños guardados, productos, fotos, precios, costos, existencias, extras, promociones, pedidos, ventas y estadísticas y, si usas la versión para computadora, tus cortes de caja.',
-        '<b>Empleados, si los agregas:</b> nombre, puesto, permisos y NIP.',
+        '<b>Empleados, si los agregas:</b> nombre, puesto, permisos y contraseña o NIP.',
         '<b>Datos de tus clientes:</b> nombre, teléfono, dirección y ubicación de entrega y notas de los pedidos que recibes por tu Tienda digital o que tú capturas.',
         '<b>Pagos:</b> estado de tu suscripción y el identificador de tu cliente en Stripe o en la tienda de apps. No guardamos números de tarjeta.',
         '<b>Datos técnicos:</b> tipo de dispositivo, sistema operativo, navegador, dirección IP, fecha y hora de acceso y registros de errores.'
