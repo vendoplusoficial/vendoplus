@@ -1668,7 +1668,7 @@ function duPedCant(i, dir){
 function duPedQuita(c){ cart = cart.filter(x => x !== c); cartLinkCheck(); if(isCustomId(c.productId) && !cart.some(x => x.productId === c.productId)) delete customItems[c.productId]; }
 function duPedNota(i){
   const c = cart[i]; if(!c) return;
-  duHojaDato({ titulo:'Nota', label:(findProduct(c.productId) || {}).name || 'Nota', valor:c.note, atr:'maxlength="120" autocomplete="off" autocapitalize="sentences"', nota:'Sale en el pedido y en el ticket', guarda(x){ const v = x.value.trim(); if(v) c.note = v; else delete c.note; render(); } });
+  duHojaNota(c.note, 200, v => { if(v) c.note = v; else delete c.note; render(); });
 }
 /* Casillas de estas hojas. mas = botones − y + a la derecha */
 const duPedCaja = (n, k, v, atr, o) => { o = o || {}; const c = `<label class="du-cp"><span>${n}</span><div>${o.antes || ''}<input data-k="${k}" ${atr} value="${v == null ? '' : escapeHtml(String(v))}"></div></label>`; return o.mas ? `<div class="du-cu du-cm">${c}<button type="button" data-m="${k}" aria-label="Menos">${DU_MENOS}</button><button type="button" data-p="${k}" aria-label="Más">${DU_SUMA}</button></div>` : o.lado ? `<div class="du-cu">${c}${o.lado}</div>` : c; };
@@ -1743,7 +1743,7 @@ function duClienteNuevo(nombre, listo){
   const x = m.querySelector('header .x'), sel = m.querySelector('select'), b = m.querySelector('.du-cc-n'), tel = m.I('tel'); m.atras = true; x.innerHTML = DU_IC.atras; x.setAttribute('aria-label', 'Regresar');
   const pais = () => { const c = countryOf(sel.value); m.querySelector('.du-cl-p span').innerHTML = `${duBandera(c.code)}<b>${c.dial}</b>`; }; sel.onchange = () => { pais(); m.pinta(); m.toco(); }; pais();
   m.pinta = () => { const c = countryOf(sel.value), l = c.dial.replace(/\D/g, ''); let d = tel.value.replace(/\D/g, ''); if(d.length > c.digits && d.startsWith(l)) d = d.slice(l.length); d = d.slice(0, c.digits); if(d !== tel.value) tel.value = d; };
-  b.onclick = () => duHojaDato({ titulo:'Nota', label:'Nota', valor:nota, atr:'maxlength="160" autocomplete="off" autocapitalize="sentences"', guarda(i){ nota = m.extra = i.value.trim(); b.querySelector('span').textContent = nota || 'Agregar nota'; m.toco(); } });
+  b.onclick = () => duHojaNota(nota, 5000, v => { nota = m.extra = v; b.querySelector('span').textContent = nota || 'Agregar nota'; m.toco(); });
 }
 /* En Clientes también se crea así; editar sigue con el formulario de siempre */
 { const antes = openCustomerForm; window.openCustomerForm = openCustomerForm = function(id, de){
@@ -1822,6 +1822,16 @@ function duHojaDato(o){
   m.enfoca = () => { const yo = document.activeElement === i; i.focus({ preventScroll:true }); if(!yo) try{ i.setSelectionRange(i.value.length, i.value.length); }catch(e){} };
   m.addEventListener('touchend', e => { if(document.activeElement === i || e.target.closest('button, .du-cp') || !e.target.closest('.du-hj-l')) return; e.preventDefault(); m.enfoca(); });
   if(!document.documentElement.classList.contains('du-hondo') || duCalma()) m.enfoca(); else duPuente(i, m, window.pageYOffset + 110, m.enfoca);
+  return m;
+}
+/* Agregar nota (captura de Shopify): hoja en blanco para escribir y abajo cuántas letras van. guarda(texto) */
+function duHojaNota(valor, max, guarda){
+  const m = duHoja(valor ? 'Editar nota' : 'Agregar nota', `<div class="du-hj-l du-nt"><textarea maxlength="${max}" aria-label="Nota" autocapitalize="sentences">${escapeHtml(valor || '')}</textarea><p aria-hidden="true"></p></div>`, () => guarda(t.value.trim()), true); if(!m) return;
+  const t = m.querySelector('textarea'), n = m.querySelector('.du-nt p'), mil = x => x.toLocaleString('en-US'), va = () => { n.textContent = mil(t.value.length) + '/' + mil(max); }; va();
+  m.fija = true; m.estado = () => t.value.trim(); m.estado0 = m.estado(); t.oninput = () => { va(); m.toco(); };
+  m.enfoca = () => { const yo = document.activeElement === t; t.focus({ preventScroll:true }); if(!yo) t.setSelectionRange(t.value.length, t.value.length); };
+  m.addEventListener('touchend', e => { if(document.activeElement === t || !e.target.closest('.du-hj-l')) return; e.preventDefault(); m.enfoca(); });
+  if(!document.documentElement.classList.contains('du-hondo') || duCalma()) m.enfoca(); else duPuente(t, m, window.pageYOffset + 110, m.enfoca);
   return m;
 }
 function duNegPon(x){ updateUser({ business:Object.assign({}, bizData(), x) }); paintChrome(); render(); }
@@ -1946,4 +1956,45 @@ function duCatForm(c, listo){
   m.addEventListener('touchend', e => { if(document.activeElement === i || e.target.closest('button, .du-cp') || !e.target.closest('.du-hj-l')) return; e.preventDefault(); m.enfoca(); });
   if(!document.documentElement.classList.contains('du-hondo') || duCalma()) return m.enfoca();
   duPuente(i, m, window.pageYOffset + 110, m.enfoca);
+}
+
+/* ===== Cobrar (celular, lo pidió el usuario): SOLO el total y el botón verde que se deja presionado. Nada de método de pago, servicio ni cambio:
+   se guarda como efectivo, o con lo que traiga el pedido de la Tienda digital. Al cobrar, la impresora 3D saca un ticket de muestra con "Generar ticket" ===== */
+const DU_COB_MS = 900;
+{ const antes = openCartSheet; window.openCartSheet = openCartSheet = function(paso){ if(paso !== 'checkout' || vpCasa() !== 'inicio' || !cart.length) return antes.apply(this, arguments); duCobrar(); }; }
+{ const antes = showTicket; window.showTicket = showTicket = function(v, o){ if(!(o && o.fromCheckout) || vpCasa() !== 'inicio') return antes.apply(this, arguments); duImprime(v); }; }
+function duCobrar(){
+  if(document.querySelector('.du-co')) return; if(!checkout.menuOrderId && checkout.paymentMethod === 'efectivo') checkout.simple = true; if(document.querySelector('#modal-layer .modal-sheet')) closeModal();
+  new Image().src = 'duet/comida/impresora.webp';
+  const m = duHoja('Cobrar', `<div class="du-hj-l du-co-c"><div class="du-co-t"><span>Total</span><b>${formatMoney(computeTotals().toPay)}</b></div><p>Mantén presionado para cobrar</p><button type="button" class="du-co-b"><i></i><span>Cobrar</span></button></div>`, () => {}, true); if(!m) return; m.classList.add('du-co'); m.fija = true;
+  const b = m.querySelector('.du-co-b'), f = b.querySelector('i'), p = m.querySelector('.du-co-c p'); let a = null, hecho = false;
+  const cobra = () => {
+    if(hecho) return; hecho = true; const n = DB.getSales().length; confirmarCobro();
+    if(DB.getSales().length === n){ hecho = false; suelta(); if(document.querySelector('#modal-layer .modal-sheet')) m.cierra(); }      /* no se pudo: ya salió el aviso */
+  };
+  const suelta = () => { if(!a || hecho) return; const k = a.effect.getComputedTiming().progress || 0; a.onfinish = null; a.cancel(); a = null; f.animate([{ transform:`scaleX(${k})` }, { transform:'scaleX(0)' }], { duration:180, easing:'ease-out' }); };
+  b.addEventListener('pointerdown', e => { if(a || hecho || e.button > 0) return; try{ b.setPointerCapture(e.pointerId); }catch(_){} a = f.animate([{ transform:'scaleX(0)' }, { transform:'scaleX(1)' }], { duration:DU_COB_MS, fill:'forwards' }); a.onfinish = cobra; });
+  b.addEventListener('pointerup', () => { if(a && !hecho && !duCalma()) p.animate([{ transform:'none' }, { transform:'scale(1.07)' }, { transform:'none' }], { duration:260, easing:'ease-out' }); suelta(); }); b.addEventListener('pointercancel', suelta);
+  b.addEventListener('contextmenu', e => e.preventDefault()); b.addEventListener('click', e => { if(!e.detail) cobra(); });      /* con teclado o lector de pantalla no se puede dejar presionado */
+}
+function duImprime(v){
+  const m = document.querySelector('.du-co') || duHoja('Cobrado', '<div class="du-hj-l du-co-c"></div>', () => {}, true); if(!m) return; m.classList.add('du-co'); m.fija = true;
+  const l = m.querySelector('.du-co-c'), cierra = m.cierra, avisa = stockAlert.slice(); let ya = false; m.querySelector('h2').textContent = 'Cobrado';
+  m.cierra = () => { if(ya) return; ya = true; stockAlert = []; if(currentView === 'sale') goTo('menu'); else if(currentView === 'menu') render(); cierra(); };
+  l.innerHTML = `<div class="du-im"><div class="du-im-a"><div class="du-im-p"><b>${escapeHtml(ticketBusiness().title)}</b><small>${escapeHtml('Pedido ' + orderNumberLabel(v.number))}</small><hr><u></u><u></u><u></u><hr><div><span>Total</span><span>${formatMoney(round2(v.total + (v.tip || 0)))}</span></div><button type="button">Generar ticket</button><s></s></div></div><img src="duet/comida/impresora.webp" alt="" width="600" height="470"></div><button type="button" class="du-co-l">Listo</button>`;
+  l.querySelector('.du-co-l').onclick = () => m.cierra(); l.querySelector('.du-im-p button').onclick = () => duTicket(v);
+  const papel = l.querySelector('.du-im-p'), img = l.querySelector('img'), calma = duCalma(), Y = (y, o) => ({ transform:`translateY(${y}%)`, offset:o });
+  const fin = () => { if(m.isConnected && avisa.length && userPrefs().notifStock !== false) toast(avisa.some(x => x.stock <= 0) ? 'Se acabó un producto' : 'Quedan pocos', { subtitle:avisa.map(x => x.name + (x.stock <= 0 ? ' (se acabó)' : ` (quedan ${x.txt || x.stock})`)).join(', '), duration:3200 }); };
+  if(!calma) l.querySelector('.du-im').animate([{ opacity:0, transform:'translateY(18px)' }, { opacity:1, transform:'none' }], { duration:280, easing:'cubic-bezier(.33,1,.68,1)' });
+  /* El papel sale a tironcitos, como en una de verdad; empieza cuando ya se ve la impresora */
+  papel.style.visibility = 'hidden'; const sale = () => { if(papel.style.visibility === '') return; papel.style.visibility = ''; papel.animate(calma ? [{ opacity:0 }, { opacity:1 }] : [Y(102, 0), Y(80, .17), Y(80, .22), Y(56, .41), Y(56, .46), Y(30, .66), Y(30, .71), Y(8, .88), Y(8, .92), Y(0, 1)], { duration:calma ? 200 : 1900, delay:calma ? 0 : 260, fill:'backwards' }).onfinish = fin; };
+  (img.decode ? img.decode() : Promise.resolve()).then(sale, sale); setTimeout(sale, 1500);
+}
+function duTicket(v){
+  const m = duHoja('Ticket', `<div class="du-hj-l du-tk"><div class="du-tk-s">${ticketHTML(v)}</div><button type="button" class="du-hj-b">Imprimir</button><button type="button" class="du-co-l">Compartir</button></div>`, () => {}, true); if(!m) return;
+  m.querySelector('.du-hj-b').onclick = () => {
+    if(typeof printerReady === 'function' && printerReady()) return printTicket(v.id);
+    const h = duHoja('Imprimir ticket', duHojaOp('Desde este celular', 'Elige una impresora que ya reconozca tu celular, o guárdalo en PDF') + duHojaOp('Impresora de tickets', 'Conecta una por Bluetooth o Wi-Fi'), false, true), o = h.querySelectorAll('.du-hj-o');
+    o[0].onclick = () => { h.cierra(); printTicketBrowser(v.id); }; o[1].onclick = () => { h.cierra(); printTicket(v.id); };
+  }; m.querySelector('.du-co-l').onclick = () => sendTicketWhatsApp(v.id);
 }

@@ -5898,7 +5898,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=75">
+<link rel="stylesheet" href="vendo-duet.css?v=76">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -12419,6 +12419,7 @@ function confirmarCobro(){
     customerPhone: cust ? (cust.phone || '') : '',
     cancelled: false,
     origin: 'caja',
+    simple: checkout.simple || undefined,      /* celular: se cobró sin preguntar pago ni servicio; el ticket no los inventa */
     deviceId: Store.meta().deviceId
   };
   if(floorOrderId) sale.floorOrderId = floorOrderId;
@@ -12595,7 +12596,7 @@ function ticketMetaRows(sale){
   if(sale.origin === 'menu') rows.push(['Origen', 'Tienda digital' + (sale.menuCode ? ' ' + sale.menuCode : '')]);
   if(sale.origin === 'app') rows.push(['Origen', saleAppLabel(sale)]);
   if(sale.customerName) rows.push(['Cliente', sale.customerName]);
-  if(!ret) rows.push(['Servicio', stripEmoji(serviceOf(sale.serviceType).name)]);
+  if(!ret && !sale.simple) rows.push(['Servicio', stripEmoji(serviceOf(sale.serviceType).name)]);
   if(sale.table) rows.push([tableTicketLabel(sale), sale.table]);
   if(sale.userName) rows.push(['Atendió', sale.userName]);
   return rows;
@@ -12639,6 +12640,7 @@ function ticketPayRows(sale){
     if(sale.reason) rows.push(['Motivo', sale.reason]);
     return rows;
   }
+  if(sale.simple) return rows;
   if(sale.paymentMethod === 'mixto' && Array.isArray(sale.payments)){
     rows.push(['Pago', 'Mixto']);
     sale.payments.forEach(p => rows.push(['· ' + stripEmoji(paymentOf(p.method).name), formatMoney(p.amount)]));
@@ -14364,7 +14366,7 @@ function ticketHTML(sale){
       <hr>
       ${ticketTotalsRows(sale).map(r => `<div class="ticket-line ${r[2] === 'grand' ? 'ticket-total' : ''}"><span>${escapeHtml(r[0])}</span><span>${r[1]}</span></div>`).join('')}
       <hr>
-      ${!ret ? `<div class="ticket-line"><span>Servicio</span><span>${service.name}</span></div>` : ''}
+      ${!ret && !sale.simple ? `<div class="ticket-line"><span>Servicio</span><span>${service.name}</span></div>` : ''}
       ${sale.table ? `<div class="ticket-line"><span>${tableTicketLabel(sale)}</span><span>${escapeHtml(sale.table)}</span></div>` : ''}
       ${pay.map(r => `<div class="ticket-line"><span>${escapeHtml(r[0])}</span><span>${escapeHtml(r[1])}</span></div>`).join('')}
       ${retTotal > 0 ? `<div class="ticket-line" style="color:var(--accent-2); font-weight:700;"><span>Devoluciones</span><span>−${formatMoney(retTotal)}</span></div>` : ''}
@@ -14663,7 +14665,7 @@ function ticketImageSpec(sale){
   if(sale.customerName) metas.push('Cliente: ' + sale.customerName);
   if(sale.userName) metas.push('Atendió: ' + sale.userName);
   const extras = [];
-  if(!ret) extras.push({ label:'Servicio', value:service.name });
+  if(!ret && !sale.simple) extras.push({ label:'Servicio', value:service.name });
   if(sale.table) extras.push({ label:tableTicketLabel(sale), value:String(sale.table) });
   ticketPayRows(sale).forEach(r => extras.push({ label:r[0], value:String(r[1]) }));
   if(retTotal > 0) extras.push({ label:'Devoluciones', value:'−' + formatMoney(retTotal), color:'acc', bold:true });
@@ -37754,7 +37756,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=79"></script>
+<script src="vendo-duet.js?v=80"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */
