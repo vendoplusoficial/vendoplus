@@ -155,7 +155,7 @@
         '<b>Google Play y App Store</b>, si contratas desde sus tiendas.',
         '<b>Google</b> (modelos de inteligencia artificial Gemini, solo con la información que envías al usar el escáner de carta).',
         '<b>Google y Facebook</b>, solo si eliges entrar con tu cuenta de alguno de ellos.',
-        '<b>OpenStreetMap</b> (mapas y, cuando tocas el icono de ubicación, convertir las coordenadas en una dirección).',
+        '<b>OpenStreetMap</b> (mapas y, cuando eliges un lugar en el mapa o tocas el icono de ubicación, convertir las coordenadas en una dirección).',
         '<b>Proveedores de envío de correo</b> (códigos de verificación y avisos).',
         '<b>WhatsApp</b>, solo cuando tú decides enviar un ticket o un pedido por ese medio.',
         '<b>Autoridades</b> competentes, cuando una ley o una orden lo exija.'
@@ -257,7 +257,7 @@
         '<b>Google Play and App Store</b>, if you subscribe through them.',
         '<b>Google</b> (Gemini artificial intelligence models, only with the information you send when using the menu scanner).',
         '<b>Google and Facebook</b>, only if you choose to sign in with your account from either of them.',
-        '<b>OpenStreetMap</b> (maps and, when you tap the location icon, turning coordinates into an address).',
+        '<b>OpenStreetMap</b> (maps and, when you choose a place on the map or tap the location icon, turning coordinates into an address).',
         '<b>Email delivery providers</b> (verification codes and notices).',
         '<b>WhatsApp</b>, only when you choose to send a receipt or an order through it.',
         '<b>Competent authorities</b>, when a law or order requires it.'

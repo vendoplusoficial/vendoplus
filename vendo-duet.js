@@ -1587,19 +1587,22 @@ function duCtArrastra(e, f, lista){
   duEmpuja('du-entra', () => goTo('negocio'));
 }; }
 function duNegSale(){ const cfg = du.negCfg; du.negCfg = false; duEmpuja('du-sale', () => { goTo(du.deNeg || 'mas'); if(cfg) mdOpenCfgSheet(true); }); }
+const DU_IC_FOTO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.2"/><circle cx="8.600" cy="9.300" r="1.700"/><path d="M3.500 17.500l4.700-4.400a1.600 1.600 0 0 1 2.200 0l2.300 2.200 2.600-2.700a1.600 1.600 0 0 1 2.300 0l3.200 3.300"/></svg>';
+const DU_IC_TIENDA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h14l2 5.200a2.900 2.900 0 0 1-2 2.900V19a1 1 0 0 1-1 1h-3.600v-4.600h-4.800V20H6a1 1 0 0 1-1-1v-6.900a2.900 2.900 0 0 1-2-2.900z"/></svg>';
+const DU_IC_MIRA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.500"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3"/><circle cx="12" cy="12" r="2.200" fill="currentColor" stroke="none"/></svg>';
 function duNegocioHTML(){
   if(!isOwner()) return duCuentaHTML();
   const b = bizData(), g = duSucs(), nom = (b.name || '').trim(), tel = mdWhatsappLabel();
-  const caja = (ir, n, v) => `<button type="button" class="du-ng-b${v ? ' si' : ''}" onclick="${ir}"><span>${escapeHtml(n)}</span>${v ? `<b>${escapeHtml(v)}</b>` : ''}</button>`;
+  const caja = (ir, n, v, lapiz) => `<button type="button" class="du-ng-b${v ? ' si' : ''}${lapiz ? ' la' : ''}" onclick="${ir}"><span>${escapeHtml(n)}</span>${v ? `<b>${escapeHtml(v)}</b>` : ''}${lapiz ? icon('edit') : ''}</button>`;
   return `<section class="du-cta du-ng">
-    <div class="du-dt-foto"><button type="button" class="du-ng-foto" onclick="duNegFoto(event)" aria-label="${b.logo ? 'Cambiar' : 'Agregar'} foto de tu tienda">${b.logo ? `<img src="${escapeHtml(b.logo)}" alt="">` : icon('store')}</button><button type="button" class="du-dt-lapiz" onclick="duNegFoto(event)" aria-label="Editar foto de tu tienda">${icon(b.logo ? 'edit' : 'camera')}</button>
+    <div class="du-dt-foto"><button type="button" class="du-ng-foto" onclick="duNegFoto(event)" aria-label="${b.logo ? 'Cambiar' : 'Agregar'} foto de tu tienda">${b.logo ? `<img src="${escapeHtml(b.logo)}" alt="">` : DU_IC_FOTO}</button><button type="button" class="du-dt-lapiz" onclick="duNegFoto(event)" aria-label="Editar foto de tu tienda">${icon('edit')}</button>
       <input id="duNegF" type="file" accept="image/*" hidden onchange="duNegFotoLee(this)"></div>
     <h3>Nombre de la tienda</h3>
     <div class="du-ng-c">${caja('duNegNombre()', 'Nombre de la tienda', nom)}<p>Se muestra en tu tienda digital</p></div>
     <h3>Detalles de contacto de la tienda</h3>
     <div class="du-ng-c">${caja('duNegTel()', 'Teléfono de la tienda', tel)}<p>A este número te llegan los pedidos por WhatsApp</p></div>
     <h3>${g.l.length > 1 ? 'Dirección de tus sucursales' : 'Dirección de la sucursal'}</h3>
-    <div class="du-ng-c">${g.l.map(x => caja(`duNegDir('${escapeHtml(x.id)}')`, x.d ? x.n : 'Dirección de ' + x.n, x.d || '')).join('')}<p>${g.l.length > 1 ? 'Tus clientes la ven al elegir sucursal' : 'Se muestra en tus tickets'}</p></div>
+    <div class="du-ng-c">${g.l.map(x => caja(`duNegDir('${escapeHtml(x.id)}', event)`, x.d ? x.n : 'Dirección de ' + x.n, x.d || '', !!x.d)).join('')}<p>${g.l.length > 1 ? 'Tus clientes la ven al elegir sucursal' : 'Se muestra en tus tickets'}</p></div>
   </section>`;
 }
 EXTRA_VIEWS.negocio = duNegocioHTML;
@@ -1633,10 +1636,73 @@ function duNegTel(){
   if(!m) return; const s = m.querySelector('select'), i = m.querySelector('input');
   s.onchange = () => { m.querySelector('.du-ng-l i').textContent = lada(s.value); i.oninput(); };
 }
-function duNegDir(id){
+/* Dirección: se elige arrastrando el mapa (duNegMapa). Ya puesta, el lápiz deja moverla en el mapa o corregirla a mano (número, local…) */
+function duNegDir(id, e){
   const x = duSucs().l.find(y => y.id === id); if(!x) return;
-  duHojaDato({ titulo:'Dirección', label:'Dirección de ' + x.n, valor:x.d, atr:'maxlength="160" autocomplete="street-address" autocapitalize="words"', nota:'Calle, número, colonia y ciudad',
-    guarda(i){ const g = duSucs(), y = g.l.find(z => z.id === id), d = i.value.trim(); if(!y) return; y.d = d; if(id === '1') updateUser({ business:Object.assign({}, bizData(), { address:d }) }); duSucsPon(g); render(); } });
+  if(!x.d) return duNegMapa(id);
+  duMenu(e, [{ n:'Mover en el mapa', ic:icon('pin'), ir:() => duNegMapa(id) }, { n:'Corregir a mano', ic:icon('edit'), ir:() => duNegMano(id) }]);
+}
+function duNegDirPon(id, d, p){
+  const g = duSucs(), y = g.l.find(z => z.id === id); if(!y) return;
+  y.d = d; if(p){ y.lat = p.lat; y.lng = p.lng; }
+  if(id === '1'){
+    updateUser({ business:Object.assign({}, bizData(), { address:d }, p ? { ubicacion:p } : {}) });
+    if(p){ const c = mdCfg(); c.delivery.lat = p.lat; c.delivery.lng = p.lng; mdSaveCfg(c); }      /* de ahí se mide el envío: un solo lugar para la tienda */
+  }
+  duSucsPon(g); render();
+}
+function duNegMano(id){
+  const x = duSucs().l.find(y => y.id === id); if(!x) return;
+  duHojaDato({ titulo:'Dirección', label:'Dirección de ' + x.n, valor:x.d, atr:'maxlength="160" autocomplete="street-address" autocapitalize="words"', nota:'Calle, número, colonia y ciudad', guarda(i){ duNegDirPon(id, i.value.trim()); } });
+}
+/* Coordenadas → calle, colonia, ciudad y estado (OpenStreetMap). Sin nombre de calle regresa '' */
+async function duCalle(p){
+  const r = await conLimiteCloud(fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&lat=${p.lat}&lon=${p.lng}&accept-language=es`), 8000), d = r.ok ? await r.json() : null, a = d && d.address; if(!a) return '';
+  return [...new Set([[a.road || a.pedestrian || a.street || a.footway, a.house_number].filter(Boolean).join(' '), a.suburb || a.neighbourhood || a.quarter, a.city || a.town || a.village || a.municipality, a.state].filter(Boolean))].join(', ').slice(0, 160);
+}
+async function duBuscaDir(t){
+  try{ const r = await conLimiteCloud(fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=es&q=' + encodeURIComponent(t)), 8000), d = r.ok ? await r.json() : []; return d[0] ? mdValidLatLng(+d[0].lat, +d[0].lon) : null; }catch(e){ return null; }
+}
+/* El pin se queda quieto en medio y lo que se arrastra es el mapa. Al soltar se escribe sola la dirección en la tarjeta de abajo */
+function duNegMapa(id){
+  const x = duSucs().l.find(y => y.id === id); if(!x) return;
+  const b = bizData().ubicacion || {}, c0 = mdCfg().delivery, ini = mdValidLatLng(x.lat, x.lng) || (id === '1' ? mdValidLatLng(b.lat, b.lng) || mdValidLatLng(c0.lat, c0.lng) : null), clave = p => p ? p.lat.toFixed(5) + ',' + p.lng.toFixed(5) : '';
+  let p = x.d ? ini : null, dir = p ? x.d : '', busca = false, n = 0, tq = 0, mapa = null;
+  const m = duHoja('Dirección', `<div class="du-hj-l du-mp"><div class="du-mp-m"></div><div class="du-mp-p" aria-hidden="true"><i></i><b>${DU_IC_TIENDA}</b></div>
+    <div class="du-mp-c"><button type="button" class="du-mp-y" aria-label="Usar mi ubicación">${DU_IC_MIRA}</button><div aria-live="polite"><span>Dirección de ${escapeHtml(x.n)}</span><b></b><small>Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></small></div></div></div>`, () => {
+    if(!p) return false; if(busca){ toast('Espera, estamos buscando la calle'); return false; }
+    duNegDirPon(id, dir || x.d || '', p); if(!dir) setTimeout(() => duNegMano(id), 380);
+  }, true); if(!m) return;
+  m.fija = true; m.estado = () => clave(p); m.estado0 = x.d ? clave(p) : '';
+  const caja = m.querySelector('.du-mp-c'), t = caja.querySelector('b'), el = m.querySelector('.du-mp-m'), pin = m.querySelector('.du-mp-p'), yo = m.querySelector('.du-mp-y'), di = (s, suave) => { t.textContent = s; t.classList.toggle('va', !!suave); };
+  di(dir || 'Cargando mapa…', !dir);
+  const punto = () => { const a = el.getBoundingClientRect(), r = pin.getBoundingClientRect(); return [r.left - a.left, r.top - a.top]; };
+  const ir = (q, z) => { mapa.invalidateSize(false); const w = mapa.project(q, z), a = mapa.getSize(), k = punto(); mapa.setView(mapa.unproject([w.x + a.x / 2 - k[0], w.y + a.y / 2 - k[1]], z), z, { animate:false }); };
+  const pide = q => {
+    const k = ++n; clearTimeout(tq); p = q; dir = ''; busca = true; di('Buscando la calle…', true); m.toco();
+    tq = setTimeout(async () => { let d = ''; try{ d = await duCalle(q); }catch(e){} if(k !== n || !m.isConnected) return; busca = false; dir = d; di(d || 'No encontramos el nombre de la calle. Guarda y la escribes a mano.', !d); }, 500);
+  };
+  const aqui = async callado => {
+    yo.classList.add('va'); const k = n;
+    try{ const q = await mdGeolocate(); if(m.isConnected && mapa && (!callado || k === n)){ ir(q, 18); pide(q); } }
+    catch(e){ if(m.isConnected && !callado) toast(mdGeoErr(e)); }
+    yo.classList.remove('va');
+  };
+  yo.onclick = () => { if(mapa) aqui(false); };
+  setTimeout(() => mdLoadLeaflet().then(async L => {
+    if(!m.isConnected) return;
+    mapa = L.map(el, { zoomControl:false, attributionControl:false, doubleClickZoom:false, minZoom:4 }); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19 }).addTo(mapa);
+    if(ini) ir(ini, 18); else ir([MD_MAP_START.lat, MD_MAP_START.lng], MD_MAP_START.zoom);
+    let dedo = false; mapa.on('dragstart zoomstart', () => { dedo = true; n++; clearTimeout(tq); pin.classList.add('alto'); });
+    mapa.on('moveend', () => {
+      pin.classList.remove('alto'); if(!dedo) return; dedo = false;
+      if(mapa.getZoom() < 14){ p = null; dir = ''; busca = false; di('Acércate con dos dedos hasta ver tu calle', true); m.toco(); return; }
+      const q = mapa.containerPointToLatLng(punto()); pide({ lat:+q.lat.toFixed(6), lng:+q.lng.toFixed(6) });
+    });
+    if(p) return; di('Arrastra el mapa hasta que el pin quede en tu tienda', true); if(ini) return pide(ini);
+    const k = n, q = x.d && await duBuscaDir(x.d); if(!m.isConnected || k !== n) return; if(q){ ir(q, 17); return pide(q); } aqui(true);
+  }).catch(() => { if(m.isConnected){ di('No se pudo cargar el mapa. Revisa tu internet.', true); const h = document.createElement('button'); h.type = 'button'; h.className = 'du-mp-h'; h.textContent = 'Escribirla a mano'; h.onclick = () => { m.cierra(); setTimeout(() => duNegMano(id), 340); }; t.after(h); } }), 360);      /* cuando la hoja ya subió: cargarlo antes la trababa */
+  const cierra = m.cierra; m.cierra = () => { n++; clearTimeout(tq); cierra(); setTimeout(() => { if(mapa){ mapa.remove(); mapa = null; } }, 330); };
 }
 function duNegFoto(e){
   const pide = () => document.getElementById('duNegF').click(); if(!bizData().logo) return pide();
