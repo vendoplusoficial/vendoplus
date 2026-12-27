@@ -97,7 +97,15 @@ function duPagina(n, yaMismo){
   const l = document.querySelector('.du-lista'), p = duPags(l); if(!p.length) return;
   du.pag = du.fija = Math.max(0, Math.min(n, p.length - 1));
   du.meta = yaMismo ? null : du.pag;
-  l.scrollTo({ top:duTope(l, p[du.pag]), behavior:yaMismo || duCalma() ? 'instant' : 'smooth' });
+  const ya = yaMismo || duCalma(); if(!ya) duIman(l, false);
+  l.scrollTo({ top:duTope(l, p[du.pag]), behavior:ya ? 'instant' : 'smooth' });
+}
+const DU_IOS = /iP(hone|od|ad)/.test(navigator.userAgent);
+/* Android: mientras se le lleva a una sección, el imán del celular (scroll-snap) va apagado. Prendido hacía su propio acomodo ENCIMA: al llegar la regresaba 44px y volvía a subir (temblaba).
+   El vuelo del dedo también seguía al llegar (se pasaba 27px y volvía): se corta dejándola sin deslizar un instante */
+function duIman(l, si){
+  if(DU_IOS || !l) return; l.style.scrollSnapType = si ? '' : 'none'; clearTimeout(l._corta); l.style.overflowY = si ? '' : 'hidden';
+  if(!si) l._corta = setTimeout(() => { l.style.overflowY = ''; }, 60);
 }
 /* Lo único con JavaScript: cuál va, el desvanecido de la que se va (solo opacity) y que CUALQUIER jaloncito (14px) pase a la de al lado, una a la vez */
 function duDesliza(caja){
@@ -118,12 +126,13 @@ function duDesliza(caja){
     du.mueve = false; du.meta = null; pinta();
     const v = du.va; du.va = null;
     if(v && (v.baja ? l.scrollTop < v.y - 4 : l.scrollTop > v.y + 4)) return duPagina(v.a);
+    if(!DU_IOS){ const x = duPags(l)[du.pag]; if(x && !x.querySelector('.du-libre') && Math.abs(l.scrollTop - duTope(l, x)) > 2 && l.scrollTop < l.scrollHeight - l.clientHeight - 2) return duPagina(du.pag); duIman(l, true); }
     du.fija = du.pag;
     if(du.debe){ du.debe = false; render(); }        /* lo que se quiso redibujar mientras se movía */
   };
   let alto = l.clientHeight, ay = l.scrollTop, va = 0, ult = 0;      /* va: hacia dónde se viene moviendo (1 baja, -1 sube) */
   l.addEventListener('scroll', () => { if(l.clientHeight !== alto && !g && !du.mueve) return; const y = l.scrollTop; if(y !== ay) va = y > ay ? 1 : -1; ay = y; ult = Date.now(); du.mueve = true; if(!pide) pide = requestAnimationFrame(pinta); espera(160); }, { passive:true });
-  l.addEventListener('touchstart', e => { g = e.touches.length > 1 ? null : { y:e.touches[0].clientY, u:e.touches[0].clientY, t:e.timeStamp, v:0, quieta:!du.mueve, n:du.pag, meta:du.meta, va:du.mueve ? va : 0, s0:l.scrollTop }; du.va = null; }, { passive:true });
+  l.addEventListener('touchstart', e => { if(!du.mueve) duIman(l, true); g = e.touches.length > 1 ? null : { y:e.touches[0].clientY, u:e.touches[0].clientY, t:e.timeStamp, v:0, quieta:!du.mueve, n:du.pag, meta:du.meta, va:du.mueve ? va : 0, s0:l.scrollTop }; du.va = null; }, { passive:true });
   l.addEventListener('touchmove', e => { if(!g) return; const y = e.touches[0].clientY; g.lej = g.s ? g.s > 0 ? Math.max(g.lej, y) : Math.min(g.lej, y) : y; if(!g.s && Math.abs(y - g.y) > 10) g.s = y > g.y ? 1 : -1; else if(g.s && (g.lej - y) * g.s > 14){ g.y = g.lej; g.s = -g.s; g.lej = y; g.quieta = false; g.meta = null; g.giro = true; }      /* cambió de rumbo sin soltar: cuenta desde ahí */
     const dt = e.timeStamp - g.t; if(dt > 0){ g.v = (y - g.u) / dt; g.u = y; g.t = e.timeStamp; } }, { passive:true });
   l.addEventListener('touchcancel', () => { g = null; espera(160); }, { passive:true });
@@ -147,7 +156,7 @@ function duDesliza(caja){
     if(a.quieta && m === a.n) return;
     /* iPhone, jalón con vuelo: el celular llega solo y es lo más fluido; si no alcanza, se le lleva */
     const y = l.scrollTop;
-    if(a.meta != null || !/iP(hone|od|ad)/.test(navigator.userAgent) || a.giro || Math.abs(d + v * 420) < l.clientHeight * .5) duPagina(m); else espera(180);
+    if(a.meta != null || !DU_IOS || a.giro || Math.abs(d + v * 420) < l.clientHeight * .5) duPagina(m); else espera(180);
     du.va = { y, baja, a:m };
   }, { passive:true });
   /* Si cambia el alto (la dirección de Safari se encoge), se queda en la misma sección */
