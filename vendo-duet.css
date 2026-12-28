@@ -681,3 +681,4 @@ html.du-app .prod-row.du-pr{ transition:none; } html.du-app .prod-row.du-pr:acti
 :is(#modal-layer, .du-pf-gh) .modal-sheet.du-pf h3{ font-size:19.8px; font-weight:600; letter-spacing:-.02em; }
 .du-rt .du-ok.mal .du-ok-c b{ background:#D9290F; } .du-rt .du-ok.mal strong{ font-size:25px; line-height:1.2; letter-spacing:-.015em; text-align:center; } .du-rt .du-ok small{ max-width:310px; line-height:1.4; text-align:center; } html.du-app body[data-section="cobros"]:has(.du-cbr-f) .topbar .vp-back{ visibility:hidden; }      /* "Ya puedes cobrar" sin "<": se quita sola */
 .du-hj .du-rt .du-co-b.du-rt-b{ height:58px; background:#242424; } .du-rt .du-rt-b > i:not(.du-cbr-o){ background:#5A5A60; } .du-rt .du-rt-b > .du-cbr-o{ position:static; inset:auto; background:none; transform:none; }
+.du-fin .du-fin-s{ position:relative; z-index:1; } .du-fin .du-fin-a{ position:relative; }

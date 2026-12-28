@@ -2821,9 +2821,12 @@ function duRetira(){
 /* Al terminar de cargar, el saldo sube contando y lo demás aparece detrás (lo pidió el usuario). Solo la primera vez que llega: al actualizarse no se repite */
 const duFinEs = q => [...document.querySelectorAll(('.du-fin ' + q).trim())].find(x => !x.closest('.du-lamina'));      /* la de verdad, no la copia que se desliza al entrar */
 function duFinSale(carga){
-  const a = duFinSale.va; duFinSale.va = carga; if(!a || carga || !stFin.data || duCalma()) return; const v = duFinEs(''), z = document.querySelector('.du-lamina') ? 280 : 0, c = v && v.querySelector('.du-fin-s'); if(!c) return;
-  const sube = (x, d, y) => x.animate([{ opacity:0, transform:`translateY(${y}px)` }, { opacity:1, transform:'none' }], { duration:480, delay:z + d, easing:DU_SUA, fill:'backwards' });
-  [...c.children].forEach((x, i) => sube(x, i * 90, 14)); let k = 0; [...v.children].slice([...v.children].indexOf(c) + 1).forEach(x => sube(x, 170 + 70 * k++, 18));
+  const a = duFinSale.va, y0 = duFinSale.y; duFinSale.va = carga; if(carga){ const x = duFinEs('.du-fin-a'); duFinSale.y = x ? x.offsetTop : null; return; }
+  if(!a || !stFin.data || duCalma()) return; const v = duFinEs(''), z = document.querySelector('.du-lamina') ? 280 : 0, c = v && v.querySelector('.du-fin-s'); if(!c) return;
+  /* Todo SALE de la carga: el saldo crece donde estaban las bolitas, los botones bajan de atrás del cuadro y la tarjeta de abajo se recorre desde donde ya estaba (nada sube desde abajo: lo pidió el usuario) */
+  [...c.children].forEach((x, i) => x.animate([{ opacity:0, transform:'scale(.86)' }, { opacity:1, transform:'none' }], { duration:460, delay:z + i * 70, easing:DU_SUA, fill:'backwards' }));
+  let k = 0; const t = v.querySelector('.du-fin-a'), fin1 = c.offsetTop + c.offsetHeight; v.querySelectorAll('.du-fin-l, .du-fin-r').forEach(x => { if(!c.contains(x)) x.animate([{ opacity:0, transform:`translateY(${fin1 - x.offsetTop - x.offsetHeight}px) scale(.94)` }, { opacity:1, transform:'none' }], { duration:560, delay:z + 110 + 80 * k++, easing:DU_SUA, fill:'backwards' }); });
+  if(t && y0 != null && t.offsetTop !== y0) t.animate([{ transform:`translateY(${y0 - t.offsetTop}px)` }, { transform:'none' }], { duration:560, delay:z + 60, easing:DU_SUA, fill:'backwards' });
   const b = c.querySelector('b'), q = +stFin.data.available || 0, fin = b.textContent, t0 = performance.now() + z; if(!(q > 0)) return;
   const paso = t => { if(!b.isConnected || b.dataset.fin !== fin) return; const p = Math.max(0, Math.min(1, (t - t0) / 700)), e = 1 - Math.pow(1 - p, 3); b.textContent = p < 1 ? formatMoney(round2(q * e)) : fin; if(p < 1) requestAnimationFrame(paso); else delete b.dataset.fin; }; b.dataset.fin = fin; b.setAttribute('aria-label', fin); requestAnimationFrame(paso);
 }
