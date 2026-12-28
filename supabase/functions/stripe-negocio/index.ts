@@ -16,7 +16,7 @@
 // (cargo directo). Shop UI no cobra comisión ni toca el dinero.
 import Stripe from "npm:stripe@17.7.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { banco, crear, Falta, limpia, parametros } from "./datos.ts";
+import { banco, crear, Falta, limpia, parametros, personas } from "./datos.ts";
 
 const KEY = (Deno.env.get("STRIPE_SECRET_KEY") ?? "").trim();
 const LIVE = KEY.startsWith("sk_live_") || KEY.startsWith("rk_live_");
@@ -234,14 +234,9 @@ Deno.serve(async (req) => {
       const insiste = body?.insiste === true, clave = await banco(stripe, l, insiste);
       const a = await crear(stripe, { ...parametros(l, user.id, veces), ...(clave ? { external_account: clave } : {}) }, insiste, "vp-datos-" + user.id + "-" + Date.now());
       accountId = a.id;
-      if (l.tipo !== "individual") {
-        try {
-          await stripe.accounts.createPerson(accountId, {
-            first_name: l.nombre, last_name: l.apellido, dob: l.dob, id_number: l.rfc, email: l.correo, phone: l.tel,
-            relationship: { representative: true, title: "Representante" },
-          });
-        } catch (e) { console.log("datos: representante", (e as { param?: string })?.param || ""); }   // lo pregunta Stripe
-      }
+      if (l.tipo === "company") await personas(stripe, accountId, l);
+      // Solo los NOMBRES de lo que Stripe todavía va a preguntar (nunca los datos): así se sabe qué falta pedir en la app
+      try { console.log("datos: Stripe todavia pide", ((await stripe.accounts.retrieve(accountId)).requirements?.currently_due || []).join(", ") || "nada"); } catch (_) { /* no importa */ }
     }
     if (!accountId) {
       const a = await stripe.accounts.create({

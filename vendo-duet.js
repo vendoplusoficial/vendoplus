@@ -2551,15 +2551,19 @@ function duEsCal(modo, luego){
   }, true);
 }
 
-/* ---------- COBROS CON TARJETA: 4 pasos con el diseño de la app (28 dic, lo pidió el usuario) ----------
+/* ---------- COBROS CON TARJETA: por pasos (5 a su nombre, 7 si es empresa) con el diseño de la app (28 dic, lo pidió el usuario) ----------
    Los datos van a la función stripe-negocio (action "datos"), que crea la cuenta YA LLENA; a Stripe solo se va a confirmar.
    duCb vive SOLO en memoria: RFC, nacimiento, dirección y CLABE nunca se guardan (ni mesa_…, ni localStorage, ni la nube). */
 const DU_CB_EST = { AGU:'Aguascalientes', BCN:'Baja California', BCS:'Baja California Sur', CAM:'Campeche', CHP:'Chiapas', CHH:'Chihuahua', CMX:'Ciudad de México', COA:'Coahuila', COL:'Colima', DUR:'Durango', MEX:'Estado de México', GUA:'Guanajuato', GRO:'Guerrero', HID:'Hidalgo', JAL:'Jalisco', MIC:'Michoacán', MOR:'Morelos', NAY:'Nayarit', NLE:'Nuevo León', OAX:'Oaxaca', PUE:'Puebla', QUE:'Querétaro', ROO:'Quintana Roo', SLP:'San Luis Potosí', SIN:'Sinaloa', SON:'Sonora', TAB:'Tabasco', TAM:'Tamaulipas', TLA:'Tlaxcala', VER:'Veracruz', YUC:'Yucatán', ZAC:'Zacatecas' };
 const DU_CB_BAN = { '002':'Banamex', '012':'BBVA', '014':'Santander', '021':'HSBC', '030':'BanBajío', '036':'Inbursa', '042':'Mifel', '044':'Scotiabank', '058':'Banregio', '062':'Afirme', '072':'Banorte', '127':'Banco Azteca', '137':'BanCoppel', '638':'Nu', '722':'Mercado Pago' };
 const DU_CB_MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-const DU_CB_DE = { tipo:1, empresa:1, rfcEmpresa:1, nombre:2, apellido:2, dia:2, rfc:2, correo:2, tel:2, calle:3, depto:3, cp:3, ciudad:3, estado:3, clabe:4 };
+const DU_CB_PUE = [['dueno', 'Dueño'], ['director', 'Director general'], ['admin', 'Administrador'], ['rep', 'Representante legal']];
+const DU_CB_DE = { tipo:'tipo', empresa:'tipo', rfcEmpresa:'tipo', negocio:'negocio', cargo:'negocio', nombre:'datos', apellido:'datos', dia:'datos', rfc:'datos', correo:'datos', tel:'datos', puesto:'datos', calle:'dir', cp:'dir', ciudad:'dir', estado:'dir', e_calle:'empdir', e_cp:'empdir', e_ciudad:'empdir', e_estado:'empdir', parte:'duenos', clabe:'banco' };
+const duCbPasos = () => duCb.d.tipo === 'individual' ? ['tipo', 'negocio', 'datos', 'dir', 'banco'] : ['tipo', 'negocio', 'datos', 'dir', 'empdir', 'duenos', 'banco'];
+/* Como sale en el estado de cuenta de quien paga: Stripe pide de 5 a 22 letras, sin acentos */
+const duCbCargo = n => { const c = String(n || '').normalize('NFD').replace(/[^A-Za-z0-9 .&-]/g, '').toUpperCase().trim(); return (c && c.length < 5 ? 'MENU ' + c : c).slice(0, 22).trim(); };
 let duCb = null;
-function duCbNuevo(){ const u = currentUser() || {}, tel = String(u.telefono || u.phone || '').replace(/\D/g, '').slice(-10); return { modo:'pasos', paso:1, mal:null, malos:{}, ocupado:false, d:{ tipo:'individual', correo:u.email || '', tel:tel.length === 10 ? tel : '' } }; }
+function duCbNuevo(){ const u = currentUser() || {}, tel = String(u.telefono || u.phone || '').replace(/\D/g, '').slice(-10); return { modo:'pasos', paso:1, mal:null, malos:{}, ocupado:false, d:{ tipo:'individual', negocio:(bizData().name || '').slice(0, 80), cargo:duCbCargo(bizData().name), duenos:[], correo:u.email || '', tel:tel.length === 10 ? tel : '' } }; }
 { const antes = vpResetCuenta; window.vpResetCuenta = vpResetCuenta = function(){ duCb = null; duCbPuenteFin(true); return antes.apply(this, arguments); }; }
 /* En celular "Conectar con Stripe" abre los pasos (PC sigue yendo directo a Stripe) */
 { const antes = stConnect; window.stConnect = stConnect = function(btn){
@@ -2583,24 +2587,34 @@ function duCbLlega(j){
 }
 function duCbModo(j){ return !j ? 'falta' : j.ready ? 'listo' : j.details_submitted ? j.falta ? 'falta' : 'revision' : j.connected && (j.datos || j.unavailable && stCfg().datos) ? 'falta' : 'pasos'; }
 function duCbSale(){ const a = du.deCob || 'mas'; duEmpuja('du-sale', () => goTo(a)); }
-function duCbAtras(){ if(duCb && duCb.ocupado) return; if(duCb && duCb.modo === 'listo') return duCbFin(); if(duCb && duCb.modo === 'pasos' && duCb.paso > 1) return duCbPaso(duCb.paso - 1); duCbSale(); }
+function duCbAtras(){ if(duCb && duCb.ocupado) return; if(duCb && duCb.modo === 'listo') return duCbFin(); if(duCb && duCb.ed) return duCbPaso(duCb.paso, null, null, -1); if(duCb && duCb.modo === 'pasos' && duCb.paso > 1) return duCbPaso(duCb.paso - 1); duCbSale(); }
 /* Validación aquí mismo, antes de mandar nada. Regresa [casilla, mensaje] o null */
 function duCbClabe(c){ if(!/^\d{18}$/.test(c)) return false; const s = [...c.slice(0, 17)].reduce((a, n, i) => a + n * [3, 7, 1][i % 3] % 10, 0); return (10 - s % 10) % 10 === +c[17]; }
 function duCbRevisa(n){
-  const d = duCb.d, v = k => String(d[k] || '').trim(), rfc = k => v(k).toUpperCase().replace(/[^A-ZÑ&0-9]/g, '');
-  if(n === 1 && d.tipo !== 'individual'){ if(v('empresa').length < 2) return ['empresa', 'Escribe la razón social']; if(!/^[A-ZÑ&]{3}\d{6}[A-Z0-9]{3}$/.test(rfc('rfcEmpresa'))) return ['rfcEmpresa', 'El RFC de la empresa lleva 12 caracteres']; }
-  if(n === 2){
-    if(v('nombre').length < 2) return ['nombre', 'Escribe tu nombre']; if(v('apellido').length < 2) return ['apellido', 'Escribe tu apellido'];
-    const a = +d.anio, m = +d.mes, x = +d.dia, f = new Date(a, m - 1, x), h = new Date(); if(!(a > 1900) || f.getMonth() !== m - 1 || f.getDate() !== x) return ['dia', 'Revisa tu fecha de nacimiento'];
-    if(new Date(a + 18, m - 1, x) > h) return ['dia', 'Tienes que ser mayor de edad']; if(!/^[A-ZÑ&]{4}\d{6}[A-Z0-9]{3}$/.test(rfc('rfc'))) return ['rfc', 'Tu RFC lleva 13 caracteres, con homoclave'];
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('correo'))) return ['correo', 'Revisa tu correo']; if(v('tel').replace(/\D/g, '').length !== 10) return ['tel', 'El teléfono lleva 10 dígitos'];
-  }
-  if(n === 3){ if(v('calle').length < 4) return ['calle', 'Escribe la calle y el número']; if(!/^\d{5}$/.test(v('cp'))) return ['cp', 'El código postal lleva 5 números']; if(v('ciudad').length < 2) return ['ciudad', 'Escribe la ciudad o alcaldía']; if(!DU_CB_EST[d.estado]) return ['estado', 'Elige el estado']; }
-  if(n === 4 && !duCbClabe(v('clabe').replace(/\D/g, ''))) return ['clabe', v('clabe').replace(/\D/g, '').length === 18 ? 'Esa CLABE no existe. Revisa los números' : 'La CLABE lleva 18 números'];
+  const d = duCb.d, k = duCbPasos()[n - 1], ver = o => q => String(o[q] || '').trim(), v = ver(d), rfc = x => x.toUpperCase().replace(/[^A-ZÑ&0-9]/g, '');
+  const persona = o => {
+    const w = ver(o); if(w('nombre').length < 2) return ['nombre', 'Escribe el nombre']; if(w('apellido').length < 2) return ['apellido', 'Escribe los apellidos'];
+    const a = +o.anio, m = +o.mes, x = +o.dia, f = new Date(a, m - 1, x); if(!(a > 1900) || f.getMonth() !== m - 1 || f.getDate() !== x) return ['dia', 'Revisa la fecha de nacimiento'];
+    if(new Date(a + 18, m - 1, x) > new Date()) return ['dia', 'Tiene que ser mayor de edad']; if(!/^[A-ZÑ&]{4}\d{6}[A-Z0-9]{3}$/.test(rfc(w('rfc')))) return ['rfc', 'El RFC lleva 13 caracteres, con homoclave'];
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(w('correo')) ? null : ['correo', 'Revisa el correo'];
+  };
+  /* El número de la casa es opcional y la calle puede ser solo un número ("12") */
+  const dir = (o, p) => { const w = ver(o); return !w(p + 'calle') ? [p + 'calle', 'Escribe la calle'] : !/^\d{5}$/.test(w(p + 'cp')) ? [p + 'cp', 'El código postal lleva 5 números'] : w(p + 'ciudad').length < 2 ? [p + 'ciudad', 'Escribe la ciudad o alcaldía'] : !DU_CB_EST[o[p + 'estado']] ? [p + 'estado', 'Elige el estado'] : null; };
+  const otros = d.duenos.filter((x, i) => !duCb.ed || i !== duCb.ed.i).reduce((a, x) => a + +x.parte, 0);
+  if(duCb.ed){ const o = duCb.ed.o, q = +o.parte; return persona(o) || (!(q >= 25 && q <= 100) ? ['parte', 'Solo se agregan dueños de 25% a 100%'] : q + otros + (+d.parte || 0) > 100 ? ['parte', 'Entre todos pasan de 100%'] : dir(o, '')); }
+  if(k === 'tipo' && d.tipo !== 'individual'){ if(v('empresa').length < 2) return ['empresa', 'Escribe la razón social']; if(!/^[A-ZÑ&]{3}\d{6}[A-Z0-9]{3}$/.test(rfc(v('rfcEmpresa')))) return ['rfcEmpresa', 'El RFC de la empresa lleva 12 caracteres']; }
+  if(k === 'negocio'){ if(v('negocio').length < 2) return ['negocio', 'Escribe el nombre de tu negocio']; if(v('cargo').length < 5 || !/[A-Za-z]/.test(v('cargo'))) return ['cargo', 'Lleva de 5 a 22 letras']; }
+  if(k === 'datos') return persona(d) || (v('tel').replace(/\D/g, '').length !== 10 ? ['tel', 'El teléfono lleva 10 dígitos'] : d.tipo !== 'individual' && !d.puesto ? ['puesto', 'Elige tu puesto'] : null);
+  if(k === 'dir') return dir(d, ''); if(k === 'empdir') return dir(d, 'e_');
+  if(k === 'duenos') return !/^\d{1,3}$/.test(v('parte')) || +d.parte > 100 ? ['parte', 'Escribe tu parte, de 0 a 100'] : +d.parte + otros > 100 ? ['parte', 'Entre todos pasan de 100%'] : null;
+  if(k === 'banco' && !duCbClabe(v('clabe').replace(/\D/g, ''))) return ['clabe', v('clabe').replace(/\D/g, '').length === 18 ? 'Esa CLABE no existe. Revisa los números' : 'La CLABE lleva 18 números'];
   return null;
 }
-function duCbPaso(n, mal){
-  const dir = Math.sign(n - duCb.paso), an = dir && !duCalma(), viejo = an && duCbFoto('.du-cbr-p'), at = an && duCbFoto('.du-cbr-z .at'), z0 = an && document.querySelector('.du-cbr-z')?.getBoundingClientRect().top; duCb.paso = n; duCb.mal = mal || null;
+/* Otro dueño de la empresa: se llena en la misma pantalla (duCb.ed) y regresa a la lista */
+function duCbDueno(i){ duCbPaso(duCb.paso, null, { i, o:Object.assign({}, duCb.d.duenos[i] || {}) }, 1); }
+function duCbDuenoQuita(){ duCb.d.duenos.splice(duCb.ed.i, 1); duCbPaso(duCb.paso, null, null, -1); }
+function duCbPaso(n, mal, ed, lado){
+  const dir = lado || Math.sign(n - duCb.paso), an = dir && !duCalma(), viejo = an && duCbFoto('.du-cbr-p'), at = an && duCbFoto('.du-cbr-z .at'), z0 = an && document.querySelector('.du-cbr-z')?.getBoundingClientRect().top; duCb.paso = n; duCb.ed = ed || null; duCb.mal = mal || null;
   if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); duFrena(); render(); window.scrollTo(0, 0);
   if(an){
     /* El paso que se va se desliza y se desvanece; el nuevo llega desde el otro lado por partes (título, texto y tarjeta), y los botones se deslizan a su lugar en vez de brincar */
@@ -2633,9 +2647,10 @@ function duCbCelebra(){
 }
 function duCbSigue(){
   if(!duCb || duCb.ocupado) return; const mal = duCbRevisa(duCb.paso); if(mal){ duCb.mal = mal; render(); return duCbEnsena(); }
-  if(duCb.paso < 4) return duCbPaso(duCb.paso + 1);
-  for(let i = 1; i < 4; i++){ const m = duCbRevisa(i); if(m) return duCbPaso(i, m); }
-  const c = mdCfg(), d = Object.assign({}, duCb.d, { clabe:duCb.d.clabe.replace(/\D/g, ''), negocio:bizData().name || '', link:mdLinkIsLocal() ? '' : mdLink(c) });
+  if(duCb.ed){ const l = duCb.d.duenos; l[Math.min(duCb.ed.i, l.length)] = duCb.ed.o; return duCbPaso(duCb.paso, null, null, -1); }
+  const N = duCbPasos().length; if(duCb.paso < N) return duCbPaso(duCb.paso + 1);
+  for(let i = 1; i < N; i++){ const m = duCbRevisa(i); if(m) return duCbPaso(i, m); }
+  const c = mdCfg(), d = Object.assign({}, duCb.d, { clabe:duCb.d.clabe.replace(/\D/g, ''), duenos:duCb.d.tipo === 'individual' ? [] : duCb.d.duenos, link:mdLinkIsLocal() ? '' : mdLink(c) });
   duCbVa({ action:'datos', datos:d, insiste:!!duCb.malos.si });
 }
 /* A Stripe, con la transición: el morado de la app pasa a Stripe. Si algo sale mal se regresa a la casilla */
@@ -2650,7 +2665,7 @@ async function duCbVa(cuerpo){
     let w = null; if(window.VendoNative) try{ w = window.open(j.url, '_blank'); }catch(e){} if(!w) duCbIr(j.url);
   }catch(e){
     await rato; if(duCb) duCb.ocupado = false; duCbPuenteFin();
-    if(e && e.code === 'dato' && DU_CB_DE[e.campo] && duCb){ const clave = e.campo; duCb.malos.si = !!duCb.malos[clave]; duCb.malos[clave] = true; duCb.modo = 'pasos'; return duCbPaso(DU_CB_DE[clave], [clave, e.message]); }
+    if(e && e.code === 'dato' && DU_CB_DE[e.campo] && duCb){ const clave = e.campo; duCb.malos.si = !!duCb.malos[clave]; duCb.malos[clave] = true; duCb.modo = 'pasos'; return duCbPaso(Math.max(1, duCbPasos().indexOf(DU_CB_DE[clave]) + 1), [clave, e.message]); }
     toast('No se pudo abrir Stripe', { subtitle:String(e && e.message || '').slice(0, 120), duration:4200 });
   }
 }
@@ -2689,9 +2704,11 @@ function duCbCarga(b, haz){
 }
 /* Lo que se escribe se queda en duCb (si llega algo de la nube y se redibuja, no se pierde) */
 function duCbPon(e){
-  const i = e.target, k = i.dataset.k; if(!k || !duCb) return; let v = i.value;
-  if(['dia', 'anio', 'cp', 'tel', 'clabe'].includes(k)){ v = v.replace(/\D/g, ''); if(k === 'tel' && v.length > 10 && v.startsWith('52')) v = v.slice(2); v = v.slice(0, { dia:2, anio:4, cp:5, tel:10, clabe:18 }[k]); if(v !== i.value) i.value = v; }
-  duCb.d[k] = v; if(duCb.mal && duCb.mal[0] === k || k === 'mes' || k === 'anio'){ duCb.mal = null; const x = document.querySelector('.du-cbr-e'); if(x) x.remove(); }
+  const i = e.target, k = i.dataset.k; if(!k || !duCb) return; let v = i.value; const b = k.replace('e_', '');
+  if(b === 'cargo'){ v = v.normalize('NFD').replace(/[^A-Za-z0-9 .&-]/g, '').toUpperCase(); if(v !== i.value) i.value = v; duCb.cargoYo = true; }
+  if(['dia', 'anio', 'cp', 'tel', 'clabe', 'parte'].includes(b)){ v = v.replace(/\D/g, ''); if(k === 'tel' && v.length > 10 && v.startsWith('52')) v = v.slice(2); v = v.slice(0, { dia:2, anio:4, cp:5, tel:10, clabe:18, parte:3 }[b]); if(v !== i.value) i.value = v; }
+  (duCb.ed ? duCb.ed.o : duCb.d)[k] = v; if(k === 'negocio' && !duCb.cargoYo){ const x = document.querySelector('.du-cbr [data-k="cargo"]'); duCb.d.cargo = duCbCargo(v); if(x) x.value = duCb.d.cargo; }
+  if(duCb.mal && duCb.mal[0] === k || k === 'mes' || k === 'anio'){ duCb.mal = null; const x = document.querySelector('.du-cbr-e'); if(x) x.remove(); }
   duCbGris(); if(k === 'clabe'){ const b = document.getElementById('duCbBan'); if(b) b.textContent = duCbBanco(); }
   if(i.tagName === 'SELECT'){ const t = i.parentNode.querySelector('b'); t.textContent = v ? i.selectedOptions[0].text : ''; i.closest('.du-cp').classList.toggle('vacio', !v); }
 }
@@ -2708,25 +2725,30 @@ function duCbTipo(t){
   const p = document.querySelector('.du-cbr [aria-checked="true"] i'); if(p) p.animate([{ transform:'scale(.7)' }, { transform:'none' }], { duration:300, easing:'cubic-bezier(.34,1.4,.64,1)' });
 }
 EXTRA_VIEWS.cobros = () => {
-  if(!isOwner()) return duCuentaHTML(); if(!duCb) duCb = duCbNuevo(); const c = duCb, d = c.d, sec = x => `<section class="du-cta du-cbr">${x}</section>`;
+  if(!isOwner()) return duCuentaHTML(); if(!duCb) duCb = duCbNuevo(); const c = duCb, d = c.d, u = c.ed ? c.ed.o : d, K = duCbPasos(), N = K.length, sec = x => `<section class="du-cta du-cbr">${x}</section>`;
   if(c.modo !== 'pasos'){
     return sec(`<div class="du-cbr-f"><div class="du-cbr-i"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.500 25 6.700 6.700L34 18.500"/></svg></div><h2>Ya puedes cobrar con tarjeta</h2><p>Tus clientes ya pueden pagar así en tu menú, y el dinero llega directo a tu banco.</p></div>`);
   }
   const mal = k => c.mal && c.mal[0] === k ? `<p class="du-cbr-e" role="alert">${escapeHtml(c.mal[1])}</p>` : '';
-  const caja = (n, k, atr) => `<label class="du-cp du-cf"><span>${n}</span><div><input data-k="${k}" placeholder=" " ${atr} value="${escapeHtml(d[k] || '')}"></div></label>${mal(k)}`;
-  const elige = (n, k, l) => `<div class="du-cp du-cbr-s${d[k] ? '' : ' vacio'}"><span>${n}</span><div><b>${escapeHtml((l.find(x => x[0] === String(d[k] || '')) || ['', ''])[1])}</b></div>${DU_SUBE}<select data-k="${k}" aria-label="${n}"><option value=""></option>${l.map(x => `<option value="${x[0]}"${x[0] === String(d[k] || '') ? ' selected' : ''}>${escapeHtml(x[1])}</option>`).join('')}</select></div>`;
+  const caja = (n, k, atr) => `<label class="du-cp du-cf"><span>${n}</span><div><input data-k="${k}" placeholder=" " ${atr} value="${escapeHtml(u[k] || '')}"></div></label>${mal(k)}`;
+  const elige = (n, k, l) => `<div class="du-cp du-cbr-s${u[k] ? '' : ' vacio'}"><span>${n}</span><div><b>${escapeHtml((l.find(x => x[0] === String(u[k] || '')) || ['', ''])[1])}</b></div>${DU_SUBE}<select data-k="${k}" aria-label="${n}"><option value=""></option>${l.map(x => `<option value="${x[0]}"${x[0] === String(u[k] || '') ? ' selected' : ''}>${escapeHtml(x[1])}</option>`).join('')}</select></div>`;
   const txt = (max, mas) => `type="text" maxlength="${max}" ${mas || 'autocomplete="off" autocapitalize="words"'}`, num = (max, mas) => `type="tel" inputmode="numeric" maxlength="${max}" ${mas || 'autocomplete="off"'}`, may = 'autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"';
   const op = (t, a, b) => `<button type="button" role="radio" aria-checked="${d.tipo === t}" onclick="duCbTipo('${t}')"><i></i><span class="t"><b>${a}</b><small>${b}</small></span></button>${d.tipo === t && t !== 'individual' ? `<div class="du-cbr-d">${caja('Razón social', 'empresa', txt(100))}${caja('RFC de la empresa', 'rfcEmpresa', txt(12, may))}</div>` : ''}`, emp = d.tipo !== 'individual';
-  const pasos = [
-    () => ['¿A nombre de quién está?', 'Así sabe Stripe a quién mandarle el dinero.', `<div class="du-ng-c du-us-g" role="radiogroup" aria-label="Tipo de negocio">${op('individual', 'A mi nombre', 'No tengo empresa registrada, soy persona física.')}${op('company', 'De una empresa', 'Es una persona moral, como una S.A. o S. de R.L.')}</div>`],
-    () => [emp ? 'Quién la representa' : 'Tus datos', 'Escríbelos como aparecen en tu identificación.', `<div class="du-cc">${caja('Nombre', 'nombre', txt(60, 'autocomplete="given-name" autocapitalize="words"'))}${caja('Apellidos', 'apellido', txt(60, 'autocomplete="family-name" autocapitalize="words"'))}
-      <div class="du-cl du-cbr-n">${caja('Día', 'dia', num(2, 'autocomplete="off"')).replace(mal('dia'), '')}${elige('Mes', 'mes', DU_CB_MES.map((m, i) => [String(i + 1), m]))}${caja('Año', 'anio', num(4))}</div>${mal('dia')}${caja('RFC', 'rfc', txt(13, may))}${caja('Correo', 'correo', 'type="email" inputmode="email" maxlength="120" autocomplete="email" autocapitalize="none"')}${caja('Teléfono', 'tel', num(16, 'autocomplete="tel-national"'))}</div>`],
-    () => [emp ? 'Dirección de la empresa' : 'Dónde vives', emp ? 'La dirección fiscal.' : 'Tu dirección, no la de tu negocio.', `<div class="du-cc">${caja('Calle y número', 'calle', txt(100, 'autocomplete="address-line1" autocapitalize="words"'))}${caja('Interior o depto. (opcional)', 'depto', txt(60))}${caja('Código postal', 'cp', num(5, 'autocomplete="postal-code"'))}${caja('Ciudad o alcaldía', 'ciudad', txt(60))}${elige('Estado', 'estado', Object.entries(DU_CB_EST))}${mal('estado')}</div>`],
-    () => ['Dónde recibes tu dinero', `Una cuenta a ${emp ? 'nombre de la empresa' : 'tu nombre'}. Stripe deposita ahí tus ventas.`, `<div class="du-cc"><div class="du-cbr-c">${caja('CLABE', 'clabe', num(24)).replace(mal('clabe'), '')}<em id="duCbBan">${escapeHtml(duCbBanco())}</em></div>${mal('clabe')}</div><p class="du-cbr-m">Mandamos tus datos a Stripe y no los guardamos en la app. Al final Stripe te pide confirmar que eres tú y aceptar sus condiciones.</p>`]
-  ][c.paso - 1]();
-  return sec(`<div class="du-cbr-a"><span>Paso ${c.paso} de 4</span><div role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="${c.paso}"><i style="transform:scaleX(${c.paso / 4})"></i></div></div>
+  const persona = `${caja('Nombre', 'nombre', txt(60, c.ed ? '' : 'autocomplete="given-name" autocapitalize="words"'))}${caja('Apellidos', 'apellido', txt(60, c.ed ? '' : 'autocomplete="family-name" autocapitalize="words"'))}
+      <div class="du-cl du-cbr-n">${caja('Día', 'dia', num(2)).replace(mal('dia'), '')}${elige('Mes', 'mes', DU_CB_MES.map((m, i) => [String(i + 1), m]))}${caja('Año', 'anio', num(4))}</div>${mal('dia')}${caja('RFC', 'rfc', txt(13, may))}${caja('Correo', 'correo', `type="email" inputmode="email" maxlength="120" autocomplete="${c.ed ? 'off' : 'email'}" autocapitalize="none"`)}`;
+  const dir = (p, auto) => `${caja('Calle', p + 'calle', txt(100, auto && 'autocomplete="address-line1" autocapitalize="words"'))}<div class="du-cl du-cbr-n2">${caja('Número', p + 'num', txt(20))}${caja('Interior', p + 'depto', txt(40))}</div>${caja('Código postal', p + 'cp', num(5, auto && 'autocomplete="postal-code"'))}${caja('Ciudad o alcaldía', p + 'ciudad', txt(60))}${elige('Estado', p + 'estado', Object.entries(DU_CB_EST))}${mal(p + 'estado')}`, sin = 'Si no tiene número, déjalo vacío.';
+  const pasos = c.ed ? ['Otro dueño', 'Escribe sus datos como aparecen en su identificación.', `<div class="du-cc">${persona}${caja('Su parte de la empresa (%)', 'parte', num(3))}</div><h3>Dónde vive</h3><div class="du-cc">${dir('')}</div>${c.ed.i < d.duenos.length ? '<button type="button" class="du-cbr-x" onclick="duCbDuenoQuita()">Quitar dueño</button>' : ''}`] : {
+    tipo:() => ['¿A nombre de quién está?', 'Así sabe Stripe a quién mandarle el dinero.', `<div class="du-ng-c du-us-g" role="radiogroup" aria-label="Tipo de negocio">${op('individual', 'A mi nombre', 'No tengo empresa registrada, soy persona física.')}${op('company', 'De una empresa', 'Es una persona moral, como una S.A. o S. de R.L.')}</div>`],
+    negocio:() => ['Tu negocio', 'Así lo ven tus clientes cuando te pagan.', `<div class="du-cc">${caja('Nombre del negocio', 'negocio', txt(80))}${caja('En su estado de cuenta', 'cargo', txt(22, may))}</div><p class="du-cbr-m">El segundo es el que sale en el banco de tu cliente. Que se reconozca, para que no reclame el cobro.</p>`],
+    datos:() => [emp ? 'Quién la representa' : 'Tus datos', 'Escríbelos como aparecen en tu identificación.', `<div class="du-cc">${persona}${caja('Teléfono', 'tel', num(16, 'autocomplete="tel-national"'))}${emp ? elige('Tu puesto', 'puesto', DU_CB_PUE) + mal('puesto') : ''}</div>`],
+    dir:() => ['Dónde vives', `Tu dirección, no la de tu ${emp ? 'empresa' : 'negocio'}. ${sin}`, `<div class="du-cc">${dir('', true)}</div>`],
+    empdir:() => ['Dirección de la empresa', `La dirección fiscal. ${sin}`, `<div class="du-cc">${dir('e_')}</div>`],
+    duenos:() => ['Quiénes son los dueños', 'Stripe pide a los que tienen 25% o más. Si tú no tienes parte, escribe 0.', `<div class="du-cc">${caja('Tu parte de la empresa (%)', 'parte', num(3))}</div>${d.duenos.length ? `<div class="du-ng-c du-cbr-q">${d.duenos.map((x, i) => `<button type="button" onclick="duCbDueno(${i})"><b>${escapeHtml(x.nombre + ' ' + x.apellido)}</b><i>${escapeHtml(x.parte)}%</i></button>`).join('')}</div>` : ''}${d.duenos.length < 4 ? `<button type="button" class="du-cbr-u" onclick="duCbDueno(${d.duenos.length})">+ Agregar otro dueño</button>` : ''}`],
+    banco:() => ['Dónde recibes tu dinero', `Una cuenta a ${emp ? 'nombre de la empresa' : 'tu nombre'}. Stripe deposita ahí tus ventas.`, `<div class="du-cc"><div class="du-cbr-c">${caja('CLABE', 'clabe', num(24)).replace(mal('clabe'), '')}<em id="duCbBan">${escapeHtml(duCbBanco())}</em></div>${mal('clabe')}</div><p class="du-cbr-m">Mandamos tus datos a Stripe y no los guardamos en la app. Al final Stripe te pide confirmar que eres tú y aceptar sus condiciones.</p>`]
+  }[K[c.paso - 1]]();
+  return sec(`<div class="du-cbr-a"><span>Paso ${c.paso} de ${N}</span><div role="progressbar" aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="${c.paso}"><i style="transform:scaleX(${c.paso / N})"></i></div></div>
     <div class="du-cbr-p"><h2>${pasos[0]}</h2><p>${pasos[1]}</p><div oninput="duCbPon(event)">${pasos[2]}</div></div>
-    <div class="du-cbr-z">${c.paso > 1 ? `<button type="button" class="at" onclick="duCbAtras()">${DU_IC.atras}Atrás</button>` : `<button type="button" class="at" onclick="duCbVa({ action:'start' })">Ya tengo Stripe</button>`}<button type="button" class="du-cbr-b${duCbRevisa(c.paso) ? ' gris' : ''}" onclick="duCbToca(this)">${c.paso < 4 ? 'Siguiente' : 'Ir a Stripe'}</button></div><div class="du-cbr-w" aria-hidden="true"></div>`);
+    <div class="du-cbr-z">${c.paso > 1 ? `<button type="button" class="at" onclick="duCbAtras()">${DU_IC.atras}Atrás</button>` : `<button type="button" class="at" onclick="duCbVa({ action:'start' })">Ya tengo Stripe</button>`}<button type="button" class="du-cbr-b${duCbRevisa(c.paso) ? ' gris' : ''}" onclick="duCbToca(this)">${c.ed ? 'Guardar' : c.paso < N ? 'Siguiente' : 'Ir a Stripe'}</button></div><div class="du-cbr-w" aria-hidden="true"></div>`);
 };
 function duCbFin(){ duCb = null; duEmpuja('du-sale', () => stAbrir()); }
 
