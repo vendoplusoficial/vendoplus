@@ -2361,6 +2361,139 @@ function duImprimir(id){
   o[0].onclick = () => { h.cierra(); printTicketBrowser(id); }; o[1].onclick = () => { h.cierra(); printTicket(id); };
 }
 
+/* =====================================================================
+   ESTADÍSTICAS en celular (28 dic, capturas de Shopify): un solo botón de fecha BLANCO ("Hoy") y tarjetas; TODAS las gráficas son CURVAS (nada de barras ni donas).
+   Morado = lo elegido, morado claro punteado = el periodo de antes. Todo sale de las ventas de la cuenta (mesa_sales), que se juntan entre celulares (ver "Ventas entre celulares" en index.html). PC sigue con renderStats.
+===================================================================== */
+const DU_FE = [['today', 'Hoy'], ['yesterday', 'Ayer'], ['m30', 'Últimos 30 minutos'], ['h12', 'Últimas 12 horas'], ['d7', 'Últimos 7 días'], ['d30', 'Últimos 30 días'], ['d90', 'Últimos 90 días'], ['d365', 'Últimos 365 días'],
+  ['week', 'Esta semana'], ['month', 'Este mes'], ['q', 'Este trimestre'], ['year', 'Este año'], ['lastweek', 'Semana pasada'], ['lastmonth', 'Mes pasado'], ['lastq', 'Trimestre pasado'], ['lastyear', 'Año pasado'], ['m12', 'Últimos 12 meses']];
+{ const antes = periodRange; window.periodRange = periodRange = function(id, now){
+  const n = now || new Date(), y = n.getFullYear(), m = n.getMonth(), q = m - m % 3, dia = k => new Date(y, m, n.getDate() + k), v = /^d(\d+)$/.exec(id);
+  if(v) return [dia(1 - v[1]), dia(1)];
+  if(id === 'm30') return [new Date(+n - 18e5), new Date(+n + 1)]; if(id === 'h12') return [new Date(+n - 432e5), new Date(+n + 1)];
+  if(id === 'q') return [new Date(y, q, 1), new Date(y, q + 3, 1)]; if(id === 'lastq') return [new Date(y, q - 3, 1), new Date(y, q, 1)];
+  if(id === 'lastyear') return [new Date(y - 1, 0, 1), new Date(y, 0, 1)]; if(id === 'm12') return [new Date(y, m - 11, 1), new Date(y, m + 1, 1)];
+  return antes(id, now);
+}; }
+/* Fechas fijas: también con hora de inicio y de fin */
+{ const antes = reportRange; window.reportRange = reportRange = function(){
+  const r = antes(), s = reportState; if(vpCasa() !== 'inicio' || s.period !== 'custom' || !s.h1) return r;
+  const [a, b] = s.h1.split(':'), [c, d] = s.h2.split(':'), f = new Date(+r[1] - 1); r[0].setHours(+a, +b, 0, 0); f.setHours(+c, +d + 1, 0, 0); return [r[0], f];
+}; }
+function duEsAntes(r, id){
+  const mes = { month:1, lastmonth:1, q:3, lastq:3, year:12, lastyear:12, m12:12 }[id], l = r[1] - r[0], d = Math.round(l / 864e5);
+  return r.map(x => { const n = new Date(x); if(mes) n.setMonth(n.getMonth() - mes); else if(d >= 1 && Math.abs(l - d * 864e5) < 72e5) n.setDate(n.getDate() - d); else n.setTime(+n - l); return n; });
+}
+/* Cada cuánto va un punto de la curva: 5 minutos, 1 hora, 1 día o 1 mes, según lo largo del periodo */
+function duEsCortes(r){
+  const h = (r[1] - r[0]) / 36e5, t = h <= 1 ? 'min' : h <= 49 ? 'hora' : h <= 2420 ? 'dia' : 'mes', l = []; let x = new Date(r[0]);
+  while(x < r[1] && l.length < 600){ l.push(x); x = t === 'min' ? new Date(+x + 3e5) : t === 'hora' ? new Date(+x + 36e5) : t === 'dia' ? new Date(x.getFullYear(), x.getMonth(), x.getDate() + 1) : new Date(x.getFullYear(), x.getMonth() + 1, 1); }
+  return { t, l };
+}
+function duEsCubos(ventas, l){
+  const c = l.map(() => []); ventas.forEach(s => { const d = +new Date(s.date); let a = 0, b = l.length - 1; if(!l.length || d < +l[0]) return; while(a < b){ const m = (a + b + 1) >> 1; if(+l[m] <= d) a = m; else b = m - 1; } c[a].push(s); }); return c;
+}
+const duEsHora = d => d.toLocaleTimeString('es-MX', { hour:'numeric', minute:'2-digit', hour12:true }).replace(/[\s.\u00a0\u202f]+/g, ' ').replace('a m', 'am').replace('p m', 'pm').trim(), duEsDia = (d, y) => d.toLocaleDateString('es-MX', Object.assign({ day:'numeric', month:'short' }, y ? { year:'numeric' } : 0)).replace(/ de /g, ' ').replace(/\./g, '');
+function duEsNom(r){ const f = new Date(+r[1] - 1); if(r[1] - r[0] < 828e5) return isSameDay(r[0], f) ? `${duEsDia(r[0])}, ${duEsHora(r[0])} a ${duEsHora(f)}` : `${duEsDia(r[0])} ${duEsHora(r[0])} a ${duEsDia(f)} ${duEsHora(f)}`; return isSameDay(r[0], f) ? duEsDia(f, 1) : `${duEsDia(r[0], r[0].getFullYear() !== f.getFullYear())} al ${duEsDia(f, 1)}`; }
+const duEsEt = (d, t) => t === 'mes' ? d.toLocaleDateString('es-MX', { month:'short' }).replace('.', '') : t === 'dia' ? duEsDia(d) : t === 'min' ? duEsHora(d) : d.getMinutes() ? duEsHora(d) : (d.getHours() % 12 || 12) + (d.getHours() < 12 ? ' am' : ' pm');
+/* Curva suave que pasa por todos los puntos y NUNCA se pasa de ellos (monótona): así no baja de cero ni inventa ventas */
+function duEsCurva(p){
+  const n = p.length; if(!n) return ''; const f = v => +v.toFixed(2); let s = `M${f(p[0][0])} ${f(p[0][1])}`; if(n < 2) return s;
+  const h = [], d = [], m = []; for(let i = 0; i < n - 1; i++){ h[i] = p[i + 1][0] - p[i][0]; d[i] = (p[i + 1][1] - p[i][1]) / h[i]; }
+  m[0] = d[0]; m[n - 1] = d[n - 2]; for(let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 3 * (h[i - 1] + h[i]) / ((2 * h[i] + h[i - 1]) / d[i - 1] + (h[i] + 2 * h[i - 1]) / d[i]);
+  for(let i = 0; i < n - 1; i++) s += `C${f(p[i][0] + h[i] / 3)} ${f(p[i][1] + m[i] * h[i] / 3)} ${f(p[i + 1][0] - h[i] / 3)} ${f(p[i + 1][1] - m[i + 1] * h[i] / 3)} ${f(p[i + 1][0])} ${f(p[i + 1][1])}`; return s;
+}
+/* va: hasta qué punto ya pasó (lo que falta del día no se dibuja) */
+function duEsMini(v, a, va){
+  const n = v.length, W = 120, H = 38, top = Math.max(1e-9, ...v, ...(a || [])), min = Math.min(0, ...v, ...(a || [])), X = i => 4 + (n > 1 ? i / (n - 1) : 0) * (W - 8), Y = x => H - 5 - (x - min) / (top - min) * (H - 11), P = l => l.map((x, i) => [X(i), Y(x)]), c = P(v.slice(0, va + 1)), u = c[c.length - 1];
+  return `<svg class="du-es-m" viewBox="0 0 ${W} ${H}" aria-hidden="true">${a ? `<path class="a" d="${duEsCurva(P(a))}"/>` : ''}<path class="v" d="${duEsCurva(c)}"/>${u ? `<circle cx="${u[0].toFixed(1)}" cy="${u[1].toFixed(1)}" r="3"/>` : ''}</svg>`;
+}
+const duEs = { g:{} };
+function duEsGrande(k, v, a, va, et, fmt, eje, entero, nv, na){
+  const n = v.length, W = 330, H = 196, x0 = 46, x1 = 322, y0 = 12, y1 = 164, mx = Math.max(...v, ...(a || [0]), 0), mn = Math.min(0, ...v, ...(a || [0]));
+  let top = 10; if(mx > 0){ const e = Math.pow(10, Math.floor(Math.log10(mx))), f = mx / e; top = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 4 ? 4 : f <= 6 ? 6 : f <= 8 ? 8 : 10) * e; } if(entero) top = Math.max(2, mx > 0 ? top : 10, Math.ceil(top / 2) * 2);
+  const min = mn < 0 ? -top : 0, X = i => x0 + (n > 1 ? i / (n - 1) : 0) * (x1 - x0), Y = q => y1 - (q - min) / (top - min) * (y1 - y0), P = l => l.map((q, i) => [X(i), Y(q)]), c = P(v.slice(0, va + 1)), d = duEsCurva(c), u = c[c.length - 1];
+  const m = Math.min(n, 5), ex = [...new Set([...Array(m)].map((_, i) => m > 1 ? Math.round(i * (n - 1) / (m - 1)) : 0))];
+  duEs.g[k] = { v, a, va, et, fmt, nv, na, X, Y, W };
+  return `<div class="du-es-g" data-g="${k}" onpointerdown="duEsToca(event,this)" onpointermove="duEsToca(event,this)"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Curva de ${nv || 'ventas por hora'}">
+    ${[top, (top + min) / 2, min].map(q => `<line x1="${x0}" x2="${x1}" y1="${Y(q)}" y2="${Y(q)}"/><text x="${x0 - 9}" y="${Y(q) + 3.6}" text-anchor="end">${eje(q)}</text>`).join('')}
+    ${ex.map((i, j) => `<text x="${X(i).toFixed(1)}" y="${H - 9}" text-anchor="${j === 0 && ex.length > 1 ? 'start' : j === ex.length - 1 && j ? 'end' : 'middle'}">${et[i]}</text>`).join('')}
+    ${a ? `<path class="a" d="${duEsCurva(P(a))}"/>` : ''}${c.length > 1 ? `<path class="s" d="${d}L${u[0].toFixed(2)} ${Y(0)}L${x0} ${Y(0)}Z"/>` : ''}<path class="v" d="${d}"/>${u ? `<circle cx="${u[0].toFixed(1)}" cy="${u[1].toFixed(1)}" r="4"/>` : ''}
+    <g class="t" hidden><line y1="${y0}" y2="${y1}"/><circle r="5"/></g></svg><p hidden></p></div>${a ? `<div class="du-es-l"><span><i></i>${nv}</span><span><i class="a"></i>${na}</span></div>` : ''}`;
+}
+/* Tocar o deslizar el dedo sobre la curva enseña cuánto fue en ese punto */
+function duEsToca(e, c){
+  const g = duEs.g[c.dataset.g], r = c.firstElementChild.getBoundingClientRect(); if(!g || !r.width || e.type === 'pointermove' && e.pointerType === 'mouse' && !e.buttons) return;
+  const n = g.v.length, x = (e.clientX - r.left) / r.width * g.W, i = Math.max(0, Math.min(n - 1, Math.round((x - g.X(0)) / Math.max(1, g.X(n - 1) - g.X(0)) * (n - 1)))), hay = i <= g.va, t = c.querySelector('.t'), p = c.querySelector('p');
+  t.removeAttribute('hidden'); const l = t.querySelector('line'), o = t.querySelector('circle'); l.setAttribute('x1', g.X(i)); l.setAttribute('x2', g.X(i)); o.style.display = hay ? '' : 'none'; if(hay){ o.setAttribute('cx', g.X(i)); o.setAttribute('cy', g.Y(g.v[i])); }
+  p.hidden = false; p.innerHTML = `<small>${g.et[i]}</small>${hay ? `<b>${g.fmt(g.v[i])}</b>` : ''}${g.a && g.a[i] != null ? `<em>Antes ${g.fmt(g.a[i])}</em>` : ''}`; p.style.left = Math.max(0, Math.min(c.clientWidth - p.offsetWidth, g.X(i) / g.W * c.clientWidth - p.offsetWidth / 2)) + 'px';
+}
+function duEsHTML(){
+  const id = reportState.period, r = reportRange(), ra = duEsAntes(r, id), ya = Math.min(+r[1], Date.now()), ca = duEsCortes(r), cb = duEsCortes(ra), n = ca.l.length, va = Math.max(0, ca.l.filter(x => +x <= ya).length - 1);
+  const todas = visibleSales().filter(s => !s.cancelled), en = (a, b) => todas.filter(s => { const d = +new Date(s.date); return d >= a && d < b; }), V = en(+r[0], +r[1]), A = en(+ra[0], +ra[1]), Aj = en(+ra[0], Math.min(+ra[1], +ra[0] + (ya - r[0])));      /* Aj: lo de antes, a esta misma altura (hoy a las 3 contra ayer a las 3) */
+  const B = duEsCubos(V, ca.l), C = duEsCubos(A, cb.l), pads = f => { const x = C.map(f); while(x.length < n) x.push(0); return x.slice(0, n); };
+  const ped = l => l.filter(s => !saleIsReturn(s)), suma = (l, f) => l.reduce((x, s) => x + (Number(f(s)) || 0), 0), bruto = l => suma(ped(l), s => s.listTotal != null ? s.listTotal : s.total + (s.discount || 0) - (saleTaxInfo(s).mode === 'agregar' ? s.iva || 0 : 0)), neto = l => suma(l, s => s.total), cuantos = l => ped(l).length, prom = l => cuantos(l) ? neto(l) / cuantos(l) : 0, gana = l => computeProfit(l).profit;
+  /* Clientes que regresan: de los pedidos con cliente, cuántos eran de alguien que ya había comprado */
+  const primera = {}; todas.forEach(s => { if(s.customerId && !saleIsReturn(s) && (!primera[s.customerId] || s.date < primera[s.customerId])) primera[s.customerId] = s.date; });
+  const conC = l => ped(l).filter(s => s.customerId), vuelve = l => { const c = conC(l); return c.length ? c.filter(s => primera[s.customerId] < s.date).length / c.length * 100 : 0; };
+  const $ = v => formatMoney(round2(v)), num = v => String(Math.round(v)), pct = v => Math.round(v) + '%', K = v => { const a = Math.abs(v); return (v < 0 ? '−' : '') + '$' + (a >= 1e6 ? +(a / 1e6).toFixed(1) + 'M' : a >= 1e4 ? +(a / 1e3).toFixed(1) + 'k' : a >= 10 || !a || a % 1 === 0 ? Math.round(a).toLocaleString('es-MX') : a.toFixed(1)); };
+  const cambio = (x, y) => { if(Math.abs(y) < .004) return ''; const p = (x - y) / Math.abs(y) * 100; return Math.abs(p) < .5 ? '' : `<em class="${p > 0 ? 'si' : 'no'}">${p > 0 ? '↑' : '↓'} ${Math.abs(p) > 999 ? '+999' : Math.abs(p).toFixed(0)}%</em>`; };
+  const chica = (t, f, fmt, nada, nota, g = f) => `<article class="du-es-c"><h3>${t}</h3><div><p><b>${nada ? '—' : fmt(f(V))}</b>${nada ? '' : cambio(f(V), f(Aj))}</p>${duEsMini(B.map(g), pads(g), va)}</div>${nota ? `<small>${nota}</small>` : ''}</article>`;
+  const et = ca.l.map(x => duEsEt(x, ca.t)), nv = duEsNom(r), na = duEsNom(ra), grande = (k, t, f, fmt, eje, ent) => `<article class="du-es-c"><h3>${t}</h3><p><b>${fmt(f(V))}</b>${cambio(f(V), f(Aj))}</p>${duEsGrande(k, B.map(f), pads(f), va, et, fmt, eje, ent, nv, na)}</article>`;
+  const ver = can('verGanancias'), falta = ver && V.length && computeProfit(V).missing > 0, O = ped(V), dev = V.filter(saleIsReturn);
+  const desc = suma(O, s => s.discount), ivaA = suma(O.filter(s => saleTaxInfo(s).mode === 'agregar'), s => s.iva), ivaI = suma(O.filter(s => saleTaxInfo(s).mode === 'incluido'), s => s.iva), prop = suma(O, s => s.tip), menos = v => (v > .004 ? '−' : '') + $(v);
+  const ren = [['Ventas brutas', $(bruto(V))], ['Descuentos', menos(desc)], ['Devoluciones', menos(Math.abs(neto(dev)))]].concat(ivaA > .004 ? [['IVA', $(ivaA)]] : [], [['Ventas totales', $(neto(V)), 1]], ivaI > .004 ? [['IVA incluido', $(ivaI)]] : [], prop > .004 ? [['Propinas', $(prop)]] : []);
+  /* Renglones con su propia curvita: lo más vendido, cómo pagaron y cómo lo pidieron */
+  const lista = (t, junta, max) => {
+    const m = {}; B.forEach((l, i) => l.forEach(s => junta(s, (k, nom, monto, c) => { const x = m[k] = m[k] || { nom, tot:0, c:0, v:new Array(n).fill(0) }; x.tot += monto; x.c += c || 0; x.v[i] += monto; })));
+    const l = Object.values(m).filter(x => x.tot > .004).sort((a, b) => b.tot - a.tot).slice(0, max);
+    return `<article class="du-es-c"><h3>${t}</h3>${l.length ? `<ul class="du-es-r">${l.map(x => `<li><span><b>${vpNom(x.nom)}</b>${x.c ? `<small>${x.c}</small>` : ''}</span>${duEsMini(x.v, null, va)}<strong>${$(x.tot)}</strong></li>`).join('')}</ul>` : '<p class="du-es-n">Aquí lo verás en cuanto tengas ventas en estas fechas.</p>'}</article>`;
+  };
+  const horas = new Array(24).fill(0); O.forEach(s => { horas[new Date(s.date).getHours()] += Number(s.total) || 0; }); const pico = horas.indexOf(Math.max(...horas)), hh = i => (i % 12 || 12) + (i < 12 ? ' am' : ' pm'), nom = id === 'custom' ? nv : (DU_FE.find(x => x[0] === id) || [0, 'Hoy'])[1];
+  return `<section class="du-es"><button type="button" class="du-es-f" onclick="duEsFechas()" aria-haspopup="dialog">${icon('calendar')}<span>${escapeHtml(nom)}</span>${DU_PF_IC.fl}</button>
+    ${chica('Ventas brutas', bruto, $)}${chica('Pedidos', cuantos, num)}${chica('Promedio por pedido', prom, $, !cuantos(V))}${ver ? chica('Ganancia', gana, $, false, falta ? 'Hay productos vendidos sin costo; pónselo para que salga completa.' : '') : ''}${chica('Clientes que regresan', vuelve, pct, !conC(V).length, '', l => conC(l).filter(s => primera[s.customerId] < s.date).length)}
+    ${grande('v', 'Ventas totales', neto, $, K)}
+    <article class="du-es-c"><h3>Desglose de ventas</h3><dl>${ren.map(x => `<div${x[2] ? ' class="t"' : ''}><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl></article>
+    ${grande('p', 'Pedidos en estas fechas', cuantos, num, num, true)}
+    ${ca.t === 'dia' || ca.t === 'mes' ? `<article class="du-es-c"><h3>A qué hora vendes más</h3><p><b>${O.length ? hh(pico) : '—'}</b></p>${duEsGrande('h', horas, null, 23, horas.map((_, i) => hh(i)), $, K)}</article>` : ''}
+    ${lista('Lo más vendido', (s, pon) => (s.items || []).forEach(i => { if(!i.envio) pon((i.productId || i.name) + '|' + (i.sizeLabel || ''), i.name + (i.sizeLabel ? ` (${i.sizeLabel})` : ''), i.price * i.qty, Number(i.qty)); }), 6)}
+    ${lista('Cómo te pagaron', (s, pon) => salePayParts(s, { excludeTip:true }).forEach(p => pon(p.method, stripEmoji(paymentOf(p.method).name), p.amount)), 5)}
+    ${lista('Cómo lo pidieron', (s, pon) => { const t = SERVICE_TYPES.find(x => x.id === s.serviceType); if(t && !saleIsReturn(s)) pon(t.id, t.name, Number(s.total) || 0); }, 4)}</section>`.replace(/<small>(\d+(?:\.\d+)?)<\/small>/g, (_, c) => `<small>${+(+c).toFixed(2)} vendido${+c === 1 ? '' : 's'}</small>`);
+}
+{ const antes = renderStats; window.renderStats = renderStats = function(){ return vpCasa() === 'inicio' ? duEsHTML() : antes.apply(this, arguments); }; }
+function duEsPon(p){ reportState = Object.assign({ period:'today', from:'', to:'', h1:'', h2:'' }, p); render(); window.scrollTo(0, 0); const s = document.querySelector('.du-es'); if(s && !duCalma()) [...s.children].forEach((x, i) => { if(i) x.animate([{ opacity:0 }, { opacity:1 }], { duration:260, easing:'ease-out' }); }); }
+/* Rango de fechas: hoja blanca con la lista; Fechas fijas y Período móvil abren su calendario encima */
+function duEsFechas(){
+  const f = (k, t, s) => `<button type="button" class="du-hj-o" data-k="${k}">${icon('calendar')}<span><b>${t}</b><small>${s}</small></span>${DU_PF_IC.fl}</button>`;
+  const m = duHoja('Rango de fechas', `<div class="du-hj-l"><div class="du-hj-m">${f('rango', 'Fechas fijas', 'Del día que quieras al día que quieras')}${f('dia', 'Período móvil', 'Elige a qué día quieres ir')}${DU_FE.map(x => duHojaOp(x[1], '', reportState.period === x[0])).join('')}</div></div>`, () => {}); if(!m) return; m.classList.add('du-esf');
+  m.querySelectorAll('.du-hj-o').forEach((b, i) => { b.onclick = () => b.dataset.k ? duEsCal(b.dataset.k, p => { m.cierra(); duEsPon(p); }) : (m.cierra(), duEsPon({ period:DU_FE[i - 2][0] })); });
+}
+function duEsCal(modo, luego){
+  if(document.querySelector('.du-al')) return;
+  const m = document.createElement('div'), foco = document.activeElement, calma = duCalma(), hoy = new Date(), H = dayKey(hoy), rango = modo === 'rango'; m.className = 'du-al du-fc';
+  let y = hoy.getFullYear(), me = hoy.getMonth(), a = '', b = '';
+  m.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${rango ? 'Fechas fijas' : 'Período móvil'}"><header><h2>${rango ? 'Fechas fijas' : 'Período móvil'}</h2><button type="button" class="x" aria-label="Cerrar">${icon('close')}</button></header>
+    ${rango ? `<div class="f"><span data-d="a"></span>${DU_PF_IC.fl}<span data-d="b"></span><label><input type="time" value="00:00" aria-label="Hora de inicio"></label>${DU_PF_IC.fl}<label><input type="time" value="23:59" aria-label="Hora de fin"></label></div>` : ''}
+    <nav><button type="button" aria-label="Mes anterior">${DU_PF_IC.fl}</button><b aria-live="polite"></b><button type="button" aria-label="Mes siguiente">${DU_PF_IC.fl}</button></nav><div class="s">${['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'].map(d => `<i>${d}</i>`).join('')}</div><div class="d"></div><button type="button" class="ok" disabled>Aplicar</button></div>`;
+  if(document.documentElement.classList.contains('du-hondo')) m.style.height = Math.max(document.documentElement.scrollHeight, window.pageYOffset + innerHeight + 240) + 'px';
+  document.body.appendChild(m); const c = m.firstElementChild, ok = c.querySelector('.ok'), [ant, sig] = c.querySelectorAll('nav button'), hs = c.querySelectorAll('input'), fecha = k => { const [p, q, r] = k.split('-'); return new Date(+p, q - 1, +r); };
+  const pinta = () => {
+    const uno = new Date(y, me, 1), fin = new Date(y, me + 1, 0).getDate(); c.querySelector('nav b').textContent = uno.toLocaleDateString('es-MX', { month:'long', year:'numeric' }).replace(/^./, x => x.toUpperCase()); sig.disabled = y === hoy.getFullYear() && me === hoy.getMonth();
+    let h = '<i></i>'.repeat(uno.getDay()); for(let d = 1; d <= fin; d++){ const k = dayKey(new Date(y, me, d)), e = k === a || k === b; h += `<button type="button" data-k="${k}" class="${e ? 'e ' : ''}${a && b && a !== b && k >= a && k <= b ? 'r ' : ''}${k === a && b && a !== b ? 'i ' : ''}${k === b && a !== b ? 'z ' : ''}${k === H ? 'h' : ''}"${k > H ? ' disabled' : ''} aria-pressed="${e}"><span>${d}</span></button>`; } c.querySelector('.d').innerHTML = h;
+    if(rango){ const t = (k, n) => `${icon('calendar')}${k ? `<b>${duEsDia(fecha(k), 1)}</b>` : n}`; c.querySelector('[data-d=a]').innerHTML = t(a, 'Inicio'); c.querySelector('[data-d=b]').innerHTML = t(b, 'Fin'); }
+    ok.disabled = !(rango ? a && b && hs[0].value && hs[1].value && (a < b || hs[0].value < hs[1].value) : a);
+  }; pinta();
+  c.querySelector('.d').onclick = e => { const q = e.target.closest('button'); if(!q) return; const k = q.dataset.k; if(!rango) a = k; else if(!a || b) { a = k; b = ''; } else if(k < a){ b = a; a = k; } else b = k; pinta(); };
+  ant.onclick = () => { if(--me < 0){ me = 11; y--; } pinta(); }; sig.onclick = () => { if(++me > 11){ me = 0; y++; } pinta(); }; hs.forEach(i => { i.oninput = pinta; });
+  const chico = calma ? { opacity:0 } : { opacity:0, transform:'scale(.94)' }, bien = calma ? { opacity:1 } : { opacity:1, transform:'none' };
+  m.animate([{ backgroundColor:'rgba(0,0,0,0)' }, { backgroundColor:'rgba(0,0,0,.2)' }], { duration:200 }); c.animate([chico, bien], { duration:240, easing:'cubic-bezier(.32,.72,0,1)' });
+  let ya = false; const cierra = p => { if(ya) return; ya = true; document.removeEventListener('keydown', tecla, true); m.style.pointerEvents = 'none'; const fin = () => { if(!m.isConnected) return; m.remove(); if(p) luego(p); else if(foco && foco.isConnected) foco.focus({ preventScroll:true }); };
+    m.animate([{ backgroundColor:'rgba(0,0,0,.2)' }, { backgroundColor:'rgba(0,0,0,0)' }], { duration:150, fill:'forwards' }); c.animate([bien, chico], { duration:150, fill:'forwards' }).onfinish = fin; setTimeout(fin, 260); };
+  const tecla = e => { if(e.key === 'Escape'){ e.stopPropagation(); cierra(); } }; document.addEventListener('keydown', tecla, true); m.addEventListener('touchmove', e => e.preventDefault(), { passive:false });
+  m.addEventListener('click', e => { if(!c.contains(e.target) && e.target.isConnected) cierra(); }); c.querySelector('.x').onclick = () => cierra();
+  ok.onclick = () => cierra(rango ? { period:'custom', from:a, to:b, h1:hs[0].value === '00:00' && hs[1].value === '23:59' ? '' : hs[0].value, h2:hs[1].value } : a === H ? { period:'today' } : { period:'custom', from:a, to:a });
+}
+
 /* ===== PRESIONAR (lo pidió el usuario: que se sienta aunque no vibre) =====
    TODO lo que se toca se hunde al poner el dedo y al soltar regresa con un rebotito. Va en la propiedad `scale` (no pisa el transform de nadie) y en un solo lugar:
    no pongas `:active` con transform en botones nuevos. Lo que abre una pantalla espera a que se vea el toque y luego entra (DU_LUEGO) */

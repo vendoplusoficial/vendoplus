@@ -5900,7 +5900,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=124">
+<link rel="stylesheet" href="vendo-duet.css?v=125">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -34429,6 +34429,31 @@ function mdiCloudPaint(){
    Las claves que YA tienen su propio canal en vivo no pasan por aquí: los
    pedidos de la Tienda digital (MdiCloud) y las comandas (su propio Sync). */
 const LIVE_SKIP = [MDI_KEY, MDI_GONE_KEY, 'mesa_comandas', 'mesa_cm_agotados', 'mesa_parked'];
+/* ---------- Ventas entre celulares (28 dic, lo pidió el usuario: que todos vean lo mismo) ----------
+   mesa_sales se sube COMPLETA en una fila: si dos celulares vendían casi al mismo tiempo, el último en subir borraba la venta del otro. Ahora se JUNTAN por id: antes de subir se baja lo de la nube,
+   y al bajar se respeta lo que se acaba de vender aquí. Lo que el dueño elimina queda apuntado en mesa_sales_gone para que no reviva. */
+const VENTAS_GONE = 'mesa_sales_gone';
+function ventasGana(a, b){ if(!b) return a; if(!a) return b; if(!!a.cancelled !== !!b.cancelled) return a.cancelled ? a : b; return (b.returns || []).length > (a.returns || []).length ? b : a; }
+function ventasJunta(mias, otras, fuera){
+  const m = new Map(), no = new Set(fuera); (Array.isArray(otras) ? otras : []).forEach(s => { if(s && s.id && !no.has(s.id)) m.set(s.id, s); });
+  (Array.isArray(mias) ? mias : []).forEach(s => { if(s && s.id && !no.has(s.id)) m.set(s.id, ventasGana(s, m.get(s.id))); });
+  return [...m.values()].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+}
+{ const antes = DB.saveSales; DB.saveSales = function(list){
+  const van = new Set((list || []).map(s => s.id)), ido = (Store.peek('mesa_sales', []) || []).filter(s => s && s.id && !van.has(s.id)).map(s => s.id), r = antes.apply(this, arguments);
+  if(r && ido.length) Store.set(VENTAS_GONE, [...new Set(Store.list(VENTAS_GONE).concat(ido))].slice(-1000)); return r;
+}; }
+function ventasBaja(nube, data){
+  if(!Array.isArray(nube)) return null; const g = data.find(x => x.key === VENTAS_GONE), fuera = Store.list(VENTAS_GONE).concat(g && g.value && Array.isArray(g.value.j) ? g.value.j : []), hay = new Map(nube.map(s => [s && s.id, s])), no = new Set(fuera);
+  const mias = Store.list('mesa_sales').filter(s => { if(!s || no.has(s.id)) return false; const n = hay.get(s.id); return n ? !!s.cancelled && !n.cancelled || (s.returns || []).length > (n.returns || []).length : Date.now() - new Date(s.date) < 9e5; });      /* recién vendidas (o canceladas) aquí y que la nube perdió: se conservan y se vuelven a subir */
+  if(!mias.length) return null; setTimeout(() => Cloud.queue('mesa_sales'), 0); return JSON.stringify(ventasJunta(mias, nube, fuera));
+}
+async function ventasAntesDeSubir(){
+  const uid = Cloud.uid, gen = Cloud.gen, { data, error } = await Cloud.sb.from('user_data').select('key,value').eq('user_id', uid).in('key', ['mesa_sales', VENTAS_GONE]); if(error) throw error; if(Cloud.uid !== uid || Cloud.gen !== gen) return false;
+  const de = k => { const r = (data || []).find(x => x.key === k); return r && r.value && Array.isArray(r.value.j) ? r.value.j : null; }, nube = de('mesa_sales'), aca = localStorage.getItem('mesa_sales'); if(!nube || aca === null) return true;
+  const g0 = Store.list(VENTAS_GONE), g = [...new Set((de(VENTAS_GONE) || []).concat(g0))].slice(-1000), junta = JSON.stringify(ventasJunta(Store.list('mesa_sales'), nube, g)), pon = (k, v) => { Storage.prototype.__vendoSet.call(localStorage, k, v); Store._cache.delete(k); };
+  if(g.length !== g0.length) pon(VENTAS_GONE, JSON.stringify(g)); if(junta !== aca){ pon('mesa_sales', junta); CloudLive.repintar(); } return true;
+}
 const CloudLive = {
   ch:null, uid:null, pend:new Set(), t:null,
   activo(){ return !!(Cloud.ready && Cloud.uid && Cloud.sb && Cloud.sb.channel); },
@@ -34497,7 +34522,7 @@ const CloudLive = {
   },
   /** Baja solo las claves avisadas y las aplica. */
   async bajar(){
-    const keys = [...this.pend]; this.pend.clear();
+    const keys = [...this.pend]; this.pend.clear(); if(keys.includes('mesa_sales') && !keys.includes(VENTAS_GONE)) keys.push(VENTAS_GONE);
     if(!keys.length || !this.activo()) return;
     const uid = Cloud.uid, gen = Cloud.gen;
     try{
@@ -34511,7 +34536,8 @@ const CloudLive = {
           if(!Cloud.isSync(r.key) || LIVE_SKIP.indexOf(r.key) >= 0) return;
           if(Cloud.dirty.has(r.key)) return;               /* cambiado aquí y sin subir: gana lo local */
           const v = r.value || {};
-          const raw = ('j' in v) ? JSON.stringify(v.j) : String(v.r == null ? '' : v.r);
+          let raw = ('j' in v) ? JSON.stringify(v.j) : String(v.r == null ? '' : v.r);
+          if(r.key === 'mesa_sales') raw = ventasBaja(v.j, data) || raw;
           let actual = null;
           try{ actual = localStorage.getItem(r.key); }catch(e){}
           if(actual === raw) return;                       /* ya estaba igual */
@@ -34541,6 +34567,10 @@ const CloudLive = {
 (function(){
   const prevFlush = Cloud.flush;
   Cloud.flush = async function(){
+    if(this.ready && this.uid && (this.pendResume(), this.q.has('mesa_sales'))){
+      try{ if(!(await ventasAntesDeSubir())) return false; }
+      catch(e){ console.warn('VendoPlus · juntar ventas', e); clearTimeout(this._t); this._t = setTimeout(() => this.flush(), 15000); return false; }      /* sin ver lo de la nube no se sube encima: sigue pendiente */
+    }
     const claves = this.q ? [...this.q] : [];
     const tocaPedidos = claves.indexOf(MDI_KEY) >= 0 || claves.indexOf(MDI_GONE_KEY) >= 0;
     const ok = await prevFlush.apply(this, arguments);
@@ -37803,7 +37833,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=138"></script>
+<script src="vendo-duet.js?v=139"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */
