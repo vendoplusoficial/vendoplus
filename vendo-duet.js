@@ -682,7 +682,7 @@ function duSucursales(){
     <div class="du-suc-l">${g.l.slice().reverse().map(x => `<button type="button" role="menuitemradio" aria-checked="${x.id === g.on}" data-id="${escapeHtml(x.id)}"><i>${escapeHtml(duSiglas(x.n))}</i><span><b>${escapeHtml(x.n)}</b>${duSucDir(x)}</span>${x.id === g.on ? duSucEti : ''}</button>`).join('')}</div>`;
   /* Editar (captura de Shopify): en el MISMO cuadro. Puntitos para arrastrar, nombre, el círculo con − y Listo */
   const PUNTOS = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.700"/><circle cx="15" cy="6" r="1.700"/><circle cx="9" cy="12" r="1.700"/><circle cx="15" cy="12" r="1.700"/><circle cx="9" cy="18" r="1.700"/><circle cx="15" cy="18" r="1.700"/></svg>', MENOS = duTr('<circle cx="12" cy="12" r="9.500"/><path d="M7.800 12h8.400"/>');
-  const cambio = g => `<div class="du-suc-l">${g.l.slice().reverse().map(x => `<div class="du-ct${x.id === g.on ? ' on' : ''}" data-id="${escapeHtml(x.id)}">${g.l.length > 1 ? `<button type="button" class="du-ct-g" aria-label="Arrastrar ${escapeHtml(x.n)} para cambiar el orden">${PUNTOS}</button>` : ''}<button type="button" class="du-suc-n"><i>${escapeHtml(duSiglas(x.n))}</i><span><b>${escapeHtml(x.n)}</b>${duSucDir(x)}</span></button>${x.id === '1' ? '' : `<button type="button" class="du-sus-x" aria-label="Eliminar ${escapeHtml(x.n)}">${MENOS}</button>`}</div>`).join('')}</div><button type="button" class="du-suc-ok" data-listo="1">Listo</button>`;
+  const cambio = g => `<div class="du-suc-l">${g.l.slice().reverse().map(x => `<div class="du-ct${x.id === g.on ? ' on' : ''}" data-id="${escapeHtml(x.id)}">${g.l.length > 1 ? `<button type="button" class="du-ct-g" ontouchstart="event.preventDefault()" aria-label="Arrastrar ${escapeHtml(x.n)} para cambiar el orden">${PUNTOS}</button>` : ''}<button type="button" class="du-suc-n"><i>${escapeHtml(duSiglas(x.n))}</i><span><b>${escapeHtml(x.n)}</b>${duSucDir(x)}</span></button>${x.id === '1' ? '' : `<button type="button" class="du-sus-x" aria-label="Eliminar ${escapeHtml(x.n)}">${MENOS}</button>`}</div>`).join('')}</div><button type="button" class="du-suc-ok" data-listo="1">Listo</button>`;
   m.innerHTML = `<div role="menu" aria-label="Sucursales" style="bottom:${Math.round(innerHeight - pin.top + 12)}px">${menu(g)}</div>`;
   /* iPhone: lo oscuro es parte de la página (no fijo), así también se ve detrás de la dirección */
   if(document.documentElement.classList.contains('du-hondo')) m.style.height = Math.max(document.documentElement.scrollHeight, window.pageYOffset + innerHeight + 240) + 'px';
@@ -1168,11 +1168,13 @@ function duProductosHTML(){
   /* UNA sola lista, sin pastillas de categorías ni títulos (los quitó el 27 dic: "se ven muy IA"). El orden sigue siendo el del menú: categoría por categoría y al final los archivados. Las categorías se manejan en los 3 puntitos */
   const lugar = p => { const i = cats.findIndex(c => c.id === p.category); return i < 0 ? cats.length : i; };
   const l = todos.filter(p => !q || saleMatches(p, q)).sort((a, b) => (duEstado(a) === 'archivado') - (duEstado(b) === 'archivado') || (DU_PORDF[duPr.ord] ? DU_PORDF[duPr.ord](a, b) : lugar(a) - lugar(b)));
+  /* grupo = categoría + si está archivado; con otro orden, buscando o si va solo en su categoría no hay a dónde moverlo */
+  const grupo = p => (cats.some(c => c.id === p.category) ? p.category : '-') + (duEstado(p) === 'archivado' ? '|a' : ''), van = {}; l.forEach(p => { van[grupo(p)] = (van[grupo(p)] || 0) + 1; }); const mueve = edita && !q && !DU_PORDF[duPr.ord];
   const fila = p => {
     const s = stockInfo(p), e = duEstado(p);
     const dentro = `<span class="du-pr-foto">${p.image ? `<img src="${vpThumb(p.image)}" alt="" ${vpImgA(vpThumb(p.image))}>` : icon('plate')}</span>
       <span class="du-pr-txt"><b>${vpNom(p.name)}</b><small>${hasSizes(p) ? 'Desde ' : ''}${formatMoney(duPrecio(p))}${s.control ? ` · <i class="${s.level}"><b>${fmtStock(p, s.stock)}</b> disponibles</i>` : ''}</small></span>`;
-    return `<div class="prod-row du-pr" data-pid="${p.id}">${edita ? `<button type="button" class="du-pr-ir" onclick="openProductForm('${p.id}')">${dentro}</button><button type="button" class="du-pr-pt ${e}" onclick="duProdEstado(event, '${p.id}')" aria-label="${DU_EST[e]}. Cambiar estado de ${escapeHtml(p.name)}"></button>`
+    return `<div class="prod-row du-pr" data-pid="${p.id}" data-g="${escapeHtml(grupo(p))}">${edita ? `<button type="button" class="du-pr-ir" onclick="openProductForm('${p.id}')">${dentro}</button><button type="button" class="du-pr-pt ${e}" onclick="duProdEstado(event, '${p.id}')" aria-label="${DU_EST[e]}. Cambiar estado de ${escapeHtml(p.name)}"></button>${mueve && van[grupo(p)] > 1 ? `<button type="button" class="du-ct-g" ontouchstart="event.preventDefault()" onpointerdown="duProdMueve(event)" aria-label="Arrastrar ${escapeHtml(p.name)} para cambiar el orden">${duTr('<path d="M5 9h14M5 15h14"/>')}</button>` : ''}`
       : `<div class="du-pr-ir">${dentro}</div><span class="du-pr-pt ${e}" role="img" aria-label="${DU_EST[e]}"></span>`}</div>`;
   };
   /* Todavía sin productos: como la de Shopify (captura del usuario), sin buscador ni categorías */
@@ -1314,8 +1316,9 @@ function duSelFin(ya){
 /* Mientras se elige, tocar un renglón lo suma o lo quita en lugar de abrirlo */
 document.addEventListener('click', e => {
   if(!duSel || !e.target.closest) return; const el = duSelEls().find(x => x.contains(e.target));
-  if(el){ e.preventDefault(); e.stopPropagation(); duSelToca(duSelId(el)); }
-  else if(e.target.closest(duSel.hoja ? '.du-ct-g, .du-hj-o.mas' : '#duAcc, #vpCelNav button')) duSelFin();
+  if(e.target.closest('.du-ct-g')){ e.preventDefault(); e.stopPropagation(); }
+  else if(el){ e.preventDefault(); e.stopPropagation(); duSelToca(duSelId(el)); }
+  else if(e.target.closest(duSel.hoja ? '.du-hj-o.mas' : '#duAcc, #vpCelNav button')) duSelFin();
   else if(duSel.cat && !duSel.hoja && e.target.closest('.du-pr')){ e.preventDefault(); e.stopPropagation(); }
 }, true);
 {
@@ -1323,7 +1326,7 @@ document.addEventListener('click', e => {
   /* Aquí NO va ninguna animación: el iPhone movía una copia del renglón y dejaba las letras DOBLES (dos veces lo reportó el usuario). Lo que se siente al presionar lo hace PRESIONAR, sin mover letras */
   const suelta = () => { clearTimeout(t); t = 0; };
   document.addEventListener('touchstart', e => {
-    suelta(); hecho = false; const el = e.touches.length === 1 && e.target.closest && e.target.closest(CUAL); if(!el || e.target.closest('button.du-pr-pt') || !can('gestionarProductos')) return;
+    suelta(); hecho = false; const el = e.touches.length === 1 && e.target.closest && e.target.closest(CUAL); if(!el || e.target.closest('button.du-pr-pt, .du-ct-g') || !can('gestionarProductos')) return;
     const cat = el.dataset.cat || el.dataset.c; if(!el.dataset.pid && (!cat || cat === '-')) return;
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
     t = setTimeout(() => {
@@ -1334,7 +1337,7 @@ document.addEventListener('click', e => {
   document.addEventListener('touchmove', e => { if(t && (Math.abs(e.touches[0].clientX - x0) > 8 || Math.abs(e.touches[0].clientY - y0) > 8)) suelta(); }, { passive:true });
   document.addEventListener('touchend', e => { suelta(); if(hecho){ hecho = false; if(e.cancelable) e.preventDefault(); } }, { passive:false });      /* al soltar no abre el producto ni cambia de categoría */
   document.addEventListener('touchcancel', () => { suelta(); hecho = false; }); window.addEventListener('scroll', () => { if(t) suelta(); }, { passive:true });
-  document.addEventListener('contextmenu', e => { if(e.target.closest && e.target.closest(CUAL)) e.preventDefault(); });
+  document.addEventListener('contextmenu', e => { if(e.target.closest && e.target.closest(CUAL + ', .du-ct-g')) e.preventDefault(); });
 }
 { const antes = window.renderProducts, f = function(){ return vpCasa() === 'inicio' ? duProductosHTML() : antes.apply(this, arguments); }; f.__vpIa = true; window.renderProducts = renderProducts = f; }
 
@@ -1357,6 +1360,7 @@ function duBarra(){
 (function(){
   const r0 = window.render; let vista = null, fondo = '', negro = '';
   window.render = render = function(){
+    if(du.lleva && vista === currentView){ du.debeL = true; return; } du.lleva = false;      /* a medio arrastrar no se redibuja (llegó algo de otro aparato) */
     if(currentView === 'inicio' && vista === 'inicio' && du.mueve && document.querySelector('.du')){ du.debe = true; return; }
     if(vista !== currentView){ duMideOtra(); document.querySelectorAll('.du-hj').forEach(x => x.cierra && x.cierra()); }      /* si se cambia de sección (Atrás del celular), la hoja no se queda encima */
     const x = r0.apply(this, arguments); duSelPinta();
@@ -1774,34 +1778,45 @@ function duCats(){
 }
 function duCatsHTML(){
   const l = DB.getCategories(), ps = DB.getProducts(), n = id => ps.filter(p => p.category === id).length, cuantos = x => x ? `${x} producto${x === 1 ? '' : 's'}` : 'Sin productos';
-  return `<section class="du-cv"><button type="button" class="du-hj-o mas" onclick="duCatForm(null, () => render())">${DU_PF_IC.mas}<span><b>Agregar categoría</b></span>${DU_PF_IC.fl}</button>${l.map(c => `<div class="du-ct" data-id="${escapeHtml(c.id)}"><button type="button" class="du-hj-o" data-cat="${escapeHtml(c.id)}" onclick="duCatEdita(this.dataset.cat)"><span><b>${escapeHtml(c.name)}</b><small>${cuantos(n(c.id))}</small></span></button>${l.length > 1 ? `<button type="button" class="du-ct-g" onpointerdown="duCtArrastra(event, this.parentNode)" aria-label="Arrastrar ${escapeHtml(c.name)} para cambiar el orden">${duTr('<path d="M5 9h14M5 15h14"/>')}</button>` : ''}</div>`).join('')}</section>`;
+  return `<section class="du-cv"><button type="button" class="du-hj-o mas" onclick="duCatForm(null, () => render())">${DU_PF_IC.mas}<span><b>Agregar categoría</b></span>${DU_PF_IC.fl}</button>${l.map(c => `<div class="du-ct" data-id="${escapeHtml(c.id)}"><button type="button" class="du-hj-o" data-cat="${escapeHtml(c.id)}" onclick="duCatEdita(this.dataset.cat)"><span><b>${escapeHtml(c.name)}</b><small>${cuantos(n(c.id))}</small></span></button>${l.length > 1 ? `<button type="button" class="du-ct-g" ontouchstart="event.preventDefault()" onpointerdown="duCtArrastra(event, this.parentNode)" aria-label="Arrastrar ${escapeHtml(c.name)} para cambiar el orden">${duTr('<path d="M5 9h14M5 15h14"/>')}</button>` : ''}</div>`).join('')}</section>`;
 }
 EXTRA_VIEWS.categorias = duCatsHTML;
 function duCatEdita(id){ const c = DB.getCategories().find(x => x.id === id); if(c) duCatForm(c, () => render()); }
-/* Cambiar el orden: la que se arrastra va pegada al dedo y las demás le hacen lugar */
-function duCtArrastra(e, f, guarda, asa, caja){
+/* Cambiar el orden: la que se arrastra va pegada al dedo y las demás le hacen lugar. `solo` = los renglones entre los que se puede mover (en Productos, los de su categoría).
+   Las rayitas llevan ontouchstart con preventDefault A PROPÓSITO: en Android el navegador tomaba el dedo para deslizar la página y soltaba el renglón.
+   Mientras se arrastra no se redibuja (du.lleva) y los que hacen lugar se mueven cuadro por cuadro, sin el.animate (en iPhone dejaba letras dobles) */
+function duCtArrastra(e, f, guarda, asa, caja, solo){
   const lista = caja || { get scrollTop(){ return window.pageYOffset; }, set scrollTop(v){ window.scrollTo(0, v); }, getBoundingClientRect:() => ({ top:0, bottom:innerHeight - 40 }) };      /* se desliza la página */
-  if(e.pointerType === 'mouse' && e.button) return; e.preventDefault();
-  const g = asa || e.currentTarget, filas = [...f.parentNode.querySelectorAll('.du-ct')], de = filas.indexOf(f), alto = f.offsetHeight, y0 = e.clientY, s0 = lista.scrollTop, ease = 'cubic-bezier(.32,.72,0,1)'; let a = de, y = y0, raf = 0, ya = false;
-  try{ g.setPointerCapture(e.pointerId); }catch(_){} f.classList.add('va'); try{ navigator.vibrate && navigator.vibrate(8); }catch(_){}
-  const va = (x, k) => { const v = duCorrido(x); x.getAnimations().forEach(n => n.cancel()); x.style.transform = k ? `translateY(${k}px)` : ''; if(!duCalma()) x.animate([{ transform:`translateY(${v}px)` }, { transform:`translateY(${k}px)` }], { duration:200, easing:ease }); };
+  if(e.pointerType === 'mouse' && e.button || !e.isPrimary || du.lleva) return; e.preventDefault();
+  const g = asa || e.currentTarget, filas = solo || [...f.parentNode.querySelectorAll('.du-ct')], tope = solo ? 170 : 110, de = filas.indexOf(f), alto = f.offsetHeight, y0 = e.clientY, s0 = lista.scrollTop, ease = 'cubic-bezier(.32,.72,0,1)'; let a = de, y = y0, raf = 0, ya = false;
+  try{ g.setPointerCapture(e.pointerId); }catch(_){} f.classList.add('va'); du.lleva = true; try{ navigator.vibrate && navigator.vibrate(8); }catch(_){}
+  const va = (x, k) => {
+    cancelAnimationFrame(x._r); const v = x._y || 0, pon = q => { x._y = q; x.style.transform = q ? `translateY(${q.toFixed(1)}px)` : ''; }; if(duCalma()) return pon(k); let t0 = 0;
+    const paso = t => { if(!t0) t0 = t - 16; const n = Math.min(1, (t - t0) / 190); pon(v + (k - v) * (1 - Math.pow(1 - n, 3))); if(n < 1) x._r = requestAnimationFrame(paso); }; x._r = requestAnimationFrame(paso);
+  };
   const mueve = () => {
     const d = Math.max(-de * alto - 12, Math.min((filas.length - 1 - de) * alto + 12, y - y0 + lista.scrollTop - s0)), n = Math.max(0, Math.min(filas.length - 1, Math.round(de + d / alto)));
-    f.style.transform = `translateY(${d}px)`; if(n === a) return; a = n;
+    f._y = d; f.style.transform = `translateY(${d}px)`; if(n === a) return; a = n;
     filas.forEach((x, i) => { if(x === f) return; const k = i > de && i <= a ? -alto : i < de && i >= a ? alto : 0; if((x._k || 0) !== k){ x._k = k; va(x, k); } });
   };
   /* En las orillas la lista se desliza sola */
-  const orilla = () => { if(ya) return; const r = lista.getBoundingClientRect(), fin = Math.min(r.bottom, innerHeight) - 90, v = caja ? (y < r.top + 34 ? -5 : y > r.bottom - 34 ? 5 : 0) : y < r.top + 110 ? -7 : y > fin ? 7 : 0; if(v){ const s = lista.scrollTop; lista.scrollTop += v; if(lista.scrollTop !== s) mueve(); } raf = requestAnimationFrame(orilla); };
+  const orilla = () => { if(ya) return; const r = lista.getBoundingClientRect(), fin = Math.min(r.bottom, innerHeight) - 90, v = caja ? (y < r.top + 34 ? -5 : y > r.bottom - 34 ? 5 : 0) : y < r.top + tope ? -7 : y > fin ? 7 : 0; if(v && (v < 0 ? a > 0 : a < filas.length - 1)){ const s = lista.scrollTop; lista.scrollTop += v; if(lista.scrollTop !== s) mueve(); } raf = requestAnimationFrame(orilla); };
   const pm = x => { if(x.pointerId !== e.pointerId) return; y = x.clientY; mueve(); };
   const fin = x => {
     if(ya || x && x.pointerId !== e.pointerId) return; ya = true; cancelAnimationFrame(raf); ['pointermove', 'pointerup', 'pointercancel'].forEach(k => g.removeEventListener(k, k === 'pointermove' ? pm : fin));
     va(f, (a - de) * alto);
     setTimeout(() => {
-      filas.forEach(q => { q.getAnimations().forEach(n => n.cancel()); q.style.transform = ''; q._k = 0; }); f.classList.remove('va'); if(a === de) return;
-      const o = filas.filter(q => q !== f); o.splice(a, 0, f); const ids = o.map(q => q.dataset.id), tras = filas[filas.length - 1].nextSibling; o.forEach(q => f.parentNode.insertBefore(q, tras)); if(guarda) return guarda(ids); const l = DB.getCategories(); DB.saveCategories(ids.map(id => l.find(c => c.id === id)).filter(Boolean).concat(l.filter(c => !ids.includes(c.id)))); render();
+      filas.forEach(q => { cancelAnimationFrame(q._r); q.style.transform = ''; q._k = q._y = 0; if(solo) q.classList.remove('du-gr'); }); f.classList.remove('va'); if(solo) f.parentNode.classList.remove('du-mu'); du.lleva = false; if(a === de){ if(du.debeL){ du.debeL = false; render(); } return; } du.debeL = false;
+      const o = filas.filter(q => q !== f); o.splice(a, 0, f); const ids = o.map(q => q.dataset.id || q.dataset.pid), tras = filas[filas.length - 1].nextSibling; o.forEach(q => f.parentNode.insertBefore(q, tras)); if(guarda) return guarda(ids); const l = DB.getCategories(); DB.saveCategories(ids.map(id => l.find(c => c.id === id)).filter(Boolean).concat(l.filter(c => !ids.includes(c.id)))); render();
     }, duCalma() ? 0 : 210);
   };
   g.addEventListener('pointermove', pm); g.addEventListener('pointerup', fin); g.addEventListener('pointercancel', fin); raf = requestAnimationFrame(orilla);
+}
+/* Productos: al dejar presionado salen las 2 rayitas y se mueve SOLO entre los de su categoría (los demás se aclaran). Se guarda en el orden del menú, el mismo que ven los clientes */
+function duProdMueve(e){
+  const f = e.currentTarget.closest('.du-pr'), p = DB.getProducts().find(x => x.id === f.dataset.pid); if(!p || !requirePerm('gestionarProductos', 'No tienes permiso para administrar productos')) return;
+  const g = f.dataset.g, filas = [...f.parentNode.querySelectorAll('.du-pr')].filter(x => x.dataset.g === g); if(filas.length < 2) return; f.parentNode.classList.add('du-mu'); filas.forEach(x => x.classList.add('du-gr'));
+  duCtArrastra(e, f, ids => { const l = DB.getProducts(), suyos = new Map(l.map(x => [x.id, x])), si = new Set(ids); let i = 0; DB.saveProducts(l.map(x => si.has(x.id) ? suyos.get(ids[i++]) : x)); render(); }, null, null, filas);
 }
 /* ---------- Crear pedido (capturas de Shopify, 27 dic 2026) ----------
    Usa el MISMO carrito (cart), cliente, descuento y cobro de siempre: solo cambia la pantalla. El envío es un renglón del carrito con envio:true, que se enseña en Pago.
