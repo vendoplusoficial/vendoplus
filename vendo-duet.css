@@ -557,7 +557,7 @@ html.duet-cel .auth-screen[key="userpin"] .field{ position:relative; margin-top:
 /* La gota: el botón que se vuelve menú (duGota). El fondo va aparte para que se estire sin deformar la letra */
 .du-gota{ transform-origin:0 0; will-change:transform; pointer-events:none; } .du-gota i{ position:absolute; inset:0; background:#fff; box-shadow:0 10px 40px rgba(20,16,40,.17); } .du-menu > .du-gota-c, .du-suc > .du-gota-c{ background:none; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; } .du-menu > .du-gota, .du-suc > .du-gota{ min-width:0; max-width:none; margin:0; padding:0; border-radius:0; background:none; box-shadow:none; right:auto; bottom:auto; overflow:visible; -webkit-backdrop-filter:none; backdrop-filter:none; }
 /* Lo que se presiona lo mueve vendo-duet.js (PRESIONAR); aquí se apaga lo que traía cada botón de antes */
-html.du-app :is(.btn, .navbtn, .chip, .filter-chip, .opt-card, .qty-btn, .icon-btn, .sheet-close, .sheet-back, .cta-home, .alert-card, .mdi-card, .mdi-home-card, .filters-trigger-btn, .seg button, .mdi-tabs button, .user-chip, .acc-row, .sale-row, .prod-row):active{ transform:none !important; }
+html.du-app :is(.btn, .navbtn, .chip, .filter-chip, .opt-card, .qty-btn, .icon-btn, .sheet-close, .sheet-back, .cta-home, .alert-card, .mdi-card, .mdi-home-card, .filters-trigger-btn, .seg button, .mdi-tabs button, .user-chip, .acc-row, .sale-row, .prod-row:not(.du-pr)):active{ transform:none !important; }
 /* Historial de pedidos (captura de Shopify) */
 html.du-app body:is([data-section="history"], [data-section="customers"]:has(.du-cli)) .app > .topbar::before{ content:none; } .du-prs.du-hi{ padding-top:72px; } .du-hi .du-pr-fijo::before{ inset:0 0 -34px; }
 .du-prs button.du-hi-o{ flex:none; display:grid; place-items:center; width:44px; height:44px; margin-right:-6px; color:var(--du-g); }
@@ -629,3 +629,5 @@ html.duet-cel #modal-layer .modal-sheet:has(#nrPin1, #nrCode, #nrSendBtn) .field
 .du-pr .du-ct-g{ display:none; width:48px; height:60px; margin-right:-12px; border:0; } html.du-elige .du-pr .du-ct-g{ display:grid; } html.du-elige .du-pr:has(.du-ct-g) .du-pr-pt{ display:none; }
 .du-app #view .prod-row.du-pr.va{ position:relative; z-index:2; border-radius:20px !important; background:#fff; box-shadow:0 0 0 1px rgba(20,16,40,.07), 0 8px 26px rgba(20,16,40,.13) !important; } .du-prs.du-mu :is(.du-pr, h3):not(.du-gr){ opacity:.3; }
 .du-prs h3{ margin:22px 4px 4px; font:500 19.6px/1.25 Instrument, system-ui, sans-serif; letter-spacing:0; overflow-wrap:anywhere; -webkit-user-select:none; user-select:none; } .du-prs .du-pr-fijo + h3{ margin-top:6px; }
+/* El renglón de un producto se arrastra con `transform`: SIN !important ni transition aquí. Mientras el dedo está encima el iPhone lo tiene en :active, y con el !important de arriba se quedaba quieto (video del usuario) */
+html.du-app .prod-row.du-pr{ transition:none; } html.du-app .prod-row.du-pr:active{ transform:none; transition:none; }

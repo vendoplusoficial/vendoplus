@@ -1811,14 +1811,14 @@ function duCtArrastra(e, f, guarda, asa, caja, solo){
       const o = filas.filter(q => q !== f); o.splice(a, 0, f); const ids = o.map(q => q.dataset.id || q.dataset.pid), tras = filas[filas.length - 1].nextSibling; o.forEach(q => f.parentNode.insertBefore(q, tras)); if(guarda) return guarda(ids); const l = DB.getCategories(); DB.saveCategories(ids.map(id => l.find(c => c.id === id)).filter(Boolean).concat(l.filter(c => !ids.includes(c.id)))); render();
     }, duCalma() ? 0 : 210);
   };
-  g.addEventListener('pointermove', pm); g.addEventListener('pointerup', fin); g.addEventListener('pointercancel', fin); raf = requestAnimationFrame(orilla);
+  g.addEventListener('pointermove', pm); g.addEventListener('pointerup', fin); g.addEventListener('pointercancel', fin); raf = requestAnimationFrame(orilla); if(e.ahora){ y = e.ahora; mueve(); }
 }
 /* SIN levantar el dedo: se deja presionado y ya elegido se arrastra de una vez, desde cualquier parte del renglón. duLeva = lo que quedó listo para moverse.
    El ontouchmove va en el renglón (no en todo el documento, para que deslizar siga ligero): solo frena la página cuando ya se eligió uno */
 let duLeva = null, duDedoId = null; document.addEventListener('pointerdown', e => { if(e.isPrimary) duDedoId = e.pointerId; }, { capture:true, passive:true });
 function duLevaSigue(e){
   if(!duLeva && !du.lleva) return; if(e.cancelable) e.preventDefault(); if(!duLeva) return; const y = e.touches[0].clientY, x = duLeva; if(Math.abs(y - x.y) < 6 || !x.asa.isConnected) return;
-  duLeva = null; const ev = { pointerType:'touch', isPrimary:true, pointerId:duDedoId, clientY:x.y, currentTarget:x.asa, preventDefault(){} }; if(x.asa.closest('.du-pr')) duProdMueve(ev); else duCtArrastra(ev, x.asa.closest('.du-ct'));
+  duLeva = null; const ev = { pointerType:'touch', isPrimary:true, pointerId:duDedoId, clientY:x.y, ahora:y, currentTarget:x.asa, preventDefault(){} }; if(x.asa.closest('.du-pr')) duProdMueve(ev); else duCtArrastra(ev, x.asa.closest('.du-ct'));
 }
 /* Productos: al dejar presionado salen las 2 rayitas y se mueve SOLO entre los de su categoría (los demás se aclaran). Se guarda en el orden del menú, el mismo que ven los clientes */
 function duProdMueve(e){
