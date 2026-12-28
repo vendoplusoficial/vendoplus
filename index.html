@@ -5900,7 +5900,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=128">
+<link rel="stylesheet" href="vendo-duet.css?v=129">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -26673,6 +26673,8 @@ function stBoot(){
     vuelta = q.get('stripe');
     if(vuelta){ q.delete('stripe'); const qs = q.toString(); history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash); }
   }catch(e){}
+  /* En celular el regreso de Stripe tiene su pantalla (duCobrosVuelve, vendo-duet.js) */
+  if(vuelta && window.vpCasa && vpCasa() === 'inicio' && typeof duCobrosVuelve === 'function'){ duCobrosVuelve(); return; }
   setTimeout(async () => {
     const j = await stSyncStatus(true);
     if(j && j.cambio){ stRepaintForm(); mdRerenderIfMenu(); }
@@ -36430,7 +36432,7 @@ printTicket = function(venta){
       b.hidden = (b.dataset.view === 'sucursales' && !dueno) || (b.dataset.view === 'products' && !can('gestionarProductos'));
       if(b.hidden) return;
       var vv = ['datos', 'privacidad', 'idioma', 'clave'].indexOf(v) >= 0 ? 'account' : (v === 'history' || v === 'pedido') && typeof du !== 'undefined' && du.deHist === 'account' ? 'account' : v === 'negocio' ? (typeof du !== 'undefined' && du.deNeg === 'menu' ? 'menu' : 'mas') : v;      /* lo de adentro de Cuenta */
-      var si = b.dataset.view === (({ stats:'mas', history:'mas', pedido:'mas', categorias:(typeof du !== 'undefined' && du.deCat === 'mas') ? 'mas' : 'products', escaner:(typeof du !== 'undefined' && du.deIa === 'mas') ? 'mas' : 'products', stripefin:'mas', account:(typeof du !== 'undefined' && du.volver === 'mas') ? 'mas' : 'inicio', avisos:'inicio', seccion:'inicio', usuarios:'mas', usuario:'mas', facturacion:'mas', dominios:'mas', horario:'mas', customers:'mas', cliente:'mas', promos:'mas', sale:'menu' })[vv] || vv);      /* las de las 3 rayitas */
+      var si = b.dataset.view === (({ stats:'mas', history:'mas', pedido:'mas', categorias:(typeof du !== 'undefined' && du.deCat === 'mas') ? 'mas' : 'products', escaner:(typeof du !== 'undefined' && du.deIa === 'mas') ? 'mas' : 'products', stripefin:'mas', cobros:'mas', account:(typeof du !== 'undefined' && du.volver === 'mas') ? 'mas' : 'inicio', avisos:'inicio', seccion:'inicio', usuarios:'mas', usuario:'mas', facturacion:'mas', dominios:'mas', horario:'mas', customers:'mas', cliente:'mas', promos:'mas', sale:'menu' })[vv] || vv);      /* las de las 3 rayitas */
       b.classList.toggle('is-on', si);
       if(si){ n = b.classList.contains('vp-cn-suc') ? -1 : k; b.setAttribute('aria-current', 'page'); } else b.removeAttribute('aria-current');
       k++;
@@ -37561,15 +37563,15 @@ function stHubView(){
     <section class="sth-connect">
       ${stArt('connect')}
       <div class="sth-connect-b">
-        <h2>${pend ? 'Termina de configurar tu Stripe' : 'Conecta tu cuenta de Stripe'}</h2>
-        <p>${pend ? 'Stripe todavía no te deja cobrar: faltan algunos datos de tu cuenta.' : 'Crea tu cuenta o entra con la que ya tienes. Tarda solo unos minutos.'}</p>
+        <h2>${vpCasa() === 'inicio' ? (pend ? 'Termina de configurar tus cobros' : 'Configura tus cobros') : pend ? 'Termina de configurar tu Stripe' : 'Conecta tu cuenta de Stripe'}</h2>
+        <p>${pend ? 'Stripe todavía no te deja cobrar: faltan algunos datos de tu cuenta.' : vpCasa() === 'inicio' ? 'Llena tus datos aquí en 4 pasos. Al final Stripe solo confirma que eres tú.' : 'Crea tu cuenta o entra con la que ya tienes. Tarda solo unos minutos.'}</p>
         <ul class="sth-list">
           ${window.VP_NFC_ACTIVO === true ? `<li>${ST_CHECK}Cobra con NFC acercando la tarjeta a tu celular</li>` : ''}
           <li>${ST_CHECK}Tus clientes pagan con tarjeta en tu Tienda digital</li>
           <li>${ST_CHECK}El dinero llega directo a tu cuenta de Stripe</li>
         </ul>
-        <button type="button" class="sth-go" id="stGoBtn" onclick="stConnect(this)">${pend ? 'Continuar en' : 'Conectar con'} ${STRIPE_LOGO}</button>
-        <p class="sth-nota">Te llevamos a la página segura de Stripe y regresas aquí solo.</p>
+        <button type="button" class="sth-go" id="stGoBtn" onclick="stConnect(this)">${vpCasa() === 'inicio' ? (pend ? 'Continuar' : 'Empezar') : (pend ? 'Continuar en' : 'Conectar con') + ' ' + STRIPE_LOGO}</button>
+        ${vpCasa() === 'inicio' ? '' : '<p class="sth-nota">Te llevamos a la página segura de Stripe y regresas aquí solo.</p>'}
       </div>
     </section></div>`;
   return `<div class="sth">${head}
@@ -37833,7 +37835,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=143"></script>
+<script src="vendo-duet.js?v=144"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */

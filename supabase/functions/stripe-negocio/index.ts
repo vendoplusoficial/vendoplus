@@ -3,6 +3,8 @@
 //  action "status" → ¿está conectada? ¿Stripe ya le permite cobrar con tarjeta?
 //  action "start"  → crea (o reutiliza) su cuenta conectada y devuelve el link de
 //                    Stripe para crearla o enlazarla (ahí entra con su correo).
+//  action "datos"  → lo mismo, pero con lo que llenó en las pantallas de Shop UI:
+//                    crea la cuenta YA LLENA y a Stripe solo va a confirmar.
 //  action "unlink" → la desconecta del menú (los pagos ya hechos no se tocan).
 //  action "arm"    → al aceptar un pedido, fija EN EL SERVIDOR cuánto se cobra.
 //  action "finanzas"   → saldo, pagos recibidos, retiros y movimientos.
@@ -10,9 +12,10 @@
 //  action "retirar"    → manda el saldo disponible a su banco (si Stripe deja).
 //
 // El dinero de cada pedido va DIRECTO a la cuenta de Stripe del negocio
-// (cargo directo). NVO Plus no cobra comisión ni toca el dinero.
+// (cargo directo). Shop UI no cobra comisión ni toca el dinero.
 import Stripe from "npm:stripe@17.7.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { banco, crear, Falta, limpia, parametros } from "./datos.ts";
 
 const KEY = (Deno.env.get("STRIPE_SECRET_KEY") ?? "").trim();
 const LIVE = KEY.startsWith("sk_live_") || KEY.startsWith("rk_live_");
@@ -182,20 +185,25 @@ Deno.serve(async (req) => {
       return json({
         connected: true, ready, name, account: acct.id, livemode: LIVE,
         details_submitted: !!acct.details_submitted,
+        datos: acct.metadata?.vp_datos === "1",      // la llenó en las pantallas de la app
       });
     }
 
     // ---------------------------------------------------------------
-    if (action !== "start") return json({ error: "Acción no válida" }, 400);
+    if (action !== "start" && action !== "datos") return json({ error: "Acción no válida" }, 400);
 
     let accountId: string | null = fila?.stripe_account_id ?? null;
-    let lista: Stripe.Account | null = null;
+    let lista: Stripe.Account | null = null, vieja: Stripe.Account | null = null;
     if (accountId) {
       try {
         const a = await stripe.accounts.retrieve(accountId);
         if ((a as unknown as { deleted?: boolean }).deleted) accountId = null;
-        else if (a.charges_enabled && a.details_submitted) lista = a;
-      } catch { accountId = null; }
+        else { vieja = a; if (a.charges_enabled && a.details_submitted) lista = a; }
+      } catch (e) {
+        // Con sus datos solo se cambia de cuenta si Stripe dice que ya no existe (no por una falla de internet)
+        if (action === "datos" && !["account_invalid", "resource_missing"].includes(String((e as { code?: string })?.code))) throw e;
+        accountId = null;
+      }
     }
     // Ya la había configurado antes y la desenlazó: se vuelve a enlazar sin pasar por Stripe.
     if (accountId && lista) {
@@ -205,6 +213,24 @@ Deno.serve(async (req) => {
       if (error) throw error;
       console.log("start: re-enlazada sin pasar por Stripe", accountId);
       return json({ connected: true, ready: true, name, account: accountId, livemode: LIVE });
+    }
+    // Con sus datos: después de abrir Stripe una vez, una cuenta a medias ya no se puede llenar desde aquí,
+    // así que se hace otra. Si ya había mandado todo a Stripe (details_submitted) NO se toca.
+    if (action === "datos" && !(accountId && vieja?.details_submitted)) {
+      const l = limpia(body?.datos ?? {});
+      const veces = Number(vieja?.metadata?.vp_n || 0) + 1;
+      if (veces > 15) return json({ error: "Ya lo intentaste muchas veces. Continúa con la cuenta que ya empezaste.", code: "muchas" }, 429);
+      const insiste = body?.insiste === true, clave = await banco(stripe, l, insiste);
+      const a = await crear(stripe, { ...parametros(l, user.id, veces), ...(clave ? { external_account: clave } : {}) }, insiste, "vp-datos-" + user.id + "-" + Date.now());
+      accountId = a.id;
+      if (l.tipo !== "individual") {
+        try {
+          await stripe.accounts.createPerson(accountId, {
+            first_name: l.nombre, last_name: l.apellido, dob: l.dob, id_number: l.rfc, email: l.correo, phone: l.tel,
+            relationship: { representative: true, title: "Representante" },
+          });
+        } catch (e) { console.log("datos: representante", (e as { param?: string })?.param || ""); }   // lo pregunta Stripe
+      }
     }
     if (!accountId) {
       const a = await stripe.accounts.create({
@@ -230,16 +256,19 @@ Deno.serve(async (req) => {
     const link = await stripe.accountLinks.create({
       account: accountId,
       type: "account_onboarding",
+      collection_options: { fields: "currently_due" },      // solo lo indispensable: menos pantallas
       refresh_url: SITIO + "?stripe=reintentar",
       return_url: SITIO + "?stripe=listo",
     });
     return json({ url: link.url });
   } catch (e) {
+    if (e instanceof Falta) return json({ error: e.message, code: "dato", campo: e.campo }, 422);
     const err = e as { message?: string; code?: string; type?: string };
-    console.error("stripe-negocio", err?.type, err?.code, err?.message);
+    // Sin el texto si trae datos de la persona (Stripe a veces repite lo escrito)
+    console.error("stripe-negocio", err?.type, err?.code, err?.type === "StripeInvalidRequestError" ? (e as { param?: string }).param : err?.message);
     const msg = String(err?.message || "");
     if (/connect/i.test(msg) && /(sign up|signed up|platform|not enabled|activate)/i.test(msg)) {
-      return json({ error: "Stripe Connect aún no está activado en la cuenta de NVO Plus.", code: "connect_off" }, 503);
+      return json({ error: "Stripe Connect aún no está activado en la cuenta de la app.", code: "connect_off" }, 503);
     }
     return json({ error: "No se pudo conectar con Stripe. Inténtalo de nuevo.", code: err?.code || "error" }, 502);
   }

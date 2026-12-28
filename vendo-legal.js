@@ -6,7 +6,7 @@
 (function(){
   'use strict';
 
-  const ACT = '2026-12-27';
+  const ACT = '2026-12-28';
   const CORREO = 'soporte.vendoplus@gmail.com';
   /* Si el usuario da su razón social y domicilio, se ponen aquí y salen en los dos documentos. */
   const EMPRESA = { razon:'', domicilio:'' };
@@ -131,6 +131,7 @@
         '<b>Empleados, si los agregas:</b> nombre, puesto, permisos y contraseña o NIP.',
         '<b>Datos de tus clientes:</b> nombre, teléfono, dirección y ubicación de entrega y notas de los pedidos que recibes por tu Tienda digital o que tú capturas.',
         '<b>Pagos:</b> estado de tu suscripción y el identificador de tu cliente en Stripe o en la tienda de apps. No guardamos números de tarjeta.',
+        '<b>Cobros con tarjeta, si los activas:</b> los datos que Stripe exige para verificarte y depositarte (nombre, fecha de nacimiento, RFC, correo, teléfono, dirección y CLABE). Los enviamos directamente a Stripe y no los conservamos.',
         '<b>Datos técnicos:</b> tipo de dispositivo, sistema operativo, navegador, dirección IP, fecha y hora de acceso y registros de errores.'
       ]) + `<p>No te pedimos datos personales sensibles (como salud, creencias religiosas, origen étnico, preferencias sexuales u opiniones políticas). Te pedimos que no los escribas en notas ni comentarios.</p>`),
       sec(3, 'Finalidades del tratamiento', `<p><b>Finalidades necesarias</b> para darte el Servicio:</p>` + ul([
@@ -232,6 +233,7 @@
         '<b>Staff, if you add them:</b> name, role, permissions and PIN.',
         '<b>Your customers’ data:</b> name, phone number, delivery address and location, and notes on the orders you receive through your Digital Store or enter yourself.',
         '<b>Payments:</b> your subscription status and your customer identifier at Stripe or the app store. We do not store card numbers.',
+        '<b>Card payments, if you enable them:</b> the details Stripe requires to verify and pay you (name, date of birth, tax ID, email, phone, address and bank account). We send them directly to Stripe and do not keep them.',
         '<b>Technical data:</b> device type, operating system, browser, IP address, access date and time and error logs.'
       ]) + `<p>We do not ask for sensitive personal data (such as health, religious beliefs, ethnic origin, sexual orientation or political opinions). Please do not enter it in notes or comments.</p>`),
       s('Why we use your data', ul([

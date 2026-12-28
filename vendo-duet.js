@@ -29,7 +29,7 @@ const duCalma = () => { try{ return prefersLessMotion(); }catch(e){ return false
 /* SOLO estas llevan el diseño de Duet (26 dic 2026, lo pidió el usuario): las de la barra y lo que se abre desde ellas
    (horario = renglón de Perfil; portada = Stripe / Tienda digital sin Premium). Las demás siguen con el diseño viejo y SIN
    acceso en celular hasta que el usuario diga cómo van. */
-const DU_VISTAS = ['inicio', 'mas', 'history', 'pedido', 'categorias', 'escaner', 'seccion', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'privacidad', 'idioma', 'clave', 'negocio', 'cliente', 'usuarios', 'usuario', 'facturacion', 'dominios', 'avisos', 'horario', 'sale', 'customers', 'promos'];
+const DU_VISTAS = ['inicio', 'mas', 'history', 'pedido', 'categorias', 'escaner', 'seccion', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'privacidad', 'idioma', 'clave', 'negocio', 'cliente', 'usuarios', 'usuario', 'facturacion', 'dominios', 'cobros', 'avisos', 'horario', 'sale', 'customers', 'promos'];
 
 /* ---------- Pantalla de Inicio ---------- */
 /* Lo guardado es de cada cuenta (clave mesa_…: se sube a su nube y se borra al salir): { s:[secciones], d:[diseños] } */
@@ -350,6 +350,7 @@ function duCuenta(){ du.volver = ['mas', 'inicio'].includes(currentView) ? curre
     if(currentView === 'negocio') return duNegSale();
     if(currentView === 'sale'){ const a = du.dePed === 'mas' ? 'mas' : 'menu'; du.dePed = null; return duEmpuja('du-sale', () => goTo(a)); }
     if(currentView === 'cliente') return duCliSale();
+    if(currentView === 'cobros') return duCbAtras();
     if(DU_MSUBS.includes(currentView)) return duEmpuja('du-sale', () => goTo(currentView === 'usuario' ? 'usuarios' : 'mas'));
     const a = DU_SUBS.includes(currentView) ? 'account' : currentView === 'avisos' ? du.deAvisos || 'inicio' : du.volver || 'inicio'; duEmpuja('du-sale', () => goTo(a));
   }; }
@@ -389,7 +390,7 @@ const duFilas = l => l.map(([k, n, ir]) => `<button type="button" onclick="${ir}
 /* ---------- Lo de adentro de Cuenta (capturas de Shop, 26 dic 2026): pantallas sencillas, sin tarjetas, con la barra abajo y la misma entrada de lado ---------- */
 /* Todo lo que se abre desde las 3 rayitas y no está en la barra lleva "<" y regresa a las 3 rayitas (lo pidió el usuario) */
 const DU_DE_MAS = ['promos', 'stats', 'stripefin', 'portada'];
-const DU_MSUBS = ['usuarios', 'usuario', 'facturacion', 'dominios', 'customers', 'cliente'], DU_SUBS = ['datos', 'privacidad', 'idioma', 'clave', 'negocio', ...DU_MSUBS];      /* DU_MSUBS: las de las 3 rayitas */
+const DU_MSUBS = ['usuarios', 'usuario', 'facturacion', 'dominios', 'cobros', 'customers', 'cliente'], DU_SUBS = ['datos', 'privacidad', 'idioma', 'clave', 'negocio', ...DU_MSUBS];      /* DU_MSUBS: las de las 3 rayitas */
 Object.assign(VP_TOPNAMES, { privacidad:'Datos y privacidad', idioma:'Idioma', clave:'Contraseña', negocio:'Información de tu tienda' });
 const duSub = v => duEmpuja('du-entra', () => goTo(v));
 const duSbFila = (n, ir, ic) => `<button type="button" class="du-sb-f" onclick="${ir}"><span>${n}</span>${icon(ic || 'chevronRight')}</button>`;
@@ -2182,7 +2183,7 @@ function duNegFotoLee(f, listo){
 { const antes = openCategoryManager; window.openCategoryManager = openCategoryManager = function(){ return vpCasa() === 'inicio' ? duCats() : antes.apply(this, arguments); }; }
 /* ---------- Usuarios, Facturación y Dominios (3 rayitas, 27 dic 2026, lo pidió el usuario con capturas de Shopify) ----------
    Usuarios regresó al celular: la lista, y cada quien en su página (foto, nombre, contraseña, cargo y permisos), que se guarda sola. Agregar es de Premium, como en PC */
-Object.assign(VP_TOPNAMES, { usuario:'Usuario', facturacion:'Facturación', dominios:'Dominios' }); if(matchMedia('(max-width:699px)').matches) VP_TOPNAMES.usuarios = 'Usuarios';
+Object.assign(VP_TOPNAMES, { usuario:'Usuario', facturacion:'Facturación', dominios:'Dominios', cobros:'Configura tus cobros' }); if(matchMedia('(max-width:699px)').matches) VP_TOPNAMES.usuarios = 'Usuarios';
 const duUsFoto = u => { const f = userPhoto(u); return f ? `<img src="${escapeHtml(f)}" alt="">` : icon('person'); };
 const duSwitch = (si, f) => `<span class="switch"><input type="checkbox"${si ? ' checked' : ''} onchange="${f}"><span class="track"></span></span>`;
 { const antes = EXTRA_VIEWS.usuarios; EXTRA_VIEWS.usuarios = function(){
@@ -2551,3 +2552,131 @@ function duEsCal(modo, luego){
     e.preventDefault(); e.stopImmediatePropagation(); if(pasa) return; pasa = setTimeout(() => { pasa = null; if(u.el.isConnected) u.el.click(); }, 130);
   }, true);
 }
+
+/* ---------- COBROS CON TARJETA: 4 pasos con el diseño de la app (28 dic, lo pidió el usuario) ----------
+   Los datos van a la función stripe-negocio (action "datos"), que crea la cuenta YA LLENA; a Stripe solo se va a confirmar.
+   duCb vive SOLO en memoria: RFC, nacimiento, dirección y CLABE nunca se guardan (ni mesa_…, ni localStorage, ni la nube). */
+const DU_CB_EST = { AGU:'Aguascalientes', BCN:'Baja California', BCS:'Baja California Sur', CAM:'Campeche', CHP:'Chiapas', CHH:'Chihuahua', CMX:'Ciudad de México', COA:'Coahuila', COL:'Colima', DUR:'Durango', MEX:'Estado de México', GUA:'Guanajuato', GRO:'Guerrero', HID:'Hidalgo', JAL:'Jalisco', MIC:'Michoacán', MOR:'Morelos', NAY:'Nayarit', NLE:'Nuevo León', OAX:'Oaxaca', PUE:'Puebla', QUE:'Querétaro', ROO:'Quintana Roo', SLP:'San Luis Potosí', SIN:'Sinaloa', SON:'Sonora', TAB:'Tabasco', TAM:'Tamaulipas', TLA:'Tlaxcala', VER:'Veracruz', YUC:'Yucatán', ZAC:'Zacatecas' };
+const DU_CB_BAN = { '002':'Banamex', '012':'BBVA', '014':'Santander', '021':'HSBC', '030':'BanBajío', '036':'Inbursa', '042':'Mifel', '044':'Scotiabank', '058':'Banregio', '062':'Afirme', '072':'Banorte', '127':'Banco Azteca', '137':'BanCoppel', '638':'Nu', '722':'Mercado Pago' };
+const DU_CB_MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const DU_CB_DE = { tipo:1, empresa:1, rfcEmpresa:1, nombre:2, apellido:2, dia:2, rfc:2, correo:2, tel:2, calle:3, depto:3, cp:3, ciudad:3, estado:3, clabe:4 };
+let duCb = null;
+function duCbNuevo(){ const u = currentUser() || {}, tel = String(u.telefono || u.phone || '').replace(/\D/g, '').slice(-10); return { modo:'pasos', paso:1, mal:null, malos:{}, ocupado:false, d:{ tipo:'individual', correo:u.email || '', tel:tel.length === 10 ? tel : '' } }; }
+{ const antes = vpResetCuenta; window.vpResetCuenta = vpResetCuenta = function(){ duCb = null; duPuenteFin(true); return antes.apply(this, arguments); }; }
+/* En celular "Conectar con Stripe" abre los pasos (PC sigue yendo directo a Stripe) */
+{ const antes = stConnect; window.stConnect = stConnect = function(btn){
+  if(vpCasa() !== 'inicio') return antes.apply(this, arguments);
+  if(!mpCanLink()){ toast('No tienes permiso para cambiar la Tienda digital'); return; } if(!Cloud.ready || !Cloud.uid){ toast('Entra a tu cuenta para configurar tus cobros'); return; }
+  return duCobros();
+}; }
+function duCobros(){
+  const s = stCfg(), de = currentView === 'cobros' ? du.deCob : currentView; if(!duCb) duCb = duCbNuevo(); if(duCb.modo !== 'pasos') duCb.modo = 'pasos';
+  if(s.on) duCb.modo = 'falta';
+  try{ closeModal(); }catch(e){}
+  du.deCob = ['stripefin', 'menu'].includes(de) ? de : 'mas'; if(currentView === 'cobros') render(); else duEmpuja('du-entra', () => { goTo('cobros'); window.scrollTo(0, 0); });
+  /* Ya había empezado: ¿le falta confirmar, Stripe lo está revisando, o nunca llenó sus datos aquí? */
+  if(s.on) stSyncStatus(true).then(j => { if(currentView === 'cobros' && j && duCb && duCb.modo === 'falta'){ const m = duCbModo(j); if(m !== duCb.modo){ duCb.modo = m; render(); } } });
+}
+function duCbModo(j){ return !j ? 'falta' : j.ready ? 'listo' : j.details_submitted ? 'revision' : j.connected && (j.datos || j.unavailable) ? 'falta' : 'pasos'; }
+function duCbSale(){ const a = du.deCob || 'mas'; duEmpuja('du-sale', () => goTo(a)); }
+function duCbAtras(){ if(duCb && duCb.ocupado) return; if(duCb && duCb.modo === 'pasos' && duCb.paso > 1) return duCbPaso(duCb.paso - 1); duCbSale(); }
+/* Validación aquí mismo, antes de mandar nada. Regresa [casilla, mensaje] o null */
+function duCbClabe(c){ if(!/^\d{18}$/.test(c)) return false; const s = [...c.slice(0, 17)].reduce((a, n, i) => a + n * [3, 7, 1][i % 3] % 10, 0); return (10 - s % 10) % 10 === +c[17]; }
+function duCbRevisa(n){
+  const d = duCb.d, v = k => String(d[k] || '').trim(), rfc = k => v(k).toUpperCase().replace(/[^A-ZÑ&0-9]/g, '');
+  if(n === 1 && d.tipo !== 'individual'){ if(v('empresa').length < 2) return ['empresa', 'Escribe la razón social']; if(!/^[A-ZÑ&]{3}\d{6}[A-Z0-9]{3}$/.test(rfc('rfcEmpresa'))) return ['rfcEmpresa', 'El RFC de la empresa lleva 12 caracteres']; }
+  if(n === 2){
+    if(v('nombre').length < 2) return ['nombre', 'Escribe tu nombre']; if(v('apellido').length < 2) return ['apellido', 'Escribe tu apellido'];
+    const a = +d.anio, m = +d.mes, x = +d.dia, f = new Date(a, m - 1, x), h = new Date(); if(!(a > 1900) || f.getMonth() !== m - 1 || f.getDate() !== x) return ['dia', 'Revisa tu fecha de nacimiento'];
+    if(new Date(a + 18, m - 1, x) > h) return ['dia', 'Tienes que ser mayor de edad']; if(!/^[A-ZÑ&]{4}\d{6}[A-Z0-9]{3}$/.test(rfc('rfc'))) return ['rfc', 'Tu RFC lleva 13 caracteres, con homoclave'];
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('correo'))) return ['correo', 'Revisa tu correo']; if(v('tel').replace(/\D/g, '').length !== 10) return ['tel', 'El teléfono lleva 10 dígitos'];
+  }
+  if(n === 3){ if(v('calle').length < 4) return ['calle', 'Escribe la calle y el número']; if(!/^\d{5}$/.test(v('cp'))) return ['cp', 'El código postal lleva 5 números']; if(v('ciudad').length < 2) return ['ciudad', 'Escribe la ciudad o alcaldía']; if(!DU_CB_EST[d.estado]) return ['estado', 'Elige el estado']; }
+  if(n === 4 && !duCbClabe(v('clabe').replace(/\D/g, ''))) return ['clabe', v('clabe').replace(/\D/g, '').length === 18 ? 'Esa CLABE no existe. Revisa los números' : 'La CLABE lleva 18 números'];
+  return null;
+}
+function duCbPaso(n, mal){
+  const dir = Math.sign(n - duCb.paso); duCb.paso = n; duCb.mal = mal || null; if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); duFrena(); render(); window.scrollTo(0, 0);
+  const p = document.querySelector('.du-cbr-p'); if(p && dir && !duCalma()) p.animate([{ opacity:0, transform:`translateX(${dir * 28}px)` }, { opacity:1, transform:'none' }], { duration:300, easing:'cubic-bezier(.23,1,.32,1)' });
+  if(mal) duCbEnsena();
+}
+function duCbEnsena(){ const e = document.querySelector('.du-cbr-e'); if(e) e.previousElementSibling.scrollIntoView({ block:'center', behavior:'smooth' }); }
+function duCbSigue(){
+  if(!duCb || duCb.ocupado) return; const mal = duCbRevisa(duCb.paso); if(mal){ duCb.mal = mal; render(); return duCbEnsena(); }
+  if(duCb.paso < 4) return duCbPaso(duCb.paso + 1);
+  for(let i = 1; i < 4; i++){ const m = duCbRevisa(i); if(m) return duCbPaso(i, m); }
+  const c = mdCfg(), d = Object.assign({}, duCb.d, { clabe:duCb.d.clabe.replace(/\D/g, ''), negocio:bizData().name || '', link:mdLinkIsLocal() ? '' : mdLink(c) });
+  duCbVa({ action:'datos', datos:d, insiste:!!duCb.malos.si });
+}
+/* A Stripe, con la transición: el morado de la app pasa a Stripe. Si algo sale mal se regresa a la casilla */
+async function duCbVa(cuerpo){
+  if(!duCb || duCb.ocupado) return; duCb.ocupado = true; duPuente('Tus datos van seguros', 'Te llevamos a Stripe'); const rato = duRato();
+  try{
+    const j = await stCall(ST_FN.negocio, cuerpo, true); if(!(j.connected && j.ready) && !j.url) throw new Error('Stripe no contestó. Inténtalo otra vez');
+    await rato; if(!duCb) return; duCb.ocupado = false;
+    if(j.connected && j.ready){ stSaveCfg(j); duCb = duCbNuevo(); duCb.modo = 'listo'; render(); return duPuenteFin(); }
+    stSaveCfg({ connected:true, ready:false, name:stCfg().name }); duCb = duCbNuevo(); duCb.modo = 'falta'; duPuente.fue = true;      /* lo escrito ya está en Stripe: se olvida */
+    let w = null; if(window.VendoNative) try{ w = window.open(j.url, '_blank'); }catch(e){} if(!w) duCbIr(j.url);
+  }catch(e){
+    await rato; if(duCb) duCb.ocupado = false; duPuenteFin();
+    if(e && e.code === 'dato' && DU_CB_DE[e.campo] && duCb){ const clave = e.campo; duCb.malos.si = !!duCb.malos[clave]; duCb.malos[clave] = true; duCb.modo = 'pasos'; return duCbPaso(DU_CB_DE[clave], [clave, e.message]); }
+    toast('No se pudo abrir Stripe', { subtitle:String(e && e.message || '').slice(0, 120), duration:4200 });
+  }
+}
+function duCbIr(url){ location.href = url; }
+function duPuente(dice, quien){
+  duPuenteFin(true); const t = document.createElement('div'); t.className = 'du-entrando du-pte'; t.setAttribute('role', 'status');
+  t.innerHTML = `<div><div class="du-pte-l"><em>Shop UI</em><i></i><em class="st">${STRIPE_LOGO}</em></div><b>${escapeHtml(quien)}</b><span>${escapeHtml(dice)}</span></div>`;
+  duTapa(t); document.body.appendChild(t); duBolas(t.querySelector('i')); t.addEventListener('touchmove', e => e.preventDefault(), { passive:false }); duPuente.t = t; duPuente.fue = false; if(duCalma()) return;
+  const sua = 'cubic-bezier(.23,1,.32,1)', [a, , b] = t.querySelector('.du-pte-l').children; t.animate([{ opacity:0 }, { opacity:1 }], { duration:200, easing:'ease-out' });
+  a.animate([{ opacity:0, transform:'translateX(26px) scale(.94)' }, { opacity:1, transform:'none' }], { duration:460, easing:sua, fill:'backwards' }); b.animate([{ opacity:0, transform:'translateX(-26px) scale(.94)' }, { opacity:1, transform:'none' }], { duration:460, delay:140, easing:sua, fill:'backwards' });
+  t.querySelectorAll('.du-pte > div > :is(b, span)').forEach((x, i) => x.animate([{ opacity:0, transform:'translateY(10px)' }, { opacity:1, transform:'none' }], { duration:380, delay:220 + i * 60, easing:sua, fill:'backwards' }));
+}
+function duPuenteFin(ya){ const t = duPuente.t; duPuente.t = null; duPuente.fue = false; if(!t) return; if(ya || duCalma()) return t.remove(); t.style.pointerEvents = 'none'; t.animate([{ opacity:1 }, { opacity:0 }], { duration:240, easing:'ease-out', fill:'forwards' }); setTimeout(() => t.remove(), 250); }
+/* Regresó de Stripe. Con ?stripe=… (stBoot) la app abrió de nuevo; con Atrás o desde la app instalada la página seguía aquí */
+async function duCobrosVuelve(){
+  if(vpCasa() !== 'inicio' || duCobrosVuelve.va) return; duCobrosVuelve.va = true; if(!duCb) duCb = duCbNuevo(); duCb.modo = 'falta'; duPuente('Un momento', 'Revisamos tu cuenta'); const rato = duRato(); let j = null;
+  try{
+    du.deCob = du.deCob || 'mas'; goTo('cobros'); window.scrollTo(0, 0); if(duPuente.t) duTapa(duPuente.t);
+    for(let i = 0; i < 16 && !j; i++){ j = await stSyncStatus(true); if(!j) await new Promise(ok => setTimeout(ok, 600)); }
+    await rato;
+  }finally{ duCobrosVuelve.va = false; if(duCb) duCb.modo = j ? duCbModo(j) : 'falta'; if(currentView === 'cobros') render(); duPuenteFin(); }
+}
+{ const mira = () => { if(!document.hidden && duPuente.t && duPuente.fue) duCobrosVuelve(); }; window.addEventListener('pageshow', e => { if(e.persisted) mira(); }); document.addEventListener('visibilitychange', () => setTimeout(mira, 400)); }
+/* Lo que se escribe se queda en duCb (si llega algo de la nube y se redibuja, no se pierde) */
+function duCbPon(e){
+  const i = e.target, k = i.dataset.k; if(!k || !duCb) return; let v = i.value;
+  if(['dia', 'anio', 'cp', 'tel', 'clabe'].includes(k)){ v = v.replace(/\D/g, ''); if(k === 'tel' && v.length > 10 && v.startsWith('52')) v = v.slice(2); v = v.slice(0, { dia:2, anio:4, cp:5, tel:10, clabe:18 }[k]); if(v !== i.value) i.value = v; }
+  duCb.d[k] = v; if(duCb.mal && duCb.mal[0] === k || k === 'mes' || k === 'anio'){ duCb.mal = null; const x = document.querySelector('.du-cbr-e'); if(x) x.remove(); }
+  if(k === 'clabe'){ const b = document.getElementById('duCbBan'); if(b) b.textContent = duCbBanco(); }
+  if(i.tagName === 'SELECT'){ const t = i.parentNode.querySelector('b'); t.textContent = v ? i.selectedOptions[0].text : ''; i.closest('.du-cp').classList.toggle('vacio', !v); }
+}
+function duCbBanco(){ const c = String(duCb.d.clabe || ''); return c.length > 2 ? DU_CB_BAN[c.slice(0, 3)] || '' : ''; }
+function duCbTipo(t){ duCb.d.tipo = t; duCb.mal = null; render(); }
+EXTRA_VIEWS.cobros = () => {
+  if(!isOwner()) return duCuentaHTML(); if(!duCb) duCb = duCbNuevo(); const c = duCb, d = c.d, sec = x => `<section class="du-cta du-cbr">${x}</section>`;
+  if(c.modo !== 'pasos'){
+    const ok = c.modo === 'listo', rev = c.modo === 'revision', act = ok && !stMenuOn();
+    return sec(`<div class="du-cbr-f"><div class="du-cbr-i${ok ? ' ok' : ''}"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ok ? '<path d="m14.500 25 6.700 6.700L34 18.500"/>' : rev ? '<path d="M24 14v10.500l6.500 4"/>' : '<path d="M24 14v13M24 34v.1"/>'}</svg></div>
+      <h2>${ok ? 'Ya puedes cobrar con tarjeta' : rev ? 'Stripe está revisando tus datos' : 'Te falta confirmar'}</h2><p>${ok ? 'El dinero de tus pedidos llega directo a tu banco.' : rev ? 'Normalmente tarda poco. Si te pide algo más, lo ves aquí.' : 'Solo falta que Stripe confirme que eres tú.'}</p>
+      <button type="button" class="du-cbr-b" onclick="${ok ? (act ? 'duCbActiva()' : 'duCbFin()') : "duCbVa({ action:'start' })"}">${ok ? (act ? 'Activar en mi tienda' : 'Listo') : rev ? 'Ver en Stripe' : 'Continuar'}</button>
+      ${ok ? (act ? '<button type="button" class="du-cbr-t" onclick="duCbFin()">Ahora no</button>' : '') : rev ? '' : `<button type="button" class="du-cbr-t" onclick="duCb.modo = 'pasos'; duCbPaso(1)">Volver a llenar mis datos</button>`}</div>`);
+  }
+  const mal = k => c.mal && c.mal[0] === k ? `<p class="du-cbr-e" role="alert">${escapeHtml(c.mal[1])}</p>` : '';
+  const caja = (n, k, atr) => `<label class="du-cp du-cf"><span>${n}</span><div><input data-k="${k}" placeholder=" " ${atr} value="${escapeHtml(d[k] || '')}"></div></label>${mal(k)}`;
+  const elige = (n, k, l) => `<div class="du-cp du-cbr-s${d[k] ? '' : ' vacio'}"><span>${n}</span><div><b>${escapeHtml((l.find(x => x[0] === String(d[k] || '')) || ['', ''])[1])}</b></div>${DU_SUBE}<select data-k="${k}" aria-label="${n}"><option value=""></option>${l.map(x => `<option value="${x[0]}"${x[0] === String(d[k] || '') ? ' selected' : ''}>${escapeHtml(x[1])}</option>`).join('')}</select></div>`;
+  const txt = (max, mas) => `type="text" maxlength="${max}" ${mas || 'autocomplete="off" autocapitalize="words"'}`, num = (max, mas) => `type="tel" inputmode="numeric" maxlength="${max}" ${mas || 'autocomplete="off"'}`, may = 'autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"';
+  const op = (t, a, b) => `<button type="button" role="radio" aria-checked="${d.tipo === t}" onclick="duCbTipo('${t}')"><i></i><span class="t"><b>${a}</b><small>${b}</small></span></button>`, emp = d.tipo !== 'individual';
+  const pasos = [
+    () => ['¿A nombre de quién está?', 'Así sabe Stripe a quién mandarle el dinero.', `<div class="du-ng-c du-us-g" role="radiogroup" aria-label="Tipo de negocio">${op('individual', 'A mi nombre', 'Soy persona física')}${op('company', 'De una empresa', 'Persona moral registrada')}${op('non_profit', 'De una organización', 'Asociación sin fines de lucro')}</div>${emp ? `<div class="du-cc">${caja('Razón social', 'empresa', txt(100))}${caja('RFC de la empresa', 'rfcEmpresa', txt(12, may))}</div>` : ''}`],
+    () => [emp ? 'Quién la representa' : 'Tus datos', 'Escríbelos como aparecen en tu identificación.', `<div class="du-cc">${caja('Nombre', 'nombre', txt(60, 'autocomplete="given-name" autocapitalize="words"'))}${caja('Apellidos', 'apellido', txt(60, 'autocomplete="family-name" autocapitalize="words"'))}
+      <div class="du-cl du-cbr-n">${caja('Día', 'dia', num(2, 'autocomplete="off"')).replace(mal('dia'), '')}${elige('Mes', 'mes', DU_CB_MES.map((m, i) => [String(i + 1), m]))}${caja('Año', 'anio', num(4))}</div>${mal('dia')}${caja('RFC', 'rfc', txt(13, may))}${caja('Correo', 'correo', 'type="email" inputmode="email" maxlength="120" autocomplete="email" autocapitalize="none"')}${caja('Teléfono', 'tel', num(16, 'autocomplete="tel-national"'))}</div>`],
+    () => [emp ? 'Dirección de la empresa' : 'Dónde vives', emp ? 'La dirección fiscal.' : 'Tu dirección, no la de tu negocio.', `<div class="du-cc">${caja('Calle y número', 'calle', txt(100, 'autocomplete="address-line1" autocapitalize="words"'))}${caja('Interior o depto. (opcional)', 'depto', txt(60))}${caja('Código postal', 'cp', num(5, 'autocomplete="postal-code"'))}${caja('Ciudad o alcaldía', 'ciudad', txt(60))}${elige('Estado', 'estado', Object.entries(DU_CB_EST))}${mal('estado')}</div>`],
+    () => ['Dónde recibes tu dinero', `Una cuenta a ${emp ? 'nombre de la empresa' : 'tu nombre'}. Stripe deposita ahí tus ventas.`, `<div class="du-cc"><div class="du-cbr-c">${caja('CLABE', 'clabe', num(24)).replace(mal('clabe'), '')}<em id="duCbBan">${escapeHtml(duCbBanco())}</em></div>${mal('clabe')}</div><p class="du-cbr-m">Mandamos tus datos a Stripe y no los guardamos en la app. Al final Stripe te pide confirmar que eres tú y aceptar sus condiciones.</p>`]
+  ][c.paso - 1]();
+  return sec(`<div class="du-cbr-a"><span>Paso ${c.paso} de 4</span><div role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="${c.paso}"><i style="transform:scaleX(${c.paso / 4})"></i></div></div>
+    <div class="du-cbr-p"><h2>${pasos[0]}</h2><p>${pasos[1]}</p><div oninput="duCbPon(event)">${pasos[2]}</div></div>
+    <div class="du-cbr-z">${c.paso > 1 ? `<button type="button" class="at" onclick="duCbAtras()">${DU_IC.atras}Atrás</button>` : `<button type="button" class="at" onclick="duCbVa({ action:'start' })">Ya tengo Stripe</button>`}<button type="button" class="du-cbr-b" onclick="duCbSigue()">${c.paso < 4 ? 'Siguiente' : 'Ir a Stripe'}</button></div>`);
+};
+function duCbActiva(){ stMenuSet(true); duCbFin(); }
+function duCbFin(){ duCb = null; duEmpuja('du-sale', () => stAbrir()); }
