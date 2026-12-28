@@ -1830,7 +1830,7 @@ function duPedidoHTML(){
     <div class="du-ng-c">${l.map(fila).join('')}<button type="button" class="du-pe-b neg" onclick="duPedElige()">Agregar producto</button><button type="button" class="du-pe-b" onclick="duPedLibre()">Agregar artículo personalizado</button></div>
     <h3>Pago</h3>
     <div class="du-ng-c du-pe-t">${pago('Subtotal', formatMoney(round2(t.list - env)))}${t.promoDisc > 0 ? pago('Promoción', '−' + formatMoney(t.promoDisc)) : ''}
-      ${pago('Descuento' + (d && d.type === 'pct' && t.orderDisc > 0 ? ` (${fmtPct(d.value)}%)` : ''), (desc > 0 ? '−' : '') + formatMoney(desc), d ? 'Cambiar descuento' : 'Agregar descuento', 'duPedDescuento()')}
+      ${can('hacerDescuentos') || d || desc > 0 ? pago('Descuento' + (d && d.type === 'pct' && t.orderDisc > 0 ? ` (${fmtPct(d.value)}%)` : ''), (desc > 0 ? '−' : '') + formatMoney(desc), d ? 'Cambiar descuento' : 'Agregar descuento', 'duPedDescuento()') : ''}
       ${pago('Envío', formatMoney(env), env || checkout.serviceType === 'domicilio' ? 'Cambiar envío' : 'Agregar envío o entrega', 'duPedEnvioHoja()')}${t.iva > 0 ? pago('IVA incluido', formatMoney(t.iva)) : ''}
       <div class="du-pe-p to"><div><span>Total</span><i>${formatMoney(t.total)}</i></div></div></div>
     <button type="button" class="du-pe-b mor co" onclick="openCartSheet('checkout')"${hay ? '' : ' disabled'}>${hay ? 'Cobrar ' + formatMoney(t.total) : 'Cobrar'}</button>
@@ -1876,6 +1876,7 @@ function duPedLibre(){
   });
 }
 function duPedDescuento(){
+  if(!requirePerm('hacerDescuentos', 'No tienes permiso para hacer descuentos')) return;
   const d = checkout.discount || {}; let u = d.type === 'pct' ? '%' : '$';
   const m = duPedHoja('Descuento', duPedCaja('Descuento al pedido', 'v', d.value || '', DU_NUM, { lado:`<button type="button" aria-label="Tipo de descuento"><b>${u}</b>${DU_SUBE}</button>` }), I => {
     const v = round2(Number(I('v').value) || 0); if(u === '%' && v > 100){ toast('El descuento no puede pasar de 100%'); return false; }
@@ -2207,7 +2208,7 @@ EXTRA_VIEWS.usuario = () => {
   return `<section class="du-cta du-ng du-us-p"><div class="du-dt-foto"><button type="button" class="du-ng-foto" onclick="duUsFotoPide(event)" aria-label="${foto ? 'Cambiar' : 'Agregar'} foto">${duUsFoto(u)}</button><button type="button" class="du-dt-lapiz" onclick="duUsFotoPide(event)" aria-label="Editar foto">${icon('edit')}</button>
       <input id="duUsF" type="file" accept="image/*" hidden onchange="duNegFotoLee(this, d => duUsPon({ photo:d }))"></div>
     <h3>Datos</h3><div class="du-ng-c">${caja('duUsNombre()', 'Nombre', u.name)}${caja('duUsClave(du.us)', 'Contraseña', u.pin ? '••••••••' : '')}<p>Con ella entra a la app</p></div>
-    ${jefe ? '' : `<h3>Cargo</h3><div class="du-ng-c">${duCargoFila(duCargo(u), 'duUsCargo()', 'duUsPermisos()')}</div>`}
+    ${jefe ? '' : `<h3>Cargo</h3><div class="du-ng-c">${duCargoFila(duCargo(u), 'duUsCargo(this)', 'duUsPermisos()')}</div>`}
     ${ult.length ? `<h3>Actividad</h3><div class="du-ng-c du-pe-t"><div class="du-pe-p"><div><i>Pedidos cobrados</i><span>${ult.length}</span></div></div><div class="du-pe-p"><div><i>Ha vendido</i><span>${formatMoney(ult.reduce((s, v) => s + (Number(v.total) || 0), 0))}</span></div></div></div>` : ''}
     ${jefe ? '' : '<button type="button" class="du-us-x" onclick="duUsBorra()">Eliminar usuario</button>'}</section>`;
 };
@@ -2217,21 +2218,21 @@ function duUsFotoPide(e){
 }
 function duUsNombre(){ duHojaDato({ titulo:'Nombre', label:'Nombre', valor:userById(du.us).name, atr:'maxlength="40" autocomplete="off" autocapitalize="words"', guarda(i){ const n = i.value.trim(); if(n.length < 2){ toast('Escribe el nombre'); return false; } duUsPon({ name:n }); } }); }
 /* SOLO dos cargos: Administrador y Personal (se hicieron ocho y pidió regresar a dos). Son los `role` de siempre: admin y empleado. Al cambiar de cargo se ponen sus permisos (defaultPerms) */
-const DU_CARGOS = [{ id:'admin', n:'Administrador', d:'Lleva el negocio: productos, ventas, ganancias y todo lo demás' }, { id:'empleado', n:'Personal', d:'Toma pedidos, cobra y ve solo sus propias ventas' }];
+const DU_CARGOS = [{ id:'admin', n:'Administrador' }, { id:'empleado', n:'Personal' }];
 function duCargo(u){ return (DU_CARGOS.find(x => x.id === u.role) || roleOf(u.role)).n || roleOf(u.role).name; }
 /* La fila: a la izquierda el cargo, a la derecha el botón de permisos (solo el icono) */
 const duCargoFila = (n, cargo, perm) => `<div class="du-cg"><button type="button" class="du-cg-c${n ? ' si' : ''}" onclick="${cargo}"><span>Cargo</span>${n ? `<b>${escapeHtml(n)}</b>` : ''}${duTr('<path d="m7 10 5 5 5-5"/>')}</button><button type="button" class="du-cg-p" onclick="${perm}" aria-label="Permisos">${duTr('<path d="M12 3 5 5.700v5.600c0 4.500 2.900 7.900 7 9.700 4.100-1.800 7-5.200 7-9.700V5.700L12 3Z"/><path d="m8.800 12 2.300 2.300 4.200-4.400"/>')}</button></div>`;
 /* Con el teclado abierto primero se quita: la hoja nueva no debe subir mientras la pantalla se mueve */
 function duSinTecla(f){ const a = document.activeElement; if(a && /INPUT|TEXTAREA/.test(a.tagName)){ a.blur(); setTimeout(f, 260); } else f(); }
-function duCargoElige(va, listo){ duSinTecla(() => {
-  if(document.querySelector('.du-cgh')) return; const m = duHoja('Cargo', DU_CARGOS.map(c => duHojaOp(c.n, c.d, c.id === va)).join(''), false, true); if(!m) return; m.classList.add('du-cgh');
-  m.querySelectorAll('.du-hj-o').forEach((b, i) => b.onclick = () => { m.cierra(); if(DU_CARGOS[i].id !== va) listo(DU_CARGOS[i]); });
-}); }
+/* El menú sale DESDE la casilla de cargo (la gota de los demás menús), no desde abajo (lo pidió el usuario) */
+function duCargoElige(b, va, listo){ duSinTecla(() => duMenu({ currentTarget:b }, DU_CARGOS.map(c => ({ n:c.n, si:c.id === va, ir:() => { if(c.id !== va) listo(c); } })), 'du-cgm')); }
+/* Con lo que empieza cada cargo. Personal: descuentos y cancelar pedidos (el cancelado se queda en el historial: SOLO el dueño lo borra, deleteSale). defaultPerms no se toca: la usan PC y los usuarios de antes */
+const duPermsDe = r => Object.assign(defaultPerms(r), r === 'empleado' ? { hacerDescuentos:true, cancelarVentas:true } : {});
 /* PERMISOS (rehecha el 27 dic: la lista de interruptores con explicación le pareció anticuada): tarjetas por tema, como Información de tu tienda; cada renglón con su icono y una palomita morada, y arriba "Todos" */
+/* SOLO los que sirven en el celular. Fiado, devoluciones, cambiar precio y gastos ya no se usan aquí: no salen, pero lo guardado se conserva para PC */
 const DU_PERM = [
-  ['Ventas', [['verTodasVentas', 'Ver las ventas de todos', 'receipt'], ['cancelarVentas', 'Cancelar pedidos', 'close'], ['hacerDevoluciones', 'Hacer devoluciones', 'undo']]],
-  ['Al cobrar', [['hacerDescuentos', 'Hacer descuentos', 'tag'], ['cambiarPrecio', 'Cambiar precios', 'edit'], ['darCredito', 'Vender fiado', 'card']]],
-  ['Negocio', [['gestionarProductos', 'Administrar productos', 'box'], ['verGanancias', 'Ver ganancias y costos', 'chart'], ['registrarGastos', 'Registrar gastos', 'wallet']]]
+  ['Ventas', [['verTodasVentas', 'Ver las ventas de todos', 'receipt'], ['hacerDescuentos', 'Hacer descuentos', 'tag'], ['cancelarVentas', 'Cancelar pedidos', 'close']]],
+  ['Negocio', [['gestionarProductos', 'Administrar productos', 'box'], ['verGanancias', 'Ver ganancias y costos', 'chart']]]
 ];
 function duPermisosElige(p, quien, listo){ duSinTecla(() => {
   if(document.querySelector('.du-cgh')) return;
@@ -2241,7 +2242,7 @@ function duPermisosElige(p, quien, listo){ duSinTecla(() => {
   m.classList.add('du-cgh'); const t = m.I('todos'), cuenta = () => { const n = ids.filter(k => m.I(k).checked).length; t.checked = n === ids.length; t.closest('label').querySelector('small').textContent = n === ids.length ? 'Puede hacer todo' : n ? `${n} de ${ids.length} activos` : 'Ninguno activo'; };
   m.pinta = cuenta; const f = t.oninput; t.oninput = () => { const si = t.checked; ids.forEach(k => { m.I(k).checked = si; }); f(); }; cuenta(); m.estado0 = m.estado();
 }); }
-function duUsCargo(){ duCargoElige(userById(du.us).role, c => duUsPon({ role:c.id, cargo:undefined, perms:defaultPerms(c.id) })); }
+function duUsCargo(b){ duCargoElige(b, userById(du.us).role, c => duUsPon({ role:c.id, cargo:undefined, perms:duPermsDe(c.id) })); }
 function duUsPermisos(){ const u = userById(du.us); duPermisosElige(Object.assign(defaultPerms(u.role), u.perms || {}), userFirstName(u) || u.name, p => { duUsPon({ perms:p }); toast('Permisos guardados'); }); }
 function duUsBorra(){
   const u = userById(du.us); if(!u || u.role === 'dueno') return;
@@ -2252,7 +2253,7 @@ function duUsBorra(){
 /* El dueño necesita su propia contraseña desde que hay alguien más: sin ella no sale el + (se pone tocando "Poner contraseña"). Entra SIN teclado (lo pidió el usuario). Abajo, el cargo y a su lado el botón de permisos (duCargoFila) */
 function duUsNuevo(){
   if(!requireOwner('Solo el Dueño puede agregar usuarios')) return; const yo0 = ownerUser() || {}; if(!yo0.pin) return duUsClave(yo0.id); if(usersLimitReached()) return offerMoreUsers();
-  let ya = false, cargo = DU_CARGOS[1], perms = defaultPerms('empleado'); const m = duPedHoja('Agregar usuario', duPedCaja('Nombre', 'nom', '', 'type="text" maxlength="40" autocomplete="off" autocapitalize="words"') + duClaveCaja('Contraseña', 'c1') + duClaveCaja('Repite la contraseña', 'c2') + '<p class="du-cn">Mínimo 8 letras o números. Con ella entra a la app.</p><div class="du-cg-n"></div>', I => {
+  let ya = false, cargo = DU_CARGOS[1], perms = duPermsDe('empleado'); const m = duPedHoja('Agregar usuario', duPedCaja('Nombre', 'nom', '', 'type="text" maxlength="40" autocomplete="off" autocapitalize="words"') + duClaveCaja('Contraseña', 'c1') + duClaveCaja('Repite la contraseña', 'c2') + '<p class="du-cn">Mínimo 8 letras o números. Con ella entra a la app.</p><div class="du-cg-n"></div>', I => {
     const n = I('nom').value.trim(), a = I('c1').value; if(ya) return false; if(n.length < 2){ toast('Escribe el nombre'); return false; } if(vpClaveMal(a, I('c2').value)) return false; ya = true;
     vpClaveHace(a).then(h => {
       const l = DB.getUsers(), id = 'u' + Date.now(); l.push({ id, name:n, role:cargo.id, pin:h, phone:'', country:(currentUser() || {}).country || 'MX', perms, photo:null, createdAt:new Date().toISOString() }); DB.saveUsers(l);
@@ -2260,7 +2261,7 @@ function duUsNuevo(){
       paintChrome(); render(); m.cierra(); toast('Usuario agregado');
     }).catch(() => { ya = false; toast('No se pudo guardar la contraseña'); }); return false;
   }); if(!m) return;
-  const fila = () => { const q = m.querySelector('.du-cg-n'); q.innerHTML = duCargoFila(cargo.n, '', ''); q.querySelector('.du-cg-c').onclick = () => duCargoElige(cargo.id, c => { cargo = c; perms = defaultPerms(c.id); fila(); });
+  const fila = () => { const q = m.querySelector('.du-cg-n'); q.innerHTML = duCargoFila(cargo.n, '', ''); q.querySelector('.du-cg-c').onclick = e => duCargoElige(e.currentTarget, cargo.id, c => { cargo = c; perms = duPermsDe(c.id); fila(); });
     q.querySelector('.du-cg-p').onclick = () => duPermisosElige(perms, m.I('nom').value.trim().split(' ')[0] || 'Esta persona', p => { perms = p; fila(); }); m.extra = cargo.id + JSON.stringify(perms); m.toco(); }; fila(); m.estado0 = m.estado(); m.toco();
 }
 EXTRA_VIEWS.facturacion = () => {
