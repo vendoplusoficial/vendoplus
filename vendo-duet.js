@@ -2432,17 +2432,14 @@ function duEsHTML(){
   const id = reportState.period, r = reportRange(), ra = duEsAntes(r, id), ya = Math.min(+r[1], Date.now()), ca = duEsCortes(r), cb = duEsCortes(ra), n = ca.l.length, va = Math.max(0, ca.l.filter(x => +x <= ya).length - 1);
   const todas = visibleSales().filter(s => !s.cancelled), en = (a, b) => todas.filter(s => { const d = +new Date(s.date); return d >= a && d < b; }), V = en(+r[0], +r[1]), A = en(+ra[0], +ra[1]);
   const B = duEsCubos(V, ca.l), C = duEsCubos(A, cb.l), pads = f => { const x = C.map(f); while(x.length < n) x.push(0); return x.slice(0, n); };
-  const ped = l => l.filter(s => !saleIsReturn(s)), suma = (l, f) => l.reduce((x, s) => x + (Number(f(s)) || 0), 0), bruto = l => suma(ped(l), s => s.listTotal != null ? s.listTotal : s.total + (s.discount || 0) - (saleTaxInfo(s).mode === 'agregar' ? s.iva || 0 : 0)), neto = l => suma(l, s => s.total), cuantos = l => ped(l).length, prom = l => cuantos(l) ? neto(l) / cuantos(l) : 0, gana = l => computeProfit(l).profit;
-  /* Clientes que regresan: de los pedidos con cliente, cuántos eran de alguien que ya había comprado */
-  const primera = {}; todas.forEach(s => { if(s.customerId && !saleIsReturn(s) && (!primera[s.customerId] || s.date < primera[s.customerId])) primera[s.customerId] = s.date; });
-  const conC = l => ped(l).filter(s => s.customerId), vuelve = l => { const c = conC(l); return c.length ? c.filter(s => primera[s.customerId] < s.date).length / c.length * 100 : 0; };
-  const $ = v => formatMoney(round2(v)), num = v => String(Math.round(v)), pct = v => Math.round(v) + '%', K = v => { const a = Math.abs(v); return (v < 0 ? '−' : '') + '$' + (a >= 1e6 ? +(a / 1e6).toFixed(1) + 'M' : a >= 1e4 ? +(a / 1e3).toFixed(1) + 'k' : a >= 10 || !a || a % 1 === 0 ? Math.round(a).toLocaleString('es-MX') : a.toFixed(1)); };
-  const chica = (t, f, fmt, nada, nota, g = f) => `<article class="du-es-c"><h3>${t}</h3><div><p><b>${nada ? '—' : fmt(f(V))}</b></p>${duEsMini(B.map(g), pads(g), va)}</div>${nota ? `<small>${nota}</small>` : ''}</article>`;
+  const ped = l => l.filter(s => !saleIsReturn(s)), suma = (l, f) => l.reduce((x, s) => x + (Number(f(s)) || 0), 0), bruto = l => suma(ped(l), s => s.listTotal != null ? s.listTotal : s.total + (s.discount || 0) - (saleTaxInfo(s).mode === 'agregar' ? s.iva || 0 : 0)), neto = l => suma(l, s => s.total), cuantos = l => ped(l).length, gana = l => computeProfit(l).profit;
+  const $ = v => formatMoney(round2(v)), num = v => String(Math.round(v)), K = v => { const a = Math.abs(v); return (v < 0 ? '−' : '') + '$' + (a >= 1e6 ? +(a / 1e6).toFixed(1) + 'M' : a >= 1e4 ? +(a / 1e3).toFixed(1) + 'k' : a >= 10 || !a || a % 1 === 0 ? Math.round(a).toLocaleString('es-MX') : a.toFixed(1)); };
+  const chica = (t, f, fmt, nota) => `<article class="du-es-c"><h3>${t}</h3><div><p><b>${fmt(f(V))}</b></p>${duEsMini(B.map(f), pads(f), va)}</div>${nota ? `<small>${nota}</small>` : ''}</article>`;
   const et = ca.l.map(x => duEsEt(x, ca.t)), nv = duEsNom(r), na = duEsNom(ra), grande = (k, t, f, fmt, eje, ent) => `<article class="du-es-c"><h3>${t}</h3><p><b>${fmt(f(V))}</b></p>${duEsGrande(k, B.map(f), pads(f), va, et, fmt, eje, ent, nv, na)}</article>`;
   const ver = can('verGanancias'), falta = ver && V.length && computeProfit(V).missing > 0, O = ped(V), dev = V.filter(saleIsReturn);
   const desc = suma(O, s => s.discount), ivaA = suma(O.filter(s => saleTaxInfo(s).mode === 'agregar'), s => s.iva), ivaI = suma(O.filter(s => saleTaxInfo(s).mode === 'incluido'), s => s.iva), prop = suma(O, s => s.tip), menos = v => (v > .004 ? '−' : '') + $(v);
   const ren = [['Ventas brutas', $(bruto(V))], ['Descuentos', menos(desc)], ['Devoluciones', menos(Math.abs(neto(dev)))]].concat(ivaA > .004 ? [['IVA', $(ivaA)]] : [], [['Ventas totales', $(neto(V)), 1]], ivaI > .004 ? [['IVA incluido', $(ivaI)]] : [], prop > .004 ? [['Propinas', $(prop)]] : []);
-  /* Renglones con su propia curvita: lo más vendido, cómo pagaron y cómo lo pidieron */
+  /* Renglones con su propia curvita: lo más vendido */
   const lista = (t, junta, max) => {
     const m = {}; B.forEach((l, i) => l.forEach(s => junta(s, (k, nom, monto, c) => { const x = m[k] = m[k] || { nom, tot:0, c:0, v:new Array(n).fill(0) }; x.tot += monto; x.c += c || 0; x.v[i] += monto; })));
     const l = Object.values(m).filter(x => x.tot > .004).sort((a, b) => b.tot - a.tot).slice(0, max);
@@ -2450,14 +2447,12 @@ function duEsHTML(){
   };
   const horas = new Array(24).fill(0); O.forEach(s => { horas[new Date(s.date).getHours()] += Number(s.total) || 0; }); const pico = horas.indexOf(Math.max(...horas)), hh = i => (i % 12 || 12) + (i < 12 ? ' am' : ' pm'), nom = id === 'custom' ? nv : (DU_FE.find(x => x[0] === id) || [0, 'Hoy'])[1];
   return `<section class="du-es"><button type="button" class="du-es-f" onclick="duEsFechas()" aria-haspopup="dialog">${icon('calendar')}<span>${escapeHtml(nom)}</span>${DU_PF_IC.fl}</button>
-    ${chica('Ventas brutas', bruto, $)}${chica('Pedidos', cuantos, num)}${chica('Promedio por pedido', prom, $, !cuantos(V))}${ver ? chica('Ganancia', gana, $, false, falta ? 'Hay productos vendidos sin costo; pónselo para que salga completa.' : '') : ''}${chica('Clientes que regresan', vuelve, pct, !conC(V).length, '', l => conC(l).filter(s => primera[s.customerId] < s.date).length)}
+    ${chica('Ventas brutas', bruto, $)}${chica('Pedidos', cuantos, num)}${ver ? chica('Ganancia', gana, $, falta ? 'Hay productos vendidos sin costo; pónselo para que salga completa.' : '') : ''}
     ${grande('v', 'Ventas totales', neto, $, K)}
     <article class="du-es-c"><h3>Desglose de ventas</h3><dl>${ren.map(x => `<div${x[2] ? ' class="t"' : ''}><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl></article>
     ${grande('p', 'Pedidos en estas fechas', cuantos, num, num, true)}
     ${ca.t === 'dia' || ca.t === 'mes' ? `<article class="du-es-c"><h3>A qué hora vendes más</h3><p><b>${O.length ? hh(pico) : '—'}</b></p>${duEsGrande('h', horas, null, 23, horas.map((_, i) => hh(i)), $, K)}</article>` : ''}
-    ${lista('Lo más vendido', (s, pon) => (s.items || []).forEach(i => { if(!i.envio) pon((i.productId || i.name) + '|' + (i.sizeLabel || ''), i.name + (i.sizeLabel ? ` (${i.sizeLabel})` : ''), i.price * i.qty, Number(i.qty)); }), 6)}
-    ${lista('Cómo te pagaron', (s, pon) => salePayParts(s, { excludeTip:true }).forEach(p => pon(p.method, stripEmoji(paymentOf(p.method).name), p.amount)), 5)}
-    ${lista('Cómo lo pidieron', (s, pon) => { const t = SERVICE_TYPES.find(x => x.id === s.serviceType); if(t && !saleIsReturn(s)) pon(t.id, t.name, Number(s.total) || 0); }, 4)}</section>`.replace(/<small>(\d+(?:\.\d+)?)<\/small>/g, (_, c) => `<small>${+(+c).toFixed(2)} vendido${+c === 1 ? '' : 's'}</small>`);
+    ${lista('Lo más vendido', (s, pon) => (s.items || []).forEach(i => { if(!i.envio) pon((i.productId || i.name) + '|' + (i.sizeLabel || ''), i.name + (i.sizeLabel ? ` (${i.sizeLabel})` : ''), i.price * i.qty, Number(i.qty)); }), 6)}</section>`.replace(/<small>(\d+(?:\.\d+)?)<\/small>/g, (_, c) => `<small>${+(+c).toFixed(2)} vendido${+c === 1 ? '' : 's'}</small>`);
 }
 { const antes = renderStats; window.renderStats = renderStats = function(){ return vpCasa() === 'inicio' ? duEsHTML() : antes.apply(this, arguments); }; }
 function duEsPon(p){ reportState = Object.assign({ period:'today', from:'', to:'', h1:'', h2:'' }, p); render(); window.scrollTo(0, 0); const s = document.querySelector('.du-es'); if(s && !duCalma()) [...s.children].forEach((x, i) => { if(i) x.animate([{ opacity:0 }, { opacity:1 }], { duration:260, easing:'ease-out' }); }); }
