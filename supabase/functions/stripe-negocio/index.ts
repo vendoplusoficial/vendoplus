@@ -194,6 +194,8 @@ Deno.serve(async (req) => {
       return json({
         connected: true, ready, name, account: acct.id, livemode: LIVE,
         details_submitted: !!acct.details_submitted,
+        // ¿Stripe le pide algo más, o solo lo está revisando? (no hay nada que hacer: la app no enseña botón)
+        falta: !!(acct.requirements?.currently_due?.length || acct.requirements?.past_due?.length || String(acct.requirements?.disabled_reason || "").startsWith("rejected")),
         datos: acct.metadata?.vp_datos === "1",      // la llenó en las pantallas de la app
       });
     }

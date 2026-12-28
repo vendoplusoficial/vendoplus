@@ -455,20 +455,12 @@ def tarjeta_v(c, pos, rot, esc=1, centro=.55, raya=None):
     grupo(ant, pos, rot, esc)
 
 def cobros():
-    """Finanzas sin activar: cuenta, menu y dos tarjetas de cristal (nada de marcas)"""
+    """Finanzas sin activar: cuenta y dos tarjetas de cristal (nada de marcas)"""
     w = mat('w', '#FFFFFF', rough=.22, coat=1, coat_r=.04); gr = mat('gr', '#DCDDE4', rough=.22, coat=1, coat_r=.04); q = mat('q', '#4FA3A5', rough=.18, coat=1, coat_r=.04)
     ant = set(bpy.context.scene.objects); placa('h', 2.0, 2.95, .16, .14, cristal('#F6F7FC', .30), bis=.06); placa('p', 1.52, 1.50, .05, .09, cristal('#C9CCD8', .50), (0, -.10, .52), bis=.015)
     for k in range(3): z = .98 - k * .46; placa('q', .31, .31, .07, .06, q, (-.48, -.15, z), bis=.02); placa('l', .66, .13, .05, .06, w, (.22, -.14, z), bis=.02)
     placa('l', 1.30, .12, .05, .055, gr, (.08, -.10, -.62), bis=.02); placa('l', .68, .12, .05, .055, gr, (.39, -.10, -.92), bis=.02); grupo(ant, (-1.28, .1, -.38), (.05, -.10, .42))
-    ant = set(bpy.context.scene.objects); placa('m', 2.45, 1.45, .14, .12, cristal('#F8F8FC', .28), bis=.05); placa('a', 1.02, 1.36, .05, .10, cristal('#FFC45C', .66), (-.66, -.085, 0), bis=.015)
-    def pieza(P, y0, y1, c, bis=.02):      # figura plana de orillas redondas: persona de la credencial
-        n = len(P); o = malla('b', [(x - .66, y1, z) for x, z in P] + [(x - .66, y0, z) for x, z in P], [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(k, n + k, n + (k + 1) % n, (k + 1) % n) for k in range(n)], mat('v', c, rough=.32, coat=.6, coat_r=.1), suave=False)
-        bv = o.modifiers.new('b', 'BEVEL'); bv.width = bis; bv.segments = 4; bv.limit_method = 'ANGLE'; bv.angle_limit = .7
-    def ov(cx, cz, a, b, d=0, h=360, n=60): return [(cx + a * cos(math.radians(d + (h - d) * k / n)), cz + b * sin(math.radians(d + (h - d) * k / n))) for k in range(n)]
-    pieza([(.40, -.66), *ov(0, -.66, .40, .46, 0, 180, 40), (-.40, -.66)], -.10, -.15, '#3E8E92'); pieza([(-.09, -.34), (.09, -.34), (.09, -.05), (-.09, -.05)], -.12, -.165, '#D99A6C', .012)
-    pieza(ov(0, .15, .265, .30), -.10, -.155, '#2B2422'); pieza(ov(0, .07, .195, .235), -.14, -.185, '#EDB184'); pieza([*ov(0, .13, .235, .235, 12, 168, 40), (-.10, .20), (.06, .235)], -.17, -.205, '#2B2422')
-    placa('l', .84, .12, .05, .055, gr, (.60, -.09, .34), bis=.02); placa('l', .60, .12, .05, .055, gr, (.48, -.09, .06), bis=.02); placa('l', .46, .12, .05, .055, gr, (.41, -.09, -.38), bis=.02); grupo(ant, (.42, 1.0, 1.42), (.04, .07, .34), .95)
-    tarjeta_v('#101114', (1.02, .25, -.10), (.04, .04, .30), .98, .96, '#5C5D66'); tarjeta_v('#8BE0A2', (1.72, -.75, -.92), (.04, .05, .30), 1.0, .62)
+    tarjeta_v('#101114', (.86, .25, .34), (.04, .04, .30), 1.08, .96, '#5C5D66'); tarjeta_v('#8BE0A2', (1.58, -.75, -.62), (.04, .05, .30), 1.1, .62)
     render(OUT + 'cobros.png', rot=(0, 0, 0), elev=6, px=PX, muestras=MU, relleno=30, expo=.22)
 
 def cobros_ok():
