@@ -338,7 +338,7 @@ function duEmpuja(clase, cambia){
 function duCuenta(){ du.volver = ['mas', 'inicio'].includes(currentView) ? currentView : 'inicio'; duEmpuja('du-entra', () => goTo('account')); }
 { const antes = window.vpRegresar;
   window.vpRegresar = function(){
-    /* Atrás del celular (popstate): directo a Inicio y sin animación (Safari ya pone la suya) */
+    /* Atrás del celular (popstate): directo a su tienda y sin animación (Safari ya pone la suya) */
     if(!['account', 'avisos', 'sale', 'history', 'pedido', 'categorias', 'escaner', 'seccion', ...DU_DE_MAS, ...DU_SUBS].includes(currentView) || vpCasa() !== 'inicio' || (window.event && window.event.type === 'popstate')) return antes.apply(this, arguments);
     if(currentView === 'escaner') return vpIaRegresa();
     if(DU_DE_MAS.includes(currentView)) return duEmpuja('du-sale', () => goTo('mas'));
@@ -973,7 +973,7 @@ function duCargaFin(){
   if(!c.contains('du-carga')) return true;
   const acceso = document.body.classList.contains('auth-open');
   if(c.contains('vp-cargando') || !duLetra || window.__duEspera || !(acceso || (AUTH.isLogged() && document.getElementById('view').firstElementChild))) return false;
-  try{ const v = sessionStorage.getItem('du_vuelve'); if(v && !acceso){ sessionStorage.removeItem('du_vuelve'); if(currentView === 'inicio' && DU_NUEVA.includes(v)) goTo(v); } }catch(e){}      /* se actualizó sola (duNueva): a donde iba */
+  try{ const v = sessionStorage.getItem('du_vuelve'); if(v && !acceso){ sessionStorage.removeItem('du_vuelve'); if(currentView === vpInicia() && DU_NUEVA.includes(v)) goTo(v); } }catch(e){}      /* se actualizó sola (duNueva): a donde iba */
   c.remove('du-carga'); duPiso();                              /* negro hasta la dirección mientras carga; luego del color de la sección */
   return true;
 }
@@ -981,7 +981,7 @@ function duCargaFin(){
 try{ const x = new URLSearchParams(location.search).get('seccion'); if(x){ sessionStorage.setItem('du_sec', x); history.replaceState(history.state, '', location.pathname + location.hash); } }catch(e){}
 function duCargaEspera(){
   if(!duCargaFin()) return void setTimeout(duCargaEspera, 50);
-  try{ const x = sessionStorage.getItem('du_sec'); if(x && AUTH.isLogged() && currentView === 'inicio'){ sessionStorage.removeItem('du_sec'); duVer(x); } }catch(e){}
+  try{ const x = sessionStorage.getItem('du_sec'); if(x && AUTH.isLogged() && currentView === vpInicia()){ sessionStorage.removeItem('du_sec'); duVer(x); } }catch(e){}
 }
 
 /* ---------- Un diseño por dentro ---------- */
@@ -1401,7 +1401,7 @@ function duBarra(){
   const cambia = () => { if(currentView === 'inicio' && !mq.matches) goTo('sale'); };
   mq.addEventListener ? mq.addEventListener('change', cambia) : mq.addListener(cambia);
   /* Primera pantalla */
-  if(currentView === 'sale') currentView = vpCasa();
+  if(currentView === 'sale') currentView = vpInicia();
   duCargaEspera();
   /* Al volver a la app: la campana al día */
   document.addEventListener('visibilitychange', () => { if(!document.hidden && currentView === 'inicio' && !document.body.classList.contains('auth-open')) render(); });

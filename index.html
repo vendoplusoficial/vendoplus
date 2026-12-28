@@ -10418,8 +10418,10 @@ try{ Object.defineProperty(navigator, 'vibrate', { value:function(){ return fals
 const EXTRA_VIEWS = {};
 /* MyShopy (25 dic 2026): en CELULAR la pantalla principal es Inicio ('inicio', vendo-duet.js); en PC y tablet, Nueva venta. */
 function vpCasa(){ return window.VP_DUET_APP !== false && EXTRA_VIEWS.inicio && matchMedia('(max-width:699px)').matches ? 'inicio' : 'sale'; }
+/* La sección en la que ABRE la app y a la que regresa Atrás: en celular su tienda (28 dic, lo pidió el usuario); vpCasa() solo dice si es celular */
+function vpInicia(){ return vpCasa() === 'inicio' ? 'menu' : 'sale'; }
 function goTo(view){
-  if(view === 'home' || (view === 'inicio' && vpCasa() !== 'inicio')) view = vpCasa();
+  if(view === 'home' || (view === 'inicio' && vpCasa() !== 'inicio')) view = vpInicia();
   if(view === 'reports') view = 'stats';          /* Reportes ahora vive dentro de Ventas */
   if(view === 'premium'){ if(window.VPPremium){ if(VPPremium.funciones) VPPremium.funciones(); else VPPremium.abrir(); } return; }  /* Funciones premium = pantalla "Todo lo que incluye Premium" */
   const antes = currentView;
@@ -20654,7 +20656,7 @@ function doLogout(){
   closeOpenShifts();
   closeUserSession();
   clearAppUnlocked();
-  currentView = vpCasa();
+  currentView = vpInicia();
   authState = Object.assign(authState, { screen:'welcome', mode:'login', phone:'', email:'', password:'', code:'' });
   showAuth('welcome');
   toast('Sesión cerrada');
@@ -20700,7 +20702,7 @@ function doDeleteAccount(){
     ['mesa_users','mesa_active_user','mesa_user_session','mesa_shifts'].forEach(k => localStorage.removeItem(k));
   }
   closeModal();
-  currentView = vpCasa();
+  currentView = vpInicia();
   cart = []; delete checkout.menuOrderId;
   authState = Object.assign(authState, { screen:'welcome', mode:'signup', phone:'', email:'', password:'', code:'' });
   showAuth('welcome');
@@ -21075,7 +21077,7 @@ function enterAsUser(u){
   hideAuth();
   closeModal();
   cart = []; delete checkout.menuOrderId;
-  currentView = vpCasa();
+  currentView = vpInicia();
   paintChrome();
   render.fresh = true;
   render();
@@ -21098,7 +21100,7 @@ function switchUser(){
   closeModal();
   cart = [];
   checkout = newCheckout(); customItems = {};
-  currentView = vpCasa();
+  currentView = vpInicia();
   authState.pickedUser = null;
   window.scrollTo(0, 0);
   showAuth('users');
@@ -35576,7 +35578,7 @@ function mdSaveDesign(abrir){
 
 <script id="vp-native-loader-app">
 /* Dentro de la app de Android: Google Play, botón Atrás e impresora nativa. */
-if(window.VendoNative && window.VendoApp && !window.__vpAppLoaded){ document.write('<script src="vendo-app.js?v=20261228a"><\/script>'); }
+if(window.VendoNative && window.VendoApp && !window.__vpAppLoaded){ document.write('<script src="vendo-app.js?v=20261228b"><\/script>'); }
 </script>
 <script>
 /* =========================================================================
@@ -36646,7 +36648,7 @@ printTicket = function(venta){
         nm.parentNode.insertBefore(bk, nm);
       }
     }
-    if(bk) bk.hidden = (vista === vpCasa());
+    if(bk) bk.hidden = (vista === vpInicia());
   }
   window.vpRegresar = function(){
     vpPopsClose();
@@ -36654,7 +36656,7 @@ printTicket = function(venta){
     if(typeof currentView !== 'undefined' && currentView === 'horario' && window.__hrsDesde === 'account'){
       try{ goTo('account'); return; }catch(e){}
     }
-    if(vpCasa() === 'inicio'){ try{ goTo(currentView === 'sale' ? 'menu' : 'inicio'); return; }catch(e){} }
+    if(vpCasa() === 'inicio'){ try{ goTo(vpInicia()); return; }catch(e){} }
     var btn = document.querySelector('.bottomnav .navbtn[data-view="sale"]');
     try{ if(btn) btn.click(); else goTo('sale'); }catch(e){ try{ goTo('sale'); }catch(e2){} }
   };
@@ -36674,14 +36676,14 @@ printTicket = function(venta){
   var natv = !!window.VendoNative, ultVista = null;
   function puedeRegresar(){
     var bd = document.body.classList;
-    if(typeof currentView === 'undefined' || currentView === vpCasa()) return false;
+    if(typeof currentView === 'undefined' || currentView === vpInicia()) return false;
     if(bd.contains('dm-mode') || bd.contains('auth-open') || bd.contains('cm-solo')) return false;
     return true;
   }
   function historial(){
     if(natv || typeof currentView === 'undefined') return;
     var v = currentView, antes = ultVista; ultVista = v;
-    if(v !== vpCasa() || antes === v) return;
+    if(v !== vpInicia() || antes === v) return;
     var bd = document.body.classList;
     if(bd.contains('dm-mode') || bd.contains('auth-open') || bd.contains('cm-solo')) return;
     var st = history.state || {};
@@ -37801,7 +37803,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=161"></script>
+<script src="vendo-duet.js?v=162"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */
