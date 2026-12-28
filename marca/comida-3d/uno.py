@@ -421,6 +421,12 @@ def silueta(nombre, P, t, m, pos=(0, 0, 0), bis=.05):
     b = o.modifiers.new('b', 'BEVEL'); b.width = bis; b.segments = 6; b.limit_method = 'ANGLE'; b.angle_limit = .5; o.location = pos; return o
 def solido(n, c): return mat(n, c, rough=.18, coat=1, coat_r=.04)
 
+def metal(n, c, rough=.16):
+    m = mat(n, c, rough=rough, coat=1, coat_r=.04)
+    for x in m.node_tree.nodes:
+        if x.type == 'BSDF_PRINCIPLED': x.inputs['Metallic'].default_value = .92
+    return m
+
 def v_productos():
     """cristal: hamburguesa y vaso delante de un menu (paso 1 y Productos sin nada)"""
     w = solido('w', '#FFFFFF'); gr = solido('gr', '#DCDDE4')
@@ -439,7 +445,7 @@ def v_productos():
 def v_tienda():
     """cristal: puesto con toldo (Informacion de tu tienda)"""
     w = solido('w', '#FFFFFF'); ant = set(bpy.context.scene.objects)
-    placa('mu', 2.5, 1.75, .42, .16, cristal('#F1F2FA', .38), (0, 0, -.42), bis=.07); placa('ve', 1.18, .74, .10, .10, cristal('#7DB4FF', .47), (-.42, -.26, -.38), bis=.03); placa('pu', .58, 1.16, .12, .10, cristal('#5433EB', .59), (.72, -.26, -.66), bis=.04); placa('pe', .09, .09, .06, .045, w, (.55, -.35, -.68), bis=.02)
+    placa('mu', 2.5, 1.75, .42, .16, cristal('#F1F2FA', .38), (0, 0, -.42), bis=.07); placa('ve', 1.18, .74, .10, .10, cristal('#BFE3FF', .55), (-.42, -.26, -.38), bis=.03); placa('pu', .62, 1.18, .12, .08, cristal('#9A5B2E', .80), (.72, -.26, -.66), bis=.04); placa('vi', .36, .34, .06, .05, cristal('#BFE3FF', .80), (.72, -.33, -.38), bis=.02); placa('t', .36, .42, .05, .05, cristal('#7C4520', .85), (.72, -.33, -.88), bis=.02); placa('pe', .09, .09, .07, .045, metal('or', '#E8B64A'), (.50, -.36, -.66), bis=.02)
     placa('re', 1.30, .10, .16, .05, w, (-.42, -.30, -.82), bis=.03); n = 6; W = 2.94; a = W / n
     for k in range(n):
         P = [(-a / 2, .62), (a / 2, .62), (a / 2, -.12)] + [(a / 2 * cos(pi * j / 14), -.12 - a / 2 * sin(pi * j / 14)) for j in range(1, 14)] + [(-a / 2, -.12)]
@@ -468,8 +474,8 @@ def v_dominio():
         L = .46; r = .37; P = [(L + r * sin(a), 0, r * cos(a)) for a in [pi * k / 20 for k in range(21)]] + [(-L - r * sin(a), 0, -r * cos(a)) for a in [pi * k / 20 for k in range(21)]]; n = len(P); q = .145
         def f(u, v):
             k = u * n; i = int(k) % n; t = k - int(k); A = Vector(P[i]); B = Vector(P[(i + 1) % n]); p = A.lerp(B, t); d = (Vector(P[(i + 2) % n]).lerp(B, 1 - t) - A.lerp(Vector(P[i - 1]), 1 - t)); d.normalize(); no = d.cross(Vector((0, 1, 0))); return p + no * q * cos(v * tau) + Vector((0, q * sin(v * tau), 0))
-        a = set(bpy.context.scene.objects); sup('es', f, 260, 40, cristal(c, .54), cu=True, cv=True); grupo(a, pos, (.0, giro, .10))
-    eslabon('#5433EB', (.42, -.78, -.92), -.62); eslabon('#4C8DFF', (1.18, -.62, -.40), -.62)
+        a = set(bpy.context.scene.objects); sup('es', f, 260, 40, metal('es', c), cu=True, cv=True); grupo(a, pos, (.0, giro, .10))
+    eslabon('#C3C8D0', (.42, -.78, -.92), -.62); eslabon('#D9DDE3', (1.18, -.62, -.40), -.62)
     render(OUT + 'v_dominio.png', rot=(0, 0, 0), elev=7, px=PX, muestras=MU, relleno=30, expo=.22)
 
 for n in sys.argv[1:]:

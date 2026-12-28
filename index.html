@@ -5841,7 +5841,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=143">
+<link rel="stylesheet" href="vendo-duet.css?v=144">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -10263,8 +10263,8 @@ try{ Object.defineProperty(navigator, 'vibrate', { value:function(){ return fals
 const EXTRA_VIEWS = {};
 /* EatShop (25 dic 2026): en CELULAR la pantalla principal es Inicio ('inicio', vendo-duet.js); en PC y tablet, Nueva venta. */
 function vpCasa(){ return window.VP_DUET_APP !== false && EXTRA_VIEWS.inicio && matchMedia('(max-width:699px)').matches ? 'inicio' : 'sale'; }
-/* La sección en la que ABRE la app y a la que regresa Atrás: en celular su tienda (28 dic, lo pidió el usuario); vpCasa() solo dice si es celular */
-function vpInicia(){ return vpCasa() === 'inicio' ? 'menu' : 'sale'; }
+/* La sección en la que ABRE la app y a la que regresa Atrás: en celular Inicio (28 dic, lo último que pidió el usuario) */
+function vpInicia(){ return vpCasa(); }
 function goTo(view){
   if(view === 'home' || (view === 'inicio' && vpCasa() !== 'inicio')) view = vpInicia();
   if(view === 'reports') view = 'stats';          /* Reportes ahora vive dentro de Ventas */
@@ -36110,7 +36110,7 @@ printTicket = function(venta){
     if(typeof currentView !== 'undefined' && currentView === 'horario' && window.__hrsDesde === 'account'){
       try{ goTo('account'); return; }catch(e){}
     }
-    if(vpCasa() === 'inicio'){ try{ goTo(vpInicia()); return; }catch(e){} }
+    if(vpCasa() === 'inicio'){ try{ goTo(currentView === 'sale' ? 'menu' : 'inicio'); return; }catch(e){} }
     var btn = document.querySelector('.bottomnav .navbtn[data-view="sale"]');
     try{ if(btn) btn.click(); else goTo('sale'); }catch(e){ try{ goTo('sale'); }catch(e2){} }
   };
@@ -37257,7 +37257,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=163"></script>
+<script src="vendo-duet.js?v=164"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */

@@ -168,15 +168,15 @@
 .du-libre{ padding-bottom:8px; } 
 html.du-lento .du-arriba::before{ -webkit-backdrop-filter:none; backdrop-filter:none; background:linear-gradient(rgba(255,255,255,.98), rgba(250,250,250,.95) 62%, rgba(255,255,255,.8)); }
 html.du-lento :is(.vp-cn-p, .vp-cn-suc){ -webkit-backdrop-filter:none !important; backdrop-filter:none !important; background:rgba(253,253,253,.96) !important; } html.du-lento .vp-cn-suc.is-on{ background:#F1F1F1 !important; }
-html.du-lento .du-card{ box-shadow:0 0 0 1px rgba(20,16,40,.08); }
+
 /* La tarjeta de una sección */
-.du-card{ display:flex; flex-direction:column; height:100%; box-sizing:border-box; padding:0 16px; border-radius:28px; background:#FFFFFF; color:#0B0B0C; box-shadow:0 0 0 1px rgba(20,16,40,.07), 0 8px 26px -14px rgba(20,16,40,.16); }
+.du-card{ display:flex; flex-direction:column; height:100%; box-sizing:border-box; padding:0 16px; border-radius:28px; background:#FFFFFF; color:#0B0B0C; }
 .du-card > .du-dos{ flex:1; min-height:0; grid-template-rows:minmax(0, 1fr); align-items:center; } .du-card .du-pant{ height:min(100%, calc((100vw - 72px) / 2 * 2.17)); } .du .du-card .du-foto{ height:100%; aspect-ratio:auto; }
 .du-card > header{ flex:none; display:flex; align-items:center; justify-content:space-between; height:64px; } .du-card h2{ margin:0; font:600 18px/1.2 Instrument, system-ui, sans-serif; letter-spacing:0; color:#0B0B0C; }
 .du-pts{ flex:none; width:44px; height:44px; margin-right:-10px; display:grid; place-items:center; } .du-pts svg{ width:24px; height:24px; }
 .du-dos{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .du-pant{ position:relative; min-width:0; }
-:is(.du, .du-ver) .du-foto{ display:block; width:100%; aspect-ratio:9 / 19; border-radius:20px; background:linear-gradient(165deg, #fff, #F7F6FA); box-shadow:0 0 0 1px rgba(20,16,40,.08), 0 6px 20px -8px rgba(20,16,40,.14); transition:transform .2s cubic-bezier(.23,1,.32,1); }
+:is(.du, .du-ver) .du-foto{ display:block; width:100%; aspect-ratio:9 / 19; border-radius:20px; background:#FFFFFF; box-shadow:0 0 0 1px rgba(20,16,40,.08), 0 6px 20px -8px rgba(20,16,40,.14); transition:transform .2s cubic-bezier(.23,1,.32,1); }
 .du-nom{ position:absolute; top:12px; left:12px; max-width:calc(100% - 24px); box-sizing:border-box; padding:3px 7px; border-radius:999px; background:rgba(90,86,96,.62); color:#fff; font-size:14px; font-weight:500; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; } .du-nom.uso{ background:#5433EB; }
 :is(.du, .du-ver) .du-cora{ position:absolute; right:12px; bottom:12px; width:32px; height:32px; border-radius:50%; background:rgba(90,86,96,.62); color:#fff; display:grid; place-items:center; transition:transform .16s cubic-bezier(.23,1,.32,1); }
 .du-cora::after{ content:''; position:absolute; inset:-7px; } .du-cora svg{ width:18px; height:18px; } .du-cora[aria-pressed="true"] svg{ fill:currentColor; } :is(.du, .du-ver) .du-cora[aria-pressed="true"]{ background:#5433EB; }
@@ -190,12 +190,12 @@ html.du-lento .du-card{ box-shadow:0 0 0 1px rgba(20,16,40,.08); }
 .du-nada h2{ margin:18px 0 0; white-space:nowrap; font:600 min(21.2px, 5.380vw)/1.2 Instrument, system-ui, sans-serif; letter-spacing:-.015em; color:#0B0B0C; } .du-nada p{ margin:7px 0 0; max-width:350px; font-size:15.8px; line-height:1.38; color:rgba(11,11,12,.76); text-wrap:balance; }
 .du-nada > button{ display:block; width:100%; height:44px; margin-top:18px; border-radius:999px; background:#5433EB; color:#fff; font:500 16.2px/1 Instrument, system-ui, sans-serif; }
 /* …y con algo guardado */
-.du-suelto{ gap:22px 14px; } .du-gd > div{ position:relative; } .du .du-gd .du-foto{ border-radius:22px; background:linear-gradient(165deg, #fff, #F7F6FA); box-shadow:0 0 0 1px rgba(20,16,40,.08), 0 6px 20px -8px rgba(20,16,40,.14); } .du-gd > :is(span, b, small){ display:block; margin:0 5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15.2px; line-height:1.34; } .du-gd > span{ margin-top:9px; color:rgba(11,11,12,.72); } .du-gd > b{ font-weight:600; } .du-gd > small{ color:#5433EB; font-weight:600; }
+.du-suelto{ gap:22px 14px; } .du-gd > div{ position:relative; } .du .du-gd .du-foto{ border-radius:22px; background:#FFFFFF; box-shadow:0 0 0 1px rgba(20,16,40,.08), 0 6px 20px -8px rgba(20,16,40,.14); } .du-gd > :is(span, b, small){ display:block; margin:0 5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15.2px; line-height:1.34; } .du-gd > span{ margin-top:9px; color:rgba(11,11,12,.72); } .du-gd > b{ font-weight:600; } .du-gd > small{ color:#5433EB; font-weight:600; }
 /* Los 3 puntitos */
 .du-menu{ position:fixed; inset:0; z-index:95; font-family:Instrument, system-ui, sans-serif; color:#0B0B0C; } .du-menu > div{ position:absolute; min-width:218px; padding:6px; border-radius:20px; background:#fff; box-shadow:0 14px 44px rgba(0,0,0,.28); }
 .du-menu button{ display:flex; align-items:center; gap:12px; width:100%; height:48px; padding:0 14px; border-radius:14px; font-size:16px; font-weight:500; text-align:left; } .du-menu svg{ width:20px; height:20px; }
 /* Ver todo */
-.du-ver{ zoom:calc(1 / var(--z, 1)); padding-top:10px; font-family:Instrument, system-ui, sans-serif; color:#0B0B0C; } .du-ver .du-dos{ gap:12px; } .du-ver .du-foto{ border-radius:24px; background:linear-gradient(165deg, #fff, #F7F6FA); box-shadow:0 0 0 1px rgba(20,16,40,.08), 0 6px 20px -8px rgba(20,16,40,.14); }
+.du-ver{ zoom:calc(1 / var(--z, 1)); padding-top:10px; font-family:Instrument, system-ui, sans-serif; color:#0B0B0C; } .du-ver .du-dos{ gap:12px; } .du-ver .du-foto{ border-radius:24px; background:#FFFFFF; box-shadow:0 0 0 1px rgba(20,16,40,.08), 0 6px 20px -8px rgba(20,16,40,.14); }
 /* Tienda digital sin configurar: 4 pasos (duPasosHTML) */
 .du-pas{ font-family:Instrument, system-ui, sans-serif; color:#0B0B0C; } .du-pas header{ margin:2px 2px 16px; } .du-pas h2{ margin:0; font:600 22px/1.2 Instrument, system-ui, sans-serif; letter-spacing:-.02em; } .du-pas header p{ margin:3px 0 0; font-size:17px; color:var(--du-g); }
 .du-pas ol{ margin:0; padding:0; list-style:none; } .du-pas li{ position:relative; padding:0 0 12px 48px; }

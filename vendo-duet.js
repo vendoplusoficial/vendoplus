@@ -337,7 +337,7 @@ function duEmpuja(clase, cambia){
 function duCuenta(){ du.volver = ['mas', 'inicio'].includes(currentView) ? currentView : 'inicio'; duEmpuja('du-entra', () => goTo('account')); }
 { const antes = window.vpRegresar;
   window.vpRegresar = function(){
-    /* Atrás del celular (popstate): directo a su tienda y sin animación (Safari ya pone la suya) */
+    /* Atrás del celular (popstate): directo a Inicio y sin animación (Safari ya pone la suya) */
     if(!['account', 'avisos', 'sale', 'history', 'pedido', 'categorias', 'escaner', 'seccion', ...DU_DE_MAS, ...DU_SUBS].includes(currentView) || vpCasa() !== 'inicio' || (window.event && window.event.type === 'popstate')) return antes.apply(this, arguments);
     if(currentView === 'escaner') return vpIaRegresa();
     if(DU_DE_MAS.includes(currentView)) return duEmpuja('du-sale', () => goTo('mas'));
@@ -815,7 +815,7 @@ function duPasosHTML(){
 }
 function duPasoLi(x, i, va, solo){
   return `<li class="${x.ok ? 'ok' : va ? 'va' : ''}" data-paso="${x.k}"><i class="du-aro" aria-hidden="true"><u></u><u></u><b>${x.ok ? DU_PIC.si : solo ? '!' : i + 1}</b></i>${i < 3 && !solo ? '<i class="du-hilo" aria-hidden="true"></i>' : ''}
-      <button type="button" onclick="${x.ir}" aria-label="${solo ? '' : `Paso ${i + 1}: `}${x.t}. ${x.ok ? 'Listo' : 'Pendiente'}"><span><b>${x.t}</b><small>${escapeHtml(x.s)}</small></span><img src="duet/comida/${x.img}.webp" alt="" decoding="sync"></button></li>`;
+      <button type="button" onclick="${x.ir}" aria-label="${solo ? '' : `Paso ${i + 1}: `}${x.t}. ${x.ok ? 'Listo' : 'Pendiente'}"><span><b>${x.t}</b><small>${escapeHtml(x.s)}</small></span><img src="duet/comida/${x.img}.webp?v=2" alt="" decoding="sync"></button></li>`;
 }
 function duTiendaHTML(){
   const hay = MDI.all(), curso = hay.some(o => ['nuevo', 'pendiente'].includes(mdiStage(o).id));
