@@ -2441,9 +2441,10 @@ function duEsHTML(){
   const ren = [['Ventas brutas', $(bruto(V))], ['Descuentos', menos(desc)], ['Devoluciones', menos(Math.abs(neto(dev)))]].concat(ivaA > .004 ? [['IVA', $(ivaA)]] : [], [['Ventas totales', $(neto(V)), 1]], ivaI > .004 ? [['IVA incluido', $(ivaI)]] : [], prop > .004 ? [['Propinas', $(prop)]] : []);
   /* Renglones con su propia curvita: lo más vendido */
   const lista = (t, junta, max) => {
-    const m = {}; B.forEach((l, i) => l.forEach(s => junta(s, (k, nom, monto, c) => { const x = m[k] = m[k] || { nom, tot:0, c:0, v:new Array(n).fill(0) }; x.tot += monto; x.c += c || 0; x.v[i] += monto; })));
+    const m = {}; B.forEach((l, i) => l.forEach(s => junta(s, (k, nom, monto, c, pid) => { const x = m[k] = m[k] || { nom, tot:0, c:0, v:new Array(n).fill(0) }; x.p = [pid, s.suc]; x.tot += monto; x.c += c || 0; x.v[i] += monto; })));
     const l = Object.values(m).filter(x => x.tot > .004).sort((a, b) => b.tot - a.tot).slice(0, max);
-    return `<article class="du-es-c"><h3>${t}</h3>${l.length ? `<ul class="du-es-r">${l.map(x => `<li><span><b>${vpNom(x.nom)}</b>${x.c ? `<small>${x.c}</small>` : ''}</span>${duEsMini(x.v, null, va)}<strong>${$(x.tot)}</strong></li>`).join('')}</ul>` : '<p class="du-es-n">Aquí lo verás en cuanto tengas ventas en estas fechas.</p>'}</article>`;
+    const foto = ([pid, suc]) => { const p = pid && duSucEn(suc, () => findProduct(pid)), u = p && p.image && vpThumb(p.image); return `<i class="du-pr-foto">${u ? `<img src="${u}" alt="" ${vpImgA(u)}>` : icon('plate')}</i>`; };      /* la foto sale del menú de la sucursal donde se vendió */
+    return `<article class="du-es-c"><h3>${t}</h3>${l.length ? `<ul class="du-es-r">${l.map(x => `<li>${foto(x.p)}<span><b>${vpNom(x.nom)}</b>${x.c ? `<small>${x.c}</small>` : ''}</span>${duEsMini(x.v, null, va)}<strong>${$(x.tot)}</strong></li>`).join('')}</ul>` : '<p class="du-es-n">Aquí lo verás en cuanto tengas ventas en estas fechas.</p>'}</article>`;
   };
   const horas = new Array(24).fill(0); O.forEach(s => { horas[new Date(s.date).getHours()] += Number(s.total) || 0; }); const pico = horas.indexOf(Math.max(...horas)), hh = i => (i % 12 || 12) + (i < 12 ? ' am' : ' pm'), nom = id === 'custom' ? nv : (DU_FE.find(x => x[0] === id) || [0, 'Hoy'])[1];
   return `<section class="du-es"><button type="button" class="du-es-f" onclick="duEsFechas()" aria-haspopup="dialog">${icon('calendar')}<span>${escapeHtml(nom)}</span>${DU_PF_IC.fl}</button>
@@ -2452,7 +2453,7 @@ function duEsHTML(){
     <article class="du-es-c"><h3>Desglose de ventas</h3><dl>${ren.map(x => `<div${x[2] ? ' class="t"' : ''}><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl></article>
     ${grande('p', 'Pedidos en estas fechas', cuantos, num, num, true)}
     ${ca.t === 'dia' || ca.t === 'mes' ? `<article class="du-es-c"><h3>A qué hora vendes más</h3><p><b>${O.length ? hh(pico) : '—'}</b></p>${duEsGrande('h', horas, null, 23, horas.map((_, i) => hh(i)), $, K)}</article>` : ''}
-    ${lista('Lo más vendido', (s, pon) => (s.items || []).forEach(i => { if(!i.envio) pon((i.productId || i.name) + '|' + (i.sizeLabel || ''), i.name + (i.sizeLabel ? ` (${i.sizeLabel})` : ''), i.price * i.qty, Number(i.qty)); }), 6)}</section>`.replace(/<small>(\d+(?:\.\d+)?)<\/small>/g, (_, c) => `<small>${+(+c).toFixed(2)} vendido${+c === 1 ? '' : 's'}</small>`);
+    ${lista('Lo más vendido', (s, pon) => (s.items || []).forEach(i => { if(!i.envio) pon((i.productId || i.name) + '|' + (i.sizeLabel || ''), i.name + (i.sizeLabel ? ` (${i.sizeLabel})` : ''), i.price * i.qty, Number(i.qty), i.productId); }), 6)}</section>`.replace(/<small>(\d+(?:\.\d+)?)<\/small>/g, (_, c) => `<small>${+(+c).toFixed(2)} vendido${+c === 1 ? '' : 's'}</small>`);
 }
 { const antes = renderStats; window.renderStats = renderStats = function(){ return vpCasa() === 'inicio' ? duEsHTML() : antes.apply(this, arguments); }; }
 function duEsPon(p){ reportState = Object.assign({ period:'today', from:'', to:'', h1:'', h2:'' }, p); render(); window.scrollTo(0, 0); const s = document.querySelector('.du-es'); if(s && !duCalma()) [...s.children].forEach((x, i) => { if(i) x.animate([{ opacity:0 }, { opacity:1 }], { duration:260, easing:'ease-out' }); }); }
