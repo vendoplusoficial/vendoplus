@@ -350,7 +350,7 @@ function duCuenta(){ du.volver = ['mas', 'inicio'].includes(currentView) ? curre
     if(currentView === 'negocio') return duNegSale();
     if(currentView === 'sale'){ const a = du.dePed === 'mas' ? 'mas' : 'menu'; du.dePed = null; return duEmpuja('du-sale', () => goTo(a)); }
     if(currentView === 'cliente') return duCliSale();
-    if(currentView === 'cobros') return duCbAtras();
+    if(currentView === 'cobros') return duCb && duCb.ocupado ? undefined : duCb && duCb.modo === 'listo' ? duCbFin() : duCbSale();      /* "<" saca de la sección (lo pidió el usuario); el paso anterior es el botón Atrás de abajo */
     if(DU_MSUBS.includes(currentView)) return duEmpuja('du-sale', () => goTo(currentView === 'usuario' ? 'usuarios' : 'mas'));
     const a = DU_SUBS.includes(currentView) ? 'account' : currentView === 'avisos' ? du.deAvisos || 'inicio' : du.volver || 'inicio'; duEmpuja('du-sale', () => goTo(a));
   }; }
@@ -2594,6 +2594,10 @@ function duCbLlega(j){
 }
 function duCbModo(j){ return !j ? 'falta' : j.ready ? 'listo' : j.details_submitted ? j.falta ? 'falta' : 'revision' : j.connected && (j.datos || j.unavailable && stCfg().datos) ? 'falta' : 'pasos'; }
 function duCbSale(){ const a = du.deCob || 'mas'; duEmpuja('du-sale', () => goTo(a)); }
+/* Con el teclado abierto, al deslizar se cierra (lo pidió el usuario). Pasivo: la página sigue deslizándose normal */
+{ let y0 = 0, x0 = 0, t0 = 0; const casilla = () => { const a = document.activeElement; return currentView === 'cobros' && a && a.matches('.du-cbr input') ? a : null; };
+  document.addEventListener('touchstart', e => { if(casilla()){ y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = e.timeStamp; } }, { passive:true });
+  document.addEventListener('touchmove', e => { const a = casilla(); if(!a) return; const p = e.touches[0], dy = Math.abs(p.clientY - y0); if(dy > 12 && dy > Math.abs(p.clientX - x0) && !(e.target === a && e.timeStamp - t0 > 350 && dy < 40)) a.blur(); }, { passive:true }); }
 function duCbAtras(){ if(duCb && duCb.ocupado) return; if(duCb && duCb.modo === 'listo') return duCbFin(); if(duCb && duCb.ed) return duCbPaso(duCb.paso, null, null, -1); if(duCb && duCb.modo === 'pasos' && duCb.paso > 1) return duCbPaso(duCb.paso - 1); duCbSale(); }
 /* Validación aquí mismo, antes de mandar nada. Regresa [casilla, mensaje] o null */
 function duCbClabe(c){ if(!/^\d{18}$/.test(c)) return false; const s = [...c.slice(0, 17)].reduce((a, n, i) => a + n * [3, 7, 1][i % 3] % 10, 0); return (10 - s % 10) % 10 === +c[17]; }
