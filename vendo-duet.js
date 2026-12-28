@@ -2575,7 +2575,7 @@ function duCobros(){
   try{ closeModal(); }catch(e){}
   du.deCob = ['stripefin', 'menu'].includes(de) ? de : 'mas'; if(currentView === 'cobros') render(); else duEmpuja('du-entra', () => { goTo('cobros'); window.scrollTo(0, 0); });
   /* Ya había empezado: ¿le falta confirmar, Stripe lo está revisando, o nunca llenó sus datos aquí? */
-  if(s.on) stSyncStatus(true).then(j => { if(currentView === 'cobros' && j && j.connected && duCb && !duCb.ocupado && (duCb.modo === 'falta' || duCb.paso === 1)){ const m = duCbModo(j); if(m !== duCb.modo){ duCb.modo = m; render(); } } });
+  if(s.on) stSyncStatus(true).then(j => { if(currentView === 'cobros' && j && j.connected && duCb && !duCb.ocupado && (duCb.modo === 'falta' || duCb.paso === 1)){ const m = duCbModo(j); if(m !== duCb.modo){ duCb.modo = m; render(); duCbCelebra(); } } });
 }
 function duCbModo(j){ return !j ? 'falta' : j.ready ? 'listo' : j.details_submitted ? 'revision' : j.connected && (j.datos || j.unavailable && stCfg().datos) ? 'falta' : 'pasos'; }
 function duCbSale(){ const a = du.deCob || 'mas'; duEmpuja('du-sale', () => goTo(a)); }
@@ -2596,11 +2596,36 @@ function duCbRevisa(n){
   return null;
 }
 function duCbPaso(n, mal){
-  const dir = Math.sign(n - duCb.paso); duCb.paso = n; duCb.mal = mal || null; if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); duFrena(); render(); window.scrollTo(0, 0);
-  const p = document.querySelector('.du-cbr-p'); if(p && dir && !duCalma()) p.animate([{ opacity:0, transform:`translateX(${dir * 28}px)` }, { opacity:1, transform:'none' }], { duration:300, easing:'cubic-bezier(.23,1,.32,1)' });
+  const dir = Math.sign(n - duCb.paso), an = dir && !duCalma(), viejo = an && duCbFoto('.du-cbr-p'), at = an && duCbFoto('.du-cbr-z .at'); duCb.paso = n; duCb.mal = mal || null;
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); duFrena(); render(); window.scrollTo(0, 0);
+  if(an){
+    /* el paso que se va sale hacia un lado mientras el nuevo entra desde el otro (casi sin encimarse, para que no se vean dos textos juntos) */
+    const p = document.querySelector('.du-cbr-p'), a2 = document.querySelector('.du-cbr-z .at'); if(p){ duCbSaca(viejo, [{ opacity:1, transform:'none' }, { opacity:0, transform:`translateX(${dir * -24}px)` }], 110); p.animate([{ opacity:0, transform:`translateX(${dir * 44}px)` }, { opacity:1, transform:'none' }], { duration:400, delay:95, easing:DU_SUA, fill:'backwards' }); }
+    if(a2 && at && a2.textContent !== at.c.textContent){ duCbSaca(at, [{ opacity:1 }, { opacity:0 }], 140); a2.animate([{ opacity:0 }, { opacity:1 }], { duration:240, delay:110, easing:'ease-out', fill:'backwards' }); }
+  }
   if(mal) duCbEnsena();
 }
-function duCbEnsena(){ const e = document.querySelector('.du-cbr-e'); if(e) e.previousElementSibling.scrollIntoView({ block:'center', behavior:'smooth' }); }
+/* Animaciones de los pasos: solo transform y opacity (fluido con ahorro de batería). duCbFoto guarda cómo se veía algo antes de redibujar y duCbSaca lo despide encima */
+const DU_SUA = 'cubic-bezier(.23,1,.32,1)';
+function duCbFoto(q){
+  const e = document.querySelector(q); if(!e) return null; const c = e.cloneNode(true), de = e.querySelectorAll('input'), a = c.querySelectorAll('input'); de.forEach((x, i) => { a[i].value = x.value; });
+  c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); c.querySelectorAll('[data-k]').forEach(x => x.removeAttribute('data-k')); return { c, r:e.getBoundingClientRect() };
+}
+function duCbSaca(f, cuadros, ms){
+  const s = document.querySelector('.du-cbr'); if(!f || !s) return; const b = s.getBoundingClientRect(), c = f.c; c.classList.add('du-cbr-va'); c.setAttribute('aria-hidden', 'true'); c.inert = true;
+  c.style.cssText = `left:${f.r.left - b.left}px; top:${f.r.top - b.top - window.pageYOffset}px; width:${f.r.width}px; height:${f.r.height}px`; s.appendChild(c); const fin = () => c.remove(); c.animate(cuadros, { duration:ms, easing:'ease-out', fill:'forwards' }).onfinish = fin; setTimeout(fin, ms + 80);
+}
+/* Falta algo: el aviso baja suave y la casilla se mueve tantito */
+function duCbEnsena(){
+  const e = document.querySelector('.du-cbr-e'), x = e && e.previousElementSibling; if(!e) return; x.scrollIntoView({ block:'center', behavior:duCalma() ? 'auto' : 'smooth' }); if(duCalma()) return;
+  e.animate([{ opacity:0, transform:'translateY(-6px)' }, { opacity:1, transform:'none' }], { duration:240, easing:DU_SUA }); x.animate([0, -5, 4, -2, 0].map(v => ({ transform:`translateX(${v}px)` })), { duration:300, easing:'ease-out' });
+}
+/* Ya puedes cobrar / Te falta confirmar: el círculo crece, se dibuja lo de adentro y lo demás sube */
+function duCbCelebra(){
+  const f = document.querySelector('.du-cbr-f'); if(!f || duCalma()) return; const i = f.querySelector('.du-cbr-i'), t = f.querySelector('path');
+  i.animate([{ opacity:0, transform:'scale(.7)' }, { opacity:1, transform:'none' }], { duration:480, easing:'cubic-bezier(.34,1.3,.64,1)' }); const l = t.getTotalLength(); t.animate([{ strokeDasharray:l + ' ' + l, strokeDashoffset:l }, { strokeDasharray:l + ' ' + l, strokeDashoffset:0 }], { duration:380, delay:200, easing:'cubic-bezier(.65,0,.35,1)', fill:'backwards' });
+  [...f.children].slice(1).forEach((x, n) => x.animate([{ opacity:0, transform:'translateY(14px)' }, { opacity:1, transform:'none' }], { duration:420, delay:130 + n * 55, easing:DU_SUA, fill:'backwards' }));
+}
 function duCbSigue(){
   if(!duCb || duCb.ocupado) return; const mal = duCbRevisa(duCb.paso); if(mal){ duCb.mal = mal; render(); return duCbEnsena(); }
   if(duCb.paso < 4) return duCbPaso(duCb.paso + 1);
@@ -2614,7 +2639,7 @@ async function duCbVa(cuerpo){
   try{
     const j = await stCall(ST_FN.negocio, cuerpo, true); if(!(j.connected && j.ready) && !j.url) throw new Error('Stripe no contestó. Inténtalo otra vez');
     await rato; if(!duCb) return; duCb.ocupado = false;
-    if(j.connected && j.ready){ stSaveCfg(j); duCb = duCbNuevo(); duCb.modo = 'listo'; render(); return duPuenteFin(); }
+    if(j.connected && j.ready){ stSaveCfg(j); duCb = duCbNuevo(); duCb.modo = 'listo'; render(); duPuenteFin(); return duCbCelebra(); }
     const lleno = cuerpo.action === 'datos' || stCfg().datos; stSaveCfg({ connected:true, ready:false, name:stCfg().name, datos:lleno }); duCb = duCbNuevo(); duCb.modo = lleno ? 'falta' : 'pasos'; duPuente.fue = true;      /* lo escrito ya está en Stripe: se olvida */
     let w = null; if(window.VendoNative) try{ w = window.open(j.url, '_blank'); }catch(e){} if(!w) duCbIr(j.url);
   }catch(e){
@@ -2640,13 +2665,15 @@ async function duCobrosVuelve(){
     du.deCob = du.deCob || 'mas'; goTo('cobros'); window.scrollTo(0, 0); if(duPuente.t) duTapa(duPuente.t);
     for(let i = 0; i < 16 && !j; i++){ j = await stSyncStatus(true); if(!j) await new Promise(ok => setTimeout(ok, 600)); }
     await rato;
-  }finally{ duCobrosVuelve.va = false; if(duCb) duCb.modo = j ? duCbModo(j) : stCfg().datos ? 'falta' : 'pasos'; if(currentView === 'cobros') render(); duPuenteFin(); }
+  }finally{ duCobrosVuelve.va = false; if(duCb) duCb.modo = j ? duCbModo(j) : stCfg().datos ? 'falta' : 'pasos'; if(currentView === 'cobros') render(); duPuenteFin(); if(currentView === 'cobros') duCbCelebra(); }
 }
 { const mira = () => { if(!document.hidden && duPuente.t && duPuente.fue) duCobrosVuelve(); }; window.addEventListener('pageshow', e => { if(e.persisted) mira(); }); document.addEventListener('visibilitychange', () => setTimeout(mira, 400)); }
 /* Al tocar, el botón se queda cargando (las 2 bolitas en blanco) un momento y luego sigue (lo pidió el usuario) */
 function duCbCarga(b, haz){
-  if(duCbCarga.va) return; duCbCarga.va = true; const antes = b.innerHTML, an = b.offsetWidth; b.style.width = an + 'px'; b.classList.add('carga'); b.setAttribute('aria-busy', 'true'); b.innerHTML = '<i class="du-cbr-o"></i>'; duBolas(b.firstChild);
-  setTimeout(() => { duCbCarga.va = false; if(b.isConnected){ b.innerHTML = antes; b.style.width = ''; b.classList.remove('carga'); b.removeAttribute('aria-busy'); } haz(); }, 700);
+  if(duCbCarga.va) return; duCbCarga.va = true; const antes = b.innerHTML, calma = duCalma(), t = document.createElement('span'), o = document.createElement('i'); b.style.width = b.offsetWidth + 'px'; b.classList.add('carga'); b.setAttribute('aria-busy', 'true');
+  /* las letras se van y las bolitas llegan en el mismo lugar; al terminar, al revés */
+  t.className = 'du-cbr-tx'; t.innerHTML = antes; o.className = 'du-cbr-o'; b.replaceChildren(t, o); duBolas(o); const pasa = (e, si) => calma ? (e.style.opacity = si ? 1 : 0) : e.animate(si ? [{ opacity:0, transform:'scale(.8)' }, { opacity:1, transform:'none' }] : [{ opacity:1, transform:'none' }, { opacity:0, transform:'scale(.9)' }], { duration:si ? 220 : 130, easing:DU_SUA, fill:'both' }); pasa(t, false); pasa(o, true);
+  setTimeout(() => { duCbCarga.va = false; if(b.isConnected){ b.innerHTML = antes; b.style.width = ''; b.classList.remove('carga'); b.removeAttribute('aria-busy'); } haz(); if(b.isConnected && !calma && !duCb?.ocupado){ const x = document.createElement('span'); x.className = 'du-cbr-tx'; x.innerHTML = b.innerHTML; b.replaceChildren(x); x.animate([{ opacity:0 }, { opacity:1 }], { duration:200, easing:'ease-out' }).onfinish = () => { if(x.isConnected) x.replaceWith(...x.childNodes); }; } }, 700);
 }
 /* Lo que se escribe se queda en duCb (si llega algo de la nube y se redibuja, no se pierde) */
 function duCbPon(e){
@@ -2660,7 +2687,14 @@ function duCbBanco(){ const c = String(duCb.d.clabe || ''); return c.length > 2 
 /* Siguiente va gris mientras falte algo y negro cuando ya está todo; en gris también se puede tocar: dice qué falta */
 function duCbGris(){ const b = document.querySelector('.du-cbr-z .du-cbr-b'); if(b && duCb) b.classList.toggle('gris', !!duCbRevisa(duCb.paso)); }
 function duCbToca(b){ return duCb && duCbRevisa(duCb.paso) ? duCbSigue() : duCbCarga(b, duCbSigue); }
-function duCbTipo(t){ if(duCb.d.tipo === t) return; duCb.d.tipo = t; duCb.mal = null; render(); const e = document.querySelector('.du-cbr-d'); if(e && !duCalma()) e.animate([{ opacity:0, transform:'translateY(-8px)' }, { opacity:1, transform:'none' }], { duration:240, easing:'cubic-bezier(.23,1,.32,1)' }); }
+/* Al elegir, las casillas se abren empujando suave lo de abajo y las de la otra opción se cierran al mismo tiempo */
+function duCbTipo(t){
+  if(duCb.d.tipo === t) return; const an = !duCalma(), v = an && document.querySelector('.du-cbr-d'), tras = v && [...document.querySelectorAll('.du-cbr [role="radio"]')].indexOf(v.previousElementSibling), f = v && duCbFoto('.du-cbr-d'); duCb.d.tipo = t; duCb.mal = null; render(); if(!an) return;
+  const op = { duration:320, easing:DU_SUA }, abre = (e, h, si) => { e.style.overflow = 'hidden'; e.style.boxSizing = 'border-box'; const a = [{ height:'0px', opacity:0, paddingBottom:'0px' }, { height:h + 'px', opacity:1, paddingBottom:getComputedStyle(e).paddingBottom }]; return e.animate(si ? a : a.reverse(), op); }, b = document.querySelectorAll('.du-cbr [role="radio"]'), n = document.querySelector('.du-cbr-d');
+  if(n) abre(n, n.offsetHeight, true).onfinish = () => { n.style.overflow = ''; };
+  if(f){ f.c.inert = true; b[tras].after(f.c); const q = () => f.c.remove(); abre(f.c, f.r.height, false).onfinish = q; setTimeout(q, 380); }
+  const p = document.querySelector('.du-cbr [aria-checked="true"] i'); if(p) p.animate([{ transform:'scale(.7)' }, { transform:'none' }], { duration:300, easing:'cubic-bezier(.34,1.4,.64,1)' });
+}
 EXTRA_VIEWS.cobros = () => {
   if(!isOwner()) return duCuentaHTML(); if(!duCb) duCb = duCbNuevo(); const c = duCb, d = c.d, sec = x => `<section class="du-cta du-cbr">${x}</section>`;
   if(c.modo !== 'pasos'){
