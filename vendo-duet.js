@@ -2430,16 +2430,15 @@ function duEsToca(e, c){
 }
 function duEsHTML(){
   const id = reportState.period, r = reportRange(), ra = duEsAntes(r, id), ya = Math.min(+r[1], Date.now()), ca = duEsCortes(r), cb = duEsCortes(ra), n = ca.l.length, va = Math.max(0, ca.l.filter(x => +x <= ya).length - 1);
-  const todas = visibleSales().filter(s => !s.cancelled), en = (a, b) => todas.filter(s => { const d = +new Date(s.date); return d >= a && d < b; }), V = en(+r[0], +r[1]), A = en(+ra[0], +ra[1]), Aj = en(+ra[0], Math.min(+ra[1], +ra[0] + (ya - r[0])));      /* Aj: lo de antes, a esta misma altura (hoy a las 3 contra ayer a las 3) */
+  const todas = visibleSales().filter(s => !s.cancelled), en = (a, b) => todas.filter(s => { const d = +new Date(s.date); return d >= a && d < b; }), V = en(+r[0], +r[1]), A = en(+ra[0], +ra[1]);
   const B = duEsCubos(V, ca.l), C = duEsCubos(A, cb.l), pads = f => { const x = C.map(f); while(x.length < n) x.push(0); return x.slice(0, n); };
   const ped = l => l.filter(s => !saleIsReturn(s)), suma = (l, f) => l.reduce((x, s) => x + (Number(f(s)) || 0), 0), bruto = l => suma(ped(l), s => s.listTotal != null ? s.listTotal : s.total + (s.discount || 0) - (saleTaxInfo(s).mode === 'agregar' ? s.iva || 0 : 0)), neto = l => suma(l, s => s.total), cuantos = l => ped(l).length, prom = l => cuantos(l) ? neto(l) / cuantos(l) : 0, gana = l => computeProfit(l).profit;
   /* Clientes que regresan: de los pedidos con cliente, cuántos eran de alguien que ya había comprado */
   const primera = {}; todas.forEach(s => { if(s.customerId && !saleIsReturn(s) && (!primera[s.customerId] || s.date < primera[s.customerId])) primera[s.customerId] = s.date; });
   const conC = l => ped(l).filter(s => s.customerId), vuelve = l => { const c = conC(l); return c.length ? c.filter(s => primera[s.customerId] < s.date).length / c.length * 100 : 0; };
   const $ = v => formatMoney(round2(v)), num = v => String(Math.round(v)), pct = v => Math.round(v) + '%', K = v => { const a = Math.abs(v); return (v < 0 ? '−' : '') + '$' + (a >= 1e6 ? +(a / 1e6).toFixed(1) + 'M' : a >= 1e4 ? +(a / 1e3).toFixed(1) + 'k' : a >= 10 || !a || a % 1 === 0 ? Math.round(a).toLocaleString('es-MX') : a.toFixed(1)); };
-  const cambio = (x, y) => { if(Math.abs(y) < .004) return ''; const p = (x - y) / Math.abs(y) * 100; return Math.abs(p) < .5 ? '' : `<em class="${p > 0 ? 'si' : 'no'}">${p > 0 ? '↑' : '↓'} ${Math.abs(p) > 999 ? '+999' : Math.abs(p).toFixed(0)}%</em>`; };
-  const chica = (t, f, fmt, nada, nota, g = f) => `<article class="du-es-c"><h3>${t}</h3><div><p><b>${nada ? '—' : fmt(f(V))}</b>${nada ? '' : cambio(f(V), f(Aj))}</p>${duEsMini(B.map(g), pads(g), va)}</div>${nota ? `<small>${nota}</small>` : ''}</article>`;
-  const et = ca.l.map(x => duEsEt(x, ca.t)), nv = duEsNom(r), na = duEsNom(ra), grande = (k, t, f, fmt, eje, ent) => `<article class="du-es-c"><h3>${t}</h3><p><b>${fmt(f(V))}</b>${cambio(f(V), f(Aj))}</p>${duEsGrande(k, B.map(f), pads(f), va, et, fmt, eje, ent, nv, na)}</article>`;
+  const chica = (t, f, fmt, nada, nota, g = f) => `<article class="du-es-c"><h3>${t}</h3><div><p><b>${nada ? '—' : fmt(f(V))}</b></p>${duEsMini(B.map(g), pads(g), va)}</div>${nota ? `<small>${nota}</small>` : ''}</article>`;
+  const et = ca.l.map(x => duEsEt(x, ca.t)), nv = duEsNom(r), na = duEsNom(ra), grande = (k, t, f, fmt, eje, ent) => `<article class="du-es-c"><h3>${t}</h3><p><b>${fmt(f(V))}</b></p>${duEsGrande(k, B.map(f), pads(f), va, et, fmt, eje, ent, nv, na)}</article>`;
   const ver = can('verGanancias'), falta = ver && V.length && computeProfit(V).missing > 0, O = ped(V), dev = V.filter(saleIsReturn);
   const desc = suma(O, s => s.discount), ivaA = suma(O.filter(s => saleTaxInfo(s).mode === 'agregar'), s => s.iva), ivaI = suma(O.filter(s => saleTaxInfo(s).mode === 'incluido'), s => s.iva), prop = suma(O, s => s.tip), menos = v => (v > .004 ? '−' : '') + $(v);
   const ren = [['Ventas brutas', $(bruto(V))], ['Descuentos', menos(desc)], ['Devoluciones', menos(Math.abs(neto(dev)))]].concat(ivaA > .004 ? [['IVA', $(ivaA)]] : [], [['Ventas totales', $(neto(V)), 1]], ivaI > .004 ? [['IVA incluido', $(ivaI)]] : [], prop > .004 ? [['Propinas', $(prop)]] : []);
@@ -2471,7 +2470,7 @@ function duEsFechas(){
 function duEsCal(modo, luego){
   if(document.querySelector('.du-al')) return;
   const m = document.createElement('div'), foco = document.activeElement, calma = duCalma(), hoy = new Date(), H = dayKey(hoy), rango = modo === 'rango'; m.className = 'du-al du-fc';
-  let y = hoy.getFullYear(), me = hoy.getMonth(), a = '', b = '';
+  let y = hoy.getFullYear(), me = hoy.getMonth(), a = '', b = '', puestas = [];
   m.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${rango ? 'Fechas fijas' : 'Período móvil'}"><header><h2>${rango ? 'Fechas fijas' : 'Período móvil'}</h2><button type="button" class="x" aria-label="Cerrar">${icon('close')}</button></header>
     ${rango ? `<div class="f"><span data-d="a"></span>${DU_PF_IC.fl}<span data-d="b"></span><label><input type="time" value="00:00" aria-label="Hora de inicio"></label>${DU_PF_IC.fl}<label><input type="time" value="23:59" aria-label="Hora de fin"></label></div>` : ''}
     <nav><button type="button" aria-label="Mes anterior">${DU_PF_IC.fl}</button><b aria-live="polite"></b><button type="button" aria-label="Mes siguiente">${DU_PF_IC.fl}</button></nav><div class="s">${['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'].map(d => `<i>${d}</i>`).join('')}</div><div class="d"></div><button type="button" class="ok" disabled>Aplicar</button></div>`;
@@ -2480,10 +2479,16 @@ function duEsCal(modo, luego){
   const pinta = () => {
     const uno = new Date(y, me, 1), fin = new Date(y, me + 1, 0).getDate(); c.querySelector('nav b').textContent = uno.toLocaleDateString('es-MX', { month:'long', year:'numeric' }).replace(/^./, x => x.toUpperCase()); sig.disabled = y === hoy.getFullYear() && me === hoy.getMonth();
     let h = '<i></i>'.repeat(uno.getDay()); for(let d = 1; d <= fin; d++){ const k = dayKey(new Date(y, me, d)), e = k === a || k === b; h += `<button type="button" data-k="${k}" class="${e ? 'e ' : ''}${a && b && a !== b && k >= a && k <= b ? 'r ' : ''}${k === a && b && a !== b ? 'i ' : ''}${k === b && a !== b ? 'z ' : ''}${k === H ? 'h' : ''}"${k > H ? ' disabled' : ''} aria-pressed="${e}"><span>${d}</span></button>`; } c.querySelector('.d').innerHTML = h;
+    /* Discreto: la fecha elegida crece tantito, los días de en medio se pintan de la primera a la última, y la que se quita se aclara */
+    const q = k => c.querySelector(`.d [data-k="${k}"] span`), ahora = [a, b].filter(Boolean), t0 = c.querySelector('.d'); t0.classList.toggle('va', !calma && !!(a && b) && puestas.join() !== ahora.join());
+    if(t0.classList.contains('va')){ const l = t0.querySelectorAll('.r'); l.forEach((x, i) => x.style.setProperty('--t', Math.round(i * Math.min(16, 200 / l.length)) + 'ms')); }
+    if(!calma){ ahora.filter(k => !puestas.includes(k)).forEach(k => q(k) && q(k).animate([{ transform:'scale(.72)', opacity:.3 }, { transform:'none', opacity:1 }], { duration:200, easing:'cubic-bezier(.23,1,.32,1)' })); puestas.filter(k => !ahora.includes(k)).forEach(k => q(k) && q(k).animate([{ backgroundColor:'#242424', color:'#fff' }, { backgroundColor:'rgba(36,36,36,0)', color:'#0B0B0C' }], { duration:160, easing:'ease-out' })); }
+    puestas = ahora;
     if(rango){ const t = (k, n) => `${icon('calendar')}${k ? `<b>${duEsDia(fecha(k), 1)}</b>` : n}`; c.querySelector('[data-d=a]').innerHTML = t(a, 'Inicio'); c.querySelector('[data-d=b]').innerHTML = t(b, 'Fin'); }
-    ok.disabled = !(rango ? a && b && hs[0].value && hs[1].value && (a < b || hs[0].value < hs[1].value) : a);
+    ok.disabled = !(rango ? a && hs[0].value && hs[1].value && (b && a < b || hs[0].value < hs[1].value) : a);
   }; pinta();
-  c.querySelector('.d').onclick = e => { const q = e.target.closest('button'); if(!q) return; const k = q.dataset.k; if(!rango) a = k; else if(!a || b) { a = k; b = ''; } else if(k < a){ b = a; a = k; } else b = k; pinta(); };
+  c.querySelector('.d').onclick = e => { const q = e.target.closest('button'); if(!q) return; const k = q.dataset.k; if(k === b) b = ''; else if(k === a){ a = b; b = ''; }      /* volver a tocarla la quita */
+    else if(!rango) a = k; else if(!a || b) { a = k; b = ''; } else if(k < a){ b = a; a = k; } else b = k; pinta(); };
   ant.onclick = () => { if(--me < 0){ me = 11; y--; } pinta(); }; sig.onclick = () => { if(++me > 11){ me = 0; y++; } pinta(); }; hs.forEach(i => { i.oninput = pinta; });
   const chico = calma ? { opacity:0 } : { opacity:0, transform:'scale(.94)' }, bien = calma ? { opacity:1 } : { opacity:1, transform:'none' };
   m.animate([{ backgroundColor:'rgba(0,0,0,0)' }, { backgroundColor:'rgba(0,0,0,.2)' }], { duration:200 }); c.animate([chico, bien], { duration:240, easing:'cubic-bezier(.32,.72,0,1)' });
@@ -2491,7 +2496,7 @@ function duEsCal(modo, luego){
     m.animate([{ backgroundColor:'rgba(0,0,0,.2)' }, { backgroundColor:'rgba(0,0,0,0)' }], { duration:150, fill:'forwards' }); c.animate([bien, chico], { duration:150, fill:'forwards' }).onfinish = fin; setTimeout(fin, 260); };
   const tecla = e => { if(e.key === 'Escape'){ e.stopPropagation(); cierra(); } }; document.addEventListener('keydown', tecla, true); m.addEventListener('touchmove', e => e.preventDefault(), { passive:false });
   m.addEventListener('click', e => { if(!c.contains(e.target) && e.target.isConnected) cierra(); }); c.querySelector('.x').onclick = () => cierra();
-  ok.onclick = () => cierra(rango ? { period:'custom', from:a, to:b, h1:hs[0].value === '00:00' && hs[1].value === '23:59' ? '' : hs[0].value, h2:hs[1].value } : a === H ? { period:'today' } : { period:'custom', from:a, to:a });
+  ok.onclick = () => cierra(rango ? { period:'custom', from:a, to:b || a, h1:hs[0].value === '00:00' && hs[1].value === '23:59' ? '' : hs[0].value, h2:hs[1].value } : a === H ? { period:'today' } : { period:'custom', from:a, to:a });
 }
 
 /* ===== PRESIONAR (lo pidió el usuario: que se sienta aunque no vibre) =====
