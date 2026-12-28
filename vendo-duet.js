@@ -63,7 +63,7 @@ const duGuardaDis = d => `<article class="du-pant du-gd"><div><button type="butt
   <span>${escapeHtml((DU_TIPOS.find(t => t.id === d.tipo) || {}).n || '')}</span><b>${escapeHtml(d.name)}</b>${mdCfg().du === d.id ? '<small>En uso</small>' : ''}</article>`;
 function duGuardadoHTML(g){
   const s = DU_TIPOS.filter(t => g.s.includes(t.id)), d = DU_DISENOS.filter(x => g.d.includes(x.id));
-  if(!s.length && !d.length) return `<div class="du-nada"><div aria-hidden="true"><i></i><span><img src="duet/comida/guardado.webp?v=2" alt="" width="416" height="331" decoding="sync"><b>${DU_IC.corazon}</b></span></div>
+  if(!s.length && !d.length) return `<div class="du-nada"><div aria-hidden="true"><i></i><span><img src="duet/comida/guardado.webp?v=3" alt="" width="440" height="346" decoding="sync"><b>${DU_IC.corazon}</b></span></div>
     <h2>Aún no has guardado ningún diseño</h2><p>Toca el ícono de corazón en cualquier diseño de menú para guardarlo y encontrarlo aquí</p><button type="button" onclick="duIndice('para')">Ver diseños</button></div>`;
   return duPaginas((d.length ? [`<div class="du-libre"><div class="du-dos du-suelto">${d.map(duGuardaDis).join('')}</div></div>`] : []).concat(s.map(t => duSeccion(t, g))));
 }
@@ -120,18 +120,29 @@ function duDesliza(caja){
      si avanzó hacia ese lado NO se toca (corregir de más era lo que "de la nada" regresaba o mandaba a otra sección). */
   let quieto = 0; du.mueve = false; du.meta = du.va = null;
   const espera = ms => { clearTimeout(quieto); quieto = setTimeout(para, ms); };
+  /* iPhone: QUIETA va sin imán (html.du-quieta). Safari vuelve a acomodar la lista en la sección que él recuerda cada vez que algo se redibuja (llega la nube, un aviso…)
+     y a veces recuerda la de ANTES: por eso "de la nada" regresaba. El imán se prende al poner el dedo, ya parada en su lugar, y se apaga al llegar */
+  const reposa = si => { if(DU_IOS) document.documentElement.classList.toggle('du-quieta', si); };
+  let otra = -1, veces = 0;
   const para = () => {
     if(!l.isConnected || g) return;
+    if(DU_IOS && veces < 2){
+      const x = duPags(l).reduce((m, q) => Math.abs(duTope(l, q) - l.scrollTop) < Math.abs(duTope(l, m) - l.scrollTop) ? q : m, duPags(l)[0]);
+      if(x && !x.querySelector('.du-libre') && Math.abs(l.scrollTop - duTope(l, x)) > 3 && l.scrollTop < l.scrollHeight - l.clientHeight - 2){
+        if(otra !== l.scrollTop){ otra = l.scrollTop; return espera(120); }      /* todavía viene con vuelo */
+        const v = du.va; veces++; return duPagina(v ? v.a : duPags(l).indexOf(x));
+      }
+    }
     du.mueve = false; du.meta = null; pinta();
     const v = du.va; du.va = null;
     if(v && (v.baja ? l.scrollTop < v.y - 4 : l.scrollTop > v.y + 4)) return duPagina(v.a);
     if(!DU_IOS){ const x = duPags(l)[du.pag]; if(x && !x.querySelector('.du-libre') && Math.abs(l.scrollTop - duTope(l, x)) > 2 && l.scrollTop < l.scrollHeight - l.clientHeight - 2) return duPagina(du.pag); duIman(l, true); }
-    du.fija = du.pag;
+    du.fija = du.pag; reposa(true);
     if(du.debe){ du.debe = false; render(); }        /* lo que se quiso redibujar mientras se movía */
   };
   let alto = l.clientHeight, ay = l.scrollTop, va = 0, ult = 0;      /* va: hacia dónde se viene moviendo (1 baja, -1 sube) */
   l.addEventListener('scroll', () => { if(l.clientHeight !== alto && !g && !du.mueve) return; const y = l.scrollTop; if(y !== ay) va = y > ay ? 1 : -1; ay = y; ult = Date.now(); du.mueve = true; if(!pide) pide = requestAnimationFrame(pinta); espera(160); }, { passive:true });
-  l.addEventListener('touchstart', e => { if(!du.mueve) duIman(l, true); g = e.touches.length > 1 ? null : { y:e.touches[0].clientY, u:e.touches[0].clientY, t:e.timeStamp, v:0, quieta:!du.mueve, n:du.pag, meta:du.meta, va:du.mueve ? va : 0, s0:l.scrollTop }; du.va = null; }, { passive:true });
+  l.addEventListener('touchstart', e => { reposa(false); otra = -1; veces = 0; if(!du.mueve) duIman(l, true); g = e.touches.length > 1 ? null : { y:e.touches[0].clientY, u:e.touches[0].clientY, t:e.timeStamp, v:0, quieta:!du.mueve, n:du.pag, meta:du.meta, va:du.mueve ? va : 0, s0:l.scrollTop }; du.va = null; }, { passive:true });
   l.addEventListener('touchmove', e => { if(!g) return; const y = e.touches[0].clientY; g.lej = g.s ? g.s > 0 ? Math.max(g.lej, y) : Math.min(g.lej, y) : y; if(!g.s && Math.abs(y - g.y) > 10) g.s = y > g.y ? 1 : -1; else if(g.s && (g.lej - y) * g.s > 14){ g.y = g.lej; g.s = -g.s; g.lej = y; g.quieta = false; g.meta = null; g.giro = true; }      /* cambió de rumbo sin soltar: cuenta desde ahí */
     const dt = e.timeStamp - g.t; if(dt > 0){ g.v = (y - g.u) / dt; g.u = y; g.t = e.timeStamp; } }, { passive:true });
   l.addEventListener('touchcancel', () => { g = null; espera(160); }, { passive:true });
@@ -161,11 +172,11 @@ function duDesliza(caja){
   /* Si cambia el alto (la dirección de Safari se encoge), se queda en la misma sección */
   if(window.ResizeObserver) new ResizeObserver(() => {
     alto = l.clientHeight; if(!l.isConnected || g || du.mueve) return;
-    if(Date.now() - ult < 600){ pinta(); du.fija = du.pag; }      /* se acaba de mover: la de ahora, no la de antes */
+    if(Date.now() - ult < 600 && !document.documentElement.classList.contains('du-quieta')){ pinta(); du.fija = du.pag; }      /* se acaba de mover: la de ahora, no la de antes */
     const x = duPags(l)[du.fija]; if(x && !x.querySelector('.du-libre')) duPagina(du.fija, true);
   }).observe(l);
   caja.querySelector('.du-arriba').addEventListener('touchmove', e => e.preventDefault(), { passive:false });
-  du.fija = du.pag; if(du.pag) duPagina(du.pag, true);
+  du.fija = du.pag; if(du.pag) duPagina(du.pag, true); reposa(true);
   pinta();
 }
 /* Celular lento (Android con poca memoria) o iPhone con ahorro de batería (dibuja a 30 cuadros): sin vidrio, que es lo que más cuesta */
@@ -242,6 +253,7 @@ const duL = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const DU_MIC = {
   pedidos:duL('<path d="M7.300 4.500h9.400a2.300 2.300 0 0 1 2.200 1.700L21 13.300v3.400a2.800 2.800 0 0 1-2.800 2.800H5.800A2.800 2.800 0 0 1 3 16.700v-3.400l2.100-7.100a2.300 2.300 0 0 1 2.200-1.700zM3.200 13.200h4.300l1.400 2.500h6.200l1.400-2.500h4.300"/>'),
   productos:duL('<path d="M9.300 4.300 15 3.400a2 2 0 0 1 2.300 1.700l.8 5.300a2.600 2.600 0 0 1-.4 1.800l-4.600 7a2.300 2.300 0 0 1-3.200.6L5 16.600a2.300 2.300 0 0 1-.6-3.200l3.400-8a2 2 0 0 1 1.500-1.100zM20.300 12.500l.3 2a2.600 2.600 0 0 1-.4 1.800l-2.400 3.500"/><circle cx="13.700" cy="7.600" r=".6" fill="currentColor"/>'),
+  historial:duL('<path d="M3.900 9.200A8.600 8.600 0 1 1 3.400 12M3.600 4.800v4.500h4.500M12 7.400V12l3.200 2"/>'),
   clientes:duL('<circle cx="12" cy="7.300" r="3.500"/><path d="M12 13.800c4 0 7 1.700 7 4.200 0 1.700-1.200 2.500-2.800 2.500H7.800C6.200 20.500 5 19.700 5 18c0-2.500 3-4.200 7-4.200z"/>'),
   descuentos:duL('<path d="M12 3l2.200 1.700 2.800-.3 1.100 2.600 2.600 1.100-.4 2.800L22 13l-1.700 2.200.4 2.800-2.600 1.100L17 21.700l-2.800-.4L12 23l-2.200-1.700-2.800.4-1.100-2.600L3.300 18l.4-2.800L2 13l1.700-2.200L3.300 8l2.600-1.100L7 4.300l2.800.4z" transform="translate(0 -1)"/><path d="m9 15 6-6"/><circle cx="9.300" cy="9.300" r=".9" fill="currentColor"/><circle cx="14.700" cy="14.700" r=".9" fill="currentColor"/>'),
   finanzas:duL('<path d="M3.500 9.500 12 4l8.500 5.500zM5.500 9.500v7.500M9.800 9.500v7.500M14.200 9.500v7.500M18.500 9.500v7.500M3.500 17h17M3 20.300h18"/>'),
@@ -258,6 +270,7 @@ function renderMas(){
   return `<section class="du-mz"><ul>
     ${mdCfg().active ? '' : fila('pedidos', 'Crear pedido', 'duPedidoNuevo()')}
     ${can('gestionarProductos') && typeof vpIaAbrir === 'function' && !DB.getProducts().length ? fila('productos', 'Escanear con IA', 'vpIaAbrir()') : ''}
+    ${fila('historial', 'Historial de pedidos', 'duHistorial()')}
     ${fila('clientes', 'Clientes', 'duClientes()')}
     ${dueno ? fila('descuentos', 'Descuentos', "duSub('promos')") + fila('finanzas', 'Finanzas', "duEmpuja('du-entra', stAbrir)") : ''}
     ${fila('informes', 'Informes y estadísticas', "duSub('stats')")}
@@ -309,8 +322,6 @@ function duEmpujaIos(clase, cambia){
   let ya = false; const fin = () => { if(ya) return; ya = true; caja.remove(); h.classList.remove('du-vt', clase); };
   a.onfinish = fin; setTimeout(fin, 900);
 }
-/* La imagen de Cuenta se baja desde antes, para que salga junto con lo demás */
-if(matchMedia('(max-width:699px)').matches) window.addEventListener('load', () => setTimeout(() => { const i = window.__duCaja = new Image(); i.src = 'duet/comida/pedido-caja.webp'; if(i.decode) i.decode().catch(() => {}); }, 1200));
 /* Si la página venía deslizándose con vuelo al cambiar de pantalla, ese vuelo SEGUÍA en la nueva y la bajaba sola (lo reportó el usuario).
    Se corta (sin poder deslizarse dos cuadros) y se cuida un momento que se quede donde la dejó el código; en cuanto se vuelve a tocar, ya no se mete */
 let duFrenaQuita = null, duMovio = 0; window.addEventListener('scroll', () => { duMovio = Date.now(); }, { passive:true });
@@ -344,7 +355,7 @@ function duCuenta(){ du.volver = ['mas', 'inicio'].includes(currentView) ? curre
     if(currentView === 'seccion') return duEmpuja('du-sale', () => goTo('inicio'));
     if(currentView === 'categorias'){ duSelFin(true); return duEmpuja('du-sale', () => { goTo(du.deCat || 'products'); if(du.catY) window.scrollTo(0, du.catY); }); }
     if(currentView === 'pedido') return duEmpuja('du-sale', duVentaSale);
-    if(currentView === 'history') return duEmpuja('du-sale', () => goTo(du.deHist || 'mas'));
+    if(currentView === 'history') return duEmpuja('du-sale', () => goTo('mas'));
     if(currentView === 'clave') duClaveCero();
     if(currentView === 'negocio') return duNegSale();
     if(currentView === 'sale'){ const a = du.dePed === 'mas' ? 'mas' : 'menu'; du.dePed = null; return duEmpuja('du-sale', () => goTo(a)); }
@@ -373,12 +384,9 @@ function duCuentaHTML(){
   const quien = me && !dueno ? nombre : accountEmail(u) || nombre;
   /* Solo estas 4; Ayuda (openFeedback) la quitó por mientras (lo pidió el usuario con la captura de Shop, 26 dic 2026) */
   const filas = [dueno && ['clave', 'Contraseña', 'duClave()'], ['datos', 'Datos y privacidad', "duSub('privacidad')"], ['idioma', 'Idioma', "duSub('idioma')"]].filter(Boolean);
-  const n = DB.getSales().length;
   return `<section class="du-cta">
     ${(q => dueno ? `<button type="button" class="du-cta-yo" onclick="duEmpuja('du-entra', () => goTo('datos'))" aria-label="Tus datos">${q}${icon('chevronRight')}</button>` : `<div class="du-cta-yo">${q}</div>`)(
       `<span class="du-cta-foto">${foto ? `<img src="${foto}" alt="">` : escapeHtml((quien || 'U')[0].toUpperCase())}</span><b>${escapeHtml(quien)}</b>`)}
-    <h3>Historial de pedidos</h3>
-    <button type="button" class="du-cta-ped" onclick="duHistorial()"><img src="duet/comida/pedido-caja.webp" alt="" decoding="sync" width="420" height="240"><span><b>${n ? 'Ver historial de pedidos' : 'Aún no hay pedidos'}</b><small>${n ? 'Consulta tu historial de pedidos de cualquier fecha' : 'Los pedidos que recibas en tu tienda digital aparecerán aquí'}</small></span></button>
     <div class="du-cta-lista">${duFilas(filas)}</div>
     <button type="button" class="du-cta-salir" onclick="${dueno ? 'confirmLogout()' : 'switchUser()'}">${DU_CIC.salir}${dueno ? 'Cerrar sesión' : 'Salir'}</button>
     <p class="du-cta-pie"><a data-hoja="t" href="legal.html?doc=t">Términos y condiciones</a><a data-hoja="p" href="legal.html?doc=p">Aviso de privacidad</a></p>
@@ -862,7 +870,7 @@ function duActivar(){
    y los pedidos por día. Ya no vive en Estadísticas. Se buscan todas las fechas; también se puede escribir la fecha ("24 dic") ---------- */
 const DU_ORD = { nuevo:'Más recientes', viejo:'Más antiguos', mayor:'Mayor total', menor:'Menor total' };
 const DU_FLE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 19.500V5M3.700 9.200 8 4.900l4.300 4.300M16 4.500V19M11.700 14.800l4.300 4.300 4.300-4.300"/></svg>';
-function duHistorial(){ du.deHist = currentView === 'account' ? 'account' : 'mas'; duEmpuja('du-entra', () => goTo('history')); }
+function duHistorial(){ duEmpuja('du-entra', () => goTo('history')); }
 function duHistOrden(e){ duMenu(e, Object.keys(DU_ORD).map(k => ({ n:DU_ORD[k], si:du.ord === k, ir:() => { du.ord = k; renderHistoryList(); window.scrollTo(0, 0); } }))); }
 const duDia = f => { const d = new Date(f), h = new Date(), n = Math.round((new Date(h.getFullYear(), h.getMonth(), h.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return n === 0 ? 'Hoy' : n === 1 ? 'Ayer' : `${d.getDate()} de ${d.toLocaleDateString('es-MX', { month:'long' })}${d.getFullYear() === h.getFullYear() ? '' : ' de ' + d.getFullYear()}`; };
 function duHistFila(x){

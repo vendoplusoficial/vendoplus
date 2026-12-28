@@ -329,25 +329,6 @@ def chispa(pos, r, m):
         k = cos(b) ** .9 if 0 < v < 1 else 0; return Vector((R * cos(a) * k, .30 * r * sin(b) * (1 - .0 * k), R * sin(a) * k)) + Vector(pos)
     sup('chispa', f, 240, 60, m, cu=True)
 
-def guardado():
-    """tres menus en abanico, el de enfrente con su hamburguesa (seccion Guardado)"""
-    c = lambda n, h: mat(n, h, rough=.32, coat=.5, coat_r=.1); pa = c('pa', '#FFFFFF'); g = mat('g', '#CFCBC6', rough=.5); ne = mat('ne', '#2A2A2E', rough=.5); ro, am, ve = c('ro', '#F0523D'), c('am', '#FFC93C'), c('ve', '#2FA866')
-    def menu(fondo, giro, pos, dentro):
-        ant = set(bpy.context.scene.objects); placa('hoja', 1.50, 2.36, .10, .20, fondo, bis=.035); dentro(); bpy.context.view_layer.update()
-        M = Matrix.Translation(pos) @ Matrix.Translation((0, 0, -1.3)) @ Matrix.Rotation(giro, 4, 'Y') @ Matrix.Translation((0, 0, 1.3))
-        for o in set(bpy.context.scene.objects) - ant: o.matrix_world = M @ o.matrix_world
-    def renglones(m, x=0):
-        for k in range(3):
-            z = .72 - k * .62; placa('f', .40, .40, .06, .12, m, (-.42 + x, -.07, z), bis=.025); placa('l', .52, .09, .03, .045, pa, (.22 + x, -.06, z + .08), bis=.012); placa('l2', .34, .07, .03, .035, pa, (.13 + x, -.06, z - .09), bis=.012)
-    menu(ve, -.30, (-.30, .34, .0), lambda: renglones(am)); menu(am, .30, (.30, .17, .0), lambda: renglones(ro))
-    def frente():
-        placa('ban', 1.26, 1.04, .06, .15, ro, (0, -.06, .50), bis=.025); mete(hamburguesa, .92, (0, -.50, .02), .2)
-        placa('t', .66, .12, .03, .06, ne, (-.26, -.06, -.26), bis=.012); placa('p', .30, .17, .05, .085, ve, (.46, -.06, -.26), bis=.02)
-        for k, w in enumerate((.98, .76)): placa('l', w, .075, .03, .037, g, (-.61 + w / 2 + .02, -.06, -.52 - k * .19), bis=.012)
-        placa('b', 1.18, .20, .05, .10, ne, (0, -.06, -.95), bis=.02)
-    menu(pa, 0, (0, 0, 0), frente)
-    render(OUT + 'guardado.png', rot=(0, 0, -.20), elev=9, px=PX, muestras=MU)
-
 def clientes():
     """tres personas de vidrio esmerilado (seccion Clientes sin nadie)"""
     v = mat('v', '#EDEDF3', rough=.24, sss=.35, radio=(1, 1, 1), escala=.25, coat=1, coat_r=.05); v2 = mat('v2', '#A3A2BC', rough=.16, sss=.2, radio=(1, 1, 1), escala=.2, coat=1, coat_r=.04)
@@ -477,6 +458,26 @@ def v_dominio():
         a = set(bpy.context.scene.objects); sup('es', f, 260, 40, metal('es', c), cu=True, cv=True); grupo(a, pos, (.0, giro, .10))
     eslabon('#C3C8D0', (.42, -.78, -.92), -.62); eslabon('#D9DDE3', (1.18, -.62, -.40), -.62)
     render(OUT + 'v_dominio.png', rot=(0, 0, 0), elev=7, px=PX, muestras=MU, relleno=30, expo=.22)
+
+def guardado():
+    """cristal: tres menus en abanico, el de enfrente con su pizza (Guardado sin nada)"""
+    w = solido('w', '#FFFFFF'); gr = solido('gr', '#DCDDE4')
+    def hoja(c, centro, pos, giro, dentro):
+        ant = set(bpy.context.scene.objects); placa('h', 1.95, 2.85, .16, .20, cristal(c, centro), bis=.06); dentro(); grupo(ant, pos, giro)
+    def renglones():
+        for k in range(3): z = .92 - k * .62; placa('q', .40, .40, .07, .10, w, (-.55, -.11, z), bis=.02); placa('l', .78, .12, .05, .055, w, (.20, -.11, z + .09), bis=.02); placa('l', .50, .10, .05, .045, w, (.06, -.11, z - .12), bis=.02)
+    hoja('#4CCB6A', .55, (-.86, .75, .04), (.02, -.26, .12), renglones); hoja('#FFC93C', .60, (.86, .42, .04), (.02, .26, .12), renglones)
+    def frente():
+        a0, a1 = -pi / 2 - .47, -pi / 2 + .47; f = lambda r, a: (r * cos(a), -r * sin(a)); arco = [a0 + (a1 - a0) * k / 16 for k in range(17)]; c = (0, -.42)
+        ant = set(bpy.context.scene.objects)
+        silueta('q', [(0, c[1])] + [(f(1.30, a)[0], c[1] + f(1.30, a)[1]) for a in reversed(arco)], .20, cristal('#FFC93C', .86), (0, 0, 0), .05)
+        silueta('co', [(f(1.24, a)[0], c[1] + f(1.24, a)[1]) for a in arco] + [(f(1.54, a)[0], c[1] + f(1.54, a)[1]) for a in reversed(arco)], .30, cristal('#D98A3D', .86), (0, 0, 0), .09)
+        for x, z, q in ((-.24, .58, .30), (.24, .52, .28), (-.01, .14, .26)): placa('pe', q, q, .08, q / 2 - .004, solido('pe', '#E0402F'), (x, -.13, z), bis=.03)
+        for x, z in ((.02, .76), (.17, .26), (-.17, .30)): placa('al', .15, .07, .05, .03, solido('al', '#2FA05A'), (x, -.13, z), (0, .5, 0), bis=.015)
+        grupo(ant, (0, -.24, .08), (0, .10, 0), .98)
+        placa('l', 1.02, .13, .05, .06, gr, (-.22, -.11, -.68), bis=.02); placa('l', .70, .11, .05, .05, gr, (-.38, -.11, -.94), bis=.02)
+    hoja('#F6F7FC', .40, (0, -.25, -.12), (.03, 0, .16), frente)
+    render(OUT + 'guardado.png', rot=(0, 0, 0), elev=7, px=PX, muestras=MU, relleno=30, expo=.22)
 
 for n in sys.argv[1:]:
     limpia(); R.seed(4); globals()[n]()
