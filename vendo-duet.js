@@ -2553,7 +2553,8 @@ function duEsCal(modo, luego){
 
 /* ---------- COBROS CON TARJETA: por pasos (5 a su nombre, 7 si es empresa) con el diseño de la app (28 dic, lo pidió el usuario) ----------
    Los datos van a la función stripe-negocio (action "datos"), que crea la cuenta YA LLENA; a Stripe solo se va a confirmar.
-   duCb vive SOLO en memoria: RFC, nacimiento, dirección y CLABE nunca se guardan (ni mesa_…, ni localStorage, ni la nube). */
+   Lo escrito y el paso se guardan SOLO en este celular (duCbGuarda, lo pidió el usuario el 28 dic) para seguir donde se quedó:
+   nunca en mesa_… (se sube a la nube) ni en registros. Se borra al terminar en Stripe, al cerrar sesión y a los 7 días. */
 const DU_CB_EST = { AGU:'Aguascalientes', BCN:'Baja California', BCS:'Baja California Sur', CAM:'Campeche', CHP:'Chiapas', CHH:'Chihuahua', CMX:'Ciudad de México', COA:'Coahuila', COL:'Colima', DUR:'Durango', MEX:'Estado de México', GUA:'Guanajuato', GRO:'Guerrero', HID:'Hidalgo', JAL:'Jalisco', MIC:'Michoacán', MOR:'Morelos', NAY:'Nayarit', NLE:'Nuevo León', OAX:'Oaxaca', PUE:'Puebla', QUE:'Querétaro', ROO:'Quintana Roo', SLP:'San Luis Potosí', SIN:'Sinaloa', SON:'Sonora', TAB:'Tabasco', TAM:'Tamaulipas', TLA:'Tlaxcala', VER:'Veracruz', YUC:'Yucatán', ZAC:'Zacatecas' };
 const DU_CB_BAN = { '002':'Banamex', '012':'BBVA', '014':'Santander', '021':'HSBC', '030':'BanBajío', '036':'Inbursa', '042':'Mifel', '044':'Scotiabank', '058':'Banregio', '062':'Afirme', '072':'Banorte', '127':'Banco Azteca', '137':'BanCoppel', '638':'Nu', '722':'Mercado Pago' };
 const DU_CB_MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -2563,8 +2564,14 @@ const duCbPasos = () => duCb.d.tipo === 'individual' ? ['tipo', 'negocio', 'dato
 /* Como sale en el estado de cuenta de quien paga: Stripe pide de 5 a 22 letras, sin acentos */
 const duCbCargo = n => { const c = String(n || '').normalize('NFD').replace(/[^A-Za-z0-9 .&-]/g, '').toUpperCase().trim(); return (c && c.length < 5 ? 'MENU ' + c : c).slice(0, 22).trim(); };
 let duCb = null;
-function duCbNuevo(){ const u = currentUser() || {}, tel = String(u.telefono || u.phone || '').replace(/\D/g, '').slice(-10); return { modo:'pasos', paso:1, mal:null, malos:{}, ocupado:false, d:{ tipo:'individual', negocio:(bizData().name || '').slice(0, 80), cargo:duCbCargo(bizData().name), duenos:[], correo:u.email || '', tel:tel.length === 10 ? tel : '' } }; }
-{ const antes = vpResetCuenta; window.vpResetCuenta = vpResetCuenta = function(){ duCb = null; duCbPuenteFin(true); return antes.apply(this, arguments); }; }
+const DU_CB_K = 'vp_cobros_borrador', duCbQuien = () => String((typeof Cloud !== 'undefined' && Cloud.uid) || localStorage.getItem('mesa_cloud_uid') || (currentUser() || {}).id || '');
+function duCbOlvida(){ try{ localStorage.removeItem(DU_CB_K); }catch(e){} }
+function duCbGuarda(){ if(!duCb || duCb.modo !== 'pasos') return; try{ localStorage.setItem(DU_CB_K, JSON.stringify({ de:duCbQuien(), t:Date.now(), paso:duCb.paso, d:duCb.d, ed:duCb.ed || null, cargoYo:!!duCb.cargoYo })); }catch(e){} }
+function duCbLee(){ let b = null; try{ b = JSON.parse(localStorage.getItem(DU_CB_K)); }catch(e){} if(b && !(Date.now() - b.t < 7 * 864e5)){ duCbOlvida(); b = null; } return b && b.d && b.de === duCbQuien() ? b : null; }
+try{ const b = JSON.parse(localStorage.getItem(DU_CB_K)); if(b && !(Date.now() - b.t < 7 * 864e5)) duCbOlvida(); }catch(e){ duCbOlvida(); }
+function duCbNuevo(){ const c = duCbVacio(), b = duCbLee(); if(b){ Object.assign(c.d, b.d); if(!Array.isArray(c.d.duenos)) c.d.duenos = []; c.cargoYo = b.cargoYo; c.ed = b.ed && b.ed.o ? b.ed : null; c.paso = Math.min(Math.max(1, +b.paso || 1), c.d.tipo === 'individual' ? 5 : 7); } return c; }
+function duCbVacio(){ const u = currentUser() || {}, tel = String(u.telefono || u.phone || '').replace(/\D/g, '').slice(-10); return { modo:'pasos', paso:1, mal:null, malos:{}, ocupado:false, d:{ tipo:'individual', negocio:(bizData().name || '').slice(0, 80), cargo:duCbCargo(bizData().name), duenos:[], correo:u.email || '', tel:tel.length === 10 ? tel : '' } }; }
+{ const antes = vpResetCuenta; window.vpResetCuenta = vpResetCuenta = function(){ duCb = null; duCbOlvida(); duCbPuenteFin(true); return antes.apply(this, arguments); }; }
 /* En celular "Conectar con Stripe" abre los pasos (PC sigue yendo directo a Stripe) */
 { const antes = stConnect; window.stConnect = stConnect = function(btn){
   if(vpCasa() !== 'inicio') return antes.apply(this, arguments);
@@ -2582,7 +2589,7 @@ function duCobros(otra){
 }
 /* Según cómo va la cuenta: ya cobra → "Ya puedes cobrar con tarjeta"; le falta confirmar o la están revisando → Finanzas lo dice (ya no hay pantallas aparte: las quitó el usuario) */
 function duCbLlega(j){
-  const m = duCbModo(j); if(m === 'listo'){ if(!duCb) duCb = duCbNuevo(); duCb.modo = 'listo'; const c = mdCfg(); if(c.payments.card !== true){ c.payments.card = true; mdSaveCfg(c); } if(currentView === 'cobros') render(); else goTo('cobros'); return true; }
+  const m = duCbModo(j); if(m === 'listo' || m === 'revision') duCbOlvida(); if(m === 'listo'){ if(!duCb) duCb = duCbNuevo(); duCb.modo = 'listo'; const c = mdCfg(); if(c.payments.card !== true){ c.payments.card = true; mdSaveCfg(c); } if(currentView === 'cobros') render(); else goTo('cobros'); return true; }
   if(m === 'pasos'){ if(!duCb) duCb = duCbNuevo(); if(currentView !== 'cobros') goTo('cobros'); else render(); } else{ duCb = null; if(currentView !== 'stripefin') goTo('stripefin'); else render(); } window.scrollTo(0, 0); return false;
 }
 function duCbModo(j){ return !j ? 'falta' : j.ready ? 'listo' : j.details_submitted ? j.falta ? 'falta' : 'revision' : j.connected && (j.datos || j.unavailable && stCfg().datos) ? 'falta' : 'pasos'; }
@@ -2614,7 +2621,7 @@ function duCbRevisa(n){
 function duCbDueno(i){ duCbPaso(duCb.paso, null, { i, o:Object.assign({}, duCb.d.duenos[i] || {}) }, 1); }
 function duCbDuenoQuita(){ duCb.d.duenos.splice(duCb.ed.i, 1); duCbPaso(duCb.paso, null, null, -1); }
 function duCbPaso(n, mal, ed, lado){
-  const dir = lado || Math.sign(n - duCb.paso), an = dir && !duCalma(), viejo = an && duCbFoto('.du-cbr-p'), at = an && duCbFoto('.du-cbr-z .at'), z0 = an && document.querySelector('.du-cbr-z')?.getBoundingClientRect().top; duCb.paso = n; duCb.ed = ed || null; duCb.mal = mal || null;
+  const dir = lado || Math.sign(n - duCb.paso), an = dir && !duCalma(), viejo = an && duCbFoto('.du-cbr-p'), at = an && duCbFoto('.du-cbr-z .at'), z0 = an && document.querySelector('.du-cbr-z')?.getBoundingClientRect().top; duCb.paso = n; duCb.ed = ed || null; duCb.mal = mal || null; duCbGuarda();
   if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); duFrena(); render(); window.scrollTo(0, 0);
   if(an){
     /* El paso que se va se desliza y se desvanece; el nuevo llega desde el otro lado por partes (título, texto y tarjeta), y los botones se deslizan a su lugar en vez de brincar */
@@ -2660,7 +2667,7 @@ async function duCbVa(cuerpo){
     const j = await stCall(ST_FN.negocio, cuerpo, true); if(!(j.connected && j.ready) && !j.url) throw new Error('Stripe no contestó. Inténtalo otra vez');
     await rato; if(!duCb) return; duCb.ocupado = false;
     if(j.connected && j.ready){ stSaveCfg(j); duCb = duCbNuevo(); duCbLlega(j); await duCbUne(); duCbPuenteFin(); return duCbCelebra(); }
-    const lleno = cuerpo.action === 'datos' || stCfg().datos; stSaveCfg({ connected:true, ready:false, name:stCfg().name, datos:lleno, details_submitted:stCfg().rev || stCfg().mas, falta:stCfg().mas }); duCb = lleno ? null : duCbNuevo(); if(lleno && currentView !== 'stripefin') goTo('stripefin'); duCbPuente.fue = true;      /* lo escrito ya está en Stripe: se olvida */
+    const lleno = cuerpo.action === 'datos' || stCfg().datos; stSaveCfg({ connected:true, ready:false, name:stCfg().name, datos:lleno, details_submitted:stCfg().rev || stCfg().mas, falta:stCfg().mas }); duCb = lleno ? null : duCbNuevo(); if(lleno && currentView !== 'stripefin') goTo('stripefin'); duCbPuente.fue = true;      /* lo escrito se queda en el celular hasta que termine en Stripe (duCbLlega) */
     await duCbUne();
     let w = null; if(window.VendoNative) try{ w = window.open(j.url, '_blank'); }catch(e){} if(!w) duCbIr(j.url);
   }catch(e){
@@ -2708,6 +2715,7 @@ function duCbPon(e){
   if(b === 'cargo'){ v = v.normalize('NFD').replace(/[^A-Za-z0-9 .&-]/g, '').toUpperCase(); if(v !== i.value) i.value = v; duCb.cargoYo = true; }
   if(['dia', 'anio', 'cp', 'tel', 'clabe', 'parte'].includes(b)){ v = v.replace(/\D/g, ''); if(k === 'tel' && v.length > 10 && v.startsWith('52')) v = v.slice(2); v = v.slice(0, { dia:2, anio:4, cp:5, tel:10, clabe:18, parte:3 }[b]); if(v !== i.value) i.value = v; }
   (duCb.ed ? duCb.ed.o : duCb.d)[k] = v; if(k === 'negocio' && !duCb.cargoYo){ const x = document.querySelector('.du-cbr [data-k="cargo"]'); duCb.d.cargo = duCbCargo(v); if(x) x.value = duCb.d.cargo; }
+  duCbGuarda();
   if(duCb.mal && duCb.mal[0] === k || k === 'mes' || k === 'anio'){ duCb.mal = null; const x = document.querySelector('.du-cbr-e'); if(x) x.remove(); }
   duCbGris(); if(k === 'clabe'){ const b = document.getElementById('duCbBan'); if(b) b.textContent = duCbBanco(); }
   if(i.tagName === 'SELECT'){ const t = i.parentNode.querySelector('b'); t.textContent = v ? i.selectedOptions[0].text : ''; i.closest('.du-cp').classList.toggle('vacio', !v); }
@@ -2718,7 +2726,7 @@ function duCbGris(){ const b = document.querySelector('.du-cbr-z .du-cbr-b'); if
 function duCbToca(b){ return duCb && duCbRevisa(duCb.paso) ? duCbSigue() : duCbCarga(b, duCbSigue); }
 /* Al elegir, las casillas se abren empujando suave lo de abajo y las de la otra opción se cierran al mismo tiempo */
 function duCbTipo(t){
-  if(duCb.d.tipo === t) return; const an = !duCalma(), v = an && document.querySelector('.du-cbr-d'), tras = v && [...document.querySelectorAll('.du-cbr [role="radio"]')].indexOf(v.previousElementSibling), f = v && duCbFoto('.du-cbr-d'); duCb.d.tipo = t; duCb.mal = null; render(); if(!an) return;
+  if(duCb.d.tipo === t) return; const an = !duCalma(), v = an && document.querySelector('.du-cbr-d'), tras = v && [...document.querySelectorAll('.du-cbr [role="radio"]')].indexOf(v.previousElementSibling), f = v && duCbFoto('.du-cbr-d'); duCb.d.tipo = t; duCb.mal = null; duCbGuarda(); render(); if(!an) return;
   const op = { duration:320, easing:DU_SUA }, abre = (e, h, si) => { e.style.overflow = 'hidden'; e.style.boxSizing = 'border-box'; const a = [{ height:'0px', opacity:0, paddingBottom:'0px' }, { height:h + 'px', opacity:1, paddingBottom:getComputedStyle(e).paddingBottom }]; return e.animate(si ? a : a.reverse(), op); }, b = document.querySelectorAll('.du-cbr [role="radio"]'), n = document.querySelector('.du-cbr-d');
   if(n) abre(n, n.offsetHeight, true).onfinish = () => { n.style.overflow = ''; };
   if(f){ f.c.inert = true; b[tras].after(f.c); const q = () => f.c.remove(); abre(f.c, f.r.height, false).onfinish = q; setTimeout(q, 380); }
@@ -2744,7 +2752,7 @@ EXTRA_VIEWS.cobros = () => {
     dir:() => ['Dónde vives', `Tu dirección, no la de tu ${emp ? 'empresa' : 'negocio'}. ${sin}`, `<div class="du-cc">${dir('', true)}</div>`],
     empdir:() => ['Dirección de la empresa', `La dirección fiscal. ${sin}`, `<div class="du-cc">${dir('e_')}</div>`],
     duenos:() => ['Quiénes son los dueños', 'Stripe pide a los que tienen 25% o más. Si tú no tienes parte, escribe 0.', `<div class="du-cc">${caja('Tu parte de la empresa (%)', 'parte', num(3))}</div>${d.duenos.length ? `<div class="du-ng-c du-cbr-q">${d.duenos.map((x, i) => `<button type="button" onclick="duCbDueno(${i})"><b>${escapeHtml(x.nombre + ' ' + x.apellido)}</b><i>${escapeHtml(x.parte)}%</i></button>`).join('')}</div>` : ''}${d.duenos.length < 4 ? `<button type="button" class="du-cbr-u" onclick="duCbDueno(${d.duenos.length})">+ Agregar otro dueño</button>` : ''}`],
-    banco:() => ['Dónde recibes tu dinero', `Una cuenta a ${emp ? 'nombre de la empresa' : 'tu nombre'}. Stripe deposita ahí tus ventas.`, `<div class="du-cc"><div class="du-cbr-c">${caja('CLABE', 'clabe', num(24)).replace(mal('clabe'), '')}<em id="duCbBan">${escapeHtml(duCbBanco())}</em></div>${mal('clabe')}</div><p class="du-cbr-m">Mandamos tus datos a Stripe y no los guardamos en la app. Al final Stripe te pide confirmar que eres tú y aceptar sus condiciones.</p>`]
+    banco:() => ['Dónde recibes tu dinero', `Una cuenta a ${emp ? 'nombre de la empresa' : 'tu nombre'}. Stripe deposita ahí tus ventas.`, `<div class="du-cc"><div class="du-cbr-c">${caja('CLABE', 'clabe', num(24)).replace(mal('clabe'), '')}<em id="duCbBan">${escapeHtml(duCbBanco())}</em></div>${mal('clabe')}</div><p class="du-cbr-m">Tus datos van a Stripe. Mientras terminas, se guardan solo en este celular. Al final Stripe te pide confirmar que eres tú y aceptar sus condiciones.</p>`]
   }[K[c.paso - 1]]();
   return sec(`<div class="du-cbr-a"><span>Paso ${c.paso} de ${N}</span><div role="progressbar" aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="${c.paso}"><i style="transform:scaleX(${c.paso / N})"></i></div></div>
     <div class="du-cbr-p"><h2>${pasos[0]}</h2><p>${pasos[1]}</p><div oninput="duCbPon(event)">${pasos[2]}</div></div>
