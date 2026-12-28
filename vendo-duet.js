@@ -2562,7 +2562,7 @@ const DU_CB_MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio
 const DU_CB_DE = { tipo:1, empresa:1, rfcEmpresa:1, nombre:2, apellido:2, dia:2, rfc:2, correo:2, tel:2, calle:3, depto:3, cp:3, ciudad:3, estado:3, clabe:4 };
 let duCb = null;
 function duCbNuevo(){ const u = currentUser() || {}, tel = String(u.telefono || u.phone || '').replace(/\D/g, '').slice(-10); return { modo:'pasos', paso:1, mal:null, malos:{}, ocupado:false, d:{ tipo:'individual', correo:u.email || '', tel:tel.length === 10 ? tel : '' } }; }
-{ const antes = vpResetCuenta; window.vpResetCuenta = vpResetCuenta = function(){ duCb = null; duPuenteFin(true); return antes.apply(this, arguments); }; }
+{ const antes = vpResetCuenta; window.vpResetCuenta = vpResetCuenta = function(){ duCb = null; duCbPuenteFin(true); return antes.apply(this, arguments); }; }
 /* En celular "Conectar con Stripe" abre los pasos (PC sigue yendo directo a Stripe) */
 { const antes = stConnect; window.stConnect = stConnect = function(btn){
   if(vpCasa() !== 'inicio') return antes.apply(this, arguments);
@@ -2635,39 +2635,39 @@ function duCbSigue(){
 }
 /* A Stripe, con la transición: el morado de la app pasa a Stripe. Si algo sale mal se regresa a la casilla */
 async function duCbVa(cuerpo){
-  if(!duCb || duCb.ocupado) return; duCb.ocupado = true; duPuente('Tus datos van seguros', 'Te llevamos a Stripe'); const rato = duRato();
+  if(!duCb || duCb.ocupado) return; duCb.ocupado = true; duCbPuente('Tus datos van seguros', 'Te llevamos a Stripe'); const rato = duRato();
   try{
     const j = await stCall(ST_FN.negocio, cuerpo, true); if(!(j.connected && j.ready) && !j.url) throw new Error('Stripe no contestó. Inténtalo otra vez');
     await rato; if(!duCb) return; duCb.ocupado = false;
-    if(j.connected && j.ready){ stSaveCfg(j); duCb = duCbNuevo(); duCb.modo = 'listo'; render(); duPuenteFin(); return duCbCelebra(); }
-    const lleno = cuerpo.action === 'datos' || stCfg().datos; stSaveCfg({ connected:true, ready:false, name:stCfg().name, datos:lleno }); duCb = duCbNuevo(); duCb.modo = lleno ? 'falta' : 'pasos'; duPuente.fue = true;      /* lo escrito ya está en Stripe: se olvida */
+    if(j.connected && j.ready){ stSaveCfg(j); duCb = duCbNuevo(); duCb.modo = 'listo'; render(); duCbPuenteFin(); return duCbCelebra(); }
+    const lleno = cuerpo.action === 'datos' || stCfg().datos; stSaveCfg({ connected:true, ready:false, name:stCfg().name, datos:lleno }); duCb = duCbNuevo(); duCb.modo = lleno ? 'falta' : 'pasos'; duCbPuente.fue = true;      /* lo escrito ya está en Stripe: se olvida */
     let w = null; if(window.VendoNative) try{ w = window.open(j.url, '_blank'); }catch(e){} if(!w) duCbIr(j.url);
   }catch(e){
-    await rato; if(duCb) duCb.ocupado = false; duPuenteFin();
+    await rato; if(duCb) duCb.ocupado = false; duCbPuenteFin();
     if(e && e.code === 'dato' && DU_CB_DE[e.campo] && duCb){ const clave = e.campo; duCb.malos.si = !!duCb.malos[clave]; duCb.malos[clave] = true; duCb.modo = 'pasos'; return duCbPaso(DU_CB_DE[clave], [clave, e.message]); }
     toast('No se pudo abrir Stripe', { subtitle:String(e && e.message || '').slice(0, 120), duration:4200 });
   }
 }
 function duCbIr(url){ location.href = url; }
-function duPuente(dice, quien){
-  duPuenteFin(true); const t = document.createElement('div'); t.className = 'du-entrando du-pte'; t.setAttribute('role', 'status');
+function duCbPuente(dice, quien){
+  duCbPuenteFin(true); const t = document.createElement('div'); t.className = 'du-entrando du-pte'; t.setAttribute('role', 'status');
   t.innerHTML = `<div><div class="du-pte-l"><em>Shop UI</em><i></i><em class="st">${STRIPE_LOGO}</em></div><b>${escapeHtml(quien)}</b><span>${escapeHtml(dice)}</span></div>`;
-  duTapa(t); document.body.appendChild(t); duBolas(t.querySelector('i')); t.addEventListener('touchmove', e => e.preventDefault(), { passive:false }); duPuente.t = t; duPuente.fue = false; if(duCalma()) return;
+  duTapa(t); document.body.appendChild(t); duBolas(t.querySelector('i')); t.addEventListener('touchmove', e => e.preventDefault(), { passive:false }); duCbPuente.t = t; duCbPuente.fue = false; if(duCalma()) return;
   const sua = 'cubic-bezier(.23,1,.32,1)', [a, , b] = t.querySelector('.du-pte-l').children; t.animate([{ opacity:0 }, { opacity:1 }], { duration:200, easing:'ease-out' });
   a.animate([{ opacity:0, transform:'translateX(26px) scale(.94)' }, { opacity:1, transform:'none' }], { duration:460, easing:sua, fill:'backwards' }); b.animate([{ opacity:0, transform:'translateX(-26px) scale(.94)' }, { opacity:1, transform:'none' }], { duration:460, delay:140, easing:sua, fill:'backwards' });
   t.querySelectorAll('.du-pte > div > :is(b, span)').forEach((x, i) => x.animate([{ opacity:0, transform:'translateY(10px)' }, { opacity:1, transform:'none' }], { duration:380, delay:220 + i * 60, easing:sua, fill:'backwards' }));
 }
-function duPuenteFin(ya){ const t = duPuente.t; duPuente.t = null; duPuente.fue = false; if(!t) return; if(ya || duCalma()) return t.remove(); t.style.pointerEvents = 'none'; t.animate([{ opacity:1 }, { opacity:0 }], { duration:240, easing:'ease-out', fill:'forwards' }); setTimeout(() => t.remove(), 250); }
+function duCbPuenteFin(ya){ const t = duCbPuente.t; duCbPuente.t = null; duCbPuente.fue = false; if(!t) return; if(ya || duCalma()) return t.remove(); t.style.pointerEvents = 'none'; t.animate([{ opacity:1 }, { opacity:0 }], { duration:240, easing:'ease-out', fill:'forwards' }); setTimeout(() => t.remove(), 250); }
 /* Regresó de Stripe. Con ?stripe=… (stBoot) la app abrió de nuevo; con Atrás o desde la app instalada la página seguía aquí */
 async function duCobrosVuelve(){
-  if(vpCasa() !== 'inicio' || duCobrosVuelve.va) return; duCobrosVuelve.va = true; if(!duCb) duCb = duCbNuevo(); duPuente('Un momento', 'Revisamos tu cuenta'); const rato = duRato(); let j = null;
+  if(vpCasa() !== 'inicio' || duCobrosVuelve.va) return; duCobrosVuelve.va = true; if(!duCb) duCb = duCbNuevo(); duCbPuente('Un momento', 'Revisamos tu cuenta'); const rato = duRato(); let j = null;
   try{
-    du.deCob = du.deCob || 'mas'; goTo('cobros'); window.scrollTo(0, 0); if(duPuente.t) duTapa(duPuente.t);
+    du.deCob = du.deCob || 'mas'; goTo('cobros'); window.scrollTo(0, 0); if(duCbPuente.t) duTapa(duCbPuente.t);
     for(let i = 0; i < 16 && !j; i++){ j = await stSyncStatus(true); if(!j) await new Promise(ok => setTimeout(ok, 600)); }
     await rato;
-  }finally{ duCobrosVuelve.va = false; if(duCb) duCb.modo = j ? duCbModo(j) : stCfg().datos ? 'falta' : 'pasos'; if(currentView === 'cobros') render(); duPuenteFin(); if(currentView === 'cobros') duCbCelebra(); }
+  }finally{ duCobrosVuelve.va = false; if(duCb) duCb.modo = j ? duCbModo(j) : stCfg().datos ? 'falta' : 'pasos'; if(currentView === 'cobros') render(); duCbPuenteFin(); if(currentView === 'cobros') duCbCelebra(); }
 }
-{ const mira = () => { if(!document.hidden && duPuente.t && duPuente.fue) duCobrosVuelve(); }; window.addEventListener('pageshow', e => { if(e.persisted) mira(); }); document.addEventListener('visibilitychange', () => setTimeout(mira, 400)); }
+{ const mira = () => { if(!document.hidden && duCbPuente.t && duCbPuente.fue) duCobrosVuelve(); }; window.addEventListener('pageshow', e => { if(e.persisted) mira(); }); document.addEventListener('visibilitychange', () => setTimeout(mira, 400)); }
 /* Al tocar, el botón se queda cargando (las 2 bolitas en blanco) un momento y luego sigue (lo pidió el usuario) */
 function duCbCarga(b, haz){
   if(duCbCarga.va) return; duCbCarga.va = true; const antes = b.innerHTML, calma = duCalma(), t = document.createElement('span'), o = document.createElement('i'); b.style.width = b.offsetWidth + 'px'; b.classList.add('carga'); b.setAttribute('aria-busy', 'true');
