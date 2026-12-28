@@ -137,6 +137,8 @@
          && !document.body.classList.contains('cm-solo')){
         navStack = [];
         safe(function(){ if(typeof vpPopsClose === 'function') vpPopsClose(); });
+        /* Celular: un paso atrás, como el "<" */
+        if(typeof vpCasa === 'function' && vpCasa() === 'inicio' && ['menu', 'products', 'mas'].indexOf(currentView) < 0){ vpRegresar(); tick(8); return 'handled'; }
         backNav = true;
         try{ goTo('home'); }finally{ backNav = false; }
         tick(8); return 'handled';

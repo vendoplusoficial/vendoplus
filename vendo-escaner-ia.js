@@ -678,6 +678,7 @@
   /** El texto de abajo de la pantalla: cuántos escaneos quedan. */
   function notaConsumo(){
     if(premium()) return 'Premium: escaneas todo lo que necesites, sin límite.';
+    if(movil() && !(restantes <= 0 && restantes != null)) return restantes == null ? 'Tienes ' + GRATIS_AL_MES + ' escaneos gratis' : restantes === 1 ? 'Te queda 1 escaneo gratis' : 'Te quedan ' + restantes + ' escaneos gratis';
     if(restantes == null) return 'Gratis tienes ' + GRATIS_AL_MES + ' pruebas en total. Solo cuentan las fotos que la IA alcanza a leer.';
     if(restantes <= 0) return 'Ya usaste tus ' + GRATIS_AL_MES + ' pruebas gratis. Contrata Premium para seguir escaneando.';
     return 'Te queda' + (restantes === 1 ? '' : 'n') + ' ' + restantes + ' de ' + GRATIS_AL_MES +
@@ -1397,7 +1398,7 @@
     }
     /* Dibujo de cristal, los dos botones y abajo los consejos (28 dic, lo pidió el usuario) */
     var fin = agotado(), sv = function(d){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
-    return '<i id="vpIaInicio" hidden></i><div class="du-ia-c ini"><img src="duet/comida/v_escanear.webp" alt="" width="460" height="443" decoding="sync"><h2>Pasa tu menú a la app</h2><p>Tómale una foto y la IA escribe tus platillos con sus precios</p>' +
+    return '<i id="vpIaInicio" hidden></i><div class="du-ia-c ini"><img src="duet/comida/v_escanear.webp?v=2" alt="" width="460" height="443" decoding="sync"><h2>Pasa tu menú a la app</h2><p>Tómale una foto y la IA escribe tus platillos con sus precios</p>' +
       (fin ? '<button type="button" class="du-ia-m" onclick="vpIaPremium()">Contratar Premium</button><p class="du-ia-s">Ya usaste tus ' + GRATIS_AL_MES + ' pruebas gratis. Con Premium escaneas sin límite.</p>'
            : '<button type="button" class="du-ia-m neg" data-k="camera" onclick="document.getElementById(\'vpIaCamC\').click()">' + ico('camera') + 'Tomar foto</button>' +
              '<button type="button" class="du-ia-w" data-k="image" onclick="document.getElementById(\'vpIaGalC\').click()">' + sv('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="m4 17.500 5-4.500 3 2.500 4-4 5 4.500"/>') + 'Elegir de la galería</button>' +

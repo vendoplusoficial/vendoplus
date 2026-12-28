@@ -5841,7 +5841,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=147">
+<link rel="stylesheet" href="vendo-duet.css?v=148">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -35037,7 +35037,7 @@ let mdDesignDraft = 'clasico';
 
 <script id="vp-native-loader-app">
 /* Dentro de la app de Android: Google Play, botón Atrás e impresora nativa. */
-if(window.VendoNative && window.VendoApp && !window.__vpAppLoaded){ document.write('<script src="vendo-app.js?v=20261228c"><\/script>'); }
+if(window.VendoNative && window.VendoApp && !window.__vpAppLoaded){ document.write('<script src="vendo-app.js?v=20261228d"><\/script>'); }
 </script>
 <script>
 /* =========================================================================
@@ -36155,11 +36155,14 @@ printTicket = function(venta){
     if(window.__vpPopPropio){ window.__vpPopPropio = false; return; }
     if(document.getElementById('pmFull')) return;
     var st = history.state || {};
-    if(st.vpSec || st.stf || st.stp || !puedeRegresar()) return;
+    /* Celular: Atrás regresa UN paso (vpSec = qué tan adentro iba; lo apunta duEmpuja) */
+    var paso = vpCasa() === 'inicio' && st.vpSec && !st.duFs && !st.vpHoja && typeof du !== 'undefined' && !du.abierto && !du.busca && !document.querySelector('.du-al, #stpFull') && ((du.prof || {})[currentView] || 0) > st.vpSec;
+    if((st.vpSec && !paso) || st.stf || st.stp || !puedeRegresar()) return;
     try{ if(document.querySelector('#modal-layer .modal-overlay')) closeModal(); }catch(e){}
     try{ if(typeof vzFsOn !== 'undefined' && vzFsOn) vzFsClose(); }catch(e){}
     try{ if(typeof vzDetOn !== 'undefined' && vzDetOn) closeStatsDetail(); }catch(e){}
     vpRegresar();
+    if(!st.vpSec && vpCasa() === 'inicio' && puedeRegresar()) try{ history.pushState({ vpSec:1 }, ''); }catch(e){}
   });
 
   /* iPhone (Safari, iOS 26): se desliza el body, no la página (ver vp-ios-scroll en vp-dock-css).
@@ -36803,7 +36806,7 @@ function cartSanitize(){
 </script>
 
 <!-- ===== ESCANER DE PRODUCTOS CON IA (Gemini 2.5 Flash-Lite) ===== -->
-<script src="vendo-escaner-ia.js?v=20261228c"></script>
+<script src="vendo-escaner-ia.js?v=20261228d"></script>
 
 
 
@@ -37262,7 +37265,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=167"></script>
+<script src="vendo-duet.js?v=168"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */

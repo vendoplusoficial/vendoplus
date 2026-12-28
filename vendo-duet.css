@@ -165,7 +165,7 @@
 /* Una sección a la vez, entre el encabezado y la barra; la que sigue se asoma detrás de la barra (duPaginas, duDesliza) */
 .du-lista{ position:relative; padding:0 16px; overflow-x:hidden; overflow-y:scroll; overscroll-behavior:contain; scroll-snap-type:y mandatory; scroll-padding-top:var(--du-h); scrollbar-width:none; -webkit-overflow-scrolling:touch; touch-action:pan-y; } /* Android: 2px menos que la pantalla A PROPÓSITO. Si mide justo lo mismo, Chrome la toma como la página, esconde su dirección al deslizar y todo cambia de alto (tiembla) */ html:not(.du-hondo) .du-lista{ height:calc(100% - 2px); } .du-lista::-webkit-scrollbar{ display:none; }
 .du-riel{ padding:var(--du-h) 0 calc(var(--du-b) + var(--hondo) - 16px); } html:not(.du-hondo) .du-riel{ padding-bottom:calc(var(--du-b) - 18px); } .du-pag{ height:calc(100dvh - var(--du-h) - var(--du-b)); margin-bottom:16px; scroll-snap-align:start; scroll-snap-stop:always; will-change:opacity; } .du-pag:has(> .du-libre){ height:auto; min-height:calc(100dvh - var(--du-h) - var(--du-b)); }
-html.du-quieta .du-lista{ scroll-snap-type:none; }
+html.du-ios .du-lista{ scroll-snap-type:none; }
 .du-libre{ padding-bottom:8px; } 
 html.du-lento .du-arriba::before{ -webkit-backdrop-filter:none; backdrop-filter:none; background:linear-gradient(rgba(255,255,255,.98), rgba(250,250,250,.95) 62%, rgba(255,255,255,.8)); }
 html.du-lento :is(.vp-cn-p, .vp-cn-suc){ -webkit-backdrop-filter:none !important; backdrop-filter:none !important; background:rgba(253,253,253,.96) !important; } html.du-lento .vp-cn-suc.is-on{ background:#F1F1F1 !important; }

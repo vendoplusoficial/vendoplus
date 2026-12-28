@@ -490,7 +490,7 @@ def v_escanear():
     for k, c in enumerate(('#FF6B5E', '#FFC93C', '#3DBE6C')):
         z = .72 - k * .68; placa('f', .46, .46, .10, .12, cristal(c, .78), (-.42, -.18, z), bis=.03); placa('l', .62, .11, .05, .05, solido('g2', '#B9BCC8'), (.28, -.15, z + .10), bis=.02); placa('l', .42, .10, .05, .045, gr, (.18, -.15, z - .11), bis=.02)
     placa('b', 1.20, .27, .08, .13, ne, (0, -.17, -1.18), bis=.03)
-    placa('ra', 2.16, .10, .10, .048, cristal('#21C267', .92), (0, -.34, .02), bis=.03); placa('ha', 1.54, .52, .02, .02, cristal('#4CE08A', .30), (0, -.30, .30), bis=.005)
+    placa('ra', 2.16, .10, .10, .048, cristal('#21C267', .92), (0, -.34, .02), bis=.03)
     grupo(ant, (.55, -.35, -.10), (.03, .10, .24))
     render(OUT + 'v_escanear.png', rot=(0, 0, 0), elev=7, px=PX, muestras=MU, relleno=30, expo=.22)
 
