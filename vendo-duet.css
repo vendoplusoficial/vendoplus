@@ -50,7 +50,9 @@
   /* Las de la barra de abajo son principales: sin "<" (26 dic 2026, lo pidió el usuario) */
   html.du-app body:is([data-section="menu"], [data-section="products"]) .topbar .vp-back{ display:none !important; }
   html.du-app body:is([data-section="stripefin"], [data-section="portada"], [data-section="stats"], [data-section="promos"]) .topbar .vp-back{ display:grid !important; place-items:center; border-radius:50% !important; }
-  html.du-app .app > .topbar{ isolation:isolate; overflow-x:clip; }
+  /* El encabezado es SIEMPRE el mismo: fijo en TODAS las secciones (en Inicio y en las 3 rayitas solo se esconde, nunca display:none). Si cambiaba entre sticky, fixed y nada,
+     Safari lo volvía a crear al entrar: salía detrás de la hora y luego bajaba con el "<" y el + (lo reportó el usuario). El hueco lo deja #view */
+  html.du-app .app > .topbar{ position:fixed !important; top:0; left:0; right:0; isolation:isolate; overflow-x:clip; }
   /* Fondo casi blanco (#FFFFFF, el de la app Shop): las tarjetas blancas se distinguen por un filito, no por el color de atrás */
   .du-app #view :is(.du-filas, .du-pas li > button, .du-act, .du-cta-yo, .du-cta-ped, .du-cta-lista, .mdi-card, .card, .stf-card, .vz-kpi, .vz-banner){ box-shadow:0 0 0 1px rgba(20,16,40,.06), 0 4px 20px rgba(20,16,40,.035) !important; }
   .du-app #view :is(.search-box, .filters-trigger-btn, .vz-detail-btn, .vz-origin-btn, .btn.white, .btn.ghost, .sth-connect, .sth-row, .sth-card){ box-shadow:0 0 0 1px rgba(20,16,40,.08) !important; }
@@ -78,7 +80,7 @@
   #duAcc .du-red{ width:46px; height:46px; border:0; padding:0; border-radius:50%; background:#fff; color:#0B0B0C; box-shadow:0 2px 14px rgba(20,16,40,.09); display:grid; place-items:center; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .16s; }
   #duAcc .du-red svg{ width:21px; height:21px; }
 
-  html.du-app:not(.du-ini) #view.view{ position:relative; box-sizing:border-box; min-height:calc(100dvh / var(--z, 1) - var(--topbar-h, 74px)); padding-top:8px !important; padding-bottom:calc(env(safe-area-inset-bottom) / var(--z, 1) + 112px) !important; background:transparent; }
+  html.du-app:not(.du-ini) #view.view{ position:relative; box-sizing:border-box; min-height:calc(100dvh / var(--z, 1)); padding-top:calc(var(--topbar-h, 74px) + 8px) !important; padding-bottom:calc(env(safe-area-inset-bottom) / var(--z, 1) + 112px) !important; background:transparent; }
 
   /* Lo principal de la sección: tarjeta de color como las de Inicio */
   .du-app .du-cab{ position:relative; margin:0 0 16px !important; padding:20px !important; border:0 !important; border-radius:28px !important; background:linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,0) 40px) #471F28 !important; color:#fff !important; text-align:left; box-shadow:0 8px 28px -14px rgba(0,0,0,.35) !important; }
@@ -356,27 +358,26 @@ html.du-vt.du-sale::view-transition-old(root){ z-index:1; animation-name:duVtSal
      El buscador va en un panel que empieza en 0, detrás del título; el hueco lo dejan #view y .du-prs. */
   html.du-app body[data-section="products"] .app > .topbar{ position:fixed !important; top:0; left:0; right:0; background:none !important; }
   html.du-app:not(.du-ini) body[data-section="products"] #view.view{ min-height:100dvh; padding-top:calc(var(--topbar-h, 72px) * .9) !important; }
-  .du-prs{ padding-top:118px; }
+  .du-prs{ padding-top:76px; }
   .du-pr-fijo{ position:fixed; top:0; left:0; right:0; z-index:3; padding:calc(var(--topbar-h, 72px) * .9 + 4px) 18px 0; }
   /* Lo que sube se va aclarando PAREJO bajo las categorías (captura de Shop): solo degradado blanco, SIN backdrop-filter ni mask, que en iPhone embarraba las letras y las cortaba de golpe */
   .du-pr-fijo::before{ content:''; position:absolute; z-index:-1; inset:0 0 -16px; background:linear-gradient(rgba(255,255,255,.985), rgba(255,255,255,.985) calc(100% - 58px), rgba(255,255,255,.93) calc(100% - 47px), rgba(255,255,255,.76) calc(100% - 36px), rgba(255,255,255,.48) calc(100% - 24px), rgba(255,255,255,.18) calc(100% - 11px), rgba(255,255,255,0)); pointer-events:none; }
   .du-avs{ zoom:calc(1 / var(--z, 1)); padding-top:10px; font-family:Instrument, system-ui, sans-serif; color:#0B0B0C; }
   .du-avs-cero{ padding:62px 6px 0; text-align:center; } .du-avs-cero h2{ margin:0; font-size:21px; font-weight:600; letter-spacing:0; } .du-avs-cero p{ margin:8px auto 0; max-width:340px; font-size:15.6px; line-height:1.36; color:var(--du-g); text-wrap:balance; }
-  :is(.du-pr, .du-pr-pest button, .du-prs h3, .du-hj-o){ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; } .du-pr img{ -webkit-user-drag:none; pointer-events:none; }
-  .du-prs h3{ margin:10px 0 4px; font-size:19px; font-weight:700; letter-spacing:-.02em; overflow-wrap:anywhere; }
+  :is(.du-pr, .du-pr-pest button, .du-hj-o){ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; } .du-pr img{ -webkit-user-drag:none; pointer-events:none; }
   .du-pr-pest{ display:flex; gap:2px; margin:0 -18px; padding:14px 16px 14px; overflow-x:auto; scrollbar-width:none; } .du-pr-pest::-webkit-scrollbar{ display:none; }
   .du-prs .du-pr-pest button{ position:relative; flex:none; height:36px; padding:0 13px; border-radius:999px; font-size:16.5px; color:var(--du-g); } .du-pr-pest button::after{ content:''; position:absolute; inset:-5px 0; } .du-prs .du-pr-pest button[aria-pressed="true"]{ background:#fff; box-shadow:0 0 0 1px rgba(20,16,40,.05), 0 2px 12px rgba(20,16,40,.09); color:#0B0B0C; font-weight:600; }
   .du-app #view .prod-row.du-pr{ display:flex; align-items:center; gap:0; margin:0; padding:0; border:0; border-radius:0 !important; background:none; box-shadow:none; content-visibility:visible; }
   .du-pr-ir{ flex:1; min-width:0; display:flex; align-items:center; gap:14px; min-height:74px; text-align:left; transition:transform .14s; }
   .du-pr-foto{ flex:none; display:grid; place-items:center; width:50px; height:50px; margin-left:4px; border-radius:15px; overflow:hidden; background:#F1F1F4; border:2px solid #fff; box-shadow:0 0 0 1px rgba(20,16,40,.13); color:#A3A2AC; } .du-pr-foto img{ width:100%; height:100%; object-fit:cover; } .du-pr-foto svg{ width:24px; height:24px; }
-  .du-pr-txt{ flex:1; min-width:0; } .du-pr-txt > b{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:16.5px; font-weight:600; letter-spacing:-.01em; } .du-pr-txt small{ display:block; margin-top:2px; font-size:15px; color:var(--du-g); font-variant-numeric:tabular-nums; } .du-pr-txt i{ font-style:normal; } .du-pr-txt i b{ font-weight:600; } .du-pr-txt i.out{ color:#C70A34; } .du-pr-txt i.low{ color:#9A5B00; }
+  .du-pr-txt{ flex:1; min-width:0; } .du-pr-txt > b{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:17px; font-weight:500; letter-spacing:0; line-height:1.3; } .du-pr-txt small{ display:block; margin-top:1px; font-size:15.5px; color:var(--du-g); font-variant-numeric:tabular-nums; } .du-pr-txt i{ font-style:normal; } .du-pr-txt i b{ font-weight:600; } .du-pr-txt i.out{ color:#C70A34; } .du-pr-txt i.low{ color:#9A5B00; }
   .du-prs button.du-pr-pt, .du-prs span.du-pr-pt{ flex:none; display:grid; place-items:center; width:44px; height:56px; margin-right:-14px; }
   .du-pr-pt::before{ content:''; display:block; box-sizing:border-box; width:9px; height:9px; border-radius:3px; background:#45C70A; } .du-pr-pt.borrador::before{ background:#A6A6AD; } .du-pr-pt.archivado::before{ background:none; border:2px solid #A6A6AD; }
   .du-menu i.du-pr-pt{ display:grid; place-items:center; width:20px; } .du-menu button > span{ flex:1; } .du-menu button.rojo{ color:#C70A34; }
 }
 
 /* ---------- Las 3 rayitas, como el menú de Shopify pero en blanco (26 dic 2026) ---------- */
-html.du-app body[data-section="mas"] .topbar{ display:none !important; }
+html.du-app body[data-section="mas"] .app > .topbar{ visibility:hidden !important; pointer-events:none; } html.du-app:not(.du-ini) body[data-section="mas"] #view.view{ padding-top:8px !important; }
 .du-mz{ --du-ic:#85858A; zoom:calc(1 / var(--z, 1)); padding:calc(env(safe-area-inset-top) + 18px) 6px calc(env(safe-area-inset-bottom) + 112px); font-family:Instrument, system-ui, sans-serif; color:#0B0B0C; -webkit-user-select:none; user-select:none; }
 .du-mz ul{ list-style:none; margin:0; padding:0; } .du-mz button{ font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; text-align:left; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
 .du-mz li{ position:relative; background:#fff; } .du-mz .du-mz-ir{ width:100%; display:flex; align-items:center; gap:14px; min-height:48px; } .du-mz-ir svg{ flex:none; width:22px; height:22px; color:var(--du-ic); } .du-mz-ir b{ font-size:19.4px; font-weight:600; letter-spacing:0; }
@@ -513,7 +514,7 @@ html.duet-cel .auth-screen[key="userpin"] .field{ position:relative; margin-top:
 .du-hj .du-mp-h{ min-height:44px; padding:0 18px; margin:6px 0 4px; border-radius:999px; background:#fff; box-shadow:inset 0 0 0 1px rgba(20,16,40,.14); font-size:15.6px; font-weight:560; }
 /* Seleccionar (captura de Shopify, medida = captura / 1.878): palomita azul y barra BLANCA arriba de la de secciones */
 .du-sl{ flex:none; display:grid; place-items:center; box-sizing:border-box; width:20px; height:20px; margin:0 8px 0 3px; border-radius:50%; background:#fff; box-shadow:inset 0 0 0 1.5px rgba(20,16,40,.22); color:#fff; } .du-sl svg{ width:15px !important; height:15px !important; stroke-width:3; opacity:0; } .du-sl.si{ background:#007BFF; box-shadow:none; } .du-sl.si svg{ opacity:1; }
-.du-prs h3 .du-sl{ display:inline-grid; vertical-align:-2px; } .du-prs .du-pr-pest button:has(.du-sl){ display:flex; align-items:center; padding-left:8px; } .du-pr-pest .du-sl{ width:18px; height:18px; margin:0 6px 0 0; } .du-pr-pest .du-sl svg{ width:13px !important; height:13px !important; }
+.du-prs .du-pr-pest button:has(.du-sl){ display:flex; align-items:center; padding-left:8px; } .du-pr-pest .du-sl{ width:18px; height:18px; margin:0 6px 0 0; } .du-pr-pest .du-sl svg{ width:13px !important; height:13px !important; }
 .du-hj .du-hj-o > .du-sl{ margin:0 -4px 0 0; } .du-elige .du-ct-g{ visibility:hidden; } .du-elige .du-hj-o[data-cat] > svg{ visibility:hidden; } .du-hj.du-elige .du-hj-m{ padding-bottom:180px; } html.du-elige .du-prs{ padding-bottom:70px; }
 .du-slb{ position:fixed; z-index:45; left:16px; right:16px; bottom:calc(env(safe-area-inset-bottom) + 86px); max-width:480px; margin:0 auto; display:flex; align-items:center; gap:8px; box-sizing:border-box; height:52px; padding:0 8px; border-radius:999px; background:#FFFFFF; box-shadow:0 0 0 1px rgba(20,16,40,.08), 0 6px 26px rgba(20,16,40,.14); font-family:Schibsted, system-ui, sans-serif; color:#0B0B0C; }
 .du-slb button{ display:flex; align-items:center; justify-content:center; gap:9px; min-width:36px; height:36px; padding:0; border:0; border-radius:999px; background:#fff; color:#0B0B0C; box-shadow:inset 0 0 0 1px rgba(20,16,40,.12); font:600 16.2px/1 Schibsted, system-ui, sans-serif; cursor:pointer; position:relative; -webkit-tap-highlight-color:transparent; touch-action:manipulation; transition:transform .14s ease-out; } .du-slb button::after{ content:''; position:absolute; inset:-6px -4px; }
