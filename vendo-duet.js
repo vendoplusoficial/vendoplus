@@ -1348,7 +1348,6 @@ function duBarra(){
     : currentView === 'pedido' ? `<div class="du-pr-ac"><button type="button" onclick="duImprimir(du.venta)" aria-label="Imprimir ticket">${DU_IMP}</button><button type="button" onclick="sendTicketWhatsApp(du.venta)" aria-label="Compartir ticket">${icon('share')}</button></div>`
     : currentView === 'customers' && DB.getCustomers().length ? `<button type="button" class="du-red" onclick="openCustomerForm()" aria-label="Agregar cliente">${DU_PIC.mas}</button>`
     : currentView === 'usuarios' && isOwner() && (ownerUser() || {}).pin ? `<button type="button" class="du-red" onclick="duUsNuevo()" aria-label="Agregar usuario">${DU_PIC.mas}</button>`
-    : currentView === 'cobros' && duCb && duCb.modo === 'listo' ? '<button type="button" class="du-cbr-l" onclick="duCbFin()">Listo</button>'
     : currentView === 'cliente' ? `<button type="button" class="du-red" onclick="duCliMas(event)" aria-label="Opciones del cliente">${DU_IC.puntos}</button>`
     : currentView === 'seccion' ? `<button type="button" class="du-red" onclick="duPuntos(event, du.sec)" aria-label="Opciones de la sección">${DU_IC.puntos}</button>`
     : currentView === 'account' ? `<button type="button" class="du-red du-campana" id="duCamp" onclick="duCampana(event)" aria-label="Notificaciones">${DU_IC.campana}${window.vpNotifHay && vpNotifHay() ? '<i></i>' : ''}</button>` : '';
@@ -2589,7 +2588,7 @@ function duCobros(otra){
 }
 /* Según cómo va la cuenta: ya cobra → "Ya puedes cobrar con tarjeta"; le falta confirmar o la están revisando → Finanzas lo dice (ya no hay pantallas aparte: las quitó el usuario) */
 function duCbLlega(j){
-  const m = duCbModo(j); if(m === 'listo' || m === 'revision') duCbOlvida(); if(m === 'listo'){ if(!duCb) duCb = duCbNuevo(); duCb.modo = 'listo'; const c = mdCfg(); if(c.payments.card !== true){ c.payments.card = true; mdSaveCfg(c); } if(currentView === 'cobros') render(); else goTo('cobros'); return true; }
+  const m = duCbModo(j); if(m === 'listo' || m === 'revision') duCbOlvida(); if(m === 'listo'){ if(!duCb) duCb = duCbNuevo(); duCb.modo = 'listo'; const c = mdCfg(); if(c.payments.card !== true){ c.payments.card = true; mdSaveCfg(c); } if(currentView === 'cobros') render(); else goTo('cobros'); duCbListoVa(); return true; }
   if(m === 'pasos'){ if(!duCb) duCb = duCbNuevo(); if(currentView !== 'cobros') goTo('cobros'); else render(); } else{ duCb = null; if(currentView !== 'stripefin') goTo('stripefin'); else render(); } window.scrollTo(0, 0); return false;
 }
 function duCbModo(j){ return !j ? 'falta' : j.ready ? 'listo' : j.details_submitted ? j.falta ? 'falta' : 'revision' : j.connected && (j.datos || j.unavailable && stCfg().datos) ? 'falta' : 'pasos'; }
@@ -2651,7 +2650,10 @@ function duCbEnsena(){
   e.animate([{ opacity:0, transform:'translateY(-6px)' }, { opacity:1, transform:'none' }], { duration:240, easing:DU_SUA }); x.animate([0, -5, 4, -2, 0].map(v => ({ transform:`translateX(${v}px)` })), { duration:300, easing:'ease-out' });
 }
 /* Ya puedes cobrar / Te falta confirmar: el círculo crece, se dibuja lo de adentro y lo demás sube */
+/* "Ya puedes cobrar con tarjeta" se quita sola y sigue a Finanzas (lo pidió el usuario: sin botón Listo). Cuenta desde que se ve: ni tapada por la transición ni con la app escondida */
+function duCbListoVa(ms){ clearTimeout(duCbListoVa.t); duCbListoVa.t = setTimeout(() => { if(currentView !== 'cobros' || !duCb || duCb.modo !== 'listo') return; if(duCbPuente.t || document.hidden) return duCbListoVa(1600); duCbFin(); }, ms || 2800); }
 function duCbCelebra(){
+  if(duCb && duCb.modo === 'listo') duCbListoVa();
   const f = document.querySelector('.du-cbr-f'); if(!f || duCalma()) return; const i = f.querySelector('.du-cbr-i'), t = f.querySelector('path');
   i.animate([{ opacity:0, transform:'scale(.7)' }, { opacity:1, transform:'none' }], { duration:480, easing:'cubic-bezier(.34,1.3,.64,1)' }); const l = t.getTotalLength(); t.animate([{ strokeDasharray:l + ' ' + l, strokeDashoffset:l }, { strokeDasharray:l + ' ' + l, strokeDashoffset:0 }], { duration:380, delay:200, easing:'cubic-bezier(.65,0,.35,1)', fill:'backwards' });
   [...f.children].slice(1).forEach((x, n) => x.animate([{ opacity:0, transform:'translateY(14px)' }, { opacity:1, transform:'none' }], { duration:420, delay:130 + n * 55, easing:DU_SUA, fill:'backwards' }));
@@ -2762,7 +2764,7 @@ EXTRA_VIEWS.cobros = () => {
     <div class="du-cbr-p"><h2>${pasos[0]}</h2><p>${pasos[1]}</p><div oninput="duCbPon(event)">${pasos[2]}</div></div>
     <div class="du-cbr-z">${c.paso > 1 ? `<button type="button" class="at" onclick="duCbAtras()">${DU_IC.atras}Atrás</button>` : `<button type="button" class="at" onclick="duCbVa({ action:'start' })">Ya tengo Stripe</button>`}<button type="button" class="du-cbr-b${duCbRevisa(c.paso) ? ' gris' : ''}" onclick="duCbToca(this)">${c.ed ? 'Guardar' : c.paso < N ? 'Siguiente' : 'Ir a Stripe'}</button></div><div class="du-cbr-w" aria-hidden="true"></div>`);
 };
-function duCbFin(){ duCb = null; duEmpuja('du-sale', () => stAbrir()); }
+function duCbFin(){ clearTimeout(duCbListoVa.t); duCb = null; duEmpuja('du-sale', () => stAbrir()); }
 
 /* ---------- FINANZAS en celular (28 dic, capturas de Shopify): saldo, lo que viene en espera y "Ver pagos"; sin activar, un cuadro con su dibujo de cristal. Sin 3 puntitos, impuestos ni actualizar ---------- */
 const DU_FIN_R = duL('<circle cx="12" cy="12" r="8.700"/><path d="M12 7.300V12l3.100 2"/>');
@@ -2777,9 +2779,24 @@ window.duFinHTML = function(){
   }
   const on = stMenuOn(), man = d && d.schedule && d.schedule.interval === 'manual' && d.available >= 1;
   return sec(`<h3>Saldo de pagos</h3><div class="du-ng-c du-fin-s">${d ? `<b>${formatMoney(d.available)}</b><div><i>${DU_FIN_R}</i><span>${formatMoney(d.pending)} <em>en espera</em></span></div>${d.payouts_enabled === false ? '<p>Stripe todavía no puede depositarte: revisa si te pide algún dato.</p>' : ''}` : stFin.err ? `<p>${escapeHtml(stFin.err)}</p><button type="button" class="du-fin-l" onclick="stFinCargar()">Intentar otra vez</button>` : '<div class="du-bolas" role="status" aria-label="Cargando"></div>'}</div>
-    ${d ? `<button type="button" class="du-fin-l" onclick="duPagos()">Ver pagos</button>` : ''}${man ? '<button type="button" class="du-cbr-b du-fin-r" onclick="stFinRetirar()">Retirar a mi banco</button>' : ''}
+    ${d ? `<button type="button" class="du-fin-l" onclick="duPagos()">Ver pagos</button>` : ''}${man ? '<button type="button" class="du-cbr-b du-fin-r" onclick="duRetira()">Retirar a mi banco</button>' : ''}
     <button type="button" class="du-ng-c du-fin-a${on ? '' : ' no'}" onclick="duFinMas(event)"><img src="duet/comida/cobros_ok.webp?v=2" alt="" width="420" height="336" decoding="sync"><span><b>Pagos con tarjeta ${on ? 'activados' : 'apagados'}</b><small>${on ? 'Tus clientes ya pueden pagar con tarjeta en tu menú.' : 'Tócalo para que tus clientes puedan pagar con tarjeta.'}</small></span></button>`);
 };
+/* Retirar a mi banco (celular): hoja con cuánto, a qué banco y cuándo llega; al terminar, la palomita y se cierra sola. PC sigue con stFinRetirar */
+function duRetira(){
+  const d = stFin.data; if(!d || !(d.available >= 1)) return; const b = d.bank && d.bank.last4 ? `${d.bank.name || 'Tu banco'} ····${d.bank.last4}` : 'Tu cuenta de banco';
+  const m = duHoja('Retirar a mi banco', `<div class="du-hj-l du-co-c du-rt"><div class="du-co-t"><span>Vas a retirar</span><b>${formatMoney(d.available)}</b></div><dl><div><dt>A tu cuenta</dt><dd>${escapeHtml(b)}</dd></div><div><dt>Llega en</dt><dd>1 a 3 días hábiles</dd></div></dl><button type="button" class="du-rt-b">Retirar</button></div>`, () => {}, true); if(!m) return; m.classList.add('du-rtj');
+  const k = m.querySelector('.du-rt-b'); k.onclick = async () => {
+    if(k.disabled) return; k.disabled = true; k.setAttribute('aria-label', 'Retirando'); k.innerHTML = '<i class="du-cbr-o"></i>'; duBolas(k.firstChild); const rato = new Promise(ok => setTimeout(ok, 1000));
+    try{
+      const j = await stCall(ST_FN.negocio, { action:'retirar' }, true); await rato; const q = formatMoney(j.amount || d.available), cu = j.arrival_date ? 'Llega el ' + new Date(j.arrival_date * 1000).toLocaleDateString('es-MX', { day:'numeric', month:'long', timeZone:'UTC' }) : 'Va en camino a tu banco'; duStripe.t = 0; stFinCargar();
+      if(!m.isConnected) return toast('Retiro en camino', { subtitle:q + ' · ' + cu });
+      const l = m.querySelector('.du-rt'), sua = 'cubic-bezier(.23,1,.32,1)'; l.innerHTML = `<div class="du-ok" role="status"><div class="du-ok-c"><b><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="4.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="m14.500 25 6.700 6.700L34 18.500"/></svg></b></div><span>Retiro en camino</span><strong>${q}</strong><small>${escapeHtml(cu)}</small></div>`;
+      if(!duCalma()){ l.querySelector('.du-ok-c').animate([{ opacity:0, transform:'scale(.7)' }, { opacity:1, transform:'none' }], { duration:480, easing:'cubic-bezier(.34,1.3,.64,1)' }); l.querySelector('path').animate([{ strokeDashoffset:1 }, { strokeDashoffset:0 }], { duration:380, delay:200, easing:'cubic-bezier(.65,0,.35,1)', fill:'backwards' }); l.querySelectorAll('.du-ok > :not(.du-ok-c)').forEach((x, n) => x.animate([{ opacity:0, transform:'translateY(12px)' }, { opacity:1, transform:'none' }], { duration:420, delay:160 + n * 55, easing:sua, fill:'backwards' })); }
+      setTimeout(() => { if(m.isConnected) m.cierra(); }, 3200);
+    }catch(e){ await rato; k.disabled = false; k.removeAttribute('aria-label'); k.textContent = 'Retirar'; toast('No se pudo retirar', { subtitle:String(e.message || e).slice(0, 200), duration:6000 }); }
+  };
+}
 function duFinMas(e){
   const on = stMenuOn(); duMenu(e, [{ n:on ? 'Apagar pagos con tarjeta' : 'Activar pagos con tarjeta', ir:() => stMenuSet(!on) }, { n:'Desconectar Stripe', rojo:true, ir:() => duAlerta('¿Desconectar Stripe?', 'Tus clientes ya no podrán pagar con tarjeta. Lo que ya cobraste no se toca y puedes volver a conectarlo cuando quieras.', 'Desconectar', async () => {
     try{ await stCall(ST_FN.negocio, { action:'unlink' }, true); stSaveCfg({ connected:false }); stFin.data = null; duPg = null; toast('Stripe desconectado'); render(); }catch(x){ toast('No se pudo desconectar', { subtitle:String(x.message || x).slice(0, 120) }); }
