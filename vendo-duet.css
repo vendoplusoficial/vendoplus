@@ -627,4 +627,5 @@ html.duet-cel #modal-layer .modal-sheet:has(#nrPin1, #nrCode, #nrSendBtn) .field
 .du-menu.du-cgm{ z-index:535; } .du-cgm button > span{ flex:1; } .du-cgm button > svg{ color:#5433EB; }
 /* Productos: con uno elegido, el puntito de estado deja su lugar a las 2 rayitas. Al mover, lo que no es de su categoría se aclara */
 .du-pr .du-ct-g{ display:none; width:48px; height:60px; margin-right:-12px; border:0; } html.du-elige .du-pr .du-ct-g{ display:grid; } html.du-elige .du-pr:has(.du-ct-g) .du-pr-pt{ display:none; }
-.du-app #view .prod-row.du-pr.va{ position:relative; z-index:2; border-radius:20px !important; background:#fff; box-shadow:0 0 0 1px rgba(20,16,40,.07), 0 8px 26px rgba(20,16,40,.13) !important; } .du-prs.du-mu .du-pr:not(.du-gr){ opacity:.3; }
+.du-app #view .prod-row.du-pr.va{ position:relative; z-index:2; border-radius:20px !important; background:#fff; box-shadow:0 0 0 1px rgba(20,16,40,.07), 0 8px 26px rgba(20,16,40,.13) !important; } .du-prs.du-mu :is(.du-pr, h3):not(.du-gr){ opacity:.3; }
+.du-prs h3{ margin:22px 4px 4px; font:500 19.6px/1.25 Instrument, system-ui, sans-serif; letter-spacing:0; overflow-wrap:anywhere; -webkit-user-select:none; user-select:none; } .du-prs .du-pr-fijo + h3{ margin-top:6px; }

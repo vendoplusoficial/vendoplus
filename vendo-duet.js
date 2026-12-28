@@ -1158,23 +1158,23 @@ const DU_EST = { activo:'Activo', borrador:'Desactivado', archivado:'Archivado' 
 const duPr = {};
 const duEstado = p => p.active ? 'activo' : p.archived ? 'archivado' : 'borrador';
 const duPrecio = p => hasSizes(p) ? Math.min.apply(null, p.sizes.map(s => s.price)) : Number(p.price) || 0;
-/* Las 2 flechitas del buscador, como en Historial y Clientes: ordena toda la lista */
+/* Las 2 flechitas del buscador, como en Historial y Clientes: ordena dentro de cada categoría */
 const DU_PORD = { menu:'Orden del menú', nuevo:'Más recientes', nombre:'Nombre (A a Z)', menor:'Menor precio', mayor:'Mayor precio' };
 const DU_PORDF = { nuevo:(a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')), nombre:(a, b) => String(a.name).localeCompare(String(b.name), 'es', { numeric:true, sensitivity:'base' }), menor:(a, b) => duPrecio(a) - duPrecio(b), mayor:(a, b) => duPrecio(b) - duPrecio(a) };
 function duProdOrden(e){ duMenu(e, Object.keys(DU_PORD).map(k => ({ n:DU_PORD[k], si:(duPr.ord || 'menu') === k, ir:() => { duPr.ord = k; render(); duProdSube(); } }))); }
 function duProductosHTML(){
   vpQuitarEjemplos();
   const todos = DB.getProducts(), cats = DB.getCategories(), edita = can('gestionarProductos'), q = productsSearch.trim();
-  /* UNA sola lista, sin pastillas de categorías ni títulos (los quitó el 27 dic: "se ven muy IA"). El orden sigue siendo el del menú: categoría por categoría y al final los archivados. Las categorías se manejan en los 3 puntitos */
-  const lugar = p => { const i = cats.findIndex(c => c.id === p.category); return i < 0 ? cats.length : i; };
-  const l = todos.filter(p => !q || saleMatches(p, q)).sort((a, b) => (duEstado(a) === 'archivado') - (duEstado(b) === 'archivado') || (DU_PORDF[duPr.ord] ? DU_PORDF[duPr.ord](a, b) : lugar(a) - lugar(b)));
+  /* Lista dividida por categoría con su título (regresó el 28 dic, para saber hasta dónde se mueve cada uno); SIN pastillas arriba. Dentro de cada una: el orden del menú o el de las flechitas, y al final los archivados */
+  const suya = p => cats.some(c => c.id === p.category) ? p.category : '-', l = todos.filter(p => !q || saleMatches(p, q)), partes = cats.map(c => [c.id, c.name]).concat([['-', 'Sin categoría']])
+    .map(([id, n]) => ({ id, n, l:l.filter(p => suya(p) === id).sort((a, b) => (duEstado(a) === 'archivado') - (duEstado(b) === 'archivado') || (DU_PORDF[duPr.ord] ? DU_PORDF[duPr.ord](a, b) : 0)) })).filter(x => x.l.length);
   /* grupo = categoría + si está archivado; con otro orden, buscando o si va solo en su categoría no hay a dónde moverlo */
-  const grupo = p => (cats.some(c => c.id === p.category) ? p.category : '-') + (duEstado(p) === 'archivado' ? '|a' : ''), van = {}; l.forEach(p => { van[grupo(p)] = (van[grupo(p)] || 0) + 1; }); const mueve = edita && !q && !DU_PORDF[duPr.ord];
+  const grupo = p => suya(p) + (duEstado(p) === 'archivado' ? '|a' : ''), van = {}; l.forEach(p => { van[grupo(p)] = (van[grupo(p)] || 0) + 1; }); const mueve = edita && !q && !DU_PORDF[duPr.ord];
   const fila = p => {
     const s = stockInfo(p), e = duEstado(p);
     const dentro = `<span class="du-pr-foto">${p.image ? `<img src="${vpThumb(p.image)}" alt="" ${vpImgA(vpThumb(p.image))}>` : icon('plate')}</span>
       <span class="du-pr-txt"><b>${vpNom(p.name)}</b><small>${hasSizes(p) ? 'Desde ' : ''}${formatMoney(duPrecio(p))}${s.control ? ` · <i class="${s.level}"><b>${fmtStock(p, s.stock)}</b> disponibles</i>` : ''}</small></span>`;
-    return `<div class="prod-row du-pr" data-pid="${p.id}" data-g="${escapeHtml(grupo(p))}">${edita ? `<button type="button" class="du-pr-ir" onclick="openProductForm('${p.id}')">${dentro}</button><button type="button" class="du-pr-pt ${e}" onclick="duProdEstado(event, '${p.id}')" aria-label="${DU_EST[e]}. Cambiar estado de ${escapeHtml(p.name)}"></button>${mueve && van[grupo(p)] > 1 ? `<button type="button" class="du-ct-g" ontouchstart="event.preventDefault()" onpointerdown="duProdMueve(event)" aria-label="Arrastrar ${escapeHtml(p.name)} para cambiar el orden">${duTr('<path d="M5 9h14M5 15h14"/>')}</button>` : ''}`
+    return `<div class="prod-row du-pr" data-pid="${p.id}" data-g="${escapeHtml(grupo(p))}">${edita ? `<button type="button" class="du-pr-ir" ontouchmove="duLevaSigue(event)" onclick="openProductForm('${p.id}')">${dentro}</button><button type="button" class="du-pr-pt ${e}" onclick="duProdEstado(event, '${p.id}')" aria-label="${DU_EST[e]}. Cambiar estado de ${escapeHtml(p.name)}"></button>${mueve && van[grupo(p)] > 1 ? `<button type="button" class="du-ct-g" ontouchstart="event.preventDefault()" onpointerdown="duProdMueve(event)" aria-label="Arrastrar ${escapeHtml(p.name)} para cambiar el orden">${duTr('<path d="M5 9h14M5 15h14"/>')}</button>` : ''}`
       : `<div class="du-pr-ir">${dentro}</div><span class="du-pr-pt ${e}" role="img" aria-label="${DU_EST[e]}"></span>`}</div>`;
   };
   /* Todavía sin productos: como la de Shopify (captura del usuario), sin buscador ni categorías */
@@ -1183,7 +1183,7 @@ function duProductosHTML(){
   const nada = `<div class="empty-state"><div class="empty-title">Sin resultados</div><div class="empty-text">No hay productos que coincidan con “${escapeHtml(q)}”.</div></div>`;
   return `<section class="du-prs"><div class="du-pr-fijo">
     <div class="du-pr-busca"><span>${DU_IC.lupa}</span><input type="search" id="productsSearch" placeholder="${escapeHtml(suc)}" aria-label="Buscar productos" autocomplete="off" enterkeyhint="search" value="${escapeHtml(productsSearch)}" oninput="onProductsSearch(this.value); duProdSube()"><button type="button" class="du-hi-o" onclick="duProdOrden(event)" aria-label="Ordenar">${DU_FLE}</button></div></div>
-    ${l.length ? l.map(fila).join('') : nada}</section>`;
+    ${l.length ? partes.map(x => (cats.length ? `<h3 data-g="${escapeHtml(x.id)}">${escapeHtml(x.n)}</h3>` : '') + x.l.map(fila).join('')).join('') : nada}</section>`;
 }
 function duProdSube(){ if(window.pageYOffset > 0){ window.scrollTo(0, 0); duFrena(); } }
 /* Menú chico que sale junto a lo que se tocó: filas = [{ n, ic, si, rojo, ir }] */
@@ -1324,14 +1324,14 @@ document.addEventListener('click', e => {
 {
   const CUAL = '.du-pr[data-pid], .du-hj-o[data-cat]'; let t = 0, x0 = 0, y0 = 0, hecho = false;
   /* Aquí NO va ninguna animación: el iPhone movía una copia del renglón y dejaba las letras DOBLES (dos veces lo reportó el usuario). Lo que se siente al presionar lo hace PRESIONAR, sin mover letras */
-  const suelta = () => { clearTimeout(t); t = 0; };
+  const suelta = () => { clearTimeout(t); t = 0; duLeva = null; };
   document.addEventListener('touchstart', e => {
     suelta(); hecho = false; const el = e.touches.length === 1 && e.target.closest && e.target.closest(CUAL); if(!el || e.target.closest('button.du-pr-pt, .du-ct-g') || !can('gestionarProductos')) return;
     const cat = el.dataset.cat || el.dataset.c; if(!el.dataset.pid && (!cat || cat === '-')) return;
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
     t = setTimeout(() => {
       suelta(); if(!el.isConnected || document.querySelector('.du-al')) return; hecho = true; document.dispatchEvent(new Event('du-suelta')); try{ navigator.vibrate && navigator.vibrate(12); }catch(_){}
-      duSelInicia(el);
+      duSelInicia(el); const asa = duSel && (el.closest('.du-cv .du-ct') || el.closest('.du-pr') || el).querySelector('.du-ct-g'); duLeva = asa && !asa.closest('.du-suc') ? { asa, y:y0 } : null;
     }, 430);
   }, { passive:true });
   document.addEventListener('touchmove', e => { if(t && (Math.abs(e.touches[0].clientX - x0) > 8 || Math.abs(e.touches[0].clientY - y0) > 8)) suelta(); }, { passive:true });
@@ -1778,7 +1778,7 @@ function duCats(){
 }
 function duCatsHTML(){
   const l = DB.getCategories(), ps = DB.getProducts(), n = id => ps.filter(p => p.category === id).length, cuantos = x => x ? `${x} producto${x === 1 ? '' : 's'}` : 'Sin productos';
-  return `<section class="du-cv"><button type="button" class="du-hj-o mas" onclick="duCatForm(null, () => render())">${DU_PF_IC.mas}<span><b>Agregar categoría</b></span>${DU_PF_IC.fl}</button>${l.map(c => `<div class="du-ct" data-id="${escapeHtml(c.id)}"><button type="button" class="du-hj-o" data-cat="${escapeHtml(c.id)}" onclick="duCatEdita(this.dataset.cat)"><span><b>${escapeHtml(c.name)}</b><small>${cuantos(n(c.id))}</small></span></button>${l.length > 1 ? `<button type="button" class="du-ct-g" ontouchstart="event.preventDefault()" onpointerdown="duCtArrastra(event, this.parentNode)" aria-label="Arrastrar ${escapeHtml(c.name)} para cambiar el orden">${duTr('<path d="M5 9h14M5 15h14"/>')}</button>` : ''}</div>`).join('')}</section>`;
+  return `<section class="du-cv"><button type="button" class="du-hj-o mas" onclick="duCatForm(null, () => render())">${DU_PF_IC.mas}<span><b>Agregar categoría</b></span>${DU_PF_IC.fl}</button>${l.map(c => `<div class="du-ct" data-id="${escapeHtml(c.id)}"><button type="button" class="du-hj-o" data-cat="${escapeHtml(c.id)}" ontouchmove="duLevaSigue(event)" onclick="duCatEdita(this.dataset.cat)"><span><b>${escapeHtml(c.name)}</b><small>${cuantos(n(c.id))}</small></span></button>${l.length > 1 ? `<button type="button" class="du-ct-g" ontouchstart="event.preventDefault()" onpointerdown="duCtArrastra(event, this.parentNode)" aria-label="Arrastrar ${escapeHtml(c.name)} para cambiar el orden">${duTr('<path d="M5 9h14M5 15h14"/>')}</button>` : ''}</div>`).join('')}</section>`;
 }
 EXTRA_VIEWS.categorias = duCatsHTML;
 function duCatEdita(id){ const c = DB.getCategories().find(x => x.id === id); if(c) duCatForm(c, () => render()); }
@@ -1800,22 +1800,30 @@ function duCtArrastra(e, f, guarda, asa, caja, solo){
     filas.forEach((x, i) => { if(x === f) return; const k = i > de && i <= a ? -alto : i < de && i >= a ? alto : 0; if((x._k || 0) !== k){ x._k = k; va(x, k); } });
   };
   /* En las orillas la lista se desliza sola */
-  const orilla = () => { if(ya) return; const r = lista.getBoundingClientRect(), fin = Math.min(r.bottom, innerHeight) - 90, v = caja ? (y < r.top + 34 ? -5 : y > r.bottom - 34 ? 5 : 0) : y < r.top + tope ? -7 : y > fin ? 7 : 0; if(v && (v < 0 ? a > 0 : a < filas.length - 1)){ const s = lista.scrollTop; lista.scrollTop += v; if(lista.scrollTop !== s) mueve(); } raf = requestAnimationFrame(orilla); };
+  const orilla = () => { if(ya) return; const r = lista.getBoundingClientRect(), fin = Math.min(r.bottom, innerHeight) - (duSel ? 160 : 90),      /* con la barra de elegidos empieza antes: si no, el renglón quedaba tapado */
+    v = caja ? (y < r.top + 34 ? -5 : y > r.bottom - 34 ? 5 : 0) : y < r.top + tope ? -7 : y > fin ? 7 : 0; if(v && (v < 0 ? a > 0 : a < filas.length - 1)){ const s = lista.scrollTop; lista.scrollTop += v; if(lista.scrollTop !== s) mueve(); } raf = requestAnimationFrame(orilla); };
   const pm = x => { if(x.pointerId !== e.pointerId) return; y = x.clientY; mueve(); };
   const fin = x => {
     if(ya || x && x.pointerId !== e.pointerId) return; ya = true; cancelAnimationFrame(raf); ['pointermove', 'pointerup', 'pointercancel'].forEach(k => g.removeEventListener(k, k === 'pointermove' ? pm : fin));
     va(f, (a - de) * alto);
     setTimeout(() => {
-      filas.forEach(q => { cancelAnimationFrame(q._r); q.style.transform = ''; q._k = q._y = 0; if(solo) q.classList.remove('du-gr'); }); f.classList.remove('va'); if(solo) f.parentNode.classList.remove('du-mu'); du.lleva = false; if(a === de){ if(du.debeL){ du.debeL = false; render(); } return; } du.debeL = false;
+      filas.forEach(q => { cancelAnimationFrame(q._r); q.style.transform = ''; q._k = q._y = 0; }); f.classList.remove('va'); if(solo){ f.parentNode.classList.remove('du-mu'); f.parentNode.querySelectorAll('.du-gr').forEach(q => q.classList.remove('du-gr')); } du.lleva = false; if(a === de){ if(du.debeL){ du.debeL = false; render(); } return; } du.debeL = false;
       const o = filas.filter(q => q !== f); o.splice(a, 0, f); const ids = o.map(q => q.dataset.id || q.dataset.pid), tras = filas[filas.length - 1].nextSibling; o.forEach(q => f.parentNode.insertBefore(q, tras)); if(guarda) return guarda(ids); const l = DB.getCategories(); DB.saveCategories(ids.map(id => l.find(c => c.id === id)).filter(Boolean).concat(l.filter(c => !ids.includes(c.id)))); render();
     }, duCalma() ? 0 : 210);
   };
   g.addEventListener('pointermove', pm); g.addEventListener('pointerup', fin); g.addEventListener('pointercancel', fin); raf = requestAnimationFrame(orilla);
 }
+/* SIN levantar el dedo: se deja presionado y ya elegido se arrastra de una vez, desde cualquier parte del renglón. duLeva = lo que quedó listo para moverse.
+   El ontouchmove va en el renglón (no en todo el documento, para que deslizar siga ligero): solo frena la página cuando ya se eligió uno */
+let duLeva = null, duDedoId = null; document.addEventListener('pointerdown', e => { if(e.isPrimary) duDedoId = e.pointerId; }, { capture:true, passive:true });
+function duLevaSigue(e){
+  if(!duLeva && !du.lleva) return; if(e.cancelable) e.preventDefault(); if(!duLeva) return; const y = e.touches[0].clientY, x = duLeva; if(Math.abs(y - x.y) < 6 || !x.asa.isConnected) return;
+  duLeva = null; const ev = { pointerType:'touch', isPrimary:true, pointerId:duDedoId, clientY:x.y, currentTarget:x.asa, preventDefault(){} }; if(x.asa.closest('.du-pr')) duProdMueve(ev); else duCtArrastra(ev, x.asa.closest('.du-ct'));
+}
 /* Productos: al dejar presionado salen las 2 rayitas y se mueve SOLO entre los de su categoría (los demás se aclaran). Se guarda en el orden del menú, el mismo que ven los clientes */
 function duProdMueve(e){
   const f = e.currentTarget.closest('.du-pr'), p = DB.getProducts().find(x => x.id === f.dataset.pid); if(!p || !requirePerm('gestionarProductos', 'No tienes permiso para administrar productos')) return;
-  const g = f.dataset.g, filas = [...f.parentNode.querySelectorAll('.du-pr')].filter(x => x.dataset.g === g); if(filas.length < 2) return; f.parentNode.classList.add('du-mu'); filas.forEach(x => x.classList.add('du-gr'));
+  const g = f.dataset.g, filas = [...f.parentNode.querySelectorAll('.du-pr')].filter(x => x.dataset.g === g); if(filas.length < 2) return; f.parentNode.classList.add('du-mu'); filas.concat([...f.parentNode.querySelectorAll('h3')].filter(x => x.dataset.g === g.split('|')[0])).forEach(x => x.classList.add('du-gr'));
   duCtArrastra(e, f, ids => { const l = DB.getProducts(), suyos = new Map(l.map(x => [x.id, x])), si = new Set(ids); let i = 0; DB.saveProducts(l.map(x => si.has(x.id) ? suyos.get(ids[i++]) : x)); render(); }, null, null, filas);
 }
 /* ---------- Crear pedido (capturas de Shopify, 27 dic 2026) ----------
