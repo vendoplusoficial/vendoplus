@@ -2782,6 +2782,14 @@ window.duFinHTML = function(){
     ${d ? `<button type="button" class="du-fin-l" onclick="duPagos()">Ver pagos</button>` : ''}${man ? '<button type="button" class="du-cbr-b du-fin-r" onclick="duRetira()">Retirar a mi banco</button>' : ''}
     <button type="button" class="du-ng-c du-fin-a${on ? '' : ' no'}" onclick="duFinMas(event)"><img src="duet/comida/cobros_ok.webp?v=2" alt="" width="420" height="336" decoding="sync"><span><b>Pagos con tarjeta ${on ? 'activados' : 'apagados'}</b><small>${on ? 'Tus clientes ya pueden pagar con tarjeta en tu menú.' : 'Tócalo para que tus clientes puedan pagar con tarjeta.'}</small></span></button>`);
 };
+/* Botón que se deja presionado (como Cobrar): se va llenando y al completarse hace(b). Con un toque corto, el letrero late */
+function duPresiona(b, p, haz){
+  const f = b.querySelector('i'); let a = null, hecho = false; const ya = () => { if(hecho) return; hecho = true; haz(b); };
+  const suelta = () => { if(!a || hecho) return; const k = a.effect.getComputedTiming().progress || 0; a.onfinish = null; a.cancel(); a = null; f.animate([{ transform:`scaleX(${k})` }, { transform:'scaleX(0)' }], { duration:180, easing:'ease-out' }); };
+  b.addEventListener('pointerdown', e => { if(a || hecho || e.button > 0) return; try{ b.setPointerCapture(e.pointerId); }catch(_){} a = f.animate([{ transform:'scaleX(0)' }, { transform:'scaleX(1)' }], { duration:DU_COB_MS, fill:'forwards' }); a.onfinish = ya; });
+  b.addEventListener('pointerup', () => { if(a && !hecho && p && !duCalma()) p.animate([{ transform:'none' }, { transform:'scale(1.07)' }, { transform:'none' }], { duration:260, easing:'ease-out' }); suelta(); }); b.addEventListener('pointercancel', suelta);
+  b.addEventListener('contextmenu', e => e.preventDefault()); b.addEventListener('click', e => { if(!e.detail) ya(); });      /* con teclado o lector de pantalla no se puede dejar presionado */
+}
 /* Retirar a mi banco (celular): cuánto, a qué banco y cuándo llega. "Retiro en camino" SOLO si Stripe lo confirmó; si no, se queda en la misma hoja y dice por qué. PC sigue con stFinRetirar */
 function duRetira(){
   const d = stFin.data; if(!d || !(d.available >= 1)) return; const b = d.bank && d.bank.last4 ? `${d.bank.name || 'Banco'} terminada en ${d.bank.last4}` : 'Tu cuenta de banco', calma = duCalma();
@@ -2789,19 +2797,20 @@ function duRetira(){
   /* Cada pantalla: lo de antes se desvanece y lo nuevo sube por partes */
   const pon = async (html, espera) => {
     if(l.children.length && !calma){ await Promise.all([...l.children].map(x => x.animate([{ opacity:1, transform:'none' }, { opacity:0, transform:'translateY(-10px)' }], { duration:170, easing:'ease-out', fill:'forwards' }).finished.catch(() => {}))); } l.innerHTML = html; if(calma) return;
-    l.querySelectorAll('.du-co-t > *, dl, .du-rt-b, .du-ok > :not(.du-ok-c)').forEach((x, n) => x.animate([{ opacity:0, transform:'translateY(16px)' }, { opacity:1, transform:'none' }], { duration:440, delay:(espera || 0) + n * 60, easing:DU_SUA, fill:'backwards' }));
+    l.querySelectorAll('.du-co-t > *, dl, .du-rt-p, .du-rt-b, .du-ok > :not(.du-ok-c)').forEach((x, n) => x.animate([{ opacity:0, transform:'translateY(16px)' }, { opacity:1, transform:'none' }], { duration:440, delay:(espera || 0) + n * 60, easing:DU_SUA, fill:'backwards' }));
     const c = l.querySelector('.du-ok-c'); if(c){ c.animate([{ opacity:0, transform:'scale(.7)' }, { opacity:1, transform:'none' }], { duration:480, easing:'cubic-bezier(.34,1.3,.64,1)' }); c.querySelectorAll('path').forEach(p => p.animate([{ strokeDashoffset:1 }, { strokeDashoffset:0 }], { duration:380, delay:200, easing:'cubic-bezier(.65,0,.35,1)', fill:'backwards' })); }
   };
   const fin = (mal, dibujo, chico, grande, abajo) => `<div class="du-ok${mal ? ' mal' : ''}" role="status"><div class="du-ok-c"><b><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="4.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${dibujo.map(x => `<path pathLength="1" d="${x}"/>`).join('')}</svg></b></div>${chico ? `<span>${chico}</span>` : ''}<strong>${grande}</strong><small>${escapeHtml(abajo)}</small></div>`;
-  const inicio = espera => pon(`<div class="du-co-t"><span>Vas a retirar</span><b>${formatMoney((stFin.data || d).available)}</b></div><dl><div><dt>A tu cuenta</dt><dd>${escapeHtml(b)}</dd></div><div><dt>Llega en</dt><dd>1 a 3 días hábiles</dd></div></dl><button type="button" class="du-rt-b">Retirar</button>`, espera).then(() => { l.querySelector('.du-rt-b').onclick = manda; });
-  const manda = async e => {
-    const k = e.currentTarget; if(k.disabled) return; k.disabled = true; k.setAttribute('aria-label', 'Retirando'); k.innerHTML = '<i class="du-cbr-o"></i>'; duBolas(k.firstChild); const rato = new Promise(ok => setTimeout(ok, 1000)); let j = null, mal = '';
+  const boton = t => `<p class="du-rt-p">Mantén presionado para retirar</p><button type="button" class="du-co-b du-rt-b"><i></i><span>${t}</span></button>`;
+  const inicio = espera => pon(`<div class="du-co-t"><span>Vas a retirar</span><b>${formatMoney((stFin.data || d).available)}</b></div><dl><div><dt>A tu cuenta</dt><dd>${escapeHtml(b)}</dd></div><div><dt>Llega en</dt><dd>1 a 3 días hábiles</dd></div></dl>${boton('Retirar')}`, espera).then(() => duPresiona(l.querySelector('.du-rt-b'), l.querySelector('.du-rt-p'), manda));
+  const manda = async k => {
+    if(k.disabled) return; k.disabled = true; k.setAttribute('aria-label', 'Retirando'); k.innerHTML = '<i class="du-cbr-o"></i>'; duBolas(k.firstChild); const rato = new Promise(ok => setTimeout(ok, 1000)); let j = null, mal = '';
     try{ j = await stCall(ST_FN.negocio, { action:'retirar' }, true); }catch(x){ mal = String(x && x.message || 'Stripe no contestó').slice(0, 220); }
     if(!mal && !(j && j.ok && j.amount > 0 && !['failed', 'canceled'].includes(j.status))) mal = 'Stripe no hizo el retiro. Inténtalo más tarde';
     await rato; const duda = /tardó demasiado|conexión/i.test(mal);      /* se cortó: puede que sí haya salido */
     if(mal){
       if(duda) stFinCargar(); if(!m.isConnected) return toast('No se pudo retirar', { subtitle:mal, duration:6000 });
-      await pon(fin(true, ['M16.500 16.500 31.500 31.500', 'M31.500 16.500 16.500 31.500'], '', duda ? 'No supimos si salió' : 'No se hizo el retiro', mal + (duda ? '. Revisa tu saldo antes de repetirlo.' : '. Tu dinero sigue en Stripe.')) + `<button type="button" class="du-rt-b">${duda ? 'Revisar mi saldo' : 'Intentar otra vez'}</button>`); l.querySelector('.du-rt-b').onclick = () => duda ? m.cierra() : inicio(); return;
+      await pon(fin(true, ['M16.500 16.500 31.500 31.500', 'M31.500 16.500 16.500 31.500'], '', duda ? 'No supimos si salió' : 'No se hizo el retiro', mal + (duda ? '. Revisa tu saldo antes de repetirlo.' : '. Tu dinero sigue en Stripe.')) + (duda ? '<button type="button" class="du-rt-b">Revisar mi saldo</button>' : boton('Intentar otra vez'))); const k2 = l.querySelector('.du-rt-b'); if(duda) k2.onclick = () => m.cierra(); else duPresiona(k2, l.querySelector('.du-rt-p'), manda); return;
     }
     const q = formatMoney(j.amount), cu = j.arrival_date ? 'Llega el ' + new Date(j.arrival_date * 1000).toLocaleDateString('es-MX', { day:'numeric', month:'long', timeZone:'UTC' }) : 'Va en camino a tu banco'; duStripe.t = Date.now(); stFinCargar();
     if(!m.isConnected) return toast('Retiro en camino', { subtitle:q + ' · ' + cu });
