@@ -433,6 +433,57 @@ def clientes():
     persona((-.05, .85, .86), (.05, .06, -.42), .92); persona((1.22, .10, .10), (.02, .10, -.40), .92); persona((-1.02, -.75, -.30), (.02, -.13, -.44), 1.02)
     render(OUT + 'clientes.png', rot=(0, 0, 0), elev=6, px=PX, muestras=MU, relleno=22, expo=.0)
 
+def cristal(c, centro=.34, orilla=.92, rough=.10):
+    """vidrio de color: se ve a traves de el y las orillas quedan marcadas"""
+    m = bpy.data.materials.new('cristal'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; out = nt.nodes['Material Output']; L = nt.links.new
+    b.inputs['Base Color'].default_value = (*lin(c), 1); b.inputs['Roughness'].default_value = rough; b.inputs['Coat Weight'].default_value = 1; b.inputs['Coat Roughness'].default_value = .03
+    g = nt.nodes.new('ShaderNodeNewGeometry'); sp = nt.nodes.new('ShaderNodeSeparateXYZ'); tc = nt.nodes.new('ShaderNodeTexCoord'); ab = nt.nodes.new('ShaderNodeMath'); ab.operation = 'ABSOLUTE'
+    L(tc.outputs['Normal'], sp.inputs[0]); L(sp.outputs[1], ab.inputs[0])      # la cara de enfrente (normal en y) es lo transparente; el canto no
+    mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = .55; mr.inputs['From Max'].default_value = .99; mr.inputs['To Min'].default_value = orilla; mr.inputs['To Max'].default_value = centro
+    t = nt.nodes.new('ShaderNodeBsdfTransparent'); mx = nt.nodes.new('ShaderNodeMixShader')
+    L(ab.outputs[0], mr.inputs['Value']); L(mr.outputs['Result'], mx.inputs[0]); L(t.outputs[0], mx.inputs[1]); L(b.outputs[0], mx.inputs[2]); L(mx.outputs[0], out.inputs['Surface'])
+    return m
+def grupo(ant, pos, rot, esc=1):
+    bpy.context.view_layer.update(); M = Matrix.Translation(pos) @ Euler(rot).to_matrix().to_4x4() @ Matrix.Scale(esc, 4)
+    for o in set(bpy.context.scene.objects) - ant: o.matrix_world = M @ o.matrix_world
+def tarjeta_v(c, pos, rot, esc=1, centro=.55, raya=None):
+    """tarjeta de cristal; raya = banda magnetica"""
+    ant = set(bpy.context.scene.objects); placa('t', 2.05, 1.38, .13, .13, cristal(c, centro), bis=.05)
+    if raya: placa('r', 2.04, .26, .02, .01, mat('ry', raya, rough=.25, coat=.6), (0, -.066, .33), bis=.004)
+    else:
+        w = mat('w', '#FFFFFF', rough=.2, coat=1, coat_r=.04); placa('c', .22, .17, .04, .05, w, (-.76, -.075, .42), bis=.012); placa('c', .36, .13, .04, .06, w, (.70, -.075, -.47), bis=.012)
+    grupo(ant, pos, rot, esc)
+
+def cobros():
+    """Finanzas sin activar: cuenta, menu y dos tarjetas de cristal (nada de marcas)"""
+    w = mat('w', '#FFFFFF', rough=.22, coat=1, coat_r=.04); gr = mat('gr', '#DCDDE4', rough=.22, coat=1, coat_r=.04); q = mat('q', '#4FA3A5', rough=.18, coat=1, coat_r=.04)
+    ant = set(bpy.context.scene.objects); placa('h', 2.0, 2.95, .16, .14, cristal('#F6F7FC', .30), bis=.06); placa('p', 1.52, 1.50, .05, .09, cristal('#C9CCD8', .50), (0, -.10, .52), bis=.015)
+    for k in range(3): z = .98 - k * .46; placa('q', .31, .31, .07, .06, q, (-.48, -.15, z), bis=.02); placa('l', .66, .13, .05, .06, w, (.22, -.14, z), bis=.02)
+    placa('l', 1.30, .12, .05, .055, gr, (.08, -.10, -.62), bis=.02); placa('l', .68, .12, .05, .055, gr, (.39, -.10, -.92), bis=.02); grupo(ant, (-1.28, .1, -.38), (.05, -.10, .42))
+    ant = set(bpy.context.scene.objects); placa('m', 2.45, 1.45, .14, .12, cristal('#F8F8FC', .28), bis=.05); placa('a', 1.02, 1.36, .05, .10, cristal('#FFC45C', .66), (-.66, -.085, 0), bis=.015)
+    def pieza(P, y0, y1, c, bis=.02):      # figura plana de orillas redondas: persona de la credencial
+        n = len(P); o = malla('b', [(x - .66, y1, z) for x, z in P] + [(x - .66, y0, z) for x, z in P], [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(k, n + k, n + (k + 1) % n, (k + 1) % n) for k in range(n)], mat('v', c, rough=.32, coat=.6, coat_r=.1), suave=False)
+        bv = o.modifiers.new('b', 'BEVEL'); bv.width = bis; bv.segments = 4; bv.limit_method = 'ANGLE'; bv.angle_limit = .7
+    def ov(cx, cz, a, b, d=0, h=360, n=60): return [(cx + a * cos(math.radians(d + (h - d) * k / n)), cz + b * sin(math.radians(d + (h - d) * k / n))) for k in range(n)]
+    pieza([(.40, -.66), *ov(0, -.66, .40, .46, 0, 180, 40), (-.40, -.66)], -.10, -.15, '#3E8E92'); pieza([(-.09, -.34), (.09, -.34), (.09, -.05), (-.09, -.05)], -.12, -.165, '#D99A6C', .012)
+    pieza(ov(0, .15, .265, .30), -.10, -.155, '#2B2422'); pieza(ov(0, .07, .195, .235), -.14, -.185, '#EDB184'); pieza([*ov(0, .13, .235, .235, 12, 168, 40), (-.10, .20), (.06, .235)], -.17, -.205, '#2B2422')
+    placa('l', .84, .12, .05, .055, gr, (.60, -.09, .34), bis=.02); placa('l', .60, .12, .05, .055, gr, (.48, -.09, .06), bis=.02); placa('l', .46, .12, .05, .055, gr, (.41, -.09, -.38), bis=.02); grupo(ant, (.42, 1.0, 1.42), (.04, .07, .34), .95)
+    tarjeta_v('#101114', (1.02, .25, -.10), (.04, .04, .30), .98, .96, '#5C5D66'); tarjeta_v('#8BE0A2', (1.72, -.75, -.92), (.04, .05, .30), 1.0, .62)
+    render(OUT + 'cobros.png', rot=(0, 0, 0), elev=6, px=PX, muestras=MU, relleno=30, expo=.22)
+
+def cobros_ok():
+    """Finanzas ya activa: las dos tarjetas y una flecha que sube"""
+    tarjeta_v('#101114', (-.35, .45, .42), (.04, .03, .28), 1.05, .96, '#5C5D66'); tarjeta_v('#8BE0A2', (.52, -.55, -.42), (.04, .04, .28), 1.05, .62)
+    v = mat('fl', '#12A06B', rough=.16, sss=.1, radio=(.2, 1, .5), coat=1, coat_r=.03); ant = set(bpy.context.scene.objects)
+    C = [(-1.75, -.62), (-.72, .38), (-.02, -.22), (1.28, 1.02)]; g = .15; I = []; D = []
+    for k, (x, z) in enumerate(C):
+        d = [Vector((C[j + 1][0] - C[j][0], C[j + 1][1] - C[j][1], 0)).normalized() for j in (max(0, k - 1), min(len(C) - 2, k))]; N = [Vector((-e.y, e.x, 0)) for e in d]; m = (N[0] + N[1]).normalized(); e = g / m.dot(N[0]); I.append((x + m.x * e, z + m.y * e)); D.append((x - m.x * e, z - m.y * e))
+    dr = Vector((C[3][0] - C[2][0], C[3][1] - C[2][1], 0)).normalized(); nr = Vector((-dr.y, dr.x, 0)); p = Vector((C[3][0], C[3][1], 0)); a1 = p + nr * .42; a2 = p - nr * .42; pt = p + dr * .62
+    P = [*D, (a2.x, a2.y), (pt.x, pt.y), (a1.x, a1.y), *reversed(I)]; n = len(P); V = [(x, -.09, z) for x, z in P] + [(x, .09, z) for x, z in P]
+    o = malla('f', V, [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(k, n + k, n + (k + 1) % n, (k + 1) % n) for k in range(n)], v, suave=False); b = o.modifiers.new('b', 'BEVEL'); b.width = .055; b.segments = 6; b.limit_method = 'ANGLE'; b.angle_limit = .5
+    grupo(ant, (-.05, -.05, .10), (.04, .0, .28))
+    render(OUT + 'cobros_ok.png', rot=(0, 0, 0), elev=6, px=PX, muestras=MU, relleno=30, expo=.22)
+
 def letrero():
     """puesto de comida con toldo y letrero"""
     pa = mat('pa', '#FFF4E3', rough=.55); cr = mat('cr', '#FFFFFF', rough=.4, coat=.4); na = mat('na', '#F4642F', rough=.35, coat=.5, coat_r=.1); ma = mat('ma', '#A8683A', rough=.5, coat=.3, bump=.05, bs=30); os_ = mat('os', '#4A2C18', rough=.5); vi = mat('vi', '#BFE3F2', rough=.08, coat=1, coat_r=.02); do = mat('do', '#FFC93C', rough=.2, metal=.6, coat=.5)

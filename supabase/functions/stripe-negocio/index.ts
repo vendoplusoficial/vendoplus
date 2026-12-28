@@ -7,6 +7,7 @@
 //                    crea la cuenta YA LLENA y a Stripe solo va a confirmar.
 //  action "unlink" → la desconecta del menú (los pagos ya hechos no se tocan).
 //  action "arm"    → al aceptar un pedido, fija EN EL SERVIDOR cuánto se cobra.
+//  action "pagos"      → todos sus pagos, de 100 en 100 (desde = el último que ya se vio).
 //  action "finanzas"   → saldo, pagos recibidos, retiros y movimientos.
 //  action "reembolsar" → devuelve un pago (todo o una parte) al cliente.
 //  action "retirar"    → manda el saldo disponible a su banco (si Stripe deja).
@@ -75,10 +76,23 @@ Deno.serve(async (req) => {
     // ---------------------------------------------------------------
     // FINANZAS: todo se hace sobre la cuenta de Stripe DEL NEGOCIO que
     // inició sesión (la de su fila). Nunca sobre otra cuenta.
-    if (action === "finanzas" || action === "reembolsar" || action === "retirar") {
+    if (action === "finanzas" || action === "pagos" || action === "reembolsar" || action === "retirar") {
       if (!fila?.connected || !fila.stripe_account_id) return json({ error: "Primero enlaza tu Stripe." }, 409);
       const acct = fila.stripe_account_id;
       const op = { stripeAccount: acct };
+      const pago = (c: Stripe.Charge) => ({
+        id: c.id, amount: c.amount / 100, refunded_amount: c.amount_refunded / 100, refunded: c.refunded,
+        status: c.status, disputed: c.disputed, created: c.created,
+        code: c.metadata?.code || "", description: c.description || "",
+        card: c.payment_method_details?.card ? { brand: c.payment_method_details.card.brand, last4: c.payment_method_details.card.last4 } : null,
+      });
+
+      if (action === "pagos") {
+        const desde = String(body?.desde ?? "");
+        if (desde && !/^(ch|py)_[A-Za-z0-9]+$/.test(desde)) return json({ error: "Pago no válido." }, 400);
+        const l = await stripe.charges.list({ limit: 100, ...(desde ? { starting_after: desde } : {}) }, op);
+        return json({ ok: true, charges: l.data.map(pago), mas: l.has_more });
+      }
 
       if (action === "reembolsar") {
         const chargeId = String(body?.charge_id ?? "");
@@ -146,12 +160,7 @@ Deno.serve(async (req) => {
         payouts_enabled: !!acc.payouts_enabled,
         schedule: sch ? { interval: sch.interval, delay_days: sch.delay_days, weekly_anchor: sch.weekly_anchor ?? null, monthly_anchor: sch.monthly_anchor ?? null } : null,
         bank: banco ? { name: banco.bank_name || "", last4: banco.last4 || "" } : null,
-        charges: charges.data.map((c) => ({
-          id: c.id, amount: c.amount / 100, refunded_amount: c.amount_refunded / 100, refunded: c.refunded,
-          status: c.status, disputed: c.disputed, created: c.created,
-          code: c.metadata?.code || "", description: c.description || "",
-          card: c.payment_method_details?.card ? { brand: c.payment_method_details.card.brand, last4: c.payment_method_details.card.last4 } : null,
-        })),
+        charges: charges.data.map(pago),
         movements: txs.data.map((t) => ({
           id: t.id, type: t.type, category: t.reporting_category, amount: t.amount / 100, fee: t.fee / 100, net: t.net / 100,
           created: t.created, available_on: t.available_on, status: t.status, description: t.description || "",
