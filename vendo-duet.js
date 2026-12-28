@@ -1,5 +1,5 @@
 /* =========================================================
-   SHOP UI · INICIO (26 dic 2026, captura del usuario de la app Shop) — solo celular
+   MyShopy · INICIO (26 dic 2026, captura del usuario de la app Shop) — solo celular
    Arriba: usuario, Buscar y campana; índice "Para ti | Guardado". Abajo, una tarjeta de color por sección de comida: su nombre,
    los 3 puntitos (guardar / compartir la sección), dos diseños del tamaño de una pantalla y "Ver todo".
    LOS DISEÑOS TODAVÍA NO EXISTEN: el usuario los va a mandar. Mientras, nombres de relleno y pantallas EN BLANCO.
@@ -223,7 +223,7 @@ function duPuntos(e, id){
   duMenuSale(m, r, el);
 }
 function duComparte(t){
-  const url = 'https://vendoplusoficial.com/?seccion=' + t.id, texto = `Mira los menús de ${t.n} en Shop UI`;
+  const url = 'https://vendoplusoficial.com/?seccion=' + t.id, texto = `Mira los menús de ${t.n} en MyShopy`;
   if(navigator.share) return navigator.share({ title:t.n, text:texto, url }).catch(() => {});
   try{ navigator.clipboard.writeText(url).then(() => toast('Link copiado'), () => toast('No se pudo copiar el link')); }catch(e){ toast('No se pudo copiar el link'); }
 }
@@ -427,7 +427,7 @@ async function duSaleYa(){
 async function duBorraCuenta(){
   if(!requireOwner('Solo el Dueño puede eliminar la cuenta') || document.documentElement.classList.contains('du-espera')) return;
   duEspera(true); await duRato();      /* bolitas al entrar y al salir de esta pantalla (lo pidió el usuario) */
-  openModal(`<header class="du-bo"><h2>Eliminar la cuenta de Shop UI</h2><button type="button" class="sheet-close" onclick="duBorraSale()" aria-label="Cerrar">${icon('close')}</button></header>
+  openModal(`<header class="du-bo"><h2>Eliminar la cuenta de MyShopy</h2><button type="button" class="sheet-close" onclick="duBorraSale()" aria-label="Cerrar">${icon('close')}</button></header>
     <div class="du-cta du-bo-c"><p>Una vez eliminada, se borra la información de tu negocio, como:</p>
     <ul><li>Tu correo y tu teléfono</li><li>Tu menú, con sus fotos y precios</li><li>Historial de pedidos y ventas</li><li>Tus clientes</li><li>Tu tienda digital y su link</li></ul>
     <p>Si pagas Premium, también se cancela.</p>
@@ -456,7 +456,7 @@ async function duBorraYa(){
   try{ await caches.delete('vp-fotos-v1'); }catch(e){}
   duEspera(false);
   const c = document.querySelector('.du-bo-c'), h = document.querySelector('.du-bo h2'); if(!c) return duBorraFin();
-  h.textContent = 'Tu cuenta se eliminó'; c.innerHTML = '<p>Borramos tu cuenta y la información de tu negocio. Gracias por usar Shop UI.</p><button type="button" class="du-sb-b" onclick="duBorraFin()">Listo</button>';
+  h.textContent = 'Tu cuenta se eliminó'; c.innerHTML = '<p>Borramos tu cuenta y la información de tu negocio. Gracias por usar MyShopy.</p><button type="button" class="du-sb-b" onclick="duBorraFin()">Listo</button>';
 }
 function duBorraFin(){ localStorage.removeItem('mesa_meta'); location.replace('./'); }
 { const antes = confirmLogout; window.confirmLogout = confirmLogout = function(){
@@ -996,7 +996,7 @@ function duAbrir(id, desde){
     <p class="du-desc">${escapeHtml(d.desc)}</p>
     <div class="du-fotos" role="group" aria-label="Fotos del diseño">${'<div class="du-tel"></div>'.repeat(3)}</div>
     <div class="du-term"><b>Términos y condiciones</b><p>Al usar este diseño cambia cómo ven tus clientes tu Tienda digital. Tus productos y precios no se modifican.</p></div>
-    <div class="du-marca"><b>SHOP UI</b></div>
+    <div class="du-marca"><b>MyShopy</b></div>
   </div>`;
   document.body.appendChild(p); du.abierto = p;
   duFsClase();
@@ -1124,6 +1124,12 @@ function duCuello(x1, r1, x2, r2, tope){
   return `M${s(p1)}C${s(h(p1, r1, a1 - q))} ${s(h(p3, r2, a2 + q))} ${s(p3)}L${s(p4)}C${s(h(p4, r2, -a2 - q))} ${s(h(p2, r1, -a1 + q))} ${s(p2)}Z`;
 }
 function duBolas(caja){
+  /* Celular lento o con ahorro de batería: las mismas bolitas, movidas por el navegador (solo transform) y no cuadro por cuadro, para que no brinquen */
+  if(document.documentElement.classList.contains('du-lento')){
+    caja.innerHTML = '<u class="du-bl"><u></u><u></u></u>'; const [g, c] = caja.firstElementChild.children, G = [], C = [];
+    for(let i = 0; i <= 36; i++){ const x = -30 * Math.cos(i / 18 * Math.PI), k = Math.max(0, 1 - Math.abs(x) / 21), s = k * k * (3 - 2 * k); G.push({ transform:`scale(${((10.4 + 3.6 * s) / 14).toFixed(4)})` }); C.push({ transform:`translateX(${(x / 13.2 * 100).toFixed(2)}%) scale(${((6.6 - .8 * s) / 6.6).toFixed(4)})` }); }
+    g.animate(G, { duration:1080, iterations:Infinity }); c.animate(C, { duration:1080, iterations:Infinity }); return;
+  }
   caja.innerHTML = '<svg viewBox="-50 -20 100 40" fill="currentColor" aria-hidden="true"><path/><circle r="10.400"/><circle r="6.600"/></svg>';
   const [cu, g, c] = caja.firstElementChild.children, t0 = performance.now();
   const paso = ahora => {
@@ -1561,8 +1567,13 @@ function duHoja(titulo, html, alta, encima){
   if(hondo) m.style.height = alto + 'px';
   document.body.appendChild(m);
   const c = m.firstElementChild; if(!encima) duSelFin(true);
+  /* DESLIZAMIENTO PROPIO DEL CELULAR (28 dic; el iPhone con ahorro de batería baja a la mitad todo lo que se mueve con JavaScript y al jalarla se sentía trabada):
+     la hoja entera (m) es algo que se desliza. En reposo está hasta abajo (S) y jalar hacia abajo es deslizar normal, a 60 cuadros. `translate` en c y tapa solo la baja esos S px.
+     Con algo escrito sin guardar se apaga (overflow hidden) y la mueve `arrastra`, con resistencia y sin cerrarse */
+  const S = Math.round(Math.max(innerHeight, vv ? vv.height : 0)) + (hondo ? 160 : 40), pila = document.createElement('u'); pila.className = 'du-hj-z'; pila.style.top = S + 'px'; m.appendChild(pila); m.classList.add('nat'); c.style.translate = `0 ${S}px`; m.scrollTop = S;
+  const nat = () => m.classList.contains('nat'), baja = () => Math.max(0, S - m.scrollTop);
   /* Blanco detrás de la orilla de arriba: por el huequito y las esquinas se asomaba cortado lo del producto ("Multimedia") */
-  let tapa = null; if(alta){ tapa = document.createElement('i'); tapa.className = 'du-hj-w'; if(hondo) tapa.style.top = yIni - 160 + 'px';      /* más arriba: Safari enseña lo de la página detrás de la hora */
+  let tapa = null; if(alta){ tapa = document.createElement('i'); tapa.className = 'du-hj-w'; if(hondo) tapa.style.top = yIni - 160 + 'px'; tapa.style.translate = `0 ${S}px`;      /* más arriba: Safari enseña lo de la página detrás de la hora */
     m.insertBefore(tapa, c); if(!calma) tapa.animate([{ opacity:0 }, { opacity:0, offset:.6 }, { opacity:1 }], { duration:340 }); }
 
   const abajo = calma ? { opacity:0 } : { transform:`translateY(calc(100% + ${hondo ? 260 : 20}px))` }, bien = calma ? { opacity:1 } : { transform:'translateY(0)' };
@@ -1595,10 +1606,10 @@ function duHoja(titulo, html, alta, encima){
   if(vv){ vv.addEventListener('resize', alCambiar); vv.addEventListener('scroll', alMover); } if(alta && hondo) window.addEventListener('scroll', quieto, { passive:true });
   let ya = false;
   m.cierra = () => {
-    if(ya) return; ya = true; if(duSel && duSel.hoja === m) duSelFin(true); document.removeEventListener('keydown', esc, true); if(vv){ vv.removeEventListener('resize', alCambiar); vv.removeEventListener('scroll', alMover); } window.removeEventListener('scroll', quieto); clearTimeout(tq); m.style.pointerEvents = 'none'; if(m.contains(document.activeElement)) document.activeElement.blur();
+    if(ya) return; ya = true; const yN = nat() ? baja() : 0; m.classList.remove('nat'); if(duSel && duSel.hoja === m) duSelFin(true); document.removeEventListener('keydown', esc, true); if(vv){ vv.removeEventListener('resize', alCambiar); vv.removeEventListener('scroll', alMover); } window.removeEventListener('scroll', quieto); clearTimeout(tq); m.style.pointerEvents = 'none'; if(m.contains(document.activeElement)) document.activeElement.blur();
     if(tapa) tapa.remove(); else m.animate([{ backgroundColor:'rgba(0,0,0,.2)' }, { backgroundColor:'rgba(0,0,0,0)' }], { duration:200, fill:'forwards' });
     if(alta && hondo && window.pageYOffset !== yIni) window.scrollTo(0, yIni);
-    const fin = () => m.remove(), dedo = dy > 0; c.animate([dedo ? { transform:`translateY(${dy}px)` } : bien, abajo], { duration:dedo ? 260 : 200, easing:dedo ? 'cubic-bezier(.32,.72,0,1)' : 'cubic-bezier(.4,0,1,1)', fill:'forwards' }).onfinish = fin; setTimeout(fin, 320);
+    const fin = () => m.remove(), dedo = dy > 0 || yN > 0; c.animate([dedo ? { transform:`translateY(${dy}px)` } : bien, abajo], { duration:dedo ? 260 : 200, easing:dedo ? 'cubic-bezier(.32,.72,0,1)' : 'cubic-bezier(.4,0,1,1)', fill:'forwards' }).onfinish = fin; setTimeout(fin, 320);
   };
   let sucia = false;
   /* Tocar afuera o jalarla: si ya se escribió algo, primero pregunta */
@@ -1608,7 +1619,7 @@ function duHoja(titulo, html, alta, encima){
     x.onclick = () => m.cierra(); ok.onclick = () => { if(alta() !== false) m.cierra(); };
     /* Si lo que se cambió vuelve a quedar como estaba, regresa la X y se quita Guardar */
     m.toco = () => {
-      const si = !m.estado || m.estado() !== m.estado0; if(si === sucia) return; sucia = si; const de = x.offsetWidth, op = getComputedStyle(ok).opacity, vio = !ok.hidden; [x, ok].forEach(b => b.getAnimations().forEach(a => a.cancel()));
+      const si = !m.estado || m.estado() !== m.estado0; if(si === sucia) return; sucia = si; m.classList.toggle('nat', !si); m.scrollTop = S; const de = x.offsetWidth, op = getComputedStyle(ok).opacity, vio = !ok.hidden; [x, ok].forEach(b => b.getAnimations().forEach(a => a.cancel()));
       if(si){ x.textContent = 'Cancelar'; x.removeAttribute('aria-label'); } else { x.innerHTML = m.atras ? DU_IC.atras : icon('close'); x.setAttribute('aria-label', m.atras ? 'Regresar' : 'Cerrar'); }
       ok.style.pointerEvents = si ? '' : 'none'; if(si) ok.hidden = false; if(calma){ ok.hidden = !si; return; }
       /* La X se estira hasta ser Cancelar y Guardar crece desde su orilla; al regresar se recogen igual */
@@ -1630,8 +1641,23 @@ function duHoja(titulo, html, alta, encima){
   /* La hoja va pegada al dedo, SIN transition: Safari la reinicia desde cero en cada movimiento y la hoja vibraba entre dos lugares (medido en el video del usuario) */
   const arrastra = d => { dy = d; if(alta) c.style.boxShadow = d > 0 ? '0 -1px 14px rgba(0,0,0,.055)' : ''; c.style.transform = `translate3d(0,${d.toFixed(1)}px,0)`; if(tapa) tapa.style.opacity = Math.max(0, 1 - d / 40).toFixed(2); };
   let y0 = null, dy = 0, yT = 0, tT = 0, fijo = null, vel = 0, uY = 0, uT = 0;
+  /* Jalando con el deslizamiento propio: aquí solo se mira por dónde va (lo blanco de arriba, el teclado y si ya se cierra) */
+  let toca = false, sv = 0, sy = 0, st = 0;
+  const suelta = () => { const d = baja(); if(!nat() || ya || !d) return; if(d > 80 || d > 24 && sv > .35) m.cierra(); else if(m.enfoca) m.enfoca(); };      /* si no, el celular la regresa solo (scroll-snap) */
+  m.addEventListener('scroll', e => {
+    if(e.target !== m || !nat() || ya) return; const d = baja(), t = performance.now(), a = document.activeElement; if(t > st) sv = (d - sy) / (t - st); sy = d; st = t;
+    if(toca && d > 6 && m.contains(a) && a !== document.body) a.blur(); if(tapa) tapa.style.opacity = d ? Math.max(0, 1 - d / 40).toFixed(2) : ''; if(alta) c.style.boxShadow = d > 0 ? '0 -1px 14px rgba(0,0,0,.055)' : '';
+    if(!toca && d > S * .4) m.cierra();
+  }, { passive:true });
+  m.addEventListener('touchstart', e => { toca = true; sv = 0; sy = baja(); st = performance.now(); }, { passive:true });
+  m.addEventListener('touchend', e => { if(e.touches.length) return; toca = false; if(performance.now() - st > 90) sv = 0; suelta(); }, { passive:true }); m.addEventListener('touchcancel', () => { toca = false; }, { passive:true });
   m.addEventListener('touchstart', e => { yT = uY = e.touches[0].clientY; tT = uT = e.timeStamp; fijo = null; vel = 0; const l = e.target.closest('.du-hj-l'); y0 = l && (alta && !m.jala || l.scrollTop > 0) ? null : e.touches[0].clientY; dy = 0; }, { passive:true });
   m.addEventListener('touchmove', e => {
+    if(nat()){
+      const l = e.target.closest('.du-hj-l'); if(!l) return;      /* de la rayita y el título: la desliza el celular */
+      /* lo de adentro que ya cabe no jala la hoja (solo los pagos, m.jala, y las hojas chicas) */
+      if(alta && !m.jala && !m.fija && l.scrollHeight <= l.clientHeight + 1 && e.cancelable) e.preventDefault(); if(m.jala || !alta) return;
+    }
     /* De la rayita gris y el título se jala la hoja: se va con el dedo, el teclado se cierra al empezar, y al soltar se cierra o regresa */
     if(alta && !e.target.closest('.du-hj-l')){
       const t = e.touches[0].clientY, a = document.activeElement; if(e.cancelable) e.preventDefault(); if(e.timeStamp > uT){ vel = (t - uY) / (e.timeStamp - uT); uY = t; uT = e.timeStamp; }
@@ -1789,7 +1815,8 @@ function duCtArrastra(e, f, guarda, asa, caja, solo){
   const g = asa || e.currentTarget, filas = solo || [...f.parentNode.querySelectorAll('.du-ct')], tope = solo ? 170 : 110, de = filas.indexOf(f), alto = f.offsetHeight, y0 = e.clientY, s0 = lista.scrollTop, ease = 'cubic-bezier(.32,.72,0,1)'; let a = de, y = y0, raf = 0, ya = false;
   try{ g.setPointerCapture(e.pointerId); }catch(_){} f.classList.add('va'); du.lleva = true; try{ navigator.vibrate && navigator.vibrate(8); }catch(_){}
   const va = (x, k) => {
-    cancelAnimationFrame(x._r); const v = x._y || 0, pon = q => { x._y = q; x.style.transform = q ? `translateY(${q.toFixed(1)}px)` : ''; }; if(duCalma()) return pon(k); let t0 = 0;
+    cancelAnimationFrame(x._r); const v = x._y || 0, pon = q => { x._y = q; x.style.transform = q ? `translateY(${q.toFixed(1)}px)` : ''; }; if(duCalma()) return pon(k);
+    if(!DU_IOS){ const h = new DOMMatrix(getComputedStyle(x).transform).m42; if(x._an) x._an.cancel(); pon(k); x._an = x.animate([{ transform:`translateY(${h}px)` }, { transform:`translateY(${k}px)` }], { duration:190, easing:'cubic-bezier(.22,1,.36,1)' }); return; } let t0 = 0;
     const paso = t => { if(!t0) t0 = t - 16; const n = Math.min(1, (t - t0) / 190); pon(v + (k - v) * (1 - Math.pow(1 - n, 3))); if(n < 1) x._r = requestAnimationFrame(paso); }; x._r = requestAnimationFrame(paso);
   };
   const mueve = () => {
@@ -2512,8 +2539,13 @@ function duEsCal(modo, luego){
   };
   /* Lo que se deja presionado para elegir (productos y categorías) no se achica: se aclara y solo se hunde su foto. Así no hay letras que se muevan ni salgan dobles en iPhone */
   const cual = el => el.matches('.du-pr-ir, .du-pr-pest button, .du-hj-o[data-cat]') ? el.querySelector('.du-pr-foto') : el, escala = el => { const h = cual(el); return h ? Number(getComputedStyle(h).scale) || 1 : 1; };
+  /* Android (y todo lo que no es iPhone): sin el problema de las letras dobles, así que lo mueve el navegador y no se traba aunque el celular esté ocupado */
+  const aire = (el, pasos, o, queda) => {
+    const T = pasos[pasos.length - 1][2], h = cual(el), pon = (x, q) => { const a = x._an; x._an = x.animate(pasos.map((p, i) => Object.assign({ offset:(p[2] || 0) / T, easing:'ease-out' }, q(p))), { duration:T, fill:queda ? 'forwards' : 'none' }); if(a) a.cancel(); };
+    if(!queda) el.style.opacity = o; pon(el, p => h === el ? { opacity:p[1], scale:String(p[0]) } : { opacity:p[1] }); if(h && h !== el) pon(h, p => ({ scale:String(p[0]) }));
+  };
   const mueve = (el, pasos, o, queda) => {
-    if(el.closest('.du-lista')) return enLista(el, pasos, queda);
+    if(el.closest('.du-lista')) return enLista(el, pasos, queda); if(!DU_IOS) return aire(el, pasos, o, queda);
     cancelAnimationFrame(vivos.get(el)); let t0 = 0; const [s0, o0] = pasos[0], n = pasos.length;
     const h = cual(el), pon = (s, op) => { if(h) h.style.scale = s; el.style.opacity = op; }; pon(s0, o0);
     const cada = ahora => {
@@ -2685,7 +2717,7 @@ async function duCbVa(cuerpo){
 function duCbIr(url){ location.href = url; }
 function duCbPuente(dice, quien){
   duCbPuenteFin(true); const t = document.createElement('div'); t.className = 'du-entrando du-pte'; t.setAttribute('role', 'status');
-  t.innerHTML = `<div><div class="du-pte-l"><em>Shop UI</em><i></i><em class="st">${STRIPE_LOGO}</em></div><b>${escapeHtml(quien)}</b><span>${escapeHtml(dice)}</span></div>`;
+  t.innerHTML = `<div><div class="du-pte-l"><em>MyShopy</em><i></i><em class="st">${STRIPE_LOGO}</em></div><b>${escapeHtml(quien)}</b><span>${escapeHtml(dice)}</span></div>`;
   duTapa(t); document.body.appendChild(t); duBolas(t.querySelector('i')); t.addEventListener('touchmove', e => e.preventDefault(), { passive:false }); duCbPuente.t = t; duCbPuente.fue = false; if(duCalma()) return;
   const sua = 'cubic-bezier(.23,1,.32,1)', [a, , b] = t.querySelector('.du-pte-l').children; t.animate([{ opacity:0 }, { opacity:1 }], { duration:200, easing:'ease-out' });
   a.animate([{ opacity:0, transform:'translateX(26px) scale(.94)' }, { opacity:1, transform:'none' }], { duration:460, easing:sua, fill:'backwards' }); b.animate([{ opacity:0, transform:'translateX(-26px) scale(.94)' }, { opacity:1, transform:'none' }], { duration:460, delay:140, easing:sua, fill:'backwards' });

@@ -5,11 +5,11 @@
 <script id="vp-native-loader">
 /* Dentro de la app de Android: si este index no trae el puente, se carga solo.
    (En la página web no hace nada.) */
-if(window.VendoNative && !window.VendoApp){ document.write('<script src="vendo-bridge.js?v=20261202b"><\/script>'); }
+if(window.VendoNative && !window.VendoApp){ document.write('<script src="vendo-bridge.js?v=20261228a"><\/script>'); }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <script id="vp-duet-pre">
-/* DUET UI = INICIO DE SESIÓN EN CELULAR (25 dic 2026). Quien no tiene sesión entra por duet/.
+/* MyShopy = INICIO DE SESIÓN EN CELULAR (25 dic 2026). Quien no tiene sesión entra por duet/.
    Para regresar al acceso de antes: window.VP_DUET = false y ya.
    NO aplica: PC / tablet, app de Android, sin internet, buscadores (Google debe leer esta página),
    ni links con # o ? (tienda digital, pagos, pedidos). */
@@ -29,7 +29,7 @@ try{
 }catch(e){}
 </script>
 <script id="du-carga-pre">
-/* DUET (26 dic 2026, lo pidió el usuario): en celular ya NO sale el logo de VendoPlus al abrir ni se alcanza a ver el
+/* DUET (26 dic 2026, lo pidió el usuario): en celular ya NO sale el logo de MyShopy al abrir ni se alcanza a ver el
    diseño viejo. Todo va tapado en BLANCO con las bolitas moradas (#duCarga; así lo pidió el 26 dic) hasta que la pantalla ya está lista (duCargaFin en
    vendo-duet.js la quita). No aplica en los links de los clientes (#menu, #pago…). Respaldo: se quita sola a los 12 s. */
 if(window.VP_DUET_APP !== false && !/^#\w+\//.test(location.hash) && matchMedia('(max-width:699px)').matches){
@@ -101,8 +101,8 @@ html.du-espera #duCarga{ display:block; position:fixed; inset:-300px 0; z-index:
 @keyframes duCrece{ 0%, 24%, 76%, 100%{ transform:scale(1); } 38%, 62%{ transform:scale(1.2); } 50%{ transform:scale(1.35); } }
 </style>
 <meta name="theme-color" content="#FFFFFF">
-<title>VendoPlus · Punto de venta (POS) para tu negocio</title>
-<meta name="description" content="VendoPlus es un punto de venta (POS) para celular y computadora: registra ventas, controla tu inventario, imprime tickets y lleva tu caja. Gratis, sin tarjeta.">
+<title>MyShopy · Punto de venta (POS) para tu negocio</title>
+<meta name="description" content="MyShopy es un punto de venta (POS) para celular y computadora: registra ventas, controla tu inventario, imprime tickets y lleva tu caja. Gratis, sin tarjeta.">
 <link rel="canonical" href="https://vendoplusoficial.com/">
 <!-- Se abre el canal con la nube ANTES de necesitarla: la app entra mas rapido -->
 <link rel="preconnect" href="https://yacmyrpluhjaphvrbqno.supabase.co" crossorigin>
@@ -129,8 +129,8 @@ window.VP_IMGS = [
   'img/bolsa-pedido.webp?v=1',
   'img/fundador.jpg?v=1',
   'img/mercadopago.webp?v=1',
-  'img/promo-menu-h.webp?v=2',
-  'img/promo-menu-v.webp?v=2',
+  'img/promo-menu-h.webp?v=3',
+  'img/promo-menu-v.webp?v=3',
   'img/stripe-conectar.webp?v=4',
   'img/stripe-menu.webp?v=2',
   'img/vacio-mesero.webp?v=2',
@@ -211,21 +211,21 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
 </script>
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="VendoPlus">
-<meta property="og:title" content="VendoPlus · Punto de venta (POS)">
+<meta property="og:site_name" content="MyShopy">
+<meta property="og:title" content="MyShopy · Punto de venta (POS)">
 <meta property="og:description" content="Registra ventas, controla inventario e imprime tickets desde tu celular. Gratis, sin tarjeta.">
 <meta property="og:url" content="https://vendoplusoficial.com/">
 <meta property="og:locale" content="es_MX">
-<meta property="og:image" content="https://vendoplusoficial.com/og-image.png?v=4">
-<meta property="og:image:secure_url" content="https://vendoplusoficial.com/og-image.png?v=4">
+<meta property="og:image" content="https://vendoplusoficial.com/og-image.png?v=5">
+<meta property="og:image:secure_url" content="https://vendoplusoficial.com/og-image.png?v=5">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="VendoPlus · Punto de venta para tu negocio">
+<meta property="og:image:alt" content="MyShopy · Punto de venta para tu negocio">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="VendoPlus · Punto de venta (POS)">
+<meta name="twitter:title" content="MyShopy · Punto de venta (POS)">
 <meta name="twitter:description" content="Registra ventas, controla inventario e imprime tickets desde tu celular. Gratis, sin tarjeta.">
-<meta name="twitter:image" content="https://vendoplusoficial.com/og-image.png?v=4">
+<meta name="twitter:image" content="https://vendoplusoficial.com/og-image.png?v=5">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -233,15 +233,15 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     {
       "@type": "Organization",
       "@id": "https://vendoplusoficial.com/#org",
-      "name": "VendoPlus",
-      "alternateName": ["Vendo Plus", "Vendo+", "NVO Plus"],
+      "name": "MyShopy",
+      "alternateName": ["My Shopy", "VendoPlus"],
       "url": "https://vendoplusoficial.com/",
       "logo": "https://vendoplusoficial.com/icon-512.png",
-      "description": "VendoPlus es un sistema de punto de venta (POS) para negocios pequeños en México."
+      "description": "MyShopy es un sistema de punto de venta (POS) para negocios pequeños en México."
     },
     {
       "@type": "SoftwareApplication",
-      "name": "VendoPlus",
+      "name": "MyShopy",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Web, iOS",
       "description": "Punto de venta gratis con control de inventario, caja y gastos, clientes y crédito, reportes de ventas e impresión de tickets en impresora térmica. Opcional: Premium con menú digital y estadísticas detalladas.",
@@ -256,7 +256,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   ]
 }
 </script>
-<!-- ===== LOGO DE VendoPlus (pestaña del navegador, Google, Android e iOS) =====
+<!-- ===== LOGO DE MyShopy (pestaña del navegador, Google, Android e iOS) =====
      Antes los iconos iban incrustados con data: adentro del HTML. Se veían bien
      en el navegador, pero Googlebot-Image NO puede rastrear un data:, y por eso
      en los resultados de Google salía el mundito gris. Ahora son archivos de
@@ -3201,7 +3201,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     .auth-hero svg{ max-width:660px; }
   }
   @media (min-width:900px){
-    /* El logo "VendoPlus" iba encima del dibujo; ahora va arriba a la izquierda */
+    /* El logo "MyShopy" iba encima del dibujo; ahora va arriba a la izquierda */
     .auth-screen > .auth-hero{ position:static; align-self:end; padding:0 24px; }
     .auth-screen > .auth-hero svg{ max-width:640px; }
     /* Dibujo del panel izquierdo: orillas desvanecidas (sin cortes duros) */
@@ -4262,7 +4262,7 @@ body.dm-feed #dmRoot, body.dm-feed .dm-cartbar{ display:none !important; }
   .mdn-done-ico.ok{ background:#16C15B; color:#fff; } .mdn-done-ico.no{ background:#FBD9D5; color:#C23B2E; }
 </style>
 <style id="vp-redesign">
-/* ===== VendoPlus · rediseño (capa final, no toca la lógica) ===== */
+/* ===== MyShopy · rediseño (capa final, no toca la lógica) ===== */
 :root{
   /* --vp-green se quedó de nombre por compatibilidad: ya es el grafito */
   --vp-navy:var(--c-ink); --vp-green:var(--c-graphite); --vp-green-d:var(--c-ink); --vp-soft:var(--c-pearl);
@@ -4380,7 +4380,7 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
 /* PC: el diseño de Nueva venta (captura del usuario, 30 nov 2026) en TODAS las
    pantallas: menú blanco, letra delgada gris y la sección elegida en VERDE CLARITO con
    letra verde ("Nueva venta" es una opción más, no un botón verde aparte). Fondo blanco
-   y el encabezado (VendoPlus + usuario) blanco también.
+   y el encabezado (MyShopy + usuario) blanco también.
    El relleno verde fuerte con letra blanca se BORRÓ: el usuario no lo quiere. */
 @media (min-width:1100px), (min-width:900px) and (pointer:fine){
   /* Todo en BLANCO (fondo, encabezado, menú y tarjetas): la separación la dan
@@ -4394,7 +4394,7 @@ p.page-sub{ font-size:15px; color:var(--vp-mute); margin:0 0 18px 17px; }
   /* TODAS las pantallas a todo lo ancho, el contenido y el encabezado sin ancho máximo */
   .app > .topbar, body.nav-hidden .app > .topbar, #view.view{ max-width:none !important; }
 
-  /* ---- Encabezado: VendoPlus | Sección ............ monito ---- */
+  /* ---- Encabezado: MyShopy | Sección ............ monito ---- */
   .topbar{ align-items:center; }
   .topbar .brand{ display:flex; align-items:center; gap:0; min-width:0; }
   .vp-wordmark{ flex:none; font-size:31px; font-weight:800; letter-spacing:-1.3px; color:var(--c-ink); }
@@ -5816,7 +5816,7 @@ div.stf-row{ cursor:default; }
 
 /* ===== Pantalla de pago con Stripe del cliente (…#pagar/<pedido>) ===== */
 .sp-card{ padding:20px 18px 22px; }
-/* Mismas letras y tamaños que el cobro de Premium dentro de VendoPlus */
+/* Mismas letras y tamaños que el cobro de Premium dentro de MyShopy */
 .pg.sp{ zoom:var(--z, 1); font-family:var(--sans); color:#111827; }
 .sp .pg-head{ margin-bottom:14px; }
 .sp .pg-logo{ width:40px; height:40px; border-radius:12px; }
@@ -5895,7 +5895,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=141">
+<link rel="stylesheet" href="vendo-duet.css?v=142">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -5999,8 +5999,8 @@ button.cmf-row:hover{ background:#F8F9FB; }
 window.VPPortada = (function () {
   /* Portadas de funciones Premium (misma pantalla para todas) */
   const PORTADAS = {
-    menu: { nombre:'Tienda digital', abrir:'menu', h:'img/promo-menu-h.webp?v=2', v:'img/promo-menu-v.webp?v=2',
-      alt:'VendoPlus Premium: tu menú en internet, recibe pedidos desde ahí',
+    menu: { nombre:'Tienda digital', abrir:'menu', h:'img/promo-menu-h.webp?v=3', v:'img/promo-menu-v.webp?v=3',
+      alt:'MyShopy Premium: tu menú en internet, recibe pedidos desde ahí',
       titulo:'La Tienda digital viene incluido en Premium', sub:'Tus clientes ven tu menú y te mandan su pedido.' }
   };
   function promoHTML(o) {
@@ -6140,7 +6140,7 @@ window.VPPortada = (function () {
 })();
 </script>
 <style>
-/* ===== LOGO NUEVO DE VendoPlus (V azul marino sobre blanco) =====
+/* ===== LOGO NUEVO DE MyShopy (V azul marino sobre blanco) =====
    El cuadrito del logo ahora es blanco y la V va en azul marino #111827.
    El dibujo es vectorial (SVG): se ve nítido en cualquier tamaño. */
 .brand-mark, .auth-brand-mark, #splash .splash-mark, .logo{
@@ -6785,7 +6785,7 @@ html.vp-ob-foto .app::after{ display:none !important; }
 </style>
 </head>
 <body>
-<div id="vpGira" role="alert" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/></svg><b>Gira tu celular</b><span>VendoPlus solo se usa con el celular vertical.</span></div>
+<div id="vpGira" role="alert" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/></svg><b>Gira tu celular</b><span>MyShopy solo se usa con el celular vertical.</span></div>
 <script src="vendo-hoja.js?v=1"></script>
 <script>try{ screen.orientation && screen.orientation.lock && screen.orientation.lock('portrait').catch(function(){}); }catch(e){}</script>
 <!-- Estilos de la app: van TODOS al principio para que la primera imagen ya salga
@@ -7096,7 +7096,7 @@ html.vp-ob-foto .app::after{ display:none !important; }
   .vp-nt-empty small{ font-size:13.5px; color:#6B7280; }
 
 /* ===== CELULAR COMO PC (8 dic 2026): sin menú de abajo; cuadritos a la izquierda,
-   ruedita (Ajustes) a la derecha, arriba "VendoPlus | Sección" y aire a los lados.
+   ruedita (Ajustes) a la derecha, arriba "MyShopy | Sección" y aire a los lados.
    Los colores siguen siendo los del celular (vp-cel-original). ===== */
 @media (max-width:699px){
   :root{ --cel-side:22px; }
@@ -7129,7 +7129,7 @@ html.vp-ob-foto .app::after{ display:none !important; }
   body.dm-mode .vp-pins, body:has(.vp-pf) .vp-pins, body:has(.fs-marker) .vp-pins, body.auth-open .vp-pins, body.cm-solo .vp-pins,
   body.cm-solo .vp-dock-btn, body.dm-mode .app::after, body.auth-open .app::after, body.cm-solo .app::after{ display:none !important; }
   .vp-dock-apps, .vp-dock-gear, .vp-pins{ display:none !important; }
-  /* BARRA DE SHOP UI (26 dic 2026, captura de Shop): cristal que flota, iconos llenos y pastilla gris en la elegida; a su derecha,
+  /* BARRA DE MyShopy (26 dic 2026, captura de Shop): cristal que flota, iconos llenos y pastilla gris en la elegida; a su derecha,
      en su propio círculo, Sucursales. Mide 78px + orilla: lo usan "Ver carrito" (--nav-h) y .emx-pie. */
   .app::after{ display:none; }
   .vp-celnav{ display:flex; justify-content:center; align-items:flex-start; gap:9px; position:fixed; left:0; right:0; bottom:0; z-index:40; pointer-events:none;
@@ -7150,7 +7150,7 @@ html.vp-ob-foto .app::after{ display:none !important; }
   body.dm-mode .vp-celnav, body:has(.vp-pf) .vp-celnav, body:has(.fs-marker) .vp-celnav, body.auth-open .vp-celnav,
   body.cm-solo .vp-celnav, body:has(.vp-done-sheet) .vp-celnav{ display:none !important; }
 
-  /* Encabezado: VendoPlus | Sección ...... usuario (sin el nombre al lado) */
+  /* Encabezado: MyShopy | Sección ...... usuario (sin el nombre al lado) */
   .topbar{ padding-left:var(--cel-side) !important; padding-right:var(--cel-side) !important; }
   .topbar .brand{ display:flex; align-items:center; gap:0; min-width:0; flex:1 1 auto; }
   .topbar .vp-wordmark{ flex:none; font-size:24px; letter-spacing:-1px; }
@@ -8188,7 +8188,7 @@ html{ -webkit-text-size-adjust:100%; }
 .dm-sheet:has(.dm-steps) .dm-pi-money:focus-within, .dm-sheet:has(.dm-steps) .field input:focus{ border-color:#D1D5DB; box-shadow:none; }
 </style>
 <style id="vp-teclado-css">
-/* ---------- Teclado propio de VendoPlus (celular, solo Abrir caja) ---------- */
+/* ---------- Teclado propio de MyShopy (celular, solo Abrir caja) ---------- */
 @media (max-width:699px){
   .vpk{ display:flex; flex-direction:column; gap:clamp(8px, calc(1.2dvh / var(--z,1)), 12px); }
   .vpk-g{ display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(4, minmax(42px, 1fr)); gap:clamp(6px, calc(1dvh / var(--z,1)), 10px); flex:1 1 auto; min-height:0; max-height:440px; }
@@ -8238,7 +8238,7 @@ html{ -webkit-text-size-adjust:100%; }
 /* ================================================================
    CELULAR CON EL DISEÑO DE ANTES (8 dic 2026) — solo celular (<700px)
    El usuario pidió regresar el celular a como se veía antes del
-   rediseño del 2 dic: colores (verde de VendoPlus, azul marino),
+   rediseño del 2 dic: colores (verde de MyShopy, azul marino),
    botones de agregar verdes en pastilla, los demás más cuadraditos,
    tarjetas, contornos y sombras. PC y tablet NO cambian.
    Se quedan como están: la Tienda digital (sección "menu" y la hoja
@@ -8927,8 +8927,8 @@ html body svg .ill-mas-x{ stroke:#fff !important; }
 @media (max-width:699px){ html body svg .ill-mas-c{ fill:#16C15B; } }
 </style>
 <noscript>
-  <h1>VendoPlus · Punto de venta (POS)</h1>
-  <p>VendoPlus es un punto de venta para negocios pequeños: ventas, inventario, caja y gastos, clientes y crédito e impresión de tickets. Gratis, sin tarjeta.</p>
+  <h1>MyShopy · Punto de venta (POS)</h1>
+  <p>MyShopy es un punto de venta para negocios pequeños: ventas, inventario, caja y gastos, clientes y crédito e impresión de tickets. Gratis, sin tarjeta.</p>
 </noscript>
 
 <!-- Pantalla de bienvenida: el logo da una vuelta y desaparece -->
@@ -8936,7 +8936,7 @@ html body svg .ill-mas-x{ stroke:#fff !important; }
 <div id="duAbajo" aria-hidden="true"></div>
 <div id="splash" aria-hidden="true">
   <span class="splash-mark"><svg class="vp-logo" viewBox="0 0 653 518" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#111827" fill-rule="evenodd" d="M235 519.3C230 518.8 223.9 517.4 218 515.5C213.2 513.9 204.8 509.7 199.6 506.2C194.8 503 194 502.4 189.5 498.3C179.8 489.7 171 477.4 165.2 464.4C158.5 449.2 154.8 434.2 153 415.4C151.9 404 151.8 396.6 152.4 385.5C152.7 379.1 154.1 365.1 154.9 359.6C155.1 358.2 155.3 356.2 155.5 355C156.6 346.5 160.7 324.7 162.5 317.4C162.6 316.8 163.3 314 164 311.1C166.3 301.2 172 280.4 175.5 269.4C175.9 268.1 176.7 265.5 177.2 263.5C180.1 253.8 183 244.5 190.1 223.2C191.9 217.8 193.6 212.5 193.9 211.5C194.4 209.7 196.1 204.5 205.2 177.4C207.4 170.8 210.1 162.8 211 159.6C212 156.5 213.3 152.4 213.9 150.5C214.5 148.6 215.5 145.2 216.1 142.8C216.8 140.3 217.7 137 218.1 135.4C220.8 125.9 221.8 116.6 220.7 112.5C220 110.2 219.2 108.5 218.1 107.3C215 103.9 209.1 103.6 201.9 106.6C192.4 110.5 182.7 117.4 169.2 129.6C164.4 134 152.4 146.2 148.2 150.9C146.4 153 144 155.7 142.9 156.9C135.7 164.9 123.8 180.5 113.1 195.9C107.7 203.6 103 210.9 96.4 221.6C88 235.4 84 241.6 81.4 244.6C78.8 247.7 74.1 252.2 71.9 253.8C67.5 256.7 61.1 259.3 55.8 260.3C53.5 260.7 51.9 260.8 48.4 260.8C42 260.9 39.5 260.4 32.1 258.2C29.1 257.3 21.7 253.4 17.9 250.7C13.9 247.8 9.8 243.4 6.7 238.8C-0.4 228 -2 217.8 1.3 205C2.7 199.5 5.4 193.2 10.3 184.3C18.8 168.6 28.3 154.6 46 131.6C62.4 110.4 75.3 95.7 94.4 76.6C99.7 71.2 106.1 65.1 108.6 62.9C111.1 60.7 113.9 58.2 114.8 57.4C117.7 54.6 128.4 45.9 133.6 42C152.5 27.9 168.5 18.6 187 11.4C200.9 5.9 215.9 2.4 229.7 1.2C235 0.8 247 1.1 251.2 1.7C264.7 3.8 274.4 7 283.6 12.4C291.1 16.8 298.6 23 303 28.8C307.9 35 311.6 41.1 314 46.8C318.5 57.8 320.3 65.6 321.1 78C322 91.5 321 103.9 317.6 120.4C316.5 125.7 313 140.4 312.4 142.5C312.2 143.1 311.6 145.4 311 147.5C310.4 149.6 309.6 152.7 309.1 154.4C308 157.9 306.7 162.5 305.1 168.4C304.5 170.7 303.3 174.7 302.6 177.2C301.2 181.7 300.2 185.3 299.9 186.4C299.9 186.6 299.2 189 298.4 191.6C297.7 194.2 296.8 197.5 296.4 198.9C296 200.2 295.2 203.2 294.5 205.4C293.3 209.4 292.5 212.1 290.9 218.2C289.4 223.7 288 228.7 287.3 230.9C287 232 285.9 236 284.9 239.9C283.8 243.7 282.3 249.1 281.6 251.8C280.8 254.4 279.9 257.6 279.6 258.9C279.3 260.1 278.5 263.2 277.8 265.8C276 272.1 274.5 277.9 273 284.2C272.3 287.2 271.5 290.8 271.1 292.1C268.9 301.2 268.2 304.6 266 315.4C263.2 329.8 261.3 340.9 260.6 348C260.4 350 260.1 352.8 260 354.1C259.9 355.5 259.6 359.7 259.5 363.5C259 380.8 261.2 392.1 265.9 395.7C267.3 396.7 268.4 397 270.5 397C272 397 272.5 396.9 273.9 396.1C280.8 392.5 286.3 384.3 305 349.9C306.4 347.3 309.2 342.2 311.1 338.6C316.3 329.2 319.1 323.9 321.5 319.4C324.3 314 328.7 305.8 330.7 302.1C332.7 298.6 336.2 292.3 338.9 287.2C340 285.3 341.5 282.4 342.4 281C343.2 279.6 344.9 276.6 346.1 274.4C347.3 272.2 349 269.3 349.8 268C351.5 265.1 354.6 259.7 355.9 257.4C356.4 256.4 358.5 252.8 360.6 249.2C362.7 245.7 365 241.9 365.7 240.8C367.5 237.7 375.1 225.4 377.2 222.1C378.2 220.6 379.7 218.2 380.7 216.8C383.9 211.8 393 198.1 395.5 194.4C401.7 185.4 411.8 171.9 416.6 166C417.4 165 419.1 162.9 420.4 161.4C427.2 152.9 437.8 141.7 446 134.2C457.4 123.8 470.9 114.8 482.1 109.8C490.1 106.3 494.9 104.7 502.2 103.1C508.2 101.9 510.9 101.6 518.6 101.6C526.6 101.6 528.1 101.8 534.2 103.1C540.3 104.5 543.4 105.6 548.4 108.1C556.6 112.3 561.2 116 566 122.4C568.4 125.7 569.7 128.1 570.9 131.6C572.5 136.7 573.2 141.8 572.8 146.1C572.1 152.1 570.9 156.8 568.4 161.9C564.6 169.7 556.8 178.7 548.1 185.3C546.2 186.7 535.5 193.9 531.9 196.1C524.7 200.6 513.9 208.7 504.5 216.8C499.9 220.6 486.2 234.4 481.6 239.6C475.5 246.7 463.7 261.1 460.8 265.2C460.2 266.1 458.7 268.2 457.5 269.8C455.7 272.2 452.2 277 448.1 282.9C446.3 285.5 433.2 305.2 430.2 309.8C428.7 312.2 426.5 315.6 425.2 317.5C424.1 319.4 421.8 323 420.1 325.6C418.5 328.2 416.6 331.3 415.9 332.4C414.1 335.1 412.1 338.3 406.9 346.9C404.5 350.9 401.9 355.1 401.1 356.2C400.4 357.4 399.1 359.6 398.2 361C394.7 366.9 390.1 374.8 388.4 377.8C387.4 379.5 386.2 381.5 385.7 382.4C385.2 383.2 383.7 385.8 382.4 388.2C379.6 393.2 378.3 395.4 375 401.1C373.7 403.3 371.8 406.7 370.7 408.6C369.6 410.5 368.1 413.1 367.4 414.2C366.7 415.4 365.7 417.1 365.2 418C361.2 425.2 359.3 428.4 355 435.1C345.6 450.1 340.4 457.5 331.3 468.6C321.9 480.2 314.4 487.7 303.8 495.9C294.5 503.2 287 507.7 276.9 512.1C267.8 516 261.5 517.8 252.4 518.9C248.7 519.3 238.2 519.6 235 519.3ZM616.1 85.5C606.9 84.8 596.6 80.1 593.8 75.3C592.9 73.7 592.9 71.4 593.8 69.4C594.8 67.5 596.8 65.6 598.7 64.7C600.1 64 600.5 63.9 602 64.1C603.9 64.2 605.2 64.8 609.1 67.2C611.7 68.9 613.5 69.8 616 70.6C617.3 71 618.2 71.1 620.9 71.1C623.7 71.1 624.3 71 625.4 70.5C628.7 69.1 629.4 66 626.8 64.1C626.4 63.7 623.6 62.4 620.7 61.1C614.4 58.4 612.9 57.6 610.5 56.1C606.6 53.6 604.3 50.6 603.3 46.7C602.7 44.4 603 40 603.9 37.4C606.2 30.1 611.8 24.8 619.4 22.7C624.1 21.3 625.1 21.1 629.9 21.2C633.7 21.2 634.9 21.3 637.8 21.8C645.6 23.3 651.2 26.1 653.2 29.5C653.8 30.5 653.9 30.9 653.9 32.6C653.9 34.3 653.8 34.8 653.1 36C651.6 38.9 649.9 40.5 647.3 41C645.4 41.4 643.8 41 641 39.3C636.2 36.5 632.6 35.2 629.2 35.2C627.1 35.2 625.9 35.5 624.7 36.3C622.1 38.1 622.1 41.1 624.7 42.8C625.8 43.5 627.7 44.4 632.5 46.4C642.5 50.5 647.2 55.1 648 61.4C648.3 63.3 648.3 64 647.9 66.2C646.4 75.4 640.3 81.8 630.8 84.2C626 85.4 621.1 85.9 616.1 85.5ZM541.1 85.2C537.2 84.8 534.4 83.4 531.5 80.5C529.7 78.8 529.1 78 528.3 76.2C526.6 72.6 526 69.1 526.5 65.2C526.8 63 528 57.6 530.4 49C531 46.7 531.8 43.9 532.2 42.6C532.5 41.4 533.5 37.7 534.3 34.5C536 27.8 536.5 26.5 538.1 24.9C540.3 22.7 543.1 21.9 547.5 22.1C551.6 22.2 553.7 23.3 555 25.8C556.1 27.9 556 28.9 553.8 37.5C552.7 41.8 551 48 550.1 51.2C548.1 58.3 547.8 60.4 548.2 62.4C548.8 65.3 550.7 67 554 67.5C559 68.3 564.1 65.6 566.4 61.1C567.7 58.7 569 54.1 571.8 43.5C574.1 34.2 575.9 28 576.3 27.1C577.9 23.8 581.5 22 586.7 22C591.1 22 593.8 23.3 595.1 26.1C596.2 28.4 596.2 29.2 594.6 35.4C592.9 42.1 590.2 52 589.2 55.2C587.4 61.4 585.4 68.6 583.6 75.3C583.2 77 582.5 79 582.2 79.7C581.4 81.2 579.6 82.9 577.8 83.7C576.4 84.3 576.2 84.4 572.1 84.4C567.9 84.4 567.8 84.4 566.4 83.6C564.2 82.5 563.4 81.3 563.3 78.9C563.2 76.6 562.9 76.5 561.1 78.3C557.2 82.5 553.1 84.6 547.6 85.2C545.1 85.5 543.4 85.5 541.1 85.2ZM422.4 84.4C420.1 84 418.9 83.3 417.6 81.9C415.8 80 415.5 77.5 416.7 73.7C417.8 70.3 419.1 65.7 420.2 61C420.8 58.7 421.7 55.4 422.2 53.5C422.8 51.6 423.7 48.2 424.4 45.9C425 43.5 426.1 39.5 426.9 37C427.6 34.5 428.5 31.3 428.8 30C432.6 16 434.4 9.9 434.9 8.9C435.8 7.3 437.7 5.6 439.7 4.7L441.4 3.9L456.9 3.9L472.4 3.9L475.5 4.6C481.8 6 485.2 7.6 488.9 11.1C491.9 13.9 493.9 17 495.1 20.9C495.6 22.5 495.8 23.6 495.9 26.3C496.1 30.6 495.8 33.4 494.6 37.1C491.5 47 484 54.1 472.9 58C466.3 60.2 463.8 60.5 451.5 60.5C446.2 60.5 442.3 60.6 442 60.7C441.8 60.9 441.4 61.3 441.3 61.7C441 62.5 437.5 74.8 437 76.8C436.5 78.9 435.9 80.2 434.5 81.6C433 83.2 431.1 84.1 428.4 84.5C426 84.8 424.6 84.8 422.4 84.4ZM498.4 84.5C495.3 84.2 492.6 82.4 491.6 80.1C491.1 78.9 491.2 76.2 491.7 74.1C492 73.2 492.8 70.2 493.5 67.5C494.2 64.8 495 61.7 495.4 60.6C496.7 56.3 497.6 52.9 499.2 46.4C500.2 42.7 501.3 38.4 501.7 37C502.2 35.6 503.2 31.7 504.1 28.4C505 25.1 506.3 20.6 506.9 18.5C507.5 16.4 508.4 12.9 509 10.8C510.6 4.8 511.5 3.3 514.1 1.8C516.2 0.6 518.2 0.2 521.5 0.3C524.9 0.5 526.3 0.9 527.9 2.3C529.6 3.8 530.1 5 530.1 7.4C530.1 9.4 530 9.9 526.5 22.2C526.1 23.7 525 27.6 524.1 31C523.2 34.4 521.8 39.7 520.9 42.8C520 45.8 518.9 49.7 518.5 51.4C518.1 53 516.9 57.2 516 60.6C515 64 513.6 69.2 512.9 72.2C512.1 75.2 511.2 78.2 510.9 78.9C510.1 80.6 508.4 82.5 506.8 83.3C504.9 84.4 501.5 84.8 498.4 84.5ZM463.4 42.5C469.9 40.4 473.8 35.9 473.8 30.5C473.8 26.9 472.1 24.2 468.9 22.7C466.6 21.7 465.3 21.5 458.8 21.5C453.4 21.5 453 21.5 452.5 22C452.2 22.3 451.9 22.8 451.9 23.2C451.5 24.8 448.4 36.6 447.8 39C446.9 42.2 446.8 42.7 447.6 43C447.9 43.1 451 43.2 454.9 43.2C461.1 43.1 461.8 43 463.4 42.5Z"/></svg></span>
-  <span class="splash-name">VendoPlus</span>
+  <span class="splash-name">MyShopy</span>
 </div>
 <script>
 /* Más fluido en Android: los formatos de números y fechas (toLocaleString)
@@ -9035,7 +9035,7 @@ html body svg .ill-mas-x{ stroke:#fff !important; }
     <div class="brand">
       <span class="brand-mark-wrap"><span class="brand-mark" id="brandMark"></span></span>
       <span class="brand-txt">
-        <span class="brand-name" id="brandName">VendoPlus</span>
+        <span class="brand-name" id="brandName">MyShopy</span>
         <span class="brand-sub" id="brandSub">Punto de venta</span>
       </span>
     </div>
@@ -9073,12 +9073,13 @@ html body svg .ill-mas-x{ stroke:#fff !important; }
   <button type="button" class="vp-dock-btn vp-dock-gear no-print" id="vpDockGear" onclick="vpPopsClose(); goTo('account')" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
   <!-- Accesos directos (los pone el usuario manteniendo presionada una sección), entre los cuadritos y la ruedita -->
   <div class="vp-pins no-print" id="vpDockPins" hidden></div>
-  <!-- Celular: barra de Shop UI (26 dic 2026): Inicio, Tienda digital, Productos y 3 rayitas (Estadísticas, Historial, Stripe, Perfil);
+  <!-- Celular: barra de MyShopy (26 dic 2026): Inicio, Tienda digital, Productos y 3 rayitas (Estadísticas, Historial, Stripe, Perfil);
        a la derecha Sucursales. La pastilla gris marca la elegida (pintarCelNav, script vp-dock). -->
   <nav class="vp-celnav no-print" id="vpCelNav" aria-label="Menú"><div class="vp-cn-p">
     <i class="vp-cn-bola" aria-hidden="true"></i>
-    <button type="button" class="vp-cn" data-view="inicio" onclick="vpPopsClose(); goTo('inicio')" aria-label="Inicio"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 2.700c.5 0 1 .2 1.400.5l7.500 6.200c.9.8.4 2.200-.8 2.200h-.6v6.900a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-6.900h-.6c-1.200 0-1.700-1.400-.8-2.200l7.500-6.200c.4-.3.9-.5 1.400-.5Z"/></svg></button>
-    <button type="button" class="vp-cn" data-view="menu" onclick="vpPopsClose(); goTo('menu')" aria-label="Tienda digital"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M5.900 3.500h12.200c.6 0 1.100.4 1.300.9l1.900 4.900a3.100 3.100 0 0 1-6.200.6 3.100 3.100 0 0 1-6.200 0 3.100 3.100 0 0 1-6.200-.6l1.900-4.900c.2-.5.7-.9 1.300-.9ZM4.600 14.200a5 5 0 0 0 4.300-1.200 5 5 0 0 0 6.200 0 5 5 0 0 0 4.300 1.200v4.300a2 2 0 0 1-2 2h-3v-3.300a2.400 2.400 0 0 0-4.800 0v3.300h-3a2 2 0 0 1-2-2Z"/></svg></button>
+    <!-- 28 dic (lo pidió el usuario): la CASITA es su tienda (menu) y la TIENDITA los diseños de la app (inicio). No lo voltees -->
+    <button type="button" class="vp-cn" data-view="menu" onclick="vpPopsClose(); goTo('menu')" aria-label="Mi tienda"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 2.700c.5 0 1 .2 1.400.5l7.500 6.200c.9.8.4 2.200-.8 2.200h-.6v6.900a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-6.900h-.6c-1.200 0-1.700-1.400-.8-2.200l7.500-6.200c.4-.3.9-.5 1.400-.5Z"/></svg></button>
+    <button type="button" class="vp-cn" data-view="inicio" onclick="vpPopsClose(); goTo('inicio')" aria-label="Diseños"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M5.900 3.500h12.200c.6 0 1.100.4 1.300.9l1.900 4.900a3.100 3.100 0 0 1-6.200.6 3.100 3.100 0 0 1-6.200 0 3.100 3.100 0 0 1-6.200-.6l1.900-4.900c.2-.5.7-.9 1.300-.9ZM4.600 14.200a5 5 0 0 0 4.300-1.200 5 5 0 0 0 6.200 0 5 5 0 0 0 4.300 1.200v4.300a2 2 0 0 1-2 2h-3v-3.300a2.400 2.400 0 0 0-4.800 0v3.300h-3a2 2 0 0 1-2-2Z"/></svg></button>
     <button type="button" class="vp-cn" data-view="products" onclick="vpPopsClose(); goTo('products')" aria-label="Productos"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M6.500 3.800h4.600v4.400H3.500l1.100-3a2.200 2.200 0 0 1 1.900-1.400ZM12.900 3.800h4.600a2.200 2.200 0 0 1 1.900 1.400l1.100 3h-7.600ZM3.400 9.900h17.200v8.100a2.500 2.500 0 0 1-2.500 2.500H5.900a2.500 2.500 0 0 1-2.500-2.500ZM9.700 12.700a.95.95 0 0 0 0 1.900h4.600a.95.95 0 0 0 0-1.900Z"/></svg></button>
     <button type="button" class="vp-cn" data-view="mas" onclick="vpPopsClose(); goTo('mas')" aria-label="Más"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4.500 7h15M4.500 12h15M4.500 17h15"/></svg></button>
   </div>
@@ -9129,7 +9130,7 @@ html body svg .ill-mas-x{ stroke:#fff !important; }
   /* Sombra suave bajo el encabezado solo cuando ya bajaste un poco */
   var arriba = null;
   function revisarScroll(){
-    if(document.documentElement.classList.contains('du-app')){ if(arriba){ arriba = false; document.body.classList.remove('is-scrolled'); } return; }      /* Shop UI no usa esa sombra: cambiar la clase a medio deslizar trababa */
+    if(document.documentElement.classList.contains('du-app')){ if(arriba){ arriba = false; document.body.classList.remove('is-scrolled'); } return; }      /* MyShopy no usa esa sombra: cambiar la clase a medio deslizar trababa */
     var bajo = (window.scrollY || window.pageYOffset || 0) > 6;
     if(bajo !== arriba){ arriba = bajo; document.body.classList.toggle('is-scrolled', bajo); }
   }
@@ -9158,7 +9159,7 @@ html body svg .ill-mas-x{ stroke:#fff !important; }
 /* =========================================================
    ALMACENAMIENTO — todo se guarda en ESTE navegador
    ---------------------------------------------------------
-   Todo lo que guarda VendoPlus vive en localStorage con claves
+   Todo lo que guarda MyShopy vive en localStorage con claves
    "mesa_*" (productos, ventas, clientes, caja…). Esta capa agrega:
      · Caché en memoria: leer ya no vuelve a interpretar el JSON
        completo en cada toque (la app se siente más rápida).
@@ -9438,7 +9439,7 @@ const Store = {
       });
     }
   },
-  /** Espacio usado (aprox.) por VendoPlus en este navegador. */
+  /** Espacio usado (aprox.) por MyShopy en este navegador. */
   usage(){
     let bytes = 0;
     try{
@@ -10415,7 +10416,7 @@ try{ Object.defineProperty(navigator, 'vibrate', { value:function(){ return fals
    función de pintado. En el celular se abren desde Inicio; en PC también
    tienen su botón en el menú lateral. */
 const EXTRA_VIEWS = {};
-/* DUET UI (25 dic 2026): en CELULAR la pantalla principal es Inicio ('inicio', vendo-duet.js); en PC y tablet, Nueva venta. */
+/* MyShopy (25 dic 2026): en CELULAR la pantalla principal es Inicio ('inicio', vendo-duet.js); en PC y tablet, Nueva venta. */
 function vpCasa(){ return window.VP_DUET_APP !== false && EXTRA_VIEWS.inicio && matchMedia('(max-width:699px)').matches ? 'inicio' : 'sale'; }
 function goTo(view){
   if(view === 'home' || (view === 'inicio' && vpCasa() !== 'inicio')) view = vpCasa();
@@ -10541,7 +10542,7 @@ function render(){
   try{ vpTopName(); }catch(e){}
 }
 
-/* Nombre de la sección que va en el encabezado, junto a "VendoPlus".
+/* Nombre de la sección que va en el encabezado, junto a "MyShopy".
    Es el mismo nombre que trae el botón del menú lateral, para que siempre
    coincidan; Nueva venta se llama así (el menú dice "Ventas"). */
 const VP_TOPNAMES = { inicio:'Inicio', mas:'Más', sale:'Nueva venta', products:'Inventario', menu:'Tienda digital', cash:'Caja',
@@ -16148,7 +16149,7 @@ function renderProducts(){
 }
 
 /* ---------- Inventario en PC: categorías | productos ----------
-   Como el gestor de menú de las apps de delivery, con el diseño de VendoPlus:
+   Como el gestor de menú de las apps de delivery, con el diseño de MyShopy:
    a la izquierda la lista de categorías ("+ Agregar categoría" al final) y a la
    derecha los productos de la elegida ("+ Agregar producto" al final). Sin
    productos ni categorías sale "Sin categoría" elegida. Solo PC. */
@@ -17912,7 +17913,7 @@ function newUser(country, phone, email){
 }
 
 /* ---------- Precio de la membresía Premium · $249 MXN al mes ----------
-   Ya NO hay mes de prueba: VendoPlus es gratis y lo que se cobra es Premium
+   Ya NO hay mes de prueba: MyShopy es gratis y lo que se cobra es Premium
    (ver vendo-premium.js). Estas constantes se quedan porque varias pantallas
    viejas todavía las nombran, y porque aquí vive el precio que ve el cliente.
 
@@ -18029,68 +18030,68 @@ const OB_TXT = {
     have_acc:'¿Ya tienes cuenta?', login:'Iniciar sesión', signup:'Crear cuenta',
     login_t:'Inicia sesión', signup_t:'Crea tu cuenta', signup_s:'Te mandaremos un código para confirmar tu correo.', signup_s0:'Con tu correo basta para empezar.',
     email:'Correo electrónico', pw:'Contraseña', forgot:'¿Olvidaste tu contraseña?', show:'Ver', hide:'Ocultar',
-    reg_t:'Registra tu restaurante', cocina_ph:'Tipo de comida', tel_pre:'Prefijo', tel_ph:'Tu móvil', tel_h:'Se requiere un número de WhatsApp', mail_ph:'E-mail del responsable', pwc_ph:'Crea una contraseña', ya_t:'¿Ya tienes cuenta?', ya_l:'inicia sesión', dir_ph:'Dirección del restaurante', dir_gps:'Usar mi ubicación', dir_err:'No pudimos ver tu ubicación. Escríbela.', terms_a:'Autorizo expresamente a VendoPlus a tratar mis datos personales para crear y mantener mi cuenta, conforme a los {t}', terms_l:'Términos y Condiciones y Política de Datos Personales.', reg_btn:'Registrar restaurante',
+    reg_t:'Registra tu restaurante', cocina_ph:'Tipo de comida', tel_pre:'Prefijo', tel_ph:'Tu móvil', tel_h:'Se requiere un número de WhatsApp', mail_ph:'E-mail del responsable', pwc_ph:'Crea una contraseña', ya_t:'¿Ya tienes cuenta?', ya_l:'inicia sesión', dir_ph:'Dirección del restaurante', dir_gps:'Usar mi ubicación', dir_err:'No pudimos ver tu ubicación. Escríbela.', terms_a:'Autorizo expresamente a MyShopy a tratar mis datos personales para crear y mantener mi cuenta, conforme a los {t}', terms_l:'Términos y Condiciones y Política de Datos Personales.', reg_btn:'Registrar restaurante',
     send_code:'Enviar código', continue:'Continuar', verify:'Verificar',
     otp_t:'Revisa tu correo', otp_s:'Escribe el código de {n} dígitos que enviamos a', spam:'¿No lo ves? Revisa Spam o Promociones.',
     demo:'Versión de prueba. Tu código es', resend_in:'Puedes pedir otro código en {s} s', resend_q:'¿No te llegó?', resend:'Enviar de nuevo', other_email:'Usar otro correo',
     forgot_t:'Recupera tu contraseña', forgot_s1:'Te mandaremos un código a tu correo.', forgot_s2:'Escribe el código que enviamos a {e} y tu contraseña nueva.',
     code:'Código', newpw:'Contraseña nueva', change_pw:'Cambiar contraseña',
-    biz_ph:'Nombre del restaurante', datos_t:'Completa tus datos', datos_s:'Con esto preparamos tu cuenta.', intro_t:'Ahora, unas breves preguntas sobre tu restaurante', intro_s:'Nos ayudan a preparar VendoPlus a tu medida. Solo te tomará un minuto.', intro_b:'Empezar', q_of:'Pregunta {a} de {b}', q_venta_t:'¿Cómo vendes?', q_venta_s:'Elige todas las que apliquen.', v_local:'En el local', v_local_s:'Tus clientes comen ahí', v_llevar:'Para llevar', v_llevar_s:'Pasan a recoger', v_domicilio:'A domicilio', v_domicilio_s:'Lo llevas hasta su casa', v_ghost:'Cocina fantasma', v_ghost_s:'Solo pedidos en línea', q_cocina_t:'¿Qué tipo de comida vendes?', c_mexicana:'Mexicana', c_tacos:'Tacos y antojitos', c_hamb:'Hamburguesas y alitas', c_pizza:'Pizza e italiana', c_cafe:'Café y postres', c_mariscos:'Mariscos', c_sushi:'Sushi y asiática', c_otro:'Otra', q_mesas_t:'¿Cuántas mesas tienes?', m_0:'Ninguna', m_1:'1 a 5', m_2:'6 a 15', m_3:'Más de 15', team_t:'¿Cuántas personas trabajan contigo?', team_1:'Solo yo', team_2:'2 a 5', team_3:'6 a 15', team_4:'Más de 15', q_edad_t:'¿Cuánto tiempo tiene tu restaurante?', e_0:'Estoy por abrir', e_1:'Menos de 1 año', e_2:'1 a 3 años', e_3:'Más de 3 años', listo_t:'¡Todo listo, {n}!', listo_s:'Ya tenemos lo necesario. Crea tu cuenta y empieza a vender.', rs_mesas:'Mesas', rs_team:'Equipo', country_t:'Elige tu país', search:'Buscar país' },
+    biz_ph:'Nombre del restaurante', datos_t:'Completa tus datos', datos_s:'Con esto preparamos tu cuenta.', intro_t:'Ahora, unas breves preguntas sobre tu restaurante', intro_s:'Nos ayudan a preparar MyShopy a tu medida. Solo te tomará un minuto.', intro_b:'Empezar', q_of:'Pregunta {a} de {b}', q_venta_t:'¿Cómo vendes?', q_venta_s:'Elige todas las que apliquen.', v_local:'En el local', v_local_s:'Tus clientes comen ahí', v_llevar:'Para llevar', v_llevar_s:'Pasan a recoger', v_domicilio:'A domicilio', v_domicilio_s:'Lo llevas hasta su casa', v_ghost:'Cocina fantasma', v_ghost_s:'Solo pedidos en línea', q_cocina_t:'¿Qué tipo de comida vendes?', c_mexicana:'Mexicana', c_tacos:'Tacos y antojitos', c_hamb:'Hamburguesas y alitas', c_pizza:'Pizza e italiana', c_cafe:'Café y postres', c_mariscos:'Mariscos', c_sushi:'Sushi y asiática', c_otro:'Otra', q_mesas_t:'¿Cuántas mesas tienes?', m_0:'Ninguna', m_1:'1 a 5', m_2:'6 a 15', m_3:'Más de 15', team_t:'¿Cuántas personas trabajan contigo?', team_1:'Solo yo', team_2:'2 a 5', team_3:'6 a 15', team_4:'Más de 15', q_edad_t:'¿Cuánto tiempo tiene tu restaurante?', e_0:'Estoy por abrir', e_1:'Menos de 1 año', e_2:'1 a 3 años', e_3:'Más de 3 años', listo_t:'¡Todo listo, {n}!', listo_s:'Ya tenemos lo necesario. Crea tu cuenta y empieza a vender.', rs_mesas:'Mesas', rs_team:'Equipo', country_t:'Elige tu país', search:'Buscar país' },
   en:{ back:'Back', start:'Get started', welcome_t:'Run and sell your business, the easy way', welcome_s:'Manage your sales, inventory and orders from one place.',
     have_acc:'Already have an account?', login:'Log in', signup:'Create account',
     login_t:'Log in', signup_t:'Create your account', signup_s:'We’ll send you a code to confirm your email.', signup_s0:'Your email is all you need to start.',
     email:'Email', pw:'Password', forgot:'Forgot your password?', show:'Show', hide:'Hide',
-    reg_t:'Register your restaurant', cocina_ph:'Type of food', tel_pre:'Prefix', tel_ph:'Your mobile', tel_h:'A WhatsApp number is required', mail_ph:'Manager’s e-mail', pwc_ph:'Create a password', ya_t:'Already have an account?', ya_l:'log in', dir_ph:'Restaurant address', dir_gps:'Use my location', dir_err:'We couldn’t get your location. Please type it.', terms_a:'I expressly authorize VendoPlus to process my personal data to create and maintain my account, in accordance with the {t}', terms_l:'Terms and Conditions and Personal Data Policy.', reg_btn:'Register restaurant',
+    reg_t:'Register your restaurant', cocina_ph:'Type of food', tel_pre:'Prefix', tel_ph:'Your mobile', tel_h:'A WhatsApp number is required', mail_ph:'Manager’s e-mail', pwc_ph:'Create a password', ya_t:'Already have an account?', ya_l:'log in', dir_ph:'Restaurant address', dir_gps:'Use my location', dir_err:'We couldn’t get your location. Please type it.', terms_a:'I expressly authorize MyShopy to process my personal data to create and maintain my account, in accordance with the {t}', terms_l:'Terms and Conditions and Personal Data Policy.', reg_btn:'Register restaurant',
     send_code:'Send code', continue:'Continue', verify:'Verify',
     otp_t:'Check your email', otp_s:'Enter the {n}-digit code we sent to', spam:'Can’t find it? Check Spam or Promotions.',
     demo:'Test version. Your code is', resend_in:'You can request another code in {s} s', resend_q:'Didn’t get it?', resend:'Send again', other_email:'Use another email',
     forgot_t:'Reset your password', forgot_s1:'We’ll send a code to your email.', forgot_s2:'Enter the code we sent to {e} and your new password.',
     code:'Code', newpw:'New password', change_pw:'Change password',
-    biz_ph:'Your restaurant’s name', datos_t:'Complete your details', datos_s:'We’ll use this to set up your account.', intro_t:'Now, a few quick questions about your restaurant', intro_s:'They help us set up VendoPlus for you. It only takes a minute.', intro_b:'Start', q_of:'Question {a} of {b}', q_venta_t:'How do you sell?', q_venta_s:'Choose all that apply.', v_local:'Dine-in', v_local_s:'Guests eat on site', v_llevar:'Takeout', v_llevar_s:'They pick it up', v_domicilio:'Delivery', v_domicilio_s:'You take it to their door', v_ghost:'Ghost kitchen', v_ghost_s:'Online orders only', q_cocina_t:'What kind of food do you sell?', c_mexicana:'Mexican', c_tacos:'Tacos & street food', c_hamb:'Burgers & wings', c_pizza:'Pizza & Italian', c_cafe:'Coffee & desserts', c_mariscos:'Seafood', c_sushi:'Sushi & Asian', c_otro:'Other', q_mesas_t:'How many tables do you have?', m_0:'None', m_1:'1 to 5', m_2:'6 to 15', m_3:'More than 15', team_t:'How many people work with you?', team_1:'Just me', team_2:'2 to 5', team_3:'6 to 15', team_4:'More than 15', q_edad_t:'How long has your restaurant been open?', e_0:'About to open', e_1:'Less than 1 year', e_2:'1 to 3 years', e_3:'More than 3 years', listo_t:'All set, {n}!', listo_s:'We have everything we need. Create your account and start selling.', rs_mesas:'Tables', rs_team:'Team', country_t:'Choose your country', search:'Search country' },
+    biz_ph:'Your restaurant’s name', datos_t:'Complete your details', datos_s:'We’ll use this to set up your account.', intro_t:'Now, a few quick questions about your restaurant', intro_s:'They help us set up MyShopy for you. It only takes a minute.', intro_b:'Start', q_of:'Question {a} of {b}', q_venta_t:'How do you sell?', q_venta_s:'Choose all that apply.', v_local:'Dine-in', v_local_s:'Guests eat on site', v_llevar:'Takeout', v_llevar_s:'They pick it up', v_domicilio:'Delivery', v_domicilio_s:'You take it to their door', v_ghost:'Ghost kitchen', v_ghost_s:'Online orders only', q_cocina_t:'What kind of food do you sell?', c_mexicana:'Mexican', c_tacos:'Tacos & street food', c_hamb:'Burgers & wings', c_pizza:'Pizza & Italian', c_cafe:'Coffee & desserts', c_mariscos:'Seafood', c_sushi:'Sushi & Asian', c_otro:'Other', q_mesas_t:'How many tables do you have?', m_0:'None', m_1:'1 to 5', m_2:'6 to 15', m_3:'More than 15', team_t:'How many people work with you?', team_1:'Just me', team_2:'2 to 5', team_3:'6 to 15', team_4:'More than 15', q_edad_t:'How long has your restaurant been open?', e_0:'About to open', e_1:'Less than 1 year', e_2:'1 to 3 years', e_3:'More than 3 years', listo_t:'All set, {n}!', listo_s:'We have everything we need. Create your account and start selling.', rs_mesas:'Tables', rs_team:'Team', country_t:'Choose your country', search:'Search country' },
   pt:{ back:'Voltar', start:'Começar', welcome_t:'Gerencie e venda no seu negócio, mais fácil', welcome_s:'Controle suas vendas, estoque e pedidos em um só lugar.',
     have_acc:'Já tem conta?', login:'Entrar', signup:'Criar conta',
     login_t:'Entrar', signup_t:'Crie sua conta', signup_s:'Vamos enviar um código para confirmar seu e-mail.', signup_s0:'Basta seu e-mail para começar.',
     email:'E-mail', pw:'Senha', forgot:'Esqueceu sua senha?', show:'Ver', hide:'Ocultar',
-    reg_t:'Cadastre seu restaurante', cocina_ph:'Tipo de comida', tel_pre:'Prefixo', tel_ph:'Seu celular', tel_h:'É necessário um número de WhatsApp', mail_ph:'E-mail do responsável', pwc_ph:'Crie uma senha', ya_t:'Já tem conta?', ya_l:'entre aqui', dir_ph:'Endereço do restaurante', dir_gps:'Usar minha localização', dir_err:'Não conseguimos ver sua localização. Digite-a.', terms_a:'Autorizo expressamente o VendoPlus a tratar meus dados pessoais para criar e manter minha conta, conforme os {t}', terms_l:'Termos e Condições e Política de Dados Pessoais.', reg_btn:'Cadastrar restaurante',
+    reg_t:'Cadastre seu restaurante', cocina_ph:'Tipo de comida', tel_pre:'Prefixo', tel_ph:'Seu celular', tel_h:'É necessário um número de WhatsApp', mail_ph:'E-mail do responsável', pwc_ph:'Crie uma senha', ya_t:'Já tem conta?', ya_l:'entre aqui', dir_ph:'Endereço do restaurante', dir_gps:'Usar minha localização', dir_err:'Não conseguimos ver sua localização. Digite-a.', terms_a:'Autorizo expressamente o MyShopy a tratar meus dados pessoais para criar e manter minha conta, conforme os {t}', terms_l:'Termos e Condições e Política de Dados Pessoais.', reg_btn:'Cadastrar restaurante',
     send_code:'Enviar código', continue:'Continuar', verify:'Verificar',
     otp_t:'Confira seu e-mail', otp_s:'Digite o código de {n} dígitos que enviamos para', spam:'Não encontrou? Veja Spam ou Promoções.',
     demo:'Versão de teste. Seu código é', resend_in:'Você pode pedir outro código em {s} s', resend_q:'Não chegou?', resend:'Enviar de novo', other_email:'Usar outro e-mail',
     forgot_t:'Recupere sua senha', forgot_s1:'Vamos enviar um código para seu e-mail.', forgot_s2:'Digite o código que enviamos para {e} e sua nova senha.',
     code:'Código', newpw:'Nova senha', change_pw:'Trocar senha',
-    biz_ph:'Nome do seu restaurante', datos_t:'Complete seus dados', datos_s:'Com isso preparamos sua conta.', intro_t:'Agora, algumas perguntas rápidas sobre seu restaurante', intro_s:'Elas nos ajudam a preparar o VendoPlus do seu jeito. Leva só um minuto.', intro_b:'Começar', q_of:'Pergunta {a} de {b}', q_venta_t:'Como você vende?', q_venta_s:'Escolha todas as que se aplicam.', v_local:'No local', v_local_s:'Os clientes comem ali', v_llevar:'Para viagem', v_llevar_s:'Eles passam para buscar', v_domicilio:'Delivery', v_domicilio_s:'Você leva até a casa deles', v_ghost:'Dark kitchen', v_ghost_s:'Só pedidos online', q_cocina_t:'Que tipo de comida você vende?', c_mexicana:'Mexicana', c_tacos:'Tacos e salgados', c_hamb:'Hambúrgueres e asinhas', c_pizza:'Pizza e italiana', c_cafe:'Café e sobremesas', c_mariscos:'Frutos do mar', c_sushi:'Sushi e asiática', c_otro:'Outra', q_mesas_t:'Quantas mesas você tem?', m_0:'Nenhuma', m_1:'1 a 5', m_2:'6 a 15', m_3:'Mais de 15', team_t:'Quantas pessoas trabalham com você?', team_1:'Só eu', team_2:'2 a 5', team_3:'6 a 15', team_4:'Mais de 15', q_edad_t:'Há quanto tempo seu restaurante existe?', e_0:'Vou abrir em breve', e_1:'Menos de 1 ano', e_2:'1 a 3 anos', e_3:'Mais de 3 anos', listo_t:'Tudo pronto, {n}!', listo_s:'Já temos o necessário. Crie sua conta e comece a vender.', rs_mesas:'Mesas', rs_team:'Equipe', country_t:'Escolha seu país', search:'Buscar país' },
+    biz_ph:'Nome do seu restaurante', datos_t:'Complete seus dados', datos_s:'Com isso preparamos sua conta.', intro_t:'Agora, algumas perguntas rápidas sobre seu restaurante', intro_s:'Elas nos ajudam a preparar o MyShopy do seu jeito. Leva só um minuto.', intro_b:'Começar', q_of:'Pergunta {a} de {b}', q_venta_t:'Como você vende?', q_venta_s:'Escolha todas as que se aplicam.', v_local:'No local', v_local_s:'Os clientes comem ali', v_llevar:'Para viagem', v_llevar_s:'Eles passam para buscar', v_domicilio:'Delivery', v_domicilio_s:'Você leva até a casa deles', v_ghost:'Dark kitchen', v_ghost_s:'Só pedidos online', q_cocina_t:'Que tipo de comida você vende?', c_mexicana:'Mexicana', c_tacos:'Tacos e salgados', c_hamb:'Hambúrgueres e asinhas', c_pizza:'Pizza e italiana', c_cafe:'Café e sobremesas', c_mariscos:'Frutos do mar', c_sushi:'Sushi e asiática', c_otro:'Outra', q_mesas_t:'Quantas mesas você tem?', m_0:'Nenhuma', m_1:'1 a 5', m_2:'6 a 15', m_3:'Mais de 15', team_t:'Quantas pessoas trabalham com você?', team_1:'Só eu', team_2:'2 a 5', team_3:'6 a 15', team_4:'Mais de 15', q_edad_t:'Há quanto tempo seu restaurante existe?', e_0:'Vou abrir em breve', e_1:'Menos de 1 ano', e_2:'1 a 3 anos', e_3:'Mais de 3 anos', listo_t:'Tudo pronto, {n}!', listo_s:'Já temos o necessário. Crie sua conta e comece a vender.', rs_mesas:'Mesas', rs_team:'Equipe', country_t:'Escolha seu país', search:'Buscar país' },
   fr:{ back:'Retour', start:'Commencer', welcome_t:'Gérez et vendez dans votre commerce, plus facilement', welcome_s:'Suivez vos ventes, votre stock et vos commandes au même endroit.',
     have_acc:'Vous avez déjà un compte ?', login:'Se connecter', signup:'Créer un compte',
     login_t:'Connexion', signup_t:'Créez votre compte', signup_s:'Nous vous enverrons un code pour confirmer votre e-mail.', signup_s0:'Votre e-mail suffit pour commencer.',
     email:'E-mail', pw:'Mot de passe', forgot:'Mot de passe oublié ?', show:'Voir', hide:'Masquer',
-    reg_t:'Inscrivez votre restaurant', cocina_ph:'Type de cuisine', tel_pre:'Indicatif', tel_ph:'Votre mobile', tel_h:'Un numéro WhatsApp est requis', mail_ph:'E-mail du responsable', pwc_ph:'Créez un mot de passe', ya_t:'Vous avez déjà un compte ?', ya_l:'connectez-vous', dir_ph:'Adresse du restaurant', dir_gps:'Utiliser ma position', dir_err:'Impossible d’obtenir votre position. Saisissez-la.', terms_a:'J’autorise expressément VendoPlus à traiter mes données personnelles pour créer et gérer mon compte, conformément aux {t}', terms_l:'Conditions générales et Politique de données personnelles.', reg_btn:'Inscrire mon restaurant',
+    reg_t:'Inscrivez votre restaurant', cocina_ph:'Type de cuisine', tel_pre:'Indicatif', tel_ph:'Votre mobile', tel_h:'Un numéro WhatsApp est requis', mail_ph:'E-mail du responsable', pwc_ph:'Créez un mot de passe', ya_t:'Vous avez déjà un compte ?', ya_l:'connectez-vous', dir_ph:'Adresse du restaurant', dir_gps:'Utiliser ma position', dir_err:'Impossible d’obtenir votre position. Saisissez-la.', terms_a:'J’autorise expressément MyShopy à traiter mes données personnelles pour créer et gérer mon compte, conformément aux {t}', terms_l:'Conditions générales et Politique de données personnelles.', reg_btn:'Inscrire mon restaurant',
     send_code:'Envoyer le code', continue:'Continuer', verify:'Vérifier',
     otp_t:'Vérifiez votre e-mail', otp_s:'Saisissez le code à {n} chiffres envoyé à', spam:'Vous ne le voyez pas ? Regardez dans Spam ou Promotions.',
     demo:'Version d’essai. Votre code est', resend_in:'Vous pourrez demander un autre code dans {s} s', resend_q:'Rien reçu ?', resend:'Renvoyer', other_email:'Utiliser un autre e-mail',
     forgot_t:'Récupérez votre mot de passe', forgot_s1:'Nous vous enverrons un code par e-mail.', forgot_s2:'Saisissez le code envoyé à {e} et votre nouveau mot de passe.',
     code:'Code', newpw:'Nouveau mot de passe', change_pw:'Changer le mot de passe',
-    biz_ph:'Nom de votre restaurant', datos_t:'Complétez vos informations', datos_s:'Cela nous permet de préparer votre compte.', intro_t:'Maintenant, quelques questions rapides sur votre restaurant', intro_s:'Elles nous aident à adapter VendoPlus pour vous. Cela ne prend qu’une minute.', intro_b:'Commencer', q_of:'Question {a} sur {b}', q_venta_t:'Comment vendez-vous ?', q_venta_s:'Choisissez toutes les réponses qui s’appliquent.', v_local:'Sur place', v_local_s:'Les clients mangent sur place', v_llevar:'À emporter', v_llevar_s:'Ils passent récupérer', v_domicilio:'Livraison', v_domicilio_s:'Vous livrez chez eux', v_ghost:'Cuisine fantôme', v_ghost_s:'Commandes en ligne uniquement', q_cocina_t:'Quel type de cuisine vendez-vous ?', c_mexicana:'Mexicaine', c_tacos:'Tacos et street food', c_hamb:'Burgers et ailes', c_pizza:'Pizza et italienne', c_cafe:'Café et desserts', c_mariscos:'Fruits de mer', c_sushi:'Sushi et asiatique', c_otro:'Autre', q_mesas_t:'Combien de tables avez-vous ?', m_0:'Aucune', m_1:'1 à 5', m_2:'6 à 15', m_3:'Plus de 15', team_t:'Combien de personnes travaillent avec vous ?', team_1:'Moi seul(e)', team_2:'2 à 5', team_3:'6 à 15', team_4:'Plus de 15', q_edad_t:'Depuis combien de temps votre restaurant existe-t-il ?', e_0:'Ouverture prochaine', e_1:'Moins d’1 an', e_2:'1 à 3 ans', e_3:'Plus de 3 ans', listo_t:'Tout est prêt, {n} !', listo_s:'Nous avons tout ce qu’il faut. Créez votre compte et commencez à vendre.', rs_mesas:'Tables', rs_team:'Équipe', country_t:'Choisissez votre pays', search:'Rechercher un pays' },
+    biz_ph:'Nom de votre restaurant', datos_t:'Complétez vos informations', datos_s:'Cela nous permet de préparer votre compte.', intro_t:'Maintenant, quelques questions rapides sur votre restaurant', intro_s:'Elles nous aident à adapter MyShopy pour vous. Cela ne prend qu’une minute.', intro_b:'Commencer', q_of:'Question {a} sur {b}', q_venta_t:'Comment vendez-vous ?', q_venta_s:'Choisissez toutes les réponses qui s’appliquent.', v_local:'Sur place', v_local_s:'Les clients mangent sur place', v_llevar:'À emporter', v_llevar_s:'Ils passent récupérer', v_domicilio:'Livraison', v_domicilio_s:'Vous livrez chez eux', v_ghost:'Cuisine fantôme', v_ghost_s:'Commandes en ligne uniquement', q_cocina_t:'Quel type de cuisine vendez-vous ?', c_mexicana:'Mexicaine', c_tacos:'Tacos et street food', c_hamb:'Burgers et ailes', c_pizza:'Pizza et italienne', c_cafe:'Café et desserts', c_mariscos:'Fruits de mer', c_sushi:'Sushi et asiatique', c_otro:'Autre', q_mesas_t:'Combien de tables avez-vous ?', m_0:'Aucune', m_1:'1 à 5', m_2:'6 à 15', m_3:'Plus de 15', team_t:'Combien de personnes travaillent avec vous ?', team_1:'Moi seul(e)', team_2:'2 à 5', team_3:'6 à 15', team_4:'Plus de 15', q_edad_t:'Depuis combien de temps votre restaurant existe-t-il ?', e_0:'Ouverture prochaine', e_1:'Moins d’1 an', e_2:'1 à 3 ans', e_3:'Plus de 3 ans', listo_t:'Tout est prêt, {n} !', listo_s:'Nous avons tout ce qu’il faut. Créez votre compte et commencez à vendre.', rs_mesas:'Tables', rs_team:'Équipe', country_t:'Choisissez votre pays', search:'Rechercher un pays' },
   de:{ back:'Zurück', start:'Loslegen', welcome_t:'Verwalte und verkaufe in deinem Geschäft, ganz einfach', welcome_s:'Behalte Verkäufe, Bestand und Bestellungen an einem Ort im Blick.',
     have_acc:'Schon ein Konto?', login:'Anmelden', signup:'Konto erstellen',
     login_t:'Anmelden', signup_t:'Erstelle dein Konto', signup_s:'Wir senden dir einen Code, um deine E-Mail zu bestätigen.', signup_s0:'Deine E-Mail reicht für den Start.',
     email:'E-Mail', pw:'Passwort', forgot:'Passwort vergessen?', show:'Zeigen', hide:'Verbergen',
-    reg_t:'Registriere dein Restaurant', cocina_ph:'Art der Küche', tel_pre:'Vorwahl', tel_ph:'Deine Handynummer', tel_h:'Eine WhatsApp-Nummer ist erforderlich', mail_ph:'E-Mail der verantwortlichen Person', pwc_ph:'Erstelle ein Passwort', ya_t:'Schon ein Konto?', ya_l:'hier anmelden', dir_ph:'Adresse des Restaurants', dir_gps:'Meinen Standort verwenden', dir_err:'Wir konnten deinen Standort nicht ermitteln. Bitte gib ihn ein.', terms_a:'Ich erlaube VendoPlus ausdrücklich, meine personenbezogenen Daten zur Erstellung und Verwaltung meines Kontos zu verarbeiten, gemäß den {t}', terms_l:'AGB und Datenschutzrichtlinie.', reg_btn:'Restaurant registrieren',
+    reg_t:'Registriere dein Restaurant', cocina_ph:'Art der Küche', tel_pre:'Vorwahl', tel_ph:'Deine Handynummer', tel_h:'Eine WhatsApp-Nummer ist erforderlich', mail_ph:'E-Mail der verantwortlichen Person', pwc_ph:'Erstelle ein Passwort', ya_t:'Schon ein Konto?', ya_l:'hier anmelden', dir_ph:'Adresse des Restaurants', dir_gps:'Meinen Standort verwenden', dir_err:'Wir konnten deinen Standort nicht ermitteln. Bitte gib ihn ein.', terms_a:'Ich erlaube MyShopy ausdrücklich, meine personenbezogenen Daten zur Erstellung und Verwaltung meines Kontos zu verarbeiten, gemäß den {t}', terms_l:'AGB und Datenschutzrichtlinie.', reg_btn:'Restaurant registrieren',
     send_code:'Code senden', continue:'Weiter', verify:'Bestätigen',
     otp_t:'Prüfe deine E-Mail', otp_s:'Gib den {n}-stelligen Code ein, den wir gesendet haben an', spam:'Nicht gefunden? Schau in Spam oder Werbung nach.',
     demo:'Testversion. Dein Code ist', resend_in:'Neuen Code anfordern in {s} s', resend_q:'Nicht angekommen?', resend:'Erneut senden', other_email:'Andere E-Mail verwenden',
     forgot_t:'Passwort zurücksetzen', forgot_s1:'Wir senden dir einen Code per E-Mail.', forgot_s2:'Gib den an {e} gesendeten Code und dein neues Passwort ein.',
     code:'Code', newpw:'Neues Passwort', change_pw:'Passwort ändern',
-    biz_ph:'Name deines Restaurants', datos_t:'Vervollständige deine Daten', datos_s:'Damit richten wir dein Konto ein.', intro_t:'Jetzt ein paar kurze Fragen zu deinem Restaurant', intro_s:'So richten wir VendoPlus passend für dich ein. Dauert nur eine Minute.', intro_b:'Los geht’s', q_of:'Frage {a} von {b}', q_venta_t:'Wie verkaufst du?', q_venta_s:'Wähle alles Zutreffende.', v_local:'Vor Ort', v_local_s:'Gäste essen bei dir', v_llevar:'Zum Mitnehmen', v_llevar_s:'Sie holen es ab', v_domicilio:'Lieferung', v_domicilio_s:'Du bringst es nach Hause', v_ghost:'Ghost Kitchen', v_ghost_s:'Nur Online-Bestellungen', q_cocina_t:'Welche Küche bietest du an?', c_mexicana:'Mexikanisch', c_tacos:'Tacos & Streetfood', c_hamb:'Burger & Wings', c_pizza:'Pizza & Italienisch', c_cafe:'Kaffee & Desserts', c_mariscos:'Meeresfrüchte', c_sushi:'Sushi & Asiatisch', c_otro:'Andere', q_mesas_t:'Wie viele Tische hast du?', m_0:'Keine', m_1:'1 bis 5', m_2:'6 bis 15', m_3:'Mehr als 15', team_t:'Wie viele Personen arbeiten mit dir?', team_1:'Nur ich', team_2:'2 bis 5', team_3:'6 bis 15', team_4:'Mehr als 15', q_edad_t:'Wie lange gibt es dein Restaurant schon?', e_0:'Eröffnet bald', e_1:'Weniger als 1 Jahr', e_2:'1 bis 3 Jahre', e_3:'Mehr als 3 Jahre', listo_t:'Alles bereit, {n}!', listo_s:'Wir haben alles, was wir brauchen. Erstelle dein Konto und leg los.', rs_mesas:'Tische', rs_team:'Team', country_t:'Wähle dein Land', search:'Land suchen' },
+    biz_ph:'Name deines Restaurants', datos_t:'Vervollständige deine Daten', datos_s:'Damit richten wir dein Konto ein.', intro_t:'Jetzt ein paar kurze Fragen zu deinem Restaurant', intro_s:'So richten wir MyShopy passend für dich ein. Dauert nur eine Minute.', intro_b:'Los geht’s', q_of:'Frage {a} von {b}', q_venta_t:'Wie verkaufst du?', q_venta_s:'Wähle alles Zutreffende.', v_local:'Vor Ort', v_local_s:'Gäste essen bei dir', v_llevar:'Zum Mitnehmen', v_llevar_s:'Sie holen es ab', v_domicilio:'Lieferung', v_domicilio_s:'Du bringst es nach Hause', v_ghost:'Ghost Kitchen', v_ghost_s:'Nur Online-Bestellungen', q_cocina_t:'Welche Küche bietest du an?', c_mexicana:'Mexikanisch', c_tacos:'Tacos & Streetfood', c_hamb:'Burger & Wings', c_pizza:'Pizza & Italienisch', c_cafe:'Kaffee & Desserts', c_mariscos:'Meeresfrüchte', c_sushi:'Sushi & Asiatisch', c_otro:'Andere', q_mesas_t:'Wie viele Tische hast du?', m_0:'Keine', m_1:'1 bis 5', m_2:'6 bis 15', m_3:'Mehr als 15', team_t:'Wie viele Personen arbeiten mit dir?', team_1:'Nur ich', team_2:'2 bis 5', team_3:'6 bis 15', team_4:'Mehr als 15', q_edad_t:'Wie lange gibt es dein Restaurant schon?', e_0:'Eröffnet bald', e_1:'Weniger als 1 Jahr', e_2:'1 bis 3 Jahre', e_3:'Mehr als 3 Jahre', listo_t:'Alles bereit, {n}!', listo_s:'Wir haben alles, was wir brauchen. Erstelle dein Konto und leg los.', rs_mesas:'Tische', rs_team:'Team', country_t:'Wähle dein Land', search:'Land suchen' },
   it:{ back:'Indietro', start:'Inizia', welcome_t:'Gestisci e vendi nella tua attività, più facilmente', welcome_s:'Controlla vendite, magazzino e ordini da un unico posto.',
     have_acc:'Hai già un account?', login:'Accedi', signup:'Crea account',
     login_t:'Accedi', signup_t:'Crea il tuo account', signup_s:'Ti invieremo un codice per confermare la tua e-mail.', signup_s0:'Basta la tua e-mail per iniziare.',
     email:'E-mail', pw:'Password', forgot:'Password dimenticata?', show:'Mostra', hide:'Nascondi',
-    reg_t:'Registra il tuo ristorante', cocina_ph:'Tipo di cucina', tel_pre:'Prefisso', tel_ph:'Il tuo cellulare', tel_h:'È richiesto un numero WhatsApp', mail_ph:'E-mail del responsabile', pwc_ph:'Crea una password', ya_t:'Hai già un account?', ya_l:'accedi qui', dir_ph:'Indirizzo del ristorante', dir_gps:'Usa la mia posizione', dir_err:'Non riusciamo a vedere la tua posizione. Scrivila.', terms_a:'Autorizzo espressamente VendoPlus a trattare i miei dati personali per creare e gestire il mio account, secondo i {t}', terms_l:'Termini e Condizioni e Informativa sui dati personali.', reg_btn:'Registra ristorante',
+    reg_t:'Registra il tuo ristorante', cocina_ph:'Tipo di cucina', tel_pre:'Prefisso', tel_ph:'Il tuo cellulare', tel_h:'È richiesto un numero WhatsApp', mail_ph:'E-mail del responsabile', pwc_ph:'Crea una password', ya_t:'Hai già un account?', ya_l:'accedi qui', dir_ph:'Indirizzo del ristorante', dir_gps:'Usa la mia posizione', dir_err:'Non riusciamo a vedere la tua posizione. Scrivila.', terms_a:'Autorizzo espressamente MyShopy a trattare i miei dati personali per creare e gestire il mio account, secondo i {t}', terms_l:'Termini e Condizioni e Informativa sui dati personali.', reg_btn:'Registra ristorante',
     send_code:'Invia codice', continue:'Continua', verify:'Verifica',
     otp_t:'Controlla la tua e-mail', otp_s:'Inserisci il codice di {n} cifre inviato a', spam:'Non lo trovi? Controlla Spam o Promozioni.',
     demo:'Versione di prova. Il tuo codice è', resend_in:'Puoi chiedere un altro codice tra {s} s', resend_q:'Non è arrivato?', resend:'Invia di nuovo', other_email:'Usa un’altra e-mail',
     forgot_t:'Recupera la password', forgot_s1:'Ti invieremo un codice via e-mail.', forgot_s2:'Inserisci il codice inviato a {e} e la nuova password.',
     code:'Codice', newpw:'Nuova password', change_pw:'Cambia password',
-    biz_ph:'Nome del tuo ristorante', datos_t:'Completa i tuoi dati', datos_s:'Ci servono per preparare il tuo account.', intro_t:'Ora, qualche breve domanda sul tuo ristorante', intro_s:'Ci aiutano a preparare VendoPlus su misura per te. Ci vuole solo un minuto.', intro_b:'Inizia', q_of:'Domanda {a} di {b}', q_venta_t:'Come vendi?', q_venta_s:'Scegli tutte quelle che valgono.', v_local:'Al tavolo', v_local_s:'I clienti mangiano da te', v_llevar:'Da asporto', v_llevar_s:'Passano a ritirare', v_domicilio:'A domicilio', v_domicilio_s:'Lo porti a casa loro', v_ghost:'Ghost kitchen', v_ghost_s:'Solo ordini online', q_cocina_t:'Che tipo di cucina offri?', c_mexicana:'Messicana', c_tacos:'Tacos e street food', c_hamb:'Hamburger e alette', c_pizza:'Pizza e italiana', c_cafe:'Caffè e dolci', c_mariscos:'Pesce', c_sushi:'Sushi e asiatica', c_otro:'Altro', q_mesas_t:'Quanti tavoli hai?', m_0:'Nessuno', m_1:'Da 1 a 5', m_2:'Da 6 a 15', m_3:'Più di 15', team_t:'Quante persone lavorano con te?', team_1:'Solo io', team_2:'Da 2 a 5', team_3:'Da 6 a 15', team_4:'Più di 15', q_edad_t:'Da quanto tempo esiste il tuo ristorante?', e_0:'Sto per aprire', e_1:'Meno di 1 anno', e_2:'Da 1 a 3 anni', e_3:'Più di 3 anni', listo_t:'Tutto pronto, {n}!', listo_s:'Abbiamo tutto il necessario. Crea il tuo account e inizia a vendere.', rs_mesas:'Tavoli', rs_team:'Squadra', country_t:'Scegli il tuo paese', search:'Cerca paese' }
+    biz_ph:'Nome del tuo ristorante', datos_t:'Completa i tuoi dati', datos_s:'Ci servono per preparare il tuo account.', intro_t:'Ora, qualche breve domanda sul tuo ristorante', intro_s:'Ci aiutano a preparare MyShopy su misura per te. Ci vuole solo un minuto.', intro_b:'Inizia', q_of:'Domanda {a} di {b}', q_venta_t:'Come vendi?', q_venta_s:'Scegli tutte quelle che valgono.', v_local:'Al tavolo', v_local_s:'I clienti mangiano da te', v_llevar:'Da asporto', v_llevar_s:'Passano a ritirare', v_domicilio:'A domicilio', v_domicilio_s:'Lo porti a casa loro', v_ghost:'Ghost kitchen', v_ghost_s:'Solo ordini online', q_cocina_t:'Che tipo di cucina offri?', c_mexicana:'Messicana', c_tacos:'Tacos e street food', c_hamb:'Hamburger e alette', c_pizza:'Pizza e italiana', c_cafe:'Caffè e dolci', c_mariscos:'Pesce', c_sushi:'Sushi e asiatica', c_otro:'Altro', q_mesas_t:'Quanti tavoli hai?', m_0:'Nessuno', m_1:'Da 1 a 5', m_2:'Da 6 a 15', m_3:'Più di 15', team_t:'Quante persone lavorano con te?', team_1:'Solo io', team_2:'Da 2 a 5', team_3:'Da 6 a 15', team_4:'Più di 15', q_edad_t:'Da quanto tempo esiste il tuo ristorante?', e_0:'Sto per aprire', e_1:'Meno di 1 anno', e_2:'Da 1 a 3 anni', e_3:'Più di 3 anni', listo_t:'Tutto pronto, {n}!', listo_s:'Abbiamo tutto il necessario. Crea il tuo account e inizia a vendere.', rs_mesas:'Tavoli', rs_team:'Squadra', country_t:'Scegli il tuo paese', search:'Cerca paese' }
 };
 const OB_BUSY = {
   en:{ 'Entrando…':'Logging in…', 'Enviando código…':'Sending code…', 'Verificando…':'Verifying…', 'Creando…':'Creating…', 'Enviando…':'Sending…', 'Cambiando…':'Saving…' },
@@ -18289,7 +18290,7 @@ function obPwHTML(id, autocomplete, oninput, onkeydown, ph, ic){
     <button type="button" class="ob-pw-ver" onclick="obPwVer('${id}', this)" aria-label="${obT('show')}">${obIc(OB_IC_OJO)}</button>
   </div>`;
 }
-/* Iconos de las casillas (trazo, 24×24). Son de VendoPlus: el usuario hará los suyos. */
+/* Iconos de las casillas (trazo, 24×24). Son de MyShopy: el usuario hará los suyos. */
 const OB_IC_OJO = '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>';
 const OB_IC_OJO_NO = '<path d="M3 3l18 18M10.6 5.6c.5-.1.9-.1 1.4-.1 6 0 9.5 6.5 9.5 6.5a16.4 16.4 0 0 1-3 3.8M6.6 6.6C3.9 8.3 2.5 12 2.5 12S6 18.5 12 18.5c1.7 0 3.2-.5 4.5-1.2M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';
 const OB_IC_PERSONA = '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>';
@@ -18310,7 +18311,7 @@ function obPwVer(id, btn){
 
 /* ---------- Registro: datos + preguntas del restaurante (15 dic 2026) ----------
    Nada se guarda hasta "Crear cuenta" (pantalla "listo"). Se puede regresar en
-   cualquier paso. Los iconos son de VendoPlus: el usuario hará los suyos. */
+   cualquier paso. Los iconos son de MyShopy: el usuario hará los suyos. */
 function obReg(){
   const r = authState.reg || (authState.reg = {});
   return Object.assign(r, Object.assign({ name:'', biz:'', dir:'', tel:'', venta:[], cocina:'', mesas:'', team:'', edad:'' }, r));
@@ -18331,7 +18332,7 @@ const OB_IC_SIG = '<path d="M5 12h14M13 6l6 6-6 6"/>';
 const OB_IC_LISTO = '<path d="M5 12.5 10 17.5 19 7"/>';
 const OB_FLUJO = ['datos'];
 /* "datos" solo sale de respaldo (si entraron sin pasar por el formulario y falta el restaurante).
-   Ya no hay preguntas: al verificar el código la cuenta se crea y entra directo a VendoPlus. */
+   Ya no hay preguntas: al verificar el código la cuenta se crea y entra directo a MyShopy. */
 function obBtnHTML(id, txt, ic, onclick, listo){
   return `<button class="ob-btn" id="${id}" onclick="${onclick}" ${listo ? '' : 'disabled'}><span>${txt}</span>${obIc(ic)}</button>`;
 }
@@ -18665,7 +18666,7 @@ function vpTapaDuet(on){
   t.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#000;visibility:visible';
   document.body.appendChild(t);
 }
-/* Celular sin sesión: el acceso es Duet UI (ver vp-duet-pre) */
+/* Celular sin sesión: el acceso es MyShopy (ver vp-duet-pre) */
 function vpIrADuet(){
   if(!window.vpDuetToca || !window.vpDuetToca()) return false;
   vpTapaDuet(true);
@@ -18718,7 +18719,7 @@ function vpTactil(){
   return false;
 }
 /** Enfoca un campo SOLO donde no hay teclado en pantalla. */
-/* ---------- Teclado propio de VendoPlus (celular): solo para el fondo de Abrir caja ----------
+/* ---------- Teclado propio de MyShopy (celular): solo para el fondo de Abrir caja ----------
    La casilla va readonly + inputmode="none" (el teclado del sistema nunca sale). Cada tecla actúa al
    APRETAR (pointerdown) y se ve hundida (.is-on) un instante: se siente como un botón de verdad. */
 function vpPadCel(){ try{ return matchMedia('(max-width:699px)').matches; }catch(e){ return false; } }
@@ -19133,7 +19134,7 @@ function finishAuth(msg){
     showAuth('users');
     return;
   }
-  /* Entrada a VendoPlus: la pantalla de acceso (movida a una capa aparte, con su foto ya dibujada)
+  /* Entrada a MyShopy: la pantalla de acceso (movida a una capa aparte, con su foto ya dibujada)
      se agranda un poquito y se desvanece mientras TODA la app entra junta (vpEntradaApp). */
   const ly = document.getElementById('authLayer');
   let ghost = null;
@@ -19448,7 +19449,7 @@ function renderProfile(){
         ${fila('phone', 'Teléfono', tel)}
         ${fila('store', 'Negocio', biz.name || '')}
         ${fila('shield', 'Puesto', rol)}
-        ${soyDueno ? fila('calendar', 'En VendoPlus desde', desde) : ''}
+        ${soyDueno ? fila('calendar', 'En MyShopy desde', desde) : ''}
       </section>
       ${soyDueno ? '' : `<p class="vpp-nota">Para cambiar tus datos, pídeselo al dueño del negocio.</p>`}
     </div>`;
@@ -20959,7 +20960,7 @@ function authUsersHTML(){
   return `
     <div class="auth-top"></div>
     <div class="auth-body">
-      <h1 class="auth-title" style="text-align:center; margin-top:14px;">¿Quién va a usar ${vpCasa() === 'inicio' ? 'Shop UI' : APP_NAME}?</h1>
+      <h1 class="auth-title" style="text-align:center; margin-top:14px;">¿Quién va a usar ${vpCasa() === 'inicio' ? 'MyShopy' : APP_NAME}?</h1>
       <p class="auth-sub" style="text-align:center;">Elige tu nombre y escribe tu ${vpCasa() === 'inicio' || list.some(vpClaveEs) ? 'contraseña' : 'NIP'}.</p>
       <div class="user-pick-grid">
         ${list.map(u => `
@@ -22730,7 +22731,7 @@ function mdMapMount(key, el, opts){
     return inst;
   }).catch(err => {
     el._mdPending = null;
-    if(window.console) console.warn('VendoPlus · mapa', err);
+    if(window.console) console.warn('MyShopy · mapa', err);
     if(el.isConnected){
       el.classList.remove('is-loading'); el.classList.add('is-error');
       el.innerHTML = `<div class="md-map-ph"><span class="md-map-ph-ico">${icon('alert')}</span><span>No se pudo cargar el mapa</span><small>${opts.errText || 'Revisa tu conexión a internet.'}</small></div>`;
@@ -23181,7 +23182,7 @@ function mdSaveCfg(c){
     localStorage.setItem(MD_CFG_KEY, JSON.stringify(limpio));
     return true;
   }catch(e){
-    console.error('VendoPlus · no se pudo guardar la configuración del menú', e);
+    console.error('MyShopy · no se pudo guardar la configuración del menú', e);
     return false;
   }
 }
@@ -24616,7 +24617,7 @@ function dmSig(){
 /* =========================================================
    1. MARCA
 ========================================================= */
-const APP_NAME = 'VendoPlus';
+const APP_NAME = 'MyShopy';
 const APP_TAGLINE = 'Punto de venta';
 
 Object.assign(ICONS, {
@@ -24632,7 +24633,7 @@ Object.assign(ICONS, {
 });
 /* Íconos que antes eran de restaurante (tenedor, plato) pasan a ser
    neutros para cualquier giro. */
-ICONS.fork = ICONS.logo;   /* logo nuevo de VendoPlus */
+ICONS.fork = ICONS.logo;   /* logo nuevo de MyShopy */
 ICONS.forkDark = ICONS.store2;
 ICONS.utensils = `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 8h14l-1 12H6L5 8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 ICONS.plate = `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="10" r="1.8" stroke="currentColor" stroke-width="1.5"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
@@ -26121,7 +26122,7 @@ function mdiChargeNow(id, metodo, opts){
   const verTicket = window.showTicket;
   if(soloAviso) window.showTicket = function(){};
   try{ confirmarCobro(); }
-  catch(e){ console.warn('VendoPlus · cobrar pedido', e); }
+  catch(e){ console.warn('MyShopy · cobrar pedido', e); }
   finally{ if(soloAviso) window.showTicket = verTicket; }
   const cobrado = DB.getSales().length > nAntes;
 
@@ -26155,14 +26156,14 @@ function mdiChargeNow(id, metodo, opts){
    que se le iba a cobrar con la terminal del negocio. Ahora no hace falta
    terminal: el negocio enlaza su cuenta de Mercado Pago una sola vez y sus
    clientes pagan con tarjeta desde el menú. El dinero llega DIRECTO a la
-   cuenta de Mercado Pago del negocio; VendoPlus no cobra comisión y no
+   cuenta de Mercado Pago del negocio; MyShopy no cobra comisión y no
    toca el dinero.
 
    Lo importante de seguridad:
    · Los tokens secretos de cada negocio NUNCA están aquí. Viven en
      Supabase, en una tabla sin acceso público, y solo los leen las Edge
      Functions con la llave de servidor.
-   · Los datos de la tarjeta NO pasan por VendoPlus ni se guardan en
+   · Los datos de la tarjeta NO pasan por MyShopy ni se guardan en
      Supabase: el formulario es de Mercado Pago (Checkout Bricks) y la
      tarjeta viaja de su celular a Mercado Pago.
    · El monto se calcula y se valida EN EL SERVIDOR. Lo que mande el
@@ -26236,7 +26237,7 @@ async function mpSyncStatus(silencio){
     mpSaveCfg({ on:!!j.connected, nickname:j.nickname || '', publicKey:j.public_key || '', liveMode:j.live_mode !== false, at:j.connected_at || null });
     return j;
   }catch(e){
-    if(!silencio) console.warn('VendoPlus · Mercado Pago', e);
+    if(!silencio) console.warn('MyShopy · Mercado Pago', e);
     return null;
   }
 }
@@ -26264,8 +26265,8 @@ function mpOpenForm(){
     ${puesto ? `
       ${m.liveMode === false ? `<div class="mdi-banner warn">${icon('alert')}<span><b>Cuenta de pruebas</b>Enlazaste una cuenta de prueba de Mercado Pago. Los cobros no son reales.</span></div>` : ''}
       <div class="mp-rows">
-        <div class="mp-row"><span>${icon('check')}</span><span><b>Las tarjetas las cobra Mercado Pago</b>VendoPlus nunca ve ni guarda los datos de la tarjeta de tu cliente.</span></div>
-        <div class="mp-row"><span>${icon('coin')}</span><span><b>El dinero es tuyo</b>Cae en tu cuenta de Mercado Pago. VendoPlus no cobra comisión.</span></div>
+        <div class="mp-row"><span>${icon('check')}</span><span><b>Las tarjetas las cobra Mercado Pago</b>MyShopy nunca ve ni guarda los datos de la tarjeta de tu cliente.</span></div>
+        <div class="mp-row"><span>${icon('coin')}</span><span><b>El dinero es tuyo</b>Cae en tu cuenta de Mercado Pago. MyShopy no cobra comisión.</span></div>
         <div class="mp-row"><span>${icon('check')}</span><span><b>El pedido se cobra solo</b>Cuando Mercado Pago confirma el pago, el pedido pasa a cobrado sin que hagas nada.</span></div>
       </div>
       <div class="sheet-actions mp-acts">
@@ -26274,9 +26275,9 @@ function mpOpenForm(){
       </div>
     ` : `
       <div class="mp-rows">
-        <div class="mp-row"><span>${icon('person')}</span><span><b>Entras con tu cuenta de Mercado Pago</b>Se abre Mercado Pago, inicias sesión y autorizas a VendoPlus. Tu contraseña nunca pasa por aquí.</span></div>
+        <div class="mp-row"><span>${icon('person')}</span><span><b>Entras con tu cuenta de Mercado Pago</b>Se abre Mercado Pago, inicias sesión y autorizas a MyShopy. Tu contraseña nunca pasa por aquí.</span></div>
         <div class="mp-row"><span>${icon('card')}</span><span><b>Tus clientes pagan en tu menú</b>Ponen su tarjeta sin salir del menú ni instalar nada.</span></div>
-        <div class="mp-row"><span>${icon('coin')}</span><span><b>El dinero llega a tu cuenta</b>Directo a tu Mercado Pago. VendoPlus no cobra comisión.</span></div>
+        <div class="mp-row"><span>${icon('coin')}</span><span><b>El dinero llega a tu cuenta</b>Directo a tu Mercado Pago. MyShopy no cobra comisión.</span></div>
       </div>
       <div class="sheet-actions mp-acts">
         <button class="btn ghost block" onclick="mdOpenCardForm()">Volver</button>
@@ -26369,7 +26370,7 @@ async function mpArm(o, silencio){
     await mpCall(MP_FN.arm, { order_id:o.id, code:o.code, total:mdiOrderTotal(o) }, true);
     return true;
   }catch(e){
-    if(!silencio) console.warn('VendoPlus · preparar cobro', e);
+    if(!silencio) console.warn('MyShopy · preparar cobro', e);
     return false;
   }
 }
@@ -26553,7 +26554,7 @@ async function stSyncStatus(silencio){
     j.cambio = stSaveCfg(j);
     return j;
   }catch(e){
-    if(!silencio) console.warn('VendoPlus · Stripe', e);
+    if(!silencio) console.warn('MyShopy · Stripe', e);
     return null;
   }
 }
@@ -26611,7 +26612,7 @@ async function stConnect(btn){
   }catch(e){
     if(w) try{ w.close(); }catch(x){}
     if(btn){ btn.disabled = false; btn.textContent = txt || 'Conectar'; }
-    toast(e && e.code === 'connect_off' ? 'Stripe aún no está listo en VendoPlus' : 'No se pudo abrir Stripe', { icon:icon('alert'), variant:'toast-danger', subtitle:String((e && e.message) || e).slice(0, 120), duration:4200 });
+    toast(e && e.code === 'connect_off' ? 'Stripe aún no está listo en MyShopy' : 'No se pudo abrir Stripe', { icon:icon('alert'), variant:'toast-danger', subtitle:String((e && e.message) || e).slice(0, 120), duration:4200 });
   }
 }
 /** Al volver de Stripe se revisa la cuenta unas cuantas veces. */
@@ -26702,7 +26703,7 @@ async function stArm(o, silencio){
     await stCall(ST_FN.negocio, { action:'arm', order_id:o.id, code:o.code, total:mdiOrderTotal(o) }, true);
     return true;
   }catch(e){
-    if(!silencio) console.warn('VendoPlus · preparar cobro Stripe', e);
+    if(!silencio) console.warn('MyShopy · preparar cobro Stripe', e);
     return false;
   }
 }
@@ -31805,7 +31806,7 @@ function homeToolsHTML(){
 /* =========================================================
    VENDOPLUS · CONEXIÓN A LA NUBE
    Supabase (datos, fotos, sesión) · Gmail (códigos por correo, los manda Supabase) · Stripe (cobro)
-   Si las dos claves de abajo están vacías, VendoPlus funciona como antes
+   Si las dos claves de abajo están vacías, MyShopy funciona como antes
    (solo en este navegador), para que puedas probarlo sin conectar nada.
 ========================================================= */
 const VENDO_CONFIG = {
@@ -31995,7 +31996,7 @@ const Cloud = {
       }
       return true;
     }catch(e){
-      console.error('VendoPlus sync', e);
+      console.error('MyShopy sync', e);
       /* No se perdió nada: sigue en la cola Y apuntado en el aparato */
       keys.forEach(k => this.q.add(k));
       this.pendAdd(keys);
@@ -32077,7 +32078,7 @@ const Cloud = {
     return this._hyd;
   },
   wipeLocal(){
-    try{ vpResetCuenta(); }catch(e){ console.warn('VendoPlus · limpiar cuenta', e); }
+    try{ vpResetCuenta(); }catch(e){ console.warn('MyShopy · limpiar cuenta', e); }
     this.gen++;                 /* lo que venga en camino de la cuenta anterior se descarta */
     this.dirty.clear();
     this.q.clear();
@@ -32101,7 +32102,7 @@ const Cloud = {
     return this.sub;
   },
   paidNow(){ return !!(this.sub && this.sub.paid_until && new Date(this.sub.paid_until) > new Date()); },
-  /* VendoPlus es GRATIS: vender, tickets, historial, caja, clientes,
+  /* MyShopy es GRATIS: vender, tickets, historial, caja, clientes,
      inventario y tu perfil no se bloquean nunca, pague o no pague.
      Lo que se vende es Premium (ver vendo-premium.js), y eso solo bloquea
      las funciones de paga, no la app. */
@@ -32638,7 +32639,7 @@ Cloud.salirDeSupabase = async function(scope){
   this._saliendoAProposito = true;
   /* Con tope: si el internet se atora, cerrar sesión no se queda colgado */
   try{ await conLimiteCloud(this.sb.auth.signOut({ scope: scope === 'global' ? 'global' : 'local' }), 6000); }
-  catch(e){ console.warn('VendoPlus · cerrar sesión', e); }
+  catch(e){ console.warn('MyShopy · cerrar sesión', e); }
   finally{ setTimeout(() => { Cloud._saliendoAProposito = false; }, 1500); }
 };
 
@@ -32748,7 +32749,7 @@ Cloud.sesionPerdida = function(){
   try{ toast('Confirma tu contraseña', { subtitle:'Por seguridad, vuelve a escribirla. Tus datos siguen guardados.', icon:icon('lock'), duration:5200 }); }catch(e){}
 };
 
-/* Viene de Duet UI ("Comenzar") con la sesión ya abierta: se hace lo mismo que al entrar con correo y
+/* Viene de MyShopy ("Comenzar") con la sesión ya abierta: se hace lo mismo que al entrar con correo y
    contraseña aquí (afterLogin: limpia si había OTRA cuenta, baja sus datos y abre). true = ya quedó. */
 /* Cuenta nueva que entra directo, sin preguntarle nada: el nombre sale de Google / Facebook o de su correo.
    El nombre del negocio lo pone cuando quiera en Perfil → Información de mi negocio. */
@@ -33172,7 +33173,7 @@ const MenuPub = {
         this.set('ok');
         return true;
       }catch(e){
-        console.error('VendoPlus · menú digital', e);
+        console.error('MyShopy · menú digital', e);
         this.err = mdPubErr(e);
         this.set('error');
         clearTimeout(this.t);
@@ -33524,13 +33525,13 @@ function mdiFromCloud(row){
    PÁGINA DE PAGO DEL CLIENTE  ·  …#pago/<id del pedido>
    -------------------------------------------------------------------------
    La abre EL CLIENTE del negocio con el link que le llega por WhatsApp.
-   No entra a VendoPlus ni pide cuenta.
+   No entra a MyShopy ni pide cuenta.
 
    · El monto NO viene del link ni del navegador: se lo pide al servidor,
      que lo tomó de lo que el negocio fijó al aceptar el pedido.
    · La tarjeta se escribe en el formulario de Mercado Pago (Bricks). Los
      datos de la tarjeta van de este celular a Mercado Pago, no pasan por
-     VendoPlus ni se guardan en ningún lado.
+     MyShopy ni se guardan en ningún lado.
    · Llegar a la pantalla de "listo" no marca nada como pagado: el pedido
      se marca pagado cuando el servidor le pregunta a Mercado Pago.
 ========================================================================= */
@@ -33658,7 +33659,7 @@ function pgPaintForm(){
     <div class="pg-card">
       ${pgCabeza()}
       <div class="pg-amt"><small>Total a pagar</small><b>${pgMoney(d.amount)}</b></div>
-      <div class="pg-safe">${icon('card')}<span>Pagas con <b>Mercado Pago</b>. Tus datos de tarjeta viajan directo a Mercado Pago: este negocio y VendoPlus no los ven ni los guardan.</span></div>
+      <div class="pg-safe">${icon('card')}<span>Pagas con <b>Mercado Pago</b>. Tus datos de tarjeta viajan directo a Mercado Pago: este negocio y MyShopy no los ven ni los guardan.</span></div>
       <div id="pgBrick" class="pg-brick"><div class="pg-load"><i></i><i></i><i></i></div></div>
       <div id="pgErr" class="pg-err" hidden></div>
       <p class="pg-mini">Pedido ${pgEsc(d.code || '')}${d.live_mode === false ? ' · cuenta de prueba' : ''}</p>
@@ -33740,7 +33741,7 @@ function pgSubmit(datos){
    La abre EL CLIENTE con el link que le llega por WhatsApp. No pide cuenta.
    · El monto lo da el servidor (lo fijó el negocio al aceptar el pedido).
    · La tarjeta se escribe en el formulario de Stripe: va directo de este
-     celular a Stripe, a la cuenta del negocio. VendoPlus no la ve.
+     celular a Stripe, a la cuenta del negocio. MyShopy no la ve.
    · "Ya pagaste" sale solo cuando el servidor le preguntó a Stripe.
 ========================================================================= */
 const sp = { id:null, data:null, stripe:null, elements:null, ocupado:false, t:null };
@@ -33815,7 +33816,7 @@ function spForm(aviso){
       <button type="button" class="sp-btn" id="spBtn" onclick="spPagar()" disabled>
         <span class="sp-btn-txt">Pagar ${total} MXN</span><span class="sp-spin" aria-hidden="true"></span>
       </button>
-      <div class="sp-seguro">${SP_CANDADO}<span>Pago seguro y cifrado. Tus datos de tarjeta los procesa <b>Stripe</b>: este negocio y VendoPlus no los ven ni los guardan.</span></div>
+      <div class="sp-seguro">${SP_CANDADO}<span>Pago seguro y cifrado. Tus datos de tarjeta los procesa <b>Stripe</b>: este negocio y MyShopy no los ven ni los guardan.</span></div>
       ${d.livemode === false ? '<p class="pg-mini">Modo de prueba · no se hace ningún cargo real</p>' : ''}
     </div>`);
   spMontar();
@@ -34155,7 +34156,7 @@ const MdiCloud = {
         this.ok();
         return true;
       }catch(e){
-        console.warn('VendoPlus · pedidos del menú', e);
+        console.warn('MyShopy · pedidos del menú', e);
         this.err = mdiCloudErr(e);
         this.setState('error');
         /* Si falló, se reintenta pronto sin esperar al siguiente ciclo */
@@ -34231,7 +34232,7 @@ const MdiCloud = {
       }
       /* Se sube DESPUÉS de guardar, para que suba ya la lista juntada */
       if(subir){ try{ Cloud.queue(MDI_KEY); }catch(e){} }
-    }catch(e){ console.warn('VendoPlus · juntar pedidos', e); }
+    }catch(e){ console.warn('MyShopy · juntar pedidos', e); }
   },
   ok(){ this.err = null; this.last = Date.now(); const cambio = this.state !== 'ok'; this.setState('ok'); if(!cambio) mdiCloudPaint(); },
   setState(s){
@@ -34517,7 +34518,7 @@ const CloudLive = {
         });
       }finally{ Cloud._mute = false; }
       if(cambio) this.repintar();
-    }catch(e){ console.warn('VendoPlus · sintonía entre aparatos', e); }
+    }catch(e){ console.warn('MyShopy · sintonía entre aparatos', e); }
   },
   repintar(){
     /* Escribiendo en un campo: los datos ya se aplicaron, pero no se redibuja
@@ -34539,7 +34540,7 @@ const CloudLive = {
   Cloud.flush = async function(){
     if(this.ready && this.uid && (this.pendResume(), this.q.has('mesa_sales'))){
       try{ if(!(await ventasAntesDeSubir())) return false; }
-      catch(e){ console.warn('VendoPlus · juntar ventas', e); clearTimeout(this._t); this._t = setTimeout(() => this.flush(), 15000); return false; }      /* sin ver lo de la nube no se sube encima: sigue pendiente */
+      catch(e){ console.warn('MyShopy · juntar ventas', e); clearTimeout(this._t); this._t = setTimeout(() => this.flush(), 15000); return false; }      /* sin ver lo de la nube no se sube encima: sigue pendiente */
     }
     const claves = this.q ? [...this.q] : [];
     const tocaPedidos = claves.indexOf(MDI_KEY) >= 0 || claves.indexOf(MDI_GONE_KEY) >= 0;
@@ -35575,7 +35576,7 @@ function mdSaveDesign(abrir){
 
 <script id="vp-native-loader-app">
 /* Dentro de la app de Android: Google Play, botón Atrás e impresora nativa. */
-if(window.VendoNative && window.VendoApp && !window.__vpAppLoaded){ document.write('<script src="vendo-app.js?v=20261226a"><\/script>'); }
+if(window.VendoNative && window.VendoApp && !window.__vpAppLoaded){ document.write('<script src="vendo-app.js?v=20261228a"><\/script>'); }
 </script>
 <script>
 /* =========================================================================
@@ -35643,7 +35644,7 @@ window.__vpArrancar = function(){
   var all=function(s){return Array.prototype.slice.call(document.querySelectorAll(s));};
   function setup(){
     var b=q('.brand');
-    if(b && !q('.vp-wordmark')){ var w=document.createElement('span'); w.className='vp-wordmark'; w.innerHTML='VendoPlus'; b.insertBefore(w,b.firstChild); }
+    if(b && !q('.vp-wordmark')){ var w=document.createElement('span'); w.className='vp-wordmark'; w.innerHTML='MyShopy'; b.insertBefore(w,b.firstChild); }
     /* Al lado del letrero, una rayita y el nombre de la sección (solo en PC;
        en celular y tablet quedan escondidos por CSS). */
     if(b && !q('.vp-topname')){
@@ -35941,7 +35942,7 @@ function openFeedback(){
       <div class="fb-who">
         <span class="fb-kicker">Envíale un comentario a</span>
         <b>${FEEDBACK_NAME}</b>
-        <small>VendoPlus</small>
+        <small>MyShopy</small>
       </div>
     </div>`}
     <p class="sheet-text fb-intro">${vpCasa() === 'inicio' ? 'Cuéntanos qué necesitas o qué no funciona.' : '¿Qué te gusta, qué le falta a la app o algo no funciona? Cuéntamelo, leo todos los mensajes.'}</p>
@@ -35969,7 +35970,7 @@ function feedbackMailBody(text){
     correo ? 'Correo de la cuenta: ' + correo : '',
     'Enviado: ' + new Date().toLocaleString('es-MX')
   ].filter(Boolean).join('\n');
-  return { subject:(vpCasa() === 'inicio' ? 'Shop UI · ' : 'VendoPlus · ') + t.label, body:text + '\n\n— — —\n' + datos };
+  return { subject:(vpCasa() === 'inicio' ? 'MyShopy · ' : 'MyShopy · ') + t.label, body:text + '\n\n— — —\n' + datos };
 }
 function sendFeedback(){
   const el = document.getElementById('fbText');
@@ -36012,7 +36013,7 @@ function quickPrinterHTML(){
     const ok = quickPrinterAvail(t);
     return `<button type="button" class="qp-opt ${ok ? '' : 'off'}" ${ok ? `onclick="quickPrinterPick('${t}')"` : 'disabled'}>
         <span class="qp-ico">${icon(ico)}</span>
-        <span class="qp-txt"><b>${title}</b><small>${ok ? sub : (t === 'wifi' ? 'Solo en la app de VendoPlus (el navegador no puede)' : 'No disponible en este navegador')}</small></span>
+        <span class="qp-txt"><b>${title}</b><small>${ok ? sub : (t === 'wifi' ? 'Solo en la app de MyShopy (el navegador no puede)' : 'No disponible en este navegador')}</small></span>
         <span class="acc-chev">${icon('chevronRight')}</span>
       </button>`;
   };
@@ -36713,7 +36714,7 @@ printTicket = function(venta){
     function on(){ return de.classList.contains('vp-ios-scroll') && !de.classList.contains('vp-ob-foto'); }
     function sync(){
       var b = document.body; if(!b) return;
-      var quiero = mq.matches && !b.classList.contains('dm-mode') && !de.classList.contains('du-hondo');      /* du-hondo: Shop UI en iPhone, vendo-duet.js */
+      var quiero = mq.matches && !b.classList.contains('dm-mode') && !de.classList.contains('du-hondo');      /* du-hondo: MyShopy en iPhone, vendo-duet.js */
       if(quiero === on()) return;
       var y = quiero ? (window.pageYOffset || de.scrollTop || 0) : b.scrollTop;
       de.classList.toggle('vp-ios-scroll', quiero);
@@ -37341,7 +37342,7 @@ function cartSanitize(){
 </script>
 
 <!-- ===== ESCANER DE PRODUCTOS CON IA (Gemini 2.5 Flash-Lite) ===== -->
-<script src="vendo-escaner-ia.js?v=20261227d"></script>
+<script src="vendo-escaner-ia.js?v=20261228a"></script>
 
 
 
@@ -37472,7 +37473,7 @@ function stArt(k, on){
 const ST_PASOS = {
   nfc: [
     { t:'Activa el NFC de tu celular', d:'En los Ajustes de tu celular busca «NFC» y enciéndelo.', img:'', art:'nfc' },
-    { t:'Enciende «Cobro con NFC»', d:'Aquí en VendoPlus, en Stripe › Cobro con NFC.', img:'', art:'nfc' },
+    { t:'Enciende «Cobro con NFC»', d:'Aquí en MyShopy, en Stripe › Cobro con NFC.', img:'', art:'nfc' },
     { t:'Arma la venta y cobra', d:'En Nueva venta toca Cobrar y elige pago con tarjeta por NFC.', img:'', art:'nfc' },
     { t:'El cliente acerca su tarjeta', d:'Que la acerque a la parte de atrás de tu celular hasta que se confirme.', img:'', art:'nfc' }
   ],
@@ -37671,12 +37672,12 @@ EXTRA_VIEWS.stripefin = stHubView;
    instante (sin esperar descargas). La lista de anuncios está en
    vendo-premium.js (PROMOS). v = vertical (celular), h = horizontal (PC). */
 window.VP_PROMOS_IMG = {
-  'menu-v': 'img/promo-menu-v.webp?v=2',
-  'menu-h': 'img/promo-menu-h.webp?v=2'
+  'menu-v': 'img/promo-menu-v.webp?v=3',
+  'menu-h': 'img/promo-menu-h.webp?v=3'
 };
 </script>
-<script src="vendo-premium.js?v=20261228a"></script>
-<script src="vendo-apps.js?v=20261209ab"></script>
+<script src="vendo-premium.js?v=20261228b"></script>
+<script src="vendo-apps.js?v=20261228a"></script>
 <script id="vp-busca-quieto">
 /* Al BUSCAR (21 dic 2026, lo pidió el usuario): mientras un buscador tiene el foco o algo escrito, la pantalla solo
    se puede deslizar si los resultados no caben arriba del teclado. Con pocos resultados no se mueve (en iPhone el
@@ -37800,7 +37801,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=160"></script>
+<script src="vendo-duet.js?v=161"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */

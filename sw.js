@@ -1,5 +1,5 @@
 /* =========================================================
-   VendoPlus · copia de la app en el aparato (solo para cuando NO hay internet)
+   MyShopy · copia de la app en el aparato (solo para cuando NO hay internet)
 
    Con internet la app se comporta exactamente como una página normal:
    todo se pide al servidor (sin esperas extra y sin versiones viejas).
@@ -27,8 +27,8 @@ const BASE = ['./', './vendor/supabase-2.119.0.js',
   './img/bolsa-pedido.webp?v=1',
   './img/fundador.jpg?v=1',
   './img/mercadopago.webp?v=1',
-  './img/promo-menu-h.webp?v=2',
-  './img/promo-menu-v.webp?v=2',
+  './img/promo-menu-h.webp?v=3',
+  './img/promo-menu-v.webp?v=3',
   './img/stripe-conectar.webp?v=4',
   './img/stripe-menu.webp?v=2',
   './img/vacio-mesero.webp?v=2',
@@ -76,7 +76,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== self.location.origin) return;
-  /* Duet UI (duet/) es otra app: va directo, para no revolver ni borrar la copia de VendoPlus */
+  /* MyShopy (duet/) es otra app: va directo, para no revolver ni borrar la copia de MyShopy */
   if (url.pathname.indexOf('/duet/') >= 0) return;
   if (req.mode === 'navigate') { e.respondWith(pagina(e, req)); return; }
   /* Fotos, librería fija y el código publicado en app/<huella>.js: nunca cambian

@@ -1,5 +1,5 @@
 /* =========================================================================
-   VendoPlus · PUENTE CON ANDROID (vendo-bridge.js)
+   MyShopy · PUENTE CON ANDROID (vendo-bridge.js)
    -------------------------------------------------------------------------
    Se carga en <head>, ANTES que el resto de index.html. Solo hace algo
    dentro de la app de Android (cuando existe window.VendoNative); en un
@@ -182,7 +182,7 @@
   window.print = function(){
     try{ window.dispatchEvent(new Event('beforeprint')); }catch(e){}
     var html = printSnapshot();
-    call('print.html', { html:html, title:(document.title || 'VendoPlus').split('·')[0].trim() || 'VendoPlus' })
+    call('print.html', { html:html, title:(document.title || 'MyShopy').split('·')[0].trim() || 'MyShopy' })
       .catch(function(e){ console.error('print', e); call('toast', { text:'No se pudo abrir la impresión' }); })
       .then(function(){ try{ window.dispatchEvent(new Event('afterprint')); }catch(e){} });
   };

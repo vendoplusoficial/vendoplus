@@ -104,7 +104,7 @@
   var FUNCIONES = {
     menu: {
       titulo: 'Tienda digital y pedidos',
-      texto: 'Tus clientes ven tu menú y hacen su pedido desde el celular. Tú lo recibes en VendoPlus.',
+      texto: 'Tus clientes ven tu menú y hacen su pedido desde el celular. Tú lo recibes en MyShopy.',
       ico: 'tienda'
     },
     escaner: {
@@ -154,7 +154,7 @@
          clamp() atado al ALTO de la pantalla (vh), así que el mismo diseño
          cabe igual en un celular chiquito que en una tablet.
       ------------------------------------------------------------------ */
-      /* CELULAR (menos de 700 px de ancho): VendoPlus pone la hoja a
+      /* CELULAR (menos de 700 px de ancho): MyShopy pone la hoja a
          pantalla completa, así que aquí sí se convierte en una columna que
          llena el alto y NO se desliza. */
       '@media (max-width:699px){',
@@ -267,7 +267,7 @@
       '@media (max-height:470px){ .vp-pr-art{display:none;} }',
       /* ------------------------------------------------------------------
          TABLET Y COMPUTADORA (700 px o más de ancho).
-         Aquí VendoPlus NO pone la hoja a pantalla completa: la deja como
+         Aquí MyShopy NO pone la hoja a pantalla completa: la deja como
          una ventana centrada y angosta (max-width 440). Con el diseño del
          celular metido a la fuerza ahí, todo se amontonaba y el último
          bloque quedaba tapado por el precio.
@@ -561,7 +561,7 @@
     }
     return '<div class="vp-pr-pago">' +
              '<div class="vp-pr-precio" data-vp-price>' +
-               '<small>Membresía VendoPlus</small>' +
+               '<small>Membresía MyShopy</small>' +
                '<b>' + esc(precio) + '</b>' +
                '<span>por mes · Cancela cuando quieras</span>' +
              '</div>' +
@@ -572,7 +572,7 @@
            (window.PlayPay
              ? '<button type="button" class="vp-pr-link" id="restoreBtn" onclick="PlayPay.restore()">Ya pagué · Restaurar compra</button>'
              : '') +
-           '<p class="vp-pr-pie">' + esc(pie || 'Lo demás de VendoPlus sigue siendo tuyo, gratis.') + '</p>';
+           '<p class="vp-pr-pie">' + esc(pie || 'Lo demás de MyShopy sigue siendo tuyo, gratis.') + '</p>';
   }
 
   /**
@@ -659,7 +659,7 @@
   function pintarPrecio() {
     var p = precioTxt();
     var c = document.querySelector('[data-vp-price]');
-    if (c) c.innerHTML = '<small>Membresía VendoPlus</small><b>' + esc(p) + '</b><span>por mes · Cancela cuando quieras</span>';
+    if (c) c.innerHTML = '<small>Membresía MyShopy</small><b>' + esc(p) + '</b><span>por mes · Cancela cuando quieras</span>';
     var m = document.querySelector('[data-vp-monto]');
     if (m) m.textContent = String(p).replace(/\s*MXN\s*$/i, '');
   }
@@ -708,10 +708,10 @@
     var c = window.Cloud;
     if (!c) return;
 
-    /* La cuenta ya nunca se pausa: VendoPlus es gratis. */
+    /* La cuenta ya nunca se pausa: MyShopy es gratis. */
     c.hasAccess = function () { return true; };
 
-    /* gate() lo llama VendoPlus cada vez que cambia la membresía, así que
+    /* gate() lo llama MyShopy cada vez que cambia la membresía, así que
        aquí es el mejor lugar para repintar lo que se desbloquea. */
     var eraPremium = activo();
     c.gate = function () {
@@ -823,7 +823,7 @@
   function datosPortada(clave) {
     var im = window.VP_PROMOS_IMG || {};
     var P = {
-    menu: { h: im['menu-h'], v: im['menu-v'], alt: 'VendoPlus Premium: tu menú en internet, recibe pedidos desde ahí',
+    menu: { h: im['menu-h'], v: im['menu-v'], alt: 'MyShopy Premium: tu menú en internet, recibe pedidos desde ahí',
             titulo: 'La Tienda digital viene incluido en Premium', sub: 'Tus clientes ven tu menú y te mandan su pedido.' }
     };
     return P[clave] || null;
@@ -1425,7 +1425,7 @@
     }
   })();
   var DESC_CORTA = {
-    menu: 'Tus clientes ven tu menú y hacen su pedido desde el celular. Tú lo recibes en VendoPlus.',
+    menu: 'Tus clientes ven tu menú y hacen su pedido desde el celular. Tú lo recibes en MyShopy.',
     escaner: 'Toma una foto de tu carta y la IA carga los productos y precios por ti.',
     stats: 'Consulta cuánto vendes, cuánto ganas y cuáles son tus productos más vendidos.',
     usuarios: 'Cada empleado entra con su propia clave y solo puede usar las funciones que le permitas.'
@@ -1711,11 +1711,11 @@
   /* =======================================================================
      12b. PANTALLA DE PAGO PROPIA (web)
      Antes "Contratar" mandaba a la página de Stripe Checkout. Ahora el cobro
-     se hace AQUÍ, dentro de VendoPlus, con el diseño de la app:
+     se hace AQUÍ, dentro de MyShopy, con el diseño de la app:
        · vp-suscripcion (función de Supabase) crea la suscripción y da el
          client_secret.
        · El campo de tarjeta es Stripe Payment Element: la tarjeta va directo
-         y cifrada de la app a Stripe; ni VendoPlus ni Supabase la ven.
+         y cifrada de la app a Stripe; ni MyShopy ni Supabase la ven.
        · Al pagar, vp-suscripcion "confirmar" activa paid_until al instante
          (el webhook invoice.paid también lo hace, como respaldo).
      Si falta la llave pública de Stripe, se usa el cobro anterior (Stripe
@@ -1776,9 +1776,9 @@
       '<div class="vp-pg">' +
        '<div class="vp-pg-info"><div class="vp-pg-in">' +
         '<h1 class="vp-pg-h1">Completa tu pago</h1>' +
-        '<p class="vp-pg-lead">Activa Premium en tu cuenta de VendoPlus.</p>' +
+        '<p class="vp-pg-lead">Activa Premium en tu cuenta de MyShopy.</p>' +
         '<div class="vp-pg-resumen">' +
-          '<div class="vp-pg-fila"><span><b>VendoPlus Premium</b><small>Plan mensual · se renueva cada mes</small></span><span data-vp-pg-monto>' + total + '</span></div>' +
+          '<div class="vp-pg-fila"><span><b>MyShopy Premium</b><small>Plan mensual · se renueva cada mes</small></span><span data-vp-pg-monto>' + total + '</span></div>' +
           '<div class="vp-pg-linea"></div>' +
           '<div class="vp-pg-fila total"><span>Total hoy</span><span><b data-vp-pg-monto>' + total + '</b> <small>MXN</small></span></div>' +
         '</div>' +
@@ -1798,7 +1798,7 @@
           '<span class="vp-pg-btn-txt">Pagar ' + total + ' MXN</span><span class="vp-pg-spin" aria-hidden="true"></span>' +
         '</button>' +
         '<p class="vp-pg-nota">Cancela cuando quieras desde Mi cuenta. Al pagar aceptas que se cobre ' + total + ' MXN cada mes hasta que canceles.</p>' +
-        '<div class="vp-pg-seguro">' + SVG_CANDADO + '<span>Pago seguro y cifrado. Tus datos de tarjeta no se guardan en VendoPlus; los procesa Stripe.</span></div>' +
+        '<div class="vp-pg-seguro">' + SVG_CANDADO + '<span>Pago seguro y cifrado. Tus datos de tarjeta no se guardan en MyShopy; los procesa Stripe.</span></div>' +
        '</div></div>' +
       '</div>';
   }
@@ -2148,7 +2148,7 @@
   }
 
   /* =======================================================================
-     13. LO QUE QUEDA DISPONIBLE PARA EL RESTO DE VendoPlus
+     13. LO QUE QUEDA DISPONIBLE PARA EL RESTO DE MyShopy
   ======================================================================= */
   window.VPPremium = {
     activo: activo,
