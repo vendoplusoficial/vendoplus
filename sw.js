@@ -157,3 +157,9 @@ async function fotoNube(req) {
     return fetch(req);
   }
 }
+
+/* Tocar la notificación de un pedido regresa a la app abierta */
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => (l[0] ? l[0].focus() : self.clients.openWindow('./'))));
+});

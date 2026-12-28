@@ -28,7 +28,7 @@ const duCalma = () => { try{ return prefersLessMotion(); }catch(e){ return false
 /* SOLO estas llevan el diseño de Duet (26 dic 2026, lo pidió el usuario): las de la barra y lo que se abre desde ellas
    (horario = renglón de Perfil; portada = Stripe / Tienda digital sin Premium). Las demás siguen con el diseño viejo y SIN
    acceso en celular hasta que el usuario diga cómo van. */
-const DU_VISTAS = ['inicio', 'mas', 'history', 'pedido', 'categorias', 'escaner', 'seccion', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'privacidad', 'idioma', 'clave', 'negocio', 'cliente', 'usuarios', 'usuario', 'facturacion', 'dominios', 'cobros', 'avisos', 'horario', 'sale', 'customers', 'promos'];
+const DU_VISTAS = ['inicio', 'mas', 'history', 'pedido', 'categorias', 'escaner', 'seccion', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'privacidad', 'idioma', 'impresora', 'alertas', 'clave', 'negocio', 'cliente', 'usuarios', 'usuario', 'facturacion', 'dominios', 'cobros', 'avisos', 'horario', 'sale', 'customers', 'promos'];
 
 /* ---------- Pantalla de Inicio ---------- */
 /* Lo guardado es de cada cuenta (clave mesa_…: se sube a su nube y se borra al salir): { s:[secciones], d:[diseños] } */
@@ -382,23 +382,89 @@ function duCuentaHTML(){
   const u = currentUser() || newUser('MX', ''), me = multiUser() ? activeUser() : null, dueno = isOwner();
   const foto = me ? userPhoto(me) : u.photo, nombre = me ? me.name : displayName();
   const quien = me && !dueno ? nombre : accountEmail(u) || nombre;
-  /* Solo estas 4; Ayuda (openFeedback) la quitó por mientras (lo pidió el usuario con la captura de Shop, 26 dic 2026) */
-  const filas = [dueno && ['clave', 'Contraseña', 'duClave()'], ['datos', 'Datos y privacidad', "duSub('privacidad')"], ['idioma', 'Idioma', "duSub('idioma')"]].filter(Boolean);
+  /* Ayuda (openFeedback) la quitó por mientras. Otras configuraciones son de CADA celular (duCel) */
+  const filas = [dueno && ['clave', 'Contraseña', 'duClave()'], ['datos', 'Datos y privacidad', "duSub('privacidad')"]].filter(Boolean);
+  const imp = printerMain(), cel = duCel();
   return `<section class="du-cta">
     ${(q => dueno ? `<button type="button" class="du-cta-yo" onclick="duEmpuja('du-entra', () => goTo('datos'))" aria-label="Tus datos">${q}${icon('chevronRight')}</button>` : `<div class="du-cta-yo">${q}</div>`)(
       `<span class="du-cta-foto">${foto ? `<img src="${foto}" alt="">` : escapeHtml((quien || 'U')[0].toUpperCase())}</span><b>${escapeHtml(quien)}</b>`)}
+    <h3>Datos de la cuenta</h3>
     <div class="du-cta-lista">${duFilas(filas)}</div>
+    <h3>Otras configuraciones</h3><p>Solo cambian en este celular</p>
+    <div class="du-cta-lista">${duFilas([['impresora', 'Impresora', "duSub('impresora')", imp ? imp.name : ''], ['alertas', 'Avisos de pedidos', "duSub('alertas')", cel.voz ? 'Con voz' : 'Sin voz']])}
+      ${'wakeLock' in navigator ? `<label>${DU_CIC.pantalla}<span>Pantalla siempre encendida</span><span class="switch"><input type="checkbox" ${cel.despierta ? 'checked' : ''} onchange="duCelPon('despierta', this.checked); duDespierta()"><span class="track"></span></span></label>` : ''}
+      ${duFilas([['idioma', 'Idioma', "duSub('idioma')", 'Español'], ['actualiza', 'Actualizar la app', 'duActualiza()']])}</div>
     <button type="button" class="du-cta-salir" onclick="${dueno ? 'confirmLogout()' : 'switchUser()'}">${DU_CIC.salir}${dueno ? 'Cerrar sesión' : 'Salir'}</button>
     <p class="du-cta-pie"><a data-hoja="t" href="legal.html?doc=t">Términos y condiciones</a><a data-hoja="p" href="legal.html?doc=p">Aviso de privacidad</a></p>
   </section>`;
 }
 DU_CIC.datos = DU_CIC.seguridad;
-const duFilas = l => l.map(([k, n, ir]) => `<button type="button" onclick="${ir}">${DU_CIC[k] || ''}<span>${n}</span>${icon('chevronRight')}</button>`).join('');
+const duFilas = l => l.map(([k, n, ir, v]) => `<button type="button" onclick="${ir}">${DU_CIC[k] || ''}<span>${n}</span>${v ? `<em>${escapeHtml(v)}</em>` : ''}${icon('chevronRight')}</button>`).join('');
+Object.assign(DU_CIC, {
+  impresora:duR('M7 3h10v4.200H7zM5 8.500h14a2.500 2.500 0 0 1 2.500 2.500v5a1.500 1.500 0 0 1-1.500 1.500h-2V14H6v3.500H4A1.500 1.500 0 0 1 2.500 16v-5A2.500 2.500 0 0 1 5 8.500zM8 15.800h8V21H8z'),
+  alertas:duR('M12 2.500a6.300 6.300 0 0 1 6.300 6.300v3.700l1.600 2.900a1.100 1.100 0 0 1-1 1.600H5.100a1.100 1.100 0 0 1-1-1.600l1.600-2.900V8.800A6.300 6.300 0 0 1 12 2.500zM9.300 18.700h5.400a2.700 2.700 0 0 1-5.400 0z'),
+  pantalla:duR('M12 6.800a5.200 5.200 0 1 1 0 10.400 5.200 5.200 0 0 1 0-10.400zM11 1.800h2v3h-2zM11 19.200h2v3h-2zM1.800 11h3v2h-3zM19.200 11h3v2h-3zM4.100 5.500l1.400-1.400 2.100 2.100-1.400 1.400zM16.400 17.800l1.400-1.400 2.100 2.100-1.400 1.400zM4.100 18.500l2.100-2.100 1.400 1.400-2.100 2.100zM16.400 6.200l2.100-2.100 1.400 1.400-2.100 2.100z'),
+  actualiza:duR('M12 3.500a8.500 8.500 0 0 1 6.300 2.800V3.500h2.200v6.800h-6.800V8.100h3.200A6.300 6.300 0 0 0 5.900 10.500l-2.100-.6A8.500 8.500 0 0 1 12 3.500zM3.500 13.700h6.800v2.200H7.100a6.300 6.300 0 0 0 11-2.400l2.100.6A8.500 8.500 0 0 1 5.700 17.700v2.800H3.500z')
+});
+/* ---------- Otras configuraciones (28 dic): son de CADA celular, por eso van en `vp_este_cel` y NUNCA en una clave mesa_ (se subiría a la nube) ----------
+   voz / veces: "Pedido entrante"; despierta: que no se apague la pantalla; imprime: ticket solo al cobrar */
+function duCel(){ let g = {}; try{ g = JSON.parse(localStorage.getItem('vp_este_cel') || '{}') || {}; }catch(e){} return Object.assign({ voz:true, veces:4, despierta:false, imprime:false }, g); }
+function duCelPon(k, v){ const g = duCel(); g[k] = v; try{ localStorage.setItem('vp_este_cel', JSON.stringify(g)); }catch(e){} }
+let duVela = null;
+async function duDespierta(){
+  const si = duCel().despierta && vpCasa() === 'inicio' && !document.hidden && 'wakeLock' in navigator;
+  if(!si){ if(duVela && !document.hidden){ const v = duVela; duVela = null; v.release().catch(() => {}); } return; }
+  if(duVela && !duVela.released) return;
+  try{ duVela = await navigator.wakeLock.request('screen'); if(!duCel().despierta) duDespierta(); }catch(e){}      /* con poca batería el celular puede negarlo; al volver a la app se intenta otra vez */
+}
+document.addEventListener('visibilitychange', duDespierta); setTimeout(duDespierta, 2500);
+async function duActualiza(){
+  if(navigator.onLine === false) return toast('Necesitas internet para actualizar');
+  duEspera(true); try{ await Promise.race([Promise.all([Cloud.flush(), duRato()]), new Promise(r => setTimeout(r, 6000))]); }catch(e){}
+  try{ sessionStorage.setItem('du_vuelve', 'account'); }catch(e){} vpReparar();
+}
+/* iPhone no deja hablar sin que antes se toque la pantalla: con el primer toque se prepara la voz */
+document.addEventListener('click', () => { try{ if(duCel().voz && mdCfg().active && window.speechSynthesis && AUTH.isLogged()){ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } }catch(e){} }, { once:true, passive:true });
+ICONS.volumen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></svg>';
+const duCfSeg = (n, l, v, ir) => `<div class="du-cf-s"><b>${n}</b><div>${l.map(([k, t]) => `<button type="button" aria-pressed="${k === v}" onclick="${ir}('${k}')">${t}</button>`).join('')}</div></div>`;
+const duCfSw = (n, s, v, ir) => `<label><span class="t"><b>${n}</b>${s ? `<small>${s}</small>` : ''}</span><span class="switch"><input type="checkbox" ${v ? 'checked' : ''} onchange="${ir}"><span class="track"></span></span></label>`;
+const duCfFila = (n, s, ir, ic, no) => `<button type="button" onclick="${ir}" ${no ? 'disabled' : ''}><span class="t"><b>${n}</b>${s ? `<small>${s}</small>` : ''}</span>${icon(ic || 'chevronRight')}</button>`;
+EXTRA_VIEWS.alertas = () => {
+  const c = duCel(), N = window.Notification, per = N ? N.permission : '';
+  return `<section class="du-cta du-ng du-fa"><h3>Cuando llega un pedido</h3><div class="du-ng-c du-us-g">${duCfSw('Avisar con voz', 'Dice “Pedido entrante” con la app abierta', c.voz, "duCelPon('voz', this.checked); render()")}
+      ${c.voz ? duCfSeg('Cuántas veces lo dice', [['1', '1'], ['2', '2'], ['4', '4']], String(c.veces), 'duVeces') + duCfFila('Probar', 'Sube el volumen de tu celular', 'duVozProba()', 'volumen') : ''}</div>
+    ${N ? `<h3>Con otra app abierta</h3><div class="du-ng-c du-us-g">${per === 'granted' ? '<div class="du-cf-n"><b>Notificaciones activadas</b><small>Te avisan mientras no cierres la app</small></div>' : per === 'denied' ? '<div class="du-cf-n"><b>Notificaciones bloqueadas</b><small>Actívalas en los ajustes de tu navegador, en los permisos de esta página</small></div>' : duCfFila('Activar notificaciones', 'Te avisan mientras no cierres la app', 'duNotifPide()')}</div>` : ''}</section>`;
+};
+function duVeces(n){ duCelPon('veces', Number(n)); render(); }
+function duVozProba(){ if(!window.speechSynthesis && !(window.VendoApp && VendoApp.native)) return toast('Tu celular no tiene voz disponible'); mdiSpeak._t = 0; mdiSpeak('Pedido entrante'); }
+function duNotifPide(){ try{ Promise.resolve(Notification.requestPermission()).then(() => { if(currentView === 'alertas') render(); }); }catch(e){} }
+/* Impresora: usa el mismo motor de siempre (printer…); lo que se puede conectar depende del celular */
+EXTRA_VIEWS.impresora = () => {
+  const m = printerMain(), env = printerEnv(), st = printerStateInfo(), p = printPrefs(), cfg = printerPrefs(), va = printerRT.state === 'connecting', usa = !!m && printerUsable(m);
+  const bus = [(env.native || env.webBT) && duCfFila('Buscar por Bluetooth', 'Préndela y acércala a tu celular', "duImpBusca('bt')", 'bluetooth'), !env.native && env.webSerial && duCfFila('Bluetooth clásico', 'Si no aparece en la de arriba', "duImpBusca('clasico')", 'bluetooth'), !env.native && env.webUSB && duCfFila('Buscar por cable USB', '', "duImpBusca('usb')", 'usb'), printerRawBTOK() && duCfFila('Usar la app RawBT', 'Gratis en Google Play, sirve con casi todas', "duImpBusca('rawbt')", 'mobile')].filter(Boolean);
+  return `<section class="du-cta du-ng du-fa"><h3>Tu impresora</h3>
+    ${m ? `<div class="du-ng-c du-pe-t"><div class="du-fa-p"><b>${escapeHtml(m.name)}</b><em class="${st.cls === 'on' ? 'du-sus-e' : 'du-us-e'}">${usa ? st.txt : 'No disponible'}</em></div></div>
+      ${printerRT.error && st.cls !== 'on' ? `<p class="du-cn">${escapeHtml(printerRT.error)}</p>` : ''}
+      <div class="du-ng-c du-us-g">${m.conn === 'rawbt' ? '' : st.cls === 'on' ? duCfFila('Desconectar', '', 'printerDisconnect()', 'close') : duCfFila(va ? 'Conectando…' : 'Conectar', '', 'printerConnect({ gesture:true })', 'bluetooth', va || !usa)}${duCfFila('Imprimir una prueba', '', 'printerTestPrint()', 'print', va || !usa)}${duCfFila('Quitar impresora', '', 'duImpQuita()', 'trash')}</div>`
+    : bus.length ? `<div class="du-ng-c du-us-g">${bus.join('')}</div>`
+    : `<div class="du-ng-c du-us-g"><div class="du-cf-n"><b>${env.iOS ? 'Tu iPhone imprime con AirPrint' : 'Este navegador no conecta impresoras'}</b><small>${env.iOS ? 'Toca Imprimir en cualquier pedido y elige tu impresora, o guárdalo en PDF. El iPhone no deja que una página se conecte a impresoras de tickets por Bluetooth.' : 'Abre la app en Chrome para conectar una por Bluetooth. Mientras, puedes imprimir con las que ya reconozca tu celular.'}</small></div></div>`}
+    <h3>Ticket</h3><div class="du-ng-c du-us-g">${duCfSeg('Tamaño del papel', [['58', '58 mm'], ['80', '80 mm'], ['hoja', 'Hoja']], p.preset, 'duImpPapel')}${duCfSeg('Copias', [['1', '1'], ['2', '2'], ['3', '3']], String(p.copies || 1), 'duImpCopias')}
+      ${duCfFila('Mensaje al final', escapeHtml(p.footer || 'Sin mensaje'), 'duImpMensaje()')}
+      ${m ? duCfSw('Imprimir solo al cobrar', 'Sale en cuanto cobras un pedido', duCel().imprime, "duCelPon('imprime', this.checked)") + duCfSw('Cortar el papel', 'Si tu impresora trae cortador', cfg.cut, "setPrinterPref('cut', this.checked)") : ''}</div></section>`;
+};
+function duImpPrefs(o){ savePrintPrefs(Object.assign(printPrefs(), o)); if(currentView === 'impresora') render(); }
+function duImpPapel(k){ const x = PRINT_PRESETS[k]; duImpPrefs({ preset:k, widthMm:x.width, fontSize:x.size }); }
+function duImpCopias(n){ duImpPrefs({ copies:Number(n) }); }
+function duImpMensaje(){ duHojaDato({ titulo:'Mensaje al final', label:'Mensaje', valor:printPrefs().footer || '', atr:'maxlength="60" autocomplete="off"', guarda(i){ duImpPrefs({ footer:i.value.trim() }); } }); }
+/* Tiene que ir en el mismo toque: el navegador solo deja buscar así */
+function duImpBusca(k){ const g = printerPrefs(); g.conn = k === 'clasico' ? 'bt' : k; savePrinterPrefs(g); return k === 'clasico' ? printerScanSerial('bt') : k === 'usb' ? printerScanUSB() : printerScan(); }
+function duImpQuita(){ const m = printerMain(); if(m) duAlerta('Quitar impresora', 'Vas a tener que buscarla otra vez para imprimir.', 'Quitar', () => printerForget(m.id)); }
+{ const antes = printerRefresh; window.printerRefresh = printerRefresh = function(){ antes.apply(this, arguments); if(currentView === 'impresora' && !document.querySelector('.du-hj, .du-al')) render(); }; }
 /* ---------- Lo de adentro de Cuenta (capturas de Shop, 26 dic 2026): pantallas sencillas, sin tarjetas, con la barra abajo y la misma entrada de lado ---------- */
 /* Todo lo que se abre desde las 3 rayitas y no está en la barra lleva "<" y regresa a las 3 rayitas (lo pidió el usuario) */
 const DU_DE_MAS = ['promos', 'stats', 'stripefin', 'portada'];
-const DU_MSUBS = ['usuarios', 'usuario', 'facturacion', 'dominios', 'cobros', 'customers', 'cliente'], DU_SUBS = ['datos', 'privacidad', 'idioma', 'clave', 'negocio', ...DU_MSUBS];      /* DU_MSUBS: las de las 3 rayitas */
-Object.assign(VP_TOPNAMES, { privacidad:'Datos y privacidad', idioma:'Idioma', clave:'Contraseña', negocio:'Información de tu tienda' });
+const DU_MSUBS = ['usuarios', 'usuario', 'facturacion', 'dominios', 'cobros', 'customers', 'cliente'], DU_SUBS = ['datos', 'privacidad', 'idioma', 'impresora', 'alertas', 'clave', 'negocio', ...DU_MSUBS];      /* DU_MSUBS: las de las 3 rayitas */
+Object.assign(VP_TOPNAMES, { privacidad:'Datos y privacidad', idioma:'Idioma', impresora:'Impresora', alertas:'Avisos de pedidos', clave:'Contraseña', negocio:'Información de tu tienda' });
 const duSub = v => duEmpuja('du-entra', () => goTo(v));
 const duSbFila = (n, ir, ic) => `<button type="button" class="du-sb-f" onclick="${ir}"><span>${n}</span>${icon(ic || 'chevronRight')}</button>`;
 EXTRA_VIEWS.privacidad = () => `<section class="du-cta du-sb"><h3>Uso de tus datos</h3>
@@ -2347,6 +2413,7 @@ function duCobrar(){
 const DU_IMP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 8.500V5.500A2.500 2.500 0 0 1 9.500 3h5A2.500 2.500 0 0 1 17 5.500v3"/><path d="M7 17.500H5.500A2.500 2.500 0 0 1 3 15v-3.500a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3V15a2.500 2.500 0 0 1-2.500 2.500H17"/><rect x="7" y="13.500" width="10" height="7.500" rx="2"/></svg>';
 function duCobrado(v){
   const m = document.querySelector('.du-co') || duHoja('Cobrado', '<div class="du-hj-l du-co-c"></div>', () => {}, true); if(!m) return; m.classList.add('du-co'); m.fija = true;
+  if(duCel().imprime && printerMain() && printerReady()) setTimeout(() => printTicket(v.id), 900);
   const l = m.querySelector('.du-co-c'), cierra = m.cierra, avisa = stockAlert.slice(), calma = duCalma(), sua = 'cubic-bezier(.23,1,.32,1)'; let ya = false; m.querySelector('h2').textContent = orderNumberLabel(v.number);
   m.cierra = () => { if(ya) return; ya = true; stockAlert = []; if(currentView === 'sale') goTo('menu'); else if(currentView === 'menu') render(); cierra(); };
   const h = document.createElement('div'); h.className = 'du-co-h'; h.innerHTML = `<button type="button" aria-label="Imprimir ticket">${DU_IMP}</button><button type="button" aria-label="Compartir ticket">${icon('share')}</button>`; m.querySelector('header').appendChild(h);
