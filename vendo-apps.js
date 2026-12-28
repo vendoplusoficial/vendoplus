@@ -10,7 +10,7 @@
    · Pantalla de cada app: enlazar, dirección del webhook, resumen,
      "Enlazar productos" y "Ver historial".
    · Pantalla aparte para vincular productos de la plataforma con los de
-     MyShopy (Producto de la plataforma → Producto de MyShopy).
+     EatShop (Producto de la plataforma → Producto de EatShop).
    Usa lo que ya existe en index.html (DB, Cloud, icon, toast…).
 ========================================================================= */
 (function () {
@@ -68,7 +68,7 @@
   ======================================================================= */
   var sync = { busy: false, t: null, last: 0 };
 
-  /** Producto de MyShopy vinculado a un artículo del pedido (por ID; si no, por nombre). */
+  /** Producto de EatShop vinculado a un artículo del pedido (por ID; si no, por nombre). */
   function vinculado(plat, it, vincs, prods) {
     var v = vincs.find(function (x) { return x.plataforma === plat && x.producto_id === it.id; });
     if (!v) {
@@ -177,7 +177,7 @@
       if (document.getElementById('vpaPage')) pintar();
       return nuevas.length;
     } catch (e) {
-      console.warn('MyShopy · apps de delivery', e);
+      console.warn('EatShop · apps de delivery', e);
       if (ids.length) { try { await Cloud.sb.rpc('vp_apps_soltar', { ids: ids }); } catch (e2) {} }
       return 0;
     } finally { sync.busy = false; }
@@ -245,11 +245,11 @@
 
   var AYUDA = {
     rappi: { id: 'ID de tu tienda en Rappi', ej: '', portal: 'Rappi Partners → Integraciones → Webhooks',
-      extra: [{ k: 'webhook_secret', t: 'Secreto del webhook (opcional)', s: 'Rappi lo da al crear el webhook. Con él MyShopy revisa que cada aviso venga de verdad de Rappi.' }] },
+      extra: [{ k: 'webhook_secret', t: 'Secreto del webhook (opcional)', s: 'Rappi lo da al crear el webhook. Con él EatShop revisa que cada aviso venga de verdad de Rappi.' }] },
     didi: { id: 'ID de tu tienda en DiDi Food', ej: '', portal: 'DiDi Food Open Platform (o tu integrador) → Notificaciones de pedidos',
       extra: [] },
     uber: { id: 'Store ID de Uber Eats', ej: '', portal: 'Uber Eats Developer → tu app → Webhooks',
-      extra: [{ k: 'client_id', t: 'Client ID (opcional)', s: '' }, { k: 'client_secret', t: 'Client secret (opcional)', s: 'Con estos dos datos MyShopy revisa la firma de Uber y baja el detalle de cada pedido.' }] }
+      extra: [{ k: 'client_id', t: 'Client ID (opcional)', s: '' }, { k: 'client_secret', t: 'Client secret (opcional)', s: 'Con estos dos datos EatShop revisa la firma de Uber y baja el detalle de cada pedido.' }] }
   };
 
   function cuerpoApp() {
@@ -270,7 +270,7 @@
       if (!st.form) {
         return h + '<div class="vpa-card">' +
           (esPro() ? '' : '<span class="vpa-pro">Función Premium</span>') +
-          '<p class="vpa-p">Los pedidos se siguen atendiendo en la app de ' + esc(a.n) + '. Cuando un pedido se <b>completa</b>, MyShopy:</p>' +
+          '<p class="vpa-p">Los pedidos se siguen atendiendo en la app de ' + esc(a.n) + '. Cuando un pedido se <b>completa</b>, EatShop:</p>' +
           '<ul class="vpa-lista"><li>' + icon('receipt') + '<span>Lo registra en tu <b>Historial</b> y en <b>Estadísticas</b>, marcado como ' + esc(a.n) + '.</span></li>' +
           '<li>' + icon('box') + '<span>Descuenta de tu <b>inventario</b> los productos que vincules.</span></li></ul>' +
           '<button class="btn primary block vpa-btn" onclick="VPApps.formulario(true)">' + icon('link') + ' Enlazar con ' + esc(a.n) + '</button>' +
@@ -440,7 +440,7 @@
       '<div class="vpa-row-top">' +
         '<span class="vpa-plat"><b>' + esc(pr.nombre) + '</b><small>' + (pr.precio != null ? formatMoney(Number(pr.precio)) + ' · ' : '') + esc(nombre(vin.app)) + '</small></span>' +
         '<span class="vpa-flecha" aria-hidden="true">→</span>' +
-        '<span class="vpa-vp' + (vn ? '' : ' none') + '"><b>' + (vn ? esc(vn) : (vid ? 'Producto borrado' : 'Sin vincular')) + '</b>' + (cambio ? '<small>Sin guardar</small>' : '<small>MyShopy</small>') + '</span>' +
+        '<span class="vpa-vp' + (vn ? '' : ' none') + '"><b>' + (vn ? esc(vn) : (vid ? 'Producto borrado' : 'Sin vincular')) + '</b>' + (cambio ? '<small>Sin guardar</small>' : '<small>EatShop</small>') + '</span>' +
         '<button type="button" class="vpa-elegir" onclick="VPApps.abrirFila(\'' + esc(pr.producto_id).replace(/'/g, '&#39;') + '\')">' + (abierta ? 'Cerrar' : vid ? 'Editar' : 'Elegir') + '</button>' +
       '</div>' +
       (abierta ?

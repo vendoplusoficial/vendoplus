@@ -1,4 +1,4 @@
-/* MyShopy · acceso. Animaciones + cuentas (Supabase de MyShopy). */
+/* EatShop · acceso. Animaciones + cuentas (Supabase de EatShop). */
 (() => {
 'use strict';
 const URL_SB = 'https://yacmyrpluhjaphvrbqno.supabase.co';
@@ -10,10 +10,10 @@ const PRUEBA = /[?&]prueba\b/.test(location.search);
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* La MISMA sesión que MyShopy (misma llave): se entra aquí y MyShopy abre ya con tu cuenta. */
+/* La MISMA sesión que EatShop (misma llave): se entra aquí y EatShop abre ya con tu cuenta. */
 const LLAVE_SES = 'sb-yacmyrpluhjaphvrbqno-auth-token';
 const lee = (k, d) => { try{ return (d || localStorage).getItem(k); }catch(e){ return null; } };
-/* Ya hay un negocio abierto en este celular: directo a MyShopy */
+/* Ya hay un negocio abierto en este celular: directo a EatShop */
 if(lee('mesa_session') === '1' && lee('mesa_user') && lee(LLAVE_SES)){ location.replace('../'); return; }
 try{ localStorage.removeItem('duet-sesion'); }catch(e){}
 const sb = window.supabase && window.supabase.createClient(URL_SB, LLAVE, {
@@ -307,7 +307,7 @@ async function abrirFin(aviso){
   if(!calma) carrete.animate([{ opacity:0, transform:'translateY(40px)' }, { opacity:1, transform:'none' }], { duration:760, delay:340, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards' });
   if(tapado){ setTimeout(() => barras('#FFFFFF', '#FFFFFF'), 640); await bajarNegro(); }
 }
-/* A la app. MyShopy lee la marca, baja los datos de la cuenta y abre (vpEntrarDesdeDuet en index.html) */
+/* A la app. EatShop lee la marca, baja los datos de la cuenta y abre (vpEntrarDesdeDuet en index.html) */
 function alaApp(){
   try{ sessionStorage.setItem('duet_entrar', '1'); }catch(e){}
   location.replace('../');
@@ -379,7 +379,7 @@ async function faltaClave(u){
   const meta = u.user_metadata || {}, prov = (u.app_metadata || {}).providers || [];
   if(meta.vendo_pw || prov.some(p => p !== 'email')) return false;
   const { data, error } = await limite(sb.from('user_data').select('key').eq('key', 'mesa_user').limit(1), 9000);
-  return !error && !(data && data.length);          /* las cuentas de antes de MyShopy ya tienen datos */
+  return !error && !(data && data.length);          /* las cuentas de antes de EatShop ya tienen datos */
 }
 
 function correoDe(f){
@@ -696,7 +696,7 @@ addEventListener('resize', () => {
 });
 (async () => {
   ancho = innerWidth; medir(); armaManto(); conTeclado(); barras('#FFFFFF', '#FFFFFF');      /* conTeclado: aprende el alto sin teclado */
-  /* MyShopy perdió la sesión de este negocio: se pide otra vez la contraseña, con el correo ya puesto */
+  /* EatShop perdió la sesión de este negocio: se pide otra vez la contraseña, con el correo ya puesto */
   const aviso = lee('duet_aviso', sessionStorage);
   const red = /[?&]code=/.test(location.search);
   const nuevo = !aviso && !lee(LLAVE_SES) && !/[?&#](code|error)=/.test(location.search + location.hash);
