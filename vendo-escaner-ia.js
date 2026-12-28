@@ -1395,12 +1395,15 @@
         '<div class="du-ia-2"><button type="button" class="du-ia-w" onclick="vpIaVerFoto()">Ver la foto</button><button type="button" class="du-ia-w" onclick="vpIaOtraVez()">Volver a leer</button></div>' +
         '<div class="du-ia-b"><button type="button" class="du-ia-m" id="duIaAgrega" onclick="vpIaGuardar()"' + (c.sel ? '' : ' disabled') + '>' + textoAgrega(c) + '</button></div>';
     }
-    /* Sin dibujo (lo quitó el usuario): tarjetas con renglones, como Información de tu tienda y Usuarios */
-    var fin = agotado(), op = function(k, i, x, y){ return '<button type="button" data-k="' + k + '" onclick="document.getElementById(\'' + i + '\').click()">' + (k === 'image' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="m4 17.500 5-4.500 3 2.500 4-4 5 4.500"/></svg>' : ico(k)) + '<span class="t"><b>' + x + '</b><small>' + y + '</small></span>' + ico('chevronRight') + '</button>'; };
-    return '<i id="vpIaInicio" hidden></i><p class="du-ia-p">Tómale foto a tu menú o lista de precios y la IA escribe los platillos por ti.</p>' +
+    /* Dibujo de cristal, los dos botones y abajo los consejos (28 dic, lo pidió el usuario) */
+    var fin = agotado(), sv = function(d){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+    return '<i id="vpIaInicio" hidden></i><div class="du-ia-c ini"><img src="duet/comida/v_escanear.webp" alt="" width="460" height="443" decoding="sync"><h2>Pasa tu menú a la app</h2><p>Tómale una foto y la IA escribe tus platillos con sus precios</p>' +
       (fin ? '<button type="button" class="du-ia-m" onclick="vpIaPremium()">Contratar Premium</button><p class="du-ia-s">Ya usaste tus ' + GRATIS_AL_MES + ' pruebas gratis. Con Premium escaneas sin límite.</p>'
-           : '<div class="du-ia-o">' + op('camera', 'vpIaCamC', 'Tomar foto', 'Con la cámara de tu celular') + op('image', 'vpIaGalC', 'Elegir de la galería', 'Una foto que ya tengas') + '</div>' + campoFoto('vpIaCamC', true) + campoFoto('vpIaGalC', false) + '<p class="du-ia-s" id="vpIaRestantes">' + esc(notaConsumo()) + '</p>') +
-      '<h3>Para que salga bien</h3><ul class="du-ia-o"><li>Con buena luz, de frente y sin sombras</li><li>Una hoja a la vez. Si es largo, por partes</li><li>Tú revisas todo antes de agregarlo</li></ul>';
+           : '<button type="button" class="du-ia-m neg" data-k="camera" onclick="document.getElementById(\'vpIaCamC\').click()">' + ico('camera') + 'Tomar foto</button>' +
+             '<button type="button" class="du-ia-w" data-k="image" onclick="document.getElementById(\'vpIaGalC\').click()">' + sv('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="m4 17.500 5-4.500 3 2.500 4-4 5 4.500"/>') + 'Elegir de la galería</button>' +
+             campoFoto('vpIaCamC', true) + campoFoto('vpIaGalC', false) + '<p class="du-ia-s" id="vpIaRestantes">' + esc(notaConsumo()) + '</p>') +
+      '</div><h3>Para que salga bien</h3><ul class="du-ia-o"><li>' + sv('<circle cx="12" cy="12" r="4"/><path d="M12 3v1.800M12 19.200V21M3 12h1.800M19.200 12H21M5.600 5.600l1.300 1.300M17.100 17.100l1.300 1.300M5.600 18.400l1.300-1.300M17.100 6.900l1.300-1.300"/>') + '<span>Con buena luz, de frente y sin sombras</span></li><li>' +
+      sv('<path d="M7 3h7l4 4v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM14 3v4h4M8.500 12h7M8.500 16h4.500"/>') + '<span>Una hoja a la vez. Si es largo, por partes</span></li><li>' + sv('<circle cx="12" cy="12" r="9"/><path d="m8 12.300 2.800 2.800L16 9.500"/>') + '<span>Tú revisas todo antes de agregarlo</span></li></ul>';
   }
   /* El "<": con productos sin agregar pregunta; si está leyendo, sigue leyendo y al volver a entrar aparece donde iba */
   function regresaCel(){

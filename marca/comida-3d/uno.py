@@ -479,5 +479,20 @@ def guardado():
     hoja('#F6F7FC', .40, (0, -.25, -.12), (.03, 0, .16), frente)
     render(OUT + 'guardado.png', rot=(0, 0, 0), elev=7, px=PX, muestras=MU, relleno=30, expo=.22)
 
+def v_escanear():
+    """cristal: celular leyendo un menu de papel (Escanear con IA)"""
+    w = solido('w', '#FFFFFF'); gr = solido('gr', '#DCDDE4'); ne = solido('ne', '#17171B')
+    ant = set(bpy.context.scene.objects); placa('h', 2.30, 3.05, .16, .20, cristal('#FFC27A', .62), bis=.06)
+    placa('t', 1.10, .17, .06, .08, w, (0, -.11, 1.18), bis=.02)
+    for k in range(4): z = .72 - k * .56; placa('l', .92, .12, .05, .055, w, (-.46, -.11, z), bis=.02); placa('l', .60, .10, .05, .045, w, (-.62, -.11, z - .19), bis=.02); placa('p', .40, .15, .05, .07, w, (.76, -.11, z), bis=.02)
+    grupo(ant, (-.74, .62, .20), (.03, -.20, .16))
+    ant = set(bpy.context.scene.objects); placa('m', 1.72, 3.20, .22, .30, ne, bis=.07); placa('s', 1.54, 3.02, .06, .22, cristal('#EEF4FF', .93), (0, -.10, 0), bis=.02); placa('i', .42, .11, .05, .054, ne, (0, -.14, 1.33), bis=.015)
+    for k, c in enumerate(('#FF6B5E', '#FFC93C', '#3DBE6C')):
+        z = .72 - k * .68; placa('f', .46, .46, .10, .12, cristal(c, .78), (-.42, -.18, z), bis=.03); placa('l', .62, .11, .05, .05, solido('g2', '#B9BCC8'), (.28, -.15, z + .10), bis=.02); placa('l', .42, .10, .05, .045, gr, (.18, -.15, z - .11), bis=.02)
+    placa('b', 1.20, .27, .08, .13, ne, (0, -.17, -1.18), bis=.03)
+    placa('ra', 2.16, .10, .10, .048, cristal('#21C267', .92), (0, -.34, .02), bis=.03); placa('ha', 1.54, .52, .02, .02, cristal('#4CE08A', .30), (0, -.30, .30), bis=.005)
+    grupo(ant, (.55, -.35, -.10), (.03, .10, .24))
+    render(OUT + 'v_escanear.png', rot=(0, 0, 0), elev=7, px=PX, muestras=MU, relleno=30, expo=.22)
+
 for n in sys.argv[1:]:
     limpia(); R.seed(4); globals()[n]()
