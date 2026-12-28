@@ -184,7 +184,7 @@ function duMide(){
 }
 setTimeout(duMide, 1800);
 /* La letra del producto se baja desde antes: si cambia ya abierto, las letras brincan */
-setTimeout(() => { if(vpCasa() === 'inicio' && !document.body.classList.contains('dm-mode')) document.fonts.load('500 16px Schibsted').catch(() => {}); }, 1500);
+setTimeout(() => { if(vpCasa() === 'inicio' && !document.body.classList.contains('dm-mode')) document.fonts.load('500 16px Instrument').catch(() => {}); }, 1500);
 let duMideT = 0;      /* también al cambiar de sección: el ahorro de batería se prende con la app abierta */
 function duMideOtra(){ duLentoYa(); if(Date.now() - duMideT < 8000) return; duMideT = Date.now(); setTimeout(duMide, 700); }
 document.addEventListener('visibilitychange', () => { if(document.hidden) duLentoYa(); else setTimeout(duMide, 600); });
@@ -1136,7 +1136,7 @@ function duBolas(caja){
 }
 /* Finanzas se abre al instante; mientras llega el dinero van las bolitas (duFinHTML) y se vuelve a pedir cada vez que se entra */
 function duStripe(){
-  const b = document.querySelector('.du-fin .du-bolas'); if(b && !b.firstElementChild) duBolas(b);
+  const b = document.querySelector('.du-fin .du-bolas'); if(b && !b.firstElementChild) duBolas(b); duFinSale(!!duFinEs('.du-bolas'));
   if(!stLinked() && stCfg().on && Date.now() - (duStripe.t || 0) > 20000){ duStripe.t = Date.now(); stSyncStatus(true).then(j => { if(j && j.cambio && currentView === 'stripefin') render(); }); }
   if(stCfg().rev && !stLinked()){ clearTimeout(duStripe.r); duStripe.r = setTimeout(() => { if(currentView === 'stripefin' && !document.hidden) duStripe(); }, 25000); }      /* mientras lo revisan se pregunta solo */      /* ¿ya la aprobaron? */
   if(!stLinked() || stFin.cargando || Date.now() - (duStripe.t || 0) < 4000 && (stFin.data || stFin.err)) return;
@@ -2796,6 +2796,15 @@ function duRetira(){
       setTimeout(() => { if(m.isConnected) m.cierra(); }, 3200);
     }catch(e){ await rato; k.disabled = false; k.removeAttribute('aria-label'); k.textContent = 'Retirar'; toast('No se pudo retirar', { subtitle:String(e.message || e).slice(0, 200), duration:6000 }); }
   };
+}
+/* Al terminar de cargar, el saldo sube contando y lo demás aparece detrás (lo pidió el usuario). Solo la primera vez que llega: al actualizarse no se repite */
+const duFinEs = q => [...document.querySelectorAll(('.du-fin ' + q).trim())].find(x => !x.closest('.du-lamina'));      /* la de verdad, no la copia que se desliza al entrar */
+function duFinSale(carga){
+  const a = duFinSale.va; duFinSale.va = carga; if(!a || carga || !stFin.data || duCalma()) return; const v = duFinEs(''), z = document.querySelector('.du-lamina') ? 280 : 0, c = v && v.querySelector('.du-fin-s'); if(!c) return;
+  const sube = (x, d, y) => x.animate([{ opacity:0, transform:`translateY(${y}px)` }, { opacity:1, transform:'none' }], { duration:480, delay:z + d, easing:DU_SUA, fill:'backwards' });
+  [...c.children].forEach((x, i) => sube(x, i * 90, 14)); let k = 0; [...v.children].slice([...v.children].indexOf(c) + 1).forEach(x => sube(x, 170 + 70 * k++, 18));
+  const b = c.querySelector('b'), q = +stFin.data.available || 0, fin = b.textContent, t0 = performance.now() + z; if(!(q > 0)) return;
+  const paso = t => { if(!b.isConnected || b.dataset.fin !== fin) return; const p = Math.max(0, Math.min(1, (t - t0) / 700)), e = 1 - Math.pow(1 - p, 3); b.textContent = p < 1 ? formatMoney(round2(q * e)) : fin; if(p < 1) requestAnimationFrame(paso); else delete b.dataset.fin; }; b.dataset.fin = fin; b.setAttribute('aria-label', fin); requestAnimationFrame(paso);
 }
 function duFinMas(e){
   const on = stMenuOn(); duMenu(e, [{ n:on ? 'Apagar pagos con tarjeta' : 'Activar pagos con tarjeta', ir:() => stMenuSet(!on) }, { n:'Desconectar Stripe', rojo:true, ir:() => duAlerta('¿Desconectar Stripe?', 'Tus clientes ya no podrán pagar con tarjeta. Lo que ya cobraste no se toca y puedes volver a conectarlo cuando quieras.', 'Desconectar', async () => {
