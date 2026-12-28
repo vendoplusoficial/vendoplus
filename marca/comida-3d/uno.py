@@ -460,12 +460,12 @@ def cobros():
     ant = set(bpy.context.scene.objects); placa('h', 2.0, 2.95, .16, .14, cristal('#F6F7FC', .30), bis=.06); placa('p', 1.52, 1.50, .05, .09, cristal('#C9CCD8', .50), (0, -.10, .52), bis=.015)
     for k in range(3): z = .98 - k * .46; placa('q', .31, .31, .07, .06, q, (-.48, -.15, z), bis=.02); placa('l', .66, .13, .05, .06, w, (.22, -.14, z), bis=.02)
     placa('l', 1.30, .12, .05, .055, gr, (.08, -.10, -.62), bis=.02); placa('l', .68, .12, .05, .055, gr, (.39, -.10, -.92), bis=.02); grupo(ant, (-1.28, .1, -.38), (.05, -.10, .42))
-    tarjeta_v('#101114', (.86, .25, .34), (.04, .04, .30), 1.08, .96, '#5C5D66'); tarjeta_v('#8BE0A2', (1.58, -.75, -.62), (.04, .05, .30), 1.1, .62)
+    tarjeta_v('#101114', (.86, .25, .34), (.04, .04, .30), 1.08, .96, '#5C5D66'); tarjeta_v('#7DB4FF', (1.58, -.75, -.62), (.04, .05, .30), 1.1, .62)
     render(OUT + 'cobros.png', rot=(0, 0, 0), elev=6, px=PX, muestras=MU, relleno=30, expo=.22)
 
 def cobros_ok():
     """Finanzas ya activa: las dos tarjetas y una flecha que sube"""
-    tarjeta_v('#101114', (-.35, .45, .42), (.04, .03, .28), 1.05, .96, '#5C5D66'); tarjeta_v('#8BE0A2', (.52, -.55, -.42), (.04, .04, .28), 1.05, .62)
+    tarjeta_v('#101114', (-.35, .45, .42), (.04, .03, .28), 1.05, .96, '#5C5D66'); tarjeta_v('#7DB4FF', (.52, -.55, -.42), (.04, .04, .28), 1.05, .62)
     v = mat('fl', '#12A06B', rough=.16, sss=.1, radio=(.2, 1, .5), coat=1, coat_r=.03); ant = set(bpy.context.scene.objects)
     C = [(-1.75, -.62), (-.72, .38), (-.02, -.22), (1.28, 1.02)]; g = .15; I = []; D = []
     for k, (x, z) in enumerate(C):

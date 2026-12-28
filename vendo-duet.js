@@ -731,7 +731,7 @@ function duSucEntra(id, nueva){
 }
 /* La misma pantalla para cambiar de sucursal y de usuario. haz() = el cambio, ya con todo tapado */
 async function duCubre(dice, quien, haz){
-  if(duEntrando) return false; duEntrando = true; const t = document.createElement('div'), calma = duCalma(), op = { duration:160, easing:'ease-out' }; t.className = 'du-entrando'; t.setAttribute('role', 'status');
+  if(duEntrando) return false; duEntrando = true; const t = document.createElement('div'), calma = duCalma(), op = { duration:160, easing:'ease-out' }; t.className = 'du-entrando' + (quien ? '' : ' neg'); t.setAttribute('role', 'status');
   t.innerHTML = `<div><i></i><span>${escapeHtml(dice)}</span><b>${escapeHtml(quien)}</b></div>`; duTapa(t); document.body.appendChild(t); duBolas(t.querySelector('i')); t.addEventListener('touchmove', e => e.preventDefault(), { passive:false });
   if(!calma) t.animate([{ opacity:0 }, { opacity:1 }], op);
   try{
@@ -2735,7 +2735,7 @@ const DU_FIN_R = duL('<circle cx="12" cy="12" r="8.700"/><path d="M12 7.300V12l3
 window.duFinHTML = function(){
   const s = stCfg(), d = stFin.data, sec = x => `<section class="du-cta du-ng du-fin">${x}</section>`;
   if(!stLinked()){
-    const dib = '<img src="duet/comida/cobros.webp?v=2" alt="" width="747" height="458" decoding="sync">', b = t => `<button type="button" class="du-cbr-b" onclick="stConnect(this)">${t}</button>`;
+    const dib = '<img src="duet/comida/cobros.webp?v=3" alt="" width="747" height="458" decoding="sync">', b = t => `<button type="button" class="du-cbr-b" onclick="stConnect(this)">${t}</button>`;
     if(!(s.on && s.datos)) return sec(`<div class="du-ng-c du-fin-v">${dib}<h2>Agrega pagos con tarjeta con Stripe</h2><p>Tus clientes pagan su pedido desde tu menú y el dinero llega directo a tu banco.</p>${b('Activar pagos con Stripe')}</div>`);
     /* A medias: aquí mismo, con los 3 pasos (antes eran 2 pantallas aparte) */
     const paso = (e, n, t, p) => `<li class="${e}"><i class="du-aro" aria-hidden="true"><u></u><u></u><b>${e === 'ok' ? DU_PIC.si : n}</b></i>${n < 3 ? '<i class="du-hilo" aria-hidden="true"></i>' : ''}<span><b>${t}</b>${p ? `<small>${p}</small>` : ''}</span></li>`;
@@ -2744,7 +2744,7 @@ window.duFinHTML = function(){
   const on = stMenuOn(), man = d && d.schedule && d.schedule.interval === 'manual' && d.available >= 1;
   return sec(`<h3>Saldo de pagos</h3><div class="du-ng-c du-fin-s">${d ? `<b>${formatMoney(d.available)}</b><div><i>${DU_FIN_R}</i><span>${formatMoney(d.pending)} <em>en espera</em></span></div>${d.payouts_enabled === false ? '<p>Stripe todavía no puede depositarte: revisa si te pide algún dato.</p>' : ''}` : stFin.err ? `<p>${escapeHtml(stFin.err)}</p><button type="button" class="du-fin-l" onclick="stFinCargar()">Intentar otra vez</button>` : '<div class="du-bolas" role="status" aria-label="Cargando"></div>'}</div>
     ${d ? `<button type="button" class="du-fin-l" onclick="duPagos()">Ver pagos</button>` : ''}${man ? '<button type="button" class="du-cbr-b du-fin-r" onclick="stFinRetirar()">Retirar a mi banco</button>' : ''}
-    <button type="button" class="du-ng-c du-fin-a${on ? '' : ' no'}" onclick="duFinMas(event)"><img src="duet/comida/cobros_ok.webp" alt="" width="419" height="336" decoding="sync"><span><b>Pagos con tarjeta ${on ? 'activados' : 'apagados'}</b><small>${on ? 'Tus clientes ya pueden pagar con tarjeta en tu menú.' : 'Tócalo para que tus clientes puedan pagar con tarjeta.'}</small></span></button>`);
+    <button type="button" class="du-ng-c du-fin-a${on ? '' : ' no'}" onclick="duFinMas(event)"><img src="duet/comida/cobros_ok.webp?v=2" alt="" width="420" height="336" decoding="sync"><span><b>Pagos con tarjeta ${on ? 'activados' : 'apagados'}</b><small>${on ? 'Tus clientes ya pueden pagar con tarjeta en tu menú.' : 'Tócalo para que tus clientes puedan pagar con tarjeta.'}</small></span></button>`);
 };
 function duFinMas(e){
   const on = stMenuOn(); duMenu(e, [{ n:on ? 'Apagar pagos con tarjeta' : 'Activar pagos con tarjeta', ir:() => stMenuSet(!on) }, { n:'Desconectar Stripe', rojo:true, ir:() => duAlerta('¿Desconectar Stripe?', 'Tus clientes ya no podrán pagar con tarjeta. Lo que ya cobraste no se toca y puedes volver a conectarlo cuando quieras.', 'Desconectar', async () => {
