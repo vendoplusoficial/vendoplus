@@ -131,10 +131,8 @@ window.VP_IMGS = [
   'img/mercadopago.webp?v=1',
   'img/promo-menu-h.webp?v=2',
   'img/promo-menu-v.webp?v=2',
-  'img/promo-stripe-h.webp?v=2',
-  'img/promo-stripe-v.webp?v=2',
-  'img/stripe-conectar.webp?v=3',
-  'img/stripe-menu.webp?v=1',
+  'img/stripe-conectar.webp?v=4',
+  'img/stripe-menu.webp?v=2',
   'img/vacio-mesero.webp?v=2',
   'img/vacio-cocina.webp?v=2',
   'img/stripe-saldo.webp?v=1',
@@ -5589,9 +5587,6 @@ body.pg-mode{ background:#F8F9FB; }
 }
 .mdi-pay-pill.st-pill{ color:#5A45F2 !important; }
 .st-fin-btn{ margin-top:12px; }
-.st-nav-lock{ display:none; margin-left:6px; vertical-align:-2px; color:var(--ink-faint, #9CA3AF); }
-.st-nav-lock svg{ width:15px; height:15px; }
-body.st-fin-lock .st-nav-lock{ display:inline-flex; }
 .stf-lock{ padding:22px 18px; border-radius:12px; background:var(--surface, #fff); border:1px solid var(--border, #F1F3F5); text-align:center; }
 .stf-lock-ico{ display:inline-flex; align-items:center; justify-content:center; width:52px; height:52px; border-radius:12px; background:var(--surface-alt, #F1F3F5); color:var(--ink-soft); margin-bottom:10px; }
 .stf-lock-ico.on{ background:#F1F3F5; color:#111827; }
@@ -5613,8 +5608,8 @@ body.st-fin-lock .st-nav-lock{ display:inline-flex; }
 .stf-fn-txt{ flex:1; min-width:0; }
 .stf-fn-txt b{ display:block; font-size:14px; line-height:1.25; font-weight:700; color:var(--ink); }
 .stf-fn-txt small{ display:block; margin-top:3px; font-size:12px; font-weight:500; color:var(--ink-soft); line-height:1.35; }
-.stf-fn-chev, .stf-fn-lock{ display:inline-flex; flex:none; color:var(--ink-faint, #9CA3AF); }
-.stf-fn-chev svg, .stf-fn-lock svg{ width:18px; height:18px; }
+.stf-fn-chev{ display:inline-flex; flex:none; color:var(--ink-faint, #9CA3AF); }
+.stf-fn-chev svg{ width:18px; height:18px; }
 @media (min-width:900px){ .stf-fn:not(:disabled):hover{ background:var(--surface-alt, #F8F9FB); } }
 /* Barra lateral de PC y tablet: solo para el Dueño; va hasta abajo de la
    lista, debajo de Clientes y crédito (mismo número de orden: en el HTML
@@ -5900,7 +5895,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=129">
+<link rel="stylesheet" href="vendo-duet.css?v=130">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
 /* Formularios de Usuarios (.cmf) y portadas de Premium (.cm-promo). Venían de vendo-comandas.css (borrado el 18 dic 2026). */
@@ -5999,17 +5994,14 @@ button.cmf-row:hover{ background:#F8F9FB; }
 .vp-err-bar button{ border:none; border-radius:10px; padding:8px 12px; background:var(--c-graphite); color:#fff; font:600 13px system-ui, sans-serif; }
 </style>
 <script id="vp-portadas">
-/* Portadas de Premium (Tienda digital y Stripe sin Premium). Antes vivían en
+/* Portada de Premium (Tienda digital sin Premium). Antes vivían en
    vendo-comandas.js; Comandas se borró el 18 dic 2026 y esto se quedó aquí. */
 window.VPPortada = (function () {
   /* Portadas de funciones Premium (misma pantalla para todas) */
   const PORTADAS = {
     menu: { nombre:'Tienda digital', abrir:'menu', h:'img/promo-menu-h.webp?v=2', v:'img/promo-menu-v.webp?v=2',
       alt:'VendoPlus Premium: tu menú en internet, recibe pedidos desde ahí',
-      titulo:'La Tienda digital viene incluido en Premium', sub:'Tus clientes ven tu menú y te mandan su pedido.' },
-    stripe: { nombre:'Stripe', abrir:null, h:'img/promo-stripe-h.webp?v=2', v:'img/promo-stripe-v.webp?v=2',
-      alt:'VendoPlus Premium: cobra sin contacto con NFC y deja que tus clientes paguen con tarjeta en el menú digital',
-      titulo:'Los cobros con Stripe vienen en Premium', sub:'Cobra con NFC y recibe pagos con tarjeta en tu menú digital.' }
+      titulo:'La Tienda digital viene incluido en Premium', sub:'Tus clientes ven tu menú y te mandan su pedido.' }
   };
   function promoHTML(o) {
     o = o || PORTADAS.menu;
@@ -6033,13 +6025,12 @@ window.VPPortada = (function () {
       </div>
     </section>`;
   }
-  /* Pantalla "portada" para Tienda digital y Stripe sin Premium */
+  /* Pantalla "portada" para la Tienda digital sin Premium */
   let portadaClave = 'menu';
   function portadaVista() {
     const o = PORTADAS[portadaClave] || PORTADAS.menu;
     fitSoon();
-    const logo = portadaClave === 'stripe' ? `<span class="sth-logo" aria-hidden="true">${icon('stripeLogo')}</span>` : '';
-    return `<h1 class="page-title cm-promo-title${logo ? ' sth-titulo' : ''}">${logo}${o.nombre}</h1>${promoHTML(o)}`;
+    return `<h1 class="page-title cm-promo-title">${o.nombre}</h1>${promoHTML(o)}`;
   }
   /* HTML de la portada para usarlo dentro de otra sección (Tienda digital sin Premium) */
   function portadaHTML(clave) {
@@ -8529,7 +8520,6 @@ html{ -webkit-text-size-adjust:100%; }
   :where(body:not([data-section="menu"])) .pg-safe b:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *)){ color:#16213E; }
   :where(body:not([data-section="menu"])) .st-box:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *)){ border-radius:20px; }
   :where(body:not([data-section="menu"])) .st-box-go:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *)){ border-radius:999px; font-weight:800; box-shadow:0 8px 18px -10px rgba(90,63,242,.7); }
-  :where(body:not([data-section="menu"])) .st-nav-lock:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *)){ color:var(--ink-faint, #A3AAB5); }
   :where(body:not([data-section="menu"])) .stf-lock:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *)){ border-radius:18px; border:1px solid var(--border, #EEF1F5); }
   :where(body:not([data-section="menu"])) .stf-lock-ico:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *)){ border-radius:16px; background:var(--surface-alt, #F1F3F7); }
   :where(body:not([data-section="menu"])) .stf-lock-ico.on:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *)){ background:#E6F7EE; color:#0E7A3D; }
@@ -8538,7 +8528,6 @@ html{ -webkit-text-size-adjust:100%; }
   :where(body:not([data-section="menu"])) .stf-fn-ico:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *)){ background:#E6F7EE; color:#0E7A3D; }
   :where(body:not([data-section="menu"])) .stf-fn.off .stf-fn-ico:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *)){ background:var(--surface-alt, #F1F3F7); }
   :where(body:not([data-section="menu"])) .stf-fn-chev:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *)){ color:var(--ink-faint, #A3AAB5); }
-  :where(body:not([data-section="menu"])) .stf-fn-lock:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *)){ color:var(--ink-faint, #A3AAB5); }
   :where(body:not([data-section="menu"])) .stf-page:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *)){ background:var(--bg, #F4F6FB); }
   :where(body:not([data-section="menu"])) .stf-top:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *)){ border-bottom:1px solid var(--border, #EEF1F5); }
   :where(body:not([data-section="menu"])) .stf-atras:active:not(:where(.mdi-sheet, .mdi-sheet *, #vzFs, #vzFs *, #vzDet, #vzDet *, #statsCharts *, #statsDetail *)){ background:var(--surface-alt, #F1F3F7); }
@@ -26484,15 +26473,13 @@ const STRIPE_LOGO = '<svg class="st-logo" viewBox="0 0 60 25" role="img" aria-la
 function stCfg(){ const s = (mdCfg().payments || {}).st || {}; return { on:!!s.on, ready:!!s.ready, name:s.name || '', at:s.at || null }; }
 function stLinked(){ const s = stCfg(); return s.on && s.ready; }
 /* El apartado de Stripe en "Más":
-   · Versión básica → se ve, pero bloqueado (al tocarlo, Pro).
-   · Pro sin Stripe → los enlaces para activar sus cobros.
-   · Pro con Stripe → las finanzas. */
-function stEsPro(){ try{ return !window.VPPremium || VPPremium.activo(); }catch(e){ return true; } }
-function stFinEstado(){ return !stEsPro() ? 'bloqueado' : (stLinked() ? 'ok' : 'sinEnlace'); }
+   · Sin Stripe → para activar sus cobros.
+   · Con Stripe → las finanzas.
+   Conectar Stripe NO es de Premium (lo pidió el usuario, 28 dic). */
+function stFinEstado(){ return stLinked() ? 'ok' : 'sinEnlace'; }
 function stNavSync(){
   try{
     document.body.classList.toggle('st-fin-on', isOwner());
-    document.body.classList.toggle('st-fin-lock', !stEsPro());
   }catch(e){}
 }
 setInterval(stNavSync, 5000);
@@ -26818,12 +26805,6 @@ const stFin = { data:null, tab:'pagos', cargando:false, err:'', buscar:false, q:
 /* Pantalla completa, separada del resto, con "<" arriba a la izquierda.
    El botón de atrás del celular también la cierra. */
 function stOpenFinanzas(){
-  /* Sin Premium: en vez de la pantalla bloqueada sale la portada con "Activar Premium" */
-  if(isOwner() && stFinEstado() === 'bloqueado' && window.VPPremium && VPPremium.portada){
-    try{ closeModal(); }catch(e){}
-    VPPremium.portada('stripe');
-    return;
-  }
   if(!isOwner()){ toast('Solo el Dueño puede ver las finanzas', { icon:icon('alert'), variant:'toast-danger' }); return; }
   stNavSync();
   try{ closeModal(); }catch(e){}
@@ -26850,7 +26831,7 @@ function stOpenFinanzas(){
   if(stFinEstado() === 'ok') stFinCargar();
 }
 /** Lo que se puede cobrar con Stripe (por ahora sin imágenes). */
-function stFinFuncionesHTML(bloqueado){
+function stFinFuncionesHTML(){
   const pm = mdCfg().payments;
   const menuOn = stLinked() && pm.card === true;
   /* Dos tarjetas en una sola fila: ícono y estado arriba, texto abajo */
@@ -26862,10 +26843,8 @@ function stFinFuncionesHTML(bloqueado){
     </button>`;
   return `<div class="stf-fns">
     ${fila('card', 'Pago con tarjeta', 'En tu Tienda digital, al hacer su pedido',
-        bloqueado ? 'stFinDesbloquear()' : 'stFinIrMenu()',
-        bloqueado ? `<span class="stf-fn-lock">${icon('lock')}</span>` : (menuOn ? '<span class="stf-pill ok">Activo</span>' : ''))}
-    ${fila('mobile', 'Pago con NFC', 'Acercando la tarjeta a tu celular', bloqueado ? 'stFinDesbloquear()' : null,
-        bloqueado ? `<span class="stf-fn-lock">${icon('lock')}</span>` : '<span class="stf-pill gris">Próximamente</span>')}
+        'stFinIrMenu()', menuOn ? '<span class="stf-pill ok">Activo</span>' : '')}
+    ${fila('mobile', 'Pago con NFC', 'Acercando la tarjeta a tu celular', null, '<span class="stf-pill gris">Próximamente</span>')}
   </div>`;
 }
 /* El "<" de Stripe regresa a Nueva venta (lo pidió el usuario), no a la portada de Stripe */
@@ -26876,10 +26855,6 @@ function stFinIrVenta(){
 function stFinIrMenu(){
   stCerrarFinanzas();
   setTimeout(() => { try{ goTo('menu'); }catch(e){} setTimeout(() => { try{ mdOpenCardForm(); }catch(e){} }, 250); }, 260);
-}
-function stFinDesbloquear(){
-  stCerrarFinanzas();
-  setTimeout(() => { try{ if(window.VPPremium) VPPremium.puerta(null); }catch(e){} }, 260);
 }
 function stCerrarFinanzas(desdeAtras){
   const pg = document.getElementById('stfPage'); if(!pg || pg.classList.contains('du-stf')) return;
@@ -27132,16 +27107,6 @@ function stFinPaint(primera){
   const d = stFin.data;
   const estado = stFinEstado();
   const cuerpo = (() => {
-    if(estado === 'bloqueado') return `
-      <div class="stf-col-a">
-        <div class="stf-lock">
-          <span class="stf-lock-ico">${icon('lock')}</span>
-          <b>Disponible en VendoPlus Pro</b>
-          <p>Conecta tu Stripe y cobra con tarjeta. Aquí verás tu dinero, tus retiros y tus devoluciones.</p>
-          <button class="btn primary block" onclick="stFinDesbloquear()">Desbloquear con Pro</button>
-        </div>
-      </div>
-      <div class="stf-col-b"><div class="stf-lbl">Lo que puedes hacer con Stripe</div>${stFinFuncionesHTML(true)}</div>`;
     if(estado === 'sinEnlace') return `
       <div class="stf-col-a">
         <div class="stf-lock">
@@ -27150,7 +27115,7 @@ function stFinPaint(primera){
           <p>Elige qué quieres activar. Cuando conectes tu Stripe, aquí verás tu dinero, tus retiros y tus devoluciones.</p>
         </div>
       </div>
-      <div class="stf-col-b"><div class="stf-lbl">Cobros con Stripe</div>${stFinFuncionesHTML(false)}</div>`;
+      <div class="stf-col-b"><div class="stf-lbl">Cobros con Stripe</div>${stFinFuncionesHTML()}</div>`;
     if((!d || (stFin.giro && vpCasa() === 'inicio')) && stFin.cargando) return vpCasa() === 'inicio' ? '<div class="du-bolas" role="status" aria-label="Cargando"></div>' : `<div class="stf-carga"><i></i><i></i><i></i></div>`;
     if(!d && stFin.err) return `<div class="mdi-banner warn">${icon('alert')}<span><b>No se pudo cargar</b>${escapeHtml(stFin.err)}</span></div>
       <div class="sheet-actions"><button class="btn primary block" onclick="stFinCargar()">${icon('refresh')} Intentar otra vez</button></div>`;
@@ -37496,7 +37461,7 @@ const ST_ART_SVG = {
   menu: `<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sthg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#272B33"/><stop offset="1" stop-color="#635BFF"/></linearGradient></defs><rect width="640" height="360" fill="url(#sthg3)"/><circle cx="540" cy="320" r="160" fill="#fff" opacity=".06"/><g transform="translate(150 40)"><rect width="150" height="280" rx="26" fill="#fff"/><rect x="12" y="16" width="126" height="248" rx="16" fill="#F8F9FB"/><rect x="24" y="30" width="60" height="10" rx="5" fill="#111827"/><rect x="24" y="52" width="48" height="56" rx="10" fill="#FFD9A8"/><rect x="78" y="52" width="48" height="56" rx="10" fill="#FFE7C4"/><rect x="24" y="116" width="48" height="56" rx="10" fill="#FFE7C4"/><rect x="78" y="116" width="48" height="56" rx="10" fill="#FFD9A8"/><rect x="24" y="188" width="102" height="30" rx="10" fill="#fff" stroke="#E2E5E9"/><rect x="34" y="198" width="18" height="12" rx="3" fill="#635BFF"/><rect x="58" y="200" width="50" height="8" rx="4" fill="#111827" opacity=".6"/><rect x="24" y="226" width="102" height="26" rx="13" fill="#272B33"/></g><g transform="translate(340 120) rotate(8)"><rect width="190" height="120" rx="16" fill="#fff"/><rect x="18" y="20" width="60" height="10" rx="5" fill="#635BFF"/><rect x="18" y="44" width="154" height="16" rx="8" fill="#F1F3F5"/><rect x="18" y="68" width="100" height="16" rx="8" fill="#F1F3F5"/><rect x="18" y="92" width="154" height="16" rx="8" fill="#635BFF"/></g></svg>`
 };
 /* Si se pone una foto (img/...), se usa en lugar de la ilustración */
-const ST_ARTE = { connect:'img/stripe-conectar.webp?v=3', nfc:'img/stripe-nfc.webp?v=1', menu:'img/stripe-menu.webp?v=1' };
+const ST_ARTE = { connect:'img/stripe-conectar.webp?v=4', nfc:'img/stripe-nfc.webp?v=1', menu:'img/stripe-menu.webp?v=2' };
 function stArt(k, on){
   const src = ST_ARTE[k];
   return `<span class="sth-art sth-art-${k}${on === true ? ' on' : (on === false ? ' off' : '')}">${src ? `<img src="${src}" alt="" decoding="async" draggable="false">` : ST_ART_SVG[k]}</span>`;
@@ -37520,7 +37485,7 @@ const ST_PLAY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 
 function stNfcOn(){ return window.VP_NFC_ACTIVO === true && mdCfg().payments.nfc === true; }
 /** ¿Sale "Pagar con NFC" al cobrar con tarjeta? Solo Premium y con el interruptor encendido. */
-function stNfcCobro(){ try{ return stEsPro() && stNfcOn(); }catch(e){ return false; } }
+function stNfcCobro(){ try{ return stNfcOn(); }catch(e){ return false; } }
 /* Por ahora es de prueba: el cobro real con NFC llega con la app de Android */
 function stNfcCobrar(){
   vibrate(12);
@@ -37534,7 +37499,7 @@ function stAbrir(){
   try{ closeModal(); }catch(e){}
   /* Con Stripe ya enlazado: directo a finanzas (saldo, pagos, historial), sin la portada
      de las dos tarjetas, en PC y en celular (lo pidió el usuario). */
-  if(stLinked() && stFinEstado() !== 'bloqueado'){ stOpenFinanzas(); return; }
+  if(stLinked()){ stOpenFinanzas(); return; }
   stHub.screen = 'home';
   goTo('stripefin');
 }
@@ -37545,7 +37510,6 @@ function stHubIr(screen){
 }
 
 function stHubView(){
-  if(stFinEstado() === 'bloqueado') return window.VPPortada ? VPPortada.html('stripe') : '';
   if(!isOwner()) return `<h1 class="page-title">Stripe</h1><p class="page-sub">Solo el Dueño puede ver esta sección.</p>`;
   const s = stCfg();
   if(!stLinked()) stHub.screen = 'home';
@@ -37705,12 +37669,10 @@ EXTRA_VIEWS.stripefin = stHubView;
    vendo-premium.js (PROMOS). v = vertical (celular), h = horizontal (PC). */
 window.VP_PROMOS_IMG = {
   'menu-v': 'img/promo-menu-v.webp?v=2',
-  'menu-h': 'img/promo-menu-h.webp?v=2',
-  'stripe-v': 'img/promo-stripe-v.webp?v=2',
-  'stripe-h': 'img/promo-stripe-h.webp?v=2'
+  'menu-h': 'img/promo-menu-h.webp?v=2'
 };
 </script>
-<script src="vendo-premium.js?v=20261227v"></script>
+<script src="vendo-premium.js?v=20261228a"></script>
 <script src="vendo-apps.js?v=20261209ab"></script>
 <script id="vp-busca-quieto">
 /* Al BUSCAR (21 dic 2026, lo pidió el usuario): mientras un buscador tiene el foco o algo escrito, la pantalla solo
@@ -37835,7 +37797,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=144"></script>
+<script src="vendo-duet.js?v=145"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */

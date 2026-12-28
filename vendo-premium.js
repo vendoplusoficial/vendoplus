@@ -403,9 +403,6 @@
     { k: 'stats',    t: 'Reportes de ventas y ganancias', basico: true },
     { k: 'menu',     t: 'Tienda digital y pedidos',        basico: false },
     { k: 'usuarios', t: 'Acceso para tus empleados',     basico: false },
-    /* Cobros con tarjeta por Stripe (solo Premium): debajo, en chiquito,
-       los dos cobros que incluye (cada uno en su renglón). */
-    { k: 'stripe',   t: 'Cobros con tarjeta Stripe',     basico: false, premium: 'Cobro con sensor|Cobro con tarjeta en menú digital', sub: true },
     { k: 'apps',     t: 'Apps de Delivery',              basico: false, premium: 'Rappi / DiDi Food / Uber Eats', sub: true }
   ];
   var SVG_SI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
@@ -827,10 +824,7 @@
     var im = window.VP_PROMOS_IMG || {};
     var P = {
     menu: { h: im['menu-h'], v: im['menu-v'], alt: 'VendoPlus Premium: tu menú en internet, recibe pedidos desde ahí',
-            titulo: 'La Tienda digital viene incluido en Premium', sub: 'Tus clientes ven tu menú y te mandan su pedido.' },
-    stripe: { h: im['stripe-h'], v: im['stripe-v'], abrirCon: null,
-            alt: 'VendoPlus Premium: cobra sin contacto con NFC y deja que tus clientes paguen con tarjeta en el menú digital',
-            titulo: 'Cobros con tarjeta con Stripe vienen en Premium', sub: 'Cobra con NFC y recibe pagos con tarjeta en tu menú digital.' }
+            titulo: 'La Tienda digital viene incluido en Premium', sub: 'Tus clientes ven tu menú y te mandan su pedido.' }
     };
     return P[clave] || null;
   }
