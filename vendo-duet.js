@@ -1072,10 +1072,11 @@ function duAbrir(id){
 VP_TOPNAMES.diseno = 'Diseño';
 EXTRA_VIEWS.diseno = () => {
   const d = duDiseno(du.dis) || DU_DISENOS[0], prep = can('gestionarProductos'); VP_TOPNAMES.diseno = d.name;
-  return `<section class="du-di"><div class="du-fotos" role="group" aria-label="Fotos del diseño">${'<div class="du-tel"></div>'.repeat(3)}</div>
-    <div class="du-di-c"><p>${escapeHtml(d.desc)}</p></div>
-    <button type="button" class="du-usar" onclick="${prep ? `duUsar('${d.id}')` : `duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])`}">${prep ? (mdCfg().active ? 'Usar' : 'Activar') : 'Compartir'}</button>
-    <small>Cambia cómo ven tus clientes tu tienda digital. Tus productos y precios no se modifican.</small></section>`;
+  return `<section class="du-di"><div class="du-di-c"><p>${escapeHtml(d.desc)}</p>
+    <button type="button" class="du-usar" onclick="${prep ? `duUsar('${d.id}')` : `duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])`}">${prep ? (mdCfg().active ? 'Usar' : 'Activar') : 'Compartir'}</button></div>
+    <div class="du-fotos" role="group" aria-label="Fotos del diseño">${'<div class="du-tel"></div>'.repeat(3)}</div>
+    <div class="du-term"><b>Términos y condiciones</b><p>Al usar este diseño cambia cómo ven tus clientes tu tienda digital. Tus productos y precios no se modifican.</p></div>
+    <div class="du-marca">EatShop Panel</div></section>`;
 };
 /* En captura: así el Atrás del celular cierra esto y no llega al que regresa a la pantalla principal */
 window.addEventListener('popstate', e => {
