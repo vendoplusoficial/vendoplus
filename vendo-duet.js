@@ -30,7 +30,7 @@ const duCalma = () => { try{ return prefersLessMotion(); }catch(e){ return false
 /* SOLO estas llevan el diseño de Duet (26 dic 2026, lo pidió el usuario): las de la barra y lo que se abre desde ellas
    (horario = renglón de Perfil; portada = Stripe / Tienda digital sin Premium). Las demás siguen con el diseño viejo y SIN
    acceso en celular hasta que el usuario diga cómo van. */
-const DU_WB = ['wconfig', 'weditor', 'wparte', 'wver', 'pedweb', 'pedhoy'];      /* vendo-web.js */
+const DU_WB = ['wconfig', 'weditor', 'wedita', 'wajustes', 'pedweb', 'pedhoy'];      /* vendo-web.js */
 const DU_VISTAS = ['inicio', 'mas', 'history', 'pedido', 'categorias', 'escaner', 'seccion', 'diseno', ...DU_WB, 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'privacidad', 'idioma', 'impresora', 'alertas', 'clave', 'negocio', 'cliente', 'usuarios', 'usuario', 'facturacion', 'plan', 'pago', 'dominios', 'dominio', 'cobros', 'avisos', 'horario', 'sale', 'customers', 'promos'];
 
 /* ---------- Pantalla de Inicio ---------- */
@@ -1069,11 +1069,11 @@ function duAbrir(id){
 VP_TOPNAMES.diseno = 'Diseño';
 EXTRA_VIEWS.diseno = () => {
   const d = duDiseno(du.dis) || DU_DISENOS[0], prep = can('gestionarProductos'); VP_TOPNAMES.diseno = d.name;
-  return `<section class="du-di"><div class="du-di-c"><p>${escapeHtml(d.desc)}</p>
-    <button type="button" class="du-usar" onclick="${prep ? `wbAbre('${d.id}')` : `duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])`}">${prep ? (mdCfg().active ? 'Usar' : 'Activar') : 'Compartir'}</button></div>
-    <div class="du-fotos" role="group" aria-label="Fotos del diseño">${[0, 2, 5].map(k => `<div class="du-tel">${duPlant(d.id) ? wbMini(d.id, k) : ''}</div>`).join('')}</div>
-    <div class="du-marca">EatShop Panel</div>
-    <div class="du-term"><b>Antes de publicar tu menú</b><p>Tú eres responsable de lo que publicas: precios, fotos, ingredientes, alérgenos y promociones deben ser reales y estar al día. Usa solo fotos y textos tuyos o con permiso; las fotos de muestra son una guía y no representan tus platillos.</p><p>Elegir o cambiar un diseño no modifica tus productos, tus precios ni los pedidos que ya recibiste. Publicar tu menú necesita Premium, que se renueva cada mes hasta que lo canceles en Facturación.</p><a data-hoja="t" href="legal.html?doc=t">Leer los Términos y condiciones</a></div></section>`;
+  const uso = mdCfg().du === d.id;
+  return `<section class="du-di"><div class="du-fotos" role="group" aria-label="Fotos del diseño" style="${wbMide()}">${duPlant(d.id) ? wbFotos(d.id) : '<div class="du-tel"></div>'.repeat(3)}</div>
+    <div class="du-di-c"><p>${escapeHtml(d.desc)}</p>
+    <button type="button" class="du-usar" onclick="${prep ? `wbAbre('${d.id}')` : `duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])`}">${prep ? (uso && duPlant(d.id) ? 'Modificar' : uso && mdCfg().active ? 'En uso' : 'Elegir') : 'Compartir'}</button></div>
+    <div class="du-marca">EatShop Panel</div></section>`;
 };
 /* En captura: así el Atrás del celular cierra esto y no llega al que regresa a la pantalla principal */
 window.addEventListener('popstate', e => {
@@ -1405,7 +1405,7 @@ function duBarra(){
     : currentView === 'facturacion' && isOwner() && window.VPPremium && VPPremium.activo() && (duConPlay() || du.fact && du.fact.hay && du.factDe === (window.Cloud || Cloud).uid) ? `<button type="button" class="du-red" onclick="duFactMas(event)" aria-label="Opciones de tu plan">${DU_IC.puntos}</button>`
     : currentView === 'seccion' ? `<button type="button" class="du-red" onclick="duPuntos(event, du.sec)" aria-label="Opciones de la sección">${DU_IC.puntos}</button>`
     : currentView === 'diseno' ? `<button type="button" class="du-red du-cora" data-id="${escapeHtml(du.dis || '')}" aria-pressed="${duGuardado().d.includes(du.dis)}" onclick="duGuarda('d', du.dis)" aria-label="Guardar diseño">${DU_IC.corazon}</button>`
-    : currentView === 'weditor' ? `<button type="button" class="du-red" onclick="wbVer()" aria-label="Ver mi menú completo">${icon('eye')}</button>`
+    : currentView === 'wedita' ? `<div class="du-pr-ac"><button type="button" onclick="wbDeshace()" ${wbHay() ? '' : 'disabled'} aria-label="Deshacer el último cambio">${icon('undo')}</button><button type="button" onclick="wbModo()" aria-label="${du.wbVe ? 'Editar' : 'Ver como tu cliente'}">${icon(du.wbVe ? 'edit' : 'eye')}</button></div>`
     : currentView === 'account' ? `<button type="button" class="du-red du-campana" id="duCamp" onclick="duCampana(event)" aria-label="Notificaciones">${DU_IC.campana}${window.vpNotifHay && vpNotifHay() ? '<i></i>' : ''}</button>` : '';
   if(d._x !== x){ d._x = x; d.innerHTML = x; }
 }
@@ -2115,7 +2115,7 @@ function duPedElige(){
   if(du.negCfg){ mdCfgSheetOn = false; _mdCloseModalBase(); } else if(document.querySelector('#modal-layer .modal-sheet')) closeModal();
   duEmpuja('du-entra', () => goTo('negocio'));
 }; }
-function duNegSale(){ const cfg = du.negCfg; du.negCfg = false; duEmpuja('du-sale', () => { goTo(du.deNeg || 'mas'); if(cfg) mdOpenCfgSheet(true); }); }
+function duNegSale(){ const cfg = du.negCfg; du.negCfg = false; duEmpuja('du-sale', () => { goTo(du.deNeg || 'mas'); if(cfg) wbAjustes(); }); }
 const DU_IC_FOTO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.2"/><circle cx="8.600" cy="9.300" r="1.700"/><path d="M3.500 17.500l4.700-4.400a1.600 1.600 0 0 1 2.200 0l2.300 2.200 2.600-2.700a1.600 1.600 0 0 1 2.300 0l3.200 3.300"/></svg>';
 const DU_IC_TIENDA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h14l2 5.200a2.900 2.900 0 0 1-2 2.900V19a1 1 0 0 1-1 1h-3.600v-4.600h-4.800V20H6a1 1 0 0 1-1-1v-6.900a2.900 2.900 0 0 1-2-2.900z"/></svg>';
 const DU_IC_MIRA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.500"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3"/><circle cx="12" cy="12" r="2.200" fill="currentColor" stroke="none"/></svg>';
@@ -2370,7 +2370,7 @@ function duUsNuevo(){
 const DU_PRUEBA = 7, duPrueba = () => { const s = (window.Cloud || Cloud).sub || {}; return !window.PlayPay && !s.paid_until && !s.vp_play_pagado_hasta ? DU_PRUEBA : 0; };
 const duFinPrueba = () => new Date(Date.now() + DU_PRUEBA * 864e5).toLocaleDateString('es-MX', { day:'numeric', month:'long' });
 function duPlanAbre(k){
-  if(currentView === 'plan' || currentView === 'pago') return; du.planDe = { inicio:'menu', facturacion:'facturacion', diseno:'diseno', weditor:'weditor', wconfig:'wconfig' }[currentView] || (k === 'menu' ? 'menu' : currentView); du.planK = k || '';
+  if(currentView === 'plan' || currentView === 'pago') return; du.planDe = { inicio:'menu', facturacion:'facturacion', diseno:'diseno', weditor:'weditor', wconfig:'diseno' }[currentView] || (k === 'menu' ? 'menu' : currentView); du.planK = k || '';
   duEmpuja('du-entra', () => goTo('plan'));
 }
 function duPlanHTML(k){

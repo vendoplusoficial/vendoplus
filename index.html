@@ -5862,8 +5862,8 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=165">
-<link rel="stylesheet" href="vendo-web.css?v=1">
+<link rel="stylesheet" href="vendo-duet.css?v=166">
+<link rel="stylesheet" href="vendo-web.css?v=2">
 <link rel="stylesheet" href="vendo-hoja.css?v=1">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
@@ -6393,15 +6393,6 @@ body.pmf-on #modal-layer .modal-overlay{ visibility:hidden; }
 .pm-combo-chk{ -webkit-appearance:none; appearance:none; flex:none; width:24px; height:24px; margin:0; border:1.5px solid #C4C9D2; border-radius:7px; background:#fff no-repeat center / 15px 15px; cursor:pointer; transition:background-color .15s ease, border-color .15s ease; }
 .pm-combo-chk:checked{ background-color:#1A73E8; border-color:#1A73E8; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4.2 4.2L18.5 7.8'/%3E%3C/svg%3E"); }
 .pm-combo-chk:focus, .pm-combo-chk:focus-visible{ outline:none; box-shadow:none; }
-@media (max-width:699px){ .acc-sub.md-cel-falta{ color:#D93025; } }
-.md-cel-link{ margin:4px 0 6px; }
-.md-cel-url{ display:flex; align-items:center; justify-content:center; gap:6px; font-size:14px; font-weight:600; color:var(--ink-soft); padding:4px 0 12px; min-width:0; }
-.md-cel-url svg{ width:17px; height:17px; flex:none; }
-.md-cel-url span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.md-cel-acts{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; }
-.md-cel-acts button{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; min-height:78px; padding:10px 6px; border:1px solid #E6E8EE; border-radius:14px; background:#fff; color:var(--ink); font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-.md-cel-acts button svg{ width:23px; height:23px; }
-.md-cel-acts button:active{ transform:scale(.97); }
 /* Celular: "¿Tu producto es un combo?" en VERDE (16 dic, lo pidió el usuario) */
 @media (max-width:699px){ .pm-combo-chk:checked{ background-color:#16C15B; border-color:#16C15B; } }
 .dm-pd-tags .dm-unit.dm-pd-cat{ background:#F1F3F5 !important; color:#6B7280 !important; box-shadow:none !important; font-weight:600; }
@@ -23103,72 +23094,8 @@ function mdChecklist(){
   ];
 }
 
-/* ---------- Celular: configuración como Ajustes (16 dic 2026, lo pidió el usuario) ----------
-   Solo: Tu negocio (nombre, WhatsApp) · Apariencia (banner, color, logo) · Pedidos (tipo de servicio)
-   · Métodos de pago (efectivo, transferencia, tarjeta) · Horario. Renglones .acc-row como Ajustes. */
 function mdCelCfg(){ try{ return matchMedia('(max-width:699px)').matches; }catch(e){ return false; } }
-function mdSetCash(on){
-  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')){ mdRerenderIfMenu(); return; }
-  const c = mdCfg(); c.payments.cash = !!on; mdSaveCfg(c);
-  toast(on ? 'Aceptas pago en efectivo' : 'Sin pago en efectivo');
-  mdRerenderIfMenu();
-}
-function mdConfigCelHTML(cfg){
-  const u = currentUser() || {}, b = u.business || {};
-  const puedeMenu = can('gestionarProductos'), soyDueno = isOwner();
-  const wa = mdWhatsapp(), d = cfg.delivery, pm = cfg.payments, bn = cfg.banner || {};
-  const pin = mdValidLatLng(d.lat, d.lng);
-  const trOk = pm.transfer === true && mdClabeOk(pm.clabe);
-  const tipo = d.on === null ? '' : (d.on ? (d.ghost ? 'Cocina fantasma · solo a domicilio' : 'En tienda y a domicilio') : 'Solo en tienda');
-  const G = [
-    ['Tu negocio', [
-      { ico:'store', label:'Nombre del negocio', sub:(b.name || '').trim() || 'Aparece arriba de tu menú', falta:!(b.name || '').trim(), fn:'openBusinessForm()', owner:true },
-      { ico:'whatsapp', label:'WhatsApp del negocio', sub:wa ? mdWhatsappLabel() : 'Aquí te llegan los pedidos', falta:!wa, fn:'mdOpenWhatsappForm()' } ]],
-    ['Apariencia', [
-      { ico:'image', label:'Banner', sub:bn.img ? 'Banner puesto' : 'Una imagen arriba de tu menú', fn:'mdOpenBannerForm()' },
-      { dot:cfg.color, label:'Color', sub:mdColorName(cfg.color), fn:'mdOpenColorForm()' },
-      { ico:'camera', label:'Logo', sub:b.logo ? 'Logo puesto' : 'Opcional', fn:'openBusinessForm()', owner:true } ]],
-    ['Pedidos', [
-      { ico:'truck', label:'Tipo de servicio', sub:!tipo ? 'Elige cómo entregas tus pedidos' : (pin ? tipo : tipo + ' · falta tu ubicación'), falta:!tipo || !pin, fn:'mdOpenDeliveryForm()' } ]],
-    ['Métodos de pago', [
-      { ico:'cash', label:'Pago en efectivo', sub:pm.cash !== false ? 'Sí lo aceptas' : 'No lo aceptas', sw:pm.cash !== false },
-      { ico:'transfer', label:'Transferencia', sub:pm.transfer === true ? (trOk ? 'Sí · CLABE ···' + pm.clabe.slice(-4) : 'Falta tu CLABE') : 'No la aceptas', falta:pm.transfer === true && !trOk, fn:'mdOpenTransferForm()' },
-      { ico:'card', label:'Pago con tarjeta', sub:pm.card === true ? 'Sí la aceptas' : 'No la aceptas', fn:'mdOpenCardForm()' } ]],
-    ['Horario', [
-      { ico:'clock', label:'Horario', sub:mdHoursSub(), fn:'mdOpenHoursForm()' } ]],
-  ];
-  const fila = r => {
-    const ico = r.dot ? `<span class="acc-ico"><span class="md-swatch-dot" style="background:${r.dot};margin:0"></span></span>` : `<span class="acc-ico">${icon(r.ico)}</span>`;
-    const txt = `<span class="acc-txt"><span class="acc-label">${r.label}</span><span class="acc-sub${r.falta ? ' md-cel-falta' : ''}">${escapeHtml(r.sub)}</span></span>`;
-    if(r.sw !== undefined) return `<div class="acc-row md-ro">${ico}${txt}<label class="switch"><input type="checkbox" ${r.sw ? 'checked' : ''} ${puedeMenu ? '' : 'disabled'} onchange="mdSetCash(this.checked)"><span class="track"></span></label></div>`;
-    const tap = r.owner ? soyDueno : puedeMenu;
-    return tap ? `<button class="acc-row" onclick="${r.fn}">${ico}${txt}<span class="acc-chev">${icon('chevronRight')}</span></button>` : `<div class="acc-row md-ro">${ico}${txt}</div>`;
-  };
-  const ready = mdChecklist().every(x => x.ok || x.optional);
-  /* Al final (lo pidió el usuario): pausar pedidos y desactivar */
-  const fin = cfg.active && puedeMenu ? `
-    <div class="section-title">Tu Tienda digital</div>
-    <div class="acc-list">
-      <div class="acc-row md-ro"><span class="acc-ico">${icon('whatsapp')}</span><span class="acc-txt"><span class="acc-label">Recibir pedidos</span><span class="acc-sub">Apágalo para pausar los pedidos sin quitar tu menú</span></span><label class="switch"><input type="checkbox" ${cfg.paused ? '' : 'checked'} onchange="mdSetPaused(!this.checked)"><span class="track"></span></label></div>
-    </div>
-    <button class="btn danger block" style="margin-top:14px;" onclick="mdDeactivate()">Desactivar Tienda digital</button>` : '';
-  /* Arriba (19 dic 2026, lo pidió el usuario): el link con Compartir, Abrir y Copiar */
-  const link = cfg.active ? `
-    <div class="md-cel-link">
-      <div class="md-cel-url">${icon('link')}<span>${escapeHtml(mdShortLink(cfg))}</span></div>
-      <div class="md-cel-acts">
-        <button type="button" onclick="mdShareLink()">${icon('share')}<span>Compartir</span></button>
-        <button type="button" onclick="mdOpenLink()">${icon('external')}<span>Abrir tienda</span></button>
-        <button type="button" onclick="mdCopyLink()">${icon('copy')}<span>Copiar link</span></button>
-      </div>
-    </div>` : '';
-  return link + G.map(([t, rs]) => `<div class="section-title">${t}</div><div class="acc-list">${rs.map(fila).join('')}</div>`).join('') + fin +
-    (!cfg.active && puedeMenu && vpCasa() !== 'inicio' ? `
-      <button class="btn md-green block vp-azul" style="margin-top:18px;" onclick="mdActivate()" ${ready ? '' : 'disabled'}>${icon('check')} Activar Tienda digital</button>
-      ${ready ? '' : '<p class="md-hint">Completa lo marcado en rojo para poder activarla.</p>'}` : '');
-}
 function mdConfigHTML(cfg){
-  if(mdCelCfg()) return mdConfigCelHTML(cfg);
   const list = mdChecklist();
   const ready = list.every(x => x.ok || x.optional);
   const estado = !cfg.active ? { cls:'', txt:'Inactivo' } : (cfg.paused ? { cls:'paused', txt:'Pausado' } : (mdClosedNow(cfg) ? { cls:'paused', txt:'Cerrado' } : { cls:'on', txt:'Activo' }));
@@ -24088,7 +24015,7 @@ function dmCartHTML(){
   const next = hrsNextOpen(mdMenuHours(cfg));
   return `
     <div class="sheet-header">
-      <div class="sheet-header-left"><h2>Tu pedido</h2></div>
+      <div class="sheet-header-left"><h2>${wbT('carrito', 't', 'Tu pedido')}</h2></div>
       ${dm.cart.length ? `<button type="button" class="dm-clear" id="dmClearBtn" onclick="dmClearCart(this)">${icon('trash')}<span>Vaciar carrito</span></button>` : ''}
       <button class="sheet-close" onclick="dmCloseSheet()" aria-label="Cerrar">${icon('close')}</button>
     </div>
@@ -24096,7 +24023,7 @@ function dmCartHTML(){
     ${dmTotalsHTML()}
     ${paused ? `<div class="dm-banner" style="margin:14px 0 0;">${icon('pause')}<span><b>${cfg.paused ? 'Pedidos pausados' : 'Estamos cerrados'}</b>${cfg.paused ? 'El negocio no está recibiendo pedidos en este momento.' : 'Recibimos pedidos de nuevo ' + (next || 'más tarde') + '.'}</span></div>` : ''}
     <div class="dm-actions">
-      <button class="btn dm-green block" onclick="dmContinue()" ${paused ? 'disabled' : ''}>Continuar ${icon('arrowRight')}</button>
+      <button class="btn dm-green block" onclick="dmContinue()" ${paused ? 'disabled' : ''}>${wbT('carrito', 'b', 'Continuar')} ${icon('arrowRight')}</button>
     </div>`;
 }
 /* "Vaciar carrito": primer toque pide confirmar (sin ventanas del navegador), el segundo lo vacía */
@@ -27264,6 +27191,7 @@ var _mdCloseBase0 = _mdCloseModalBase;
 _mdCloseModalBase = function(){ const r = _mdCloseBase0.apply(this, arguments); mdUnderClear(); return r; };
 function mdSetCfgVisible(v){
   vibrate(8);
+  if(v && vpCasa() === 'inicio') return wbAjustes();      /* celular: subsección nueva (vendo-web-negocio.js) */
   if(v){ mdOpenCfgSheet(); return; }
   /* Se cierra la configuración completa: la próxima vez empieza arriba. */
   mdCfgScrollY = 0;
@@ -27348,7 +27276,7 @@ dmConfirmHTML = function(){
     </button>`;
   return `
     <div class="sheet-header">
-      <h2>${step === 1 ? 'Datos del pedido' : 'Método de pago'}</h2>
+      <h2>${step === 1 ? wbT('entrega', 't', 'Datos del pedido') : wbT('pago', 't', 'Método de pago')}</h2>
       <button class="sheet-close" onclick="dmCloseSheet()" aria-label="Cerrar">${icon('close')}</button>
     </div>
     <div class="dm-steps" aria-label="Paso ${step} de 2"><i class="on"></i><i class="${step === 2 ? 'on' : ''}"></i><span>Paso ${step} de 2</span></div>
@@ -27360,7 +27288,7 @@ dmConfirmHTML = function(){
 
     ${step === 1 ? `
     <div class="dm-co-sec" id="dmCoSvc">
-      <div class="dm-co-label">Tipo de servicio</div>
+      <div class="dm-co-label">${wbT('entrega', 'x', 'Tipo de servicio')}</div>
       ${ghost ? `<div class="dm-opts">${svcBtn('domicilio')}</div>` : del ? `<div class="dm-opts two">${svcBtn('llevar')}${svcBtn('domicilio')}</div>` : `
       <div class="dm-opt active static">
         <span class="dm-opt-ico">${icon('shop')}</span>
@@ -27389,11 +27317,11 @@ dmConfirmHTML = function(){
 
     <div class="dm-actions dm-co-actions">
       <button class="btn" onclick="dmOpenSheet('cart')">Volver</button>
-      <button class="btn dm-green" onclick="dmCoNext()">Continuar ${icon('chevronRight')}</button>
+      <button class="btn dm-green" onclick="dmCoNext()">${wbT('entrega', 'b', 'Continuar')} ${icon('chevronRight')}</button>
     </div>
     ` : `
     <div class="dm-co-sec" id="dmCoPay">
-      <div class="dm-co-label">Método de pago</div>
+      <div class="dm-co-label dm-co-pl">Método de pago</div>
       <div class="dm-opts ${payList.length === 1 ? 'one' : (payList.length === 2 ? 'two' : 'three')}">${payList.map(payBtn).join('')}</div>
       <div class="dm-pi-box" id="dmPayInfo">${dmPayInfoHTML()}</div>
     </div>
@@ -27449,7 +27377,7 @@ function dmCoSvc(id){
 }
 /* Con tarjeta y Stripe, el cliente paga aquí mismo al enviar su pedido */
 function dmPaysOnline(){ const co = dmCoState(); const pm = mdCfg().payments; return co.pay === 'tarjeta' && !!(pm.st && pm.st.on) && !!(VENDO_CONFIG.SUPABASE_URL && VENDO_CONFIG.SUPABASE_ANON_KEY); }
-function dmSendBtnHTML(){ return dmPaysOnline() ? icon('card') + ' Pagar y enviar' : icon('whatsapp') + ' Enviar pedido'; }
+function dmSendBtnHTML(){ return dmPaysOnline() ? icon('card') + ' Pagar y enviar' : icon('whatsapp') + ' ' + wbT('pago', 'b', 'Enviar pedido'); }
 function dmCoPay(id){
   const co = dmCoState(); const changed = co.pay !== id;
   co.pay = id;
@@ -34749,6 +34677,7 @@ function cgStuck(){
 })();
 /* La canasta blanca: fotos de lo que llevas, la bolsita con el número y el total */
 function cgCartHTML(){
+  { const w = wbCanasta(); if(w) return w; }      /* cada diseño lleva la suya (vendo-web.js) */
   const n = dmUnits();
   const t = mdTotals(dm.cart);
   const fotos = [];
@@ -35908,7 +35837,7 @@ printTicket = function(venta){
       b.hidden = (b.dataset.view === 'sucursales' && !(dueno || can('sucursales'))) || (b.dataset.view === 'acabo' && (dueno || can('sucursales'))) || (b.dataset.view === 'products' && !can('gestionarProductos'));
       if(b.hidden) return;
       var vv = ['datos', 'privacidad', 'idioma', 'impresora', 'alertas', 'clave'].indexOf(v) >= 0 ? 'account' : v === 'negocio' ? (typeof du !== 'undefined' && du.deNeg === 'menu' ? 'menu' : 'mas') : v;      /* lo de adentro de Cuenta */
-      var si = b.dataset.view === (({ stats:'mas', history:'mas', pedido:'mas', categorias:(typeof du !== 'undefined' && du.deCat === 'mas') ? 'mas' : 'products', escaner:(typeof du !== 'undefined' && du.deIa === 'mas') ? 'mas' : 'products', stripefin:'mas', cobros:'mas', account:(typeof du !== 'undefined' && du.volver === 'mas') ? 'mas' : 'inicio', avisos:'inicio', seccion:'inicio', diseno:'inicio', pedweb:'menu', pedhoy:'menu', wconfig:(typeof du !== 'undefined' && du.wbDe === 'menu') ? 'menu' : 'inicio', weditor:(typeof du !== 'undefined' && du.wbDe === 'menu') ? 'menu' : 'inicio', wparte:(typeof du !== 'undefined' && du.wbDe === 'menu') ? 'menu' : 'inicio', wver:(typeof du !== 'undefined' && du.wbDe === 'menu') ? 'menu' : 'inicio', usuarios:'mas', usuario:'mas', facturacion:'mas', dominios:'mas', dominio:'mas', horario:'mas', customers:'mas', cliente:'mas', promos:'mas', sale:'menu' })[vv] || vv);      /* las de las 3 rayitas */
+      var si = b.dataset.view === (({ stats:'mas', history:'mas', pedido:'mas', categorias:(typeof du !== 'undefined' && du.deCat === 'mas') ? 'mas' : 'products', escaner:(typeof du !== 'undefined' && du.deIa === 'mas') ? 'mas' : 'products', stripefin:'mas', cobros:'mas', account:(typeof du !== 'undefined' && du.volver === 'mas') ? 'mas' : 'inicio', avisos:'inicio', seccion:'inicio', diseno:'inicio', pedweb:'menu', pedhoy:'menu', wconfig:(typeof du !== 'undefined' && du.wbDe !== 'diseno') ? 'menu' : 'inicio', weditor:(typeof du !== 'undefined' && du.wbDe !== 'diseno') ? 'menu' : 'inicio', wedita:(typeof du !== 'undefined' && du.wbDe !== 'diseno') ? 'menu' : 'inicio', wajustes:'menu', usuarios:'mas', usuario:'mas', facturacion:'mas', dominios:'mas', dominio:'mas', horario:'mas', customers:'mas', cliente:'mas', promos:'mas', sale:'menu' })[vv] || vv);      /* las de las 3 rayitas */
       b.classList.toggle('is-on', si);
       if(si){ n = b.classList.contains('vp-cn-suc') ? -1 : k; b.setAttribute('aria-current', 'page'); } else b.removeAttribute('aria-current');
       k++;
@@ -37311,9 +37240,9 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-web.js?v=1"></script>
-<script src="vendo-duet.js?v=190"></script>
-<script src="vendo-web-negocio.js?v=1"></script>
+<script src="vendo-web.js?v=2"></script>
+<script src="vendo-duet.js?v=191"></script>
+<script src="vendo-web-negocio.js?v=2"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */
