@@ -343,7 +343,7 @@ function duFrena(){
 { const antes = goTo; window.goTo = goTo = function(){ const v = currentView, r = antes.apply(this, arguments); if(currentView !== v) duFrena(); return r; }; }
 try{ if(vpCasa() === 'inicio' && !/^#menu/.test(location.hash)) history.scrollRestoration = 'manual'; }catch(e){}      /* si no, con el Atrás del celular el navegador la mandaba hasta arriba */
 /* Al regresar, la pantalla queda en la posición en la que se dejó (lo pidió el usuario): du.ys. du.prof = qué tan adentro va cada una, para el Atrás del celular */
-function duEmpuja(clase, cambio){
+function duEmpuja(clase, cambio, sinLado){      /* sinLado: la pantalla trae su propia entrada */
   const h = document.documentElement, cambia = () => {
     const de = currentView, y = window.pageYOffset; du.ys = du.ys || {}; du.prof = du.prof || {}; du.sale = clase === 'du-sale'; try{ cambio(); }finally{ du.sale = false; } if(currentView === de) return;
     if(clase === 'du-entra'){
@@ -352,7 +352,7 @@ function duEmpuja(clase, cambio){
     }else if(du.ys[currentView]) window.scrollTo(0, du.ys[currentView]);
   };
   if(window.event && window.event.type === 'popstate') return cambia();      /* Atrás del celular: sin animación, Safari ya pone la suya */
-  if(duCalma() || h.classList.contains('du-vt') || !h.classList.contains('du-app')) return cambia();
+  if(sinLado || duCalma() || h.classList.contains('du-vt') || !h.classList.contains('du-app')) return cambia();
   if(h.classList.contains('du-hondo')) return duEmpujaIos(clase, cambia);
   if(!document.startViewTransition) return cambia();
   h.classList.add('du-vt', clase);
@@ -1436,6 +1436,7 @@ function duBarra(){
     : currentView === 'usuarios' && isOwner() && (ownerUser() || {}).pin ? `<button type="button" class="du-red" onclick="duUsNuevo()" aria-label="Agregar personal">${DU_PIC.mas}</button>`
     : currentView === 'stripefin' && stLinked() ? `<button type="button" class="du-red" onclick="duFinMas(event)" aria-label="${stMenuOn() ? 'Apagar o desconectar los pagos con tarjeta' : 'Activar los pagos con tarjeta'}">${stMenuOn() ? duTr('<path d="M5 12h14"/>') : duTr('<path d="M12 5v14M5 12h14"/>')}</button>`
     : currentView === 'cliente' ? `<button type="button" class="du-red" onclick="duCliMas(event)" aria-label="Opciones del cliente">${DU_IC.puntos}</button>`
+    : currentView === 'facturacion' && isOwner() && window.VPPremium && VPPremium.activo() && (duConPlay() || du.fact && du.fact.hay && du.factDe === (window.Cloud || Cloud).uid) ? `<button type="button" class="du-red" onclick="duFactMas(event)" aria-label="Opciones de tu plan">${DU_IC.puntos}</button>`
     : currentView === 'seccion' ? `<button type="button" class="du-red" onclick="duPuntos(event, du.sec)" aria-label="Opciones de la sección">${DU_IC.puntos}</button>`
     : currentView === 'account' ? `<button type="button" class="du-red du-campana" id="duCamp" onclick="duCampana(event)" aria-label="Notificaciones">${DU_IC.campana}${window.vpNotifHay && vpNotifHay() ? '<i></i>' : ''}</button>` : '';
   if(d._x !== x){ d._x = x; d.innerHTML = x; }
@@ -2409,15 +2410,26 @@ function duPlanHTML(k){
   const [t, d] = c.active ? ['Tu tienda está en pausa', 'Contrata Premium para que tus clientes vuelvan a ver tu menú y te hagan pedidos.'] : k === 'escaner' ? ['Escanea sin límite', 'Ya usaste tus escaneos gratis. Con Premium escaneas los que necesites.'] : k === 'ventas' ? ['Sigue vendiendo sin límite', 'El plan gratis incluye 300 ventas al mes. Con Premium no hay tope.']
     : k === 'menu' ? ['Activa tu tienda', 'Contrata Premium para publicar tu menú y empezar a recibir pedidos.'] : ['EatShop Premium', 'Publica tu menú y recibe pedidos de tus clientes.'];
   return `<section class="du-cta du-cbr du-pla"><div class="du-pla-t"><i aria-hidden="true"><svg viewBox="96 97 320 320" fill="#fff"><path d="M116 222c0-68 58-110 140-110s140 42 140 110a14 14 0 0 1-14 14H130a14 14 0 0 1-14-14z"/><rect x="116" y="262" width="204" height="46" rx="23"/><path d="M130 334h252a14 14 0 0 1 14 14c0 32-26 54-58 54H174c-32 0-58-22-58-54a14 14 0 0 1 14-14z"/></svg></i><h2>${t}</h2><p>${d}</p></div>
-    <div class="du-ng-c du-pla-c">${gr ? '<em class="du-sus-e">1 semana gratis</em>' : ''}<div><b>${escapeHtml(precio.replace(/\s*MXN\s*$/, ''))}</b><span>${n}</span></div>${gr ? `<p>Hoy pagas $0. Tu primer cobro es el ${duFinPrueba()}.</p>` : ''}</div>
-    <div class="du-pla-z"><button type="button" class="du-cbr-b" id="payBtn" onclick="VPPremium.pagar()">${gr ? 'Empezar mi semana gratis' : 'Contratar'}</button>${window.PlayPay ? '<button type="button" class="du-cbr-t" onclick="PlayPay.restore()">Ya pagué, restaurar compra</button>' : ''}<small>Se cobra cada mes hasta que canceles.</small></div></section><div class="du-cbr-w" aria-hidden="true"></div>`;
+    <div class="du-ng-c du-pla-c">${gr ? '<em class="du-sus-e">1 semana gratis</em>' : ''}<div><b>${escapeHtml(precio.replace(/\s*MXN\s*$/, ''))}</b><span>${n}</span></div><p>${gr ? `Hoy pagas $0. Tu primer cobro es el ${duFinPrueba()} y luego cada mes.` : 'Se cobra cada mes hasta que canceles.'}</p>
+      <button type="button" class="du-cbr-b" id="payBtn" onclick="VPPremium.pagar()">${gr ? 'Empezar mi semana gratis' : 'Contratar'}</button></div>
+    <div class="du-pla-z">${window.PlayPay ? '<button type="button" class="du-cbr-t" onclick="PlayPay.restore()">Ya pagué, restaurar compra</button>' : ''}<small>Cancela cuando quieras en Facturación.</small></div></section><div class="du-cbr-w" aria-hidden="true"></div>`;
 }
 EXTRA_VIEWS.plan = () => window.VPPremium && VPPremium.activo() ? duPagoYa() : duPlanHTML(du.planK);
 /* La pantalla de pago. Va con data-morph-keep: si algo redibuja la app, lo escrito en la tarjeta no se borra */
 function duPagoAbre(){
   du.pagoN = (du.pagoN || 0) + 1; du.pagoOk = false; du.pagoGr = duPrueba() > 0; du.pagoNo = false;
-  if(currentView === 'pago') return render(); du.pagoDe = currentView; duEmpuja('du-entra', () => goTo('pago'));
+  if(currentView === 'pago') return render(); du.pagoDe = currentView;
+  /* Entrada propia: lo del plan se desvanece, el cuadro del precio se desliza hasta volverse el resumen y lo demás llega por partes */
+  const v = document.querySelector('.du-pla'), c = v && v.querySelector('.du-pla-c'); if(!v || !c || duCalma()) return duEmpuja('du-entra', () => goTo('pago'));
+  const top = c.getBoundingClientRect().top; [...v.querySelectorAll('.du-pla-t, .du-pla-z, .du-pla-c > *')].forEach(x => x.animate([{ opacity:1 }, { opacity:0 }], { duration:150, easing:'ease-out', fill:'forwards' })); v.querySelector('.du-pla-t').animate([{ transform:'none' }, { transform:'translateY(-18px)' }], { duration:150, easing:'ease-out', fill:'forwards' });
+  const de = currentView; setTimeout(() => { if(currentView !== de) return;
+    duEmpuja('du-entra', () => goTo('pago'), true); window.scrollTo(0, 0); const s = document.querySelector('.du-pla-p'); if(!s) return; const r = s.querySelector('.du-pla-r'), suave = 'cubic-bezier(.32,.72,0,1)';
+    r.animate([{ transform:`translateY(${top - r.getBoundingClientRect().top}px)` }, { transform:'none' }], { duration:560, easing:suave }); [...r.children].forEach((x, i) => x.animate([{ opacity:0 }, { opacity:1 }], { duration:300, delay:140 + i * 70, easing:'ease-out', fill:'backwards' }));
+    [...s.children].filter(x => x !== r).forEach((x, i) => x.animate([{ opacity:0, transform:'translateY(34px)' }, { opacity:1, transform:'none' }], { duration:520, delay:170 + i * 60, easing:suave, fill:'backwards' }));
+  }, 140);
 }
+/* Las casillas de la tarjeta (las pinta Stripe) aparecen suaves cuando ya están */
+function duPagoLlega(){ const e = document.getElementById('vpPgEl'); if(e && !duCalma()) e.animate([{ opacity:0, transform:'translateY(10px)' }, { opacity:1, transform:'none' }], { duration:360, easing:DU_SUA }); }
 /* El servidor dice si de verdad le toca la semana gratis; si no (ya la usó), la pantalla lo dice ANTES de pagar */
 function duPagoPrueba(si){ if(du.pagoGr === si) return; du.pagoNo = du.pagoGr && !si; du.pagoGr = si; if(currentView === 'pago') render(); }
 function duPagoSale(){ if(VPPremium.pagando()) return; if(du.pagoOk) return duPagoFin(); VPPremium.dejaPago(); duEmpuja('du-sale', () => goTo(du.pagoDe || 'plan')); }
@@ -2439,7 +2451,7 @@ EXTRA_VIEWS.pago = () => {
   const t = VPPremium.montoTxt(), gr = du.pagoGr, f = duFinPrueba();
   return `<section class="du-cta du-cbr du-pla-p" data-morph-keep="pago-${du.pagoN}-${gr}">${du.pagoNo ? '<p class="du-cbr-m">Ya usaste tu semana gratis, así que hoy se cobra el primer mes.</p>' : ''}<div class="du-ng-c du-pla-r"><div><span><b>EatShop Premium</b><small>${gr ? 'Desde el ' + f + ', cada mes' : 'Se renueva cada mes'}</small></span><b data-vp-pg-monto>${t}</b></div>${gr ? '<div><span>Semana gratis</span><em class="du-sus-e">7 días</em></div>' : ''}<div><span>Total hoy</span><strong>${gr ? '$0.00' : `<u data-vp-pg-monto>${t}</u>`} MXN</strong></div></div>
     <h3>Tu tarjeta</h3><div class="vp-pg-tarjeta"><div class="du-pla-e" aria-hidden="true"><i></i><i></i><i></i></div><div id="vpPgEl"></div></div><p class="du-cbr-e" id="vpPgError" role="alert" hidden></p>
-    <p class="du-cbr-m">Tu tarjeta va directo a Stripe, cifrada. EatShop no la guarda. ${gr ? `Hoy no se te cobra. El ${f} se cobran` : 'Se cobran'} <u data-vp-pg-monto>${t}</u> MXN${gr ? ', y luego' : ''} cada mes hasta que canceles; para cancelar${gr ? ' antes' : ''} escríbenos a contacto.eatshop@gmail.com.</p>
+    <p class="du-cbr-m">Se cobrarán <u data-vp-pg-monto>${t}</u> MXN cada mes${gr ? `, desde el ${f},` : ''} hasta que canceles en Facturación.</p>
     <div class="du-pla-z"><button type="button" class="du-cbr-b" id="vpPgBtn" onclick="VPPremium.pagoPagar()" disabled><span class="vp-pg-btn-txt">${gr ? 'Empezar gratis' : `Pagar ${t} MXN`}</span></button></div></section><div class="du-cbr-w" aria-hidden="true"></div>`;
 };
 /* Pagando: el botón enseña las bolitas en blanco (lo llama botonPago de vendo-premium.js) */
@@ -2449,10 +2461,29 @@ function duPagoCarga(b, si){
 EXTRA_VIEWS.facturacion = () => {
   if(!isOwner()) return duCuentaHTML();
   const P = window.VPPremium, s = (window.Cloud || Cloud).sub || {}, hasta = s.vp_play_pagado_hasta || s.paid_until; if(!P || !P.activo()) return duPlanHTML();      /* sin pagar: directo Premium y Contratar */
+  duFactLee(); const e = du.fact, dia = x => new Date(x * 1000).toLocaleDateString('es-MX', { day:'numeric', month:'long', year:'numeric' });
   const fila = (a, b) => `<div class="du-pe-p"><div><i>${a}</i><span>${escapeHtml(b)}</span></div></div>`;
   return `<section class="du-cta du-ng du-fa"><h3>Tu plan</h3><div class="du-ng-c du-pe-t"><div class="du-fa-p"><b>Premium</b><em class="du-sus-e">Activo</em></div>
-      ${fila('Precio', P.precioTxt() + ' al mes') + (hasta ? fila('Activo hasta', new Date(hasta).toLocaleDateString('es-MX', { day:'numeric', month:'long', year:'numeric' })) : '') + fila('Se paga con', s.vp_play_pagado_hasta ? 'Google Play' : 'Tarjeta')}</div></section>`;
+      ${fila('Precio', P.precioTxt() + ' al mes') + (e && e.hay ? fila(e.cancela ? 'Termina el' : e.prueba ? 'Primer cobro' : 'Próximo cobro', dia(e.hasta)) : hasta ? fila('Activo hasta', dia(new Date(hasta) / 1000)) : '') + fila('Se paga con', duConPlay() ? 'Google Play' : 'Tarjeta')}</div>${e && e.hay && e.cancela ? '<p class="du-fa-n">Ya cancelaste. No se te vuelve a cobrar y sigues con Premium hasta esa fecha.</p>' : ''}</section>`;
 };
+/* Cancelar Premium (30 dic, lo pidió el usuario): los 3 puntitos de Facturación. Con tarjeta se cancela aquí (vp-suscripcion: estado / cancelar / reanudar) y dura hasta el fin de lo pagado o de la semana gratis;
+   lo comprado en Google Play solo lo puede cancelar Google: se abre su página de la suscripción */
+const duConPlay = () => { const s = (window.Cloud || Cloud).sub || {}; return !!s.vp_play_pagado_hasta && new Date(s.vp_play_pagado_hasta) > new Date(); };
+function duFactLee(){
+  const c = window.Cloud || Cloud, uid = c.uid; if(duConPlay() || !uid || duFactLee.va || du.factDe === uid && Date.now() - duFactLee.t < 30000) return; duFactLee.va = true;
+  VPPremium.suscripcion('estado').then(d => { du.fact = d && !d.error ? d : null; du.factDe = uid; duFactLee.t = Date.now(); }).catch(() => { du.fact = null; du.factDe = uid; duFactLee.t = Date.now(); }).finally(() => { duFactLee.va = false; if(currentView === 'facturacion') render(); });
+}
+function duFactMas(ev){
+  if(duConPlay()) return duMenu(ev, [{ n:'Ver suscripción en Google Play', ir:() => { const u = 'https://play.google.com/store/account/subscriptions?sku=vendoplus_app_membresia&package=com.vendoplusoficial.vendoplus'; if(window.VA && VA.openExternal) VA.openExternal(u); else window.open(u, '_blank', 'noopener'); } }]);
+  const e = du.fact; if(!e || !e.hay) return; const dia = new Date(e.hasta * 1000).toLocaleDateString('es-MX', { day:'numeric', month:'long' });
+  duMenu(ev, [e.cancela ? { n:'Seguir con Premium', ir:() => duFactHaz('reanudar') } : { n:'Cancelar Premium', rojo:true, ir:() => duAlerta('¿Cancelar Premium?', `Sigues con Premium hasta el ${dia} y ya no se te cobra. Después, tus clientes dejan de ver tu menú.`, 'Cancelar Premium', () => duFactHaz('cancelar'), 'Ahora no') }]);
+}
+async function duFactHaz(que){
+  if(duFactHaz.va) return; duFactHaz.va = true; let d = null; const uid = (window.Cloud || Cloud).uid; try{ d = await VPPremium.suscripcion(que); }catch(e){} duFactHaz.va = false;
+  if(!d || d.error || !d.hay || d.cancela !== (que === 'cancelar')){ duFactLee.t = 0; if(currentView === 'facturacion') render(); return toast(que === 'cancelar' ? 'No se pudo cancelar' : 'No se pudo reactivar', { subtitle:'Revisa tu internet e inténtalo de nuevo' }); }
+  du.fact = d; du.factDe = uid; duFactLee.t = Date.now(); if(currentView === 'facturacion') render(); toast(que === 'cancelar' ? 'Premium cancelado' : 'Sigues con Premium');
+}
+
 /* Dominios (29 dic, lo pidió el usuario): SOLO el nombre y su lapicito; el lapicito entra a "Editar dominio" (vista dominio): cambiar el link. Se puso comprar un dominio propio y lo quitó */
 function duDomiToca(i){
   const v = duDomLimpia(i.value), b = document.querySelector('.du-domi-b'), si = v.replace(/-+$/, '') !== (mdCfg().id || '') && v.length > 0; if(i.value !== v) i.value = v;

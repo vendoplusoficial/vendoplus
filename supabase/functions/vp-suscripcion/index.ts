@@ -11,6 +11,8 @@
 //  la tarjeta ($0). "confirmar" con setupIntentId revisa que la tarjeta quedó guardada y crea la suscripción con
 //  7 días gratis; al terminar, Stripe cobra solo. Una sola vez por cuenta, y nunca a quien ya tuvo Premium.
 //
+//  "estado" / "cancelar" / "reanudar": los 3 puntitos de Facturación.
+//
 // Los datos de la tarjeta nunca pasan por aquí: van directo de la app a Stripe.
 import Stripe from "npm:stripe@17.7.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -71,6 +73,19 @@ Deno.serve(async (req) => {
     let customerId: string | null = profile?.stripe_customer_id ?? null;
 
     // ---------------------------------------------------------------
+    // Cancelar es al terminar lo pagado (o la semana gratis): no se cobra más y Premium sigue hasta ese día
+    if (["estado", "cancelar", "reanudar"].includes(action)) {
+      if (!customerId) return json({ hay: false });
+      let vivas = (await stripe.subscriptions.list({ customer: customerId, status: "all", limit: 20 })).data.filter((s) => VIVAS.includes(s.status));
+      if (action !== "estado") {
+        const cancela = action === "cancelar";
+        vivas = await Promise.all(vivas.map((s) => s.cancel_at_period_end === cancela ? s : stripe.subscriptions.update(s.id, { cancel_at_period_end: cancela })));
+      }
+      if (!vivas.length) return json({ hay: false });
+      const s = vivas.reduce((a, b) => (b.current_period_end > a.current_period_end ? b : a));
+      return json({ hay: true, cancela: vivas.every((x) => x.cancel_at_period_end), prueba: s.status === "trialing", hasta: s.current_period_end });
+    }
+
     if (action === "confirmar" && body?.setupIntentId) {
       const setiId = String(body.setupIntentId);
       if (!/^seti_[A-Za-z0-9]+$/.test(setiId) || !customerId) return json({ error: "Tarjeta no válida." }, 400);

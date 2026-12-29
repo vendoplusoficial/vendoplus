@@ -2096,6 +2096,7 @@
         el.on('ready', function () {
           var t = document.querySelector('.vp-pg-tarjeta'); if (t) t.classList.add('lista');
           botonPago('listo');
+          if (cel) duPagoLlega();
         });
         el.on('change', function () { errorPago(''); });
         el.on('loaderror', function () { errorPago('No se pudo cargar el formulario de pago. Revisa tu internet e inténtalo de nuevo.'); });
@@ -2198,6 +2199,8 @@
     pagoPagar: pagoPagar,
     pagoListo: pagoListo,
     pagando: function () { return pago.ocupado; },
+    /* estado / cancelar / reanudar la suscripción de Stripe */
+    suscripcion: function (que) { var c = nube(); return c && c.sb ? llamarSuscripcion(c, { action: que }).then(function (r) { if (r && r.error) throw r.error; return r && r.data; }) : Promise.resolve(null); },
     dejaPago: function () { limpiarPago(); vista = 'principal'; },
     montoTxt: function () { return dinero(pago.monto); },
     ventasMes: ventasMes,
