@@ -79,7 +79,7 @@
   - **Sucursales SOLO dueño o quien tenga el permiso `sucursales`** (Administrador sí, Personal no). El Personal ve en ese lugar **"Se acabó"** (`duAcabo`, `p.soldOut`): se publica con existencias 0 y NO toca `p.stock` (usa `llevaStock(p)` para descontar o regresar). El Personal abre en la Tienda y ve los menús, puede guardarlos y compartirlos, no usarlos. La sucursal elegida es la del celular para todos.
   - `clientes.webp` = DOS personas de cristal, azul y naranja (`uno.py`).
   - **El celular abre con su copia** (sw.js, `CEL`): la versión nueva se baja por detrás, solo cambia cuando está completa y la app se recarga cuando no se usa (`duBajaNueva`). PC y tablet siguen pidiendo todo al servidor. En celular las imágenes se bajan solo al verlas. La letra VPInter ya NO va en base64: `duet/fonts/vpinter-*.woff2`.
-  - Falta que el usuario cambie GitHub → Settings → Pages → Source a "GitHub Actions": mientras, se publica SIN comprimir (la página pesa 617 KB en vez de 122).
+  - **Publicación comprimida**: GitHub publicaba después la copia SIN comprimir y ganaba. `publicar.yml` ahora espera a que esa termine. Lo ideal sigue siendo que el usuario ponga Settings → Pages → Source = "GitHub Actions".
 
 ## SHOP UI · 3 RAYITAS COMO SHOPIFY (26 dic 2026, lo pidió el usuario con captura; celular; lo último)
 - **3 rayitas** (`renderMas`, `.du-mz`) = menú a pantalla completa como el de Shopify pero BLANCO: Inicio, Pedidos, Productos, Clientes, Descuentos (promociones), Finanzas (Stripe), Informes y estadísticas y

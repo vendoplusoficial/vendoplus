@@ -12,6 +12,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read
 
 concurrency:
   group: pages
@@ -40,5 +41,17 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+      # Mientras Settings → Pages siga en "Deploy from a branch", GitHub publica TAMBIÉN la copia sin comprimir y ganaba la última:
+      # aquí se espera a que esa termine, para que quede la comprimida. Con Source = "GitHub Actions" no existe y sigue de largo.
+      - name: Esperar a la otra publicación
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 40); do
+            r=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&per_page=20" -q '[.workflow_runs[]|select(.name=="pages build and deployment")|.status]|join(" ")' || true)
+            if [ -z "$r" ]; then [ "$i" -ge 5 ] && break; elif ! echo "$r" | grep -qv '^completed\( completed\)*$'; then break; fi
+            sleep 4
+          done
+          echo "otra publicación: ${r:-no hay}"
       - id: deploy
         uses: actions/deploy-pages@v4
