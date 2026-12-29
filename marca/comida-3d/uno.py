@@ -479,8 +479,8 @@ def descuentos():
         bpy.context.view_layer.objects.active = o
         for x in list(o.modifiers): bpy.ops.object.modifier_apply(modifier=x.name)
         bpy.data.objects.remove(h); return o
-    ant = set(bpy.context.scene.objects); etiqueta(cristal('#C4EE9C', .42, .95, .04), .22); grupo(ant, (-.36, .32, .02), (.02, .10, -.34), .98)
-    ant = set(bpy.context.scene.objects); etiqueta(cristal('#66CC0E', .66, .97, .04), .28); w = solido('w', '#FFFFFF')
+    ant = set(bpy.context.scene.objects); etiqueta(cristal('#9CEEBD', .42, .95, .04), .22); grupo(ant, (-.36, .32, .02), (.02, .10, -.34), .98)
+    ant = set(bpy.context.scene.objects); etiqueta(cristal('#0ECC59', .66, .97, .04), .28); w = solido('w', '#FFFFFF')
     for x, z in ((-.40, .16), (.40, -.76)):
         bpy.ops.mesh.primitive_torus_add(major_radius=.19, minor_radius=.10, location=(x, -.18, z), rotation=(pi / 2, 0, 0), major_segments=96, minor_segments=40); bpy.context.object.data.materials.append(w); bpy.ops.object.shade_smooth()
     ux, uz = .30, .56; cz = -.30
