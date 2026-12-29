@@ -120,11 +120,18 @@ function duDesliza(caja){
   const espera = ms => { clearTimeout(quieto); quieto = setTimeout(para, ms); };
   /* iPhone: SIN imán (scroll-snap) nunca (html.du-ios). Safari lo peleaba con lo de aquí: al subir y luego bajar, o al detenerla a media animación, a veces ganaba él y la regresaba.
      Ahora manda un solo dueño: al soltar se decide a cuál va (du.va.a), se le lleva con el deslizamiento animado del celular y, si algo la desvía, se le vuelve a llevar a ESA */
-  let veces = 0, lejos = 0;
+  /* rumbo: hacia dónde fue el último jalón. Al detenerla cuenta ESE, no lo que se mueva la lista al acomodarse sola */
+  let veces = 0, lejos = 0, rumbo = { d:0, t:0 };
   l._espera = ms => espera(ms);
+  /* Con mucho vuelo la lista se PASA de la sección a la que iba. Si el dedo la DETIENE nunca se regresa: va a la que sigue hacia donde iba. Si se soltó (solto) y se pasó poco (un tercio), sí se queda en la suya: una a la vez.
+     Regresarla a la de antes era el "se detiene pero luego sube" */
+  const delante = (y, baja, a, solto) => {
+    const t = duPags(l).map(x => duTope(l, x)), poco = l.clientHeight * (solto ? .35 : .04), n = t.length - 1; let k = baja ? t.findIndex(x => x > y - poco) : n - [...t].reverse().findIndex(x => x < y + poco); if(k < 0 || k > n) k = baja ? n : 0;
+    return a == null ? k : baja ? Math.max(a, k) : Math.min(a, k);
+  };
   const para = () => {
-    if(!l.isConnected || g) return;
-    if(veces < 5){
+    if(!l.isConnected || g) return; if(du.va) du.va.a = delante(l.scrollTop, du.va.baja, du.va.a, true);
+    if(veces < 9){      /* 5 de camino y otras para que nunca quede a medias */
       const p = duPags(l), v = du.va, x = v ? p[v.a] : p.reduce((m, q) => Math.abs(duTope(l, q) - l.scrollTop) < Math.abs(duTope(l, m) - l.scrollTop) ? q : m, p[0]);
       if(x && !x.querySelector('.du-libre') && Math.abs(l.scrollTop - duTope(l, x)) > 3 && !(x === p[p.length - 1] && l.scrollTop >= l.scrollHeight - l.clientHeight - 2)){ veces++; duPagina(p.indexOf(x)); du.va = v; return; }
     }
@@ -135,8 +142,8 @@ function duDesliza(caja){
     if(du.debe){ du.debe = false; render(); }        /* lo que se quiso redibujar mientras se movía */
   };
   let alto = l.clientHeight, ay = l.scrollTop, va = 0, ult = 0;      /* va: hacia dónde se viene moviendo (1 baja, -1 sube) */
-  l.addEventListener('scroll', () => { if(l.clientHeight !== alto && !g && !du.mueve) return; const y = l.scrollTop; if(y !== ay) va = y > ay ? 1 : -1; ay = y; ult = Date.now(); du.mueve = true; if(DU_IOS && du.va && !g){ const x = duPags(l)[du.va.a], d = x ? Math.abs(y - duTope(l, x)) : 0; if(lejos && d > lejos + 8 && veces < 5){ const v = du.va; veces++; lejos = 0; duPagina(v.a); du.va = v; } else lejos = d; } if(!pide) pide = requestAnimationFrame(pinta); espera(160); }, { passive:true });
-  l.addEventListener('touchstart', e => { veces = 0; lejos = 0; med = null; g = e.touches.length > 1 ? null : { y:e.touches[0].clientY, u:e.touches[0].clientY, t:e.timeStamp, v:0, vivo:du.mueve && Date.now() - ult < 70, quieta:!du.mueve && du.meta == null, n:du.pag, meta:du.meta, va:du.mueve ? va : 0, s0:l.scrollTop }; du.va = null; }, { passive:true });
+  l.addEventListener('scroll', () => { if(l.clientHeight !== alto && !g && !du.mueve) return; const y = l.scrollTop; if(y !== ay) va = y > ay ? 1 : -1; ay = y; ult = Date.now(); du.mueve = true; if(DU_IOS && du.va && !g){ const x = duPags(l)[du.va.a], d = x ? Math.abs(y - duTope(l, x)) : 0; if(lejos && d > lejos + 8 && veces < 5){ const v = du.va, k = delante(y, v.baja, v.a, true); v.a = k; veces++; lejos = 0; duPagina(k); du.va = v; } else lejos = d; } if(!pide) pide = requestAnimationFrame(pinta); espera(160); }, { passive:true });
+  l.addEventListener('touchstart', e => { veces = 0; lejos = 0; med = null; g = e.touches.length > 1 ? null : { y:e.touches[0].clientY, u:e.touches[0].clientY, t:e.timeStamp, v:0, vivo:du.mueve && Date.now() - ult < 70, quieta:!du.mueve && du.meta == null, n:du.pag, meta:du.meta, va:du.mueve ? (Date.now() - rumbo.t < 2500 ? rumbo.d : va) : 0 }; du.va = null; }, { passive:true });
   l.addEventListener('touchmove', e => { if(!g) return; const y = e.touches[0].clientY; g.lej = g.s ? g.s > 0 ? Math.max(g.lej, y) : Math.min(g.lej, y) : y; if(!g.s && Math.abs(y - g.y) > 10) g.s = y > g.y ? 1 : -1; else if(g.s && (g.lej - y) * g.s > 14){ g.y = g.lej; g.s = -g.s; g.lej = y; g.quieta = false; g.meta = null; g.giro = true; }      /* cambió de rumbo sin soltar: cuenta desde ahí */
     const dt = e.timeStamp - g.t; if(dt > 0){ g.v = (y - g.u) / dt; g.u = y; g.t = e.timeStamp; } }, { passive:true });
   l.addEventListener('touchcancel', () => { g = null; espera(160); }, { passive:true });
@@ -145,14 +152,12 @@ function duDesliza(caja){
   l.addEventListener('touchend', e => {
     const a = g; g = null; if(du.mueve) espera(160);
     if(!a) return;
-    /* Si iba con vuelo, a veces Safari no manda los movimientos del dedo: entonces manda lo que de verdad se movió la lista */
-    const p = duPags(l), corrio = l.scrollTop - a.s0, d = Math.abs(a.u - a.y) < 14 && a.va && corrio * a.va < -5 ? (corrio > 0 ? -1 : 1) * Math.max(15, Math.abs(corrio)) : a.u - a.y, baja = d < 0;
+    /* Si iba con vuelo, a veces Safari no manda los movimientos del dedo: entonces cuenta DÓNDE se levantó. Nunca lo que se movió la lista: al acomodarse sola parecía un jalón al revés y la subía */
+    const p = duPags(l), fin = e.changedTouches[0] ? e.changedTouches[0].clientY : a.u, d = (Math.abs(a.u - a.y) < 14 ? fin : a.u) - a.y, baja = d < 0;
     /* Iba con vuelo y el dedo solo la DETUVO: sigue hacia donde iba. Si se deja sola, el celular la acomoda en la más cercana y se regresaba a la de arriba */
     if(Math.abs(d) < 14 && a.vivo) freno = Date.now();
     if(Math.abs(d) < 14 && a.va && p.length && !p.some(x => x.querySelector('.du-libre'))){
-      const y = l.scrollTop, t = p.map(x => duTope(l, x)), poco = l.clientHeight * .06, baja = a.va > 0;
-      let m = a.meta != null ? a.meta : baja ? t.findIndex(x => x > y - poco) : t.length - 1 - [...t].reverse().findIndex(x => x < y + poco);
-      if(m < 0 || m >= p.length) m = baja ? p.length - 1 : 0;
+      const y = l.scrollTop, t = p.map(x => duTope(l, x)), baja = a.va > 0, m = delante(y, baja, a.meta);
       duPagina(m); du.va = { y:baja ? Math.min(y, t[m]) : Math.max(y, t[m]), baja, a:m }; return;
     }
     if(Math.abs(d) < 14 || !p.length || p[a.n].querySelector('.du-libre')){ espera(DU_IOS ? 60 : 200); return; }      /* la movió tantito: regresa a su lugar */
@@ -163,7 +168,7 @@ function duDesliza(caja){
       const y = l.scrollTop, t = p.map(x => duTope(l, x)); m = baja ? t.findIndex(x => x > y + 2) : t.filter(x => x < y - 2).length - 1; if(m < 0) m = baja ? p.length - 1 : 0;
       if(a.meta != null && (baja ? a.meta >= m : a.meta <= m)){ const otra = a.meta + (baja ? 1 : -1); if(p[otra]){ m = otra; solo = false; } }      /* dos jalones seguidos = dos secciones */
     }
-    m = Math.max(0, Math.min(p.length - 1, m));
+    m = Math.max(0, Math.min(p.length - 1, m)); rumbo = { d:baja ? 1 : -1, t:Date.now() };
     if(a.quieta && m === a.n) return;
     const y = l.scrollTop; lejos = 0; if(!solo) duPagina(m); else { du.meta = m; espera(300); }      /* Android con impulso: ya va solo; para() revisa que haya llegado */
     du.va = { y, baja, a:m };
@@ -255,7 +260,7 @@ const DU_MIC = {
   productos:duL('<path d="M5.500 3.500v5a2.500 2.500 0 0 0 5 0v-5M8 3.500v17M17.700 20.500v-6.800h-3V8.300c0-2.800 1.300-4.800 3-4.800z"/>'),
   historial:duL('<path d="M6 3.500h12v17l-2.400-1.700-1.800 1.700-1.800-1.700-1.800 1.700-1.800-1.700L6 20.500zM9.300 8.200h5.400M9.300 12.200h5.400"/>'),
   clientes:duL('<circle cx="9" cy="8" r="3.300"/><path d="M3.200 19.500c0-3.300 2.500-5.400 5.800-5.400s5.800 2.100 5.800 5.400M15.700 5a3.300 3.300 0 0 1 0 6M17.500 14.500c2 .7 3.300 2.500 3.300 5"/>'),
-  descuentos:duL('<path d="M12.800 3.500H19A1.500 1.500 0 0 1 20.500 5v6.200a2 2 0 0 1-.6 1.400L12.700 19.900a2 2 0 0 1-2.800 0l-5.800-5.800a2 2 0 0 1 0-2.800l7.300-7.200a2 2 0 0 1 1.400-.6z"/><circle cx="16.200" cy="7.800" r="1.100"/>'),
+  descuentos:duL('<path d="M4 8.300A2.300 2.300 0 0 1 6.300 6h11.400A2.300 2.300 0 0 1 20 8.300v1.500a2.200 2.200 0 0 0 0 4.400v1.500a2.300 2.300 0 0 1-2.300 2.300H6.300A2.300 2.300 0 0 1 4 15.700v-1.500a2.200 2.200 0 0 0 0-4.400zM14.300 9.700l-4.600 4.600"/><circle cx="9.900" cy="10" r=".8" fill="currentColor"/><circle cx="14.100" cy="14" r=".8" fill="currentColor"/>'),
   finanzas:duL('<path d="M17 8V6.300A1.800 1.800 0 0 0 15.200 4.500H6.300A2.300 2.300 0 0 0 4 6.800v10.400a2.300 2.300 0 0 0 2.300 2.300h11.400a2.300 2.300 0 0 0 2.300-2.300v-6.900A2.300 2.300 0 0 0 17.700 8H6.300A2 2 0 0 1 4 6.500M20 12h-3.500a1.900 1.900 0 0 0 0 3.800H20"/>'),
   informes:duL('<path d="M4 4v13.500A2.500 2.500 0 0 0 6.500 20H20.500M8 15l3.600-4.200 3.100 2.500 5-6.300"/>'),
   usuarios:duL('<rect x="5" y="3.500" width="14" height="17" rx="3"/><circle cx="12" cy="10.500" r="2.300"/><path d="M8.300 17c.5-1.700 1.900-2.600 3.700-2.600s3.200.9 3.700 2.600M10.500 6.200h3"/>'),
@@ -274,7 +279,7 @@ function renderMas(){
     ${fila('clientes', 'Clientes', 'duClientes()')}
     ${dueno ? fila('descuentos', 'Descuentos', "duSub('promos')") + fila('finanzas', 'Finanzas', "duEmpuja('du-entra', stAbrir)") : ''}
     ${fila('informes', 'Informes y estadísticas', "duSub('stats')")}
-    ${dueno ? fila('negocio', 'Información de negocio', 'openBusinessForm()') + fila('usuarios', 'Usuarios', "duSub('usuarios')") + fila('facturacion', 'Facturación', "duSub('facturacion')") + fila('dominios', 'Dominios', "duSub('dominios')") : multiUser() ? fila('usuarios', 'Usuarios', "duSub('usuarios')") : ''}</ul></section>`;
+    ${dueno ? fila('negocio', 'Información de negocio', 'openBusinessForm()') + fila('usuarios', 'Personal', "duSub('usuarios')") + fila('facturacion', 'Facturación', "duSub('facturacion')") + fila('dominios', 'Dominios', "duSub('dominios')") : multiUser() ? fila('usuarios', 'Personal', "duSub('usuarios')") : ''}</ul></section>`;
 }
 /* Al entrar, la lista sube y aparece (la pidió con animación) */
 function duMzEntra(){
@@ -1421,7 +1426,7 @@ function duBarra(){
     : currentView === 'pedido' ? `<div class="du-pr-ac"><button type="button" onclick="duImprimir(du.venta)" aria-label="Imprimir ticket">${DU_IMP}</button><button type="button" onclick="sendTicketWhatsApp(du.venta)" aria-label="Compartir ticket">${icon('share')}</button></div>`
     : currentView === 'customers' && DB.getCustomers().length ? `<button type="button" class="du-red" onclick="openCustomerForm()" aria-label="Agregar cliente">${DU_PIC.mas}</button>`
     : currentView === 'promos' && isOwner() && promosList().length ? `<button type="button" class="du-red" onclick="duDesTipos()" aria-label="Crear descuento">${DU_PIC.mas}</button>`
-    : currentView === 'usuarios' && isOwner() && (ownerUser() || {}).pin ? `<button type="button" class="du-red" onclick="duUsNuevo()" aria-label="Agregar usuario">${DU_PIC.mas}</button>`
+    : currentView === 'usuarios' && isOwner() && (ownerUser() || {}).pin ? `<button type="button" class="du-red" onclick="duUsNuevo()" aria-label="Agregar personal">${DU_PIC.mas}</button>`
     : currentView === 'cliente' ? `<button type="button" class="du-red" onclick="duCliMas(event)" aria-label="Opciones del cliente">${DU_IC.puntos}</button>`
     : currentView === 'seccion' ? `<button type="button" class="du-red" onclick="duPuntos(event, du.sec)" aria-label="Opciones de la sección">${DU_IC.puntos}</button>`
     : currentView === 'account' ? `<button type="button" class="du-red du-campana" id="duCamp" onclick="duCampana(event)" aria-label="Notificaciones">${DU_IC.campana}${window.vpNotifHay && vpNotifHay() ? '<i></i>' : ''}</button>` : '';
@@ -1548,8 +1553,10 @@ const duCorrido = x => { const t = x ? getComputedStyle(x).transform : 'none'; r
 let duTecAlto = Number(localStorage.getItem('vp_tec_alto')) || 0;
 const duTecVio = h => { if(h > 90 && Math.abs(h - duTecAlto) > 2){ duTecAlto = h; try{ localStorage.setItem('vp_tec_alto', h); }catch(_){} } };
 /* Abre el teclado con una casilla invisible que ya está arriba, y pasa a la de verdad cuando terminó de deslizarse. Si se enfoca en movimiento, el iPhone brinca de golpe y deja la rayita de escribir en otro lado (video del usuario) */
+/* La hoja es algo que se desliza y en reposo está hasta abajo (scrollTop = S): sin sumarlo, la casilla invisible quedaba arriba, fuera de la pantalla, y Safari se iba a buscarla (Descripción "se va muy pa arriba" y sin teclado) */
+const duFocoY = (m, y) => y + (m.classList.contains('nat') ? m.scrollTop : 0) + 'px';
 function duPuente(i, donde, top, luego){
-  const f = document.createElement('input'); f.className = 'du-foco'; f.type = i.type; f.inputMode = i.inputMode; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.style.top = top + 'px'; donde.appendChild(f); f.focus({ preventScroll:true });
+  const f = document.createElement('input'); f.className = 'du-foco'; f.type = i.type; f.inputMode = i.inputMode; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.style.top = duFocoY(donde, top); donde.appendChild(f); f.focus({ preventScroll:true });
   let n = 0; const c = i.closest('.du-pf-c');
   const pasa = () => { if(c && c.getAnimations().length && n++ < 12) return setTimeout(pasa, 40); if(document.activeElement === f){ const v = f.value; luego(); if(v) document.execCommand('insertText', false, v); } f.remove(); };
   setTimeout(pasa, 370);
@@ -1806,7 +1813,7 @@ function duPfDescribe(){
   const pon = x => { t.focus({ preventScroll:true }); const s = getSelection(); s.selectAllChildren(t); s.collapseToEnd(); if(x){ document.execCommand('insertText', false, x); m.toco(); } pinta(); };
   if(!document.documentElement.classList.contains('du-hondo') || duCalma()) return pon();
   /* iPhone: si se enfoca mientras la hoja viene subiendo, Safari mueve la página buscándola (temblaba). El teclado se abre con una casilla invisible que ya está en su lugar y luego pasa a la descripción */
-  const f = document.createElement('input'); f.className = 'du-foco'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.style.top = window.pageYOffset + 110 + 'px'; m.appendChild(f); f.focus({ preventScroll:true });
+  const f = document.createElement('input'); f.className = 'du-foco'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.style.top = duFocoY(m, window.pageYOffset + 110); m.appendChild(f); f.focus({ preventScroll:true });
   setTimeout(() => { if(m.isConnected && document.activeElement === f) pon(f.value); f.remove(); }, 380);
 }
 /* ---------- Precio (captura de Shopify; sin "Medida base" ni precio de comparación, los quitó el usuario) ---------- */
@@ -1941,9 +1948,9 @@ function duPedidoHTML(){
   const pago = (n, v, liga, ir) => `<div class="du-pe-p"><div><span>${n}</span><i>${v}</i></div>${liga ? `<button type="button" onclick="${ir}"${hay ? '' : ' disabled'}>${liga}</button>` : ''}</div>`;
   return `<section class="du-cta du-ng du-pe">
     ${esp ? `<button type="button" class="du-pe-b" onclick="openParkedList()">Pedidos en espera (${esp})</button>` : ''}
-    <div class="du-ng-c du-pe-cl"><h3>Detalles de contacto</h3>${cl ? `<button type="button" class="du-ng-b si la" onclick="duPedCliente(event)"><span>${escapeHtml(cl.phone || 'Cliente')}</span><b>${escapeHtml(cl.name)}</b>${icon('edit')}</button>` : `<button type="button" class="du-pe-a" onclick="duPedCliente(event)">${DU_PF_IC.mas}<span>Agregar cliente</span></button>`}</div>
     <h3>Productos</h3>
     <div class="du-ng-c">${l.map(fila).join('')}<button type="button" class="du-pe-b neg" onclick="duPedElige()">Agregar producto</button><button type="button" class="du-pe-b" onclick="duPedLibre()">Agregar artículo personalizado</button></div>
+    <div class="du-ng-c du-pe-cl"><h3>Detalles de contacto</h3>${cl ? `<button type="button" class="du-ng-b si la" onclick="duPedCliente(event)"><span>${escapeHtml(cl.phone || 'Cliente')}</span><b>${escapeHtml(cl.name)}</b>${icon('edit')}</button>` : `<button type="button" class="du-pe-a" onclick="duPedCliente(event)">${DU_PF_IC.mas}<span>Agregar cliente</span></button>`}</div>
     <h3>Pago</h3>
     <div class="du-ng-c du-pe-t">${pago('Subtotal', formatMoney(round2(t.list - env)))}${t.promoDisc > 0 ? pago('Promoción', '−' + formatMoney(t.promoDisc)) : ''}
       ${can('hacerDescuentos') || d || desc > 0 ? pago('Descuento' + (d && d.type === 'pct' && t.orderDisc > 0 ? ` (${fmtPct(d.value)}%)` : ''), (desc > 0 ? '−' : '') + formatMoney(desc), d ? 'Cambiar descuento' : 'Agregar descuento', 'duPedDescuento()') : ''}
@@ -2069,7 +2076,7 @@ function duCliLista(){
 function duCliPinta(){ const l = document.getElementById('duCliL'); if(l) l.innerHTML = duCliLista(); }
 { const antes = EXTRA_VIEWS.customers; EXTRA_VIEWS.customers = function(){
   if(vpCasa() !== 'inicio') return antes.apply(this, arguments);
-  if(!DB.getCustomers().length) return `<section class="du-cli-0"><img src="duet/comida/clientes.webp?v=2" alt="" width="389" height="420" decoding="sync"><h2>Haz que siempre regresen</h2><p>Guarda sus datos y lo que les gusta, para atenderlos como de casa</p><button type="button" onclick="openCustomerForm()">${duTr('<path d="M12 5v14M5 12h14"/>')}Crear cliente</button></section>`;
+  if(!DB.getCustomers().length) return `<section class="du-cli-0"><img src="duet/comida/clientes.webp?v=3" alt="" width="384" height="420" decoding="sync"><h2>Haz que siempre regresen</h2><p>Guarda sus datos y lo que les gusta, para atenderlos como de casa</p><button type="button" onclick="openCustomerForm()">${duTr('<path d="M12 5v14M5 12h14"/>')}Crear cliente</button></section>`;
   return `<section class="du-prs du-hi du-cli"><div class="du-pr-fijo"><div class="du-pr-busca"><span>${DU_IC.lupa}</span><input type="search" placeholder="Buscar" aria-label="Buscar clientes" autocomplete="off" enterkeyhint="search" value="${escapeHtml(custSearch)}" oninput="custSearch = this.value; duCliPinta(); duProdSube()"><button type="button" class="du-hi-o" onclick="duCliOrden(event)" aria-label="Ordenar">${DU_FLE}</button></div></div>
     <div id="duCliL">${duCliLista()}</div><div class="du-hi-b" aria-hidden="true"></div></section>`;
 }; }
@@ -2281,7 +2288,7 @@ function duNegFotoLee(f, listo){
 { const antes = openCategoryManager; window.openCategoryManager = openCategoryManager = function(){ return vpCasa() === 'inicio' ? duCats() : antes.apply(this, arguments); }; }
 /* ---------- Usuarios, Facturación y Dominios (3 rayitas, 27 dic 2026, lo pidió el usuario con capturas de Shopify) ----------
    Usuarios regresó al celular: la lista, y cada quien en su página (foto, nombre, contraseña, cargo y permisos), que se guarda sola. Agregar es de Premium, como en PC */
-Object.assign(VP_TOPNAMES, { usuario:'Usuario', facturacion:'Facturación', dominios:'Dominios', cobros:'Configura tus cobros' }); if(matchMedia('(max-width:699px)').matches) Object.assign(VP_TOPNAMES, { usuarios:'Usuarios', stripefin:'Finanzas' });
+Object.assign(VP_TOPNAMES, { usuario:'Personal', facturacion:'Facturación', dominios:'Dominios', cobros:'Configura tus cobros' }); if(matchMedia('(max-width:699px)').matches) Object.assign(VP_TOPNAMES, { usuarios:'Personal', stripefin:'Finanzas' });
 const duUsFoto = u => { const f = userPhoto(u); return f ? `<img src="${escapeHtml(f)}" alt="">` : icon('person'); };
 { const antes = EXTRA_VIEWS.usuarios; EXTRA_VIEWS.usuarios = function(){
   if(vpCasa() !== 'inicio') return antes.apply(this, arguments); if(!isOwner() && !multiUser()) return duCuentaHTML();
@@ -2295,7 +2302,7 @@ function duUsCambia(id){
   const u = userById(id), yo = activeUser() || {}; if(!u || duEntrando) return; if(isOwner() && !u.pin) return duUsClave(id); if(u.id === yo.id) return;
   const va = () => duCubre(`Cambiando de ${userFirstName(yo) || yo.name || ''} a`, u.name, () => { setActiveUser(u.id); openUserSession(); markAppUnlocked(); openShiftFor(u); cart = []; checkout = newCheckout(); customItems = {}; paintChrome(); render(); });
   if(isOwner() || !u.pin) return va();
-  let ya = false; const m = duPedHoja('Cambiar de usuario', duClaveCaja('Contraseña de ' + escapeHtml(userFirstName(u) || u.name), 'c1') + '<p class="du-cn">¿La olvidaste? En Cuenta toca Salir y ahí elige “¿Olvidaste tu contraseña?”</p>', I => {
+  let ya = false; const m = duPedHoja('Cambiar de persona', duClaveCaja('Contraseña de ' + escapeHtml(userFirstName(u) || u.name), 'c1') + '<p class="du-cn">¿La olvidaste? En Cuenta toca Salir y ahí elige “¿Olvidaste tu contraseña?”</p>', I => {
     const i = I('c1'); if(!i.value || ya) return false; ya = true;
     vpClaveVa(u, i.value).then(si => { if(!m.isConnected) return; if(!si){ i.value = ''; m.toco(); toast('Contraseña incorrecta'); return; } i.blur(); m.cierra(); setTimeout(va, 380); }).finally(() => ya = false); return false;
   }, 'c1');
@@ -2305,7 +2312,7 @@ function duUsCambia(id){
 const duClaveCaja = (n, k) => duPedCaja(n, k, '', VP_CLAVE_ATR, { lado:`<button type="button" class="du-ojo" onclick="duOjo(this)" aria-label="Ver contraseña">${duTr(OB_IC_OJO)}</button>` });
 function duOjo(b){ const i = b.parentNode.querySelector('input'), ver = i.style.webkitTextSecurity !== 'none'; i.style.webkitTextSecurity = ver ? 'none' : 'disc'; b.innerHTML = duTr(ver ? OB_IC_OJO_NO : OB_IC_OJO); b.setAttribute('aria-label', ver ? 'Ocultar contraseña' : 'Ver contraseña'); }
 function duUsClave(id){
-  if(!requireOwner('Solo el Dueño puede modificar usuarios')) return; const u = userById(id); if(!u) return; let ya = false;
+  if(!requireOwner('Solo el Dueño puede modificar al personal')) return; const u = userById(id); if(!u) return; let ya = false;
   const m = duPedHoja(u.pin ? 'Cambiar contraseña' : 'Poner contraseña', duClaveCaja('Contraseña', 'c1') + duClaveCaja('Repite la contraseña', 'c2') + '<p class="du-cn">Mínimo 8 letras o números. Con ella entra a la app.</p>', I => {
     const a = I('c1').value; if(ya || vpClaveMal(a, I('c2').value)) return false; ya = true;
     vpClaveHace(a).then(h => { const l = DB.getUsers(), x = l.find(y => y.id === id); if(!x) return; x.pin = h; DB.saveUsers(l); paintChrome(); render(); m.cierra(); toast('Contraseña guardada'); }).catch(() => { ya = false; toast('No se pudo guardar la contraseña'); }); return false;
@@ -2313,7 +2320,7 @@ function duUsClave(id){
 }
 function duUsVe(id){ du.us = id; duSub('usuario'); }
 function duUsPon(x){
-  const l = DB.getUsers(), u = l.find(y => y.id === du.us); if(!u || !requireOwner('Solo el Dueño puede modificar usuarios')) return; Object.assign(u, x); DB.saveUsers(l);
+  const l = DB.getUsers(), u = l.find(y => y.id === du.us); if(!u || !requireOwner('Solo el Dueño puede modificar al personal')) return; Object.assign(u, x); DB.saveUsers(l);
   if(u.role === 'dueno' && ('name' in x || 'photo' in x)) updateUser({ name:u.name, photo:u.photo || null }); paintChrome(); render();
 }
 EXTRA_VIEWS.usuario = () => {
@@ -2325,7 +2332,7 @@ EXTRA_VIEWS.usuario = () => {
     <h3>Datos</h3><div class="du-ng-c">${caja('duUsNombre()', 'Nombre', u.name)}${caja('duUsClave(du.us)', 'Contraseña', u.pin ? '••••••••' : '')}<p>Con ella entra a la app</p></div>
     ${jefe ? '' : `<h3>Cargo</h3><div class="du-ng-c">${duCargoFila(duCargo(u), 'duUsCargo(this)', 'duUsPermisos()')}</div>`}
     ${ult.length ? `<h3>Actividad</h3><div class="du-ng-c du-pe-t"><div class="du-pe-p"><div><i>Pedidos cobrados</i><span>${ult.length}</span></div></div><div class="du-pe-p"><div><i>Ha vendido</i><span>${formatMoney(ult.reduce((s, v) => s + (Number(v.total) || 0), 0))}</span></div></div></div>` : ''}
-    ${jefe ? '' : '<button type="button" class="du-us-x" onclick="duUsBorra()">Eliminar usuario</button>'}</section>`;
+    ${jefe ? '' : '<button type="button" class="du-us-x" onclick="duUsBorra()">Eliminar del personal</button>'}</section>`;
 };
 function duUsFotoPide(e){
   const pide = () => document.getElementById('duUsF').click(); if(!userPhoto(userById(du.us))) return pide();
@@ -2362,18 +2369,18 @@ function duUsPermisos(){ const u = userById(du.us); duPermisosElige(Object.assig
 function duUsBorra(){
   const u = userById(du.us); if(!u || u.role === 'dueno') return;
   duAlerta(`¿Eliminar a ${escapeHtml(u.name)}?`, 'Ya no podrá entrar a la app. Los pedidos que cobró se quedan en tu historial.', 'Eliminar', () => {
-    if(!requireOwner('Solo el Dueño puede eliminar usuarios')) return; const yo = activeUser(); DB.saveUsers(DB.getUsers().filter(x => x.id !== u.id)); if(yo) setActiveUser(yo.id); paintChrome(); duEmpuja('du-sale', () => goTo('usuarios')); toast('Usuario eliminado');
+    if(!requireOwner('Solo el Dueño puede eliminar personal')) return; const yo = activeUser(); DB.saveUsers(DB.getUsers().filter(x => x.id !== u.id)); if(yo) setActiveUser(yo.id); paintChrome(); duEmpuja('du-sale', () => goTo('usuarios')); toast('Se eliminó del personal');
   });
 }
 /* El dueño necesita su propia contraseña desde que hay alguien más: sin ella no sale el + (se pone tocando "Poner contraseña"). Entra SIN teclado (lo pidió el usuario). Abajo, el cargo y a su lado el botón de permisos (duCargoFila) */
 function duUsNuevo(){
-  if(!requireOwner('Solo el Dueño puede agregar usuarios')) return; const yo0 = ownerUser() || {}; if(!yo0.pin) return duUsClave(yo0.id); if(usersLimitReached()) return offerMoreUsers();
-  let ya = false, cargo = DU_CARGOS[1], perms = duPermsDe('empleado'); const m = duPedHoja('Agregar usuario', duPedCaja('Nombre', 'nom', '', 'type="text" maxlength="40" autocomplete="off" autocapitalize="words"') + duClaveCaja('Contraseña', 'c1') + duClaveCaja('Repite la contraseña', 'c2') + '<p class="du-cn">Mínimo 8 letras o números. Con ella entra a la app.</p><div class="du-cg-n"></div>', I => {
+  if(!requireOwner('Solo el Dueño puede agregar personal')) return; const yo0 = ownerUser() || {}; if(!yo0.pin) return duUsClave(yo0.id); if(usersLimitReached()) return offerMoreUsers();
+  let ya = false, cargo = DU_CARGOS[1], perms = duPermsDe('empleado'); const m = duPedHoja('Agregar personal', duPedCaja('Nombre', 'nom', '', 'type="text" maxlength="40" autocomplete="off" autocapitalize="words"') + duClaveCaja('Contraseña', 'c1') + duClaveCaja('Repite la contraseña', 'c2') + '<p class="du-cn">Mínimo 8 letras o números. Con ella entra a la app.</p><div class="du-cg-n"></div>', I => {
     const n = I('nom').value.trim(), a = I('c1').value; if(ya) return false; if(n.length < 2){ toast('Escribe el nombre'); return false; } if(vpClaveMal(a, I('c2').value)) return false; ya = true;
     vpClaveHace(a).then(h => {
       const l = DB.getUsers(), id = 'u' + Date.now(); l.push({ id, name:n, role:cargo.id, pin:h, phone:'', country:(currentUser() || {}).country || 'MX', perms, photo:null, createdAt:new Date().toISOString() }); DB.saveUsers(l);
       const yo = activeUser(); if(yo) setActiveUser(yo.id); openUserSession(); if(!currentShift()) openShiftFor(activeUser());      /* el dueño sigue adentro, sin que le pida su contraseña */
-      paintChrome(); render(); m.cierra(); toast('Usuario agregado');
+      paintChrome(); render(); m.cierra(); toast('Personal agregado');
     }).catch(() => { ya = false; toast('No se pudo guardar la contraseña'); }); return false;
   }); if(!m) return;
   const fila = () => { const q = m.querySelector('.du-cg-n'); q.innerHTML = duCargoFila(cargo.n, '', ''); q.querySelector('.du-cg-c').onclick = e => duCargoElige(e.currentTarget, cargo.id, c => { cargo = c; perms = duPermsDe(c.id); fila(); });
@@ -2385,11 +2392,21 @@ EXTRA_VIEWS.facturacion = () => {
   const fila = (a, b) => `<div class="du-pe-p"><div><i>${a}</i><span>${escapeHtml(b)}</span></div></div>`;
   return `<section class="du-cta du-ng du-fa"><h3>Tu plan</h3><div class="du-ng-c du-pe-t"><div class="du-fa-p"><b>${si ? 'Premium' : 'Plan gratis'}</b><em class="du-sus-e">Activo</em></div>
       ${si ? fila('Precio', precio + ' al mes') + (hasta ? fila('Pagado hasta', new Date(hasta).toLocaleDateString('es-MX', { day:'numeric', month:'long', year:'numeric' })) : '') + fila('Se paga con', s.vp_play_pagado_hasta ? 'Google Play' : 'Tarjeta') : fila('Precio', '$0') + fila('Ventas este mes', n + ' de 300')}</div>
-    ${si ? '' : `<h3>Premium</h3><div class="du-ng-c du-pe-t">${fila('Precio', precio + ' al mes')}${fila('Ventas', 'Sin límite')}${fila('Tienda digital', 'Incluida')}${fila('Usuarios', 'Incluidos')}</div><button type="button" class="du-sb-b" onclick="VPPremium.abrir()">Ver Premium</button>`}</section>`;
+    ${si ? '' : `<h3>Premium</h3><div class="du-ng-c du-pe-t">${fila('Precio', precio + ' al mes')}${fila('Ventas', 'Sin límite')}${fila('Tienda digital', 'Incluida')}${fila('Personal', 'Incluido')}</div><button type="button" class="du-sb-b" onclick="VPPremium.abrir()">Ver Premium</button>`}</section>`;
 };
+/* En Dominios se escribe AHÍ MISMO (no manda a otra pantalla, lo pidió el usuario); Guardar sale al cambiarlo */
+function duDomiToca(i){
+  const v = duDomLimpia(i.value), b = document.querySelector('.du-domi-b'), si = v.replace(/-+$/, '') !== (mdCfg().id || '') && v.length > 0; if(i.value !== v) i.value = v;
+  if(b.hidden === si){ b.hidden = !si; if(si && !duCalma()) b.animate([{ opacity:0, transform:'translateY(-6px)' }, { opacity:1, transform:'none' }], { duration:220, easing:'cubic-bezier(.32,.72,0,1)' }); }
+}
+function duDomiGuarda(){
+  const b = document.querySelector('.du-domi-b'), i = document.querySelector('.du-domi input'); if(!b || b.hidden || !requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return; const v = i.value.replace(/-+$/, '');
+  const va = () => duDominioGuarda(v, { querySelector:() => b, get isConnected(){ return b.isConnected; }, cierra(){} }), c = mdCfg();
+  if(c.active && c.id && v.length >= 4) duAlerta('¿Cambiar tu link?', 'El que ya compartiste va a dejar de funcionar.', 'Cambiar', va); else va();
+}
 EXTRA_VIEWS.dominios = () => {
   if(!isOwner()) return duCuentaHTML(); const c = mdCfg(), link = c.id ? mdLink(c).replace(/^https?:\/\//, '') : '';
-  return `<section class="du-cta du-ng du-fa"><h3>Dominio de tu tienda</h3><div class="du-ng-c"><button type="button" class="du-ng-b la${link ? ' si' : ''}" onclick="duDominioAbre()"><span>${link ? 'Tu link' : 'Escoge el nombre de tu link'}</span>${link ? `<b>${escapeHtml(link)}</b>` : ''}${icon('edit')}</button><p>${!link ? 'Es la dirección que le mandas a tus clientes' : c.active ? 'Tus clientes ya pueden abrirlo' : 'Va a funcionar cuando actives tu tienda digital'}</p></div>
+  return `<section class="du-cta du-ng du-fa"><h3>Dominio de tu tienda</h3><div class="du-ng-c"><label class="du-cp du-domi"><span>${escapeHtml(mdLink({ id:'' }).replace(/^https?:\/\//, ''))}</span><div><input type="search" name="buscar-link" maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Dominio de tu tienda" placeholder="tu-link" value="${escapeHtml(c.id || '')}" oninput="duDomiToca(this)" onkeydown="if(event.key === 'Enter'){ this.blur(); duDomiGuarda(); }"></div></label><button type="button" class="du-pe-b neg du-domi-b" onclick="duDomiGuarda()" hidden>Guardar</button><p>${!link ? 'Es la dirección que le mandas a tus clientes' : c.active ? 'Tus clientes ya pueden abrirlo' : 'Va a funcionar cuando actives tu tienda digital'}</p></div>
     ${link && c.active ? `<div class="du-ng-c du-us-g"><button type="button" onclick="mdCopyLink()"><span class="t"><b>Copiar link</b></span>${icon('copy')}</button><button type="button" onclick="mdShareLink()"><span class="t"><b>Compartir</b></span>${icon('share')}</button><button type="button" onclick="mdOpenLink()"><span class="t"><b>Abrir mi tienda</b></span>${icon('chevronRight')}</button></div>` : ''}</section>`;
 };
 /* Nueva categoría / Editar categoría: se abre encima, con el teclado listo; no se desliza. c = la que se edita; listo(id, nombre, nueva) */
@@ -2547,10 +2564,10 @@ function duEsHTML(){
   };
   const horas = new Array(24).fill(0); O.forEach(s => { horas[new Date(s.date).getHours()] += Number(s.total) || 0; }); const pico = horas.indexOf(Math.max(...horas)), hh = i => (i % 12 || 12) + (i < 12 ? ' am' : ' pm'), nom = id === 'custom' ? nv : (DU_FE.find(x => x[0] === id) || [0, 'Hoy'])[1];
   return `<section class="du-es"><button type="button" class="du-es-f" onclick="duEsFechas()" aria-haspopup="dialog">${icon('calendar')}<span>${escapeHtml(nom)}</span>${DU_PF_IC.fl}</button>
-    ${chica('Ventas brutas', bruto, $)}${chica('Pedidos', cuantos, num)}${ver ? chica('Ganancia', gana, $, falta ? 'Hay productos vendidos sin costo; pónselo para que salga completa.' : '') : ''}
     ${grande('v', 'Ventas totales', neto, $, K)}
-    <article class="du-es-c"><h3>Desglose de ventas</h3><dl>${ren.map(x => `<div${x[2] ? ' class="t"' : ''}><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl></article>
     ${grande('p', 'Pedidos en estas fechas', cuantos, num, num, true)}
+    <article class="du-es-c"><h3>Desglose de ventas</h3><dl>${ren.map(x => `<div${x[2] ? ' class="t"' : ''}><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl></article>
+    ${chica('Ventas brutas', bruto, $)}${chica('Pedidos', cuantos, num)}${ver ? chica('Ganancia', gana, $, falta ? 'Hay productos vendidos sin costo; pónselo para que salga completa.' : '') : ''}
     ${ca.t === 'dia' || ca.t === 'mes' ? `<article class="du-es-c"><h3>A qué hora vendes más</h3><p><b>${O.length ? hh(pico) : '—'}</b></p>${duEsGrande('h', horas, null, 23, horas.map((_, i) => hh(i)), $, K)}</article>` : ''}
     ${lista('Lo más vendido', (s, pon) => (s.items || []).forEach(i => { if(!i.envio) pon((i.productId || i.name) + '|' + (i.sizeLabel || ''), i.name + (i.sizeLabel ? ` (${i.sizeLabel})` : ''), i.price * i.qty, Number(i.qty), i.productId); }), 6)}</section>`.replace(/<small>(\d+(?:\.\d+)?)<\/small>/g, (_, c) => `<small>${+(+c).toFixed(2)} vendido${+c === 1 ? '' : 's'}</small>`);
 }
@@ -2562,25 +2579,26 @@ function duEsFechas(){
   const m = duHoja('Rango de fechas', `<div class="du-hj-l"><div class="du-hj-m">${f('rango', 'Fechas fijas', 'Del día que quieras al día que quieras')}${f('dia', 'Período móvil', 'Elige a qué día quieres ir')}${DU_FE.map(x => duHojaOp(x[1], '', reportState.period === x[0])).join('')}</div></div>`, () => {}); if(!m) return; m.classList.add('du-esf');
   m.querySelectorAll('.du-hj-o').forEach((b, i) => { b.onclick = () => b.dataset.k ? duEsCal(b.dataset.k, p => { m.cierra(); duEsPon(p); }) : (m.cierra(), duEsPon({ period:DU_FE[i - 2][0] })); });
 }
-function duEsCal(modo, luego){
+/* o = { titulo, a, b, desde } → fechas de un descuento: hacia adelante, sin horas y con el fin opcional (luego({ from, to })) */
+function duEsCal(modo, luego, o){
   if(document.querySelector('.du-al')) return;
-  const m = document.createElement('div'), foco = document.activeElement, calma = duCalma(), hoy = new Date(), H = dayKey(hoy), rango = modo === 'rango'; m.className = 'du-al du-fc';
-  let y = hoy.getFullYear(), me = hoy.getMonth(), a = '', b = '', puestas = [];
-  m.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${rango ? 'Fechas fijas' : 'Período móvil'}"><header><h2>${rango ? 'Fechas fijas' : 'Período móvil'}</h2><button type="button" class="x" aria-label="Cerrar">${icon('close')}</button></header>
-    ${rango ? `<div class="f"><span data-d="a"></span>${DU_PF_IC.fl}<span data-d="b"></span><label><input type="time" value="00:00" aria-label="Hora de inicio"></label>${DU_PF_IC.fl}<label><input type="time" value="23:59" aria-label="Hora de fin"></label></div>` : ''}
+  const m = document.createElement('div'), foco = document.activeElement, calma = duCalma(), hoy = new Date(), H = dayKey(hoy), rango = modo === 'rango', tit = o ? o.titulo : rango ? 'Fechas fijas' : 'Período móvil', fuera = k => o ? k < o.desde : k > H; m.className = 'du-al du-fc';
+  let y = hoy.getFullYear(), me = hoy.getMonth(), a = o ? o.a : '', b = o ? o.b : '', puestas = [a, b].filter(Boolean); if(a){ y = +a.slice(0, 4); me = a.slice(5, 7) - 1; } const [y0, m0] = o ? [+o.desde.slice(0, 4), o.desde.slice(5, 7) - 1] : [0, 0];
+  m.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${tit}"><header><h2>${tit}</h2><button type="button" class="x" aria-label="Cerrar">${icon('close')}</button></header>
+    ${rango ? `<div class="f"><span data-d="a"></span>${DU_PF_IC.fl}<span data-d="b"></span>${o ? '' : `<label><input type="time" value="00:00" aria-label="Hora de inicio"></label>${DU_PF_IC.fl}<label><input type="time" value="23:59" aria-label="Hora de fin"></label>`}</div>` : ''}
     <nav><button type="button" aria-label="Mes anterior">${DU_PF_IC.fl}</button><b aria-live="polite"></b><button type="button" aria-label="Mes siguiente">${DU_PF_IC.fl}</button></nav><div class="s">${['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'].map(d => `<i>${d}</i>`).join('')}</div><div class="d"></div><button type="button" class="ok" disabled>Aplicar</button></div>`;
   if(document.documentElement.classList.contains('du-hondo')) m.style.height = Math.max(document.documentElement.scrollHeight, window.pageYOffset + innerHeight + 240) + 'px';
   document.body.appendChild(m); const c = m.firstElementChild, ok = c.querySelector('.ok'), [ant, sig] = c.querySelectorAll('nav button'), hs = c.querySelectorAll('input'), fecha = k => { const [p, q, r] = k.split('-'); return new Date(+p, q - 1, +r); };
   const pinta = () => {
-    const uno = new Date(y, me, 1), fin = new Date(y, me + 1, 0).getDate(); c.querySelector('nav b').textContent = uno.toLocaleDateString('es-MX', { month:'long', year:'numeric' }).replace(/^./, x => x.toUpperCase()); sig.disabled = y === hoy.getFullYear() && me === hoy.getMonth();
-    let h = '<i></i>'.repeat(uno.getDay()); for(let d = 1; d <= fin; d++){ const k = dayKey(new Date(y, me, d)), e = k === a || k === b; h += `<button type="button" data-k="${k}" class="${e ? 'e ' : ''}${a && b && a !== b && k >= a && k <= b ? 'r ' : ''}${k === a && b && a !== b ? 'i ' : ''}${k === b && a !== b ? 'z ' : ''}${k === H ? 'h' : ''}"${k > H ? ' disabled' : ''} aria-pressed="${e}"><span>${d}</span></button>`; } c.querySelector('.d').innerHTML = h;
+    const uno = new Date(y, me, 1), fin = new Date(y, me + 1, 0).getDate(); c.querySelector('nav b').textContent = uno.toLocaleDateString('es-MX', { month:'long', year:'numeric' }).replace(/^./, x => x.toUpperCase()); sig.disabled = !o && y === hoy.getFullYear() && me === hoy.getMonth(); ant.disabled = !!o && y === y0 && me === m0;
+    let h = '<i></i>'.repeat(uno.getDay()); for(let d = 1; d <= fin; d++){ const k = dayKey(new Date(y, me, d)), e = k === a || k === b; h += `<button type="button" data-k="${k}" class="${e ? 'e ' : ''}${a && b && a !== b && k >= a && k <= b ? 'r ' : ''}${k === a && b && a !== b ? 'i ' : ''}${k === b && a !== b ? 'z ' : ''}${k === H ? 'h' : ''}"${fuera(k) ? ' disabled' : ''} aria-pressed="${e}"><span>${d}</span></button>`; } c.querySelector('.d').innerHTML = h;
     /* Discreto: la fecha elegida crece tantito, los días de en medio se pintan de la primera a la última, y la que se quita se aclara */
     const q = k => c.querySelector(`.d [data-k="${k}"] span`), ahora = [a, b].filter(Boolean), t0 = c.querySelector('.d'); t0.classList.toggle('va', !calma && !!(a && b) && puestas.join() !== ahora.join());
     if(t0.classList.contains('va')){ const l = t0.querySelectorAll('.r'); l.forEach((x, i) => x.style.setProperty('--t', Math.round(i * Math.min(16, 200 / l.length)) + 'ms')); }
     if(!calma){ ahora.filter(k => !puestas.includes(k)).forEach(k => q(k) && q(k).animate([{ transform:'scale(.72)', opacity:.3 }, { transform:'none', opacity:1 }], { duration:200, easing:'cubic-bezier(.23,1,.32,1)' })); puestas.filter(k => !ahora.includes(k)).forEach(k => q(k) && q(k).animate([{ backgroundColor:'#242424', color:'#fff' }, { backgroundColor:'rgba(36,36,36,0)', color:'#0B0B0C' }], { duration:160, easing:'ease-out' })); }
     puestas = ahora;
-    if(rango){ const t = (k, n) => `${icon('calendar')}${k ? `<b>${duEsDia(fecha(k), 1)}</b>` : n}`; c.querySelector('[data-d=a]').innerHTML = t(a, 'Inicio'); c.querySelector('[data-d=b]').innerHTML = t(b, 'Fin'); }
-    ok.disabled = !(rango ? a && hs[0].value && hs[1].value && (b && a < b || hs[0].value < hs[1].value) : a);
+    if(rango){ const t = (k, n) => `${icon('calendar')}${k ? `<b>${duEsDia(fecha(k), 1)}</b>` : n}`; c.querySelector('[data-d=a]').innerHTML = t(a, 'Inicio'); c.querySelector('[data-d=b]').innerHTML = t(b, o ? 'Sin fin' : 'Fin'); }
+    ok.disabled = o ? !a : !(rango ? a && hs[0].value && hs[1].value && (b && a < b || hs[0].value < hs[1].value) : a);
   }; pinta();
   c.querySelector('.d').onclick = e => { const q = e.target.closest('button'); if(!q) return; const k = q.dataset.k; if(k === b) b = ''; else if(k === a){ a = b; b = ''; }      /* volver a tocarla la quita */
     else if(!rango) a = k; else if(!a || b) { a = k; b = ''; } else if(k < a){ b = a; a = k; } else b = k; pinta(); };
@@ -2591,7 +2609,7 @@ function duEsCal(modo, luego){
     m.animate([{ backgroundColor:'rgba(0,0,0,.2)' }, { backgroundColor:'rgba(0,0,0,0)' }], { duration:150, fill:'forwards' }); c.animate([bien, chico], { duration:150, fill:'forwards' }).onfinish = fin; setTimeout(fin, 260); };
   const tecla = e => { if(e.key === 'Escape'){ e.stopPropagation(); cierra(); } }; document.addEventListener('keydown', tecla, true); m.addEventListener('touchmove', e => e.preventDefault(), { passive:false });
   m.addEventListener('click', e => { if(!c.contains(e.target) && e.target.isConnected) cierra(); }); c.querySelector('.x').onclick = () => cierra();
-  ok.onclick = () => cierra(rango ? { period:'custom', from:a, to:b || a, h1:hs[0].value === '00:00' && hs[1].value === '23:59' ? '' : hs[0].value, h2:hs[1].value } : a === H ? { period:'today' } : { period:'custom', from:a, to:a });
+  ok.onclick = () => cierra(o ? { from:a, to:b } : rango ? { period:'custom', from:a, to:b || a, h1:hs[0].value === '00:00' && hs[1].value === '23:59' ? '' : hs[0].value, h2:hs[1].value } : a === H ? { period:'today' } : { period:'custom', from:a, to:a });
 }
 
 /* ===== PRESIONAR (lo pidió el usuario: que se sienta aunque no vibre) =====
@@ -3021,48 +3039,52 @@ function duAcabo(){
   b.oninput = pinta; pinta();
 }
 
-/* ===== Descuentos en celular (28 dic, captura del usuario; PC sigue con Promociones). Se guardan en mesa_promos, con los mismos tipos de siempre: productos, tienda (%) y valor ($) = "En todo el pedido", 2x1, y envio (gratis; el servidor lo aplica en vendo_promo_envio) ===== */
+/* ===== Descuentos en celular (28 dic, captura del usuario; PC sigue con Promociones). Se guardan en mesa_promos, con los mismos tipos de siempre: productos, tienda (%), 2x1, valor ($) y envio (gratis; el servidor lo aplica en vendo_promo_envio) ===== */
+const DU_IC_ETI = duL('<path d="M11.300 3.600 6.400 5.800a2.200 2.200 0 0 0-1.200 1.400L3.500 13.500a2.200 2.200 0 0 0 1.500 2.700l6.200 1.800a2.200 2.200 0 0 0 2.700-1.500l1.800-6.200a2.200 2.200 0 0 0-.2-1.800L13 4.300a1.400 1.400 0 0 0-1.700-.7Z"/><circle cx="10.900" cy="8" r=".9"/><path d="m18.700 11.200.9 1.800a2.200 2.200 0 0 1 .1 1.700l-1.200 3.500a2.200 2.200 0 0 1-2.200 1.500"/>');
 const DU_DES = {
-  productos:['En algunos productos', 'Un porcentaje menos en los que tú elijas', DU_MIC.productos],
-  pedido:['En todo el pedido', 'Un porcentaje o una cantidad menos', DU_MIC.pedidos],
-  '2x1':['2x1 y 3x2', 'Se llevan uno sin pagarlo', duL('<rect x="3.500" y="8.500" width="12" height="12" rx="3"/><path d="M8.500 5.500a2 2 0 0 1 2-2h7a3 3 0 0 1 3 3v7a2 2 0 0 1-2 2M9.500 11.800v5.400M6.800 14.500h5.400"/>')],
-  envio:['Envío gratis', 'La entrega va por tu cuenta', duL('<path d="M3 6.500h10.500v10.300H3zM13.500 10h3.700l3.800 3.700v3.100h-7.500z"/><circle cx="7.300" cy="17.500" r="2"/><circle cx="17" cy="17.500" r="2"/>')]
+  productos:['Descuento en productos', 'Ofrece descuentos en productos específicos. Elige el producto que va a enamorar a tus clientes.', DU_IC_ETI],
+  tienda:['Descuento en toda la tienda', 'Ofrece un descuento en todo tu restaurante. Los clientes que buscan grandes descuentos terminarán comprando más.', duL('<path d="M7 5h10a2.200 2.200 0 0 1 2.100 1.600l1.500 6v3.700a2.500 2.500 0 0 1-2.500 2.500H5.900a2.500 2.500 0 0 1-2.500-2.500v-3.700l1.500-6A2.200 2.200 0 0 1 7 5ZM3.600 12.600h4.100l1.500 2.400h5.600l1.500-2.400h4.100"/>')],
+  '2x1':['2x1 & 3x2', 'Ofrece 2x1 o 3x2 en tus mejores productos. ¡La promo favorita de los clientes para generar más pedidos!', DU_IC_ETI],
+  valor:['Descuento en valor', 'Ofrece un descuento en un monto de dinero a tu elección. Tus clientes lo usarán para gastarlo en tu restaurante.', duL('<circle cx="12" cy="12" r="8.700"/><path d="M14.800 9.300c-.4-1-1.400-1.600-2.800-1.600-1.600 0-2.800.8-2.800 2.100 0 2.900 5.700 1.500 5.700 4.400 0 1.300-1.200 2.100-2.900 2.100-1.500 0-2.600-.6-3-1.700M12 6.300v1.400M12 16.300v1.400"/>')],
+  envio:['Envío gratis', 'Regala el envío en los pedidos a domicilio. El empujoncito que les falta para pedirte.', duL('<path d="M7.500 6h6.300a1.500 1.500 0 0 1 1.500 1.500v8.300H10M4 9h4.500M2.500 12.300h4.500M15.300 9.500h2.500a1.500 1.500 0 0 1 1.300.8l1.600 2.900c.1.200.2.500.2.700v1.900h-1.200M4 15.800h.8"/><circle cx="7.400" cy="16.800" r="1.900"/><circle cx="17" cy="16.800" r="1.900"/>')]
 };
-const duDesK = p => p.type === 'tienda' || p.type === 'valor' ? 'pedido' : p.type;
 { const antes = EXTRA_VIEWS.promos; EXTRA_VIEWS.promos = function(){
   if(vpCasa() !== 'inicio') return antes.apply(this, arguments); if(!isOwner()) return duCuentaHTML();
   const l = promosList().filter(p => p && PROMO_TIPOS[p.type]);
-  if(!l.length) return `<section class="du-cli-0 du-ds-0"><img src="duet/comida/descuentos.webp" alt="" width="420" height="372" decoding="sync"><h2>Crea tu primer descuento</h2><p>Crea promociones con ofertas y descuentos</p><button type="button" onclick="duDesTipos()">Crear descuento</button></section>`;
+  if(!l.length) return `<section class="du-cli-0 du-ds-0"><img src="duet/comida/descuentos.webp?v=3" alt="" width="363" height="400" decoding="sync"><h2>Crea tu primer descuento</h2><p>Crea promociones con ofertas y descuentos</p><button type="button" onclick="duDesTipos()">${duTr('<path d="M12 5v14M5 12h14"/>')}Crear descuento</button></section>`;
   const O = { activas:0, comenzar:1, inactivas:2 }, est = p => { const e = promoEstado(p); return e === 'activas' ? 'Activo' : e === 'comenzar' ? 'Por comenzar' : p.end && p.end < promoHoy() ? 'Terminó' : 'Apagado'; };
-  return `<section class="du-cta du-ds"><div class="du-ng-c du-us-g">${l.slice().sort((a, b) => O[promoEstado(a)] - O[promoEstado(b)] || String(b.createdAt || '').localeCompare(String(a.createdAt || ''))).map(p => `<button type="button" onclick="duDesForma('${duDesK(p)}', '${escapeHtml(p.id)}')"><i class="du-ds-i">${DU_DES[duDesK(p)][2]}</i><span class="t"><b>${escapeHtml(String(p.name || '').trim() || DU_DES[duDesK(p)][0])}</b><small>${escapeHtml(promoDetalle(p))}</small>${p.end || promoEstado(p) === 'comenzar' ? `<small>${escapeHtml(p.end ? promoFechasTxt(p) : 'Empieza el ' + promoFecha(p.start))}</small>` : ''}</span><u class="${promoEstado(p) === 'activas' ? 'si' : ''}">${est(p)}</u></button>`).join('')}</div></section>`;
+  return `<section class="du-cta du-ds"><div class="du-ng-c du-us-g">${l.slice().sort((a, b) => O[promoEstado(a)] - O[promoEstado(b)] || String(b.createdAt || '').localeCompare(String(a.createdAt || ''))).map(p => `<button type="button" onclick="duDesForma('${p.type}', '${escapeHtml(p.id)}')"><i class="du-ds-i">${DU_DES[p.type][2]}</i><span class="t"><b>${escapeHtml(String(p.name || '').trim() || DU_DES[p.type][0])}</b><small>${escapeHtml(promoDetalle(p))}</small>${p.end || promoEstado(p) === 'comenzar' ? `<small>${escapeHtml(p.end ? promoFechasTxt(p) : 'Empieza el ' + promoFecha(p.start))}</small>` : ''}</span><u class="${promoEstado(p) === 'activas' ? 'si' : ''}">${est(p)}</u></button>`).join('')}</div></section>`;
 }; }
 function duDesTipos(){
   const m = duHoja('¿Qué quieres ofrecer?', `<div class="du-hj-l"><div class="du-hj-m du-ds-t">${Object.keys(DU_DES).map(k => `<button type="button" data-k="${k}"><i class="du-ds-i">${DU_DES[k][2]}</i><span><b>${DU_DES[k][0]}</b><small>${DU_DES[k][1]}</small></span>${DU_PF_IC.fl}</button>`).join('')}</div></div>`, () => {}); if(!m) return;
   m.querySelectorAll('.du-ds-t button').forEach(b => b.onclick = () => duDesForma(b.dataset.k, '', m));
 }
 function duDesForma(k, id, tipos){
-  const p = id ? promosList().find(x => x.id === id) : null, d = Object.assign({ type:k === 'pedido' ? 'tienda' : k, mode:'2x1', value:'', min:'', productIds:[], start:promoHoy(), end:'', paused:false }, p ? JSON.parse(JSON.stringify(p)) : null), conProd = k === 'productos' || k === '2x1';
-  const seg = (n, l, va) => `<div class="du-ds-s" role="radiogroup" aria-label="${n}">${l.map(([v, t]) => `<button type="button" role="radio" data-v="${v}" aria-checked="${v === va}">${t}</button>`).join('')}</div>`, fecha = (n, c, v) => `<label class="du-dd"><span>${n}</span><input type="date" data-k="${c}" value="${escapeHtml(v || '')}"></label>`;
-  const html = (k === '2x1' ? seg('Tipo', [['2x1', '2x1'], ['3x2', '3x2']], d.mode) : k === 'pedido' ? seg('Tipo', [['tienda', 'Porcentaje'], ['valor', 'Cantidad']], d.type) : '')
-    + (k === 'pedido' || k === 'productos' ? duPedCaja('Descuento', 'val', d.value, DU_NUM, { antes:'<i data-s></i>' }) : '')
-    + (conProd ? `<button type="button" class="du-ds-b"><span>Productos</span><b></b>${DU_PF_IC.fl}</button>` : '')
-    + (k === 'pedido' || k === 'envio' ? duPedCaja('Compra mínima (opcional)', 'min', d.min, DU_NUM, { antes:'<i>$</i>' }) : '')
+  const p = id ? promosList().find(x => x.id === id) : null, d = Object.assign({ type:k, mode:'2x1', value:'', min:'', productIds:[], start:promoHoy(), end:'', paused:false }, p ? JSON.parse(JSON.stringify(p)) : null), conProd = k === 'productos' || k === '2x1';
+  const seg = (n, l, va) => `<div class="du-ds-s" role="radiogroup" aria-label="${n}">${l.map(([v, t]) => `<button type="button" role="radio" data-v="${v}" aria-checked="${v === va}">${t}</button>`).join('')}</div>`;
+  const html = (k === '2x1' ? seg('Tipo', [['2x1', '2x1'], ['3x2', '3x2']], d.mode) : '')
+    + (['productos', 'tienda', 'valor'].includes(k) ? duPedCaja('Descuento', 'val', d.value, DU_NUM, { antes:'<i data-s></i>' }) : '')
+    + (conProd ? `<button type="button" class="du-ds-b" data-p><span>Productos</span><b></b>${DU_PF_IC.fl}</button>` : '')
+    + (['tienda', 'valor', 'envio'].includes(k) ? duPedCaja('Compra mínima (opcional)', 'min', d.min, DU_NUM, { antes:'<i>$</i>' }) : '')
     + duPedCaja('Nombre (opcional)', 'nom', d.name, 'type="text" maxlength="40" autocomplete="off" autocapitalize="sentences"')
-    + `<div class="du-ds-2">${fecha('Empieza', 'ini', d.start)}${fecha('Termina (opcional)', 'fin', d.end)}</div>`
+    + `<button type="button" class="du-ds-b" data-f><span>Fechas</span><b></b>${icon('calendar')}</button>`
     + (k === 'envio' ? `<p class="du-cn">Se aplica solo en los pedidos a domicilio de tu tienda digital.</p>` : '')
-    + (p ? `<div class="du-cks"><label class="du-ck"><input type="checkbox" data-k="si"${d.paused ? '' : ' checked'}><i>${duTr('<path d="m6.500 12.500 3.700 3.700 7.300-8"/>')}</i><span>Descuento activo</span></label></div><button type="button" class="du-ds-x">Eliminar descuento</button>` : '');
-  const ex = () => JSON.stringify([d.type, d.mode, d.productIds]);
+    + (p ? `<button type="button" class="du-ds-x">Eliminar descuento</button>` : '');
+  const ex = () => JSON.stringify([d.type, d.mode, d.productIds, d.start, d.end]);
   const m = duPedHoja(p ? 'Editar descuento' : DU_DES[k][0], html, I => {
-    const n = c => I(c) ? Math.max(0, Number(I(c).value) || 0) : 0, v = n('val'), pct = d.type === 'tienda' || d.type === 'productos', ini = I('ini').value || promoHoy(), fin = I('fin').value, mal = t => { toast(t); return false; };
-    if(I('val') && !v) return mal('Escribe el descuento'); if(pct && v > 100) return mal('No puede pasar de 100%'); if(conProd && !d.productIds.length) return mal('Elige al menos un producto'); if(fin && fin < ini) return mal('Termina antes de empezar');
-    const l = promosList(), x = Object.assign({}, p || { id:uid('prm'), createdAt:new Date().toISOString() }, { type:d.type, mode:d.mode, productIds:d.productIds, value:I('val') ? v : '', min:n('min') || '', name:I('nom').value.trim(), start:ini, end:fin, paused:I('si') ? !I('si').checked : false }), i = l.findIndex(y => y.id === x.id);
+    const n = c => I(c) ? Math.max(0, Number(I(c).value) || 0) : 0, v = n('val'), pct = d.type === 'tienda' || d.type === 'productos', mal = t => { toast(t); return false; };
+    if(I('val') && !v) return mal('Escribe el descuento'); if(pct && v > 100) return mal('No puede pasar de 100%'); if(conProd && !d.productIds.length) return mal('Elige al menos un producto');
+    const l = promosList(), x = Object.assign({}, p || { id:uid('prm'), createdAt:new Date().toISOString() }, { type:d.type, mode:d.mode, productIds:d.productIds, value:I('val') ? v : '', min:n('min') || '', name:I('nom').value.trim(), start:d.start || promoHoy(), end:d.end || '', paused:false }), i = l.findIndex(y => y.id === x.id);
     if(i < 0) l.push(x); else l[i] = x; promosSave(l); if(tipos) tipos.cierra(); render(); toast(p ? 'Descuento guardado' : 'Descuento creado');
   }, '', true); if(!m) return;
-  const pinta = () => { const s = m.querySelector('[data-s]'); if(s){ s.textContent = d.type === 'valor' ? '$' : '%'; } const b = m.querySelector('.du-ds-b b'), n = d.productIds.filter(z => findProduct(z)).length; if(b) b.textContent = n ? n + (n === 1 ? ' elegido' : ' elegidos') : 'Elegir'; m.querySelectorAll('.du-ds-s button').forEach(z => z.setAttribute('aria-checked', z.dataset.v === (k === '2x1' ? d.mode : d.type))); m.extra = ex(); };
-  m.querySelectorAll('.du-ds-s button').forEach(z => z.onclick = () => { if(k === '2x1') d.mode = z.dataset.v; else d.type = z.dataset.v; pinta(); m.toco(); });
-  const b = m.querySelector('.du-ds-b'); if(b) b.onclick = () => duSinTecla(() => duDesProd(d.productIds, l => { d.productIds = l; pinta(); m.toco(); }));
+  const pinta = () => { const s = m.querySelector('[data-s]'); if(s){ s.textContent = d.type === 'valor' ? '$' : '%'; } m.querySelector('[data-f] b').textContent = d.end ? `${promoFecha(d.start || promoHoy())} al ${promoFecha(d.end)}` : (d.start || '') <= promoHoy() ? 'Desde hoy' : 'Desde el ' + promoFecha(d.start); const b = m.querySelector('[data-p] b'), n = d.productIds.filter(z => findProduct(z)).length; if(b) b.textContent = n ? n + (n === 1 ? ' elegido' : ' elegidos') : 'Elegir'; m.querySelectorAll('.du-ds-s button').forEach(z => z.setAttribute('aria-checked', z.dataset.v === d.mode)); m.extra = ex(); };
+  m.querySelectorAll('.du-ds-s button').forEach(z => z.onclick = () => { d.mode = z.dataset.v; pinta(); m.toco(); });
+  m.querySelector('[data-f]').onclick = () => duSinTecla(() => { const hoy = promoHoy(), de = d.start && d.start < hoy ? d.start : hoy; duEsCal('rango', f => { d.start = f.from; d.end = f.to; pinta(); m.toco(); }, { titulo:'¿Qué días aplica?', a:d.start || hoy, b:d.end || '', desde:de }); });
+  const b = m.querySelector('[data-p]'); if(b) b.onclick = () => duSinTecla(() => duDesProd(d.productIds, l => { d.productIds = l; pinta(); m.toco(); }));
   const x = m.querySelector('.du-ds-x'); if(x) x.onclick = () => duAlerta('¿Eliminar este descuento?', 'Tus clientes ya no lo verán.', 'Eliminar', () => { promosSave(promosList().filter(y => y.id !== id)); m.cierra(); render(); toast('Descuento eliminado'); });
   pinta(); m.estado0 = m.estado();
+  /* Nuevo: "Crear descuento" arriba desde que entra (lo pidió el usuario); sin interruptor de activo ni Eliminar, eso solo al editar */
+  if(!p){ m.classList.add('du-ds-n'); m.querySelector('header h2').textContent = { productos:'Productos', tienda:'Tienda', valor:'Valor' }[k] || DU_DES[k][0]; m.toco = () => {}; const o = m.querySelector('header .ok'); o.textContent = 'Crear descuento'; o.hidden = false; }
 }
 /* Los productos del descuento: misma lista con palomitas que en Crear pedido */
 function duDesProd(va, listo){

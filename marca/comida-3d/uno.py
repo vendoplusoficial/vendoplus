@@ -346,12 +346,13 @@ def contorno(C, t, r, m, m2=None, n=220, SG=-1):
     return o
 
 def clientes():
-    """dos personas de cristal, naranja y azul (seccion Clientes sin nadie)"""
+    """dos personas de vidrio esmerilado (seccion Clientes sin nadie)"""
     P = [(-.98, -1.12), (-1.02, -.86), (-.90, -.52), (-.55, -.30), (-.30, -.14), (-.27, .06), (-.46, .30), (-.54, .66), (-.44, 1.04), (-.18, 1.26), (0, 1.29)]
     C = P + [(-x, z) for x, z in reversed(P[:-1])] + [(.86, -1.24), (0, -1.25), (-.86, -1.24)]
-    for c, k, pos, giro, esc in (('#FF9A3D', .66, (.62, .75, .26), (.03, .10, -.30), 1.0), ('#3E8BFF', .60, (-.52, -.60, -.22), (.02, -.10, -.36), 1.08)):
-        o = contorno(C, .34, .14, cristal(c, k, .96)); o.location = pos; o.rotation_euler = giro; o.scale = (esc,) * 3
-    render(OUT + 'clientes.png', rot=(0, 0, 0), elev=6, px=PX, muestras=MU, relleno=26, expo=.12)
+    v = mat('v', '#EDEDF3', rough=.24, sss=.35, radio=(1, 1, 1), escala=.25, coat=1, coat_r=.05); v2 = mat('v2', '#A3A2BC', rough=.16, sss=.2, radio=(1, 1, 1), escala=.2, coat=1, coat_r=.04)
+    for pos, giro, esc in (((.62, .75, .26), (.03, .10, -.40), 1.0), ((-.52, -.60, -.22), (.02, -.10, -.44), 1.08)):
+        o = contorno(C, .30, .13, v, v2); o.location = pos; o.rotation_euler = giro; o.scale = (esc,) * 3
+    render(OUT + 'clientes.png', rot=(0, 0, 0), elev=6, px=PX, muestras=MU, relleno=22, expo=.0)
 
 def cristal(c, centro=.34, orilla=.92, rough=.10):
     """vidrio de color: se ve a traves de el y las orillas quedan marcadas"""
@@ -480,44 +481,16 @@ def guardado():
     hoja('#F6F7FC', .40, (0, -.25, -.12), (.03, 0, .16), frente)
     render(OUT + 'guardado.png', rot=(0, 0, 0), elev=7, px=PX, muestras=MU, relleno=30, expo=.22)
 
-def v_escanear():
-    """cristal: celular leyendo un menu de papel (Escanear con IA)"""
-    w = solido('w', '#FFFFFF'); gr = solido('gr', '#DCDDE4'); ne = solido('ne', '#17171B')
-    ant = set(bpy.context.scene.objects); placa('h', 2.30, 3.05, .16, .20, cristal('#FFC27A', .62), bis=.06)
-    placa('t', 1.10, .17, .06, .08, w, (0, -.11, 1.18), bis=.02)
-    for k in range(4): z = .72 - k * .56; placa('l', .92, .12, .05, .055, w, (-.46, -.11, z), bis=.02); placa('l', .60, .10, .05, .045, w, (-.62, -.11, z - .19), bis=.02); placa('p', .40, .15, .05, .07, w, (.76, -.11, z), bis=.02)
-    grupo(ant, (-.74, .62, .20), (.03, -.20, .16))
-    ant = set(bpy.context.scene.objects); placa('m', 1.72, 3.20, .22, .30, ne, bis=.07); placa('s', 1.54, 3.02, .06, .22, cristal('#EEF4FF', .93), (0, -.10, 0), bis=.02); placa('i', .42, .11, .05, .054, ne, (0, -.14, 1.33), bis=.015)
-    for k, c in enumerate(('#FF6B5E', '#FFC93C', '#3DBE6C')):
-        z = .72 - k * .68; placa('f', .46, .46, .10, .12, cristal(c, .78), (-.42, -.18, z), bis=.03); placa('l', .62, .11, .05, .05, solido('g2', '#B9BCC8'), (.28, -.15, z + .10), bis=.02); placa('l', .42, .10, .05, .045, gr, (.18, -.15, z - .11), bis=.02)
-    placa('b', 1.20, .27, .08, .13, ne, (0, -.17, -1.18), bis=.03)
-    placa('ra', 2.16, .10, .10, .048, cristal('#21C267', .92), (0, -.34, .02), bis=.03)
-    grupo(ant, (.55, -.35, -.10), (.03, .10, .24))
-    render(OUT + 'v_escanear.png', rot=(0, 0, 0), elev=7, px=PX, muestras=MU, relleno=30, expo=.22)
-
 def descuentos():
-    """cristal: etiqueta roja con % y dos boletos (Descuentos sin nada)"""
-    w = solido('w', '#FFFFFF')
-    def pto(P, rr, m=9):      # poligono con esquinas redondeadas (P puede traer (x, z, radio))
-        R_ = []
-        for k in range(len(P)):
-            a, b, c = Vector(P[k - 1][:2]), Vector(P[k][:2]), Vector(P[(k + 1) % len(P)][:2]); q = P[k][2] if len(P[k]) > 2 else rr; u = b + (a - b).normalized() * q; v = b + (c - b).normalized() * q
-            R_ += [tuple((1 - t) ** 2 * u + 2 * t * (1 - t) * b + t * t * v) for t in [h / (m - 1) for h in range(m)]]; w_ = Vector(P[(k + 1) % len(P)][:2]); R_ += [tuple(v.lerp(w_ + (b - w_).normalized() * q, h / 5)) for h in range(1, 5)]
-        return R_
-    def boleto(c, pos, giro):
-        a, h, q = 1.16, .60, .19; T = [-pi / 2 + pi * i / 10 for i in range(11)]
-        C = pto([(-a, h), (a, h)] + [(a - q * cos(t), -q * sin(t), .012) for t in T] + [(a, -h), (-a, -h)] + [(-a + q * cos(t), q * sin(t), .012) for t in T], .13, 5)
-        ant = set(bpy.context.scene.objects); contorno(C, .16, .035, cristal(c, .74, .96), n=640)
-        for i in range(4): placa('d', .055, .15, .06, .025, w, (.52, -.09, .39 - i * .26), bis=.01)
-        placa('l', .80, .13, .05, .06, w, (-.32, -.09, .13), bis=.02); placa('l', .52, .11, .05, .05, w, (-.46, -.09, -.16), bis=.02); grupo(ant, pos, giro)
-    boleto('#FFC021', (.92, 1.15, .98), (.05, -.42, .16)); boleto('#2F9BFF', (-.98, .85, -.98), (.02, -.36, -.14))
-    ant = set(bpy.context.scene.objects)
-    contorno(pto([(-1.02, .98), (-.42, 1.62), (.42, 1.62), (1.02, .98), (1.02, -1.28), (-1.02, -1.28)], .30), .30, .10, cristal('#FF2D3D', .72, .97), n=480)
-    bpy.ops.mesh.primitive_torus_add(major_radius=.17, minor_radius=.055, location=(0, -.17, 1.24), rotation=(pi / 2, 0, 0), major_segments=64, minor_segments=20); o = bpy.context.object; o.data.materials.append(solido('mt', '#D9DCE4')); bpy.ops.object.shade_smooth()
-    for x, z in ((-.40, .28), (.40, -.66)):
-        bpy.ops.mesh.primitive_torus_add(major_radius=.235, minor_radius=.095, location=(x, -.20, z), rotation=(pi / 2, 0, 0), major_segments=72, minor_segments=24); o = bpy.context.object; o.data.materials.append(w); bpy.ops.object.shade_smooth()
-    placa('b', .19, 1.36, .16, .09, w, (0, -.20, -.19), (0, .62, 0), bis=.05)
-    grupo(ant, (0, -.45, .02), (.03, .13, .26))
+    """cristal: un % grande de cristal verde (Descuentos sin nada)"""
+    ant = set(bpy.context.scene.objects); vd = cristal('#7FD600', .80, .98, .05)
+    for x, z in ((-.82, .82), (.82, -.82)):
+        bpy.ops.mesh.primitive_torus_add(major_radius=.50, minor_radius=.235, location=(x, -.02, z), rotation=(pi / 2, 0, 0), major_segments=96, minor_segments=40); o = bpy.context.object; o.data.materials.append(vd); bpy.ops.object.shade_smooth()
+    from math import atan2
+    ux, uz = .84, 1.20
+    bpy.ops.mesh.primitive_cylinder_add(radius=.245, depth=2 * sqrt(ux * ux + uz * uz), location=(0, 0, 0), rotation=(0, atan2(ux, uz), 0), vertices=96, end_fill_type='NOTHING'); o = bpy.context.object; o.data.materials.append(vd); bpy.ops.object.shade_smooth()
+    for k in (-1, 1): bpy.ops.mesh.primitive_uv_sphere_add(radius=.245, location=(k * ux, 0, k * uz), segments=64, ring_count=32); o = bpy.context.object; o.data.materials.append(vd); bpy.ops.object.shade_smooth()
+    grupo(ant, (0, -.45, 0), (.05, .06, -.30), 1.02)
     render(OUT + 'descuentos.png', rot=(0, 0, 0), elev=6, px=PX, muestras=MU, relleno=28, expo=.15)
 
 for n in sys.argv[1:]:
