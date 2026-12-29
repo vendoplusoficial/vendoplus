@@ -113,7 +113,7 @@
 - **iPhone: la página se ve detrás de la dirección en TODAS las secciones** (capturas del usuario, como shop.com): `html.du-hondo` quita `vp-ios-scroll` (`vpIosSync`) y la página se desliza como documento normal.
   **Nada `fixed` / `sticky` puede tocar los últimos 10px de abajo** (ni transparente): Safari 26 taparía esa zona con un color liso. Por eso la barra flota con `bottom` y su alto exacto. Manda sobre "se desliza el BODY" de abajo.
 - **Términos y Aviso de Privacidad** (`legal.html`, `vendo-legal.js`): claro como los de Shop, con X flotante y la barra blanca fija con SHOP UI en morado `#5433EB`; textos de MENÚS DIGITALES (ya no punto de venta), en todos los países.
-  Dice "antes llamado VendoPlus". Si cambia lo que hace la app o los datos que pide, actualiza también estos textos y `ACT`. Manda sobre "VendoPlus Legal" de abajo.
+  YA NO dice "antes llamado VendoPlus" (lo quitó el 29 dic). Si cambia lo que hace la app o los datos que pide, actualiza también estos textos y `ACT`. Manda sobre "VendoPlus Legal" de abajo.
 - **Pantallas de carga COMPLETAS (abrir la app y Stripe) = blancas con las bolitas MORADAS** (`#duCarga`, `.du-bolas`); ya no moradas. Las bolitas de los botones siguen blancas sobre morado.
   Al iniciar sesión el acceso se aclara a blanco (`entrarYa`). Manda sobre `duet_color` / `--dc` de abajo (ya no existen).
 - **Cuenta** (antes Perfil; `duCuentaHTML`, `duCuenta`) copia la de Shop (video del usuario): "<" y "Cuenta" en medio, tarjeta con la inicial y el correo, campana a la derecha (SIN "Paga más rápido", Guardados ni Mi tienda: los quitó), Historial de pedidos con la imagen que mandó el usuario (`pedido-caja.webp`: caja de comida y vaso blancos con morado; ya no la bolsa), una sola lista

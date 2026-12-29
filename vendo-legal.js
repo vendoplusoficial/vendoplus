@@ -6,7 +6,7 @@
 (function(){
   'use strict';
 
-  const ACT = '2026-12-28';
+  const ACT = '2026-12-29';
   const CORREO = 'soporte.vendoplus@gmail.com';
   /* Si el usuario da su razón social y domicilio, se ponen aquí y salen en los dos documentos. */
   const EMPRESA = { razon:'', domicilio:'' };
@@ -68,7 +68,7 @@
 
   /* ===================== ESPAÑOL (México y España) ===================== */
   function empresaES(){
-    return `<p>EatShop (llamado EatShop Panel en la aplicación para negocios)${EMPRESA.razon ? ` (${esc(EMPRESA.razon)})` : ''}, antes llamado Shop UI y VendoPlus (en adelante, “EatShop”, “nosotros”)${EMPRESA.domicilio ? `, con domicilio en ${esc(EMPRESA.domicilio)},` : ''} es el responsable del servicio y puede ser contactado en ${mail}.</p>`;
+    return `<p>EatShop (llamado EatShop Panel en la aplicación para negocios)${EMPRESA.razon ? ` (${esc(EMPRESA.razon)})` : ''}, en adelante “EatShop” o “nosotros”${EMPRESA.domicilio ? `, con domicilio en ${esc(EMPRESA.domicilio)}` : ''}, es el responsable del servicio y puede ser contactado en ${mail}.</p>`;
   }
   function terminosES(c, pais){
     const mx = c.kind === 'mx';
@@ -174,7 +174,7 @@
 
   /* ===================== ENGLISH (other countries) ===================== */
   function empresaEN(rol){
-    return `<p>EatShop (named EatShop Panel in the app for businesses)${EMPRESA.razon ? ` (${esc(EMPRESA.razon)})` : ''}, formerly named Shop UI and VendoPlus (“EatShop”, “we”, “us”)${EMPRESA.domicilio ? `, with its address at ${esc(EMPRESA.domicilio)},` : ''} is ${rol} and can be contacted at ${mail}.</p>`;
+    return `<p>EatShop (named EatShop Panel in the app for businesses)${EMPRESA.razon ? ` (${esc(EMPRESA.razon)})` : ''}, hereinafter “EatShop”, “we” or “us”${EMPRESA.domicilio ? `, with its address at ${esc(EMPRESA.domicilio)}` : ''}, is ${rol} and can be contacted at ${mail}.</p>`;
   }
   function terminosEN(c, pais){
     return [
