@@ -5862,7 +5862,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=156">
+<link rel="stylesheet" href="vendo-duet.css?v=157">
 <link rel="stylesheet" href="vendo-hoja.css?v=1">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
@@ -21076,6 +21076,7 @@ function vpHoldTap(b, msg){
    puede crear ninguno: solo existe el Dueño.
    Si ya tenías usuarios de antes, se quedan; solo se frena agregar nuevos. */
 function usersLimitReached(){
+  if(vpCasa() === 'inicio') return false;      /* celular: todo se prepara gratis; Premium se pide al activar la tienda (29 dic, lo pidió el usuario) */
   try{ if(window.VPPremium && VPPremium.activo()) return false; }catch(e){}
   return true;
 }
@@ -37180,7 +37181,7 @@ window.VP_PROMOS_IMG = {
   'menu-h': 'img/promo-menu-h.webp?v=4'
 };
 </script>
-<script src="vendo-premium.js?v=20261228c"></script>
+<script src="vendo-premium.js?v=20261229a"></script>
 <script src="vendo-apps.js?v=20261228b"></script>
 <script id="vp-busca-quieto">
 /* Al BUSCAR (21 dic 2026, lo pidió el usuario): mientras un buscador tiene el foco o algo escrito, la pantalla solo
@@ -37305,7 +37306,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=180"></script>
+<script src="vendo-duet.js?v=181"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */

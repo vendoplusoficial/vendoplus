@@ -582,7 +582,11 @@
   /* Desde "Agregar usuario" se llega aquí; al cerrar se regresa a Usuarios. */
   var origen = null;
 
+  /* Celular: sus pantallas propias (vistas plan y pago de vendo-duet.js) */
+  function enCel() { try { return vpCasa() === 'inicio' && typeof window.duPlanAbre === 'function'; } catch (e) { return false; } }
+
   function abrir(clave, vistaInicial) {
+    if (enCel()) { claveAbierta = clave || null; duPlanAbre(clave); return; }
     estilos();
     estilosFunciones();
     origen = (clave === 'usuarios') ? 'usuarios' : null;
@@ -686,6 +690,7 @@
   /** Ya quedó pagado: se cierra la pantalla y todo aparece desbloqueado. */
   function listoPremium() {
     if (!activo()) return;
+    if (enCel() && (ref('currentView') === 'plan' || ref('currentView') === 'pago')) { if (!pago.ocupado) duPagoListo(); return; }
     if (document.querySelector('#modal-layer .vp-pr')) cerrar();
     try { if (typeof window.render === 'function') window.render(); } catch (e) {}
   }
@@ -942,6 +947,7 @@
   /* Sin Premium, la sección Tienda digital es directamente la portada (sin ×):
      no se puede configurar ni activar. */
   function irMenuPortada() {
+    if (enCel()) { duPlanAbre('menu'); return; }
     try { if (vpCasa() === 'inicio' && !mdCfg().active) { VPPortada.abrir('menu'); return; } } catch (e) {}
     try { if (fn('closeModal')) ref('closeModal')(); } catch (e) {}
     try { if (ref('currentView') !== 'menu' && fn('goTo')) ref('goTo')('menu'); else if (fn('render')) ref('render')(); } catch (e) {}
@@ -951,6 +957,7 @@
     if (rmd && !rmd.__vpPr) {
       var env0 = function () {
         /* Celular (Duet): la sección se ve siempre (ahí está Venta libre); Premium se pide al activar la tienda */
+        if (enCel() && !activo() && mdCfg().active) return duPlanHTML('menu');
         if (!activo() && window.VPPortada && !(vpCasa() === 'inicio' && !mdCfg().active)) return VPPortada.html('menu');
         return rmd.apply(this, arguments);
       };
@@ -1306,6 +1313,7 @@
   }
 
   function hojaBloqueo() {
+    if (enCel()) { duAlerta('Llegaste a tus ' + VENTAS_LIMITE + ' ventas del mes', 'Contrata Premium para seguir cobrando, o espera al ' + fechaLarga(primeroDelMesQueSigue()) + '. Tu pedido se queda guardado.', 'Ver Premium', function () { document.querySelectorAll('.du-hj').forEach(function (h) { if (h.cierra) h.cierra(); }); abrir('ventas'); }); return; }
     cssLimite();
     estilosPlanes();
     var abrirModal = fn('openModal');
@@ -1953,6 +1961,7 @@
     if (!b) return;
     b.disabled = estado !== 'listo';
     b.classList.toggle('cargando', estado === 'cargando');
+    if (enCel()) duPagoCarga(b, estado === 'cargando');
   }
 
   function limpiarPago() {
@@ -2002,14 +2011,29 @@
     });
   }
 
+  /* Celular: casillas blancas con su filito, que NO se marca al escribir */
+  var APARIENCIA_CEL = {
+    theme: 'stripe',
+    variables: { colorPrimary: '#242424', colorText: '#0B0B0C', colorTextSecondary: '#6B6B70', colorTextPlaceholder: '#9A9A9F', colorDanger: '#D9290F', colorBackground: '#FFFFFF', fontFamily: 'Instrument, system-ui, -apple-system, sans-serif', fontSizeBase: '16px', fontWeightNormal: '500', borderRadius: '14px', spacingUnit: '4px' },
+    rules: {
+      '.Input': { border: '1px solid #DCDCE0', boxShadow: 'none', padding: '15px 14px' },
+      '.Input:focus': { border: '1px solid #DCDCE0', boxShadow: 'none', outline: 'none' },
+      '.Input--invalid': { border: '1px solid #D9290F', boxShadow: 'none' },
+      '.Label': { fontWeight: '500', fontSize: '14.5px', color: '#6B6B70' },
+      '.Tab': { border: '1px solid #DCDCE0', boxShadow: 'none' },
+      '.Tab:focus': { boxShadow: 'none' },
+      '.Tab--selected': { border: '1px solid #242424', boxShadow: 'none' }
+    }
+  };
+
   function abrirPago() {
     var c = nube();
-    estilosPago();
-    if (!document.querySelector('#modal-layer .vp-pr')) abrir(claveAbierta);
+    var cel = enCel();
+    if (!cel) { estilosPago(); if (!document.querySelector('#modal-layer .vp-pr')) abrir(claveAbierta); }
     vista = 'pago';
     pago.subId = null;
     limpiarPago();
-    pintarPago(pagoHTML(), 'vp-pr-pago-v');
+    if (cel) duPagoAbre(); else pintarPago(pagoHTML(), 'vp-pr-pago-v');
     vibra(6);
 
     llamarSuscripcion(c, { action: 'iniciar' }).then(function (r) {
@@ -2032,15 +2056,17 @@
         for (var i = 0; i < ms.length; i++) ms[i].textContent = t;
         var bt = document.querySelector('#vpPgBtn .vp-pg-btn-txt'); if (bt) bt.textContent = 'Pagar ' + t + ' MXN';
       }
-      return cargarStripeJs().then(function (S) {
-        if (vista !== 'pago') return;
+      /* En celular la pantalla entra con animación: se espera a que su recuadro exista */
+      var caja = function (n) { return document.getElementById('vpPgEl') || vista !== 'pago' || n > 60 ? null : new Promise(function (ok) { setTimeout(ok, 50); }).then(function () { return caja(n + 1); }); };
+      return cargarStripeJs().then(function (S) { return Promise.resolve(caja(0)).then(function () { return S; }); }).then(function (S) {
+        if (vista !== 'pago' || !document.getElementById('vpPgEl')) return;
         pago.stripe = pago.stripe && pago.stripe._vpPk === pk ? pago.stripe : S(pk, { locale: 'es-419' });
         pago.stripe._vpPk = pk;
         pago.elements = pago.stripe.elements({
           clientSecret: d.clientSecret,
           locale: 'es-419',
-          fonts: [{ cssSrc: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap' }],
-          appearance: {
+          fonts: cel ? [{ family: 'Instrument', src: 'url(' + location.origin + '/duet/fonts/instrument.woff2)', weight: '400 700' }] : [{ cssSrc: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap' }],
+          appearance: cel ? APARIENCIA_CEL : {
             theme: 'stripe',
             variables: {
               colorPrimary: '#272B33', colorText: '#111827', colorTextSecondary: '#6B7280',
@@ -2128,7 +2154,7 @@
         pago.ocupado = false;
         limpiarPago();
         vista = 'listo';
-        pintarPago(listoHTML(), 'vp-pr-pago-v');
+        if (enCel()) duPagoListo(); else pintarPago(listoHTML(), 'vp-pr-pago-v');
         vibra(18);
       });
     }).catch(function (e) {
@@ -2142,6 +2168,7 @@
   function pagoListo() {
     limpiarPago();
     vista = 'principal';
+    if (enCel()) { duPagoListo(); return; }
     var f = fn('closeModal'); if (f) f();
     try { if (typeof window.render === 'function') window.render(); } catch (e) {}
     try { var c = nube(); if (c && typeof c.gate === 'function') c.gate(); } catch (e) {}
@@ -2161,6 +2188,9 @@
     pagar: pagar,
     pagoPagar: pagoPagar,
     pagoListo: pagoListo,
+    pagando: function () { return pago.ocupado; },
+    dejaPago: function () { limpiarPago(); vista = 'principal'; },
+    montoTxt: function () { return dinero(pago.monto); },
     ventasMes: ventasMes,
     cerrarAvisoVentas: cerrarAvisoVentas,
     abrirAvisoVentas: abrirAvisoVentas,

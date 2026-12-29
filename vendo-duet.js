@@ -28,7 +28,7 @@ const duCalma = () => { try{ return prefersLessMotion(); }catch(e){ return false
 /* SOLO estas llevan el diseño de Duet (26 dic 2026, lo pidió el usuario): las de la barra y lo que se abre desde ellas
    (horario = renglón de Perfil; portada = Stripe / Tienda digital sin Premium). Las demás siguen con el diseño viejo y SIN
    acceso en celular hasta que el usuario diga cómo van. */
-const DU_VISTAS = ['inicio', 'mas', 'history', 'pedido', 'categorias', 'escaner', 'seccion', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'privacidad', 'idioma', 'impresora', 'alertas', 'clave', 'negocio', 'cliente', 'usuarios', 'usuario', 'facturacion', 'dominios', 'dominio', 'cobros', 'avisos', 'horario', 'sale', 'customers', 'promos'];
+const DU_VISTAS = ['inicio', 'mas', 'history', 'pedido', 'categorias', 'escaner', 'seccion', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'privacidad', 'idioma', 'impresora', 'alertas', 'clave', 'negocio', 'cliente', 'usuarios', 'usuario', 'facturacion', 'plan', 'pago', 'dominios', 'dominio', 'cobros', 'avisos', 'horario', 'sale', 'customers', 'promos'];
 
 /* ---------- Pantalla de Inicio ---------- */
 /* Lo guardado es de cada cuenta (clave mesa_…: se sube a su nube y se borra al salir): { s:[secciones], d:[diseños] } */
@@ -375,6 +375,7 @@ function duCuenta(){ du.volver = ['mas', 'inicio'].includes(currentView) ? curre
     if(currentView === 'sale'){ const a = du.dePed === 'mas' ? 'mas' : 'menu'; du.dePed = null; return duEmpuja('du-sale', () => goTo(a)); }
     if(currentView === 'cliente') return duCliSale();
     if(currentView === 'cobros') return duCb && duCb.ocupado ? undefined : duCb && duCb.modo === 'listo' ? duCbFin() : duCbSale();      /* "<" saca de la sección (lo pidió el usuario); el paso anterior es el botón Atrás de abajo */
+    if(currentView === 'plan') return duEmpuja('du-sale', () => goTo(du.planDe || 'mas')); if(currentView === 'pago') return duPagoSale();
     if(DU_MSUBS.includes(currentView)) return duEmpuja('du-sale', () => goTo(currentView === 'usuario' ? 'usuarios' : currentView === 'dominio' ? 'dominios' : 'mas'));
     const a = DU_SUBS.includes(currentView) ? 'account' : currentView === 'avisos' ? du.deAvisos || 'inicio' : du.volver || 'inicio'; duEmpuja('du-sale', () => goTo(a));
   }; }
@@ -477,7 +478,7 @@ function duImpQuita(){ const m = printerMain(); if(m) duAlerta('Quitar impresora
 /* ---------- Lo de adentro de Cuenta (capturas de Shop, 26 dic 2026): pantallas sencillas, sin tarjetas, con la barra abajo y la misma entrada de lado ---------- */
 /* Todo lo que se abre desde las 3 rayitas y no está en la barra lleva "<" y regresa a las 3 rayitas (lo pidió el usuario) */
 const DU_DE_MAS = ['promos', 'stats', 'stripefin', 'portada'];
-const DU_MSUBS = ['usuarios', 'usuario', 'facturacion', 'dominios', 'dominio', 'cobros', 'customers', 'cliente'], DU_SUBS = ['datos', 'privacidad', 'idioma', 'impresora', 'alertas', 'clave', 'negocio', ...DU_MSUBS];      /* DU_MSUBS: las de las 3 rayitas */
+const DU_MSUBS = ['usuarios', 'usuario', 'facturacion', 'plan', 'pago', 'dominios', 'dominio', 'cobros', 'customers', 'cliente'], DU_SUBS = ['datos', 'privacidad', 'idioma', 'impresora', 'alertas', 'clave', 'negocio', ...DU_MSUBS];      /* DU_MSUBS: las de las 3 rayitas */
 Object.assign(VP_TOPNAMES, { privacidad:'Datos y privacidad', idioma:'Idioma', impresora:'Impresora', alertas:'Avisos de pedidos', clave:'Contraseña', negocio:'Información de tu tienda' });
 const duSub = v => duEmpuja('du-entra', () => goTo(v));
 const duSbFila = (n, ir, ic) => `<button type="button" class="du-sb-f" onclick="${ir}"><span>${n}</span>${icon(ic || 'chevronRight')}</button>`;
@@ -891,8 +892,8 @@ function duPasosEstado(){
   return [
     { k:'productos', img:'v_productos', t:'Agrega productos', s:n ? (n === 1 ? '1 producto en tu menú' : n + ' productos en tu menú') : 'Llena tu menú con tus platillos', ok:n > 0, ir:"duSucPrin(); goTo('products')" },
     { k:'nombre', img:'v_tienda', t:'Información de tu tienda', s:sin.length === 3 ? 'Nombre, teléfono y dirección' : sin.length ? 'Falta ' + sin.join(' y ') : nom, ok:!sin.length, ir:'openBusinessForm()' },
-    { k:'diseno', img:'v_disena', t:'Diseña tu tienda', s:d ? d.name : 'Elige cómo se verá tu menú', ok:!!d, ir:"goTo('inicio')" },
-    { k:'dominio', img:'v_dominio', t:'Agrega un dominio', s:c.id ? '#menu/' + c.id : 'Escoge el link de tu tienda', ok:!!c.id, ir:'duDominioAbre()' }
+    { k:'dominio', img:'v_dominio', t:'Agrega un dominio', s:c.id ? '#menu/' + c.id : 'Escoge el link de tu tienda', ok:!!c.id, ir:'duDominioAbre()' },
+    { k:'diseno', img:'v_disena', t:'Diseña tu tienda', s:d ? d.name : 'Elige cómo se verá tu menú', ok:!!d, ir:"goTo('inicio')" }
   ];
 }
 function duPasosHTML(){
@@ -1067,7 +1068,7 @@ function duAbrir(id, desde){
   p.innerHTML = `<div class="du-fs-in">
     <div class="du-fs-top"><button type="button" class="du-atras" onclick="duCerrar()" aria-label="Regresar">${DU_IC.atras}</button></div>
     <h1>${escapeHtml(d.name)}</h1>
-    <div class="du-acc">${can('gestionarProductos') ? `<button type="button" class="du-usar" onclick="duUsar('${d.id}')">Usar</button>` : `<button type="button" class="du-usar" onclick="duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])">Compartir</button>`}</div>
+    <div class="du-acc">${can('gestionarProductos') ? `<button type="button" class="du-usar" onclick="duUsar('${d.id}')">${mdCfg().active ? 'Usar' : 'Activar'}</button>` : `<button type="button" class="du-usar" onclick="duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])">Compartir</button>`}</div>
     <p class="du-desc">${escapeHtml(d.desc)}</p>
     <div class="du-fotos" role="group" aria-label="Fotos del diseño">${'<div class="du-tel"></div>'.repeat(3)}</div>
     <div class="du-term"><b>Términos y condiciones</b><p>Al usar este diseño cambia cómo ven tus clientes tu Tienda digital. Tus productos y precios no se modifican.</p></div>
@@ -1116,7 +1117,8 @@ function duUsar(id){
   if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return;
   const c = mdCfg(); c.du = id; mdSaveCfg(c);
   const luego = () => { if(!c.active) { goTo('menu'); return toast('Diseño elegido'); } render(); toast('Diseño elegido'); };
-  duSal(duCerrar, luego);
+  /* Todo se puede preparar gratis; Premium se pide aquí, al elegir el diseño (y en "Activar mi tienda"). Lo elegido ya quedó guardado */
+  duSal(duCerrar, window.VPPremium && !VPPremium.activo() ? () => duPlanAbre('menu') : luego);
 }
 
 /* ---------- La lupa: abre las secciones ---------- */
@@ -2294,7 +2296,7 @@ function duNegFotoLee(f, listo){
 { const antes = openCategoryManager; window.openCategoryManager = openCategoryManager = function(){ return vpCasa() === 'inicio' ? duCats() : antes.apply(this, arguments); }; }
 /* ---------- Usuarios, Facturación y Dominios (3 rayitas, 27 dic 2026, lo pidió el usuario con capturas de Shopify) ----------
    Usuarios regresó al celular: la lista, y cada quien en su página (foto, nombre, contraseña, cargo y permisos), que se guarda sola. Agregar es de Premium, como en PC */
-Object.assign(VP_TOPNAMES, { usuario:'Personal', facturacion:'Facturación', dominios:'Dominios', dominio:'Editar dominio', cobros:'Configura tus cobros' }); if(matchMedia('(max-width:699px)').matches) Object.assign(VP_TOPNAMES, { usuarios:'Personal', stripefin:'Finanzas' });
+Object.assign(VP_TOPNAMES, { usuario:'Personal', facturacion:'Facturación', plan:'Premium', pago:'Contratar', dominios:'Dominios', dominio:'Editar dominio', cobros:'Configura tus cobros' }); if(matchMedia('(max-width:699px)').matches) Object.assign(VP_TOPNAMES, { usuarios:'Personal', stripefin:'Finanzas' });
 const duUsFoto = u => { const f = userPhoto(u); return f ? `<img src="${escapeHtml(f)}" alt="">` : icon('person'); };
 { const antes = EXTRA_VIEWS.usuarios; EXTRA_VIEWS.usuarios = function(){
   if(vpCasa() !== 'inicio') return antes.apply(this, arguments); if(!isOwner() && !multiUser()) return duCuentaHTML();
@@ -2392,13 +2394,62 @@ function duUsNuevo(){
   const fila = () => { const q = m.querySelector('.du-cg-n'); q.innerHTML = duCargoFila(cargo.n, '', ''); q.querySelector('.du-cg-c').onclick = e => duCargoElige(e.currentTarget, cargo.id, c => { cargo = c; perms = duPermsDe(c.id); fila(); });
     q.querySelector('.du-cg-p').onclick = () => duPermisosElige(perms, m.I('nom').value.trim().split(' ')[0] || 'Esta persona', p => { perms = p; fila(); }); m.extra = cargo.id + JSON.stringify(perms); m.toco(); }; fila(); m.estado0 = m.estado(); m.toco();
 }
+/* ---------- Premium en celular (29 dic, lo pidió el usuario): TODO se prepara gratis y se paga al elegir el diseño o al tocar "Activar mi tienda". Sin comparar planes.
+   Vista plan (qué incluye y Contratar) → vista pago (la tarjeta la pide Stripe; el motor es el de vendo-premium.js) → "Ya eres Premium". En la app de Android cobra Google Play.
+   PENDIENTE: la semana gratis. DU_PRUEBA = días gratis que se anuncian: ponlo en 7 SOLO cuando Google Play (oferta del plan) y Stripe (trial_period_days en vp-suscripcion) de verdad la den;
+   si no, se anunciaría gratis algo que se cobra al momento ---------- */
+const DU_PRUEBA = 0;
+const DU_PLAN_TIENE = ['Tu tienda digital con tu propio link', 'Pedidos y pagos con tarjeta', 'Escanear productos con IA, sin límite', 'Ventas sin límite'];
+function duPlanAbre(k){
+  if(currentView === 'plan' || currentView === 'pago') return; du.planDe = { inicio:'menu', facturacion:'facturacion' }[currentView] || (k === 'menu' ? 'menu' : currentView); du.planK = k || '';
+  duEmpuja('du-entra', () => goTo('plan'));
+}
+function duPlanHTML(k){
+  const P = window.VPPremium, precio = P ? P.precioTxt() : '', n = /MXN/.test(precio) ? 'MXN al mes' : 'al mes', c = mdCfg();
+  const [t, d] = c.active ? ['Tu tienda está en pausa', 'Contrata Premium para que tus clientes vuelvan a ver tu menú y te hagan pedidos.'] : k === 'escaner' ? ['Escanea sin límite', 'Ya usaste tus escaneos gratis. Con Premium escaneas los que necesites.'] : k === 'ventas' ? ['Sigue vendiendo sin límite', 'El plan gratis incluye 300 ventas al mes. Con Premium no hay tope.']
+    : k === 'menu' ? ['Activa tu tienda', 'Contrata Premium para publicar tu menú y empezar a recibir pedidos.'] : ['EatShop Premium', 'Publica tu menú y recibe pedidos de tus clientes.'];
+  return `<section class="du-cta du-cbr du-pla"><div class="du-pla-t"><i aria-hidden="true"><svg viewBox="96 97 320 320" fill="#fff"><path d="M116 222c0-68 58-110 140-110s140 42 140 110a14 14 0 0 1-14 14H130a14 14 0 0 1-14-14z"/><rect x="116" y="262" width="204" height="46" rx="23"/><path d="M130 334h252a14 14 0 0 1 14 14c0 32-26 54-58 54H174c-32 0-58-22-58-54a14 14 0 0 1 14-14z"/></svg></i><h2>${t}</h2><p>${d}</p></div>
+    <div class="du-ng-c du-pla-c">${DU_PRUEBA ? `<em class="du-sus-e">${DU_PRUEBA === 7 ? '1 semana' : DU_PRUEBA + ' días'} de prueba gratis</em>` : ''}<div><b>${escapeHtml(precio.replace(/\s*MXN\s*$/, ''))}</b><span>${n}</span></div><ul>${DU_PLAN_TIENE.map(x => `<li>${DU_PIC.si}<span>${x}</span></li>`).join('')}</ul></div>
+    <div class="du-pla-z"><button type="button" class="du-cbr-b" id="payBtn" onclick="VPPremium.pagar()">${DU_PRUEBA ? 'Empezar mi prueba gratis' : 'Contratar'}</button>${window.PlayPay ? '<button type="button" class="du-cbr-t" onclick="PlayPay.restore()">Ya pagué, restaurar compra</button>' : ''}<small>${DU_PRUEBA ? 'Después, ' + escapeHtml(precio) + ' al mes. ' : ''}Se cobra cada mes hasta que canceles.</small></div></section><div class="du-cbr-w" aria-hidden="true"></div>`;
+}
+EXTRA_VIEWS.plan = () => window.VPPremium && VPPremium.activo() ? duPagoYa() : duPlanHTML(du.planK);
+/* La pantalla de pago. Va con data-morph-keep: si algo redibuja la app, lo escrito en la tarjeta no se borra */
+function duPagoAbre(){
+  du.pagoN = (du.pagoN || 0) + 1; du.pagoOk = false;
+  if(currentView === 'pago') return render(); du.pagoDe = currentView; duEmpuja('du-entra', () => goTo('pago'));
+}
+function duPagoSale(){ if(VPPremium.pagando()) return; if(du.pagoOk) return duPagoFin(); VPPremium.dejaPago(); duEmpuja('du-sale', () => goTo(du.pagoDe || 'plan')); }
+function duPagoListo(){
+  if(du.pagoOk && currentView === 'pago') return; du.pagoOk = true; vibrate([15, 60, 15]); if(currentView === 'pago') render(); else goTo('pago'); window.scrollTo(0, 0); duCbCelebra();
+}
+/* Al terminar: si ya está todo, la tienda se activa en ese momento; si falta algo, a Tienda digital, que dice qué */
+function duPagoFin(){
+  const pone = !mdCfg().active && duTiendaLista(); du.pagoOk = false; duCubre('', '', () => goTo('menu')).then(() => { if(pone && currentView === 'menu') duActivar(); });
+}
+const duTiendaLista = () => { const e = mdCfg().delivery; return duPasosEstado().every(x => x.ok) && !!mdWhatsapp() && e.on !== null && !!mdValidLatLng(e.lat, e.lng); };      /* lo mismo que prende "Activar mi tienda" */
+function duPagoYa(){
+  const a = mdCfg().active, l = !a && duTiendaLista();
+  return `<section class="du-cta du-cbr du-pla-ya" data-morph-keep="pago-ya"><div class="du-cbr-f"><div class="du-cbr-i"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.500 25 6.700 6.700L34 18.500"/></svg></div><h2>Ya eres Premium</h2><p>${a ? 'Tu tienda ya está activa y lista para recibir pedidos.' : l ? 'Solo falta activar tu tienda para que tus clientes la vean.' : 'Termina de preparar tu tienda y actívala cuando quieras.'}</p></div>
+    <div class="du-pla-z"><button type="button" class="du-cbr-b" onclick="duPagoFin()">${l ? 'Activar mi tienda' : 'Ir a mi tienda'}</button></div></section><div class="du-cbr-w" aria-hidden="true"></div>`;
+}
+EXTRA_VIEWS.pago = () => {
+  if(du.pagoOk || VPPremium.activo()) return duPagoYa(); if(!du.pagoN) return duPlanHTML(du.planK);
+  const t = VPPremium.montoTxt();
+  return `<section class="du-cta du-cbr du-pla-p" data-morph-keep="pago-${du.pagoN}"><div class="du-ng-c du-pla-r"><div><span><b>EatShop Premium</b><small>Se renueva cada mes</small></span><b data-vp-pg-monto>${t}</b></div><div><span>Total hoy</span><strong><u data-vp-pg-monto>${t}</u> MXN</strong></div></div>
+    <h3>Tu tarjeta</h3><div class="vp-pg-tarjeta"><div class="du-pla-e" aria-hidden="true"><i></i><i></i><i></i></div><div id="vpPgEl"></div></div><p class="du-cbr-e" id="vpPgError" role="alert" hidden></p>
+    <p class="du-cbr-m">Tu tarjeta va directo a Stripe, cifrada. EatShop no la guarda. Se cobran <u data-vp-pg-monto>${t}</u> MXN cada mes hasta que canceles; para cancelar escríbenos a contacto.eatshop@gmail.com.</p>
+    <div class="du-pla-z"><button type="button" class="du-cbr-b" id="vpPgBtn" onclick="VPPremium.pagoPagar()" disabled><span class="vp-pg-btn-txt">Pagar ${t} MXN</span></button></div></section><div class="du-cbr-w" aria-hidden="true"></div>`;
+};
+/* Pagando: el botón enseña las bolitas en blanco (lo llama botonPago de vendo-premium.js) */
+function duPagoCarga(b, si){
+  let o = b.querySelector('.du-cbr-o'); b.classList.toggle('carga', si); if(si && !o){ o = document.createElement('i'); o.className = 'du-cbr-o'; b.appendChild(o); duBolas(o); } else if(!si && o) o.remove();
+}
 EXTRA_VIEWS.facturacion = () => {
   if(!isOwner()) return duCuentaHTML();
-  const P = window.VPPremium, si = !!P && P.activo(), s = (window.Cloud || Cloud).sub || {}, hasta = s.vp_play_pagado_hasta || s.paid_until, n = P ? P.ventasMes().n : 0, precio = P ? P.precioTxt() : '';
+  const P = window.VPPremium, s = (window.Cloud || Cloud).sub || {}, hasta = s.vp_play_pagado_hasta || s.paid_until; if(!P || !P.activo()) return duPlanHTML();      /* sin pagar: directo Premium y Contratar */
   const fila = (a, b) => `<div class="du-pe-p"><div><i>${a}</i><span>${escapeHtml(b)}</span></div></div>`;
-  return `<section class="du-cta du-ng du-fa"><h3>Tu plan</h3><div class="du-ng-c du-pe-t"><div class="du-fa-p"><b>${si ? 'Premium' : 'Plan gratis'}</b><em class="du-sus-e">Activo</em></div>
-      ${si ? fila('Precio', precio + ' al mes') + (hasta ? fila('Pagado hasta', new Date(hasta).toLocaleDateString('es-MX', { day:'numeric', month:'long', year:'numeric' })) : '') + fila('Se paga con', s.vp_play_pagado_hasta ? 'Google Play' : 'Tarjeta') : fila('Precio', '$0') + fila('Ventas este mes', n + ' de 300')}</div>
-    ${si ? '' : `<h3>Premium</h3><div class="du-ng-c du-pe-t">${fila('Precio', precio + ' al mes')}${fila('Ventas', 'Sin límite')}${fila('Tienda digital', 'Incluida')}${fila('Personal', 'Incluido')}</div><button type="button" class="du-sb-b" onclick="VPPremium.abrir()">Ver Premium</button>`}</section>`;
+  return `<section class="du-cta du-ng du-fa"><h3>Tu plan</h3><div class="du-ng-c du-pe-t"><div class="du-fa-p"><b>Premium</b><em class="du-sus-e">Activo</em></div>
+      ${fila('Precio', P.precioTxt() + ' al mes') + (hasta ? fila('Pagado hasta', new Date(hasta).toLocaleDateString('es-MX', { day:'numeric', month:'long', year:'numeric' })) : '') + fila('Se paga con', s.vp_play_pagado_hasta ? 'Google Play' : 'Tarjeta')}</div></section>`;
 };
 /* Dominios (29 dic, lo pidió el usuario): SOLO el nombre y su lapicito; el lapicito entra a "Editar dominio" (vista dominio): cambiar el link. Se puso comprar un dominio propio y lo quitó */
 function duDomiToca(i){
