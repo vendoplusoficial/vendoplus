@@ -1,18 +1,15 @@
 /* =========================================================
-   EatShop · copia de la app en el aparato (solo para cuando NO hay internet)
+   EatShop · copia de la app en el aparato
 
-   Con internet la app se comporta exactamente como una página normal:
-   todo se pide al servidor (sin esperas extra y sin versiones viejas).
-   La copia guardada SOLO se usa si el servidor no contesta (sin internet).
+   CELULAR (28 dic 2026, lo pidió el usuario: con datos o mal internet tardaba mucho): abre AL INSTANTE con la copia guardada y la
+   versión nueva se baja por detrás. Solo reemplaza a la copia cuando ya bajó COMPLETA (la página y su código), así nunca queda a medias;
+   entonces se le avisa a la app ('nueva') y ella se recarga cuando no se está usando (duNueva en vendo-duet.js).
+   PC y tablet: como siempre, todo del servidor; la copia solo si no hay internet.
 
-   - Cada vez que la página se baja bien, se guarda junto con todos los
-     archivos que pide (?v=…): la copia nunca queda a medias.
-   - Las fotos y la librería fija de Supabase no cambian nunca: esas sí se
-     sirven de la copia (son las que pesan y así salen al instante).
-   - Supabase, Stripe y todo lo que no es de vendoplusoficial.com pasa
-     directo: nunca se guarda ni se toca.
+   Supabase, Stripe y todo lo que no es de vendoplusoficial.com pasa directo: nunca se guarda ni se toca (menos las fotos de productos).
 ========================================================= */
 const CACHE = 'vp-app-v2';            /* no cambiar: cambiarlo borra la copia */
+const CEL = /Android.+Mobile|iPhone|iPod/i.test(self.navigator.userAgent);
 const BASE = ['./', './vendor/supabase-2.119.0.js',
   './img/auth-carta.webp?v=1',
   './img/auth-clave.webp?v=1',
@@ -46,7 +43,7 @@ self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
-    await Promise.all(BASE.map(u => c.add(u).catch(() => {})));
+    await Promise.all((CEL ? BASE.slice(0, 2) : BASE).map(u => c.add(u).catch(() => {})));
     /* La página guardada trae consigo sus archivos desde el primer momento */
     const pag = await c.match('./');
     if (pag) await guardarLoQuePide(c, pag);
@@ -83,6 +80,8 @@ self.addEventListener('fetch', e => {
     e.respondWith(primeroCopia(req));
     return;
   }
+  /* Celular: el código con ?v= no cambia (si cambia, cambia el número): la copia primero */
+  if (CEL && url.searchParams.has('v') && /\.(js|css)$/i.test(url.pathname)) { e.respondWith(primeroCopia(req)); return; }
   /* Código de la app: del servidor; la copia solo si no hay internet */
   if (/\.(js|css|json|webmanifest)$/i.test(url.pathname)) e.respondWith(redOCopia(req));
 });
@@ -91,6 +90,7 @@ const sirve = r => r && r.ok && r.type === 'basic' && !r.redirected;
 
 /* Guarda los archivos con versión que pide la página (para cuando no haya internet) */
 async function guardarLoQuePide(cache, resp) {
+  if (CEL) return codigoDe(cache, await resp.text());
   try {
     const html = await resp.text();
     const urls = new Set();
@@ -108,7 +108,61 @@ async function guardarLoQuePide(cache, resp) {
   } catch (x) {}
 }
 
+/* Celular: baja el código que pide esa página (las imágenes no: esas se piden al verlas). false = algo no bajó */
+async function codigoDe(cache, html) {
+  const urls = new Set(), re = /["'(]((?!https?:|\/\/|data:)[^"'()\s<>]+\.(?:js|css)\?v=[^"'()\s<>]+)["')]/g;
+  let m;
+  while ((m = re.exec(html))) urls.add(new URL(m[1], self.registration.scope).href);
+  const bien = await Promise.all([...urls].map(async u => {
+    if (await cache.match(u)) return true;
+    try { const r = await fetch(u); if (!sirve(r)) return false; await cache.put(u, r); return true; } catch (x) { return false; }
+  }));
+  return bien.every(Boolean) && urls;
+}
+/* ¿Hay versión nueva? El navegador solo pregunta si cambió (no gasta datos si está igual). Se guarda hasta que está completa */
+let revisando = null;
+function revisa(clave) {
+  return revisando || (revisando = (async () => {
+    try {
+      const cache = await caches.open(CACHE), r = await fetch(clave, { cache: 'no-cache' });
+      if (!sirve(r)) return false;
+      const html = await r.clone().text(), vieja = await cache.match(clave);
+      if (vieja && await vieja.text() === html) return false;
+      const urls = await codigoDe(cache, html);
+      if (!urls) return false;
+      await cache.put(clave, r);
+      /* fuera lo de versiones pasadas */
+      if (new URL(clave).pathname === new URL(self.registration.scope).pathname) for (const k of await cache.keys()) {
+        const u = new URL(k.url);
+        if ((/\.(js|css)$/.test(u.pathname) && u.pathname.indexOf('/vendor/') < 0 && !urls.has(k.url)) || (u.search && u.origin + u.pathname === clave)) await cache.delete(k);
+      }
+      return !!vieja;
+    } catch (x) { return false; }
+  })().finally(() => { revisando = null; }));
+}
+self.addEventListener('message', e => {
+  if (e.data === 'revisa') e.waitUntil(revisa(self.registration.scope).then(() => { if (e.ports[0]) e.ports[0].postMessage('ya'); }));
+});
+
+async function paginaCel(e, req) {
+  const u = new URL(req.url), clave = u.origin + u.pathname, cache = await caches.open(CACHE), copia = await cache.match(clave);
+  if (copia) {
+    e.waitUntil(revisa(clave).then(async hay => {
+      if (hay) (await self.clients.matchAll({ type: 'window' })).forEach(c => c.postMessage('nueva'));
+    }));
+    return copia;
+  }
+  try {
+    const r = await fetch(req);
+    if (sirve(r)) { const otra = r.clone(); e.waitUntil((async () => { const g = otra.clone(); if (await codigoDe(cache, await otra.text())) await cache.put(clave, g); })().catch(() => {})); }
+    return r;
+  } catch (err) {
+    return (await cache.match(self.registration.scope)) || Promise.reject(err);
+  }
+}
+
 async function pagina(e, req) {
+  if (CEL) return paginaCel(e, req);
   const cache = await caches.open(CACHE);
   try {
     const r = await fetch(req);

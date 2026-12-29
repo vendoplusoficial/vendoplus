@@ -329,28 +329,29 @@ def chispa(pos, r, m):
         k = cos(b) ** .9 if 0 < v < 1 else 0; return Vector((R * cos(a) * k, .30 * r * sin(b) * (1 - .0 * k), R * sin(a) * k)) + Vector(pos)
     sup('chispa', f, 240, 60, m, cu=True)
 
+def contorno(C, t, r, m, m2=None, n=220, SG=-1):
+    """pieza plana con el contorno C (puntos x, z), grueso t y orilla redonda r; m2 = material del canto"""
+    B = [spline([(x, z, 0) for x, z in C + [C[0]]], k / n) for k in range(n)]; V = []; F = []; N = []
+    perf = [(-t / 2, r)] + [(-t / 2 + r * (1 - cos(a)), r * (1 - sin(a))) for a in [k * pi / 16 for k in range(1, 9)]] + [(t / 2 - r * (1 - cos(a)), r * (1 - sin(a))) for a in [k * pi / 16 for k in range(8, 0, -1)]] + [(t / 2, r)]
+    for k in range(n):
+        d = (B[(k + 1) % n] - B[k - 1]).normalized(); N.append(Vector((d.y, -d.x, 0)))
+    for y, q in perf: V += [(B[k].x + N[k].x * q * SG, y, B[k].y + N[k].y * q * SG) for k in range(n)]
+    for j in range(len(perf) - 1): F += [(j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k) for k in range(n)]
+    F += [tuple(range(n - 1, -1, -1)), tuple((len(perf) - 1) * n + k for k in range(n))]
+    o = malla('p', V, F, m)
+    if m2: o.data.materials.append(m2)
+    for f in o.data.polygons:
+        if len(f.vertices) > 4: f.use_smooth = False
+        elif m2 and abs(f.normal.y) < .75: f.material_index = 1
+    return o
+
 def clientes():
-    """tres personas de vidrio esmerilado (seccion Clientes sin nadie)"""
-    v = mat('v', '#EDEDF3', rough=.24, sss=.35, radio=(1, 1, 1), escala=.25, coat=1, coat_r=.05); v2 = mat('v2', '#A3A2BC', rough=.16, sss=.2, radio=(1, 1, 1), escala=.2, coat=1, coat_r=.04)
-    def persona(pos, giro, esc):
-        P = [(-.98, -1.12), (-1.02, -.86), (-.90, -.52), (-.55, -.30), (-.30, -.14), (-.27, .06), (-.46, .30), (-.54, .66), (-.44, 1.04), (-.18, 1.26), (0, 1.29)]
-        C = P + [(-x, z) for x, z in reversed(P[:-1])] + [(.86, -1.24), (0, -1.25), (-.86, -1.24)]
-        n = 220; B = [spline([(x, z, 0) for x, z in C + [C[0]]], k / n) for k in range(n)]; t = .30; c = Vector((0, -.2, 0)); r = .13; V = []; F = []
-        perf = [(-t / 2, r)] + [(-t / 2 + r * (1 - cos(a)), r * (1 - sin(a))) for a in [k * pi / 16 for k in range(1, 9)]] + [(t / 2 - r * (1 - cos(a)), r * (1 - sin(a))) for a in [k * pi / 16 for k in range(8, 0, -1)]] + [(t / 2, r)]
-        N = []
-        for k in range(n):
-            d = (B[(k + 1) % n] - B[k - 1]).normalized(); N.append(Vector((d.y, -d.x, 0)))
-        for y, q in perf: V += [(B[k].x + N[k].x * q * SG, y, B[k].y + N[k].y * q * SG) for k in range(n)]
-        for j in range(len(perf) - 1): F += [(j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k) for k in range(n)]
-        F += [tuple(range(n - 1, -1, -1)), tuple((len(perf) - 1) * n + k for k in range(n))]
-        o = malla('p', V, F, v); o.data.materials.append(v2)
-        for f in o.data.polygons:
-            if len(f.vertices) > 4: f.use_smooth = False
-            elif abs(f.normal.y) < .75: f.material_index = 1
-        o.location = pos; o.rotation_euler = giro; o.scale = (esc,) * 3
-    SG = -1
-    persona((-.05, .85, .86), (.05, .06, -.42), .92); persona((1.22, .10, .10), (.02, .10, -.40), .92); persona((-1.02, -.75, -.30), (.02, -.13, -.44), 1.02)
-    render(OUT + 'clientes.png', rot=(0, 0, 0), elev=6, px=PX, muestras=MU, relleno=22, expo=.0)
+    """dos personas de cristal, naranja y azul (seccion Clientes sin nadie)"""
+    P = [(-.98, -1.12), (-1.02, -.86), (-.90, -.52), (-.55, -.30), (-.30, -.14), (-.27, .06), (-.46, .30), (-.54, .66), (-.44, 1.04), (-.18, 1.26), (0, 1.29)]
+    C = P + [(-x, z) for x, z in reversed(P[:-1])] + [(.86, -1.24), (0, -1.25), (-.86, -1.24)]
+    for c, k, pos, giro, esc in (('#FF9A3D', .66, (.62, .75, .26), (.03, .10, -.30), 1.0), ('#3E8BFF', .60, (-.52, -.60, -.22), (.02, -.10, -.36), 1.08)):
+        o = contorno(C, .34, .14, cristal(c, k, .96)); o.location = pos; o.rotation_euler = giro; o.scale = (esc,) * 3
+    render(OUT + 'clientes.png', rot=(0, 0, 0), elev=6, px=PX, muestras=MU, relleno=26, expo=.12)
 
 def cristal(c, centro=.34, orilla=.92, rough=.10):
     """vidrio de color: se ve a traves de el y las orillas quedan marcadas"""
@@ -493,6 +494,31 @@ def v_escanear():
     placa('ra', 2.16, .10, .10, .048, cristal('#21C267', .92), (0, -.34, .02), bis=.03)
     grupo(ant, (.55, -.35, -.10), (.03, .10, .24))
     render(OUT + 'v_escanear.png', rot=(0, 0, 0), elev=7, px=PX, muestras=MU, relleno=30, expo=.22)
+
+def descuentos():
+    """cristal: etiqueta roja con % y dos boletos (Descuentos sin nada)"""
+    w = solido('w', '#FFFFFF')
+    def pto(P, rr, m=9):      # poligono con esquinas redondeadas (P puede traer (x, z, radio))
+        R_ = []
+        for k in range(len(P)):
+            a, b, c = Vector(P[k - 1][:2]), Vector(P[k][:2]), Vector(P[(k + 1) % len(P)][:2]); q = P[k][2] if len(P[k]) > 2 else rr; u = b + (a - b).normalized() * q; v = b + (c - b).normalized() * q
+            R_ += [tuple((1 - t) ** 2 * u + 2 * t * (1 - t) * b + t * t * v) for t in [h / (m - 1) for h in range(m)]]; w_ = Vector(P[(k + 1) % len(P)][:2]); R_ += [tuple(v.lerp(w_ + (b - w_).normalized() * q, h / 5)) for h in range(1, 5)]
+        return R_
+    def boleto(c, pos, giro):
+        a, h, q = 1.16, .60, .19; T = [-pi / 2 + pi * i / 10 for i in range(11)]
+        C = pto([(-a, h), (a, h)] + [(a - q * cos(t), -q * sin(t), .012) for t in T] + [(a, -h), (-a, -h)] + [(-a + q * cos(t), q * sin(t), .012) for t in T], .13, 5)
+        ant = set(bpy.context.scene.objects); contorno(C, .16, .035, cristal(c, .74, .96), n=640)
+        for i in range(4): placa('d', .055, .15, .06, .025, w, (.52, -.09, .39 - i * .26), bis=.01)
+        placa('l', .80, .13, .05, .06, w, (-.32, -.09, .13), bis=.02); placa('l', .52, .11, .05, .05, w, (-.46, -.09, -.16), bis=.02); grupo(ant, pos, giro)
+    boleto('#FFC021', (.92, 1.15, .98), (.05, -.42, .16)); boleto('#2F9BFF', (-.98, .85, -.98), (.02, -.36, -.14))
+    ant = set(bpy.context.scene.objects)
+    contorno(pto([(-1.02, .98), (-.42, 1.62), (.42, 1.62), (1.02, .98), (1.02, -1.28), (-1.02, -1.28)], .30), .30, .10, cristal('#FF2D3D', .72, .97), n=480)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.17, minor_radius=.055, location=(0, -.17, 1.24), rotation=(pi / 2, 0, 0), major_segments=64, minor_segments=20); o = bpy.context.object; o.data.materials.append(solido('mt', '#D9DCE4')); bpy.ops.object.shade_smooth()
+    for x, z in ((-.40, .28), (.40, -.66)):
+        bpy.ops.mesh.primitive_torus_add(major_radius=.235, minor_radius=.095, location=(x, -.20, z), rotation=(pi / 2, 0, 0), major_segments=72, minor_segments=24); o = bpy.context.object; o.data.materials.append(w); bpy.ops.object.shade_smooth()
+    placa('b', .19, 1.36, .16, .09, w, (0, -.20, -.19), (0, .62, 0), bis=.05)
+    grupo(ant, (0, -.45, .02), (.03, .13, .26))
+    render(OUT + 'descuentos.png', rot=(0, 0, 0), elev=6, px=PX, muestras=MU, relleno=28, expo=.15)
 
 for n in sys.argv[1:]:
     limpia(); R.seed(4); globals()[n]()

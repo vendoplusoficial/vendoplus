@@ -249,18 +249,19 @@ VP_TOPNAMES.seccion = 'Diseños'; EXTRA_VIEWS.seccion = duVerHTML;
 /* ---------- Las 3 rayitas: menú a pantalla completa como el de Shopify, en BLANCO (captura del usuario, 26 dic 2026) ----------
    SOLO lo que no está en la barra de abajo ni en otro lado (lo pidió el usuario); la barra con Sucursales se queda a la vista, sin X ni flechitas que despliegan. */
 const duL = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+/* Dibujados para EatShop (los de antes se parecían mucho a los de Shopify) */
 const DU_MIC = {
-  pedidos:duL('<path d="M7.300 4.500h9.400a2.300 2.300 0 0 1 2.200 1.700L21 13.300v3.400a2.800 2.800 0 0 1-2.800 2.800H5.800A2.800 2.800 0 0 1 3 16.700v-3.400l2.100-7.100a2.300 2.300 0 0 1 2.200-1.700zM3.200 13.200h4.300l1.400 2.500h6.200l1.400-2.500h4.300"/>'),
-  productos:duL('<path d="M9.300 4.300 15 3.400a2 2 0 0 1 2.300 1.700l.8 5.300a2.600 2.600 0 0 1-.4 1.800l-4.600 7a2.300 2.300 0 0 1-3.200.6L5 16.600a2.300 2.300 0 0 1-.6-3.200l3.400-8a2 2 0 0 1 1.500-1.100zM20.300 12.500l.3 2a2.600 2.600 0 0 1-.4 1.800l-2.400 3.500"/><circle cx="13.700" cy="7.600" r=".6" fill="currentColor"/>'),
-  historial:duL('<path d="M3.900 9.200A8.600 8.600 0 1 1 3.400 12M3.600 4.800v4.500h4.500M12 7.400V12l3.200 2"/>'),
-  clientes:duL('<circle cx="12" cy="7.300" r="3.500"/><path d="M12 13.800c4 0 7 1.700 7 4.200 0 1.700-1.200 2.500-2.800 2.500H7.800C6.200 20.500 5 19.700 5 18c0-2.500 3-4.200 7-4.200z"/>'),
-  descuentos:duL('<path d="M12 3l2.200 1.700 2.800-.3 1.100 2.600 2.600 1.100-.4 2.800L22 13l-1.700 2.200.4 2.800-2.600 1.100L17 21.700l-2.800-.4L12 23l-2.200-1.700-2.800.4-1.100-2.600L3.300 18l.4-2.800L2 13l1.700-2.200L3.300 8l2.600-1.100L7 4.300l2.800.4z" transform="translate(0 -1)"/><path d="m9 15 6-6"/><circle cx="9.300" cy="9.300" r=".9" fill="currentColor"/><circle cx="14.700" cy="14.700" r=".9" fill="currentColor"/>'),
-  finanzas:duL('<path d="M3.500 9.500 12 4l8.500 5.500zM5.500 9.500v7.500M9.800 9.500v7.500M14.200 9.500v7.500M18.500 9.500v7.500M3.500 17h17M3 20.300h18"/>'),
-  informes:duL('<rect x="3.500" y="3.500" width="17" height="17" rx="4"/><path d="M7 13.500h1.600l2-5 2.900 7.500 2-5.200H17"/>'),
-  usuarios:duL('<circle cx="9.200" cy="7.500" r="3.500"/><path d="M11.700 14.500C7.300 13.700 3.600 15.700 2.900 18.600c-.2.900.3 1.500 1.200 1.500h7.200M13.800 15.200h7v4.900h-7zM16 12.700v-.4a1.900 1.900 0 0 1 3.800 0v2.900"/>'),
-  facturacion:duL('<path d="M4.500 20.800V5.400A2.400 2.400 0 0 1 6.900 3h10.200a2.400 2.400 0 0 1 2.400 2.400v15.400l-3.700-2.300-3.800 2.300-3.800-2.300zM15 8.100h-3.900a1.850 1.850 0 0 0 0 3.700h1.800a1.850 1.850 0 0 1 0 3.700H9M12 6.700v1.400M12 15.500v1.300"/>'),
-  dominios:duL('<path d="M14.900 3.300H6.700a4.200 4.200 0 0 0-4.200 4.200v5M11.700 20.400H8.500a2.300 2.300 0 0 1-2.300-2.300V9.200a2.300 2.300 0 0 1 2.300-2.300h8.900a2.300 2.300 0 0 1 2.300 2.300v3M12.200 12.300l9.200 3.500-3.900 2-1.900 4z"/>'),
-  negocio:duL('<path d="M4.300 9.200 5.700 4h12.600l1.400 5.200a2.500 2.500 0 0 1-5.100.4 2.600 2.600 0 0 1-5.200 0 2.500 2.500 0 0 1-5.100-.4zM5.500 12.500V20h13v-7.500M10 20v-4.200h4V20"/>')
+  pedidos:duL('<path d="M6 8.200h12l1 10.100a2 2 0 0 1-2 2.200H7a2 2 0 0 1-2-2.200zM8.800 11V7a3.200 3.200 0 0 1 6.400 0v4"/>'),
+  productos:duL('<path d="M5.500 3.500v5a2.500 2.500 0 0 0 5 0v-5M8 3.500v17M17.700 20.500v-6.800h-3V8.300c0-2.800 1.300-4.800 3-4.800z"/>'),
+  historial:duL('<path d="M6 3.500h12v17l-2.400-1.700-1.800 1.700-1.800-1.700-1.800 1.700-1.800-1.700L6 20.500zM9.300 8.200h5.400M9.300 12.200h5.400"/>'),
+  clientes:duL('<circle cx="9" cy="8" r="3.300"/><path d="M3.200 19.500c0-3.300 2.500-5.400 5.800-5.400s5.800 2.100 5.800 5.400M15.700 5a3.300 3.300 0 0 1 0 6M17.500 14.500c2 .7 3.300 2.500 3.300 5"/>'),
+  descuentos:duL('<path d="M12.800 3.500H19A1.500 1.500 0 0 1 20.500 5v6.200a2 2 0 0 1-.6 1.400L12.700 19.900a2 2 0 0 1-2.800 0l-5.800-5.800a2 2 0 0 1 0-2.800l7.300-7.200a2 2 0 0 1 1.400-.6z"/><circle cx="16.200" cy="7.800" r="1.100"/>'),
+  finanzas:duL('<path d="M17 8V6.300A1.800 1.800 0 0 0 15.200 4.500H6.300A2.300 2.300 0 0 0 4 6.800v10.400a2.300 2.300 0 0 0 2.300 2.300h11.400a2.300 2.300 0 0 0 2.300-2.300v-6.900A2.300 2.300 0 0 0 17.700 8H6.300A2 2 0 0 1 4 6.500M20 12h-3.500a1.900 1.900 0 0 0 0 3.800H20"/>'),
+  informes:duL('<path d="M4 4v13.500A2.500 2.500 0 0 0 6.500 20H20.500M8 15l3.600-4.200 3.100 2.500 5-6.300"/>'),
+  usuarios:duL('<rect x="5" y="3.500" width="14" height="17" rx="3"/><circle cx="12" cy="10.500" r="2.300"/><path d="M8.300 17c.5-1.700 1.900-2.600 3.700-2.600s3.200.9 3.700 2.600M10.500 6.200h3"/>'),
+  facturacion:duL('<rect x="3" y="5.500" width="18" height="13" rx="3"/><path d="M3 10h18M7 14.700h3.500"/>'),
+  dominios:duL('<circle cx="12" cy="12" r="8.700"/><path d="M3.300 12h17.400M12 3.300c2.500 2.500 3.700 5.400 3.700 8.700s-1.200 6.200-3.700 8.700c-2.500-2.500-3.700-5.400-3.700-8.700S9.500 5.800 12 3.300z"/>'),
+  negocio:duL('<path d="M4.500 11.500v6.700a2.300 2.300 0 0 0 2.300 2.300h10.400a2.300 2.300 0 0 0 2.300-2.300v-6.700M3 8.300 4.700 3.500h14.600L21 8.300a2.250 2.250 0 0 1-4.500 0 2.250 2.250 0 0 1-4.500 0 2.250 2.250 0 0 1-4.500 0 2.250 2.250 0 0 1-4.500 0zM9.700 20.500v-5h4.600v5"/>')
 };
 function duPedidoNuevo(){ if(duSoloRapida()) cart = []; if(!cart.length){ customItems = {}; checkout = newCheckout(); } du.dePed = currentView; duEmpuja('du-entra', () => goTo('sale')); }
 function renderMas(){
@@ -458,7 +459,7 @@ EXTRA_VIEWS.impresora = () => {
     : `<div class="du-ng-c du-us-g"><div class="du-cf-n"><b>${env.iOS ? 'Tu iPhone imprime con AirPrint' : 'Este navegador no conecta impresoras'}</b><small>${env.iOS ? 'Toca Imprimir en cualquier pedido y elige tu impresora, o guárdalo en PDF. El iPhone no deja que una página se conecte a impresoras de tickets por Bluetooth.' : 'Abre la app en Chrome para conectar una por Bluetooth. Mientras, puedes imprimir con las que ya reconozca tu celular.'}</small></div></div>`}
     <h3>Ticket</h3><div class="du-ng-c du-us-g">${duCfSeg('Tamaño del papel', [['58', '58 mm'], ['80', '80 mm'], ['hoja', 'Hoja']], p.preset, 'duImpPapel')}${duCfSeg('Copias', [['1', '1'], ['2', '2'], ['3', '3']], String(p.copies || 1), 'duImpCopias')}
       ${duCfFila('Mensaje al final', escapeHtml(p.footer || 'Sin mensaje'), 'duImpMensaje()')}
-      ${m ? duCfSw('Imprimir solo al cobrar', 'Sale en cuanto cobras un pedido', duCel().imprime, "duCelPon('imprime', this.checked)") + duCfSw('Cortar el papel', 'Si tu impresora trae cortador', cfg.cut, "setPrinterPref('cut', this.checked)") : ''}</div></section>`;
+      ${m ? duCfSw('Imprimir automáticamente', 'El ticket sale en cuanto cobras un pedido', duCel().imprime, "duCelPon('imprime', this.checked)") + duCfSw('Cortar el papel', 'Si tu impresora trae cortador', cfg.cut, "setPrinterPref('cut', this.checked)") : ''}</div></section>`;
 };
 function duImpPrefs(o){ savePrintPrefs(Object.assign(printPrefs(), o)); if(currentView === 'impresora') render(); }
 function duImpPapel(k){ const x = PRINT_PRESETS[k]; duImpPrefs({ preset:k, widthMm:x.width, fontSize:x.size }); }
@@ -649,7 +650,7 @@ function duSucs(){
   l.find(x => x.id === '1').d = (b.address || '').trim();
   /* La elegida es de CADA celular (no se sube): así dos celulares pueden estar en sucursales distintas */
   let on = '1'; try{ on = localStorage.getItem('vp_suc_on') || '1'; }catch(e){}
-  return { on:l.some(x => x.id === on) && (typeof isOwner !== 'function' || isOwner()) ? on : '1', l };
+  return { on:l.some(x => x.id === on) ? on : '1', l };
 }
 function duSucsPon(g){
   const de = duSucs().on;
@@ -1056,7 +1057,7 @@ function duAbrir(id, desde){
   p.innerHTML = `<div class="du-fs-in">
     <div class="du-fs-top"><button type="button" class="du-atras" onclick="duCerrar()" aria-label="Regresar">${DU_IC.atras}</button></div>
     <h1>${escapeHtml(d.name)}</h1>
-    <div class="du-acc"><button type="button" class="du-usar" onclick="duUsar('${d.id}')">Usar</button></div>
+    <div class="du-acc">${can('gestionarProductos') ? `<button type="button" class="du-usar" onclick="duUsar('${d.id}')">Usar</button>` : `<button type="button" class="du-usar" onclick="duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])">Compartir</button>`}</div>
     <p class="du-desc">${escapeHtml(d.desc)}</p>
     <div class="du-fotos" role="group" aria-label="Fotos del diseño">${'<div class="du-tel"></div>'.repeat(3)}</div>
     <div class="du-term"><b>Términos y condiciones</b><p>Al usar este diseño cambia cómo ven tus clientes tu Tienda digital. Tus productos y precios no se modifican.</p></div>
@@ -1111,7 +1112,7 @@ function duUsar(id){
 /* ---------- La lupa: abre las secciones ---------- */
 function duSecLista(){
   return [['menu', 'Tienda digital'], ['products', 'Productos'], ['sucursales', 'Sucursales'], ['stripefin', 'Finanzas'], ['stats', 'Estadísticas'], ['history', 'Historial de pedidos'], ['account', 'Perfil']]
-    .filter(x => (!['stripefin', 'sucursales'].includes(x[0]) || isOwner()) && (x[0] !== 'products' || can('gestionarProductos'))).map(([v, n]) => ({ v, n }));
+    .filter(x => (x[0] !== 'stripefin' || isOwner()) && (x[0] !== 'sucursales' || can('sucursales')) && (x[0] !== 'products' || can('gestionarProductos'))).map(([v, n]) => ({ v, n }));
 }
 function duBuscar(){
   if(du.busca) return;
@@ -1241,7 +1242,7 @@ function duProductosHTML(){
   const fila = p => {
     const s = stockInfo(p), e = duEstado(p);
     const dentro = `<span class="du-pr-foto">${p.image ? `<img src="${vpThumb(p.image)}" alt="" ${vpImgA(vpThumb(p.image))}>` : icon('plate')}</span>
-      <span class="du-pr-txt"><b>${vpNom(p.name)}</b><small>${hasSizes(p) ? 'Desde ' : ''}${formatMoney(duPrecio(p))}${s.control ? ` · <i class="${s.level}"><b>${fmtStock(p, s.stock)}</b> disponibles</i>` : ''}</small></span>`;
+      <span class="du-pr-txt"><b>${vpNom(p.name)}</b><small>${hasSizes(p) ? 'Desde ' : ''}${formatMoney(duPrecio(p))}${p.soldOut ? ' · <i class="out"><b>Se acabó</b></i>' : s.control ? ` · <i class="${s.level}"><b>${fmtStock(p, s.stock)}</b> disponibles</i>` : ''}</small></span>`;
     return `<div class="prod-row du-pr" data-pid="${p.id}" data-g="${escapeHtml(grupo(p))}">${edita ? `<button type="button" class="du-pr-ir" ontouchmove="duLevaSigue(event)" onclick="openProductForm('${p.id}')">${dentro}</button><button type="button" class="du-pr-pt ${e}" onclick="duProdEstado(event, '${p.id}')" aria-label="${DU_EST[e]}. Cambiar estado de ${escapeHtml(p.name)}"></button>${mueve && van[grupo(p)] > 1 ? `<button type="button" class="du-ct-g" ontouchstart="event.preventDefault()" onpointerdown="duProdMueve(event)" aria-label="Arrastrar ${escapeHtml(p.name)} para cambiar el orden">${duTr('<path d="M5 9h14M5 15h14"/>')}</button>` : ''}`
       : `<div class="du-pr-ir">${dentro}</div><span class="du-pr-pt ${e}" role="img" aria-label="${DU_EST[e]}"></span>`}</div>`;
   };
@@ -1311,7 +1312,7 @@ function duProdEstado(e, id){
   };
   const punto = k => `<i class="du-pr-pt ${k}"></i>`;
   duMenu(e, ['activo', 'borrador', 'archivado'].map(k => ({ n:DU_EST[k], ic:punto(k), si:duEstado(p) === k, ir:pon(k) }))
-    .concat(stockInfo(p).control ? [{ n:'Existencias', ic:icon('boxes'), ir:() => openStockForm(id) }] : [], [{ n:'Eliminar', ic:icon('trash'), rojo:true, ir:() => duBorraProd(id) }]));
+    .concat([{ n:p.soldOut ? 'Ya hay otra vez' : 'Marcar: se acabó', ic:p.soldOut ? DU_PIC.si : icon('close'), ir:() => { duAcaboPon(id, !p.soldOut); render(); } }], llevaStock(p) && !p.soldOut ? [{ n:'Existencias', ic:icon('boxes'), ir:() => openStockForm(id) }] : [], [{ n:'Eliminar', ic:icon('trash'), rojo:true, ir:() => duBorraProd(id) }]));
 }
 /* Lo que se elimina se va hacia un lado y se desvanece antes de quitarse */
 function duSeVa(els, fin){
@@ -1419,6 +1420,7 @@ function duBarra(){
     : currentView === 'products' && can('gestionarProductos') && DB.getProducts().length ? `<div class="du-pr-ac"><button type="button" onclick="openProductForm()" aria-label="Agregar producto">${DU_PIC.mas}</button><button type="button" onclick="duProdMas(event)" aria-label="Más opciones">${DU_IC.puntos}</button></div>`
     : currentView === 'pedido' ? `<div class="du-pr-ac"><button type="button" onclick="duImprimir(du.venta)" aria-label="Imprimir ticket">${DU_IMP}</button><button type="button" onclick="sendTicketWhatsApp(du.venta)" aria-label="Compartir ticket">${icon('share')}</button></div>`
     : currentView === 'customers' && DB.getCustomers().length ? `<button type="button" class="du-red" onclick="openCustomerForm()" aria-label="Agregar cliente">${DU_PIC.mas}</button>`
+    : currentView === 'promos' && isOwner() && promosList().length ? `<button type="button" class="du-red" onclick="duDesTipos()" aria-label="Crear descuento">${DU_PIC.mas}</button>`
     : currentView === 'usuarios' && isOwner() && (ownerUser() || {}).pin ? `<button type="button" class="du-red" onclick="duUsNuevo()" aria-label="Agregar usuario">${DU_PIC.mas}</button>`
     : currentView === 'cliente' ? `<button type="button" class="du-red" onclick="duCliMas(event)" aria-label="Opciones del cliente">${DU_IC.puntos}</button>`
     : currentView === 'seccion' ? `<button type="button" class="du-red" onclick="duPuntos(event, du.sec)" aria-label="Opciones de la sección">${DU_IC.puntos}</button>`
@@ -1484,11 +1486,12 @@ function duPfPinta(){
   if(!duPf || !duPfE('duPfEst')) return;
   const e = duPfE('duPfEst'), d = duPfE('pfDesc').value.trim(), sel = duPfE('pfCategory'), c = sel.value && sel.selectedOptions[0], t = duPfTam(), f = duPfE('duPfFoto');
   e.textContent = duPf.activo ? 'Activo' : 'Desactivado'; e.classList.toggle('no', !duPf.activo);
-  if(duPf.foto !== productFormImage){ duPf.foto = productFormImage; f.innerHTML = `<i>${productFormImage ? `<img src="${vpThumb(productFormImage)}" alt="">` : DU_PF_IC.foto}</i><span>${productFormImage ? 'Cambiar imagen' : 'Agregar imagen'}</span>`; duPfE('duPfSinFoto').hidden = !productFormImage; }
+  if(duPf.foto !== productFormImage){ duPf.foto = productFormImage; f.innerHTML = productFormImage ? `<img src="${vpThumb(productFormImage)}" alt="">` : `${DU_IC_FOTO}<span>Agregar foto</span>`; f.setAttribute('aria-label', productFormImage ? 'Cambiar foto' : 'Agregar foto'); }
+  const nm = duPfE('pfName').value.trim(); duPfE('duPfNom').textContent = nm || 'Nombre'; duPfE('duPfNom').classList.toggle('si', !!nm);
   duPfE('duPfDesc').textContent = d || 'Agregar descripción'; duPfE('duPfDesc').classList.toggle('si', !!d);
   duPfE('duPfCat').textContent = c ? c.textContent : 'Seleccionar categoría';
   const pr = t ? t.map(x => parseFloat(x.querySelector('.pf-size-price').value)).filter(x => x >= 0) : [parseFloat(duPfE('pfPrice').value) || 0];
-  duPfE('duPfPre').textContent = (t ? 'Desde ' : '') + formatMoney(pr.length ? Math.min.apply(null, pr) : 0);
+  const hay = pr.some(x => x > 0); duPfE('duPfPre').textContent = hay ? (t ? 'Desde ' : '') + formatMoney(Math.min.apply(null, pr)) : 'Precio'; duPfE('duPfPre').classList.toggle('si', hay);
   const n = duPfE('duPfCant'), v = duPfE('pfStockOn').checked ? duPfE('pfStock').value : ''; if(document.activeElement !== n) n.value = v;
   duPfE('duPfOk').disabled = !duPfE('pfName').value.trim() || !(duPf.nuevo || duPf.toco);
 }
@@ -1496,6 +1499,12 @@ function duPfPinta(){
 function duPfFirma(){
   const v = k => duPfE(k).value.trim(), n = k => v(k) === '' ? '' : Number(v(k)), x = duPf.x, t = duPfTam();
   return JSON.stringify([v('pfName'), v('pfDesc'), v('pfCategory'), t ? t.map(f => Number(f.querySelector('.pf-size-price').value)) : [n('pfPrice'), n('pfCost')], duPfE('pfStockOn').checked ? n('pfStock') : '', duPf.activo, productFormImage || '', x.tax ?? null, x.uprice ? [Number(x.uprice.qty), x.uprice.unit] : 0, x.descHtml || '']);
+}
+/* Acomodo propio (28 dic, lo dio el usuario): foto a la izquierda y a su lado Nombre y Precio; abajo Descripción, Categoría e Inventario. Todo se escribe en su hoja completa */
+function duPfNombre(){ const i = duPfE('pfName'); duHojaDato({ titulo:'Nombre', label:'Nombre del producto', valor:i.value, atr:'maxlength="80" autocomplete="off" autocapitalize="sentences"', guarda(c){ const n = c.value.trim(); if(!n){ toast('Escribe el nombre'); return false; } i.value = n; duPfToco(); } }); }
+function duPfFotoToca(e){
+  const pide = () => duPfE('pfPhotoInput').click(); if(!productFormImage) return pide();
+  duMenu(e, [{ n:'Cambiar foto', ic:DU_IC_FOTO, ir:pide }, { n:'Quitar foto', ic:icon('trash'), rojo:true, ir:() => { removeProductPhoto(); duPfToco(); } }]);
 }
 function duPfToco(){ duPf.toco = duPfFirma() !== duPf.firma; duPfPinta(); }
 const DU_PF_IC = {
@@ -1514,14 +1523,13 @@ const DU_PF_IC = {
   sh.className = 'modal-sheet du-pf'; duPf = { id:id || '', nuevo:!p, activo:p ? !!p.active : true, x:{ tax:p ? p.tax : null, uprice:p ? p.uprice : null, descHtml:p ? p.descHtml : null }, toco:false, foto:0, y };
   sh.innerHTML = `<header class="du-pf-top"><button type="button" onclick="duPfSale()" ${currentView === 'mas' ? `aria-label="Regresar">${DU_IC.atras}` : `aria-label="Cerrar">${icon('close')}`}</button><h2 class="vz-sr">${p ? 'Editar producto' : 'Agregar producto'}</h2><button type="button" id="duPfOk" onclick="duPfGuarda()">Guardar</button></header>
     <button type="button" class="du-pf-c du-pf-est" onclick="duPfEstado()"><b>Estado del producto</b><em id="duPfEst"></em>${DU_PF_IC.fl}</button>
-    <h3>Multimedia</h3><button type="button" class="du-pf-foto" id="duPfFoto" onclick="duPfE('pfPhotoInput').click()"></button><button type="button" class="du-pf-sin" id="duPfSinFoto" onclick="removeProductPhoto(); duPfToco()">Quitar imagen</button>
-    <div class="du-pf-c"><input id="duPfNom" type="text" maxlength="80" autocomplete="off" placeholder="Nombre del producto" aria-label="Nombre del producto" value="${escapeHtml(p ? p.name : '')}">
-      <button type="button" class="du-pf-f" onclick="duPfDescribe()">${DU_PF_IC.mas}<span id="duPfDesc"></span>${DU_PF_IC.fl}</button>
-      <button type="button" class="du-pf-f" onclick="duPfPrecio()" aria-label="Precio"><b id="duPfPre"></b>${DU_PF_IC.fl}</button></div>
+    <div class="du-pf-dos"><button type="button" class="du-pf-foto" id="duPfFoto" onclick="duPfFotoToca(event)"></button><div class="du-pf-c">
+      <button type="button" class="du-pf-f" onclick="duPfNombre()" aria-label="Nombre"><span id="duPfNom"></span>${DU_PF_IC.fl}</button>
+      <button type="button" class="du-pf-f" onclick="duPfPrecio()" aria-label="Precio"><span id="duPfPre"></span>${DU_PF_IC.fl}</button></div></div>
+    <button type="button" class="du-pf-c du-pf-f du-pf-de" onclick="duPfDescribe()">${DU_PF_IC.mas}<span id="duPfDesc"></span>${DU_PF_IC.fl}</button>
     <h3>Categoría</h3><button type="button" class="du-pf-c du-pf-f" onclick="duPfCategoria()">${DU_PF_IC.mas}<span id="duPfCat"></span>${DU_PF_IC.fl}</button>
     <h3>Inventario</h3><div class="du-pf-c du-pf-inv"><span id="duPfDis">Disponibles</span><button type="button" onclick="duPfSuma(-1)" aria-label="Quitar uno">${icon('minus')}</button><span class="du-pf-n"><input id="duPfCant" type="number" inputmode="numeric" min="0" step="any" placeholder="Sin límite" aria-labelledby="duPfDis"></span><button type="button" onclick="duPfSuma(1)" aria-label="Agregar uno">${icon('plus')}</button></div>`;
   sh.appendChild(viejo);
-  duPfE('duPfNom').oninput = e => { duPfE('pfName').value = e.target.value; duPfToco(); };
   duPfE('duPfCant').oninput = e => duPfCantidad(e.target.value);
   new MutationObserver(() => { if(duPf && duPf.foto !== productFormImage) duPfToco(); }).observe(duPfE('pfPhotoBox'), { childList:true });      /* ya se leyó la foto elegida */
   duPf.firma = duPfFirma(); duPfPinta(); duPfEntra(sh.parentNode, y, sola); duPfTecla(sh); const fija = () => { if(!document.documentElement.classList.contains('du-pf-va')) sh.classList.add('fija'); }; sh.addEventListener('touchmove', fija, { passive:true, capture:true });      /* al final: mide la pantalla, y antes de du-pf-va eso recorría la lista */
@@ -1548,7 +1556,7 @@ function duPuente(i, donde, top, luego){
 }
 /* Teclado en Nombre y Disponibles: la PÁGINA no se mueve (así Safari no se lleva la X y Guardar ni deja blanco abajo); lo de adentro se desliza hasta dejar la casilla a la vista y al cerrar el teclado regresa igual de suave */
 function duPfTecla(sh){
-  const vv = window.visualViewport, lleno = vv ? vv.height : innerHeight, ins = [duPfE('duPfNom'), duPfE('duPfCant')], vis = () => vv ? vv.height : innerHeight, puente = () => document.activeElement && document.activeElement.classList.contains('du-foco'), enfoco = () => ins.includes(document.activeElement) || puente();
+  const vv = window.visualViewport, lleno = vv ? vv.height : innerHeight, ins = [duPfE('duPfCant')], vis = () => vv ? vv.height : innerHeight, puente = () => document.activeElement && document.activeElement.classList.contains('du-foco'), enfoco = () => ins.includes(document.activeElement) || puente();
   let y = null, k = 0, ty = 0, t0 = 0, tq = 0, antes = '', meta = null;
   const partes = () => [...sh.children].filter(x => !x.matches('.du-pf-top, .du-pf-viejo, .du-foco'));
   const mueve = (a, ya) => {
@@ -1566,14 +1574,14 @@ function duPfTecla(sh){
   window.addEventListener('scroll', cuida, { passive:true });
   sh.addEventListener('touchstart', e => { ty = e.touches[0].clientY; t0 = e.timeStamp; }, { passive:true });
   sh.addEventListener('touchmove', e => { if(enfoco() && e.cancelable && !(ins.includes(e.target) && e.timeStamp - t0 > 350)) e.preventDefault(); }, { passive:false });
-  const pon = i => { i.focus({ preventScroll:true }); if(i === ins[1]) i.select(); else i.setSelectionRange(i.value.length, i.value.length); };
+  const pon = i => { i.focus({ preventScroll:true }); i.select(); };
   sh.addEventListener('touchend', e => {
     if(Math.abs(e.changedTouches[0].clientY - ty) > 8) return; const i = ins.find(x => x === e.target);
     if(i && i !== document.activeElement){ e.preventDefault(); if(puente()) return; const va = k; meta = i; acomoda(i); if(Math.abs(k - va) < 1 || duCalma()) pon(i); else duPuente(i, sh, window.pageYOffset + 110, () => pon(i)); }
     else if(!i && enfoco() && !e.target.closest('button')) document.activeElement.blur();      /* tocar fuera lo cierra */
   });
-  sh.addEventListener('focusin', e => { if(!ins.includes(e.target)) return; if(e.target === ins[1]) antes = ins[1].value; acomoda(e.target); });
-  sh.addEventListener('focusout', e => { if(e.target === ins[1] && ins[1].value !== antes) duPfRueda(antes, ins[1].value, 1); setTimeout(() => { if(!enfoco()) suelta(); }, 0); });
+  sh.addEventListener('focusin', e => { if(!ins.includes(e.target)) return; antes = ins[0].value; acomoda(e.target); });
+  sh.addEventListener('focusout', e => { if(e.target === ins[0] && ins[0].value !== antes) duPfRueda(antes, ins[0].value, 1); setTimeout(() => { if(!enfoco()) suelta(); }, 0); });
   if(vv) vv.addEventListener('resize', () => { if(sh.isConnected && y !== null && lleno - vis() > 90 && enfoco()) acomoda(puente() ? meta : document.activeElement); });
 }
 function duPfBaja(sh, sy, y){
@@ -1964,8 +1972,8 @@ function duPedNota(i){
 const duPedCaja = (n, k, v, atr, o) => { o = o || {}; const c = `<label class="du-cp"><span>${n}</span><div>${o.antes || ''}<input data-k="${k}" ${atr} value="${v == null ? '' : escapeHtml(String(v))}"></div></label>`; return o.mas ? `<div class="du-cu du-cm">${c}<button type="button" data-m="${k}" aria-label="Menos">${DU_MENOS}</button><button type="button" data-p="${k}" aria-label="Más">${DU_SUMA}</button></div>` : o.lado ? `<div class="du-cu">${c}${o.lado}</div>` : c; };
 const DU_NUM = 'type="number" inputmode="decimal" min="0" step="any" placeholder="0"';
 /* Hoja con varias casillas: guarda(I, m) → false = no cerrar */
-function duPedHoja(titulo, html, guarda, foco){
-  const m = duHoja(titulo, `<div class="du-hj-l"><div class="du-hj-m du-pe-h">${html}</div></div>`, () => guarda(I, m), true); if(!m) return;
+function duPedHoja(titulo, html, guarda, foco, encima){
+  const m = duHoja(titulo, `<div class="du-hj-l"><div class="du-hj-m du-pe-h">${html}</div></div>`, () => guarda(I, m), true, encima); if(!m) return;
   const I = k => m.querySelector(`[data-k="${k}"]`), ins = [...m.querySelectorAll('input')], mas = {};
   m.estado = () => JSON.stringify([ins.map(i => i.type === 'checkbox' ? i.checked : i.type === 'number' && i.value !== '' ? Number(i.value) : i.value.trim()), m.extra || '']); m.estado0 = m.estado();
   ins.forEach(i => i.oninput = () => { if(m.pinta) m.pinta(); m.toco(); });
@@ -2061,7 +2069,7 @@ function duCliLista(){
 function duCliPinta(){ const l = document.getElementById('duCliL'); if(l) l.innerHTML = duCliLista(); }
 { const antes = EXTRA_VIEWS.customers; EXTRA_VIEWS.customers = function(){
   if(vpCasa() !== 'inicio') return antes.apply(this, arguments);
-  if(!DB.getCustomers().length) return `<section class="du-cli-0"><img src="duet/comida/clientes.webp" alt="" width="454" height="437" decoding="sync"><h2>Haz que siempre regresen</h2><p>Guarda sus datos y lo que les gusta, para atenderlos como de casa</p><button type="button" onclick="openCustomerForm()">${duTr('<path d="M12 5v14M5 12h14"/>')}Crear cliente</button></section>`;
+  if(!DB.getCustomers().length) return `<section class="du-cli-0"><img src="duet/comida/clientes.webp?v=2" alt="" width="389" height="420" decoding="sync"><h2>Haz que siempre regresen</h2><p>Guarda sus datos y lo que les gusta, para atenderlos como de casa</p><button type="button" onclick="openCustomerForm()">${duTr('<path d="M12 5v14M5 12h14"/>')}Crear cliente</button></section>`;
   return `<section class="du-prs du-hi du-cli"><div class="du-pr-fijo"><div class="du-pr-busca"><span>${DU_IC.lupa}</span><input type="search" placeholder="Buscar" aria-label="Buscar clientes" autocomplete="off" enterkeyhint="search" value="${escapeHtml(custSearch)}" oninput="custSearch = this.value; duCliPinta(); duProdSube()"><button type="button" class="du-hi-o" onclick="duCliOrden(event)" aria-label="Ordenar">${DU_FLE}</button></div></div>
     <div id="duCliL">${duCliLista()}</div><div class="du-hi-b" aria-hidden="true"></div></section>`;
 }; }
@@ -2339,7 +2347,7 @@ const duPermsDe = r => Object.assign(defaultPerms(r), r === 'empleado' ? { hacer
 /* SOLO los que sirven en el celular. Fiado, devoluciones, cambiar precio y gastos ya no se usan aquí: no salen, pero lo guardado se conserva para PC */
 const DU_PERM = [
   ['Ventas', [['verTodasVentas', 'Ver las ventas de todos', 'receipt'], ['hacerDescuentos', 'Hacer descuentos', 'tag'], ['cancelarVentas', 'Cancelar pedidos', 'close']]],
-  ['Negocio', [['gestionarProductos', 'Administrar productos', 'box'], ['verGanancias', 'Ver ganancias y costos', 'chart']]]
+  ['Negocio', [['sucursales', 'Cambiar de sucursal', 'store2'], ['gestionarProductos', 'Administrar productos', 'box'], ['verGanancias', 'Ver ganancias y costos', 'chart']]]
 ];
 function duPermisosElige(p, quien, listo){ duSinTecla(() => {
   if(document.querySelector('.du-cgh')) return;
@@ -2975,6 +2983,12 @@ function duDevuelve(c, v){
 /* LA APP SE ACTUALIZA SOLA: en el iPhone la página se queda abierta días y seguía con la versión de antes hasta cerrarla por completo. Al volver a ella, si ya hay una más nueva publicada
    y no se está haciendo nada (sin hojas, sin escribir, sin pedido a medias), se vuelve a cargar y regresa a la misma sección. Nunca en el link de los clientes */
 const DU_NUEVA = ['inicio', 'mas', 'menu', 'products', 'stats', 'account', 'stripefin'];
+/* El celular abre con su copia (sw.js) y la nueva se baja por detrás: aquí se espera a que ya esté completa */
+function duBajaNueva(){
+  const c = navigator.serviceWorker && navigator.serviceWorker.controller; if(!c) return Promise.resolve();
+  return new Promise(ok => { const k = new MessageChannel(); k.port1.onmessage = () => ok(); setTimeout(ok, 45000); c.postMessage('revisa', [k.port2]); });
+}
+if(navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { if(e.data === 'nueva'){ duNueva.t = 0; duNueva.et = ''; setTimeout(duNueva, 900); } });
 async function duNueva(){
   const libre = () => !document.hidden && navigator.onLine !== false && DU_NUEVA.includes(currentView) && !(typeof cart !== 'undefined' && cart.length) && !duSel && !document.querySelector('.du-hj, .du-al, .du-menu, .du-pte, #modal-layer .modal-overlay') && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
   if(vpCasa() !== 'inicio' || document.body.classList.contains('dm-mode') || !libre() || Date.now() - (duNueva.t || 0) < 60000) return; duNueva.t = Date.now();
@@ -2983,8 +2997,79 @@ async function duNueva(){
     const h = await fetch(location.pathname, { method:'HEAD', cache:'no-store' }), et = h.headers.get('etag') || h.headers.get('last-modified'); if(!h.ok || !et || et === duNueva.et) return;
     const ver = t => (t.match(/vendo-duet\.js\?v=(\d+)/) || [])[1], x = document.querySelector('script[src*="vendo-duet.js"]'), r = await fetch(location.pathname, { cache:'no-store' }), hay = ver(await r.text()), yo = ver(x ? x.src : ''); if(!r.ok) return; duNueva.et = et;
     if(!hay || !yo || +hay <= +yo || sessionStorage.getItem('du_nueva') === hay) return;
-    if(Cloud.q && Cloud.q.size) await Cloud.flush(); if(!libre() || Cloud.q && Cloud.q.size) return;
+    if(Cloud.q && Cloud.q.size) await Cloud.flush(); await duBajaNueva(); if(!libre() || Cloud.q && Cloud.q.size) return;
     duNueva.et = ''; sessionStorage.setItem('du_nueva', hay); sessionStorage.setItem('du_vuelve', currentView); location.reload();
   }catch(e){}
 }
 document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(duNueva, 400); }); window.addEventListener('pageshow', e => { if(e.persisted) setTimeout(duNueva, 400); });
+
+/* ===== "Se acabó" (28 dic, lo pidió el usuario): lo que ve el Personal en lugar de Sucursales. Toca un producto y los clientes ya no lo pueden pedir (p.soldOut); al tocarlo otra vez, regresa. Se guarda al momento ===== */
+function duAcaboPon(id, si){ const l = DB.getProducts(), p = l.find(x => x.id === id); if(!p) return; if(si) p.soldOut = true; else delete p.soldOut; DB.saveProducts(l); }
+function duAcabo(){
+  const m = duHoja('Se acabó', `${duPedBusca('Buscar')}<div class="du-hj-l"><div class="du-hj-m"></div></div>`, () => {}); if(!m) return; m.classList.add('du-sp', 'du-ac'); duPedQuieta(m); m.estado = () => ''; m.estado0 = '';
+  const caja = m.querySelector('.du-hj-m'), b = m.querySelector('.du-sp-t input'), cats = DB.getCategories();
+  const pinta = () => {
+    const q = b.value.trim(), l = DB.getProducts().filter(p => p.active && (!q || saleMatches(p, q))), de = p => cats.some(c => c.id === p.category) ? p.category : '-';
+    caja.innerHTML = '<p>Toca lo que se terminó. Tus clientes no lo podrán pedir hasta que lo vuelvas a tocar.</p>' + (cats.map(c => [c.id, c.name]).concat([['-', 'Sin categoría']]).map(([id, n]) => { const g = l.filter(p => de(p) === id); return g.length ? `<h3>${escapeHtml(n)}</h3>` + g.map(p => { const cero = !p.soldOut && stockInfo(p).level === 'out', no = p.soldOut || cero;
+      return `<button type="button" class="du-sp-i${no ? ' no' : ''}" role="switch" aria-checked="${!no}" data-id="${escapeHtml(p.id)}"><span class="du-pr-foto">${p.image ? `<img src="${vpThumb(p.image)}" alt="" ${vpImgA(vpThumb(p.image))}>` : icon('plate')}</span><span class="du-pr-txt"><b>${vpNom(p.name)}</b></span><em>${p.soldOut ? 'Se acabó' : cero ? 'Sin existencias' : 'Sí hay'}</em></button>`; }).join('') : ''; }).join('') || `<p class="du-sp-n">${q ? 'No encontré ese producto' : 'Todavía no hay productos'}</p>`);
+  };
+  caja.onclick = e => {
+    const f = e.target.closest('.du-sp-i'), p = f && DB.getProducts().find(x => x.id === f.dataset.id); if(!p) return;
+    if(!p.soldOut && stockInfo(p).level === 'out') return toast('Ya está en cero', { subtitle:'Cambia sus existencias en Productos' });
+    duAcaboPon(p.id, !p.soldOut); const y = m.querySelector('.du-hj-l').scrollTop; pinta(); m.querySelector('.du-hj-l').scrollTop = y; const t = caja.querySelector(`[data-id="${CSS.escape(p.id)}"] em`); if(t && !duCalma()) t.animate([{ transform:'scale(.8)', opacity:.4 }, { transform:'none', opacity:1 }], { duration:200, easing:'ease-out' }); renderBgKeepModal();
+  };
+  b.oninput = pinta; pinta();
+}
+
+/* ===== Descuentos en celular (28 dic, captura del usuario; PC sigue con Promociones). Se guardan en mesa_promos, con los mismos tipos de siempre: productos, tienda (%) y valor ($) = "En todo el pedido", 2x1, y envio (gratis; el servidor lo aplica en vendo_promo_envio) ===== */
+const DU_DES = {
+  productos:['En algunos productos', 'Un porcentaje menos en los que tú elijas', DU_MIC.productos],
+  pedido:['En todo el pedido', 'Un porcentaje o una cantidad menos', DU_MIC.pedidos],
+  '2x1':['2x1 y 3x2', 'Se llevan uno sin pagarlo', duL('<rect x="3.500" y="8.500" width="12" height="12" rx="3"/><path d="M8.500 5.500a2 2 0 0 1 2-2h7a3 3 0 0 1 3 3v7a2 2 0 0 1-2 2M9.500 11.800v5.400M6.800 14.500h5.400"/>')],
+  envio:['Envío gratis', 'La entrega va por tu cuenta', duL('<path d="M3 6.500h10.500v10.300H3zM13.500 10h3.700l3.800 3.700v3.100h-7.500z"/><circle cx="7.300" cy="17.500" r="2"/><circle cx="17" cy="17.500" r="2"/>')]
+};
+const duDesK = p => p.type === 'tienda' || p.type === 'valor' ? 'pedido' : p.type;
+{ const antes = EXTRA_VIEWS.promos; EXTRA_VIEWS.promos = function(){
+  if(vpCasa() !== 'inicio') return antes.apply(this, arguments); if(!isOwner()) return duCuentaHTML();
+  const l = promosList().filter(p => p && PROMO_TIPOS[p.type]);
+  if(!l.length) return `<section class="du-cli-0 du-ds-0"><img src="duet/comida/descuentos.webp" alt="" width="420" height="372" decoding="sync"><h2>Crea tu primer descuento</h2><p>Crea promociones con ofertas y descuentos</p><button type="button" onclick="duDesTipos()">Crear descuento</button></section>`;
+  const O = { activas:0, comenzar:1, inactivas:2 }, est = p => { const e = promoEstado(p); return e === 'activas' ? 'Activo' : e === 'comenzar' ? 'Por comenzar' : p.end && p.end < promoHoy() ? 'Terminó' : 'Apagado'; };
+  return `<section class="du-cta du-ds"><div class="du-ng-c du-us-g">${l.slice().sort((a, b) => O[promoEstado(a)] - O[promoEstado(b)] || String(b.createdAt || '').localeCompare(String(a.createdAt || ''))).map(p => `<button type="button" onclick="duDesForma('${duDesK(p)}', '${escapeHtml(p.id)}')"><i class="du-ds-i">${DU_DES[duDesK(p)][2]}</i><span class="t"><b>${escapeHtml(String(p.name || '').trim() || DU_DES[duDesK(p)][0])}</b><small>${escapeHtml(promoDetalle(p))}</small>${p.end || promoEstado(p) === 'comenzar' ? `<small>${escapeHtml(p.end ? promoFechasTxt(p) : 'Empieza el ' + promoFecha(p.start))}</small>` : ''}</span><u class="${promoEstado(p) === 'activas' ? 'si' : ''}">${est(p)}</u></button>`).join('')}</div></section>`;
+}; }
+function duDesTipos(){
+  const m = duHoja('¿Qué quieres ofrecer?', `<div class="du-hj-l"><div class="du-hj-m du-ds-t">${Object.keys(DU_DES).map(k => `<button type="button" data-k="${k}"><i class="du-ds-i">${DU_DES[k][2]}</i><span><b>${DU_DES[k][0]}</b><small>${DU_DES[k][1]}</small></span>${DU_PF_IC.fl}</button>`).join('')}</div></div>`, () => {}); if(!m) return;
+  m.querySelectorAll('.du-ds-t button').forEach(b => b.onclick = () => duDesForma(b.dataset.k, '', m));
+}
+function duDesForma(k, id, tipos){
+  const p = id ? promosList().find(x => x.id === id) : null, d = Object.assign({ type:k === 'pedido' ? 'tienda' : k, mode:'2x1', value:'', min:'', productIds:[], start:promoHoy(), end:'', paused:false }, p ? JSON.parse(JSON.stringify(p)) : null), conProd = k === 'productos' || k === '2x1';
+  const seg = (n, l, va) => `<div class="du-ds-s" role="radiogroup" aria-label="${n}">${l.map(([v, t]) => `<button type="button" role="radio" data-v="${v}" aria-checked="${v === va}">${t}</button>`).join('')}</div>`, fecha = (n, c, v) => `<label class="du-dd"><span>${n}</span><input type="date" data-k="${c}" value="${escapeHtml(v || '')}"></label>`;
+  const html = (k === '2x1' ? seg('Tipo', [['2x1', '2x1'], ['3x2', '3x2']], d.mode) : k === 'pedido' ? seg('Tipo', [['tienda', 'Porcentaje'], ['valor', 'Cantidad']], d.type) : '')
+    + (k === 'pedido' || k === 'productos' ? duPedCaja('Descuento', 'val', d.value, DU_NUM, { antes:'<i data-s></i>' }) : '')
+    + (conProd ? `<button type="button" class="du-ds-b"><span>Productos</span><b></b>${DU_PF_IC.fl}</button>` : '')
+    + (k === 'pedido' || k === 'envio' ? duPedCaja('Compra mínima (opcional)', 'min', d.min, DU_NUM, { antes:'<i>$</i>' }) : '')
+    + duPedCaja('Nombre (opcional)', 'nom', d.name, 'type="text" maxlength="40" autocomplete="off" autocapitalize="sentences"')
+    + `<div class="du-ds-2">${fecha('Empieza', 'ini', d.start)}${fecha('Termina (opcional)', 'fin', d.end)}</div>`
+    + (k === 'envio' ? `<p class="du-cn">Se aplica solo en los pedidos a domicilio de tu tienda digital.</p>` : '')
+    + (p ? `<div class="du-cks"><label class="du-ck"><input type="checkbox" data-k="si"${d.paused ? '' : ' checked'}><i>${duTr('<path d="m6.500 12.500 3.700 3.700 7.300-8"/>')}</i><span>Descuento activo</span></label></div><button type="button" class="du-ds-x">Eliminar descuento</button>` : '');
+  const ex = () => JSON.stringify([d.type, d.mode, d.productIds]);
+  const m = duPedHoja(p ? 'Editar descuento' : DU_DES[k][0], html, I => {
+    const n = c => I(c) ? Math.max(0, Number(I(c).value) || 0) : 0, v = n('val'), pct = d.type === 'tienda' || d.type === 'productos', ini = I('ini').value || promoHoy(), fin = I('fin').value, mal = t => { toast(t); return false; };
+    if(I('val') && !v) return mal('Escribe el descuento'); if(pct && v > 100) return mal('No puede pasar de 100%'); if(conProd && !d.productIds.length) return mal('Elige al menos un producto'); if(fin && fin < ini) return mal('Termina antes de empezar');
+    const l = promosList(), x = Object.assign({}, p || { id:uid('prm'), createdAt:new Date().toISOString() }, { type:d.type, mode:d.mode, productIds:d.productIds, value:I('val') ? v : '', min:n('min') || '', name:I('nom').value.trim(), start:ini, end:fin, paused:I('si') ? !I('si').checked : false }), i = l.findIndex(y => y.id === x.id);
+    if(i < 0) l.push(x); else l[i] = x; promosSave(l); if(tipos) tipos.cierra(); render(); toast(p ? 'Descuento guardado' : 'Descuento creado');
+  }, '', true); if(!m) return;
+  const pinta = () => { const s = m.querySelector('[data-s]'); if(s){ s.textContent = d.type === 'valor' ? '$' : '%'; } const b = m.querySelector('.du-ds-b b'), n = d.productIds.filter(z => findProduct(z)).length; if(b) b.textContent = n ? n + (n === 1 ? ' elegido' : ' elegidos') : 'Elegir'; m.querySelectorAll('.du-ds-s button').forEach(z => z.setAttribute('aria-checked', z.dataset.v === (k === '2x1' ? d.mode : d.type))); m.extra = ex(); };
+  m.querySelectorAll('.du-ds-s button').forEach(z => z.onclick = () => { if(k === '2x1') d.mode = z.dataset.v; else d.type = z.dataset.v; pinta(); m.toco(); });
+  const b = m.querySelector('.du-ds-b'); if(b) b.onclick = () => duSinTecla(() => duDesProd(d.productIds, l => { d.productIds = l; pinta(); m.toco(); }));
+  const x = m.querySelector('.du-ds-x'); if(x) x.onclick = () => duAlerta('¿Eliminar este descuento?', 'Tus clientes ya no lo verán.', 'Eliminar', () => { promosSave(promosList().filter(y => y.id !== id)); m.cierra(); render(); toast('Descuento eliminado'); });
+  pinta(); m.estado0 = m.estado();
+}
+/* Los productos del descuento: misma lista con palomitas que en Crear pedido */
+function duDesProd(va, listo){
+  const items = DB.getProducts().filter(p => p.active || va.includes(p.id)), si = new Set(va.filter(z => items.some(p => p.id === z)));
+  const m = duHoja('Productos', `${duPedBusca('Buscar')}<div class="du-hj-l"><div class="du-hj-m"></div></div>`, () => listo([...si]), true); if(!m) return; m.classList.add('du-sp'); duPedQuieta(m); m.estado = () => [...si].sort().join(); m.estado0 = m.estado();
+  const caja = m.querySelector('.du-hj-m'), b = m.querySelector('.du-sp-t input');
+  const pinta = () => { const q = b.value.trim(), l = items.filter(p => !q || saleMatches(p, q)); caja.innerHTML = l.map(p => `<button type="button" class="du-sp-i" role="checkbox" aria-checked="${si.has(p.id)}" data-id="${escapeHtml(p.id)}"><i class="du-sl${si.has(p.id) ? ' si' : ''}">${DU_PIC.si}</i><span class="du-pr-foto">${p.image ? `<img src="${vpThumb(p.image)}" alt="" ${vpImgA(vpThumb(p.image))}>` : icon('plate')}</span><span class="du-pr-txt"><b>${vpNom(p.name)}</b><small>${hasSizes(p) ? 'Desde ' : ''}${formatMoney(duPrecio(p))}</small></span></button>`).join('') || `<p class="du-sp-n">${items.length ? 'No encontré ese producto' : 'Todavía no tienes productos'}</p>`; };
+  caja.onclick = e => { const f = e.target.closest('.du-sp-i'); if(!f) return; const z = f.dataset.id, v = !si.has(z), c = f.firstElementChild; v ? si.add(z) : si.delete(z); f.setAttribute('aria-checked', v); c.classList.toggle('si', v); if(v && !duCalma()) c.animate([{ transform:'scale(.7)' }, { transform:'none' }], { duration:180, easing:'ease-out' }); m.toco(); };
+  b.oninput = pinta; pinta();
+}
