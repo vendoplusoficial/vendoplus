@@ -1998,6 +1998,7 @@
   function llamarSuscripcion(c, cuerpo, reintento) {
     return sesionVigente(c).then(function (ses) {
       if (!ses) { var e = new Error('sin_sesion'); e.sinSesion = true; throw e; }
+      pago.correo = (ses.user && ses.user.email) || '';
       return c.sb.functions.invoke('vp-suscripcion', {
         body: cuerpo,
         headers: { Authorization: 'Bearer ' + ses.access_token }
@@ -2036,7 +2037,7 @@
     if (cel) duPagoAbre(); else pintarPago(pagoHTML(), 'vp-pr-pago-v');
     vibra(6);
 
-    llamarSuscripcion(c, { action: 'iniciar' }).then(function (r) {
+    llamarSuscripcion(c, { action: 'iniciar', prueba: cel }).then(function (r) {
       if (vista !== 'pago') return;
       var d = r && r.data;
       if (r.error || !d) throw (r.error || new Error('sin datos'));
@@ -2048,13 +2049,15 @@
       }
       var pk = d.publishableKey || STRIPE_PK;
       if (!pk || !d.clientSecret) { cobroAnterior(); return; }   /* sin llave: el cobro de antes */
-      pago.subId = d.subscriptionId;
+      pago.subId = d.subscriptionId || null;
+      pago.setupId = d.prueba ? d.setupIntentId : null;     /* semana gratis: solo se guarda la tarjeta, $0 hoy */
+      if (cel) duPagoPrueba(!!d.prueba);
       if (d.monto != null) {
         pago.monto = d.monto;
         var t = dinero(d.monto);
         var ms = document.querySelectorAll('[data-vp-pg-monto]');
         for (var i = 0; i < ms.length; i++) ms[i].textContent = t;
-        var bt = document.querySelector('#vpPgBtn .vp-pg-btn-txt'); if (bt) bt.textContent = 'Pagar ' + t + ' MXN';
+        var bt = document.querySelector('#vpPgBtn .vp-pg-btn-txt'); if (bt && !d.prueba) bt.textContent = 'Pagar ' + t + ' MXN';
       }
       /* En celular la pantalla entra con animación: se espera a que su recuadro exista */
       var caja = function (n) { return document.getElementById('vpPgEl') || vista !== 'pago' || n > 60 ? null : new Promise(function (ok) { setTimeout(ok, 50); }).then(function () { return caja(n + 1); }); };
@@ -2086,7 +2089,7 @@
         });
         var el = pago.elements.create('payment', {
           layout: 'tabs',
-          fields: { billingDetails: { email: 'never' } },
+          fields: { billingDetails: { email: pago.correo ? 'never' : 'auto' } },
           terms: { card: 'never' },              /* el aviso de cobro lo damos nosotros, abajo */
           wallets: { link: 'never', applePay: 'auto', googlePay: 'auto' }
         });
@@ -2115,7 +2118,7 @@
 
   function confirmarEnServidor(intentos) {
     var c = nube();
-    return llamarSuscripcion(c, { action: 'confirmar', subscriptionId: pago.subId })
+    return llamarSuscripcion(c, pago.setupId ? { action: 'confirmar', setupIntentId: pago.setupId } : { action: 'confirmar', subscriptionId: pago.subId })
       .then(function (r) {
         var d = r && r.data;
         if (d && d.activo) return true;
@@ -2133,11 +2136,15 @@
     vibra(10);
     errorPago('');
     botonPago('cargando');
-    pago.stripe.confirmPayment({
+    var par = { return_url: location.origin + location.pathname + '?pago=ok' };
+    if (pago.correo) par.payment_method_data = { billing_details: { email: pago.correo } };     /* Stripe lo exige si la casilla del correo no se enseña */
+    /* Si la tarjeta ya quedó guardada y lo que falló fue avisarle al servidor, solo se repite eso */
+    var listaYa = pago.setupId && pago.guardada === pago.setupId;
+    (listaYa ? Promise.resolve({}) : pago.stripe[pago.setupId ? 'confirmSetup' : 'confirmPayment']({
       elements: pago.elements,
       redirect: 'if_required',
-      confirmParams: { return_url: location.origin + location.pathname + '?pago=ok' }
-    }).then(function (res) {
+      confirmParams: par
+    })).then(function (res) {
       if (res.error) {
         pago.ocupado = false;
         botonPago('listo');
@@ -2147,7 +2154,9 @@
         vibra(20);
         return;
       }
-      return confirmarEnServidor(6).then(function () {
+      if (pago.setupId) pago.guardada = pago.setupId;
+      return confirmarEnServidor(6).then(function (si) {
+        if (pago.setupId && !si) throw new Error('la semana gratis no empezó');     /* nunca decir que ya empezó si no */
         var c = nube();
         return Promise.resolve(c && c.refreshSub && c.refreshSub());
       }).then(function () {
@@ -2161,7 +2170,7 @@
       console.error(e);
       pago.ocupado = false;
       botonPago('listo');
-      errorPago('No se pudo completar el pago. Revisa tu internet e inténtalo de nuevo.');
+      errorPago(pago.setupId ? 'No pudimos empezar tu semana gratis. No se te cobró nada; inténtalo de nuevo.' : 'No se pudo completar el pago. Revisa tu internet e inténtalo de nuevo.');
     });
   }
 
