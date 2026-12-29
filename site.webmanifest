@@ -1,7 +1,7 @@
 {
-  "name": "EatShop Panel · Punto de venta (POS)",
+  "name": "EatShop Panel",
   "short_name": "EatShop Panel",
-  "description": "Punto de venta para tu negocio: registra ventas, controla tu inventario, imprime tickets y lleva tu caja.",
+  "description": "Crea tu menú digital y recibe pedidos.",
   "lang": "es-MX",
   "id": "/",
   "start_url": "/",
@@ -12,35 +12,35 @@
   "theme_color": "#FFFFFF",
   "icons": [
     {
-      "src": "/favicon-96x96.png?v=5",
+      "src": "/favicon-96x96.png?v=7",
       "sizes": "96x96",
       "type": "image/png"
     },
     {
-      "src": "/icon-144.png?v=4",
+      "src": "/icon-144.png?v=7",
       "sizes": "144x144",
       "type": "image/png"
     },
     {
-      "src": "/icon-192.png?v=4",
+      "src": "/icon-192.png?v=7",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-512.png?v=4",
+      "src": "/icon-512.png?v=7",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-maskable-512.png?v=4",
+      "src": "/icon-maskable-512.png?v=7",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/icon.svg?v=5",
+      "src": "/icon.svg?v=7",
       "sizes": "any",
       "type": "image/svg+xml"
     }
