@@ -28,7 +28,7 @@ const duCalma = () => { try{ return prefersLessMotion(); }catch(e){ return false
 /* SOLO estas llevan el diseño de Duet (26 dic 2026, lo pidió el usuario): las de la barra y lo que se abre desde ellas
    (horario = renglón de Perfil; portada = Stripe / Tienda digital sin Premium). Las demás siguen con el diseño viejo y SIN
    acceso en celular hasta que el usuario diga cómo van. */
-const DU_VISTAS = ['inicio', 'mas', 'history', 'pedido', 'categorias', 'escaner', 'seccion', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'privacidad', 'idioma', 'impresora', 'alertas', 'clave', 'negocio', 'cliente', 'usuarios', 'usuario', 'facturacion', 'dominios', 'cobros', 'avisos', 'horario', 'sale', 'customers', 'promos'];
+const DU_VISTAS = ['inicio', 'mas', 'history', 'pedido', 'categorias', 'escaner', 'seccion', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'privacidad', 'idioma', 'impresora', 'alertas', 'clave', 'negocio', 'cliente', 'usuarios', 'usuario', 'facturacion', 'dominios', 'dominio', 'cobros', 'avisos', 'horario', 'sale', 'customers', 'promos'];
 
 /* ---------- Pantalla de Inicio ---------- */
 /* Lo guardado es de cada cuenta (clave mesa_…: se sube a su nube y se borra al salir): { s:[secciones], d:[diseños] } */
@@ -375,7 +375,7 @@ function duCuenta(){ du.volver = ['mas', 'inicio'].includes(currentView) ? curre
     if(currentView === 'sale'){ const a = du.dePed === 'mas' ? 'mas' : 'menu'; du.dePed = null; return duEmpuja('du-sale', () => goTo(a)); }
     if(currentView === 'cliente') return duCliSale();
     if(currentView === 'cobros') return duCb && duCb.ocupado ? undefined : duCb && duCb.modo === 'listo' ? duCbFin() : duCbSale();      /* "<" saca de la sección (lo pidió el usuario); el paso anterior es el botón Atrás de abajo */
-    if(DU_MSUBS.includes(currentView)) return duEmpuja('du-sale', () => goTo(currentView === 'usuario' ? 'usuarios' : 'mas'));
+    if(DU_MSUBS.includes(currentView)) return duEmpuja('du-sale', () => goTo(currentView === 'usuario' ? 'usuarios' : currentView === 'dominio' ? 'dominios' : 'mas'));
     const a = DU_SUBS.includes(currentView) ? 'account' : currentView === 'avisos' ? du.deAvisos || 'inicio' : du.volver || 'inicio'; duEmpuja('du-sale', () => goTo(a));
   }; }
 const duR = (d, x) => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/>${x || ''}</svg>`;
@@ -477,7 +477,7 @@ function duImpQuita(){ const m = printerMain(); if(m) duAlerta('Quitar impresora
 /* ---------- Lo de adentro de Cuenta (capturas de Shop, 26 dic 2026): pantallas sencillas, sin tarjetas, con la barra abajo y la misma entrada de lado ---------- */
 /* Todo lo que se abre desde las 3 rayitas y no está en la barra lleva "<" y regresa a las 3 rayitas (lo pidió el usuario) */
 const DU_DE_MAS = ['promos', 'stats', 'stripefin', 'portada'];
-const DU_MSUBS = ['usuarios', 'usuario', 'facturacion', 'dominios', 'cobros', 'customers', 'cliente'], DU_SUBS = ['datos', 'privacidad', 'idioma', 'impresora', 'alertas', 'clave', 'negocio', ...DU_MSUBS];      /* DU_MSUBS: las de las 3 rayitas */
+const DU_MSUBS = ['usuarios', 'usuario', 'facturacion', 'dominios', 'dominio', 'cobros', 'customers', 'cliente'], DU_SUBS = ['datos', 'privacidad', 'idioma', 'impresora', 'alertas', 'clave', 'negocio', ...DU_MSUBS];      /* DU_MSUBS: las de las 3 rayitas */
 Object.assign(VP_TOPNAMES, { privacidad:'Datos y privacidad', idioma:'Idioma', impresora:'Impresora', alertas:'Avisos de pedidos', clave:'Contraseña', negocio:'Información de tu tienda' });
 const duSub = v => duEmpuja('du-entra', () => goTo(v));
 const duSbFila = (n, ir, ic) => `<button type="button" class="du-sb-f" onclick="${ir}"><span>${n}</span>${icon(ic || 'chevronRight')}</button>`;
@@ -2289,7 +2289,7 @@ function duNegFotoLee(f, listo){
 { const antes = openCategoryManager; window.openCategoryManager = openCategoryManager = function(){ return vpCasa() === 'inicio' ? duCats() : antes.apply(this, arguments); }; }
 /* ---------- Usuarios, Facturación y Dominios (3 rayitas, 27 dic 2026, lo pidió el usuario con capturas de Shopify) ----------
    Usuarios regresó al celular: la lista, y cada quien en su página (foto, nombre, contraseña, cargo y permisos), que se guarda sola. Agregar es de Premium, como en PC */
-Object.assign(VP_TOPNAMES, { usuario:'Personal', facturacion:'Facturación', dominios:'Dominios', cobros:'Configura tus cobros' }); if(matchMedia('(max-width:699px)').matches) Object.assign(VP_TOPNAMES, { usuarios:'Personal', stripefin:'Finanzas' });
+Object.assign(VP_TOPNAMES, { usuario:'Personal', facturacion:'Facturación', dominios:'Dominios', dominio:'Editar dominio', cobros:'Configura tus cobros' }); if(matchMedia('(max-width:699px)').matches) Object.assign(VP_TOPNAMES, { usuarios:'Personal', stripefin:'Finanzas' });
 const duUsFoto = u => { const f = userPhoto(u); return f ? `<img src="${escapeHtml(f)}" alt="">` : icon('person'); };
 { const antes = EXTRA_VIEWS.usuarios; EXTRA_VIEWS.usuarios = function(){
   if(vpCasa() !== 'inicio') return antes.apply(this, arguments); if(!isOwner() && !multiUser()) return duCuentaHTML();
@@ -2395,20 +2395,24 @@ EXTRA_VIEWS.facturacion = () => {
       ${si ? fila('Precio', precio + ' al mes') + (hasta ? fila('Pagado hasta', new Date(hasta).toLocaleDateString('es-MX', { day:'numeric', month:'long', year:'numeric' })) : '') + fila('Se paga con', s.vp_play_pagado_hasta ? 'Google Play' : 'Tarjeta') : fila('Precio', '$0') + fila('Ventas este mes', n + ' de 300')}</div>
     ${si ? '' : `<h3>Premium</h3><div class="du-ng-c du-pe-t">${fila('Precio', precio + ' al mes')}${fila('Ventas', 'Sin límite')}${fila('Tienda digital', 'Incluida')}${fila('Personal', 'Incluido')}</div><button type="button" class="du-sb-b" onclick="VPPremium.abrir()">Ver Premium</button>`}</section>`;
 };
-/* En Dominios se escribe AHÍ MISMO (no manda a otra pantalla, lo pidió el usuario); Guardar sale al cambiarlo */
+/* Dominios (29 dic, lo pidió el usuario): SOLO el nombre y su lapicito; el lapicito entra a "Editar dominio" (vista dominio): cambiar el link y, abajo, comprar un dominio propio, BLOQUEADO hasta elegir quién los vende */
 function duDomiToca(i){
   const v = duDomLimpia(i.value), b = document.querySelector('.du-domi-b'), si = v.replace(/-+$/, '') !== (mdCfg().id || '') && v.length > 0; if(i.value !== v) i.value = v;
   if(b.hidden === si){ b.hidden = !si; if(si && !duCalma()) b.animate([{ opacity:0, transform:'translateY(-6px)' }, { opacity:1, transform:'none' }], { duration:220, easing:'cubic-bezier(.32,.72,0,1)' }); }
 }
 function duDomiGuarda(){
   const b = document.querySelector('.du-domi-b'), i = document.querySelector('.du-domi input'); if(!b || b.hidden || !requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return; const v = i.value.replace(/-+$/, '');
-  const va = () => duDominioGuarda(v, { querySelector:() => b, get isConnected(){ return b.isConnected; }, cierra(){} }), c = mdCfg();
+  const va = () => duDominioGuarda(v, { querySelector:() => b, get isConnected(){ return b.isConnected; }, cierra:() => setTimeout(() => { if(currentView === 'dominio') duEmpuja('du-sale', () => goTo('dominios')); }) }), c = mdCfg();
   if(c.active && c.id && v.length >= 4) duAlerta('¿Cambiar tu link?', 'El que ya compartiste va a dejar de funcionar.', 'Cambiar', va); else va();
 }
 EXTRA_VIEWS.dominios = () => {
-  if(!isOwner()) return duCuentaHTML(); const c = mdCfg(), link = c.id ? mdLink(c).replace(/^https?:\/\//, '') : '';
-  return `<section class="du-cta du-ng du-fa"><h3>Dominio de tu tienda</h3><div class="du-ng-c"><label class="du-cp du-domi"><span>${escapeHtml(mdLink({ id:'' }).replace(/^https?:\/\//, ''))}</span><div><input type="search" name="buscar-link" maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Dominio de tu tienda" placeholder="tu-link" value="${escapeHtml(c.id || '')}" oninput="duDomiToca(this)" onkeydown="if(event.key === 'Enter'){ this.blur(); duDomiGuarda(); }"></div></label><button type="button" class="du-pe-b neg du-domi-b" onclick="duDomiGuarda()" hidden>Guardar</button><p>${!link ? 'Es la dirección que le mandas a tus clientes' : c.active ? 'Tus clientes ya pueden abrirlo' : 'Va a funcionar cuando actives tu tienda digital'}</p></div>
-    ${link && c.active ? `<div class="du-ng-c du-us-g"><button type="button" onclick="mdCopyLink()"><span class="t"><b>Copiar link</b></span>${icon('copy')}</button><button type="button" onclick="mdShareLink()"><span class="t"><b>Compartir</b></span>${icon('share')}</button><button type="button" onclick="mdOpenLink()"><span class="t"><b>Abrir mi tienda</b></span>${icon('chevronRight')}</button></div>` : ''}</section>`;
+  if(!isOwner()) return duCuentaHTML(); const c = mdCfg();
+  return `<section class="du-cta du-ng du-fa"><div class="du-ng-c du-dmn"><b class="${c.id ? '' : 'no'}">${escapeHtml(c.id || 'Sin dominio')}</b><button type="button" onclick="duSub('dominio')" aria-label="Editar dominio">${icon('edit')}</button></div></section>`;
+};
+EXTRA_VIEWS.dominio = () => {
+  if(!isOwner()) return duCuentaHTML(); const c = mdCfg();
+  return `<section class="du-cta du-ng du-fa"><h3>Dominio de tu tienda</h3><div class="du-ng-c"><label class="du-cp du-domi"><span>${escapeHtml(mdLink({ id:'' }).replace(/^https?:\/\//, ''))}</span><div><input type="search" name="buscar-link" maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Dominio de tu tienda" placeholder="tu-link" value="${escapeHtml(c.id || '')}" oninput="duDomiToca(this)" onkeydown="if(event.key === 'Enter'){ this.blur(); duDomiGuarda(); }"></div></label><button type="button" class="du-pe-b neg du-domi-b" onclick="duDomiGuarda()" hidden>Guardar</button><p>Es la dirección que le mandas a tus clientes</p></div>
+    <h3>Dominio único</h3><div class="du-ng-c du-dmu"><p>Un .com solo de tu negocio. Lo compras aquí y se conecta solo a tu tienda.</p><button type="button" class="du-pe-b" disabled>${duTr('<rect x="5" y="10.500" width="14" height="9.500" rx="2.600"/><path d="M8.200 10.500V7.800a3.800 3.800 0 0 1 7.600 0v2.700"/>')}Próximamente</button></div></section>`;
 };
 /* Nueva categoría / Editar categoría: se abre encima, con el teclado listo; no se desliza. c = la que se edita; listo(id, nombre, nueva) */
 function duCatForm(c, listo){
