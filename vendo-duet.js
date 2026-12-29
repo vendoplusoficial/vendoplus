@@ -157,11 +157,11 @@ function duDesliza(caja){
     }
     if(Math.abs(d) < 14 || !p.length || p[a.n].querySelector('.du-libre')){ espera(DU_IOS ? 60 : 200); return; }      /* la movió tantito: regresa a su lugar */
     /* A cuál va: quieta = la de al lado; si ya iba a una, la que sigue de esa; si venía con vuelo, la primera que queda hacia donde se jaló */
-    const solo = !DU_IOS && Math.abs(d) > 36 && e.timeStamp - a.t < 60 && Math.abs(a.v) > .08 && a.v < 0 === baja;      /* Android con impulso: la lleva el celular */
+    let solo = !DU_IOS && Math.abs(d) > 36 && e.timeStamp - a.t < 60 && Math.abs(a.v) > .08 && a.v < 0 === baja;      /* Android con impulso: la lleva el celular */
     let m = a.n + (baja ? 1 : -1);
     if(!a.quieta){
       const y = l.scrollTop, t = p.map(x => duTope(l, x)); m = baja ? t.findIndex(x => x > y + 2) : t.filter(x => x < y - 2).length - 1; if(m < 0) m = baja ? p.length - 1 : 0;
-      if(!solo && a.meta != null && (baja ? a.meta >= m : a.meta <= m)) m = a.meta + (baja ? 1 : -1);
+      if(a.meta != null && (baja ? a.meta >= m : a.meta <= m)){ const otra = a.meta + (baja ? 1 : -1); if(p[otra]){ m = otra; solo = false; } }      /* dos jalones seguidos = dos secciones */
     }
     m = Math.max(0, Math.min(p.length - 1, m));
     if(a.quieta && m === a.n) return;
