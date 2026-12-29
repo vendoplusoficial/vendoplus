@@ -8,6 +8,19 @@
 if(window.VendoNative && !window.VendoApp){ document.write('<script src="vendo-bridge.js?v=20261228b"><\/script>'); }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<script id="vp-cel-pre">
+/* Un celular es celular también ACOSTADO. Al girarlo mide más de 699px y la app lo tomaba por computadora: al enderezarlo salía el diseño antiguo.
+   Aquí las dos preguntas por el ancho responden según el aparato. Tablet, PC y "sitio de escritorio" siguen igual. */
+(function(){
+  var q = window.matchMedia && window.matchMedia.bind(window); if(!q) return;
+  window.vpEsCel = function(){ var s = screen, w = innerWidth; return navigator.maxTouchPoints > 0 && Math.min(s.width, s.height) <= 600 && w > 699 && w > innerHeight && w <= Math.max(s.width, s.height) * 1.05; };
+  window.matchMedia = function(t){
+    var m = q(t), c = String(t).replace(/\s/g, ''), si = c === '(max-width:699px)'; if(!si && c !== '(min-width:700px)') return m;
+    var o = { media:m.media, onchange:null }; Object.defineProperty(o, 'matches', { get:function(){ return window.vpEsCel() ? si : m.matches; } });
+    ['addEventListener', 'removeEventListener', 'addListener', 'removeListener'].forEach(function(k){ o[k] = function(){ return m[k] && m[k].apply(m, arguments); }; }); return o;
+  };
+})();
+</script>
 <script id="vp-duet-pre">
 /* EatShop = INICIO DE SESIÓN EN CELULAR (25 dic 2026). Quien no tiene sesión entra por duet/.
    Para regresar al acceso de antes: window.VP_DUET = false y ya.
@@ -37265,7 +37278,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=168"></script>
+<script src="vendo-duet.js?v=169"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */

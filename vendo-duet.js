@@ -96,23 +96,21 @@ function duPagina(n, yaMismo){
   const l = document.querySelector('.du-lista'), p = duPags(l); if(!p.length) return;
   du.pag = du.fija = Math.max(0, Math.min(n, p.length - 1));
   du.meta = yaMismo ? null : du.pag;
-  const ya = yaMismo || duCalma(); if(!ya) duIman(l, false);
+  const ya = yaMismo || duCalma();
   l.scrollTo({ top:duTope(l, p[du.pag]), behavior:ya ? 'instant' : 'smooth' }); if(!ya && l._espera) l._espera(300);
 }
 const DU_IOS = /iP(hone|od|ad)/.test(navigator.userAgent); if(DU_IOS) document.documentElement.classList.add('du-ios');
-/* Android: mientras se le lleva a una sección, el imán del celular (scroll-snap) va apagado. Prendido hacía su propio acomodo ENCIMA: al llegar la regresaba 44px y volvía a subir (temblaba).
-   El vuelo del dedo también seguía al llegar (se pasaba 27px y volvía): se corta dejándola sin deslizar un instante */
-function duIman(l, si){
-  if(DU_IOS || !l) return; l.style.scrollSnapType = si ? '' : 'none'; clearTimeout(l._corta); l.style.overflowY = si ? '' : 'hidden';
-  if(!si) l._corta = setTimeout(() => { l.style.overflowY = ''; }, 60);
-}
+/* Android: con impulso lo lleva TODO el celular con su imán (scroll-snap), sin cortarle el vuelo ni apagarle el deslizamiento (eso lo hacía tardar en agarrar y trabarse).
+   El código solo la lleva cuando se suelta SIN impulso. No cambies scroll-snap ni overflow con el dedo puesto: Chrome la acomoda en ese momento y brinca */
 /* Lo único con JavaScript: cuál va, el desvanecido de la que se va (solo opacity) y que CUALQUIER jaloncito (14px) pase a la de al lado, una a la vez */
 function duDesliza(caja){
   if(caja._du) return; caja._du = true;
-  const l = caja.querySelector('.du-lista'); let pide = 0, g = null;
+  const l = caja.querySelector('.du-lista'); let pide = 0, g = null, med = null;
+  /* Las medidas se guardan: tomarlas en cada cuadro trababa los Android */
+  const mide = () => { const p = duPags(l); if(!med || med.p.length !== p.length || med.p[0] !== p[0]) med = { p, t:p.map(x => duTope(l, x)), h:p.map(x => x.offsetHeight + 16), a:l.clientHeight }; return med; };
   const pinta = () => {
-    pide = 0; const p = duPags(l), y = l.scrollTop; let n = 0;
-    p.forEach((x, i) => { const t = duTope(l, x), h = x.offsetHeight + 16; if(t <= y + h / 2) n = i; const o = Math.max(0, Math.min(1, (t + h - y) / Math.min(h, l.clientHeight * .7))).toFixed(2); if(x.style.opacity !== String(+o)) x.style.opacity = +o; });
+    pide = 0; const { p, t:T, h:H, a } = mide(), y = l.scrollTop; let n = 0;
+    p.forEach((x, i) => { const t = T[i], h = H[i]; if(t <= y + h / 2) n = i; const o = Math.max(0, Math.min(1, (t + h - y) / Math.min(h, a * .7))).toFixed(2); if(x.style.opacity !== String(+o)) x.style.opacity = +o; });
     du.pag = n;
   };
   caja._pinta = pinta;
@@ -126,46 +124,52 @@ function duDesliza(caja){
   l._espera = ms => espera(ms);
   const para = () => {
     if(!l.isConnected || g) return;
-    if(DU_IOS && veces < 5){
+    if(veces < 5){
       const p = duPags(l), v = du.va, x = v ? p[v.a] : p.reduce((m, q) => Math.abs(duTope(l, q) - l.scrollTop) < Math.abs(duTope(l, m) - l.scrollTop) ? q : m, p[0]);
       if(x && !x.querySelector('.du-libre') && Math.abs(l.scrollTop - duTope(l, x)) > 3 && !(x === p[p.length - 1] && l.scrollTop >= l.scrollHeight - l.clientHeight - 2)){ veces++; duPagina(p.indexOf(x)); du.va = v; return; }
     }
     du.mueve = false; du.meta = null; pinta();
     const v = du.va; du.va = null;
     if(v && (v.baja ? l.scrollTop < v.y - 4 : l.scrollTop > v.y + 4)) return duPagina(v.a);
-    if(!DU_IOS){ const x = duPags(l)[du.pag]; if(x && !x.querySelector('.du-libre') && Math.abs(l.scrollTop - duTope(l, x)) > 2 && l.scrollTop < l.scrollHeight - l.clientHeight - 2) return duPagina(du.pag); duIman(l, true); }
     du.fija = du.pag;
     if(du.debe){ du.debe = false; render(); }        /* lo que se quiso redibujar mientras se movía */
   };
   let alto = l.clientHeight, ay = l.scrollTop, va = 0, ult = 0;      /* va: hacia dónde se viene moviendo (1 baja, -1 sube) */
   l.addEventListener('scroll', () => { if(l.clientHeight !== alto && !g && !du.mueve) return; const y = l.scrollTop; if(y !== ay) va = y > ay ? 1 : -1; ay = y; ult = Date.now(); du.mueve = true; if(DU_IOS && du.va && !g){ const x = duPags(l)[du.va.a], d = x ? Math.abs(y - duTope(l, x)) : 0; if(lejos && d > lejos + 8 && veces < 5){ const v = du.va; veces++; lejos = 0; duPagina(v.a); du.va = v; } else lejos = d; } if(!pide) pide = requestAnimationFrame(pinta); espera(160); }, { passive:true });
-  l.addEventListener('touchstart', e => { veces = 0; lejos = 0; if(!du.mueve) duIman(l, true); g = e.touches.length > 1 ? null : { y:e.touches[0].clientY, u:e.touches[0].clientY, t:e.timeStamp, v:0, quieta:!du.mueve && du.meta == null, n:du.pag, meta:du.meta, va:du.mueve ? va : 0, s0:l.scrollTop }; du.va = null; }, { passive:true });
+  l.addEventListener('touchstart', e => { veces = 0; lejos = 0; med = null; g = e.touches.length > 1 ? null : { y:e.touches[0].clientY, u:e.touches[0].clientY, t:e.timeStamp, v:0, vivo:du.mueve && Date.now() - ult < 70, quieta:!du.mueve && du.meta == null, n:du.pag, meta:du.meta, va:du.mueve ? va : 0, s0:l.scrollTop }; du.va = null; }, { passive:true });
   l.addEventListener('touchmove', e => { if(!g) return; const y = e.touches[0].clientY; g.lej = g.s ? g.s > 0 ? Math.max(g.lej, y) : Math.min(g.lej, y) : y; if(!g.s && Math.abs(y - g.y) > 10) g.s = y > g.y ? 1 : -1; else if(g.s && (g.lej - y) * g.s > 14){ g.y = g.lej; g.s = -g.s; g.lej = y; g.quieta = false; g.meta = null; g.giro = true; }      /* cambió de rumbo sin soltar: cuenta desde ahí */
     const dt = e.timeStamp - g.t; if(dt > 0){ g.v = (y - g.u) / dt; g.u = y; g.t = e.timeStamp; } }, { passive:true });
   l.addEventListener('touchcancel', () => { g = null; espera(160); }, { passive:true });
+  /* El toque que solo la DETUVO no abre el diseño que quedó debajo */
+  let freno = 0; l.addEventListener('touchstart', () => { freno = 0; }, { passive:true, capture:true }); l.addEventListener('click', e => { if(freno && Date.now() - freno < 500){ freno = 0; e.preventDefault(); e.stopPropagation(); } }, true);
   l.addEventListener('touchend', e => {
     const a = g; g = null; if(du.mueve) espera(160);
     if(!a) return;
     /* Si iba con vuelo, a veces Safari no manda los movimientos del dedo: entonces manda lo que de verdad se movió la lista */
     const p = duPags(l), corrio = l.scrollTop - a.s0, d = Math.abs(a.u - a.y) < 14 && a.va && corrio * a.va < -5 ? (corrio > 0 ? -1 : 1) * Math.max(15, Math.abs(corrio)) : a.u - a.y, baja = d < 0;
     /* Iba con vuelo y el dedo solo la DETUVO: sigue hacia donde iba. Si se deja sola, el celular la acomoda en la más cercana y se regresaba a la de arriba */
+    if(Math.abs(d) < 14 && a.vivo) freno = Date.now();
     if(Math.abs(d) < 14 && a.va && p.length && !p.some(x => x.querySelector('.du-libre'))){
       const y = l.scrollTop, t = p.map(x => duTope(l, x)), poco = l.clientHeight * .06, baja = a.va > 0;
       let m = a.meta != null ? a.meta : baja ? t.findIndex(x => x > y - poco) : t.length - 1 - [...t].reverse().findIndex(x => x < y + poco);
       if(m < 0 || m >= p.length) m = baja ? p.length - 1 : 0;
       duPagina(m); du.va = { y:baja ? Math.min(y, t[m]) : Math.max(y, t[m]), baja, a:m }; return;
     }
-    if(Math.abs(d) < 14 || !p.length || p[a.n].querySelector('.du-libre')){ if(DU_IOS) espera(60); return; }      /* la movió tantito: regresa a su lugar */
+    if(Math.abs(d) < 14 || !p.length || p[a.n].querySelector('.du-libre')){ espera(DU_IOS ? 60 : 200); return; }      /* la movió tantito: regresa a su lugar */
     /* A cuál va: quieta = la de al lado; si ya iba a una, la que sigue de esa; si venía con vuelo, la primera que queda hacia donde se jaló */
-    let m = a.quieta ? a.n + (baja ? 1 : -1) : a.meta != null ? a.meta + (baja ? 1 : -1) : -1;
-    if(m < 0 && !a.quieta){ const y = l.scrollTop, t = p.map(x => duTope(l, x)); m = baja ? t.findIndex(x => x > y + 2) : t.filter(x => x < y - 2).length - 1; if(m < 0) m = baja ? p.length - 1 : 0; }
+    const solo = !DU_IOS && Math.abs(d) > 36 && e.timeStamp - a.t < 60 && Math.abs(a.v) > .08 && a.v < 0 === baja;      /* Android con impulso: la lleva el celular */
+    let m = a.n + (baja ? 1 : -1);
+    if(!a.quieta){
+      const y = l.scrollTop, t = p.map(x => duTope(l, x)); m = baja ? t.findIndex(x => x > y + 2) : t.filter(x => x < y - 2).length - 1; if(m < 0) m = baja ? p.length - 1 : 0;
+      if(!solo && a.meta != null && (baja ? a.meta >= m : a.meta <= m)) m = a.meta + (baja ? 1 : -1);
+    }
     m = Math.max(0, Math.min(p.length - 1, m));
     if(a.quieta && m === a.n) return;
-    const y = l.scrollTop; lejos = 0; duPagina(m);
+    const y = l.scrollTop; lejos = 0; if(!solo) duPagina(m); else { du.meta = m; espera(300); }      /* Android con impulso: ya va solo; para() revisa que haya llegado */
     du.va = { y, baja, a:m };
   }, { passive:true });
   /* Si cambia el alto (la dirección de Safari se encoge), se queda en la misma sección */
-  if(window.ResizeObserver) new ResizeObserver(() => {
+  if(window.ResizeObserver) new ResizeObserver(() => { med = null;
     alto = l.clientHeight; if(!l.isConnected || g || du.mueve) return;
     if(Date.now() - ult < 600 && !DU_IOS){ pinta(); du.fija = du.pag; }      /* se acaba de mover: la de ahora, no la de antes */
     const x = duPags(l)[du.fija]; if(x && !x.querySelector('.du-libre')) duPagina(du.fija, true);
@@ -179,10 +183,10 @@ function duDesliza(caja){
 let duLentoSig = null;
 const duLentoYa = () => { if(duLentoSig !== null){ document.documentElement.classList.toggle('du-lento', duLentoSig); duLentoSig = null; } };
 function duLentoPon(si){ const h = document.documentElement; try{ localStorage.setItem('vp_lento', si ? '1' : '0'); }catch(_){} duLentoSig = h.classList.contains('du-lento') === si ? null : si; }
-try{ if(localStorage.getItem('vp_lento') === '1') document.documentElement.classList.add('du-lento'); }catch(_){}
+try{ if(/Android/.test(navigator.userAgent) || localStorage.getItem('vp_lento') === '1') document.documentElement.classList.add('du-lento'); }catch(_){}
 function duMide(){
   const n = navigator, h = document.documentElement;
-  if(/Android/.test(n.userAgent) && ((n.deviceMemory || 8) <= 4 || (n.hardwareConcurrency || 8) <= 4)){ h.classList.add('du-lento'); return; }
+  if(/Android/.test(n.userAgent)) return;      /* Android va siempre sin vidrio (abajo) */
   let ant = 0; const t = [];
   const paso = a => { if(document.hidden) return; if(ant) t.push(a - ant); ant = a; if(t.length < 24) return void requestAnimationFrame(paso); t.sort((x, y) => x - y); duLentoPon(t[12] > 24); };
   requestAnimationFrame(paso);
@@ -335,7 +339,7 @@ try{ if(vpCasa() === 'inicio' && !/^#menu/.test(location.hash)) history.scrollRe
 /* Al regresar, la pantalla queda en la posición en la que se dejó (lo pidió el usuario): du.ys. du.prof = qué tan adentro va cada una, para el Atrás del celular */
 function duEmpuja(clase, cambio){
   const h = document.documentElement, cambia = () => {
-    const de = currentView, y = window.pageYOffset; du.ys = du.ys || {}; du.prof = du.prof || {}; cambio(); if(currentView === de) return;
+    const de = currentView, y = window.pageYOffset; du.ys = du.ys || {}; du.prof = du.prof || {}; du.sale = clase === 'du-sale'; try{ cambio(); }finally{ du.sale = false; } if(currentView === de) return;
     if(clase === 'du-entra'){
       du.ys[de] = y; const n = du.prof[currentView] = de === 'inicio' ? 1 : (du.prof[de] || 1) + 1, st = history.state || {};
       if(n > 1 && !window.VendoNative && !st.stf && !st.stp && (st.vpSec || 0) < n) try{ history.pushState({ vpSec:n }, ''); }catch(e){}
@@ -425,7 +429,7 @@ document.addEventListener('visibilitychange', duDespierta); setTimeout(duDespier
 async function duActualiza(){
   if(navigator.onLine === false) return toast('Necesitas internet para actualizar');
   duEspera(true); try{ await Promise.race([Promise.all([Cloud.flush(), duRato()]), new Promise(r => setTimeout(r, 6000))]); }catch(e){}
-  try{ sessionStorage.setItem('du_vuelve', 'account'); }catch(e){} vpReparar();
+  vpReparar();      /* al terminar abre en Inicio (lo pidió el usuario) */
 }
 /* iPhone no deja hablar sin que antes se toque la pantalla: con el primer toque se prepara la voz */
 document.addEventListener('click', () => { try{ if(duCel().voz && mdCfg().active && window.speechSynthesis && AUTH.isLogged()){ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } }catch(e){} }, { once:true, passive:true });
@@ -1394,12 +1398,14 @@ document.addEventListener('click', e => {
     const cat = el.dataset.cat || el.dataset.c; if(!el.dataset.pid && (!cat || cat === '-')) return;
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
     t = setTimeout(() => {
-      suelta(); if(!el.isConnected || document.querySelector('.du-al')) return; hecho = true; document.dispatchEvent(new Event('du-suelta')); try{ navigator.vibrate && navigator.vibrate(12); }catch(_){}
+      suelta(); if(!el.isConnected || document.querySelector('.du-al')) return; hecho = true; document.addEventListener('touchend', frena, { passive:false }); document.dispatchEvent(new Event('du-suelta')); try{ navigator.vibrate && navigator.vibrate(12); }catch(_){}
       duSelInicia(el); const asa = duSel && (el.closest('.du-cv .du-ct') || el.closest('.du-pr') || el).querySelector('.du-ct-g'); duLeva = asa && !asa.closest('.du-suc') ? { asa, y:y0 } : null;
     }, 430);
   }, { passive:true });
   document.addEventListener('touchmove', e => { if(t && (Math.abs(e.touches[0].clientX - x0) > 8 || Math.abs(e.touches[0].clientY - y0) > 8)) suelta(); }, { passive:true });
-  document.addEventListener('touchend', e => { suelta(); if(hecho){ hecho = false; if(e.cancelable) e.preventDefault(); } }, { passive:false });      /* al soltar no abre el producto ni cambia de categoría */
+  /* Nada de escuchar touchend sin `passive` todo el tiempo: Android esperaba al código para soltar el vuelo en TODAS las pantallas. Se pone solo cuando ya se seleccionó */
+  const frena = e => { document.removeEventListener('touchend', frena); if(hecho){ hecho = false; if(e.cancelable) e.preventDefault(); } };
+  document.addEventListener('touchend', suelta, { passive:true });      /* al soltar no abre el producto ni cambia de categoría */
   document.addEventListener('touchcancel', () => { suelta(); hecho = false; }); window.addEventListener('scroll', () => { if(t) suelta(); }, { passive:true });
   document.addEventListener('contextmenu', e => { if(e.target.closest && e.target.closest(CUAL + ', .du-ct-g')) e.preventDefault(); });
 }
@@ -1449,7 +1455,7 @@ function duBarra(){
         fondo = f; h.style.setProperty('--du-f', f || '#FFFFFF');
         const piso = duPiso(); if(!f) piso.remove();
       }
-      if(app && currentView === 'mas' && vista !== 'mas') duMzEntra();
+      if(app && currentView === 'mas' && vista !== 'mas' && !du.sale) duMzEntra();
       if(app) duBarra();
       if(app && currentView === 'stripefin') duStripe();
       vista = currentView;
