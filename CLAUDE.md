@@ -103,7 +103,7 @@
 - **Bienvenida** (`duet/`): 10 objetos girando; sin taco ni papas (los quitó), con `moneda`, `impresora` (con su ticket) y `bolsa` (con el logo), hechos en `uno.py`.
 
 - **DISEÑOS: LO ÚLTIMO (29 dic en UTC; manda sobre todo lo de abajo y arriba)**: se BORRARON Salón, Brasa, la sección Restaurantes, sus fotos y letras, y el diseño ANTIGUO del menú (Catálogo, Clásico y Visual). `WB_PLANTILLAS` está VACÍA hasta que el usuario mande los suyos (no inventes); el motor, `wconfig`, `weditor` y `wedita` se quedan listos para ellos.
-  - **Tocar un diseño entra DIRECTO al diseño completo** (vista `diseno`), sin fotos ni descripción y sin barra de abajo; flotan Elegir / Quitar / Modificar (`.du-di-z`, `sticky`). **Quitar** = `wbQuita` (con la tienda activa pregunta y la apaga).
+  - **Un diseño por dentro** (vista `diseno`, video del usuario): el diseño completo se desliza DENTRO de su cuadro (`.du-di-v`) con esquinas RECTAS y abajo, quieto, el botón a lo ancho "Usar este diseño" (o Quitar | Modificar). Sin barra de abajo, fotos ni descripción. **Los que están en blanco NO se pueden usar** ("Próximamente"; `mdCfg` borra `du` si no existe la plantilla). **Quitar** = `wbQuita`.
   - **Inicio no va todo de 2 en 2**: cada sección lleva arriba uno ancho como banner y abajo otras formas (`.du-geo` g0 / g1 / g2). "Ver todo" igual (`gv`).
   - **Los 4 pasos van UNO POR UNO**: los que siguen salen apagados y al tocarlos avisa (`duPasoCerrado`). El 4 abre el diseño elegido.
   - **Página del cliente sin diseño = base BLANCA** (`cgRender`: nombre, categorías, lista con foto cuadrada, canasta negra; carrito y pago `.wbx-base`). La ven también en PC.

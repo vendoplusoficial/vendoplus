@@ -42,10 +42,11 @@ function wbEmpieza(id, l, solo){
     hora:c.hours.mode === 'custom' && c.hours.days ? 'horas' : 'siempre', dias:(c.hours.days || bizHours() || hrsDefault()).map(x => Object.assign({}, x)) } };
 }
 function wbAbre(id){
+  if(!wbPl(id)) return toast('Este diseño todavía no se puede usar');
   if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return;
   du.wbDe = currentView === 'diseno' ? 'diseno' : currentView; if(du.wbDe === 'diseno') du.dis = id; du.wbId = id; const l = wbFalta();
   if(l.length){ wbEmpieza(id, l); return duEmpuja('du-entra', () => { goTo('wconfig'); window.scrollTo(0, 0); }); }
-  if(!wbPl(id)) return wbActiva(); wbDisena();
+  wbDisena();
 }
 /* Diseñar es su propio apartado, ya no un paso */
 function wbDisena(){ const c = mdCfg(); if(!c.active && c.du !== du.wbId){ c.du = du.wbId; mdSaveCfg(c); } du.wbH = []; duEmpuja('du-entra', () => { goTo('weditor'); window.scrollTo(0, 0); }); }
@@ -88,6 +89,7 @@ async function wbSigue(){
 }
 /* Lo ÚNICO que se paga: poner el menú a la vista. Sin Premium abre Contratar y al terminar se activa sola (duPagoFin) */
 function wbActiva(){
+  if(!wbPl(du.wbId)) return goTo('inicio');
   const l = wbFalta(); if(l.length){ wbEmpieza(du.wbId, l); return duEmpuja('du-entra', () => { goTo('wconfig'); window.scrollTo(0, 0); }); }
   const c = mdCfg(), antes = c.du; c.du = du.wbId; mdSaveCfg(c);
   if(c.active){ if(antes !== c.du) toast('Diseño en uso', { subtitle:'Tus clientes ya lo ven así' }); return duEmpuja('du-sale', () => goTo('menu')); }

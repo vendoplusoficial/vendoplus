@@ -1071,12 +1071,13 @@ function duAbrir(id){
   du.dis = id; du.disDe = ['seccion', 'menu', 'wajustes'].includes(currentView) ? currentView : 'inicio'; duEmpuja('du-entra', () => { goTo('diseno'); window.scrollTo(0, 0); });
 }
 VP_TOPNAMES.diseno = 'Diseño';
-/* Entra DIRECTO al diseño completo, como lo vería el cliente (sin fotos ni descripción; la barra de abajo se esconde). Los que faltan salen en blanco */
+/* Video del usuario: el diseño completo se desliza DENTRO de su cuadro (esquinas RECTAS, sin orillas redondas) y abajo el botón a lo ancho, siempre quieto.
+   Los que siguen en blanco NO se pueden usar (lo pidió): botón apagado "Próximamente" */
 EXTRA_VIEWS.diseno = () => {
-  const d = duDiseno(du.dis) || DU_DISENOS[0], c = mdCfg(), uso = c.du === d.id, pl = duPlant(d.id); VP_TOPNAMES.diseno = d.name; const b = (t, f, k) => `<button type="button"${k ? ` class="${k}"` : ''} onclick="${f}">${t}</button>`;
-  const z = !can('gestionarProductos') ? b('Compartir', `duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])`, 'si')
-    : uso ? b('Quitar', 'wbQuita()') + (pl ? b('Modificar', `wbAbre('${d.id}')`, 'si') : c.active ? '' : b('Activar', `wbAbre('${d.id}')`, 'si')) : b('Elegir', `wbAbre('${d.id}')`, 'si');
-  return `<section class="du-di">${pl ? `<div class="du-di-v" inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : '<p class="du-di-0">Este diseño todavía está en blanco</p>'}<div class="du-di-z">${z}</div></section>`;
+  const d = duDiseno(du.dis) || DU_DISENOS[0], c = mdCfg(), pl = duPlant(d.id), uso = !!pl && c.du === d.id; VP_TOPNAMES.diseno = d.name; const b = (t, f, k) => `<button type="button" class="${k || ''}" onclick="${f}">${t}</button>`;
+  const z = !pl ? '<button type="button" disabled>Próximamente</button>' : !can('gestionarProductos') ? b('Compartir', `duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])`, 'si')
+    : uso ? b('Quitar', 'wbQuita()') + b('Modificar', `wbAbre('${d.id}')`, 'si') : b('Usar este diseño', `wbAbre('${d.id}')`, 'si');
+  return `<section class="du-di"><div class="du-di-v" tabindex="0" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : '<p>Este diseño todavía está en blanco</p>'}</div><div class="du-di-z">${z}</div></section>`;
 };
 /* En captura: así el Atrás del celular cierra esto y no llega al que regresa a la pantalla principal */
 window.addEventListener('popstate', e => {

@@ -5653,7 +5653,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=167">
+<link rel="stylesheet" href="vendo-duet.css?v=168">
 <link rel="stylesheet" href="vendo-web.css?v=3">
 <link rel="stylesheet" href="vendo-hoja.css?v=1">
 <script src="vendo-mesas.js?v=17"></script>
@@ -22569,6 +22569,7 @@ function mdCfg(){
   out.delivery = mdCleanDelivery(c.delivery);
   out.payments = mdCleanPayments(c.payments);
   out.banner = mdCleanBanner(c.banner);
+  if(out.du && typeof wbPl === 'function' && !wbPl(out.du)) out.du = '';      /* un diseño en blanco o que ya no existe no cuenta como elegido */
   return out;
 }
 function mdSaveCfg(c){
@@ -36582,8 +36583,8 @@ window.VP_PROMOS_IMG = {
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
 <script src="vendo-web.js?v=3"></script>
-<script src="vendo-duet.js?v=192"></script>
-<script src="vendo-web-negocio.js?v=3"></script>
+<script src="vendo-duet.js?v=193"></script>
+<script src="vendo-web-negocio.js?v=4"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */
