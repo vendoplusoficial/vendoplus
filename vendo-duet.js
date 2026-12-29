@@ -551,11 +551,11 @@ function duBorraFin(){ localStorage.removeItem('mesa_meta'); location.replace('.
   duAlerta('¿Cerrar sesión?', 'Tendrás que ingresar tu correo y tu contraseña para volver a entrar. Tu menú y tus pedidos se quedan guardados.', 'Cerrar sesión', duSaleYa);
 }; }
 /* Aviso como el de Shop (captura del usuario): cuadro de vidrio en medio, lo que se va a hacer en rojo y Cancelar */
-function duAlerta(titulo, texto, boton, luego, no2){
+function duAlerta(titulo, texto, boton, luego, no2, si2, bien2){
   if(document.querySelector('.du-al')) return;
   const m = document.createElement('div'), foco = document.activeElement, calma = duCalma(); m.className = 'du-al';
   m.innerHTML = `<div role="alertdialog" aria-modal="true" aria-labelledby="duAlT" aria-describedby="duAlP"><h2 id="duAlT">${titulo}</h2><p id="duAlP">${texto}</p>
-    <button type="button" class="rojo">${boton}</button><button type="button">${no2 || 'Cancelar'}</button></div>`;
+    <button type="button"${bien2 ? '' : ' class="rojo"'}>${boton}</button><button type="button">${no2 || 'Cancelar'}</button></div>`;
   /* iPhone: lo oscuro es parte de la página, para que también se vea detrás de la dirección (igual que en Sucursales) */
   if(document.documentElement.classList.contains('du-hondo')) m.style.height = Math.max(document.documentElement.scrollHeight, window.pageYOffset + innerHeight + 240) + 'px';
   document.body.appendChild(m);
@@ -564,13 +564,18 @@ function duAlerta(titulo, texto, boton, luego, no2){
   let ya = false;
   const cierra = luego => {
     if(ya) return; ya = true; document.removeEventListener('keydown', tecla); m.style.pointerEvents = 'none';
-    const fin = () => { if(!m.isConnected) return; m.remove(); if(luego) luego(); else if(foco && foco.isConnected) foco.focus({ preventScroll:true }); };
+    const fin = () => { if(!m.isConnected) return; m.remove(); if(luego) return luego(); if(si2) si2(); if(foco && foco.isConnected) foco.focus({ preventScroll:true }); };
     m.animate([{ backgroundColor:'rgba(0,0,0,.2)' }, { backgroundColor:'rgba(0,0,0,0)' }], { duration:150, fill:'forwards' }); c.animate([bien, chico], { duration:150, fill:'forwards' }).onfinish = fin; setTimeout(fin, 260);
   };
   const tecla = e => { if(e.key === 'Escape') cierra(); else if(e.key === 'Tab'){ e.preventDefault(); (document.activeElement === no ? si : no).focus(); } }; document.addEventListener('keydown', tecla);
   m.addEventListener('touchmove', e => e.preventDefault(), { passive:false });
   m.addEventListener('click', e => { if(!c.contains(e.target)) cierra(); }); si.onclick = () => cierra(luego); no.onclick = () => cierra();
 }
+/* Los avisos de confirmar de siempre (askConfirm) salen en celular con este mismo cuadro; los que llevan algo que llenar siguen con el suyo */
+{ const viejo = askConfirm; window.askConfirm = askConfirm = function(o, si, no){
+  if(vpCasa() !== 'inicio' || document.body.classList.contains('dm-mode') || !o || o.extraHTML || o.validate || o.hideCancel) return viejo.apply(this, arguments);
+  document.querySelectorAll('.du-al').forEach(x => x.remove()); duAlerta(o.title || '¿Seguro?', o.text || '', o.ok || 'Aceptar', () => si && si(), o.cancel, no, !o.danger);
+}; }
 /* Ver una foto POR ENCIMA de la pantalla (Productos detectados): crece en medio con lo de atrás oscurecido. Tocar la foto la acerca para leerla; la X, tocar afuera o Atrás la cierran */
 function duVeFoto(src){
   if(!src || document.querySelector('.du-al')) return;
@@ -2468,7 +2473,7 @@ function duCobrado(v){
   c.querySelector('path').animate([{ strokeDashoffset:1 }, { strokeDashoffset:0 }], { duration:340, delay:250, easing:'cubic-bezier(.65,0,.35,1)', fill:'backwards' });
   [Q('span'), Q('strong'), Q('.du-co-l')].forEach((x, i) => x.animate([{ opacity:0, transform:'translateY(12px)' }, { opacity:1, transform:'none' }], { duration:360, delay:300 + i * 60, easing:sua, fill:'backwards' }));
   /* Confeti: sale del círculo, se abre y cae girando. Una sola vez, solo transform y opacidad */
-  const col = ['#5433EB', '#8B73F6', '#C9BEFF', '#16C15B', '#FFB930', '#FF6F91'], n = document.documentElement.classList.contains('du-lento') ? 26 : 46;
+  const col = ['#2B90FF', '#7CBBFF', '#C9BEFF', '#16C15B', '#FFB930', '#FF6F91'], n = document.documentElement.classList.contains('du-lento') ? 26 : 46;
   for(let i = 0; i < n; i++){
     const x = document.createElement('u'), a = Math.PI * 2 * i / n + (Math.random() - .5) * .3, d = 85 + Math.random() * 105, dx = Math.cos(a) * d, dy = Math.sin(a) * d * .9 - 34, cae = 90 + Math.random() * 130, g = (Math.random() < .5 ? -1 : 1) * (180 + Math.random() * 360), t = i % 3;
     x.style.cssText = `background:${col[i % col.length]};width:${t ? 5 : 7}px;height:${t === 1 ? 12 : t ? 5 : 7}px;border-radius:${t === 1 ? 2 : 9}px`; c.insertBefore(x, c.firstChild);

@@ -3,7 +3,7 @@
 @font-face{ font-family:Marca; src:url(fonts/inter-marca-800c.woff2) format('woff2'); font-weight:800; font-display:block; }
 @font-face{ font-family:Instrument; src:url(fonts/instrument.woff2) format('woff2'); font-weight:400 700; font-display:block; }
 
-:root{ --negro:#5433EB; --tinta:#0B0B0C; --gris:#8D8D92; --suave:#F6F6F7; --rojo:#C4281C; --lado:24px; }
+:root{ --negro:#2B90FF; --tinta:#0B0B0C; --gris:#8D8D92; --suave:#F6F6F7; --rojo:#C4281C; --lado:24px; }
 *{ box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent; }
 [hidden]{ display:none !important; }
 /* Color de las barras del navegador: --a = arriba, --b = abajo (los cambia barras() en duet.js) */
@@ -45,13 +45,13 @@ button{ background:none; border:0; padding:0; cursor:pointer; touch-action:manip
 .plato i{ position:absolute; left:50%; top:50%; will-change:transform; }
 .plato img{ display:block; width:100%; height:100%; object-fit:contain; }
 #ronda h1{ position:relative; font-size:clamp(19px, min(6.5vw, 3.7vh), 28px); font-weight:700; line-height:1.3; letter-spacing:-.018em; }
-#holaBtn{ flex:none; width:100%; height:48px; border-radius:24px; background:#5433EB; color:#fff; font-size:16px; font-weight:600; transition:transform .16s cubic-bezier(.23,1,.32,1); }
+#holaBtn{ flex:none; width:100%; height:48px; border-radius:24px; background:#2B90FF; color:#fff; font-size:16px; font-weight:600; transition:transform .16s cubic-bezier(.23,1,.32,1); }
 #holaBtn:active{ transform:scale(.955); }
 .hola-legal{ margin-top:14px; max-width:320px; font-size:13px; line-height:1.4; color:#5C5C61; text-wrap:balance; }
-.hola-legal a{ color:#5433EB; text-decoration:none; }
-#hola :focus-visible{ outline:2px solid #5433EB; outline-offset:3px; }
+.hola-legal a{ color:#0F78E6; text-decoration:none; }
+#hola :focus-visible{ outline:2px solid #2B90FF; outline-offset:3px; }
 
-#gota{ position:absolute; z-index:5; border-radius:50%; background:#5433EB; pointer-events:none; will-change:transform; }
+#gota{ position:absolute; z-index:5; border-radius:50%; background:#2B90FF; pointer-events:none; will-change:transform; }
 
 /* ---------- Acceso ---------- */
 #acceso{ position:relative; z-index:1; background:#fff; }

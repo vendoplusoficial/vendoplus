@@ -3,7 +3,7 @@
 'use strict';
 const URL_SB = 'https://yacmyrpluhjaphvrbqno.supabase.co';
 const LLAVE  = 'sb_publishable_uxy6ZYubuYn6Q2LPwuElpg_qYwwWinX';      /* clave PÚBLICA */
-const MORADO = '#5433EB';
+const MORADO = '#2B90FF';
 const $ = (s, d) => (d || document).querySelector(s);
 const $$ = (s, d) => [...(d || document).querySelectorAll(s)];
 const PRUEBA = /[?&]prueba\b/.test(location.search);
