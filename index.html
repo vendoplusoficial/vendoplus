@@ -5862,7 +5862,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=160">
+<link rel="stylesheet" href="vendo-duet.css?v=161">
 <link rel="stylesheet" href="vendo-hoja.css?v=1">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
@@ -35904,7 +35904,7 @@ printTicket = function(venta){
       b.hidden = (b.dataset.view === 'sucursales' && !(dueno || can('sucursales'))) || (b.dataset.view === 'acabo' && (dueno || can('sucursales'))) || (b.dataset.view === 'products' && !can('gestionarProductos'));
       if(b.hidden) return;
       var vv = ['datos', 'privacidad', 'idioma', 'impresora', 'alertas', 'clave'].indexOf(v) >= 0 ? 'account' : v === 'negocio' ? (typeof du !== 'undefined' && du.deNeg === 'menu' ? 'menu' : 'mas') : v;      /* lo de adentro de Cuenta */
-      var si = b.dataset.view === (({ stats:'mas', history:'mas', pedido:'mas', categorias:(typeof du !== 'undefined' && du.deCat === 'mas') ? 'mas' : 'products', escaner:(typeof du !== 'undefined' && du.deIa === 'mas') ? 'mas' : 'products', stripefin:'mas', cobros:'mas', account:(typeof du !== 'undefined' && du.volver === 'mas') ? 'mas' : 'inicio', avisos:'inicio', seccion:'inicio', usuarios:'mas', usuario:'mas', facturacion:'mas', dominios:'mas', dominio:'mas', horario:'mas', customers:'mas', cliente:'mas', promos:'mas', sale:'menu' })[vv] || vv);      /* las de las 3 rayitas */
+      var si = b.dataset.view === (({ stats:'mas', history:'mas', pedido:'mas', categorias:(typeof du !== 'undefined' && du.deCat === 'mas') ? 'mas' : 'products', escaner:(typeof du !== 'undefined' && du.deIa === 'mas') ? 'mas' : 'products', stripefin:'mas', cobros:'mas', account:(typeof du !== 'undefined' && du.volver === 'mas') ? 'mas' : 'inicio', avisos:'inicio', seccion:'inicio', diseno:'inicio', usuarios:'mas', usuario:'mas', facturacion:'mas', dominios:'mas', dominio:'mas', horario:'mas', customers:'mas', cliente:'mas', promos:'mas', sale:'menu' })[vv] || vv);      /* las de las 3 rayitas */
       b.classList.toggle('is-on', si);
       if(si){ n = b.classList.contains('vp-cn-suc') ? -1 : k; b.setAttribute('aria-current', 'page'); } else b.removeAttribute('aria-current');
       k++;
@@ -36198,7 +36198,7 @@ printTicket = function(venta){
     if(document.getElementById('pmFull')) return;
     var st = history.state || {};
     /* Celular: Atrás regresa UN paso (vpSec = qué tan adentro iba; lo apunta duEmpuja) */
-    var paso = vpCasa() === 'inicio' && st.vpSec && !st.duFs && !st.vpHoja && typeof du !== 'undefined' && !du.abierto && !du.busca && !document.querySelector('.du-al, #stpFull') && ((du.prof || {})[currentView] || 0) > st.vpSec;
+    var paso = vpCasa() === 'inicio' && st.vpSec && !st.duFs && !st.vpHoja && typeof du !== 'undefined' && !du.busca && !document.querySelector('.du-al, #stpFull') && ((du.prof || {})[currentView] || 0) > st.vpSec;
     if((st.vpSec && !paso) || st.stf || st.stp || !puedeRegresar()) return;
     try{ if(document.querySelector('#modal-layer .modal-overlay')) closeModal(); }catch(e){}
     try{ if(typeof vzFsOn !== 'undefined' && vzFsOn) vzFsClose(); }catch(e){}
@@ -37307,7 +37307,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=185"></script>
+<script src="vendo-duet.js?v=186"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */
