@@ -6,7 +6,7 @@
    No inventes menús ni dibujos (se hicieron y pidió quitarlos). SOLO comida.
 ========================================================= */
 /* Los colores salen de la captura y del video de Shop que mandó el usuario; en los claros la letra va oscura */
-const DU_TIPOS = [['tacos', 'Tacos'], ['hamburguesas', 'Hamburguesas'], ['pizzas', 'Pizzas'], ['cafeterias', 'Cafeterías'], ['mariscos', 'Mariscos'], ['postres', 'Postres']].map(([id, n]) => ({ id, n }));
+const DU_TIPOS = [['restaurantes', 'Restaurantes'], ['tacos', 'Tacos'], ['hamburguesas', 'Hamburguesas'], ['pizzas', 'Pizzas'], ['cafeterias', 'Cafeterías'], ['mariscos', 'Mariscos'], ['postres', 'Postres']].map(([id, n]) => ({ id, n }));
 const DU_IC = {
   persona:'<svg viewBox="0 0 40 40" fill="#fff" aria-hidden="true"><circle cx="20" cy="15.500" r="6"/><path d="M8.500 31.500c1.800-5.200 6.200-8 11.500-8s9.700 2.800 11.500 8A16.500 16.500 0 0 1 20 36.500a16.500 16.500 0 0 1-11.500-5Z"/></svg>',
   perfil:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.600" r="4.300"/><path d="M12 13.700c4.300 0 7.600 2.300 8.200 5.700a1.400 1.400 0 0 1-1.400 1.600H5.200a1.400 1.400 0 0 1-1.400-1.600c.6-3.400 3.900-5.700 8.200-5.700Z"/></svg>',
@@ -18,8 +18,10 @@ const DU_IC = {
   atras:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14.500 5.500-6.500 6.500 6.500 6.500"/></svg>',
   ir:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15.500M13 5.500l6.500 6.500-6.500 6.500"/></svg>'
 };
-/* Cuatro lugares por sección, vacíos */
-const DU_DISENOS = DU_TIPOS.flatMap(t => [1, 2, 3, 4].map(k => ({ id:t.id + k, tipo:t.id, name:t.n + ' ' + k, desc:'Aquí va la descripción de este diseño.' })));
+function duPlant(id){ return typeof WB_PLANTILLAS !== 'undefined' && WB_PLANTILLAS[id] || null; }
+/* Cuatro lugares por sección */
+/* Los que ya existen salen de WB_PLANTILLAS (vendo-web.js); los demás siguen vacíos hasta que el usuario los mande */
+const DU_DISENOS = DU_TIPOS.flatMap(t => [1, 2, 3, 4].map(k => { const w = duPlant(t.id + k); return { id:t.id + k, tipo:t.id, name:w ? w.n : t.n + ' ' + k, desc:w ? w.desc : 'Aquí va la descripción de este diseño.' }; }));
 
 const du = { ind:'para', pag:0, abierto:null };
 const duDiseno = id => DU_DISENOS.find(d => d.id === id) || null;
@@ -28,7 +30,8 @@ const duCalma = () => { try{ return prefersLessMotion(); }catch(e){ return false
 /* SOLO estas llevan el diseño de Duet (26 dic 2026, lo pidió el usuario): las de la barra y lo que se abre desde ellas
    (horario = renglón de Perfil; portada = Stripe / Tienda digital sin Premium). Las demás siguen con el diseño viejo y SIN
    acceso en celular hasta que el usuario diga cómo van. */
-const DU_VISTAS = ['inicio', 'mas', 'history', 'pedido', 'categorias', 'escaner', 'seccion', 'diseno', 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'privacidad', 'idioma', 'impresora', 'alertas', 'clave', 'negocio', 'cliente', 'usuarios', 'usuario', 'facturacion', 'plan', 'pago', 'dominios', 'dominio', 'cobros', 'avisos', 'horario', 'sale', 'customers', 'promos'];
+const DU_WB = ['wconfig', 'weditor', 'wparte', 'wver', 'pedweb', 'pedhoy'];      /* vendo-web.js */
+const DU_VISTAS = ['inicio', 'mas', 'history', 'pedido', 'categorias', 'escaner', 'seccion', 'diseno', ...DU_WB, 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'privacidad', 'idioma', 'impresora', 'alertas', 'clave', 'negocio', 'cliente', 'usuarios', 'usuario', 'facturacion', 'plan', 'pago', 'dominios', 'dominio', 'cobros', 'avisos', 'horario', 'sale', 'customers', 'promos'];
 
 /* ---------- Pantalla de Inicio ---------- */
 /* Lo guardado es de cada cuenta (clave mesa_…: se sube a su nube y se borra al salir): { s:[secciones], d:[diseños] } */
@@ -44,7 +47,7 @@ function duGuarda(k, id){
 }
 /* Una pantalla de menú (vacía por ahora) con su nombre y su corazón */
 function duPant(d, g){
-  return `<article class="du-pant"><button type="button" class="du-foto" onclick="duAbrir('${d.id}', this)" aria-label="${escapeHtml(d.name)}"></button>
+  return `<article class="du-pant"><button type="button" class="du-foto" onclick="duAbrir('${d.id}', this)" aria-label="${escapeHtml(d.name)}">${duPlant(d.id) && window.wbMini ? wbMini(d.id) : ''}</button>
     <span class="du-nom${mdCfg().du === d.id ? ' uso' : ''}">${mdCfg().du === d.id ? 'En uso' : escapeHtml(d.name)}</span>
     <button type="button" class="du-cora" data-id="${d.id}" aria-pressed="${g.d.includes(d.id)}" aria-label="Guardar ${escapeHtml(d.name)}" onclick="duGuarda('d', '${d.id}')">${DU_IC.corazon}</button></article>`;
 }
@@ -59,7 +62,7 @@ function duSeccion(t, g){
    hecho con JavaScript: con ahorro de batería el iPhone deja lo de JavaScript a 30 cuadros y el suyo no. No lo regreses a touchmove. */
 const duPaginas = l => `<div class="du-riel">${l.map(x => `<div class="du-pag">${x}</div>`).join('')}</div>`;
 /* Guardado (capturas de Shop, sin "Crear colección"): cuadro con su corazón morado y abajo la sección, el nombre y si es el que está en uso */
-const duGuardaDis = d => `<article class="du-pant du-gd"><div><button type="button" class="du-foto" onclick="duAbrir('${d.id}', this)" aria-label="${escapeHtml(d.name)}"></button><button type="button" class="du-cora" data-id="${d.id}" aria-pressed="true" aria-label="Quitar ${escapeHtml(d.name)} de Guardado" onclick="duGuarda('d', '${d.id}')">${DU_IC.corazon}</button></div>
+const duGuardaDis = d => `<article class="du-pant du-gd"><div><button type="button" class="du-foto" onclick="duAbrir('${d.id}', this)" aria-label="${escapeHtml(d.name)}">${duPlant(d.id) && window.wbMini ? wbMini(d.id) : ''}</button><button type="button" class="du-cora" data-id="${d.id}" aria-pressed="true" aria-label="Quitar ${escapeHtml(d.name)} de Guardado" onclick="duGuarda('d', '${d.id}')">${DU_IC.corazon}</button></div>
   <span>${escapeHtml((DU_TIPOS.find(t => t.id === d.tipo) || {}).n || '')}</span><b>${escapeHtml(d.name)}</b>${mdCfg().du === d.id ? '<small>En uso</small>' : ''}</article>`;
 function duGuardadoHTML(g){
   const s = DU_TIPOS.filter(t => g.s.includes(t.id)), d = DU_DISENOS.filter(x => g.d.includes(x.id));
@@ -303,7 +306,7 @@ function duLamina(){
     const b2 = barra.cloneNode(true), de = [barra, ...barra.querySelectorAll('*')], a = [b2, ...b2.querySelectorAll('*')];
     /* lo que depende de la sección se deja escrito, porque al cambiar ya no aplica */
     de.forEach((x, i) => { const c = getComputedStyle(x); ['display', 'position', 'left', 'transform', 'font-size', 'font-weight', 'letter-spacing', 'background', 'border-radius', 'overflow'].forEach(k => a[i].style.setProperty(k, c.getPropertyValue(k), 'important')); });
-    if(['account', 'avisos', 'sale', 'categorias', 'escaner', 'seccion', 'diseno', ...DU_SUBS].includes(currentView)) b2.classList.add('du-lam-b');
+    if(['account', 'avisos', 'sale', 'categorias', 'escaner', 'seccion', 'diseno', ...DU_WB, ...DU_SUBS].includes(currentView)) b2.classList.add('du-lam-b');
     b2.style.setProperty('position', 'relative', 'important'); b2.style.setProperty('top', y + 'px', 'important'); l.appendChild(b2);
   }
   ['padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'max-width'].forEach(k => v2.style.setProperty(k, cs.getPropertyValue(k), 'important'));
@@ -364,8 +367,8 @@ function duCuenta(){ du.volver = ['mas', 'inicio'].includes(currentView) ? curre
 { const antes = window.vpRegresar;
   window.vpRegresar = function(){
     /* El "<" y el Atrás del celular regresan UN paso: a la pantalla de donde se entró */
-    if(!['account', 'avisos', 'sale', 'history', 'pedido', 'categorias', 'escaner', 'seccion', 'diseno', ...DU_DE_MAS, ...DU_SUBS].includes(currentView) || vpCasa() !== 'inicio') return antes.apply(this, arguments);
-    if(currentView === 'escaner') return vpIaRegresa();
+    if(!['account', 'avisos', 'sale', 'history', 'pedido', 'categorias', 'escaner', 'seccion', 'diseno', ...DU_WB, ...DU_DE_MAS, ...DU_SUBS].includes(currentView) || vpCasa() !== 'inicio') return antes.apply(this, arguments);
+    if(currentView === 'escaner') return vpIaRegresa(); if(DU_WB.includes(currentView)) return wbRegresa();
     if(DU_DE_MAS.includes(currentView)) return duEmpuja('du-sale', () => goTo('mas'));
     if(currentView === 'seccion') return duEmpuja('du-sale', () => goTo('inicio')); if(currentView === 'diseno') return duEmpuja('du-sale', () => goTo(du.disDe || 'inicio'));
     if(currentView === 'categorias'){ duSelFin(true); return duEmpuja('du-sale', () => { goTo(du.deCat || 'products'); if(du.catY) window.scrollTo(0, du.catY); }); }
@@ -894,19 +897,13 @@ function duPasosEstado(){
     { k:'productos', img:'v_productos', t:'Agrega productos', s:n ? (n === 1 ? '1 producto en tu menú' : n + ' productos en tu menú') : 'Llena tu menú con tus platillos', ok:n > 0, ir:"duSucPrin(); goTo('products')" },
     { k:'nombre', img:'v_tienda', t:'Información de tu tienda', s:sin.length === 3 ? 'Nombre, teléfono y dirección' : sin.length ? 'Falta ' + sin.join(' y ') : nom, ok:!sin.length, ir:'openBusinessForm()' },
     { k:'dominio', img:'v_dominio', t:'Agrega un dominio', s:c.id ? '#menu/' + c.id : 'Escoge el link de tu tienda', ok:!!c.id, ir:'duDominioAbre()' },
-    { k:'diseno', img:'v_disena', t:'Diseña tu tienda', s:d ? d.name : 'Elige cómo se verá tu menú', ok:!!d, ir:"goTo('inicio')" }
+    { k:'diseno', img:'v_disena', t:'Diseña tu tienda', s:d ? c.active ? d.name : 'Falta activar ' + d.name : 'Elige cómo se verá tu menú', ok:!!d && c.active, ir:d ? `wbAbre('${d.id}')` : "goTo('inicio')" }
   ];
 }
 function duPasosHTML(){
-  const l = duPasosEstado(), sigue = l.findIndex(x => !x.ok), c = mdCfg(), wa = mdWhatsapp(), pin = !!mdValidLatLng(c.delivery.lat, c.delivery.lng), ent = c.delivery.on !== null && pin;
-  /* Con los 4 listos: lo que hace falta para poder recibir pedidos, y Activar */
-  const fin = sigue >= 0 ? '' : `<section class="du-act">${[
-    ['WhatsApp', wa ? mdWhatsappLabel() : 'Aquí te llegan los pedidos', !!wa, 'mdOpenWhatsappForm()'],
-    ['Entrega y ubicación', c.delivery.on === null ? 'Cómo entregas y dónde estás' : !pin ? 'Falta tu ubicación' : c.delivery.on ? (c.delivery.ghost ? 'Solo a domicilio' : 'En tienda y a domicilio') : 'Solo en tienda', ent, 'mdOpenDeliveryForm()']
-    ].map(([t, s, ok, f]) => `<button type="button" onclick="${f}"><span><b>${t}</b><small${ok ? '' : ' class="falta"'}>${escapeHtml(s)}</small></span>${icon(ok ? 'check' : 'chevronRight')}</button>`).join('')}
-    <button type="button" class="btn primary block" onclick="duActivar()" ${wa && ent ? '' : 'disabled'}>Activar mi tienda</button></section>`;
-  return `<section class="du-pas"><header><h2>${sigue < 0 ? '¡Todo listo!' : 'Prepara tu tienda'}</h2><p>${sigue < 0 ? 'Actívala para empezar a recibir pedidos' : l.filter(x => x.ok).length + ' de 4 pasos listos'}</p></header>
-    <ol>${l.map((x, i) => duPasoLi(x, i, i === sigue)).join('')}</ol>${fin}</section>`;
+  const l = duPasosEstado(), sigue = l.findIndex(x => !x.ok);
+  return `<section class="du-pas"><header><h2>Prepara tu tienda</h2><p>${l.filter(x => x.ok).length} de 4 pasos listos</p></header>
+    <ol>${l.map((x, i) => duPasoLi(x, i, i === sigue)).join('')}</ol></section>`;
 }
 function duPasoLi(x, i, va, solo){
   return `<li class="${x.ok ? 'ok' : va ? 'va' : ''}" data-paso="${x.k}"><i class="du-aro" aria-hidden="true"><u></u><u></u><b>${x.ok ? DU_PIC.si : solo ? '!' : i + 1}</b></i>${i < 3 && !solo ? '<i class="du-hilo" aria-hidden="true"></i>' : ''}
@@ -1073,10 +1070,10 @@ VP_TOPNAMES.diseno = 'Diseño';
 EXTRA_VIEWS.diseno = () => {
   const d = duDiseno(du.dis) || DU_DISENOS[0], prep = can('gestionarProductos'); VP_TOPNAMES.diseno = d.name;
   return `<section class="du-di"><div class="du-di-c"><p>${escapeHtml(d.desc)}</p>
-    <button type="button" class="du-usar" onclick="${prep ? `duUsar('${d.id}')` : `duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])`}">${prep ? (mdCfg().active ? 'Usar' : 'Activar') : 'Compartir'}</button></div>
-    <div class="du-fotos" role="group" aria-label="Fotos del diseño">${'<div class="du-tel"></div>'.repeat(3)}</div>
-    <div class="du-term"><b>Términos y condiciones</b><p>Al usar este diseño cambia cómo ven tus clientes tu tienda digital. Tus productos y precios no se modifican.</p></div>
-    <div class="du-marca">EatShop Panel</div></section>`;
+    <button type="button" class="du-usar" onclick="${prep ? `wbAbre('${d.id}')` : `duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])`}">${prep ? (mdCfg().active ? 'Usar' : 'Activar') : 'Compartir'}</button></div>
+    <div class="du-fotos" role="group" aria-label="Fotos del diseño">${[0, 2, 5].map(k => `<div class="du-tel">${duPlant(d.id) ? wbMini(d.id, k) : ''}</div>`).join('')}</div>
+    <div class="du-marca">EatShop Panel</div>
+    <div class="du-term"><b>Antes de publicar tu menú</b><p>Tú eres responsable de lo que publicas: precios, fotos, ingredientes, alérgenos y promociones deben ser reales y estar al día. Usa solo fotos y textos tuyos o con permiso; las fotos de muestra son una guía y no representan tus platillos.</p><p>Elegir o cambiar un diseño no modifica tus productos, tus precios ni los pedidos que ya recibiste. Publicar tu menú necesita Premium, que se renueva cada mes hasta que lo canceles en Facturación.</p><a data-hoja="t" href="legal.html?doc=t">Leer los Términos y condiciones</a></div></section>`;
 };
 /* En captura: así el Atrás del celular cierra esto y no llega al que regresa a la pantalla principal */
 window.addEventListener('popstate', e => {
@@ -1089,15 +1086,6 @@ function duSal(cierra, luego){
   else{ cierra(true); luego(); }
 }
 function duAtras(){ if(du.busca){ duBuscaCierra(true); return true; } return false; }
-
-/* Guarda el elegido (mdCfg().du). Los diseños todavía no existen: la Tienda digital del cliente se ve como siempre */
-function duUsar(id){
-  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return;
-  const c = mdCfg(); c.du = id; mdSaveCfg(c);
-  const luego = () => { if(!c.active) { goTo('menu'); return toast('Diseño elegido'); } render(); toast('Diseño elegido'); };
-  /* Todo se puede preparar gratis; Premium se pide aquí, al elegir el diseño (y en "Activar mi tienda"). Lo elegido ya quedó guardado */
-  window.VPPremium && !VPPremium.activo() ? duPlanAbre('menu') : duEmpuja('du-sale', luego);
-}
 
 /* ---------- La lupa: abre las secciones ---------- */
 function duSecLista(){
@@ -1417,6 +1405,7 @@ function duBarra(){
     : currentView === 'facturacion' && isOwner() && window.VPPremium && VPPremium.activo() && (duConPlay() || du.fact && du.fact.hay && du.factDe === (window.Cloud || Cloud).uid) ? `<button type="button" class="du-red" onclick="duFactMas(event)" aria-label="Opciones de tu plan">${DU_IC.puntos}</button>`
     : currentView === 'seccion' ? `<button type="button" class="du-red" onclick="duPuntos(event, du.sec)" aria-label="Opciones de la sección">${DU_IC.puntos}</button>`
     : currentView === 'diseno' ? `<button type="button" class="du-red du-cora" data-id="${escapeHtml(du.dis || '')}" aria-pressed="${duGuardado().d.includes(du.dis)}" onclick="duGuarda('d', du.dis)" aria-label="Guardar diseño">${DU_IC.corazon}</button>`
+    : currentView === 'weditor' ? `<button type="button" class="du-red" onclick="wbVer()" aria-label="Ver mi menú completo">${icon('eye')}</button>`
     : currentView === 'account' ? `<button type="button" class="du-red du-campana" id="duCamp" onclick="duCampana(event)" aria-label="Notificaciones">${DU_IC.campana}${window.vpNotifHay && vpNotifHay() ? '<i></i>' : ''}</button>` : '';
   if(d._x !== x){ d._x = x; d.innerHTML = x; }
 }
@@ -2381,7 +2370,7 @@ function duUsNuevo(){
 const DU_PRUEBA = 7, duPrueba = () => { const s = (window.Cloud || Cloud).sub || {}; return !window.PlayPay && !s.paid_until && !s.vp_play_pagado_hasta ? DU_PRUEBA : 0; };
 const duFinPrueba = () => new Date(Date.now() + DU_PRUEBA * 864e5).toLocaleDateString('es-MX', { day:'numeric', month:'long' });
 function duPlanAbre(k){
-  if(currentView === 'plan' || currentView === 'pago') return; du.planDe = { inicio:'menu', facturacion:'facturacion', diseno:'diseno' }[currentView] || (k === 'menu' ? 'menu' : currentView); du.planK = k || '';
+  if(currentView === 'plan' || currentView === 'pago') return; du.planDe = { inicio:'menu', facturacion:'facturacion', diseno:'diseno', weditor:'weditor', wconfig:'wconfig' }[currentView] || (k === 'menu' ? 'menu' : currentView); du.planK = k || '';
   duEmpuja('du-entra', () => goTo('plan'));
 }
 function duPlanHTML(k){
@@ -2412,7 +2401,7 @@ function duPagoListo(){
 function duPagoFin(){
   const pone = !mdCfg().active && duTiendaLista(); du.pagoOk = false; duCubre('', '', () => goTo('menu')).then(() => { if(pone && currentView === 'menu') duActivar(); });
 }
-const duTiendaLista = () => { const e = mdCfg().delivery; return duPasosEstado().every(x => x.ok) && !!mdWhatsapp() && e.on !== null && !!mdValidLatLng(e.lat, e.lng); };      /* lo mismo que prende "Activar mi tienda" */
+const duTiendaLista = () => { const e = mdCfg().delivery; return duPasosEstado().every(x => x.ok || x.k === 'diseno') && !!duDiseno(mdCfg().du) && !!mdWhatsapp() && e.on !== null && !!mdValidLatLng(e.lat, e.lng); };      /* lo mismo que prende "Activar mi tienda" */
 function duPagoYa(){
   const a = mdCfg().active, l = !a && duTiendaLista();
   return `<section class="du-cta du-cbr du-pla-ya" data-morph-keep="pago-ya"><div class="du-cbr-f"><div class="du-cbr-i"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.500 25 6.700 6.700L34 18.500"/></svg></div><h2>${du.pagoGr ? 'Empezó tu semana gratis' : 'Ya eres Premium'}</h2><p>${a ? 'Tu tienda ya está activa y lista para recibir pedidos.' : l ? 'Solo falta activar tu tienda para que tus clientes la vean.' : 'Termina de preparar tu tienda y actívala cuando quieras.'}</p></div>

@@ -5862,7 +5862,8 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=164">
+<link rel="stylesheet" href="vendo-duet.css?v=165">
+<link rel="stylesheet" href="vendo-web.css?v=1">
 <link rel="stylesheet" href="vendo-hoja.css?v=1">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
@@ -22828,7 +22829,7 @@ function mdCfg(){
   return out;
 }
 function mdSaveCfg(c){
-  const limpio = { active:!!c.active, id:c.id || null, activatedAt:c.activatedAt || null, paused:!!c.paused, whatsapp:c.whatsapp || { country:'', number:'' }, color:mdValidColor(c.color) || MD_DEFAULT_COLOR, design:mdValidDesign(c.design), hours:mdCleanHours(c.hours), delivery:mdCleanDelivery(c.delivery), payments:mdCleanPayments(c.payments), banner:mdCleanBanner(c.banner), du:typeof c.du === 'string' ? c.du.slice(0, 40) : '' };      /* du = diseño de Duet elegido en Inicio */
+  const limpio = { active:!!c.active, id:c.id || null, activatedAt:c.activatedAt || null, paused:!!c.paused, whatsapp:c.whatsapp || { country:'', number:'' }, color:mdValidColor(c.color) || MD_DEFAULT_COLOR, design:mdValidDesign(c.design), hours:mdCleanHours(c.hours), delivery:mdCleanDelivery(c.delivery), payments:mdCleanPayments(c.payments), banner:mdCleanBanner(c.banner), du:typeof c.du === 'string' ? c.du.slice(0, 40) : '', web:typeof wbLimpia === 'function' ? wbLimpia(c.web) : c.web || {} };      /* du = diseño de Duet elegido en Inicio */
   try{
     localStorage.setItem(MD_CFG_KEY, JSON.stringify(limpio));
     return true;
@@ -23049,7 +23050,7 @@ function mdIntroGo(){
 }
 function renderMenuDigital(){
   const cfg = mdCfg();
-  /* Celular (Duet): sin portada para activarla (se activa eligiendo un diseño en Inicio, duUsar) y sin este encabezado; compartir y la ruedita van arriba, en lo negro (duBarra, vendo-duet.js) */
+  /* Celular (Duet): sin portada para activarla (se activa eligiendo un diseño en Inicio, wbAbre) y sin este encabezado; compartir y la ruedita van arriba, en lo negro (duBarra, vendo-duet.js) */
   if(vpCasa() === 'inicio') return duTiendaHTML();
   if(!cfg.active) return mdIntroHTML();
   return `
@@ -23885,6 +23886,8 @@ function dmOpenSheet(kind){
   layer.innerHTML = `<div class="dm-overlay ${swap ? 'is-swap' : ''} ${kind === 'product' ? 'is-full' : ''}" id="dmOverlay"><div class="dm-sheet" role="dialog" aria-modal="true"><div class="sheet-grip"></div>${html}</div></div>`;
   if(y){ const sh = layer.querySelector('.dm-sheet'); if(sh) sh.scrollTop = y; }
   document.getElementById('dmOverlay').addEventListener('click', e => { if(e.target.id === 'dmOverlay') dmCloseSheet(); });
+  /* Bloquear la página la regresaba hasta arriba al abrir un producto: se apunta dónde iba y se deja igual al cerrar */
+  if(!document.body.classList.contains('dm-lock')) dm.fondoY = window.scrollY || 0;
   document.body.classList.add('dm-lock');
   dmRenderCartbar();
   if(kind === 'confirm' && typeof dmCoAfter === 'function') dmCoAfter();
@@ -23896,6 +23899,7 @@ function dmCloseSheet(){
   if(ov) vpSalida(ov, document.getElementById('dmGhost'));   /* animación de salida (13 dic 2026) */
   layer.innerHTML = '';
   document.body.classList.remove('dm-lock');
+  if(dm.fondoY && Math.abs((window.scrollY || 0) - dm.fondoY) > 2) window.scrollTo(0, dm.fondoY);
   dmRenderCartbar();
 }
 
@@ -24803,19 +24807,15 @@ function mdiSectionHTML(){
   const nuevos = activos.length;
   const deHoy = all.filter(o => isSameDay(new Date(o.receivedAt || o.createdAt), new Date()));
   if(!activos.length) mdiEmptyFitSoon();
-  /* Celular (Duet): lo de arriba en negro, con cuántos hay por cobrar en grande, y los pedidos en tarjetas sobre blanco */
-  const cab = vpCasa() === 'inicio' ? `
-    <div class="du-cab du-ped" id="mdiSection"><div><span>Pedidos entrantes</span><b>${nuevos}</b><small>por cobrar</small></div>
-      <button type="button" class="du-todos" onclick="mdiOpenToday()">Todos <span>${deHoy.length}</span></button></div>` : '';
-  return (cab || `
+  return `
     <div class="section-title mdi-title" id="mdiSection"><span>Pedidos entrantes</span>${nuevos ? `<span class="mdi-count">${nuevos} por cobrar</span>` : ''}
-      <button type="button" class="mdi-todos-btn" onclick="mdiOpenToday()">Todos <span>${deHoy.length}</span></button></div>`) + `
+      <button type="button" class="mdi-todos-btn" onclick="mdiOpenToday()">Todos <span>${deHoy.length}</span></button></div>
     ${typeof mdiCloudStatusHTML === 'function' ? mdiCloudStatusHTML() : ''}
     ${activos.length ? `<div class="mdi-list">${activos.map(o => mdiCardSimpleHTML(o, false)).join('')}</div>` : `
       <div class="mdi-empty mdi-empty-main" id="mdiEmptyMain">
         ${mdiEmptyArt()}
         <b>Sin pedidos por ahora</b>
-        <span>${cab && !mdCfg().active ? 'Elige un diseño en Inicio para abrir tu Tienda digital y recibir pedidos.' : 'Cuando un cliente pida desde tu Tienda digital, aparecerá aquí.'}</span>
+        <span>Cuando un cliente pida desde tu Tienda digital, aparecerá aquí.</span>
       </div>`}
   `;
 }
@@ -32623,9 +32623,11 @@ function mdPublicSnapshot(){
          /* Formas de pago: la CLABE solo se publica si aceptas transferencias */
          /* El banner y las redes viajan junto con el resto del menú */
          banner: mdCleanBanner(cfg.banner),
+         /* Diseño elegido y lo que el negocio le cambió (vendo-web.js) */
+         du: cfg.du || '', web: typeof wbPl === 'function' && wbPl(cfg.du) ? { [cfg.du]:wbLimpia(cfg.web)[cfg.du] || {} } : {},
          payments:{ cash: cfg.payments.cash !== false, card: cfg.payments.card === true, mp:{ on: mpVisible() && cfg.payments.card === true && !!(cfg.payments.mp && cfg.payments.mp.on && cfg.payments.mp.publicKey) }, st:{ on: cfg.payments.card === true && !!(cfg.payments.st && cfg.payments.st.on && cfg.payments.st.ready) }, transfer: cfg.payments.transfer === true && mdClabeOk(cfg.payments.clabe), clabe: cfg.payments.transfer === true && mdClabeOk(cfg.payments.clabe) ? cfg.payments.clabe : '', holder: cfg.payments.transfer === true ? cfg.payments.holder : '' } },
     wa: mdWhatsappDigits(),
-    biz:{ name:b.name || '', logo:b.logo || u.photo || null, giro:b.giro || '', type:b.type || '', hours:hrsClean(b.hours),
+    biz:{ name:b.name || '', address:typeof wbPl === 'function' && wbPl(cfg.du) ? b.address || '' : '', logo:b.logo || u.photo || null, giro:b.giro || '', type:b.type || '', hours:hrsClean(b.hours),
          holidays: Array.isArray(b.holidays) ? b.holidays : [], closures: Array.isArray(b.closures) ? b.closures : [],
          holidayOff: Array.isArray(b.holidayOff) ? b.holidayOff : [], holidayCustom: Array.isArray(b.holidayCustom) ? b.holidayCustom : [] },
     tax:{ taxMode:pc.taxMode, taxRate:pc.taxRate },
@@ -34586,7 +34588,8 @@ function cgSetCat(id, btn){
   }
   cgFill(); cgAnimGrid();
   const head = document.getElementById('cgHead');
-  if(head && window.scrollY > head.offsetHeight) window.scrollTo({ top:head.offsetHeight, behavior:'smooth' });
+  const y = head ? window.scrollY + head.getBoundingClientRect().bottom : 0;      /* en celular va con zoom: offsetHeight no es lo que se ve */
+  if(head && window.scrollY > y) window.scrollTo({ top:y, behavior:'smooth' });
 }
 /* ---------- Buscador: pantalla aparte con resultados en filas ---------- */
 function cgSearchOpen(){
@@ -34724,6 +34727,7 @@ function cgRender(d){
       <div class="dm-empty cg-none" id="cgNone" hidden>${icon('search')}<h2>Sin resultados</h2><p>Prueba con otra palabra o revisa otra categoría.</p></div>
       <p class="cg-marca">Hecho con <b>EatShop</b></p>
     </main>`;
+  if(typeof wbCliente === 'function') wbCliente(d, root);
   cgFill();
   if(typeof DMR !== 'undefined' && DMR.note){
     const v = root.querySelector('.dm-view');
@@ -34737,7 +34741,7 @@ function cgRender(d){
 function cgStuck(){
   const top = document.getElementById('dmTop'), head = document.getElementById('cgHead');
   if(!top || !head) return;
-  top.classList.toggle('is-stuck', (window.scrollY || 0) >= head.offsetHeight - 1);
+  top.classList.toggle('is-stuck', head.getBoundingClientRect().bottom <= 1);
 }
 (function(){
   let raf = 0;
@@ -35904,7 +35908,7 @@ printTicket = function(venta){
       b.hidden = (b.dataset.view === 'sucursales' && !(dueno || can('sucursales'))) || (b.dataset.view === 'acabo' && (dueno || can('sucursales'))) || (b.dataset.view === 'products' && !can('gestionarProductos'));
       if(b.hidden) return;
       var vv = ['datos', 'privacidad', 'idioma', 'impresora', 'alertas', 'clave'].indexOf(v) >= 0 ? 'account' : v === 'negocio' ? (typeof du !== 'undefined' && du.deNeg === 'menu' ? 'menu' : 'mas') : v;      /* lo de adentro de Cuenta */
-      var si = b.dataset.view === (({ stats:'mas', history:'mas', pedido:'mas', categorias:(typeof du !== 'undefined' && du.deCat === 'mas') ? 'mas' : 'products', escaner:(typeof du !== 'undefined' && du.deIa === 'mas') ? 'mas' : 'products', stripefin:'mas', cobros:'mas', account:(typeof du !== 'undefined' && du.volver === 'mas') ? 'mas' : 'inicio', avisos:'inicio', seccion:'inicio', diseno:'inicio', usuarios:'mas', usuario:'mas', facturacion:'mas', dominios:'mas', dominio:'mas', horario:'mas', customers:'mas', cliente:'mas', promos:'mas', sale:'menu' })[vv] || vv);      /* las de las 3 rayitas */
+      var si = b.dataset.view === (({ stats:'mas', history:'mas', pedido:'mas', categorias:(typeof du !== 'undefined' && du.deCat === 'mas') ? 'mas' : 'products', escaner:(typeof du !== 'undefined' && du.deIa === 'mas') ? 'mas' : 'products', stripefin:'mas', cobros:'mas', account:(typeof du !== 'undefined' && du.volver === 'mas') ? 'mas' : 'inicio', avisos:'inicio', seccion:'inicio', diseno:'inicio', pedweb:'menu', pedhoy:'menu', wconfig:(typeof du !== 'undefined' && du.wbDe === 'menu') ? 'menu' : 'inicio', weditor:(typeof du !== 'undefined' && du.wbDe === 'menu') ? 'menu' : 'inicio', wparte:(typeof du !== 'undefined' && du.wbDe === 'menu') ? 'menu' : 'inicio', wver:(typeof du !== 'undefined' && du.wbDe === 'menu') ? 'menu' : 'inicio', usuarios:'mas', usuario:'mas', facturacion:'mas', dominios:'mas', dominio:'mas', horario:'mas', customers:'mas', cliente:'mas', promos:'mas', sale:'menu' })[vv] || vv);      /* las de las 3 rayitas */
       b.classList.toggle('is-on', si);
       if(si){ n = b.classList.contains('vp-cn-suc') ? -1 : k; b.setAttribute('aria-current', 'page'); } else b.removeAttribute('aria-current');
       k++;
@@ -37307,7 +37311,9 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=189"></script>
+<script src="vendo-web.js?v=1"></script>
+<script src="vendo-duet.js?v=190"></script>
+<script src="vendo-web-negocio.js?v=1"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */
