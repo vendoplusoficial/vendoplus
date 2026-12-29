@@ -260,7 +260,7 @@ const DU_MIC = {
   productos:duL('<path d="M5.500 3.500v5a2.500 2.500 0 0 0 5 0v-5M8 3.500v17M17.700 20.500v-6.800h-3V8.300c0-2.800 1.300-4.800 3-4.800z"/>'),
   historial:duL('<path d="M6 3.500h12v17l-2.400-1.700-1.800 1.700-1.800-1.700-1.800 1.700-1.800-1.700L6 20.500zM9.300 8.200h5.400M9.300 12.200h5.400"/>'),
   clientes:duL('<circle cx="9" cy="8" r="3.300"/><path d="M3.200 19.500c0-3.300 2.500-5.400 5.800-5.400s5.800 2.100 5.800 5.400M15.700 5a3.300 3.300 0 0 1 0 6M17.500 14.500c2 .7 3.300 2.500 3.300 5"/>'),
-  descuentos:duL('<path d="M4 8.300A2.300 2.300 0 0 1 6.300 6h11.400A2.300 2.300 0 0 1 20 8.300v1.500a2.200 2.200 0 0 0 0 4.400v1.500a2.300 2.300 0 0 1-2.300 2.300H6.300A2.300 2.300 0 0 1 4 15.700v-1.500a2.200 2.200 0 0 0 0-4.400zM14.300 9.700l-4.600 4.600"/><circle cx="9.900" cy="10" r=".8" fill="currentColor"/><circle cx="14.100" cy="14" r=".8" fill="currentColor"/>'),
+  descuentos:duL('<path d="M12.800 3.500H19A1.500 1.500 0 0 1 20.500 5v6.200a2 2 0 0 1-.6 1.400L12.700 19.900a2 2 0 0 1-2.800 0l-5.800-5.800a2 2 0 0 1 0-2.800l7.300-7.200a2 2 0 0 1 1.400-.6z"/><circle cx="16.200" cy="7.800" r="1.100"/>'),
   finanzas:duL('<path d="M17 8V6.300A1.800 1.800 0 0 0 15.200 4.500H6.300A2.300 2.300 0 0 0 4 6.800v10.400a2.300 2.300 0 0 0 2.300 2.300h11.400a2.300 2.300 0 0 0 2.300-2.300v-6.900A2.300 2.300 0 0 0 17.700 8H6.300A2 2 0 0 1 4 6.500M20 12h-3.500a1.900 1.900 0 0 0 0 3.800H20"/>'),
   informes:duL('<path d="M4 4v13.500A2.500 2.500 0 0 0 6.500 20H20.500M8 15l3.600-4.200 3.100 2.500 5-6.300"/>'),
   usuarios:duL('<rect x="5" y="3.500" width="14" height="17" rx="3"/><circle cx="12" cy="10.500" r="2.300"/><path d="M8.300 17c.5-1.700 1.900-2.600 3.700-2.600s3.200.9 3.700 2.600M10.500 6.200h3"/>'),
@@ -1427,6 +1427,7 @@ function duBarra(){
     : currentView === 'customers' && DB.getCustomers().length ? `<button type="button" class="du-red" onclick="openCustomerForm()" aria-label="Agregar cliente">${DU_PIC.mas}</button>`
     : currentView === 'promos' && isOwner() && promosList().length ? `<button type="button" class="du-red" onclick="duDesTipos()" aria-label="Crear descuento">${DU_PIC.mas}</button>`
     : currentView === 'usuarios' && isOwner() && (ownerUser() || {}).pin ? `<button type="button" class="du-red" onclick="duUsNuevo()" aria-label="Agregar personal">${DU_PIC.mas}</button>`
+    : currentView === 'stripefin' && stLinked() ? `<button type="button" class="du-red" onclick="duFinMas(event)" aria-label="${stMenuOn() ? 'Apagar o desconectar los pagos con tarjeta' : 'Activar los pagos con tarjeta'}">${stMenuOn() ? duTr('<path d="M5 12h14"/>') : duTr('<path d="M12 5v14M5 12h14"/>')}</button>`
     : currentView === 'cliente' ? `<button type="button" class="du-red" onclick="duCliMas(event)" aria-label="Opciones del cliente">${DU_IC.puntos}</button>`
     : currentView === 'seccion' ? `<button type="button" class="du-red" onclick="duPuntos(event, du.sec)" aria-label="Opciones de la sección">${DU_IC.puntos}</button>`
     : currentView === 'account' ? `<button type="button" class="du-red du-campana" id="duCamp" onclick="duCampana(event)" aria-label="Notificaciones">${DU_IC.campana}${window.vpNotifHay && vpNotifHay() ? '<i></i>' : ''}</button>` : '';
@@ -2897,10 +2898,9 @@ window.duFinHTML = function(){
     const paso = (e, n, t, p) => `<li class="${e}"><i class="du-aro" aria-hidden="true"><u></u><u></u><b>${e === 'ok' ? DU_PIC.si : n}</b></i>${n < 3 ? '<i class="du-hilo" aria-hidden="true"></i>' : ''}<span><b>${t}</b>${p ? `<small>${p}</small>` : ''}</span></li>`;
     return sec(`<div class="du-ng-c du-fin-v">${dib}<h2>${s.rev ? 'Ya casi puedes cobrar' : 'Falta un paso'}</h2><ol class="du-pas du-fin-p">${paso('ok', 1, 'Llenaste tus datos')}${s.rev ? paso('va', 2, 'Stripe los está revisando', 'Normalmente tarda poco. No tienes que hacer nada.') : s.mas ? paso('va', 2, 'Stripe te pide algo más', 'Complétalo para que pueda aprobarte.') : paso('va', 2, 'Confirma que eres tú', 'Se hace en Stripe y tarda unos minutos.')}${paso('', 3, 'Recibe pagos con tarjeta')}</ol>${s.rev ? '' : b('Continuar')}${s.rev || s.mas ? '' : '<button type="button" class="du-cbr-t" onclick="duCobros(true)">Volver a llenar mis datos</button>'}</div>`);
   }
-  const on = stMenuOn(), man = d && d.schedule && d.schedule.interval === 'manual' && d.available >= 1;
+  const man = d && d.schedule && d.schedule.interval === 'manual' && d.available >= 1;
   return sec(`<h3>Saldo de pagos</h3><div class="du-ng-c du-fin-s">${d ? `<b>${formatMoney(d.available)}</b><div><i>${DU_FIN_R}</i><span>${formatMoney(d.pending)} <em>en espera</em></span></div>${d.payouts_enabled === false ? '<p>Stripe todavía no puede depositarte: revisa si te pide algún dato.</p>' : ''}` : stFin.err ? `<p>${escapeHtml(stFin.err)}</p><button type="button" class="du-fin-l" onclick="stFinCargar()">Intentar otra vez</button>` : '<div class="du-bolas" role="status" aria-label="Cargando"></div>'}</div>
-    ${d ? `<button type="button" class="du-fin-l" onclick="duPagos()">Ver pagos</button>` : ''}${man ? '<button type="button" class="du-cbr-b du-fin-r" onclick="duRetira()">Retirar a mi banco</button>' : ''}
-    <button type="button" class="du-ng-c du-fin-a${on ? '' : ' no'}" onclick="duFinMas(event)"><img src="duet/comida/cobros_ok.webp?v=2" alt="" width="420" height="336" decoding="sync"><span><b>Pagos con tarjeta ${on ? 'activados' : 'apagados'}</b><small>${on ? 'Tus clientes ya pueden pagar con tarjeta en tu menú.' : 'Tócalo para que tus clientes puedan pagar con tarjeta.'}</small></span></button>`);
+    ${d ? `<button type="button" class="du-fin-l" onclick="duPagos()">Ver pagos</button>` : ''}${man ? '<button type="button" class="du-cbr-b du-fin-r" onclick="duRetira()">Retirar a mi banco</button>' : ''}`);
 };
 /* Botón que se deja presionado (como Cobrar): se va llenando y al completarse hace(b). Con un toque corto, el letrero late */
 function duPresiona(b, p, haz){
@@ -2941,15 +2941,15 @@ function duRetira(){
 /* Al terminar de cargar, el saldo sube contando y lo demás aparece detrás (lo pidió el usuario). Solo la primera vez que llega: al actualizarse no se repite */
 const duFinEs = q => [...document.querySelectorAll(('.du-fin ' + q).trim())].find(x => !x.closest('.du-lamina'));      /* la de verdad, no la copia que se desliza al entrar */
 function duFinSale(carga){
-  const a = duFinSale.va, y0 = duFinSale.y; duFinSale.va = carga; if(carga){ const x = duFinEs('.du-fin-a'); duFinSale.y = x ? x.offsetTop : null; return; }
+  const a = duFinSale.va; duFinSale.va = carga; if(carga) return;
   if(!a || !stFin.data || duCalma()) return; const v = duFinEs(''), z = document.querySelector('.du-lamina') ? 280 : 0, c = v && v.querySelector('.du-fin-s'); if(!c) return;
-  /* Todo SALE de la carga: el saldo crece donde estaban las bolitas, los botones bajan de atrás del cuadro y la tarjeta de abajo se recorre desde donde ya estaba (nada sube desde abajo: lo pidió el usuario) */
+  /* Todo SALE de la carga: el saldo crece donde estaban las bolitas, y los botones bajan de atrás del cuadro (nada sube desde abajo: lo pidió el usuario) */
   [...c.children].forEach((x, i) => x.animate([{ opacity:0, transform:'scale(.86)' }, { opacity:1, transform:'none' }], { duration:460, delay:z + i * 70, easing:DU_SUA, fill:'backwards' }));
-  let k = 0; const t = v.querySelector('.du-fin-a'), fin1 = c.offsetTop + c.offsetHeight; v.querySelectorAll('.du-fin-l, .du-fin-r').forEach(x => { if(!c.contains(x)) x.animate([{ opacity:0, transform:`translateY(${fin1 - x.offsetTop - x.offsetHeight}px) scale(.94)` }, { opacity:1, transform:'none' }], { duration:560, delay:z + 110 + 80 * k++, easing:DU_SUA, fill:'backwards' }); });
-  if(t && y0 != null && t.offsetTop !== y0) t.animate([{ transform:`translateY(${y0 - t.offsetTop}px)` }, { transform:'none' }], { duration:560, delay:z + 60, easing:DU_SUA, fill:'backwards' });
+  let k = 0; const fin1 = c.offsetTop + c.offsetHeight; v.querySelectorAll('.du-fin-l, .du-fin-r').forEach(x => { if(!c.contains(x)) x.animate([{ opacity:0, transform:`translateY(${fin1 - x.offsetTop - x.offsetHeight}px) scale(.94)` }, { opacity:1, transform:'none' }], { duration:560, delay:z + 110 + 80 * k++, easing:DU_SUA, fill:'backwards' }); });
   const b = c.querySelector('b'), q = +stFin.data.available || 0, fin = b.textContent, t0 = performance.now() + z; if(!(q > 0)) return;
   const paso = t => { if(!b.isConnected || b.dataset.fin !== fin) return; const p = Math.max(0, Math.min(1, (t - t0) / 700)), e = 1 - Math.pow(1 - p, 3); b.textContent = p < 1 ? formatMoney(round2(q * e)) : fin; if(p < 1) requestAnimationFrame(paso); else delete b.dataset.fin; }; b.dataset.fin = fin; b.setAttribute('aria-label', fin); requestAnimationFrame(paso);
 }
+/* El círculo de arriba a la derecha: − con los pagos prendidos, + apagados (la tarjeta "Pagos con tarjeta activados" se quitó) */
 function duFinMas(e){
   const on = stMenuOn(); duMenu(e, [{ n:on ? 'Apagar pagos con tarjeta' : 'Activar pagos con tarjeta', ir:() => stMenuSet(!on) }, { n:'Desconectar Stripe', rojo:true, ir:() => duAlerta('¿Desconectar Stripe?', 'Tus clientes ya no podrán pagar con tarjeta. Lo que ya cobraste no se toca y puedes volver a conectarlo cuando quieras.', 'Desconectar', async () => {
     try{ await stCall(ST_FN.negocio, { action:'unlink' }, true); stSaveCfg({ connected:false }); stFin.data = null; duPg = null; toast('Stripe desconectado'); render(); }catch(x){ toast('No se pudo desconectar', { subtitle:String(x.message || x).slice(0, 120) }); }
@@ -3051,7 +3051,7 @@ const DU_DES = {
 { const antes = EXTRA_VIEWS.promos; EXTRA_VIEWS.promos = function(){
   if(vpCasa() !== 'inicio') return antes.apply(this, arguments); if(!isOwner()) return duCuentaHTML();
   const l = promosList().filter(p => p && PROMO_TIPOS[p.type]);
-  if(!l.length) return `<section class="du-cli-0 du-ds-0"><img src="duet/comida/descuentos.webp?v=3" alt="" width="363" height="400" decoding="sync"><h2>Crea tu primer descuento</h2><p>Crea promociones con ofertas y descuentos</p><button type="button" onclick="duDesTipos()">${duTr('<path d="M12 5v14M5 12h14"/>')}Crear descuento</button></section>`;
+  if(!l.length) return `<section class="du-cli-0 du-ds-0"><img src="duet/comida/descuentos.webp?v=4" alt="" width="387" height="440" decoding="sync"><h2>Crea tu primer descuento</h2><p>Crea promociones con ofertas y descuentos</p><button type="button" onclick="duDesTipos()">${duTr('<path d="M12 5v14M5 12h14"/>')}Crear descuento</button></section>`;
   const O = { activas:0, comenzar:1, inactivas:2 }, est = p => { const e = promoEstado(p); return e === 'activas' ? 'Activo' : e === 'comenzar' ? 'Por comenzar' : p.end && p.end < promoHoy() ? 'Terminó' : 'Apagado'; };
   return `<section class="du-cta du-ds"><div class="du-ng-c du-us-g">${l.slice().sort((a, b) => O[promoEstado(a)] - O[promoEstado(b)] || String(b.createdAt || '').localeCompare(String(a.createdAt || ''))).map(p => `<button type="button" onclick="duDesForma('${p.type}', '${escapeHtml(p.id)}')"><i class="du-ds-i">${DU_DES[p.type][2]}</i><span class="t"><b>${escapeHtml(String(p.name || '').trim() || DU_DES[p.type][0])}</b><small>${escapeHtml(promoDetalle(p))}</small>${p.end || promoEstado(p) === 'comenzar' ? `<small>${escapeHtml(p.end ? promoFechasTxt(p) : 'Empieza el ' + promoFecha(p.start))}</small>` : ''}</span><u class="${promoEstado(p) === 'activas' ? 'si' : ''}">${est(p)}</u></button>`).join('')}</div></section>`;
 }; }

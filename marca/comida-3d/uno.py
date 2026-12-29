@@ -384,19 +384,6 @@ def cobros():
     tarjeta_v('#101114', (.86, .25, .34), (.04, .04, .30), 1.08, .96, '#5C5D66'); tarjeta_v('#7DB4FF', (1.58, -.75, -.62), (.04, .05, .30), 1.1, .62)
     render(OUT + 'cobros.png', rot=(0, 0, 0), elev=6, px=PX, muestras=MU, relleno=30, expo=.22)
 
-def cobros_ok():
-    """Finanzas ya activa: las dos tarjetas y una flecha que sube"""
-    tarjeta_v('#101114', (-.35, .45, .42), (.04, .03, .28), 1.05, .96, '#5C5D66'); tarjeta_v('#7DB4FF', (.52, -.55, -.42), (.04, .04, .28), 1.05, .62)
-    v = mat('fl', '#12A06B', rough=.16, sss=.1, radio=(.2, 1, .5), coat=1, coat_r=.03); ant = set(bpy.context.scene.objects)
-    C = [(-1.75, -.62), (-.72, .38), (-.02, -.22), (1.28, 1.02)]; g = .15; I = []; D = []
-    for k, (x, z) in enumerate(C):
-        d = [Vector((C[j + 1][0] - C[j][0], C[j + 1][1] - C[j][1], 0)).normalized() for j in (max(0, k - 1), min(len(C) - 2, k))]; N = [Vector((-e.y, e.x, 0)) for e in d]; m = (N[0] + N[1]).normalized(); e = g / m.dot(N[0]); I.append((x + m.x * e, z + m.y * e)); D.append((x - m.x * e, z - m.y * e))
-    dr = Vector((C[3][0] - C[2][0], C[3][1] - C[2][1], 0)).normalized(); nr = Vector((-dr.y, dr.x, 0)); p = Vector((C[3][0], C[3][1], 0)); a1 = p + nr * .42; a2 = p - nr * .42; pt = p + dr * .62
-    P = [*D, (a2.x, a2.y), (pt.x, pt.y), (a1.x, a1.y), *reversed(I)]; n = len(P); V = [(x, -.09, z) for x, z in P] + [(x, .09, z) for x, z in P]
-    o = malla('f', V, [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(k, n + k, n + (k + 1) % n, (k + 1) % n) for k in range(n)], v, suave=False); b = o.modifiers.new('b', 'BEVEL'); b.width = .055; b.segments = 6; b.limit_method = 'ANGLE'; b.angle_limit = .5
-    grupo(ant, (-.05, -.05, .10), (.04, .0, .28))
-    render(OUT + 'cobros_ok.png', rot=(0, 0, 0), elev=6, px=PX, muestras=MU, relleno=30, expo=.22)
-
 def silueta(nombre, P, t, m, pos=(0, 0, 0), bis=.05):
     """figura plana con grosor, de los puntos (x, z) de su orilla"""
     n = len(P); V = [(x, -t / 2, z) for x, z in P] + [(x, t / 2, z) for x, z in P]
@@ -482,15 +469,24 @@ def guardado():
     render(OUT + 'guardado.png', rot=(0, 0, 0), elev=7, px=PX, muestras=MU, relleno=30, expo=.22)
 
 def descuentos():
-    """cristal: un % grande de cristal verde (Descuentos sin nada)"""
-    ant = set(bpy.context.scene.objects); vd = cristal('#7FD600', .80, .98, .05)
-    for x, z in ((-.82, .82), (.82, -.82)):
-        bpy.ops.mesh.primitive_torus_add(major_radius=.50, minor_radius=.235, location=(x, -.02, z), rotation=(pi / 2, 0, 0), major_segments=96, minor_segments=40); o = bpy.context.object; o.data.materials.append(vd); bpy.ops.object.shade_smooth()
+    """cristal: dos etiquetas (la de enfrente verde con su % blanco, la de atras clara), sin hilo (referencia del usuario)"""
     from math import atan2
-    ux, uz = .84, 1.20
-    bpy.ops.mesh.primitive_cylinder_add(radius=.245, depth=2 * sqrt(ux * ux + uz * uz), location=(0, 0, 0), rotation=(0, atan2(ux, uz), 0), vertices=96, end_fill_type='NOTHING'); o = bpy.context.object; o.data.materials.append(vd); bpy.ops.object.shade_smooth()
-    for k in (-1, 1): bpy.ops.mesh.primitive_uv_sphere_add(radius=.245, location=(k * ux, 0, k * uz), segments=64, ring_count=32); o = bpy.context.object; o.data.materials.append(vd); bpy.ops.object.shade_smooth()
-    grupo(ant, (0, -.45, 0), (.05, .06, -.30), 1.02)
+    P = [(-.92, -1.30), (.92, -1.30), (.92, .62), (.34, 1.30), (-.34, 1.30), (-.92, .62)]
+    def etiqueta(m, t):
+        o = silueta('e', P, t, m, bis=.12)
+        bpy.ops.mesh.primitive_cylinder_add(radius=.165, depth=2, location=(0, 0, .86), rotation=(pi / 2, 0, 0), vertices=96); h = bpy.context.object
+        b = o.modifiers.new('h', 'BOOLEAN'); b.operation = 'DIFFERENCE'; b.object = h; b.solver = 'EXACT'
+        bpy.context.view_layer.objects.active = o
+        for x in list(o.modifiers): bpy.ops.object.modifier_apply(modifier=x.name)
+        bpy.data.objects.remove(h); return o
+    ant = set(bpy.context.scene.objects); etiqueta(cristal('#C4EE9C', .42, .95, .04), .22); grupo(ant, (-.36, .32, .02), (.02, .10, -.34), .98)
+    ant = set(bpy.context.scene.objects); etiqueta(cristal('#66CC0E', .66, .97, .04), .28); w = solido('w', '#FFFFFF')
+    for x, z in ((-.40, .16), (.40, -.76)):
+        bpy.ops.mesh.primitive_torus_add(major_radius=.19, minor_radius=.10, location=(x, -.18, z), rotation=(pi / 2, 0, 0), major_segments=96, minor_segments=40); bpy.context.object.data.materials.append(w); bpy.ops.object.shade_smooth()
+    ux, uz = .30, .56; cz = -.30
+    bpy.ops.mesh.primitive_cylinder_add(radius=.10, depth=2 * sqrt(ux * ux + uz * uz), location=(0, -.18, cz), rotation=(0, atan2(ux, uz), 0), vertices=64); bpy.context.object.data.materials.append(w); bpy.ops.object.shade_smooth()
+    for k in (-1, 1): bpy.ops.mesh.primitive_uv_sphere_add(radius=.10, location=(k * ux, -.18, cz + k * uz), segments=48, ring_count=24); bpy.context.object.data.materials.append(w); bpy.ops.object.shade_smooth()
+    grupo(ant, (.26, -.30, -.04), (.03, .12, -.24), 1.04)
     render(OUT + 'descuentos.png', rot=(0, 0, 0), elev=6, px=PX, muestras=MU, relleno=28, expo=.15)
 
 for n in sys.argv[1:]:
