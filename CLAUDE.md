@@ -86,7 +86,7 @@
 
 - **AZUL en lugar de morado en TODA la app de celular, el acceso y los términos (29 dic, lo último; manda sobre todo `#5433EB` y "morado" de arriba y abajo):** fondos, botones, interruptores y gráficas `#2B90FF`; letras `#0F78E6` (para que se lean sobre blanco); oscuro `#1168C9`; claritos `#E4F1FF` / `#A9D3FF` / `#7CBBFF`. No cambian: los botones negros, el verde de Elegido / Activo ni el morado propio de Stripe.
 - **Los avisos de confirmar (`askConfirm`) en celular salen con el cuadro nuevo (`duAlerta`)**; la hoja vieja con el triángulo le pareció fea.
-- **"No se pudo guardar" con internet**: lo causaba el SERVIDOR: las reglas de `user_data` y de las fotos piden `has_access()` (prueba gratis o Premium vigente), así que al vencerse la prueba la nube dejaba de guardar TODO de esa cuenta.
+- **"No se pudo guardar" con internet**: lo causaba el SERVIDOR: las reglas de `user_data` y de las fotos piden `has_access()` (prueba gratis o Premium vigente), así que al vencerse la prueba la nube dejaba de guardar TODO de esa cuenta. Se quitó (migración `guardar_siempre_sin_premium`, lo autorizó el usuario): cada quien guarda SIEMPRE lo suyo. Publicar el menú sí sigue pidiendo `has_access()`. No lo regreses.
 
 ## SHOP UI · 3 RAYITAS COMO SHOPIFY (26 dic 2026, lo pidió el usuario con captura; celular; lo último)
 - **3 rayitas** (`renderMas`, `.du-mz`) = menú a pantalla completa como el de Shopify pero BLANCO: Inicio, Pedidos, Productos, Clientes, Descuentos (promociones), Finanzas (Stripe), Informes y estadísticas y
