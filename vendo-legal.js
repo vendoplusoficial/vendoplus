@@ -7,7 +7,7 @@
   'use strict';
 
   const ACT = '2026-12-29';
-  const CORREO = 'soporte.vendoplus@gmail.com';
+  const CORREO = 'contacto.eatshop@gmail.com';
   /* Si el usuario da su razón social y domicilio, se ponen aquí y salen en los dos documentos. */
   const EMPRESA = { razon:'', domicilio:'' };
 

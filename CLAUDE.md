@@ -90,6 +90,7 @@
 
 - **Términos, Aviso de Privacidad y Eliminar cuenta** (29 dic): las tres con el MISMO diseño, `vendo-legal.css`. `privacidad.html` es la misma página de Términos abierta en el aviso (textos en `vendo-legal.js`); `eliminar-cuenta.html` lleva su formulario (FormSubmit). Esos dos links están dados en las tiendas de apps: no los borres ni les cambies el nombre. La hoja (`vendo-hoja.js` + `vendo-hoja.css`): `duet/` tiene un candado (Content-Security-Policy); sin `frame-src 'self'` sale vacía, y ahí NO sirven estilos puestos desde JavaScript.
 - **Logo en el acceso** (`duet/`, `#marca .icono`): la E azul en su cuadro blanco, arriba de "EatShop Panel"; entra y sale con el nombre.
+- **Correo de contacto: `contacto.eatshop@gmail.com`** (29 dic; manda sobre `soporte.vendoplus`). El dominio sigue siendo vendoplusoficial.com hasta que el usuario compre eatshopoficial.com: no cambies `CNAME` antes, se cae la página.
 - **Bienvenida** (`duet/`): 10 objetos girando; sin taco ni papas (los quitó), con `moneda`, `impresora` (con su ticket) y `bolsa` (con el logo), hechos en `uno.py`.
 
 ## SHOP UI · 3 RAYITAS COMO SHOPIFY (26 dic 2026, lo pidió el usuario con captura; celular; lo último)
