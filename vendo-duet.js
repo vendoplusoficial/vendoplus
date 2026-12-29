@@ -6,7 +6,7 @@
    No inventes menús ni dibujos (se hicieron y pidió quitarlos). SOLO comida.
 ========================================================= */
 /* Los colores salen de la captura y del video de Shop que mandó el usuario; en los claros la letra va oscura */
-const DU_TIPOS = [['restaurantes', 'Restaurantes'], ['tacos', 'Tacos'], ['hamburguesas', 'Hamburguesas'], ['pizzas', 'Pizzas'], ['cafeterias', 'Cafeterías'], ['mariscos', 'Mariscos'], ['postres', 'Postres']].map(([id, n]) => ({ id, n }));
+const DU_TIPOS = [['tacos', 'Tacos'], ['hamburguesas', 'Hamburguesas'], ['pizzas', 'Pizzas'], ['cafeterias', 'Cafeterías'], ['mariscos', 'Mariscos'], ['postres', 'Postres']].map(([id, n]) => ({ id, n }));
 const DU_IC = {
   persona:'<svg viewBox="0 0 40 40" fill="#fff" aria-hidden="true"><circle cx="20" cy="15.500" r="6"/><path d="M8.500 31.500c1.800-5.200 6.200-8 11.500-8s9.700 2.800 11.500 8A16.500 16.500 0 0 1 20 36.500a16.500 16.500 0 0 1-11.500-5Z"/></svg>',
   perfil:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.600" r="4.300"/><path d="M12 13.700c4.300 0 7.600 2.300 8.200 5.700a1.400 1.400 0 0 1-1.400 1.600H5.200a1.400 1.400 0 0 1-1.400-1.600c.6-3.400 3.900-5.700 8.200-5.700Z"/></svg>',
@@ -52,9 +52,11 @@ function duPant(d, g){
     <button type="button" class="du-cora" data-id="${d.id}" aria-pressed="${g.d.includes(d.id)}" aria-label="Guardar ${escapeHtml(d.name)}" onclick="duGuarda('d', '${d.id}')">${DU_IC.corazon}</button></article>`;
 }
 const duDe = t => DU_DISENOS.filter(d => d.tipo === t.id);
+/* Arriba uno ancho como banner y abajo los demás en otras formas (lo pidió el usuario, para que no se vea todo de 2 en 2):
+   g0 = dos altos (el cuarto sale en Ver todo) · g1 = uno alto y dos encimados · g2 = tres angostos */
 function duSeccion(t, g){
   return `<section class="du-card"><header><h2>${t.n}</h2><button type="button" class="du-pts" onclick="duPuntos(event, '${t.id}')" aria-label="Opciones de ${t.n}">${DU_IC.puntos}</button></header>
-    <div class="du-dos">${duDe(t).slice(0, 2).map(d => duPant(d, g)).join('')}</div>
+    <div class="du-geo g${DU_TIPOS.indexOf(t) % 3}">${duDe(t).map(d => duPant(d, g)).join('')}</div>
     <button type="button" class="du-todo" onclick="duVer('${t.id}')"><span>Ver todo</span><i>${DU_IC.ir}</i></button></section>`;
 }
 /* Como el video de Shop que mandó el usuario: una sección a la vez, completa; la siguiente solo se asoma detrás de la barra y la que
@@ -251,7 +253,7 @@ function duVer(id){
   if(!DU_TIPOS.some(x => x.id === id)) return;
   du.sec = id; if(currentView === 'seccion'){ render(); return window.scrollTo(0, 0); } duEmpuja('du-entra', () => goTo('seccion'));
 }
-function duVerHTML(){ const t = DU_TIPOS.find(x => x.id === du.sec) || DU_TIPOS[0], g = duGuardado(); VP_TOPNAMES.seccion = t.n; return `<section class="du-ver"><div class="du-dos">${duDe(t).map(d => duPant(d, g)).join('')}</div></section>`; }
+function duVerHTML(){ const t = DU_TIPOS.find(x => x.id === du.sec) || DU_TIPOS[0], g = duGuardado(); VP_TOPNAMES.seccion = t.n; return `<section class="du-ver"><div class="du-geo gv">${duDe(t).map(d => duPant(d, g)).join('')}</div></section>`; }
 VP_TOPNAMES.seccion = 'Diseños'; EXTRA_VIEWS.seccion = duVerHTML;
 
 /* ---------- Las 3 rayitas: menú a pantalla completa como el de Shopify, en BLANCO (captura del usuario, 26 dic 2026) ----------
@@ -897,17 +899,19 @@ function duPasosEstado(){
     { k:'productos', img:'v_productos', t:'Agrega productos', s:n ? (n === 1 ? '1 producto en tu menú' : n + ' productos en tu menú') : 'Llena tu menú con tus platillos', ok:n > 0, ir:"duSucPrin(); goTo('products')" },
     { k:'nombre', img:'v_tienda', t:'Información de tu tienda', s:sin.length === 3 ? 'Nombre, teléfono y dirección' : sin.length ? 'Falta ' + sin.join(' y ') : nom, ok:!sin.length, ir:'openBusinessForm()' },
     { k:'dominio', img:'v_dominio', t:'Agrega un dominio', s:c.id ? '#menu/' + c.id : 'Escoge el link de tu tienda', ok:!!c.id, ir:'duDominioAbre()' },
-    { k:'diseno', img:'v_disena', t:'Diseña tu tienda', s:d ? c.active ? d.name : 'Falta activar ' + d.name : 'Elige cómo se verá tu menú', ok:!!d && c.active, ir:d ? `wbAbre('${d.id}')` : "goTo('inicio')" }
+    { k:'diseno', img:'v_disena', t:'Diseña tu tienda', s:d ? c.active ? d.name : 'Falta activar ' + d.name : 'Elige cómo se verá tu menú', ok:!!d && c.active, ir:d ? `duAbrir('${d.id}')` : "goTo('inicio')" }
   ];
 }
 function duPasosHTML(){
   const l = duPasosEstado(), sigue = l.findIndex(x => !x.ok);
   return `<section class="du-pas"><header><h2>Prepara tu tienda</h2><p>${l.filter(x => x.ok).length} de 4 pasos listos</p></header>
-    <ol>${l.map((x, i) => duPasoLi(x, i, i === sigue)).join('')}</ol></section>`;
+    <ol>${l.map((x, i) => duPasoLi(x, i, i === sigue, false, !x.ok && i > sigue)).join('')}</ol></section>`;
 }
-function duPasoLi(x, i, va, solo){
-  return `<li class="${x.ok ? 'ok' : va ? 'va' : ''}" data-paso="${x.k}"><i class="du-aro" aria-hidden="true"><u></u><u></u><b>${x.ok ? DU_PIC.si : solo ? '!' : i + 1}</b></i>${i < 3 && !solo ? '<i class="du-hilo" aria-hidden="true"></i>' : ''}
-      <button type="button" onclick="${x.ir}" aria-label="${solo ? '' : `Paso ${i + 1}: `}${x.t}. ${x.ok ? 'Listo' : 'Pendiente'}"><span><b>${x.t}</b><small>${escapeHtml(x.s)}</small></span><img src="duet/comida/${x.img}_s.webp" alt="" decoding="sync"></button></li>`;
+/* cerrado: van UNO POR UNO, no se puede brincar al que sigue sin terminar el anterior (lo pidió el usuario) */
+function duPasoCerrado(){ const l = duPasosEstado(), i = l.findIndex(x => !x.ok); toast('Primero termina el paso ' + (i + 1), { subtitle:l[i].t }); }
+function duPasoLi(x, i, va, solo, cerrado){
+  return `<li class="${x.ok ? 'ok' : va ? 'va' : cerrado ? 'no' : ''}" data-paso="${x.k}"><i class="du-aro" aria-hidden="true"><u></u><u></u><b>${x.ok ? DU_PIC.si : solo ? '!' : i + 1}</b></i>${i < 3 && !solo ? '<i class="du-hilo" aria-hidden="true"></i>' : ''}
+      <button type="button" onclick="${cerrado ? 'duPasoCerrado()' : x.ir}"${cerrado ? ' aria-disabled="true"' : ''} aria-label="${solo ? '' : `Paso ${i + 1}: `}${x.t}. ${x.ok ? 'Listo' : 'Pendiente'}"><span><b>${x.t}</b><small>${escapeHtml(x.s)}</small></span><img src="duet/comida/${x.img}_s.webp" alt="" decoding="sync"></button></li>`;
 }
 function duTiendaHTML(){
   const hay = MDI.all(), curso = hay.some(o => ['nuevo', 'pendiente'].includes(mdiStage(o).id));
@@ -1064,16 +1068,15 @@ function duCargaEspera(){
    Se probó con un círculo azul y creciendo desde el celular que se tocaba (cuadro fijo: Safari le ponía una franja blanca abajo) y no le gustaron */
 function duAbrir(id){
   const d = duDiseno(id); if(!d || currentView === 'diseno') return;
-  du.dis = id; du.disDe = currentView === 'seccion' ? 'seccion' : 'inicio'; duEmpuja('du-entra', () => { goTo('diseno'); window.scrollTo(0, 0); });
+  du.dis = id; du.disDe = ['seccion', 'menu', 'wajustes'].includes(currentView) ? currentView : 'inicio'; duEmpuja('du-entra', () => { goTo('diseno'); window.scrollTo(0, 0); });
 }
 VP_TOPNAMES.diseno = 'Diseño';
+/* Entra DIRECTO al diseño completo, como lo vería el cliente (sin fotos ni descripción; la barra de abajo se esconde). Los que faltan salen en blanco */
 EXTRA_VIEWS.diseno = () => {
-  const d = duDiseno(du.dis) || DU_DISENOS[0], prep = can('gestionarProductos'); VP_TOPNAMES.diseno = d.name;
-  const uso = mdCfg().du === d.id;
-  return `<section class="du-di"><div class="du-fotos" role="group" aria-label="Fotos del diseño" style="${wbMide()}">${duPlant(d.id) ? wbFotos(d.id) : '<div class="du-tel"></div>'.repeat(3)}</div>
-    <div class="du-di-c"><p>${escapeHtml(d.desc)}</p>
-    <button type="button" class="du-usar" onclick="${prep ? `wbAbre('${d.id}')` : `duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])`}">${prep ? (uso && duPlant(d.id) ? 'Modificar' : uso && mdCfg().active ? 'En uso' : 'Elegir') : 'Compartir'}</button></div>
-    <div class="du-marca">EatShop Panel</div></section>`;
+  const d = duDiseno(du.dis) || DU_DISENOS[0], c = mdCfg(), uso = c.du === d.id, pl = duPlant(d.id); VP_TOPNAMES.diseno = d.name; const b = (t, f, k) => `<button type="button"${k ? ` class="${k}"` : ''} onclick="${f}">${t}</button>`;
+  const z = !can('gestionarProductos') ? b('Compartir', `duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])`, 'si')
+    : uso ? b('Quitar', 'wbQuita()') + (pl ? b('Modificar', `wbAbre('${d.id}')`, 'si') : c.active ? '' : b('Activar', `wbAbre('${d.id}')`, 'si')) : b('Elegir', `wbAbre('${d.id}')`, 'si');
+  return `<section class="du-di">${pl ? `<div class="du-di-v" inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : '<p class="du-di-0">Este diseño todavía está en blanco</p>'}<div class="du-di-z">${z}</div></section>`;
 };
 /* En captura: así el Atrás del celular cierra esto y no llega al que regresa a la pantalla principal */
 window.addEventListener('popstate', e => {

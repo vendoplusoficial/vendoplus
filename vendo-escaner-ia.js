@@ -409,7 +409,6 @@
     { sel:'.dm-photo',        tam:'grande', raiz:'.dm-card' },       /* Tienda digital: tarjeta */
     { sel:'.dm-pd-photo',     tam:'grande', raiz:'.dm-pd' },         /* Tienda digital: detalle */
     { sel:'.dm-thumb',        tam:'',       raiz:'.dm-l' },          /* Tienda digital: carrito */
-    { sel:'.fd-pic',          tam:'grande', raiz:'.fd-slide' },      /* diseño de menú */
     { sel:'.cg-photo',        tam:'grande', raiz:'.cg-card' }        /* diseño de menú */
   ];
 

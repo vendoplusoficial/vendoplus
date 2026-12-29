@@ -172,7 +172,13 @@ html.du-lento :is(.vp-cn-p, .vp-cn-suc){ -webkit-backdrop-filter:none !important
 
 /* La tarjeta de una sección */
 .du-card{ display:flex; flex-direction:column; height:100%; box-sizing:border-box; padding:0 16px; border-radius:28px; background:#FFFFFF; color:#0B0B0C; }
-.du-card > .du-dos{ flex:1; min-height:0; grid-template-rows:minmax(0, 1fr); align-items:center; } .du-card .du-pant{ height:min(100%, calc((100vw - 72px) / 2 * 2.17)); } .du .du-card .du-foto{ height:100%; aspect-ratio:auto; }
+.du-geo{ display:grid; gap:8px; } .du-geo > :first-child{ grid-column:1 / -1; }
+.du-card > .du-geo{ flex:1; min-height:0; } .du-card :is(.du-pant, .du-foto){ height:100%; min-height:0; } .du .du-card .du-foto{ height:100%; aspect-ratio:auto; }
+.du-geo.g0{ grid-template:minmax(0, 36fr) minmax(0, 64fr) / 1fr 1fr; } .g0 > :nth-child(4){ display:none; }
+.du-geo.g1{ grid-template:minmax(0, 32fr) minmax(0, 34fr) minmax(0, 34fr) / 1.18fr 1fr; } .g1 > :nth-child(2){ grid-row:2 / 4; }
+.du-geo.g2{ grid-template:minmax(0, 48fr) minmax(0, 52fr) / repeat(3, minmax(0, 1fr)); } :is(.g1 > :nth-child(n+3), .g2 > :not(:first-child)) .du-nom{ top:9px; left:8px; max-width:calc(100% - 16px); font-size:12px; } .g2 > :not(:first-child) .du-cora{ right:9px; bottom:9px; }
+@media (max-height:640px){ .g1 > :nth-child(n+3) .du-cora{ right:7px !important; bottom:7px !important; width:25px !important; height:25px !important; } .g1 > :nth-child(n+3) .du-cora svg{ width:14px; height:14px; } }
+.du-ver .du-geo{ gap:12px; grid-template-columns:1fr 1fr; } .du-ver .du-geo > :is(:first-child, :nth-child(4)){ grid-column:1 / -1; } .du-ver .du-geo > :is(:first-child, :nth-child(4)) .du-foto{ aspect-ratio:16 / 9; }
 .du-card > header{ flex:none; display:flex; align-items:center; justify-content:space-between; height:64px; } .du-card h2{ margin:0; font:600 18px/1.2 Instrument, system-ui, sans-serif; letter-spacing:0; color:#0B0B0C; }
 .du-pts{ flex:none; width:44px; height:44px; margin-right:-10px; display:grid; place-items:center; } .du-pts svg{ width:24px; height:24px; }
 .du-dos{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
@@ -206,7 +212,7 @@ html.du-lento :is(.vp-cn-p, .vp-cn-suc){ -webkit-backdrop-filter:none !important
 .du-hilo{ position:absolute; left:16px; top:76px; bottom:-30px; width:3px; margin-left:-.5px; border-radius:3px; overflow:hidden; background:#E4E2EC; } .du-hilo::after{ content:''; position:absolute; inset:0; border-radius:3px; background:#2B90FF; transform:scaleY(0); transform-origin:50% 0; }
 .du-aro > u{ position:absolute; top:0; bottom:0; width:50%; overflow:hidden; } .du-aro > u:nth-child(1){ right:0; } .du-aro > u:nth-child(2){ left:0; } .du-aro > u::after{ content:''; position:absolute; top:0; width:200%; height:100%; box-sizing:border-box; border:3px solid transparent; border-radius:50%; transform:rotate(-135deg); }
 .du-aro > u:nth-child(1)::after{ right:0; border-top-color:#2B90FF; border-right-color:#2B90FF; } .du-aro > u:nth-child(2)::after{ left:0; border-bottom-color:#2B90FF; border-left-color:#2B90FF; }
-.du-pas .ok .du-aro{ background:#2B90FF; box-shadow:none; } .du-pas .ok .du-hilo{ background:#2B90FF; } .du-pas .va .du-aro > b{ color:#0F78E6; }
+.du-pas .no > button > *{ opacity:.42; } .du-pas .ok .du-aro{ background:#2B90FF; box-shadow:none; } .du-pas .ok .du-hilo{ background:#2B90FF; } .du-pas .va .du-aro > b{ color:#0F78E6; }
 .du-pas .va .du-aro > u:nth-child(1)::after{ animation:duAroA 2.6s linear infinite; } .du-pas .va .du-aro > u:nth-child(2)::after{ animation:duAroB 2.6s linear infinite; } .du-pas .va .du-hilo::after{ animation:duHilo 2.6s linear infinite; }
 @keyframes duAroA{ 0%{ transform:rotate(-135deg); opacity:1; animation-timing-function:ease-in; } 24%, 84%{ transform:rotate(45deg); opacity:1; } 94%, 100%{ transform:rotate(45deg); opacity:0; } }
 @keyframes duAroB{ 0%, 24%{ transform:rotate(-135deg); opacity:1; animation-timing-function:ease-out; } 48%, 84%{ transform:rotate(45deg); opacity:1; } 94%, 100%{ transform:rotate(45deg); opacity:0; } }
@@ -730,9 +736,11 @@ html.du-app body:is([data-section="pago"], [data-section="plan"]):has(.du-cbr-f)
   html.du-app [data-section="menu"] .du-pas.du-pas-1{ margin-bottom:10.8px; }
 }
 /* Un diseño por dentro (vista diseno) */
-.du-di{ display:flex; flex-direction:column; color:#0B0B0C; font-family:Instrument, system-ui, sans-serif; } #duAcc .du-cora[aria-pressed="true"]{ color:#2B90FF; }
-.du-di-c{ display:flex; align-items:center; gap:16px; margin:0 2px; } .du-di-c p{ flex:1; min-width:0; margin:0; font-size:16px; line-height:1.38; color:var(--du-g); } .du-di .du-usar{ position:relative; flex:none; height:38px; padding:0 17px; border:0; border-radius:999px; background:#fff; box-shadow:inset 0 0 0 1px rgba(20,16,40,.16); color:#0B0B0C; font:600 15.3px/1 Instrument, system-ui, sans-serif; -webkit-tap-highlight-color:transparent; } .du-di .du-usar::after{ content:''; position:absolute; inset:-5px; }
-.du-di .du-fotos, .du-wb .du-fotos{ gap:14px; margin:12px -16.2px 0; padding:4px 16.2px 26px; scroll-padding:0 16.2px; } .du-fotos .du-tel{ width:var(--w); aspect-ratio:auto; height:calc(var(--w) * 2.05); border-radius:calc(var(--w) * .1); scroll-snap-align:start; box-shadow:0 0 0 1px rgba(20,16,40,.1), 0 8px 26px -12px rgba(20,16,40,.2); }
-.du-di{ min-height:calc(100svh - 190px); } .du-marca{ margin-top:auto; padding:40px 0 6px; font-size:13.6px; font-weight:500; text-align:center; color:#9A9AA2; }
+.du-di{ display:flex; flex-direction:column; min-height:calc(100svh - var(--topbar-h, 60px)); margin:0 -16.2px; color:#0B0B0C; font-family:Instrument, system-ui, sans-serif; }
+html.du-app body[data-section="diseno"] #vpCelNav{ visibility:hidden; } html.du-app body[data-section="diseno"] #view{ padding-bottom:0 !important; } #duAcc .du-cora[aria-pressed="true"]{ color:#2B90FF; }
+.du-di-0{ margin:auto; padding:0 40px 60px; font-size:16px; text-align:center; color:var(--du-g); }
+.du-di-z{ position:sticky; z-index:3; bottom:calc(22px + env(safe-area-inset-bottom)); display:flex; justify-content:center; gap:10px; margin:auto 0 calc(22px + env(safe-area-inset-bottom)); pointer-events:none; } .du-di-0 + .du-di-z{ margin-top:0; }
+.du-di-z button{ min-width:132px; height:50px; padding:0 24px; border:0; border-radius:999px; background:#fff; box-shadow:0 0 0 1px rgba(20,16,40,.1), 0 8px 24px -8px rgba(20,16,40,.28); color:#0B0B0C; font:600 16.6px/1 Instrument, system-ui, sans-serif; pointer-events:auto; -webkit-tap-highlight-color:transparent; } .du-di-z .si{ background:#242424; color:#fff; }
+.du-wb .du-fotos{ gap:14px; margin:12px -16.2px 0; padding:4px 16.2px 26px; scroll-padding:0 16.2px; } .du-fotos .du-tel{ width:var(--w); aspect-ratio:auto; height:calc(var(--w) * 2.05); border-radius:calc(var(--w) * .1); scroll-snap-align:start; box-shadow:0 0 0 1px rgba(20,16,40,.1), 0 8px 26px -12px rgba(20,16,40,.2); }
 body > iframe[name^="__privateStripe"]{ top:0 !important; }      /* las ayudas escondidas de Stripe van fijas al final de la página: en iPhone tocaban la orilla y Safari la dejaba blanca */
 @media (max-width:350px){ .du-cta.du-fin .du-fin-t{ flex-wrap:nowrap; gap:8px; } .du-fin-t b{ font-size:20px; } .du-cta .du-fin-t .du-fin-r{ padding:0 12px; font-size:14.3px; } }

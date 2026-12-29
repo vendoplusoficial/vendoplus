@@ -13,14 +13,19 @@ function wbHoja(id, k, edita){
   try{
     dm.cart = (l.length ? l : [{ id:'', price:120 }]).map((p, i) => { const z = hasSizes(p) ? p.sizes[0] : null; return { productId:p.id, sizeId:z ? z.id : 'x', sizeLabel:z ? z.label : '', qty:i ? 1 : 2, price:(z || p).price }; }); window.mdOrdersBlocked = mdOrdersBlocked = () => false;
     dm.co = Object.assign({ svc:'llevar', pay:mdCfg().payments.cash !== false ? 'efectivo' : 'transferencia', loc:null, ref:'', name:'', geoTried:true }, du.wbCo, { step:k === 'pago' ? 2 : 1 });
-    h = (k === 'carrito' ? `<div class="wbx-ej">${wbCanasta()}</div>` : '') + `<div class="dm-sheet">${k === 'carrito' ? dmCartHTML() : dmConfirmHTML()}</div>`;
+    h = (k === 'carrito' ? `<div class="wbx-ej">${cgCartHTML()}</div>` : '') + `<div class="dm-sheet">${k === 'carrito' ? dmCartHTML() : dmConfirmHTML()}</div>`;
   }catch(e){ console.warn('[diseño]', e); }finally{ [dm.cart, dm.co] = a; window.mdOrdersBlocked = mdOrdersBlocked = a[2]; wbEd = null; }
   h = h.replace(/ on(click|input)="[^"]*"/g, '');      /* es una muestra: aquí nada pide ni cobra */
-  h = h.replace(/<button([^>]*class="(?:btn|wbx-c)[^>]*)>([\s\S]*?)<\/button>/g, '<div$1>$2</div>');      /* dentro de un botón no se puede escribir */
+  h = h.replace(/<button([^>]*class="(?:btn|cg-cart)[^>]*)>([\s\S]*?)<\/button>/g, '<div$1>$2</div>');      /* dentro de un botón no se puede escribir */
   return `<div class="dmx wbx wbx-${pl.cl} du-wb-h" style="--wc:${c}; --dm-main:${pal.main}; --dm-soft:${pal.soft}; --dm-ink:${pal.ink}; --dm-rgb:${pal.rgb}; --dm-on:${pal.on}">${h}</div>`;
 }
 const wbTel = (h, f, n) => `<${f ? `div role="button" tabindex="0" onclick="${f}" aria-label="Editar ${n}"` : 'div'} class="du-tel-c"><div class="du-tel"><div class="du-tel-i" inert>${h}</div></div>${n ? `<b>${n}</b>` : ''}</div>`;
-function wbFotos(id){ const pl = wbPl(id), d = wbDatos({}, id), x = wbMuestra(pl), g = (a, b) => `<div style="--wc:${d.c}">${d.secs.slice(a, b).map(q => wbSec(pl.cl, q, x)).join('')}</div>`; return [g(0, 3), g(2, 6), g(5), wbHoja(id, 'carrito'), wbHoja(id, 'pago')].map(h => wbTel(h)).join(''); }
+/* Quitar el diseño elegido. Con la tienda activa el menú se apaga: sin diseño no hay nada que enseñar */
+function wbQuita(){
+  if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return; const c = mdCfg(), d = duDiseno(c.du);
+  const va = () => { const x = mdCfg(); x.du = ''; x.active = false; mdSaveCfg(x); render(); toast('Diseño quitado', { subtitle:'Puedes elegir otro cuando quieras' }); };
+  if(!c.active) return va(); askConfirm({ title:`¿Quitar ${d ? d.name : 'tu diseño'}?`, text:'Tu menú dejará de verse hasta que elijas otro diseño y lo actives.', ok:'Quitar', danger:true, icon:icon('tienda') }, va);
+}
 
 /* ---------- Elegir un diseño: SOLO pregunta lo que falta (lo que ya se puso no se repite). Mismo diseño que Configura tus cobros ---------- */
 let wbC = null;
@@ -84,7 +89,7 @@ async function wbSigue(){
 /* Lo ÚNICO que se paga: poner el menú a la vista. Sin Premium abre Contratar y al terminar se activa sola (duPagoFin) */
 function wbActiva(){
   const l = wbFalta(); if(l.length){ wbEmpieza(du.wbId, l); return duEmpuja('du-entra', () => { goTo('wconfig'); window.scrollTo(0, 0); }); }
-  const c = mdCfg(), antes = c.du; c.du = du.wbId; c.design = 'clasico'; mdSaveCfg(c);
+  const c = mdCfg(), antes = c.du; c.du = du.wbId; mdSaveCfg(c);
   if(c.active){ if(antes !== c.du) toast('Diseño en uso', { subtitle:'Tus clientes ya lo ven así' }); return duEmpuja('du-sale', () => goTo('menu')); }
   if(window.VPPremium && !VPPremium.activo()) return duPlanAbre('menu'); duActivar();
 }
@@ -120,7 +125,8 @@ EXTRA_VIEWS.wconfig = () => {
 const wbHoy = () => { const id = wbPl(du.wbId) ? du.wbId : wbPl(mdCfg().du) ? mdCfg().du : Object.keys(WB_PLANTILLAS)[0]; du.wbId = id; return id; };
 const WB_VER = [['menu', 'Menú'], ['carrito', 'Carrito'], ['entrega', 'Entrega'], ['pago', 'Pago']];
 EXTRA_VIEWS.weditor = () => {
-  const id = wbHoy(), c = mdCfg(), d = wbDatos(c, id), pl = wbPl(id), uso = c.active && c.du === id, x = wbCtx(false);
+  const id = wbHoy(); if(!wbPl(id)){ setTimeout(() => { if(currentView === 'weditor') vpRegresar(); }); return '<section class="du-cta"></section>'; }
+  const c = mdCfg(), d = wbDatos(c, id), pl = wbPl(id), uso = c.active && c.du === id, x = wbCtx(false);
   return `<section class="du-cta du-wb du-wb-d"><h3>Color</h3><div class="du-wb-cl" role="radiogroup" aria-label="Color">${pl.cols.map(([k, m]) => `<button type="button" role="radio" aria-checked="${d.c === k}" aria-label="${m}" onclick="wbColor('${k}')"><i style="background:${k}">${d.c === k ? DU_PIC.si : ''}</i><small>${m}</small></button>`).join('')}</div>
     <h3>Toca una pantalla para cambiarla</h3><div class="du-fotos" style="${wbMide(440)}">${WB_VER.map(([k, n]) => wbTel(k === 'menu' ? `<div style="--wc:${d.c}">${d.secs.filter(q => !q.off).slice(0, 4).map(q => wbSec(pl.cl, q, x)).join('')}</div>` : wbHoja(id, k), `wbEdita('${k}')`, n)).join('')}</div>
     <div class="du-cbr-z du-wb-z"><button type="button" class="at" onclick="wbDatosAbre()">Configuración</button>${uso ? '' : `<button type="button" class="du-cbr-b" onclick="wbActiva()">${c.active ? 'Usar este diseño' : 'Activar mi menú'}</button>`}</div>
@@ -175,14 +181,14 @@ function wbFotoLee(f){
 /* ---------- Configuración de la Tienda digital (la ruedita): arriba las mismas preguntas, abajo el diseño ---------- */
 function wbAjustes(){ if(currentView === 'wajustes') return render(); du.ajDe = currentView === 'weditor' ? 'weditor' : 'menu'; duEmpuja('du-entra', () => { goTo('wajustes'); window.scrollTo(0, 0); }); }
 function wbSolo(k){ if(k === 'link'){ du.domDe = 'wajustes'; return duEmpuja('du-entra', () => goTo('dominio')); } wbEmpieza(mdCfg().du, [k], true); duEmpuja('du-entra', () => { goTo('wconfig'); window.scrollTo(0, 0); }); }
-function wbDisenoAbre(){ if(du.ajDe === 'weditor') return vpRegresar(); const id = mdCfg().du; if(!wbPl(id)) return goTo('inicio'); du.wbDe = 'wajustes'; du.wbId = id; duEmpuja('du-entra', () => { goTo('weditor'); window.scrollTo(0, 0); }); }
+function wbDisenoAbre(){ if(du.ajDe === 'weditor') return vpRegresar(); const id = mdCfg().du; if(!duDiseno(id)) return goTo('inicio'); if(!wbPl(id)) return duAbrir(id); du.wbDe = 'wajustes'; du.wbId = id; duEmpuja('du-entra', () => { goTo('weditor'); window.scrollTo(0, 0); }); }
 EXTRA_VIEWS.wajustes = () => {
   const c = mdCfg(), b = bizData(), e = c.delivery, p = c.payments, w = mdWhatsapp(), d = duDiseno(c.du), puede = can('gestionarProductos'), f = (n, v, ir, falta) => `<button type="button" ${puede ? `onclick="${ir}"` : 'disabled'}><b>${n}</b><i${falta ? ' class="falta"' : ''}>${escapeHtml(v)}</i>${icon('chevronRight')}</button>`;
   const pagos = [p.cash !== false && 'Efectivo', p.transfer && 'Transferencia', stMenuOn() && 'Tarjeta'].filter(Boolean).join(', ');
   return `<section class="du-cta du-wb du-wb-a"><h3>Tu negocio</h3><div class="du-ng-c du-cbr-q">${f('Nombre', (b.name || '').trim() || 'Falta', "wbSolo('negocio')", !(b.name || '').trim())}${f('WhatsApp', w ? mdWhatsappLabel() : 'Falta', "wbSolo('negocio')", !w)}${f('Link', c.id || 'Falta', "wbSolo('link')", !c.id)}</div>
     <h3>Pedidos</h3><div class="du-ng-c du-cbr-q">${f('Entrega', e.on === null ? 'Falta' : e.on ? e.ghost ? 'Solo a domicilio' : 'Recoger y a domicilio' : 'Pasan por su pedido', "wbSolo('entrega')", e.on === null)}${f('Pagos', pagos || 'Falta', "wbSolo('pago')", !pagos)}${f('Horario', c.hours.mode === 'custom' ? 'Con horario' : c.hours.mode === 'business' && bizHours() ? 'El de tu negocio' : 'Todo el día', "wbSolo('horario')")}</div>
     ${c.active && puede ? `<div class="du-ng-c du-us-g">${duCfSw('Recibir pedidos', 'Apágalo para pausarlos sin quitar tu menú.', !c.paused, 'mdSetPaused(!this.checked)')}</div>` : ''}
-    <h3>Diseño</h3><div class="du-ng-c du-cbr-q">${wbPl(c.du) ? '' : f('Color', mdColorName(c.color), 'mdOpenColorForm()') + f('Banner y redes', (c.banner || {}).img ? 'Puesto' : 'Agregar', 'mdOpenBannerForm()')}${f(wbPl(c.du) ? 'Editar diseño' : 'Elegir diseño', d && wbPl(c.du) ? d.name : '', 'wbDisenoAbre()')}</div>
+    <h3>Diseño</h3><div class="du-ng-c du-cbr-q">${wbPl(c.du) ? '' : f('Color', mdColorName(c.color), 'mdOpenColorForm()') + ((c.banner || {}).img ? f('Banner y redes', 'Puesto', 'mdOpenBannerForm()') : '')}${f(wbPl(c.du) ? 'Editar diseño' : d ? 'Tu diseño' : 'Elegir diseño', d ? d.name : '', 'wbDisenoAbre()')}</div>
     ${c.active && puede ? '<button type="button" class="du-wb-off" onclick="mdDeactivate()">Desactivar mi tienda</button>' : ''}</section>`;
 };
 

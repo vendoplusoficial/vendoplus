@@ -1,27 +1,10 @@
 /* EatShop · Diseños de menú (30 dic 2026)
    1) WB_PLANTILLAS: cada diseño con sus secciones (foto, título, texto, botón). wbSec() pinta una; la usan igual el cliente, la vista previa y las miniaturas.
    2) vendo-web-negocio.js, celular del negocio: pasos para configurarlo (vista wconfig, como Configura tus cobros), Diseñar (weditor), editor sobre la vista previa (wedita), configuración (wajustes) y pedidos recibidos (pedweb / pedhoy).
-   Son diseños de PRUEBA que pidió el usuario: el acomodo se inspira en páginas de restaurantes, SIN sus marcas, fotos ni textos.
+   TODAVÍA NO HAY NINGUNO: los manda el usuario (Salón y Brasa eran de prueba y pidió borrarlos). Uno nuevo = una entrada aquí + sus estilos .wb-<cl>, .wb-cli-<cl> y .wbx-<cl> en vendo-web.css:
+   [id de DU_DISENOS]:{ n, cl, desc, cols:[[color, nombre]], secs:[{ id, n, k:'hero|hola|foto|prods|lado|menu|visita|cinta', fija, f:foto de img/web, t, x, b }] }, con una sección 'menu'.
    Lo editado va en mdCfg().web = { [diseño]: { c:color, s:{ [sección]:{ f, t, x, b, off } } } }: solo lo que cambió; lo demás sale de aquí. */
-const WB_PLANTILLAS = {
-  restaurantes1:{ n:'Salón', cl:'salon', desc:'Elegante, con fotos grandes y mucho espacio. Para restaurantes y cenas.', cols:[['#1E2440', 'Azul noche'], ['#5A1F2B', 'Vino'], ['#1F3A2E', 'Verde'], ['#1A1A1A', 'Negro']], secs:[
-    { id:'portada', n:'Portada', k:'hero', fija:1, f:'salon1', t:'Una mesa para cada ocasión', b:'Ver el menú' },
-    { id:'hola', n:'Bienvenida', k:'hola', t:'Bienvenidos a', x:'Platillos preparados con calma, para compartir y disfrutar. Haz tu pedido desde aquí y nosotros nos encargamos de lo demás.' },
-    { id:'cocina', n:'Nuestra cocina', k:'foto', f:'salon2', t:'Nuestra cocina', x:'Ingredientes frescos y recetas de la casa.', b:'Ver platillos' },
-    { id:'favoritos', n:'Destacados', k:'prods', t:'Sugerencias de la casa' },
-    { id:'bebidas', n:'Bebidas', k:'lado', f:'salon3', t:'Para acompañar', x:'Bebidas para cada platillo. Pregunta por las del día.', b:'Ver bebidas' },
-    { id:'menu', n:'Menú', k:'menu', fija:1, t:'El menú' },
-    { id:'lugar', n:'El lugar', k:'foto', f:'salon4', t:'El lugar', x:'Ven a conocernos o pide desde tu casa.' },
-    { id:'visita', n:'Contacto', k:'visita', t:'Visítanos' }] },
-  restaurantes2:{ n:'Brasa', cl:'brasa', desc:'Letras grandes y colores fuertes. Para hamburguesas, pollo y comida rápida.', cols:[['#D9281C', 'Rojo'], ['#1F7A3D', 'Verde'], ['#E07A00', 'Naranja'], ['#161616', 'Negro']], secs:[
-    { id:'portada', n:'Portada', k:'hero', fija:1, f:'brasa1', t:'Hecho al momento, como te gusta', x:'Pide en línea en unos minutos.', b:'Ordena ahora' },
-    { id:'cinta', n:'Aviso', k:'cinta', t:'Pide desde tu celular y sin filas' },
-    { id:'favoritos', n:'Destacados', k:'prods', t:'Los favoritos' },
-    { id:'promo', n:'Promoción', k:'lado', f:'brasa2', t:'Hazlo combo', x:'Agrega papas y bebida a tu pedido.', b:'Armar mi pedido' },
-    { id:'menu', n:'Menú', k:'menu', fija:1, t:'Nuestro menú' },
-    { id:'nosotros', n:'Nosotros', k:'lado', f:'brasa3', t:'Aquí se come rico', x:'Un lugar para venir con amigos, con la familia o con mucha hambre.' },
-    { id:'visita', n:'Contacto', k:'visita', t:'Encuéntranos' }] }
-};
+const WB_PLANTILLAS = {};
 /* Lo que se puede escribir del carrito, la entrega y el pago (iguales en todos; el diseño lo pone .wbx-<cl>) */
 const WB_HOJAS = [{ id:'carrito', n:'Carrito', fija:1, t:'Tu pedido', b:'Continuar' }, { id:'entrega', n:'Entrega', fija:1, t:'Datos del pedido', x:'Tipo de servicio', b:'Continuar' }, { id:'pago', n:'Pago', fija:1, t:'Método de pago', b:'Enviar pedido' }];
 const wbPl = id => Object.prototype.hasOwnProperty.call(WB_PLANTILLAS, id) ? WB_PLANTILLAS[id] : null;
@@ -78,15 +61,13 @@ const wbTodo = (cfg, id, x) => { const d = wbDatos(cfg, id), cl = wbPl(id).cl; r
 /* ---------- En el celular del CLIENTE: la tienda de siempre (índice, buscador, producto, carrito y pago) con las secciones del diseño alrededor ---------- */
 function wbAlMenu(){ const h = document.getElementById('cgHead'); if(h) window.scrollTo({ top:window.scrollY + h.getBoundingClientRect().bottom - 6, behavior:prefersLessMotion() ? 'auto' : 'smooth' }); }
 function wbCliente(d, root){
-  const id = d.cfg.du, pl = wbPl(id); ['wb-cli', 'wb-cli-salon', 'wb-cli-brasa'].forEach(c => root.classList.remove(c)); if(!pl) return;
+  const id = d.cfg.du, pl = wbPl(id); [...root.classList].forEach(c => { if(c.startsWith('wb-cli')) root.classList.remove(c); });
+  /* Sin diseño: el carrito y el pago van en blanco y negro (.wbx) */
+  const hojas = (c, k) => ['dmCartbar', 'dmLayer', 'dmGhost'].forEach(q => { const e = document.getElementById(q); if(e){ [...e.classList].forEach(z => { if(z.startsWith('wbx')) e.classList.remove(z); }); e.classList.add('wbx', ...k); e.style.setProperty('--wc', c); } });
+  if(!pl) return hojas('#242424', ['wbx-base']);
   const w = wbDatos(d.cfg, id), x = wbCtx(true), i = w.secs.findIndex(q => q.k === 'menu'), pon = l => l.filter(q => !q.off).map(q => wbSec(pl.cl, q, x)).join('');
   root.classList.add('wb-cli', 'wb-cli-' + pl.cl); root.style.setProperty('--wc', w.c);
-  ['dmCartbar', 'dmLayer', 'dmGhost'].forEach(k => { const e = document.getElementById(k); if(e){ e.classList.add('wbx', 'wbx-' + pl.cl); e.style.setProperty('--wc', w.c); } });      /* su canasta, carrito y pago */ dmApplyColor(w.c);
+  hojas(w.c, ['wbx-' + pl.cl]); dmApplyColor(w.c);
   const cab = document.getElementById('cgHead'), suc = cab.querySelector('.dm-suc'); cab.className = 'cg-head'; cab.innerHTML = pon(w.secs.slice(0, i + 1)); if(suc) cab.appendChild(suc);
   const m = root.querySelector('.cg-marca'); if(m) m.insertAdjacentHTML('beforebegin', `<div class="wb-pie">${pon(w.secs.slice(i + 1))}</div>`);
-}
-/* La canasta de cada diseño (el botón que sale al agregar algo) */
-function wbCanasta(){
-  const pl = wbPl(wbEd ? wbEd.id : mdCfg().du); if(!pl) return ''; const n = dmUnits(), t = formatMoney(mdTotals(dm.cart).total);
-  return `<button type="button" class="wbx-c" onclick="dmOpenSheet('cart')" aria-label="Ver pedido">${pl.cl === 'salon' ? `<span>Ver pedido</span><i>${n}</i><b>${t}</b>` : `<i>${n}</i><span>Ver mi pedido</span><b>${t}</b>`}</button>`;
 }
