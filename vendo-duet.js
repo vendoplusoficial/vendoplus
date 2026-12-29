@@ -63,7 +63,7 @@ const duGuardaDis = d => `<article class="du-pant du-gd"><div><button type="butt
   <span>${escapeHtml((DU_TIPOS.find(t => t.id === d.tipo) || {}).n || '')}</span><b>${escapeHtml(d.name)}</b>${mdCfg().du === d.id ? '<small>En uso</small>' : ''}</article>`;
 function duGuardadoHTML(g){
   const s = DU_TIPOS.filter(t => g.s.includes(t.id)), d = DU_DISENOS.filter(x => g.d.includes(x.id));
-  if(!s.length && !d.length) return `<div class="du-nada"><div aria-hidden="true"><i></i><span><img src="duet/comida/guardado.webp?v=3" alt="" width="440" height="346" decoding="sync"><b>${DU_IC.corazon}</b></span></div>
+  if(!s.length && !d.length) return `<div class="du-nada"><div aria-hidden="true"><i></i><span><img src="duet/comida/guardado.webp?v=4" alt="" width="440" height="346" decoding="sync"><b>${DU_IC.corazon}</b></span></div>
     <h2>Aún no has guardado ningún diseño</h2><p>Toca el ícono de corazón en cualquier diseño de menú para guardarlo y encontrarlo aquí</p><button type="button" onclick="duIndice('para')">Ver diseños</button></div>`;
   return duPaginas((d.length ? [`<div class="du-libre"><div class="du-dos du-suelto">${d.map(duGuardaDis).join('')}</div></div>`] : []).concat(s.map(t => duSeccion(t, g))));
 }
@@ -376,7 +376,7 @@ function duCuenta(){ du.volver = ['mas', 'inicio'].includes(currentView) ? curre
     if(currentView === 'cliente') return duCliSale();
     if(currentView === 'cobros') return duCb && duCb.ocupado ? undefined : duCb && duCb.modo === 'listo' ? duCbFin() : duCbSale();      /* "<" saca de la sección (lo pidió el usuario); el paso anterior es el botón Atrás de abajo */
     if(currentView === 'plan') return duEmpuja('du-sale', () => goTo(du.planDe || 'mas')); if(currentView === 'pago') return duPagoSale();
-    if(DU_MSUBS.includes(currentView)) return duEmpuja('du-sale', () => goTo(currentView === 'usuario' ? 'usuarios' : currentView === 'dominio' ? 'dominios' : 'mas'));
+    if(DU_MSUBS.includes(currentView)) return duEmpuja('du-sale', () => goTo(currentView === 'usuario' ? 'usuarios' : currentView === 'dominio' ? du.domDe || 'dominios' : 'mas'));
     const a = DU_SUBS.includes(currentView) ? 'account' : currentView === 'avisos' ? du.deAvisos || 'inicio' : du.volver || 'inicio'; duEmpuja('du-sale', () => goTo(a));
   }; }
 const duR = (d, x) => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/>${x || ''}</svg>`;
@@ -909,7 +909,7 @@ function duPasosHTML(){
 }
 function duPasoLi(x, i, va, solo){
   return `<li class="${x.ok ? 'ok' : va ? 'va' : ''}" data-paso="${x.k}"><i class="du-aro" aria-hidden="true"><u></u><u></u><b>${x.ok ? DU_PIC.si : solo ? '!' : i + 1}</b></i>${i < 3 && !solo ? '<i class="du-hilo" aria-hidden="true"></i>' : ''}
-      <button type="button" onclick="${x.ir}" aria-label="${solo ? '' : `Paso ${i + 1}: `}${x.t}. ${x.ok ? 'Listo' : 'Pendiente'}"><span><b>${x.t}</b><small>${escapeHtml(x.s)}</small></span><img src="duet/comida/${x.img}.webp?v=2" alt="" decoding="sync"></button></li>`;
+      <button type="button" onclick="${x.ir}" aria-label="${solo ? '' : `Paso ${i + 1}: `}${x.t}. ${x.ok ? 'Listo' : 'Pendiente'}"><span><b>${x.t}</b><small>${escapeHtml(x.s)}</small></span><img src="duet/comida/${x.img}_s.webp" alt="" decoding="sync"></button></li>`;
 }
 function duTiendaHTML(){
   const hay = MDI.all(), curso = hay.some(o => ['nuevo', 'pendiente'].includes(mdiStage(o).id));
@@ -928,6 +928,7 @@ const duDomLimpia = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036
 /* Se escribe en su hoja (duHojaDato). Con la tienda activa, cambiarlo deja sin funcionar el link anterior: se avisa ahí mismo */
 function duDominioAbre(){
   if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return;
+  if(isOwner()){ du.domDe = currentView; return duEmpuja('du-entra', () => goTo('dominio')); }      /* el paso de Prepara tu tienda entra DIRECTO a escribirlo, sin hoja */
   const c = mdCfg(), base = escapeHtml(mdLink({ id:'' }).replace(/^https?:\/\//, '')), sin = v => v.replace(/-+$/, '');
   const ve = v => `<span class="du-dom">${base}<b>${escapeHtml(sin(v) || 'tu-link')}</b></span>`;
   /* type search y sin la palabra "nombre": si no, el iPhone cree que es un contacto y ofrece autorrellenarlo en el teclado */
@@ -1065,30 +1066,29 @@ function duAbrir(id, desde){
   const d = duDiseno(id); if(!d || du.abierto) return;
   const p = document.createElement('div');
   p.className = 'du-fs'; p.id = 'duFs'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); p.setAttribute('aria-label', d.name);
-  p.innerHTML = `<div class="du-fs-in">
-    <div class="du-fs-top"><button type="button" class="du-atras" onclick="duCerrar()" aria-label="Regresar">${DU_IC.atras}</button></div>
-    <h1>${escapeHtml(d.name)}</h1>
-    <div class="du-acc">${can('gestionarProductos') ? `<button type="button" class="du-usar" onclick="duUsar('${d.id}')">${mdCfg().active ? 'Usar' : 'Activar'}</button>` : `<button type="button" class="du-usar" onclick="duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])">Compartir</button>`}</div>
-    <p class="du-desc">${escapeHtml(d.desc)}</p>
+  p.innerHTML = `<div class="du-fs-in du-di">
+    <header><button type="button" class="du-atras" onclick="duCerrar()" aria-label="Regresar">${DU_IC.atras}</button><h1>${escapeHtml(d.name)}</h1><button type="button" class="du-cora" data-id="${d.id}" aria-pressed="${duGuardado().d.includes(d.id)}" aria-label="Guardar ${escapeHtml(d.name)}" onclick="duGuarda('d', '${d.id}')">${DU_IC.corazon}</button></header>
     <div class="du-fotos" role="group" aria-label="Fotos del diseño">${'<div class="du-tel"></div>'.repeat(3)}</div>
-    <div class="du-term"><b>Términos y condiciones</b><p>Al usar este diseño cambia cómo ven tus clientes tu Tienda digital. Tus productos y precios no se modifican.</p></div>
-    <div class="du-marca"><b>EatShop Panel</b></div>
+    <div class="du-di-c"><p>${escapeHtml(d.desc)}</p></div>
+    <button type="button" class="du-usar" onclick="${can('gestionarProductos') ? `duUsar('${d.id}')` : `duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])`}">${can('gestionarProductos') ? (mdCfg().active ? 'Usar' : 'Activar') : 'Compartir'}</button>
+    <small>Cambia cómo ven tus clientes tu tienda digital. Tus productos y precios no se modifican.</small>
+    <div class="du-marca">EatShop Panel</div>
   </div>`;
   document.body.appendChild(p); du.abierto = p;
   duFsClase();
   if(!window.VendoNative) try{ history.pushState(Object.assign({}, history.state, { duFs:1 }), ''); }catch(e){}
-  /* Un círculo morado crece desde el cuadro que tocaron y destapa el diseño (lo pidió de regreso el usuario) */
-  if(p.animate && !duCalma()){
-    const f = desde, r = f ? f.getBoundingClientRect() : { left:innerWidth / 2, top:innerHeight / 2, width:0, height:0 };
-    const x = r.left + r.width / 2, y = r.top + r.height / 2, D = 2 * Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))), L = Math.round(D / 3);
-    const t = document.createElement('i'); t.className = 'du-tinte'; t.style.cssText = `width:${L}px;height:${L}px;left:${x - L / 2}px;top:${y - L / 2}px`;
-    document.body.appendChild(t);
-    p.animate([{ opacity:0 }, { opacity:0, offset:.97 }, { opacity:1 }], { duration:260, fill:'backwards' });
-    t.animate([{ transform:`scale(${52 / L})` }, { transform:'scale(3.05)' }], { duration:420, easing:'cubic-bezier(.55,0,.2,1)', fill:'forwards' });
-    t.animate([{ opacity:1 }, { opacity:0 }], { duration:260, delay:270, easing:'ease-out', fill:'forwards' }).onfinish = () => t.remove();
-    duAnima(p.firstElementChild, [{ transform:'translateY(34px)' }, { transform:'none' }], 520, 260);
+  /* Se ENTRA al menú (30 dic, lo pidió el usuario; antes un círculo azul): el celular que tocaron crece hasta llenar la pantalla y adentro aparece lo demás. Al cerrar regresa a su lugar */
+  p._de = desde || null; const c = duDiDe(p);
+  if(c){
+    const op = { duration:460, easing:'cubic-bezier(.32,.72,0,1)', fill:'backwards' }; p.animate([c, { transform:'none', borderRadius:'0px' }], op); if(desde) desde.animate([{ opacity:0 }, { opacity:0 }], { duration:460 });
+    p.querySelectorAll('.du-di > *').forEach((x, i) => x.animate([{ opacity:0, transform:i ? 'translateY(26px)' : 'none' }, { opacity:1, transform:'none' }], { duration:420, delay:170 + i * 45, easing:DU_SUA, fill:'backwards' }));
   }
   p.querySelector('.du-atras').focus({ preventScroll:true });
+}
+/* De dónde sale (y a dónde regresa) la pantalla del diseño: el lugar del celular que tocaron, como transform */
+function duDiDe(p){
+  if(duCalma() || !p.animate) return null; const e = p._de, r = e && e.isConnected ? e.getBoundingClientRect() : null; if(!r || !r.width || r.bottom < 0 || r.top > innerHeight) return { transform:'translateY(40px)', opacity:0 };
+  const w = p.offsetWidth, h = p.offsetHeight, x = r.width / w; return { transform:`translate(${r.left}px, ${r.top}px) scale(${x}, ${r.height / h})`, borderRadius:20 / x + 'px' };
 }
 function duCerrar(yaSalio){
   const p = du.abierto; if(!p) return;
@@ -1097,7 +1097,9 @@ function duCerrar(yaSalio){
   du.abierto = null; p.removeAttribute('id'); duFsClase();
   if(!p.animate || duCalma()){ p.remove(); return; }
   p.style.pointerEvents = 'none';
-  p.animate([{ opacity:1, transform:'none' }, { opacity:0, transform:'translateY(26px)' }], { duration:230, easing:'cubic-bezier(.4,0,.8,.4)', fill:'forwards' }).onfinish = () => p.remove();
+  const a = p.classList.contains('du-busca') ? null : duDiDe(p), fin = () => p.remove(); p.scrollTop = 0; if(!a) return void fin();
+  p.querySelectorAll('.du-di > *').forEach(x => x.animate([{ opacity:1 }, { opacity:0 }], { duration:130, easing:'ease-out', fill:'forwards' }));
+  p.animate([{ transform:'none', borderRadius:'0px', opacity:1 }, { opacity:1, offset:.7 }, Object.assign({ opacity:0 }, a)], { duration:380, easing:'cubic-bezier(.32,.72,0,1)', fill:'forwards' }).onfinish = fin; setTimeout(fin, 480);
 }
 /* En captura: así el Atrás del celular cierra esto y no llega al que regresa a la pantalla principal */
 window.addEventListener('popstate', e => {
@@ -1259,7 +1261,7 @@ function duProductosHTML(){
       : `<div class="du-pr-ir">${dentro}</div><span class="du-pr-pt ${e}" role="img" aria-label="${DU_EST[e]}"></span>`}</div>`;
   };
   /* Todavía sin productos: como la de Shopify (captura del usuario), sin buscador ni categorías */
-  if(!todos.length) return `<section class="du-prs du-pr-cero du-pr-nada"><img src="duet/comida/v_productos.webp" alt="" decoding="sync"><h2>${edita ? 'Agrega tu primer producto' : 'Todavía no hay productos'}</h2>${edita ? `<p>Sube tus productos con foto y precio, y empieza a recibir pedidos</p><button type="button" class="du-pr-negro" onclick="openProductForm()">${duTr('<path d="M12 5v14M5 12h14"/>')}Agregar producto</button>` : ''}</section>`;
+  if(!todos.length) return `<section class="du-prs du-pr-cero du-pr-nada"><img src="duet/comida/v_productos.webp?v=3" alt="" decoding="sync"><h2>${edita ? 'Agrega tu primer producto' : 'Todavía no hay productos'}</h2>${edita ? `<p>Sube tus productos con foto y precio, y empieza a recibir pedidos</p><button type="button" class="du-pr-negro" onclick="openProductForm()">${duTr('<path d="M12 5v14M5 12h14"/>')}Agregar producto</button>` : ''}</section>`;
   const sg = duSucs(), suc = sg.l.length > 1 ? 'Buscar en ' + sg.l.find(x => x.id === sg.on).n : 'Buscar';   /* dice de qué sucursal es este menú */
   const nada = `<div class="empty-state"><div class="empty-title">Sin resultados</div><div class="empty-text">No hay productos que coincidan con “${escapeHtml(q)}”.</div></div>`;
   return `<section class="du-prs"><div class="du-pr-fijo">
@@ -2491,12 +2493,12 @@ function duDomiToca(i){
 }
 function duDomiGuarda(){
   const b = document.querySelector('.du-domi-b'), i = document.querySelector('.du-domi input'); if(!b || b.hidden || !requirePerm('gestionarProductos', 'No tienes permiso para cambiar la Tienda digital')) return; const v = i.value.replace(/-+$/, '');
-  const va = () => duDominioGuarda(v, { querySelector:() => b, get isConnected(){ return b.isConnected; }, cierra:() => setTimeout(() => { if(currentView === 'dominio') duEmpuja('du-sale', () => goTo('dominios')); }) }), c = mdCfg();
+  const va = () => duDominioGuarda(v, { querySelector:() => b, get isConnected(){ return b.isConnected; }, cierra:() => setTimeout(() => { if(currentView === 'dominio') duEmpuja('du-sale', () => goTo(du.domDe || 'dominios')); }) }), c = mdCfg();
   if(c.active && c.id && v.length >= 4) duAlerta('¿Cambiar tu link?', 'El que ya compartiste va a dejar de funcionar.', 'Cambiar', va); else va();
 }
 EXTRA_VIEWS.dominios = () => {
   if(!isOwner()) return duCuentaHTML(); const c = mdCfg();
-  return `<section class="du-cta du-ng du-fa"><div class="du-ng-c du-dmn"><b class="${c.id ? '' : 'no'}">${escapeHtml(c.id || 'Sin dominio')}</b><button type="button" onclick="duSub('dominio')" aria-label="Editar dominio">${icon('edit')}</button></div></section>`;
+  return `<section class="du-cta du-ng du-fa"><button type="button" class="du-ng-c du-dmn" onclick="du.domDe='';duSub('dominio')" aria-label="Editar dominio"><b class="${c.id ? '' : 'no'}">${escapeHtml(c.id || 'Sin dominio')}</b><i>${icon('edit')}</i></button></section>`;
 };
 EXTRA_VIEWS.dominio = () => {
   if(!isOwner()) return duCuentaHTML(); const c = mdCfg();
@@ -2992,15 +2994,15 @@ const DU_FIN_R = duL('<circle cx="12" cy="12" r="8.700"/><path d="M12 7.300V12l3
 window.duFinHTML = function(){
   const s = stCfg(), d = stFin.data, sec = x => `<section class="du-cta du-ng du-fin">${x}</section>`;
   if(!stLinked()){
-    const dib = '<img src="duet/comida/cobros.webp?v=3" alt="" width="747" height="458" decoding="sync">', b = t => `<button type="button" class="du-cbr-b" onclick="stConnect(this)">${t}</button>`;
+    const dib = '<img src="duet/comida/cobros.webp?v=4" alt="" width="747" height="458" decoding="sync">', b = t => `<button type="button" class="du-cbr-b" onclick="stConnect(this)">${t}</button>`;
     if(!(s.on && s.datos)) return sec(`<div class="du-ng-c du-fin-v">${dib}<h2>Agrega pagos con tarjeta con Stripe</h2><p>Tus clientes pagan su pedido desde tu menú y el dinero llega directo a tu banco.</p>${b('Activar pagos con Stripe')}</div>`);
     /* A medias: aquí mismo, con los 3 pasos (antes eran 2 pantallas aparte) */
     const paso = (e, n, t, p) => `<li class="${e}"><i class="du-aro" aria-hidden="true"><u></u><u></u><b>${e === 'ok' ? DU_PIC.si : n}</b></i>${n < 3 ? '<i class="du-hilo" aria-hidden="true"></i>' : ''}<span><b>${t}</b>${p ? `<small>${p}</small>` : ''}</span></li>`;
     return sec(`<div class="du-ng-c du-fin-v">${dib}<h2>${s.rev ? 'Ya casi puedes cobrar' : 'Falta un paso'}</h2><ol class="du-pas du-fin-p">${paso('ok', 1, 'Llenaste tus datos')}${s.rev ? paso('va', 2, 'Stripe los está revisando', 'Normalmente tarda poco. No tienes que hacer nada.') : s.mas ? paso('va', 2, 'Stripe te pide algo más', 'Complétalo para que pueda aprobarte.') : paso('va', 2, 'Confirma que eres tú', 'Se hace en Stripe y tarda unos minutos.')}${paso('', 3, 'Recibe pagos con tarjeta')}</ol>${s.rev ? '' : b('Continuar')}${s.rev || s.mas ? '' : '<button type="button" class="du-cbr-t" onclick="duCobros(true)">Volver a llenar mis datos</button>'}</div>`);
   }
   const man = d && d.schedule && d.schedule.interval === 'manual' && d.available >= 1;
-  return sec(`<h3>Saldo de pagos</h3><div class="du-ng-c du-fin-s">${d ? `<b>${formatMoney(d.available)}</b><div><i>${DU_FIN_R}</i><span>${formatMoney(d.pending)} <em>en espera</em></span></div>${d.payouts_enabled === false ? '<p>Stripe todavía no puede depositarte: revisa si te pide algún dato.</p>' : ''}` : stFin.err ? `<p>${escapeHtml(stFin.err)}</p><button type="button" class="du-fin-l" onclick="stFinCargar()">Intentar otra vez</button>` : '<div class="du-bolas" role="status" aria-label="Cargando"></div>'}</div>
-    ${d ? `<button type="button" class="du-fin-l" onclick="duPagos()">Ver pagos</button>` : ''}${man ? '<button type="button" class="du-cbr-b du-fin-r" onclick="duRetira()">Retirar a mi banco</button>' : ''}`);
+  return sec(`<h3>Saldo de pagos</h3><div class="du-ng-c du-fin-s">${d ? `<p class="du-fin-t"><b>${formatMoney(d.available)}</b>${man ? '<button type="button" class="du-cbr-b du-fin-r" onclick="duRetira()">Retirar a mi banco</button>' : ''}</p><div><i>${DU_FIN_R}</i><span>${formatMoney(d.pending)} <em>en espera</em></span></div>${d.payouts_enabled === false ? '<p>Stripe todavía no puede depositarte: revisa si te pide algún dato.</p>' : ''}` : stFin.err ? `<p>${escapeHtml(stFin.err)}</p><button type="button" class="du-fin-l" onclick="stFinCargar()">Intentar otra vez</button>` : '<div class="du-bolas" role="status" aria-label="Cargando"></div>'}</div>
+    ${d ? `<button type="button" class="du-fin-l" onclick="duPagos()">Ver pagos</button>` : ''}`);
 };
 /* Botón que se deja presionado (como Cobrar): se va llenando y al completarse hace(b). Con un toque corto, el letrero late */
 function duPresiona(b, p, haz){
@@ -3195,3 +3197,13 @@ function duDesProd(va, listo){
   caja.onclick = e => { const f = e.target.closest('.du-sp-i'); if(!f) return; const z = f.dataset.id, v = !si.has(z), c = f.firstElementChild; v ? si.add(z) : si.delete(z); f.setAttribute('aria-checked', v); c.classList.toggle('si', v); if(v && !duCalma()) c.animate([{ transform:'scale(.7)' }, { transform:'none' }], { duration:180, easing:'ease-out' }); m.toco(); };
   b.oninput = pinta; pinta();
 }
+
+/* Las imágenes salen YA, no "cargando" (30 dic, lo reportó el usuario en iPhone): con la app abierta y quieta se bajan los dibujos de sus secciones y se hacen las miniaturas de sus productos, así al entrar ya están en el celular.
+   Con el ahorro de datos del celular, no */
+function duAdelanta(){
+  if(vpCasa() !== 'inicio' || document.body.classList.contains('dm-mode') || !AUTH.isLogged() || (navigator.connection || {}).saveData) return; const l = [], prod = DB.getProducts();
+  if(!mdCfg().active) l.push('v_productos_s', 'v_tienda_s', 'v_dominio_s', 'v_disena_s'); if(!prod.length) l.push('v_productos.webp?v=3'); if(!DB.getCustomers().length) l.push('clientes.webp?v=3'); if(!stLinked()) l.push('cobros.webp?v=4'); l.push('guardado.webp?v=4', 'descuentos.webp?v=4');
+  duAdelanta.img = l.map(n => { const i = new Image(); i.src = 'duet/comida/' + (n.includes('.') ? n : n + '.webp'); if(i.decode) i.decode().catch(() => {}); return i; });      /* se quedan en memoria */
+  prod.forEach(p => { if(p.image) vpThumb(p.image); });
+}
+{ const listo = () => document.documentElement.classList.contains('du-carga') || !AUTH.isLogged() ? setTimeout(listo, 700) : setTimeout(() => { try{ duAdelanta(); }catch(e){} }, 900); if(document.readyState === 'complete') listo(); else window.addEventListener('load', listo); }

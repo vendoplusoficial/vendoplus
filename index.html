@@ -5862,7 +5862,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=159">
+<link rel="stylesheet" href="vendo-duet.css?v=160">
 <link rel="stylesheet" href="vendo-hoja.css?v=1">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
@@ -8981,11 +8981,12 @@ html body svg .ill-mas-x{ stroke:#fff !important; }
   function medir(){
     var top = document.querySelector('.topbar');
     var nav = document.querySelector('.bottomnav');
-    if(top && top.offsetHeight) poner('--topbar-h', top.offsetHeight + 'px');
+    var enc = document.documentElement.classList.contains('du-app') ? .9 : 1;      /* celular: el encabezado y la barra ya no llevan zoom, pero las cuentas del CSS sí lo esperan */
+    if(top && top.offsetHeight) poner('--topbar-h', Math.round(top.offsetHeight / enc * 100) / 100 + 'px');
     if(nav){
       /* En celular ya no hay menú de abajo: lo que se pega abajo respeta los dos botones */
       var cn = document.getElementById('vpCelNav');
-      var abajo = window.matchMedia('(min-width:700px)').matches ? 0 : (nav.offsetHeight || (cn && cn.offsetHeight ? cn.offsetHeight + 8 : 0));
+      var abajo = window.matchMedia('(min-width:700px)').matches ? 0 : (nav.offsetHeight || (cn && cn.offsetHeight ? Math.round(cn.offsetHeight / enc * 100) / 100 + 8 : 0));
       poner('--nav-h', abajo + 'px');
     }
   }
@@ -37306,7 +37307,7 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=183"></script>
+<script src="vendo-duet.js?v=184"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */
