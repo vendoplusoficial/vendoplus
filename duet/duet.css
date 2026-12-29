@@ -32,11 +32,14 @@ button{ background:none; border:0; padding:0; cursor:pointer; touch-action:manip
 /* ---------- Lo negro ---------- */
 .manto{ fill:var(--negro); position:absolute; left:0; width:100%; z-index:2; pointer-events:none; visibility:hidden; will-change:transform; }
 .logo{ font-weight:500; letter-spacing:.15em; line-height:1; white-space:nowrap; }
-#marca{ position:absolute; z-index:3; left:var(--lado); right:var(--lado); top:calc(var(--h) * .118); color:#fff; pointer-events:none; }
+#marca{ position:absolute; z-index:3; left:var(--lado); right:var(--lado); --ic:clamp(34px, calc(var(--h) * .07), 54px); top:max(calc(var(--h) * .118), calc(env(safe-area-inset-top) + var(--ic) + 21px)); color:#fff; pointer-events:none; }
 /* Letra gruesa como los títulos de App Store: la de Apple en iPhone; en Android, Inter (solo trae las letras de EatShop) */
 #marca .logo{ font:800 34px/1 -apple-system, BlinkMacSystemFont, Marca, system-ui, sans-serif; letter-spacing:-.012em; }
+/* El icono de EatShop Panel, arriba del nombre; el nombre no se mueve de su lugar */
+#marca .icono{ position:absolute; left:0; bottom:calc(100% + 13px); display:block; width:var(--ic); height:auto; }
 #marca p{ margin-top:13px; font-size:13px; color:rgba(255,255,255,.78); }
-@media (max-height:520px){ #marca{ top:calc(var(--h) * .085); } #marca .logo{ font-size:28px; } #marca p{ margin-top:9px; font-size:11px; } }
+@media (max-width:340px){ #marca p{ font-size:11px; } }
+@media (max-height:520px){ #marca{ top:calc(var(--h) * .085); } #marca .logo{ font-size:28px; } #marca p{ margin-top:9px; font-size:11px; } #marca .icono{ display:none; } }
 
 /* ---------- Bienvenida (medidas de la captura del usuario) ---------- */
 #hola{ position:absolute; inset:0; z-index:1; display:flex; flex-direction:column; align-items:center; height:var(--h); padding:calc(var(--h) * .055 + env(safe-area-inset-top)) 15px calc(var(--h) * .035 + env(safe-area-inset-bottom)); background:#fff; font-family:Instrument, system-ui, sans-serif; text-align:center; overflow:hidden; }
