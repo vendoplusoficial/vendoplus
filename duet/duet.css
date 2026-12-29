@@ -136,3 +136,5 @@ html.relleno .campo input::selection{ background:transparent; color:var(--tinta)
   .olvido{ margin-top:-9px; }
   .redes{ margin-top:12px; } .redes .f{ margin-top:2px; }
 }
+/* Los dos enlaces van juntos en un renglón y se pueden tocar 12px alrededor: medían 16px de alto y el dedo no les atinaba (o abría el otro) */
+.dos{ white-space:nowrap; } .dos a{ position:relative; } .dos a::after{ content:''; position:absolute; inset:-13px -7px; }

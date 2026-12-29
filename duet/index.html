@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://yacmyrpluhjaphvrbqno.supabase.co; form-action 'self'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://yacmyrpluhjaphvrbqno.supabase.co; form-action 'self'; base-uri 'none'; frame-src 'self'; manifest-src 'self'">
 <link rel="canonical" href="https://vendoplusoficial.com/">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#FFFFFF">
@@ -15,7 +15,8 @@
 <link rel="preload" href="fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/instrument.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://yacmyrpluhjaphvrbqno.supabase.co" crossorigin>
-<link rel="stylesheet" href="duet.css?v=22">
+<link rel="stylesheet" href="duet.css?v=23">
+<link rel="stylesheet" href="../vendo-hoja.css?v=1">
 </head>
 <body>
 <!-- De aquí toma Safari el color de sus barras (arriba / abajo) -->
@@ -57,7 +58,7 @@
       <p class="error" role="alert"></p>
       <button class="btn" data-in><span class="btn-t">Enviar código</span></button>
       <div class="redes" data-in></div>
-      <p class="legal" data-in>Al crear tu cuenta aceptas los <a data-hoja="t" href="../legal.html?doc=t" target="_blank" rel="noopener">Términos</a> y el <a data-hoja="p" href="../legal.html?doc=p" target="_blank" rel="noopener">Aviso de Privacidad</a>.</p>
+      <p class="legal" data-in>Al crear tu cuenta aceptas los <span class="dos"><a data-hoja="t" href="../legal.html?doc=t" target="_blank" rel="noopener">Términos</a> y el <a data-hoja="p" href="../legal.html?doc=p" target="_blank" rel="noopener">Aviso de Privacidad</a>.</span></p>
       <p class="pie" data-in>¿Ya tienes cuenta? <button type="button" data-ir="login">Iniciar sesión</button></p>
     </form>
 
@@ -107,16 +108,16 @@
   <!-- Bienvenida (sin sesión): comidas girando alrededor de la frase. Hechas en Blender: marca/comida-3d/ -->
   <main id="hola" hidden>
     <div id="ronda">
-      <div class="plato" aria-hidden="true"><i><img src="comida/hamburguesa.webp" alt="" decoding="async"></i><i><img src="comida/cafe.webp" alt="" decoding="async"></i><i><img src="comida/taco.webp" alt="" decoding="async"></i><i><img src="comida/dona.webp" alt="" decoding="async"></i><i><img src="comida/sushi.webp" alt="" decoding="async"></i><i><img src="comida/pizza.webp" alt="" decoding="async"></i><i><img src="comida/helado.webp" alt="" decoding="async"></i><i><img src="comida/papas.webp" alt="" decoding="async"></i><i><img src="comida/hotdog.webp" alt="" decoding="async"></i></div>
+      <div class="plato" aria-hidden="true"><i><img src="comida/hamburguesa.webp" alt="" decoding="async"></i><i><img src="comida/cafe.webp" alt="" decoding="async"></i><i><img src="comida/moneda.webp" alt="" decoding="async"></i><i><img src="comida/dona.webp" alt="" decoding="async"></i><i><img src="comida/sushi.webp" alt="" decoding="async"></i><i><img src="comida/bolsa.webp" alt="" decoding="async"></i><i><img src="comida/pizza.webp" alt="" decoding="async"></i><i><img src="comida/helado.webp" alt="" decoding="async"></i><i><img src="comida/impresora.webp" alt="" decoding="async"></i><i><img src="comida/hotdog.webp" alt="" decoding="async"></i></div>
       <h1>Crea tu menú digital<br>y recibe pedidos<br>en un solo lugar</h1>
     </div>
     <button type="button" id="holaBtn">Empezar</button>
-    <p class="hola-legal">Si continúas usando EatShop Panel, aceptas nuestros <a data-hoja="t" href="../legal.html?doc=t" target="_blank" rel="noopener">Términos del servicio</a> y la <a data-hoja="p" href="../legal.html?doc=p" target="_blank" rel="noopener">política de privacidad</a>.</p>
+    <p class="hola-legal">Si continúas usando EatShop Panel, aceptas nuestros <span class="dos"><a data-hoja="t" href="../legal.html?doc=t" target="_blank" rel="noopener">Términos del servicio</a> y la <a data-hoja="p" href="../legal.html?doc=p" target="_blank" rel="noopener">política de privacidad</a>.</span></p>
   </main>
 </div>
 <noscript>EatShop necesita JavaScript para funcionar.</noscript>
 <script src="../vendor/supabase-2.119.0.js"></script>
-<script src="../vendo-hoja.js?v=1"></script>
-<script src="duet.js?v=26"></script>
+<script src="../vendo-hoja.js?v=2"></script>
+<script src="duet.js?v=27"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 /* =========================================================================
    EatShop · Términos y Condiciones y Aviso de Privacidad por país (legal.html, se abre en otra pestaña).
-   Claro como los términos de Shop, con el morado de EatShop, y textos de MENÚS DIGITALES (26 dic 2026, lo pidió el usuario). México y España en
+   Claro como los términos de Shop, con el azul de EatShop, y textos de MENÚS DIGITALES (26 dic 2026, lo pidió el usuario). México y España en
    español; los demás países en inglés con su ley y su autoridad de datos.
    ========================================================================= */
 (function(){

@@ -514,7 +514,7 @@ async function duSaleYa(){
 async function duBorraCuenta(){
   if(!requireOwner('Solo el Dueño puede eliminar la cuenta') || document.documentElement.classList.contains('du-espera')) return;
   duEspera(true); await duRato();      /* bolitas al entrar y al salir de esta pantalla (lo pidió el usuario) */
-  openModal(`<header class="du-bo"><h2>Eliminar la cuenta de EatShop Panel</h2><button type="button" class="sheet-close" onclick="duBorraSale()" aria-label="Cerrar">${icon('close')}</button></header>
+  openModal(`<header class="du-bo"><h2>Eliminar tu cuenta</h2><button type="button" class="sheet-close" onclick="duBorraSale()" aria-label="Cerrar">${icon('close')}</button></header>
     <div class="du-cta du-bo-c"><p>Una vez eliminada, se borra la información de tu negocio, como:</p>
     <ul><li>Tu correo y tu teléfono</li><li>Tu menú, con sus fotos y precios</li><li>Historial de pedidos y ventas</li><li>Tus clientes</li><li>Tu tienda digital y su link</li></ul>
     <p>Si pagas Premium, también se cancela.</p>

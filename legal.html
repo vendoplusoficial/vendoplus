@@ -6,43 +6,11 @@
 <meta name="theme-color" content="#F7F7F7">
 <title>EatShop · Términos y Condiciones y Aviso de Privacidad</title>
 <link rel="icon" type="image/svg+xml" href="eatshop.svg">
-<style>
-@font-face{ font-family:'Instrument'; src:url('duet/fonts/instrument.woff2') format('woff2'); font-weight:400 700; font-display:swap; }
-@font-face{ font-family:'Marca'; src:url('duet/fonts/inter-marca-800c.woff2') format('woff2'); font-weight:800; font-display:swap; }
-/* Como los términos de Shop (video del usuario): claro, X flotante, barra blanca con EatShop en morado que se queda arriba al bajar.
-   Nada fijo toca la orilla de abajo (iPhone: la página se ve detrás de la dirección); el difuminado de abajo solo va dentro de la app (html.hoja). */
-html{ background:#F7F7F7; -webkit-text-size-adjust:100%; -webkit-tap-highlight-color:transparent; }
-body{ margin:0; }
-.vlg{ --mo:#2B90FF; --aire:max(16px, calc((100vw - 720px) / 2)); color:#0B0B0C; font-family:'Instrument', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif; }
-.vlg button, .vlg select{ font:inherit; cursor:pointer; touch-action:manipulation; -webkit-user-select:none; user-select:none; }
-.vlg button{ transition:transform .14s ease-out; } .vlg button:active{ transform:scale(.96); }
-.vlg-top{ position:sticky; top:0; z-index:2; padding:calc(env(safe-area-inset-top) + 10px) var(--aire) 22px; background:linear-gradient(#F7F7F7 72%, rgba(247,247,247,0)); }
-.vlg-a{ display:grid; grid-template-columns:46px 1fr 46px; align-items:center; }
-.vlg-x{ width:46px; height:46px; padding:0; border:0; border-radius:50%; background:#fff; color:#0B0B0C; display:grid; place-items:center; box-shadow:0 4px 18px rgba(20,16,40,.10); }
-.vlg-x svg{ width:23px; height:23px; }
-.vlg-pais{ position:relative; justify-self:center; display:flex; align-items:center; gap:4px; min-height:44px; padding:0 10px; font-size:17px; font-weight:700; letter-spacing:-.01em; }
-.vlg-pais svg{ width:15px; height:15px; }
-.vlg-pais select{ position:absolute; inset:0; width:100%; opacity:0; font-size:16px; }
-.vlg-b{ display:flex; align-items:center; justify-content:space-between; margin-top:12px; padding:4px 4px 4px 18px; border-radius:999px; background:#fff; box-shadow:0 4px 20px rgba(20,16,40,.08); }
-.vlg-marca{ font-family:-apple-system, BlinkMacSystemFont, 'Marca', sans-serif; font-size:23px; font-weight:800; letter-spacing:-.02em; color:var(--mo); }
-.vlg-otro{ min-height:44px; padding:0 20px; border:0; border-radius:999px; background:var(--mo); color:#fff; font-size:15.5px !important; font-weight:600 !important; }
-.vlg-tit{ padding:8px var(--aire) 0; }
-.vlg-tit h1{ margin:0; font-size:29px; line-height:1.12; font-weight:700; letter-spacing:-.025em; }
-.vlg-fecha{ margin:16px 0 0; font-size:15.5px; }
-.vlg-main{ padding:34px var(--aire) calc(env(safe-area-inset-bottom) + 90px); font-size:16.5px; line-height:1.5; overflow-wrap:anywhere; }
-.vlg-main p{ margin:0 0 14px; }
-.vlg-main section{ margin-top:34px; }
-.vlg-main h2{ margin:0 0 12px; font-size:22px; line-height:1.2; font-weight:500; letter-spacing:-.02em; }
-.vlg-main ul{ margin:0 0 14px; padding-left:20px; }
-.vlg-main li{ margin:0 0 9px; }
-.vlg-main a{ color:var(--mo); font-weight:600; text-underline-offset:3px; }
-.vlg button:focus-visible, .vlg a:focus-visible, .vlg-pais:focus-within{ outline:3px solid #B9ABFF; outline-offset:2px; border-radius:999px; }
-html.hoja body::after{ content:''; position:fixed; left:0; right:0; bottom:0; height:64px; background:linear-gradient(rgba(247,247,247,0), #F7F7F7); pointer-events:none; }
-</style>
+<link rel="stylesheet" href="vendo-legal.css?v=1">
 </head>
 <body>
 <noscript>Activa JavaScript para ver los Términos y Condiciones. Dudas: soporte.vendoplus@gmail.com</noscript>
-<script src="vendo-legal.js?v=12"></script>
+<script src="vendo-legal.js?v=13"></script>
 <script>
   /* Página propia (se abre en otra pestaña desde el registro): ?pais=MX&doc=t|p */
   (function(){

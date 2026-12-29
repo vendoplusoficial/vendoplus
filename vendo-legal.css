@@ -1,0 +1,42 @@
+@font-face{ font-family:'Instrument'; src:url('duet/fonts/instrument.woff2') format('woff2'); font-weight:400 700; font-display:swap; }
+@font-face{ font-family:'Marca'; src:url('duet/fonts/inter-marca-800c.woff2') format('woff2'); font-weight:800; font-display:swap; }
+/* Como los términos de Shop (video del usuario): claro, X flotante, barra blanca con EatShop en azul que se queda arriba al bajar.
+   Nada fijo toca la orilla de abajo (iPhone: la página se ve detrás de la dirección); el difuminado de abajo solo va dentro de la app (html.hoja). */
+html{ background:#F7F7F7; -webkit-text-size-adjust:100%; -webkit-tap-highlight-color:transparent; }
+body{ margin:0; }
+.vlg{ --mo:#2B90FF; --aire:max(16px, calc((100vw - 720px) / 2)); color:#0B0B0C; font-family:'Instrument', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif; }
+.vlg button, .vlg select{ font:inherit; cursor:pointer; touch-action:manipulation; -webkit-user-select:none; user-select:none; }
+.vlg button{ transition:transform .14s ease-out; } .vlg button:active{ transform:scale(.96); }
+.vlg-top{ position:sticky; top:0; z-index:2; padding:calc(env(safe-area-inset-top) + 10px) var(--aire) 22px; background:linear-gradient(#F7F7F7 72%, rgba(247,247,247,0)); }
+.vlg-a{ display:grid; grid-template-columns:46px 1fr 46px; align-items:center; }
+.vlg-x{ width:46px; height:46px; padding:0; border:0; border-radius:50%; background:#fff; color:#0B0B0C; display:grid; place-items:center; box-shadow:0 4px 18px rgba(20,16,40,.10); }
+.vlg-x svg{ width:23px; height:23px; }
+.vlg-pais{ position:relative; justify-self:center; display:flex; align-items:center; gap:4px; min-height:44px; padding:0 10px; font-size:17px; font-weight:700; letter-spacing:-.01em; }
+.vlg-pais svg{ width:15px; height:15px; }
+.vlg-pais select{ position:absolute; inset:0; width:100%; opacity:0; font-size:16px; }
+.vlg-b{ display:flex; align-items:center; justify-content:space-between; margin-top:12px; padding:4px 4px 4px 18px; border-radius:999px; background:#fff; box-shadow:0 4px 20px rgba(20,16,40,.08); }
+.vlg-marca{ font-family:-apple-system, BlinkMacSystemFont, 'Marca', sans-serif; font-size:23px; font-weight:800; letter-spacing:-.02em; color:var(--mo); }
+.vlg-otro{ min-height:44px; padding:0 20px; border:0; border-radius:999px; background:var(--mo); color:#fff; font-size:15.5px !important; font-weight:600 !important; }
+.vlg-tit{ padding:8px var(--aire) 0; }
+.vlg-tit h1{ margin:0; font-size:29px; line-height:1.12; font-weight:700; letter-spacing:-.025em; }
+.vlg-fecha{ margin:16px 0 0; font-size:15.5px; }
+.vlg-main{ padding:34px var(--aire) calc(env(safe-area-inset-bottom) + 90px); font-size:16.5px; line-height:1.5; overflow-wrap:anywhere; }
+.vlg-main p{ margin:0 0 14px; }
+.vlg-main section{ margin-top:34px; }
+.vlg-main h2{ margin:0 0 12px; font-size:22px; line-height:1.2; font-weight:500; letter-spacing:-.02em; }
+.vlg-main ul{ margin:0 0 14px; padding-left:20px; }
+.vlg-main li{ margin:0 0 9px; }
+.vlg-main a{ color:var(--mo); font-weight:600; text-underline-offset:3px; }
+.vlg button:focus-visible, .vlg a:focus-visible, .vlg-pais:focus-within{ outline:3px solid #A9D3FF; outline-offset:2px; border-radius:999px; }
+html.hoja body::after{ content:''; position:fixed; left:0; right:0; bottom:0; height:64px; background:linear-gradient(rgba(247,247,247,0), #F7F7F7); pointer-events:none; }
+/* Eliminar cuenta (eliminar-cuenta.html): mismo diseño, con su formulario */
+.vlg-main ol{ margin:0 0 14px; padding-left:22px; } .vlg-main ol li{ margin:0 0 9px; }
+.ec-f{ margin-top:18px; } .ec-c{ display:block; margin:0 0 12px; } .ec-c > span{ display:block; margin:0 0 7px 4px; font-size:15.5px; font-weight:500; } .ec-c i{ font-style:normal; font-weight:400; color:#5E5E62; }
+.ec-c :is(input, textarea, select){ display:block; width:100%; box-sizing:border-box; min-height:54px; margin:0; padding:14px 18px; border:0; border-radius:20px; background:#fff; box-shadow:0 4px 18px rgba(20,16,40,.05); outline:0; font:400 16.5px/1.4 'Instrument', system-ui, sans-serif; color:#0B0B0C; -webkit-appearance:none; appearance:none; } .ec-c textarea{ min-height:112px; resize:none; }
+.ec-e{ display:none; margin:7px 0 0 4px; font-size:14.5px; color:#C70A34; } .has-error > .ec-e{ display:block; }
+.ec-ok{ position:relative; display:flex; align-items:flex-start; gap:12px; margin:20px 4px 22px; cursor:pointer; } .ec-ok input{ position:absolute; left:0; top:0; width:24px; height:24px; margin:0; opacity:0; pointer-events:none; } .ec-ok .q{ flex:none; display:grid; place-items:center; width:24px; height:24px; border-radius:8px; background:#fff; box-shadow:inset 0 0 0 1.5px rgba(20,16,40,.3); color:transparent; } .ec-ok .q svg{ width:16px; height:16px; } .ec-ok input:checked + .q{ background:var(--mo); box-shadow:none; color:#fff; } .ec-ok.has-error .q{ box-shadow:inset 0 0 0 2px #C70A34; } .ec-ok input:focus-visible + .q{ outline:3px solid #A9D3FF; outline-offset:2px; }
+.vlg .ec-b{ display:flex; align-items:center; justify-content:center; width:100%; min-height:52px; box-sizing:border-box; margin:0; padding:0 20px; border:0; border-radius:999px; background:#fff; color:#0B0B0C; box-shadow:0 4px 18px rgba(20,16,40,.06); font-size:17px; font-weight:600; text-decoration:none; } .vlg .ec-b + .ec-b{ margin-top:10px; } .vlg .ec-b.rojo{ background:#D9290F; color:#fff; box-shadow:none; } .ec-b:disabled{ opacity:.6; }
+.vlg-main .ec-n{ margin:14px 4px 0; font-size:14.5px; color:#5E5E62; } .hp{ position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+.ec-r dl{ margin:18px 0; padding:4px 18px; border-radius:22px; background:#fff; } .ec-r dl div{ display:flex; justify-content:space-between; gap:16px; padding:13px 0; } .ec-r dl div + div{ box-shadow:0 -1px 0 #EFEFF1; } .ec-r dt{ color:#5E5E62; } .ec-r dd{ margin:0; font-weight:600; text-align:right; }
+.toast{ position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 28px); z-index:5; width:max-content; max-width:calc(100vw - 40px); box-sizing:border-box; padding:13px 20px; border-radius:999px; background:#242424; color:#fff; font:500 15.5px/1.3 'Instrument', system-ui, sans-serif; opacity:0; transform:translate(-50%, 12px); transition:opacity .2s, transform .2s; pointer-events:none; } .toast.show{ opacity:1; transform:translate(-50%, 0); }
+@media (prefers-reduced-motion:reduce){ .toast, .vlg button{ transition:none; } }

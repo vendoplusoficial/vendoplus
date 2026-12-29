@@ -1,13 +1,9 @@
 /* Términos y Aviso de Privacidad como en la app Shop (video del usuario, 26 dic 2026): suben desde abajo encima de donde estabas y con la X se
-   van hacia abajo. Por dentro es legal.html. Se usa en el acceso (duet/) y en Cuenta. La X y Atrás la cierran. */
+   van hacia abajo. Por dentro es legal.html. Se usa en el acceso (duet/) y en Cuenta. La X y Atrás la cierran.
+   Sus estilos van en vendo-hoja.css: duet/ tiene un candado (Content-Security-Policy) que no deja ponerlos desde aquí, y sin "frame-src 'self'" ahí la hoja sale vacía. */
 (function(){
   'use strict';
   const RAIZ = new URL('.', document.currentScript.src).href;
-  const css = document.createElement('style');
-  css.textContent = `.vp-hoja{ position:fixed; inset:0; z-index:100000; box-sizing:border-box; padding-top:env(safe-area-inset-top); background:#F7F7F7; transform:translateY(100%); transition:transform .5s cubic-bezier(.32,.72,0,1); }
-  .vp-hoja.ve{ transform:none; } .vp-hoja.va{ transition-duration:.42s; } .vp-hoja iframe{ display:block; width:100%; height:100%; border:0; background:#F7F7F7; }
-  @media (prefers-reduced-motion:reduce){ .vp-hoja{ transition:none; } }`;
-  document.head.appendChild(css);
   let hoja = null, antes = null;
   function quita(){
     const h = hoja; if(!h) return; hoja = null;
@@ -20,8 +16,10 @@
     antes = document.activeElement; if(antes && antes.blur) antes.blur();
     const h = hoja = document.createElement('div');
     h.className = 'vp-hoja'; h.setAttribute('role', 'dialog'); h.setAttribute('aria-modal', 'true'); h.setAttribute('aria-label', 'Términos y privacidad');
-    h.innerHTML = `<iframe title="Términos y privacidad" src="${RAIZ}legal.html?hoja=1&doc=${doc === 'p' ? 'p' : 't'}&pais=${encodeURIComponent(pais || 'MX')}"></iframe>`;
-    document.body.appendChild(h);
+    const d = doc === 'p' ? 'p' : 't', f = document.createElement('iframe'); f.title = d === 'p' ? 'Aviso de Privacidad' : 'Términos y Condiciones'; f.src = `${RAIZ}legal.html?hoja=1&doc=${d}&pais=${encodeURIComponent(pais || 'MX')}`;
+    /* Safari a veces vuelve a poner en la ventana la página que tuvo la vez pasada (pedías Privacidad y salía Términos): al cargar se revisa y se corrige */
+    f.onload = () => { try{ if(new URLSearchParams(f.contentWindow.location.search).get('doc') !== d) f.contentWindow.vpLegalDoc(d); }catch(e){} };
+    h.appendChild(f); document.body.appendChild(h);
     void h.offsetWidth; h.classList.add('ve');
     try{ history.pushState(Object.assign({}, history.state, { vpHoja:1 }), ''); }catch(e){}
   };

@@ -140,7 +140,7 @@ function irse(els, cada = 16){
    Las comidas dan la vuelta alrededor de la frase, todas al mismo paso y separadas parejo. Cada una lleva su propia
    animación del navegador (solo transform): va fluido con ahorro de energía. */
 const hola = $('#hola'), ronda = $('#ronda'), platos = $$('#ronda i');
-const VUELTA = 64000, TAM = [.24, .225, .25, .2, .24, .24, .245, .235, .25], GIRO = [-6, 4, 0, 0, 0, 8, 4, -6, 0];
+const VUELTA = 64000, TAM = [.225, .21, .19, .185, .225, .235, .225, .23, .235, .235], GIRO = [-6, 4, 6, 0, 0, -4, 8, 4, 0, 0];
 let girando = [], nacio = 0;
 function rondar(){
   const w = ronda.clientWidth, h = ronda.clientHeight, u = Math.min(w, h * .92);

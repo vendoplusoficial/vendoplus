@@ -489,5 +489,98 @@ def descuentos():
     grupo(ant, (.26, -.30, -.04), (.03, .12, -.24), 1.04)
     render(OUT + 'descuentos.png', rot=(0, 0, 0), elev=6, px=PX, muestras=MU, relleno=28, expo=.15)
 
+def impresora():
+    """impresora de tickets de frente: el papel (HTML) sale por la ranura de arriba"""
+    bl = mat('bl', '#F4F3F6', rough=.34, coat=.25, coat_r=.2, bump=.015, bs=160); ne = mat('ne', '#131316', rough=.2, coat=.8, coat_r=.06); os_ = mat('os', '#050506', rough=.8)
+    gr = mat('gr', '#D6D5DB', rough=.4); me_ = mat('me', '#B9B8BC', rough=.22, metal=1); mo = mat('mo', '#2B90FF', rough=.3, coat=.5, coat_r=.08); go = mat('go', '#202024', rough=.7)
+    def prisma(nombre, P, w, m, bis, seg=8):
+        """contorno (y,z) estirado a lo ancho"""
+        n = len(P); V = [(x, y, z) for x in (-w / 2, w / 2) for y, z in P]
+        F = [tuple(range(n - 1, -1, -1)), tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+        ob = malla(nombre, V, F, m); b = ob.modifiers.new('b', 'BEVEL'); b.width = bis; b.segments = seg; b.limit_method = 'ANGLE'; b.angle_limit = .3; return ob
+    prisma('base', [(-1.25, 0), (1.25, 0), (1.25, .42), (-1.25, .42)], 3.10, gr, .13)
+    prisma('cuerpo', [(-1.32, .30), (1.32, .30), (1.32, 1.95), (-.62, 1.95), (-1.32, 1.52)], 3.24, bl, .19, 10)
+    a = math.atan2(.43, .70)
+    # tapa negra brillante arriba, con la ranura
+    caja('tapa', (2.72, 1.50, .08), ne, .035, (0, .42, 1.955), seg=6)
+    caja('hueco', (2.26, .20, .05), os_, .012, (0, -.12, 1.985)); caja('labio', (2.36, .07, .10), ne, .03, (0, -.27, 1.995), seg=6)
+    n = 58; V = []; F = []
+    for i in range(n):
+        x = -1.10 + 2.20 * i / n; d = 2.20 / n; k = len(V); V += [(x, .02, 1.99), (x + d, .02, 1.99), (x + d / 2, .02, 2.055)]; F.append((k, k + 1, k + 2))
+    cu = malla('cuchilla', V, F, me_, suave=False); m = cu.modifiers.new('g', 'SOLIDIFY'); m.thickness = .012; caja('riel', (2.30, .05, .035), me_, .008, (0, .035, 1.995))
+    # el ticket sale por la ranura y se dobla tantito hacia atras
+    pa = mat('pa', '#FFFFFF', rough=.75, bump=.02, bs=90); ti = mat('ti', '#2A2A2E', rough=.8); az = mat('az', '#2B90FF', rough=.6)
+    cur = lambda v: (-.12 + .06 * v + .34 * v * v, 1.90 + 1.62 * v)
+    sup('ticket', lambda u, v: Vector(((u - .5) * 1.86, cur(v)[0], cur(v)[1] + (.045 * abs(((u * 13) % 1) - .5) * 2 if v > .999 else 0))), 104, 40, pa, grosor=.012)
+    def raya(v, x0, x1, al, m):
+        sup('r', lambda u, w: Vector((x0 + (x1 - x0) * u, cur(v + al * (w - .5))[0] - .014, cur(v + al * (w - .5))[1])), 4, 3, m, grosor=.004)
+    raya(.88, -.42, .42, .075, az)
+    for v, a_, b_ in ((.74, .28, .60), (.63, .06, .48), (.52, .22, .60), (.41, -.08, .48)): raya(v, -.74, a_, .034, ti); raya(v, b_, .74, .034, ti)
+    raya(.24, -.74, -.18, .062, ti); raya(.24, .30, .74, .062, ti)
+    # frente inclinado: boton y foquito
+    c = Vector((0, -.97, 1.735)); nor = Vector((0, -sin(a), cos(a))); rot = (a, 0, 0)
+    caja('btn', (.40, .20, .05), gr, .09, tuple(c + Vector((1.08, 0, 0)) + nor * .012), rot, 8)
+    for i, m in enumerate((mat('ver', '#16C15B', rough=.3), gr, gr)):
+        if i == 0:
+            b = m.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value = (*lin('#23E070'), 1); b.inputs['Emission Strength'].default_value = 1.6
+        caja('led', (.12, .05, .03), m, .02, tuple(c + Vector((-1.18 + i * .20, 0, 0)) + nor * .012), rot, 5)
+    # frente: linea de la tapa, placa y patitas
+    caja('linea', (3.10, .02, .022), os_, .006, (0, -1.322, 1.06)); caja('placa', (.74, .05, .17), mo, .05, (0, -1.325, .74), seg=8)
+    for x in (-1.2, 1.2): caja('pata', (.42, .42, .10), go, .03, (x, -.95, -.03))
+    render(OUT + 'impresora.png', rot=(.06, 0, -.42), elev=22, px=PX, muestras=MU, expo=-.10, relleno=24)
+
+def moneda():
+    """moneda de oro gruesa con su canto rayado y el $ en relieve"""
+    oro = mat('oro', '#FFD25A', rough=.24, metal=1, coat=.4, coat_r=.08, bump=.02, bs=120); osc = mat('osc', '#F5B838', rough=.34, metal=1, bump=.03, bs=140)
+    ant = set(bpy.context.scene.objects)
+    n = 420; V = []; F = []; per = [(0, .115), (.985, .115), (1.02, .20), (1.17, .20), (1.235, .15), (1.245, .10), (1.245, -.10), (1.235, -.15), (1.17, -.20), (0, -.20)]
+    for k in range(n):
+        a = k / n * tau
+        for j, (r, y) in enumerate(per):
+            q = r - (.020 * (.5 + .5 * cos(k / n * tau * 84)) if j in (5, 6) else 0); V.append((q * cos(a), -y, q * sin(a)))
+    m = len(per)
+    for k in range(n):
+        for j in range(m - 1): F.append((k * m + j, k * m + j + 1, ((k + 1) % n) * m + j + 1, ((k + 1) % n) * m + j))
+    o = malla('mo', V, F, oro); o.data.materials.append(osc)
+    for f in o.data.polygons:
+        if f.index % (m - 1) == 0: f.material_index = 1; f.use_smooth = False
+        elif f.index % (m - 1) in (1, 2, 7): f.use_smooth = True
+    for k in range(60):
+        a = k / 60 * tau; bpy.ops.mesh.primitive_uv_sphere_add(radius=.026, location=(.90 * cos(a), -.118, .90 * sin(a)), segments=16, ring_count=8); b = bpy.context.object; b.data.materials.append(oro); bpy.ops.object.shade_smooth()
+    S = [(.34, 0, .30), (.24, 0, .44), (0, 0, .50), (-.27, 0, .43), (-.35, 0, .24), (-.24, 0, .07), (0, 0, 0), (.25, 0, -.08), (.36, 0, -.25), (.27, 0, -.44), (0, 0, -.51), (-.25, 0, -.45), (-.35, 0, -.30)]
+    e = tubo('s', S, .092, oro, 32, 200); e.location = (0, -.125, 0)
+    for c in (S[0], S[-1]): bpy.ops.mesh.primitive_uv_sphere_add(radius=.092, location=(c[0], -.125, c[2]), segments=32, ring_count=16); b = bpy.context.object; b.data.materials.append(oro); bpy.ops.object.shade_smooth()
+    for z in (.62, -.62): t = tubo('b', [(0, 0, z), (0, 0, z * .82), (0, 0, z * .70)], .085, oro, 28, 20); t.location = (0, -.125, 0)
+    grupo(ant, (0, 0, 0), (.10, .05, .52), 1)
+    render(OUT + 'moneda.png', rot=(0, 0, 0), elev=8, px=PX, muestras=MU, relleno=34, expo=.12)
+
+def bolsa():
+    """bolsa de papel kraft para llevar, con asas y el logo de EatShop"""
+    kr = mat('kr', '#D2A06A', rough=.82, bump=.10, bs=42, bump2=.05, bs2=230); ad = mat('ad', '#9A6E41', rough=.9); cu = mat('cu', '#B98550', rough=.85, bump=.2, bs=160); az = mat('az', '#2B90FF', rough=.5, coat=.2)
+    W, D, H = 1.02, .56, 2.35
+    def lado(u, v):
+        # contorno rectangular (con los costados metidos hacia adentro, como fuelle)
+        q = (u % 1) * 4; k = int(q); t = q - k; z = H * v; f = .20 * v ** 1.6
+        if k == 0: x, y = -W + 2 * W * t, -D
+        elif k == 1: x, y = W - f * (1 - abs(2 * t - 1)), -D + 2 * D * t
+        elif k == 2: x, y = W - 2 * W * t, D
+        else: x, y = -W + f * (1 - abs(2 * t - 1)), D - 2 * D * t
+        y *= 1 - .16 * v; w = nz((x * 1.1, y * 1.1, z * 1.1), 1.4, 3, 5) * .030
+        return Vector((x + w * (1 if k in (1, 3) else .2), y + w * (1 if k in (0, 2) else .2), z))
+    sup('bolsa', lado, 320, 90, kr, cu=True, grosor=.022)
+    caja('piso', (2 * W - .04, 2 * D - .04, .04), kr, .01, (0, 0, .03)); caja('dentro', (2 * W - .30, 2 * D * .80, .02), ad, .005, (0, 0, H - .55))
+    yf = -D * .84
+    for y, g in ((yf - .02, 1), (-yf - .08, -1)):
+        tubo('asa', [(-.44, y, H - .28), (-.44, y, H + .06), (-.38, y - .02 * g, H + .38), (-.17, y - .04 * g, H + .56), (.17, y - .04 * g, H + .56), (.38, y - .02 * g, H + .38), (.44, y, H + .06), (.44, y, H - .28)], .048, cu, 20, 160)
+    # logo: la E de hamburguesa, impresa en el frente
+    inc = math.atan2(D * .16, H); ant = set(bpy.context.scene.objects); e = .0036
+    arco = lambda x0, x1, z0, h, n=40: [(x0 + (x1 - x0) * k / n, z0 + h * sqrt(max(0, 1 - (2 * k / n - 1) ** 2)) ** .82) for k in range(n + 1)]
+    P1 = [(x * e, z * e) for x, z in ([(-140, 34)] + arco(-140, 140, 38, 107) + [(140, 34), (134, 21), (-134, 21)])][::-1]
+    P2 = [(x * e, z * e) for x, z in [(-117, -51), (-117 + 164, -51)] + [(41 + 23 * cos(a), -28 + 23 * sin(a)) for a in [(-90 + 9 * k) * pi / 180 for k in range(21)]] + [(-117 + 23 * cos(a), -28 + 23 * sin(a)) for a in [(90 + 9 * k) * pi / 180 for k in range(21)]]]
+    P3 = [(x * e, z * e) for x, z in [(-134, -77), (-140, -91), (-131, -121), (-108, -139), (-82, -145), (82, -145), (108, -139), (131, -121), (140, -91), (134, -77)]]
+    for P in (P1, P2, P3): silueta('l', P, .02, az, bis=.004)
+    grupo(ant, (0, -D * .905 - .030, 1.12), (-inc, 0, 0), 1)
+    render(OUT + 'bolsa.png', rot=(.04, 0, -.36), elev=14, px=PX, muestras=MU, relleno=34, expo=.02)
+
 for n in sys.argv[1:]:
     limpia(); R.seed(4); globals()[n]()
