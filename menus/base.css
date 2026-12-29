@@ -1,0 +1,7 @@
+*{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent}html{-webkit-text-size-adjust:100%}body{overflow-x:clip;min-height:100dvh}button,input,textarea{font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0;text-align:inherit}button{cursor:pointer;touch-action:manipulation;transition:scale .15s}button:active{scale:.96}button:disabled{opacity:.38}img{display:block;max-width:100%}svg{width:24px;height:24px;display:block;flex:none}input,textarea{font-size:16px;width:100%;outline:0}ul{list-style:none;padding:0}#app{max-width:520px;margin:auto;min-height:100dvh;position:relative}
+.fila{display:flex;align-items:center}.lado{display:flex;overflow-x:auto;scrollbar-width:none}.lado::-webkit-scrollbar{display:none}.lado>*{flex:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+svg:not([fill]){fill:none}[hidden]{display:none!important}
+/* portada: la vista previa que se ve en Inicio; se acomoda sola si es ancha o alta */
+.portada #app{max-width:none;height:100dvh;overflow:hidden}.portada .po{position:absolute;inset:0;overflow:hidden}.portada img{max-width:none}
+@media(max-width:350px){:is(.se,.tr,.pn,.h,.do,.pg,.o,.cb3) button{font-size:13.5px!important;letter-spacing:-.03em;padding-left:2px;padding-right:2px}}

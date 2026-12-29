@@ -6,7 +6,7 @@
    No inventes menús ni dibujos (se hicieron y pidió quitarlos). SOLO comida.
 ========================================================= */
 /* Los colores salen de la captura y del video de Shop que mandó el usuario; en los claros la letra va oscura */
-const DU_TIPOS = [['tacos', 'Tacos'], ['hamburguesas', 'Hamburguesas'], ['pizzas', 'Pizzas'], ['cafeterias', 'Cafeterías'], ['mariscos', 'Mariscos'], ['postres', 'Postres']].map(([id, n]) => ({ id, n }));
+const DU_TIPOS = [['barrio', 'De barrio'], ['cadena', 'De cadena'], ['cenar', 'Para cenar'], ['frescos', 'Frescos y café'], ['dulces', 'Postres'], ['redes', 'Tipo redes sociales']].map(([id, n]) => ({ id, n }));
 const DU_IC = {
   persona:'<svg viewBox="0 0 40 40" fill="#fff" aria-hidden="true"><circle cx="20" cy="15.500" r="6"/><path d="M8.500 31.500c1.800-5.200 6.200-8 11.500-8s9.700 2.800 11.500 8A16.500 16.500 0 0 1 20 36.500a16.500 16.500 0 0 1-11.500-5Z"/></svg>',
   perfil:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.600" r="4.300"/><path d="M12 13.700c4.300 0 7.600 2.300 8.200 5.700a1.400 1.400 0 0 1-1.400 1.600H5.200a1.400 1.400 0 0 1-1.400-1.600c.6-3.400 3.900-5.700 8.200-5.700Z"/></svg>',
@@ -19,9 +19,13 @@ const DU_IC = {
   ir:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15.500M13 5.500l6.500 6.500-6.500 6.500"/></svg>'
 };
 function duPlant(id){ return typeof WB_PLANTILLAS !== 'undefined' && WB_PLANTILLAS[id] || null; }
-/* Cuatro lugares por sección */
-/* Los que ya existen salen de WB_PLANTILLAS (vendo-web.js); los demás siguen vacíos hasta que el usuario los mande */
-const DU_DISENOS = DU_TIPOS.flatMap(t => [1, 2, 3, 4].map(k => { const w = duPlant(t.id + k); return { id:t.id + k, tipo:t.id, name:w ? w.n : t.n + ' ' + k, desc:w ? w.desc : 'Aquí va la descripción de este diseño.' }; }));
+/* Los 27 de muestra (30 dic, los aprobó el usuario para probarlos): cada uno es una página propia, menus/dNN.html, con sus portadas en menus/t.
+   Funcionan completos con platillos inventados, pero todavía NO se pueden usar con los productos del negocio */
+const DU_MUESTRAS = { barrio:['01 Grafiti', '14 Tianguis', '15 Cartel de lucha', '13 Rótulo'], cadena:['03 Pizza rápida', '17 Arma tu burger', '16 Cubeta', '18 Alitas', '04 Kiosko'], cenar:['19 Omakase', '20 Periódico', '06 Sushi de noche', '02 Parrilla', '05 Carta fina'],
+  frescos:['22 Arma tu bowl', '08 Cafetería', '07 Fresco', '21 Barra de café'], dulces:['24 Vitrina', '10 Caja de donas', '23 Horno', '09 Heladería'], redes:['27 Swipe', '25 Videos', '26 Playlist', '11 Fotos e historias', '12 Tablero'] };
+const DU_DISENOS = DU_TIPOS.flatMap(t => DU_MUESTRAS[t.id].map(x => ({ id:'m' + x.slice(0, 2), m:x.slice(0, 2), tipo:t.id, name:x.slice(3), desc:'' })));
+/* La portada: ancha, alta o de celular; el CSS enseña la que va con la forma del cuadro y solo esa se baja */
+const duPortada = d => ['a', 'b', 's', 'v', 't'].map(k => `<img class="du-po-${k}" src="menus/t/${d.m}_${k}.webp?v=1" alt="" loading="lazy" decoding="async">`).join('');
 
 const du = { ind:'para', pag:0, abierto:null };
 const duDiseno = id => DU_DISENOS.find(d => d.id === id) || null;
@@ -47,8 +51,8 @@ function duGuarda(k, id){
 }
 /* Una pantalla de menú (vacía por ahora) con su nombre y su corazón */
 function duPant(d, g){
-  return `<article class="du-pant"><button type="button" class="du-foto" onclick="duAbrir('${d.id}', this)" aria-label="${escapeHtml(d.name)}">${duPlant(d.id) && window.wbMini ? wbMini(d.id) : ''}</button>
-    <span class="du-nom${mdCfg().du === d.id ? ' uso' : ''}">${mdCfg().du === d.id ? 'En uso' : escapeHtml(d.name)}</span>
+  return `<article class="du-pant"><button type="button" class="du-foto" onclick="duAbrir('${d.id}', this)" aria-label="${escapeHtml(d.name)}">${duPortada(d)}</button>
+    ${mdCfg().du === d.id ? '<span class="du-nom uso">En uso</span>' : ''}
     <button type="button" class="du-cora" data-id="${d.id}" aria-pressed="${g.d.includes(d.id)}" aria-label="Guardar ${escapeHtml(d.name)}" onclick="duGuarda('d', '${d.id}')">${DU_IC.corazon}</button></article>`;
 }
 const duDe = t => DU_DISENOS.filter(d => d.tipo === t.id);
@@ -56,7 +60,7 @@ const duDe = t => DU_DISENOS.filter(d => d.tipo === t.id);
    g0 = dos altos (el cuarto sale en Ver todo) · g1 = uno alto y dos encimados · g2 = tres angostos */
 function duSeccion(t, g){
   return `<section class="du-card"><header><h2>${t.n}</h2><button type="button" class="du-pts" onclick="duPuntos(event, '${t.id}')" aria-label="Opciones de ${t.n}">${DU_IC.puntos}</button></header>
-    <div class="du-geo g${DU_TIPOS.indexOf(t) % 3}">${duDe(t).map(d => duPant(d, g)).join('')}</div>
+    <div class="du-geo g${DU_TIPOS.indexOf(t) % 3}">${duDe(t).slice(0, 4).map(d => duPant(d, g)).join('')}</div>
     <button type="button" class="du-todo" onclick="duVer('${t.id}')"><span>Ver todo</span><i>${DU_IC.ir}</i></button></section>`;
 }
 /* Como el video de Shop que mandó el usuario: una sección a la vez, completa; la siguiente solo se asoma detrás de la barra y la que
@@ -64,7 +68,7 @@ function duSeccion(t, g){
    hecho con JavaScript: con ahorro de batería el iPhone deja lo de JavaScript a 30 cuadros y el suyo no. No lo regreses a touchmove. */
 const duPaginas = l => `<div class="du-riel">${l.map(x => `<div class="du-pag">${x}</div>`).join('')}</div>`;
 /* Guardado (capturas de Shop, sin "Crear colección"): cuadro con su corazón morado y abajo la sección, el nombre y si es el que está en uso */
-const duGuardaDis = d => `<article class="du-pant du-gd"><div><button type="button" class="du-foto" onclick="duAbrir('${d.id}', this)" aria-label="${escapeHtml(d.name)}">${duPlant(d.id) && window.wbMini ? wbMini(d.id) : ''}</button><button type="button" class="du-cora" data-id="${d.id}" aria-pressed="true" aria-label="Quitar ${escapeHtml(d.name)} de Guardado" onclick="duGuarda('d', '${d.id}')">${DU_IC.corazon}</button></div>
+const duGuardaDis = d => `<article class="du-pant du-gd"><div><button type="button" class="du-foto" onclick="duAbrir('${d.id}', this)" aria-label="${escapeHtml(d.name)}">${duPortada(d)}</button><button type="button" class="du-cora" data-id="${d.id}" aria-pressed="true" aria-label="Quitar ${escapeHtml(d.name)} de Guardado" onclick="duGuarda('d', '${d.id}')">${DU_IC.corazon}</button></div>
   <span>${escapeHtml((DU_TIPOS.find(t => t.id === d.tipo) || {}).n || '')}</span><b>${escapeHtml(d.name)}</b>${mdCfg().du === d.id ? '<small>En uso</small>' : ''}</article>`;
 function duGuardadoHTML(g){
   const s = DU_TIPOS.filter(t => g.s.includes(t.id)), d = DU_DISENOS.filter(x => g.d.includes(x.id));
@@ -1077,7 +1081,7 @@ EXTRA_VIEWS.diseno = () => {
   const d = duDiseno(du.dis) || DU_DISENOS[0], c = mdCfg(), pl = duPlant(d.id), uso = !!pl && c.du === d.id; VP_TOPNAMES.diseno = d.name; const b = (t, f, k) => `<button type="button" class="${k || ''}" onclick="${f}">${t}</button>`;
   const z = !pl ? '<button type="button" disabled>Próximamente</button>' : !can('gestionarProductos') ? b('Compartir', `duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])`, 'si')
     : uso ? b('Quitar', 'wbQuita()') + b('Modificar', `wbAbre('${d.id}')`, 'si') : b('Usar este diseño', `wbAbre('${d.id}')`, 'si');
-  return `<section class="du-di"><div class="du-di-v" tabindex="0" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : '<p>Este diseño todavía está en blanco</p>'}</div><div class="du-di-z">${z}</div></section>`;
+  return `<section class="du-di"><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : `<iframe src="menus/d${d.m}.html" title="${escapeHtml(d.name)}"></iframe>`}</div><div class="du-di-z">${z}</div></section>`;
 };
 /* En captura: así el Atrás del celular cierra esto y no llega al que regresa a la pantalla principal */
 window.addEventListener('popstate', e => {

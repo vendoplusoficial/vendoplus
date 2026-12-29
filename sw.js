@@ -73,6 +73,8 @@ self.addEventListener('fetch', e => {
   if (url.origin !== self.location.origin) return;
   /* EatShop (duet/) es otra app: va directo, para no revolver ni borrar la copia de EatShop */
   if (url.pathname.indexOf('/duet/') >= 0) return;
+  /* Los diseños de muestra (menus/dNN.html) van en un cuadro: del servidor, y la copia sin internet. No son la app: no avisan 'nueva' */
+  if (url.pathname.indexOf('/menus/') >= 0 && /\.html$/.test(url.pathname)) { e.respondWith(redOCopia(req)); return; }
   if (req.mode === 'navigate') { e.respondWith(pagina(e, req)); return; }
   /* Fotos, librería fija y el código publicado en app/<huella>.js: nunca cambian
      (si cambia el contenido, cambia el nombre), así que la copia primero */

@@ -744,3 +744,12 @@ html.du-app body[data-section="diseno"] #vpCelNav{ visibility:hidden; } html.du-
 .du-wb .du-fotos{ gap:14px; margin:12px -16.2px 0; padding:4px 16.2px 26px; scroll-padding:0 16.2px; } .du-fotos .du-tel{ width:var(--w); aspect-ratio:auto; height:calc(var(--w) * 2.05); border-radius:calc(var(--w) * .1); scroll-snap-align:start; box-shadow:0 0 0 1px rgba(20,16,40,.1), 0 8px 26px -12px rgba(20,16,40,.2); }
 body > iframe[name^="__privateStripe"]{ top:0 !important; }      /* las ayudas escondidas de Stripe van fijas al final de la página: en iPhone tocaban la orilla y Safari la dejaba blanca */
 @media (max-width:350px){ .du-cta.du-fin .du-fin-t{ flex-wrap:nowrap; gap:8px; } .du-fin-t b{ font-size:20px; } .du-cta .du-fin-t .du-fin-r{ padding:0 12px; font-size:14.3px; } }
+
+/* Portadas de los diseños: cuadros RECTOS; ancha, alta o de celular según la forma del cuadro */
+#view .du-pant .du-foto{ container-type:size; overflow:hidden; border-radius:0; padding:0; } .du-foto img{ display:none; width:100%; height:100%; object-fit:cover; } .du-foto .du-po-v{ display:block; }
+@container (min-aspect-ratio:1/1){ .du-foto .du-po-v{ display:none; } .du-foto .du-po-a{ display:block; } }
+@container (min-aspect-ratio:22/10){ .du-foto .du-po-a{ display:none; } .du-foto .du-po-b{ display:block; } }
+@container (min-aspect-ratio:1/1) and (max-aspect-ratio:135/100){ .du-foto .du-po-a{ display:none; } .du-foto .du-po-s{ display:block; } }
+@container (max-aspect-ratio:58/100){ .du-foto .du-po-v{ display:none; } .du-foto .du-po-t{ display:block; } }
+.du-ver .du-geo > :nth-child(5){ grid-column:1 / -1; } .du-ver .du-geo > :nth-child(5) .du-foto{ aspect-ratio:16 / 9; }
+.du-di-v:has(> iframe){ overflow:hidden; } .du-di-v > iframe{ display:block; width:100%; height:100%; border:0; }
