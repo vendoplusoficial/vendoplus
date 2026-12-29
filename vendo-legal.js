@@ -6,7 +6,7 @@
 (function(){
   'use strict';
 
-  const ACT = '2026-12-29';
+  const ACT = '2026-12-30';
   const CORREO = 'contacto.eatshop@gmail.com';
   /* Si el usuario da su razón social y domicilio, se ponen aquí y salen en los dos documentos. */
   const EMPRESA = { razon:'', domicilio:'' };
@@ -85,8 +85,8 @@
         'Si agregas empleados a tu cuenta, cada uno puede tener sus propios permisos. Tú eres responsable de quién tiene acceso a tu cuenta y de lo que hagan dentro de ella.'
       ])),
       sec(4, 'Planes, Premium y pagos', ul([
-        'El plan Básico es gratuito y no requiere tarjeta. Incluye hasta 300 ventas completadas al mes; al llegar al límite puedes seguir vendiendo ese mismo día y, desde el día siguiente, los cobros nuevos se pausan hasta el siguiente mes o hasta que actives Premium.',
-        `Premium es una suscripción mensual con precio de ${precio}. Desbloquea, entre otras funciones, ventas ilimitadas, la Tienda digital, los escaneos de tu carta con IA sin límite y todas las estadísticas.`,
+        'El plan Básico es gratuito y no requiere tarjeta: puedes preparar tu tienda, agregar personal y registrar ventas sin límite desde el celular. En computadora y tablet incluye hasta 300 ventas completadas al mes; al llegar al límite puedes seguir vendiendo ese mismo día y, desde el día siguiente, los cobros nuevos se pausan hasta el siguiente mes o hasta que actives Premium.',
+        `Premium es una suscripción mensual con precio de ${precio}. Desbloquea, entre otras funciones, activar la Tienda digital, ventas ilimitadas en todos tus equipos, los escaneos de tu carta con IA sin límite y todas las estadísticas.`,
         'Si nunca has tenido Premium, puede ofrecerte una semana gratis. Para empezarla registras tu tarjeta y ese día no se te cobra; al terminar los 7 días se cobra solo el primer mes, a menos que canceles antes. Es una sola vez por cuenta.',
         'La suscripción se cobra por adelantado y se renueva automáticamente cada mes con el mismo método de pago, hasta que la canceles. Los pagos se procesan por Stripe o por la tienda de aplicaciones desde la que contrataste (Google Play o App Store), con sus propias condiciones.',
         `Puedes cancelar cuando quieras desde Facturación en la app o escribiéndonos a ${CORREO} (si contrataste en Google Play o App Store, desde esa tienda); la cancelación surte efecto al terminar el periodo ya pagado. Salvo que la ley aplicable disponga otra cosa, no hacemos reembolsos por periodos parciales.`,
@@ -190,8 +190,8 @@
         'If you add staff to your account, each person can have their own permissions. You are responsible for who has access to your account and for what they do in it.'
       ])),
       sec(4, 'Plans, Premium and payments', ul([
-        'The Basic plan is free and requires no card. It includes up to 300 completed sales per month; when you reach the limit you can keep selling that same day and, from the next day, new sales are paused until the next month or until you activate Premium.',
-        'Premium is a monthly subscription at the price shown in the app before you subscribe, plus any applicable taxes. It unlocks, among other features, unlimited sales, the Digital Store, unlimited AI menu scans and all statistics.',
+        'The Basic plan is free and requires no card: you can set up your store, add staff and record unlimited sales from a phone. On computers and tablets it includes up to 300 completed sales per month; when you reach the limit you can keep selling that same day and, from the next day, new sales are paused until the next month or until you activate Premium.',
+        'Premium is a monthly subscription at the price shown in the app before you subscribe, plus any applicable taxes. It unlocks, among other features, activating the Digital Store, unlimited sales on all your devices, unlimited AI menu scans and all statistics.',
         'If you have never had Premium, you may be offered one free week. To start it you register your card and nothing is charged that day; when the 7 days end, the first month is charged automatically unless you cancel before. It is available once per account.',
         'The subscription is charged in advance and renews automatically every month using the same payment method until you cancel. Payments are processed by Stripe or by the app store you subscribed through (Google Play or App Store), under their own terms.',
         `You may cancel at any time from Billing in the app or by writing to ${CORREO} (or from Google Play or the App Store if you subscribed there); cancellation takes effect at the end of the period already paid. Unless applicable law requires otherwise, we do not refund partial periods.`,

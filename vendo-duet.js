@@ -2409,12 +2409,12 @@ function duPlanAbre(k){
 }
 function duPlanHTML(k){
   const P = window.VPPremium, precio = P ? P.precioTxt() : '', n = /MXN/.test(precio) ? 'MXN al mes' : 'al mes', c = mdCfg(), gr = duPrueba();
-  const [t, d] = c.active ? ['Tu tienda está en pausa', 'Contrata Premium para que tus clientes vuelvan a ver tu menú y te hagan pedidos.'] : k === 'escaner' ? ['Escanea sin límite', 'Ya usaste tus escaneos gratis. Con Premium escaneas los que necesites.'] : k === 'ventas' ? ['Sigue vendiendo sin límite', 'El plan gratis incluye 300 ventas al mes. Con Premium no hay tope.']
+  const [t, d] = c.active ? ['Tu tienda está en pausa', 'Contrata Premium para que tus clientes vuelvan a ver tu menú y te hagan pedidos.'] : k === 'escaner' ? ['Escanea sin límite', 'Ya usaste tus escaneos gratis. Con Premium escaneas los que necesites.']
     : k === 'menu' ? ['Activa tu tienda', 'Contrata Premium para publicar tu menú y empezar a recibir pedidos.'] : ['EatShop Premium', 'Publica tu menú y recibe pedidos de tus clientes.'];
   return `<section class="du-cta du-cbr du-pla"><div class="du-pla-t"><i aria-hidden="true"><svg viewBox="96 97 320 320" fill="#fff"><path d="M116 222c0-68 58-110 140-110s140 42 140 110a14 14 0 0 1-14 14H130a14 14 0 0 1-14-14z"/><rect x="116" y="262" width="204" height="46" rx="23"/><path d="M130 334h252a14 14 0 0 1 14 14c0 32-26 54-58 54H174c-32 0-58-22-58-54a14 14 0 0 1 14-14z"/></svg></i><h2>${t}</h2><p>${d}</p></div>
     <div class="du-ng-c du-pla-c">${gr ? '<em class="du-sus-e">1 semana gratis</em>' : ''}<div><b>${escapeHtml(precio.replace(/\s*MXN\s*$/, ''))}</b><span>${n}</span></div><p>${gr ? `Hoy pagas $0. Tu primer cobro es el ${duFinPrueba()} y luego cada mes.` : 'Se cobra cada mes hasta que canceles.'}</p>
       <button type="button" class="du-cbr-b" id="payBtn" onclick="VPPremium.pagar()">${gr ? 'Empezar mi semana gratis' : 'Contratar'}</button></div>
-    <div class="du-pla-z">${window.PlayPay ? '<button type="button" class="du-cbr-t" onclick="PlayPay.restore()">Ya pagué, restaurar compra</button>' : ''}<small>Cancela cuando quieras en Facturación.</small></div></section><div class="du-cbr-w" aria-hidden="true"></div>`;
+    <div class="du-pla-z">${window.PlayPay ? '<button type="button" class="du-cbr-t" onclick="PlayPay.restore()">Ya pagué, restaurar compra</button>' : ''}<small>Cancela cuando quieras en Facturación.</small></div></section>`;
 }
 EXTRA_VIEWS.plan = () => window.VPPremium && VPPremium.activo() ? duPagoYa() : duPlanHTML(du.planK);
 /* La pantalla de pago. Va con data-morph-keep: si algo redibuja la app, lo escrito en la tarjeta no se borra */
@@ -2446,7 +2446,7 @@ const duTiendaLista = () => { const e = mdCfg().delivery; return duPasosEstado()
 function duPagoYa(){
   const a = mdCfg().active, l = !a && duTiendaLista();
   return `<section class="du-cta du-cbr du-pla-ya" data-morph-keep="pago-ya"><div class="du-cbr-f"><div class="du-cbr-i"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.500 25 6.700 6.700L34 18.500"/></svg></div><h2>${du.pagoGr ? 'Empezó tu semana gratis' : 'Ya eres Premium'}</h2><p>${a ? 'Tu tienda ya está activa y lista para recibir pedidos.' : l ? 'Solo falta activar tu tienda para que tus clientes la vean.' : 'Termina de preparar tu tienda y actívala cuando quieras.'}</p></div>
-    <div class="du-pla-z"><button type="button" class="du-cbr-b" onclick="duPagoFin()">${l ? 'Activar mi tienda' : 'Ir a mi tienda'}</button></div></section><div class="du-cbr-w" aria-hidden="true"></div>`;
+    <div class="du-pla-z"><button type="button" class="du-cbr-b" onclick="duPagoFin()">${l ? 'Activar mi tienda' : 'Ir a mi tienda'}</button></div></section>`;
 }
 EXTRA_VIEWS.pago = () => {
   if(du.pagoOk || VPPremium.activo()) return duPagoYa(); if(!du.pagoN) return duPlanHTML(du.planK);
@@ -2454,7 +2454,7 @@ EXTRA_VIEWS.pago = () => {
   return `<section class="du-cta du-cbr du-pla-p" data-morph-keep="pago-${du.pagoN}-${gr}">${du.pagoNo ? '<p class="du-cbr-m">Ya usaste tu semana gratis, así que hoy se cobra el primer mes.</p>' : ''}<div class="du-ng-c du-pla-r"><div><span><b>EatShop Premium</b><small>${gr ? 'Desde el ' + f + ', cada mes' : 'Se renueva cada mes'}</small></span><b data-vp-pg-monto>${t}</b></div>${gr ? '<div><span>Semana gratis</span><em class="du-sus-e">7 días</em></div>' : ''}<div><span>Total hoy</span><strong>${gr ? '$0.00' : `<u data-vp-pg-monto>${t}</u>`} MXN</strong></div></div>
     <h3>Tu tarjeta</h3><div class="vp-pg-tarjeta"><div class="du-pla-e" aria-hidden="true"><i></i><i></i><i></i></div><div id="vpPgEl"></div></div><p class="du-cbr-e" id="vpPgError" role="alert" hidden></p>
     <p class="du-cbr-m">Se cobrarán <u data-vp-pg-monto>${t}</u> MXN cada mes${gr ? `, desde el ${f},` : ''} hasta que canceles en Facturación.</p>
-    <div class="du-pla-z"><button type="button" class="du-cbr-b" id="vpPgBtn" onclick="VPPremium.pagoPagar()" disabled><span class="vp-pg-btn-txt">${gr ? 'Empezar gratis' : `Pagar ${t} MXN`}</span></button></div></section><div class="du-cbr-w" aria-hidden="true"></div>`;
+    <div class="du-pla-z"><button type="button" class="du-cbr-b" id="vpPgBtn" onclick="VPPremium.pagoPagar()" disabled><span class="vp-pg-btn-txt">${gr ? 'Empezar gratis' : `Pagar ${t} MXN`}</span></button></div></section>`;
 };
 /* Pagando: el botón enseña las bolitas en blanco (lo llama botonPago de vendo-premium.js) */
 function duPagoCarga(b, si){

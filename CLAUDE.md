@@ -98,6 +98,7 @@
 - **Un diseño por dentro** (`duAbrir`, 30 dic): diseño de siempre ("<", nombre en medio, corazón, fotos, botón negro) y se abre CRECIENDO desde el celular que se tocó, como entrando al menú; al cerrar regresa a su lugar. SIN el círculo azul (manda sobre todo lo de `.du-tinte` / círculo morado de abajo).
 - **Imágenes** (30 dic): `duAdelanta` baja los dibujos y hace las miniaturas con la app abierta y quieta. Los 4 pasos usan `v_*_s.webp` (270px). Un dibujo nuevo va a 3 veces el tamaño en que se ve, no más.
 - **Finanzas**: "Retirar a mi banco" va a la derecha del saldo, en la misma fila. **Dominios**: se toca TODO el renglón; el paso "Agrega un dominio" entra directo a escribirlo (vista `dominio`).
+- **En celular TODO es gratis menos ACTIVAR el menú** (30 dic): personal sin tope y ventas sin el límite de 300 (`usersLimitReached`, `ventasMes` con `enCel()`; PC sigue con sus límites). Solo los escaneos con IA siguen con 3 gratis al mes. Contratar, pagar y "Ya eres Premium" van SIN lo blanco detrás de la barra (`.du-cbr-w` queda solo en Configura tus cobros).
 - **Correo de contacto: `contacto.eatshop@gmail.com`** (29 dic; manda sobre `soporte.vendoplus`). El dominio sigue siendo vendoplusoficial.com hasta que el usuario compre eatshopoficial.com: no cambies `CNAME` antes, se cae la página.
 - **Bienvenida** (`duet/`): 10 objetos girando; sin taco ni papas (los quitó), con `moneda`, `impresora` (con su ticket) y `bolsa` (con el logo), hechos en `uno.py`.
 

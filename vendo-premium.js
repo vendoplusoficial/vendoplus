@@ -1162,7 +1162,7 @@
     fechas.sort(function (a, b) { return a - b; });
     var n = fechas.length;
     var diaTope = n >= VENTAS_LIMITE ? diaLocal(new Date(fechas[VENTAS_LIMITE - 1])) : null;
-    var premium = activo();
+    var premium = activo() || enCel();      /* celular: todo es gratis menos activar el menú (30 dic, lo pidió el usuario): sin tope de ventas */
     return {
       n: n,
       premium: premium,
@@ -1313,7 +1313,6 @@
   }
 
   function hojaBloqueo() {
-    if (enCel()) { duAlerta('Llegaste a tus ' + VENTAS_LIMITE + ' ventas del mes', 'Contrata Premium para seguir cobrando, o espera al ' + fechaLarga(primeroDelMesQueSigue()) + '. Tu pedido se queda guardado.', 'Ver Premium', function () { document.querySelectorAll('.du-hj').forEach(function (h) { if (h.cierra) h.cierra(); }); abrir('ventas'); }); return; }
     cssLimite();
     estilosPlanes();
     var abrirModal = fn('openModal');
