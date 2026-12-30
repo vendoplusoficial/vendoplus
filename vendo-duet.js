@@ -1144,7 +1144,7 @@ EXTRA_VIEWS.diseno = () => {
   const d = duDiseno(du.dis) || DU_DISENOS[0], c = mdCfg(), pl = duPlant(d.id), uso = !!pl && c.du === d.id; VP_TOPNAMES.diseno = d.name; const b = (t, f, k) => `<button type="button" class="${k || ''}" onclick="${f}">${t}</button>`;
   const z = !pl ? '<button type="button" disabled>Próximamente</button>' : !can('gestionarProductos') ? b('Compartir', `duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])`, 'si')
     : uso ? b('Quitar', 'wbQuita()') + b('Modificar', `wbAbre('${d.id}')`, 'si') : b('Usar este diseño', `wbAbre('${d.id}')`, 'si');
-  return `<section class="du-di" data-morph-keep="di-${d.id}-${uso}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : `<iframe src="menus/d${d.m}.html?v=4" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div>`}</div><div class="du-di-z">${z}</div></section>`;
+  return `<section class="du-di" data-morph-keep="di-${d.id}-${uso}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : `<iframe src="menus/d${d.m}.html?v=5" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div>`}</div><div class="du-di-z">${z}</div></section>`;
 };
 
 /* ---------- PANTALLA COMPLETA de un diseño (30 dic, lo pidió el usuario) ----------
@@ -1167,7 +1167,7 @@ function duDiListo(f){
   const s = du.di, id = du.dis, v = f.parentNode, quita = () => { if(document.documentElement.classList.contains('du-vt')) return setTimeout(quita, 40); v.classList.add('ya'); }; let M = null;      /* aparece suave cuando la pantalla ya llegó; sin portada antes (se veía una cosa, se quitaba y salía otra) */ try{ M = f.contentWindow.MENU; }catch(e){} if(!s) return;
   if(!M) return setTimeout(quita, 300);
   const va = () => {
-    if(du.di !== s) return; const g = duMenTodo()[id]; M.tel = mdWhatsapp() || ''; M.neg({ dir:(bizData().address || '').trim() }); M.toca = duDiToca; M.cambio = () => { if(du.di !== s || !s.ed) return; s.sel = null; duDiPinta(); }; M.piso = c => { const x = document.querySelector('.du-di'); if(x) x.style.setProperty('--piso', c); duDiTono(); };
+    if(du.di !== s) return; const g = duMenTodo()[id]; M.tel = mdWhatsapp() || ''; M.neg({ dir:(bizData().address || '').trim(), nombre:(bizData().name || '').trim() }); M.fija(s.full); M.tecla = () => { if(du.di === s && window.scrollY) window.scrollTo({ top:0, behavior:duCalma() ? 'auto' : 'smooth' }); }; M.toca = duDiToca; M.cambio = () => { if(du.di !== s || !s.ed) return; s.sel = null; duDiPinta(); }; M.piso = c => { const x = document.querySelector('.du-di'); if(x) x.style.setProperty('--piso', c); duDiTono(); };
     const sale = () => { if(du.di !== s) return; s.ok = true; M.mira(); quita(); duDiPinta(); }; if(g){ s.h = [JSON.stringify(g)]; s.i = 0; M.ver(g).then(sale, sale); } else sale(); if(document.documentElement.classList.contains('du-hondo')) duLetrasPon(f); };
   if(M.listo) va(); else{ M.alListo = va; setTimeout(quita, 9000); }
 }
@@ -1328,10 +1328,15 @@ function duDiTono(){
 function duDiPant(si){
   const s = du.di, v = duDiCaja(), h = document.documentElement; if(!s || !v || s.full === si) return; const a = v.getBoundingClientRect(); if(!si && s.ed) duDiModo(false, true); if(s.fin) s.fin();
   if(si && !window.VendoNative) try{ history.pushState(Object.assign({}, history.state, { duFs:1, duPant:1 }), ''); }catch(e){}
-  s.full = si; if(si) duDiTono(); h.classList.toggle('du-di-on', si); window.scrollTo(0, 0); duDiPinta(); if(duCalma()) return; const b = v.getBoundingClientRect(), o = { duration:360, easing:'cubic-bezier(.32,.72,0,1)' };
+  s.full = si; duDiFija(si); if(si) duDiTono(); h.classList.toggle('du-di-on', si); window.scrollTo(0, 0); duDiPinta(); if(duCalma()) return; const b = v.getBoundingClientRect(), o = { duration:360, easing:'cubic-bezier(.32,.72,0,1)' };
   v.animate([{ transformOrigin:'0 0', transform:`translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})` }, { transformOrigin:'0 0', transform:'none' }], o);
   if(si) document.querySelector('.du-di-b').animate([{ transform:'translateY(-100%)' }, { transform:'none' }], o);
 }
+/* En pantalla completa la página de atrás NO se desliza (en iPhone, con el lápiz, el dedo del lado izquierdo la bajaba): solo la lista de la derecha y los menús chicos. Adentro del menú lo hace M.fija */
+const duDiFr = { y:0, x:0, l:null, a:e => { const t = e.touches[0]; duDiFr.y = t.clientY; duDiFr.x = t.clientX; let q = e.target; for(; q && q !== document.body; q = q.parentElement) if(q.scrollHeight > q.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(q).overflowY)) break; duDiFr.l = q && q !== document.body ? q : null; } };
+function duDiFrena(e){ if(!e.cancelable || e.touches.length > 1 || e.target.closest('input[type=range]')) return; const l = duDiFr.l, d = e.touches[0].clientY - duDiFr.y; if(l && Math.abs(e.touches[0].clientX - duDiFr.x) > Math.abs(d)) return; if(!l || (d > 0 && l.scrollTop <= 0) || (d < 0 && l.scrollTop + l.clientHeight >= l.scrollHeight - 1)) e.preventDefault(); }
+const duDiArriba = () => { if(du.di && du.di.full && window.scrollY && !/^(INPUT|TEXTAREA|IFRAME)$/.test((document.activeElement || {}).tagName || '')) window.scrollTo(0, 0); };
+function duDiFija(si){ const f = si ? 'addEventListener' : 'removeEventListener'; document[f]('touchstart', duDiFr.a, { passive:true }); document[f]('touchmove', duDiFrena, { passive:false }); window[f]('scroll', duDiArriba, { passive:true }); const M = duDiM(); if(M) M.fija(si); }
 function duDiSale(){ const s = du.di; duDiGuarda(); if(!window.VendoNative && history.state && history.state.duPant){ s.sale = true; history.back(); setTimeout(() => { s.sale = false; }, 600); } duDiPant(false); }
 /* En captura: así el Atrás del celular cierra esto y no llega al que regresa a la pantalla principal */
 window.addEventListener('popstate', e => {
@@ -2312,7 +2317,7 @@ function duCliLista(){
 function duCliPinta(){ const l = document.getElementById('duCliL'); if(l) l.innerHTML = duCliLista(); }
 { const antes = EXTRA_VIEWS.customers; EXTRA_VIEWS.customers = function(){
   if(vpCasa() !== 'inicio') return antes.apply(this, arguments);
-  if(!DB.getCustomers().length) return `<section class="du-cli-0"><img src="duet/comida/clientes.webp?v=3" alt="" width="384" height="420" decoding="sync"><h2>Haz que siempre regresen</h2><p>Guarda sus datos y lo que les gusta, para atenderlos como de casa</p><button type="button" onclick="openCustomerForm()">${duTr('<path d="M12 5v14M5 12h14"/>')}Crear cliente</button></section>`;
+  if(!DB.getCustomers().length) return `<section class="du-cli-0"><img src="duet/comida/clientes.webp?v=4" alt="" width="364" height="440" decoding="sync"><h2>Haz que siempre regresen</h2><p>Guarda sus datos y lo que les gusta, para atenderlos como de casa</p><button type="button" onclick="openCustomerForm()">${duTr('<path d="M12 5v14M5 12h14"/>')}Crear cliente</button></section>`;
   return `<section class="du-prs du-hi du-cli"><div class="du-pr-fijo"><div class="du-pr-busca"><span>${DU_IC.lupa}</span><input type="search" placeholder="Buscar" aria-label="Buscar clientes" autocomplete="off" enterkeyhint="search" value="${escapeHtml(custSearch)}" oninput="custSearch = this.value; duCliPinta(); duProdSube()"><button type="button" class="du-hi-o" onclick="duCliOrden(event)" aria-label="Ordenar">${DU_FLE}</button></div></div>
     <div id="duCliL">${duCliLista()}</div><div class="du-hi-b" aria-hidden="true"></div></section>`;
 }; }
@@ -3371,7 +3376,7 @@ const DU_DES = {
 { const antes = EXTRA_VIEWS.promos; EXTRA_VIEWS.promos = function(){
   if(vpCasa() !== 'inicio') return antes.apply(this, arguments); if(!isOwner()) return duCuentaHTML();
   const l = promosList().filter(p => p && PROMO_TIPOS[p.type]);
-  if(!l.length) return `<section class="du-cli-0 du-ds-0"><img src="duet/comida/descuentos.webp?v=5" alt="" width="387" height="440" decoding="sync"><h2>Crea tu primer descuento</h2><p>Crea promociones con ofertas y descuentos</p><button type="button" onclick="duDesTipos()">${duTr('<path d="M12 5v14M5 12h14"/>')}Crear descuento</button></section>`;
+  if(!l.length) return `<section class="du-cli-0 du-ds-0"><img src="duet/comida/descuentos.webp?v=6" alt="" width="420" height="433" decoding="sync"><h2>Crea tu primer descuento</h2><p>Crea promociones con ofertas y descuentos</p><button type="button" onclick="duDesTipos()">${duTr('<path d="M12 5v14M5 12h14"/>')}Crear descuento</button></section>`;
   const O = { activas:0, comenzar:1, inactivas:2 }, est = p => { const e = promoEstado(p); return e === 'activas' ? 'Activo' : e === 'comenzar' ? 'Por comenzar' : p.end && p.end < promoHoy() ? 'Terminó' : 'Apagado'; };
   return `<section class="du-cta du-ds"><div class="du-ng-c du-us-g">${l.slice().sort((a, b) => O[promoEstado(a)] - O[promoEstado(b)] || String(b.createdAt || '').localeCompare(String(a.createdAt || ''))).map(p => `<button type="button" onclick="duDesForma('${p.type}', '${escapeHtml(p.id)}')"><i class="du-ds-i">${DU_DES[p.type][2]}</i><span class="t"><b>${escapeHtml(String(p.name || '').trim() || DU_DES[p.type][0])}</b><small>${escapeHtml(promoDetalle(p))}</small>${p.end || promoEstado(p) === 'comenzar' ? `<small>${escapeHtml(p.end ? promoFechasTxt(p) : 'Empieza el ' + promoFecha(p.start))}</small>` : ''}</span><u class="${promoEstado(p) === 'activas' ? 'si' : ''}">${est(p)}</u></button>`).join('')}</div></section>`;
 }; }
@@ -3420,7 +3425,7 @@ function duDesProd(va, listo){
    Con el ahorro de datos del celular, no */
 function duAdelanta(){
   if(vpCasa() !== 'inicio' || document.body.classList.contains('dm-mode') || !AUTH.isLogged() || (navigator.connection || {}).saveData) return; const l = [], prod = DB.getProducts();
-  if(!mdCfg().active) l.push('v_productos_s', 'v_tienda_s', 'v_dominio_s', 'v_disena_s'); if(!prod.length) l.push('v_productos.webp?v=3'); if(!DB.getCustomers().length) l.push('clientes.webp?v=3'); if(!stLinked()) l.push('cobros.webp?v=4'); l.push('guardado.webp?v=4', 'descuentos.webp?v=5');
+  if(!mdCfg().active) l.push('v_productos_s', 'v_tienda_s', 'v_dominio_s', 'v_disena_s'); if(!prod.length) l.push('v_productos.webp?v=3'); if(!DB.getCustomers().length) l.push('clientes.webp?v=4'); if(!stLinked()) l.push('cobros.webp?v=4'); l.push('guardado.webp?v=4', 'descuentos.webp?v=5');
   duAdelanta.img = l.map(n => { const i = new Image(); i.src = 'duet/comida/' + (n.includes('.') ? n : n + '.webp'); if(i.decode) i.decode().catch(() => {}); return i; });      /* se quedan en memoria */
   prod.forEach(p => { if(p.image) vpThumb(p.image); });
 }

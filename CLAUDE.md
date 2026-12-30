@@ -107,6 +107,13 @@
   - **Inicio no va todo de 2 en 2**: cada sección lleva arriba uno ancho como banner y abajo otras formas (`.du-geo` g0 / g1 / g2). "Ver todo" igual (`gv`).
   - **Los 4 pasos van UNO POR UNO**: los que siguen salen apagados y al tocarlos avisa (`duPasoCerrado`). El 4 abre el diseño elegido.
   - **Página del cliente sin diseño = base BLANCA** (`cgRender`: nombre, categorías, lista con foto cuadrada, canasta negra; carrito y pago `.wbx-base`). La ven también en PC.
+- **LOS MENÚS, LO ÚLTIMO (31 dic; manda sobre lo de abajo)**:
+  - **Nada elegido al entrar** (servicio, pago, hora, tamaño, con cuánto pagas) y lo elegido va con su ORILLA y palomita, nunca relleno de negro. Al elegir nada se recorre: `pinta(1)`.
+  - **A domicilio abre SU pantalla** (`V.dom`: dirección, alfiler del mapa y referencia); queda elegido hasta que la guardan. "Con cuánto pagas" en UNA fila (máx. 4).
+  - **Con el teclado abierto no se desliza nada**; se cierra tocando afuera (`.zte`, `para`).
+  - **El nombre del negocio sale solo en TODOS los diseños** (`MENU.neg({nombre})`, `ponNom`, `ALIAS`); sin nombre, el de muestra. Las portadas son imágenes y conservan el suyo.
+  - La foto de un producto que crece (`heroe`) es un canvas, sin parpadeo: no la regreses a `<img>`. En pantalla completa la página de atrás va quieta (`duDiFija`, `M.fija`).
+  - `clientes.webp` = agenda azul con corazón (las personas se parecían a Shopify) y `descuentos.webp` = un % verde grande (la etiqueta parecía botella). Manda sobre lo que diga abajo.
 - **EL LÁPIZ DE UN DISEÑO = PANEL A LA DERECHA (30 dic, quinta vuelta; manda sobre lo de abajo de la pantalla completa)**: al editar, el menú se hace chico (`scale`, `duDiMide`; adentro nada se vuelve a acomodar) y lo BLANCO queda arriba (los botones de siempre) y a la DERECHA (`.du-di-l`, `duDiLado`, ancho `duDiAncho`): Secciones | Banner | Texto | Letras | Colores. Tocar un texto, foto o agregado enseña ahí sus opciones; el texto se escribe ARRIBA, encima de los botones (`.du-di-e`), para que el teclado no mueva nada.
   - Los agregados viven en `menus/m.js` (`ZB`: 4 banners, 4 textos, 6 secciones; `LET`: 16 letras que ya trae la app; `hoja()`: colores y letras) y sus estilos en `menus/base.css` (`.zb`). Usan la letra, colores y orillas de CADA diseño (`--xh`, `--xb`, `--xk`, `--xr`). Cada `dNN.html` dice sus partes en `ZV` (entre ellas caben): un diseño nuevo TIENE que llevarla. Los platillos no se mueven ahí.
   - Lo guardado (`mesa_du_menus`): `t` textos, `i` fotos, `c` colores, `s` tamaño / color / letra de un texto, `f` letras, `x` partes ocultas, `b` agregados.

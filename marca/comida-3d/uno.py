@@ -346,13 +346,19 @@ def contorno(C, t, r, m, m2=None, n=220, SG=-1):
     return o
 
 def clientes():
-    """dos personas de vidrio esmerilado (seccion Clientes sin nadie)"""
-    P = [(-.98, -1.12), (-1.02, -.86), (-.90, -.52), (-.55, -.30), (-.30, -.14), (-.27, .06), (-.46, .30), (-.54, .66), (-.44, 1.04), (-.18, 1.26), (0, 1.29)]
-    C = P + [(-x, z) for x, z in reversed(P[:-1])] + [(.86, -1.24), (0, -1.25), (-.86, -1.24)]
-    v = mat('v', '#EDEDF3', rough=.24, sss=.35, radio=(1, 1, 1), escala=.25, coat=1, coat_r=.05); v2 = mat('v2', '#A3A2BC', rough=.16, sss=.2, radio=(1, 1, 1), escala=.2, coat=1, coat_r=.04)
-    for pos, giro, esc in (((.62, .75, .26), (.03, .10, -.40), 1.0), ((-.52, -.60, -.22), (.02, -.10, -.44), 1.08)):
-        o = contorno(C, .30, .13, v, v2); o.location = pos; o.rotation_euler = giro; o.scale = (esc,) * 3
-    render(OUT + 'clientes.png', rot=(0, 0, 0), elev=6, px=PX, muestras=MU, relleno=22, expo=.0)
+    """cristal: agenda azul con sus argollas, sus pestanas de colores y un corazon (Clientes sin nadie; las personas se parecian a otra app)"""
+    w = solido('w', '#FFFFFF'); ant = set(bpy.context.scene.objects)
+    placa('atras', 2.30, 2.95, .10, .24, cristal('#2F6FE0', .80), (.02, .40, 0), bis=.04)
+    placa('hojas', 2.12, 2.78, .46, .16, solido('ho', '#F7F7FA'), (.06, .06, 0), bis=.03)
+    for k, c in enumerate(['#FFC93C', '#4CCB6A', '#FF6B5E']): placa('pe', .52, .50, .12, .12, solido('pe%d' % k, c), (1.22, .02 + .10 * k, .82 - .66 * k), bis=.04)
+    placa('tapa', 2.30, 2.95, .20, .24, cristal('#4C8DFF', .74, .96, .06), (0, -.34, 0), bis=.08)
+    H = [(.062 * 16 * sin(a) ** 3, .062 * (13 * cos(a) - 5 * cos(2 * a) - 2 * cos(3 * a) - cos(4 * a))) for a in [tau * k / 90 for k in range(90)]][::-1]
+    silueta('co', [(x * .74, z * .74) for x, z in H], .24, solido('co', '#FF4D5E'), (.14, -.50, .10), .10)
+    ar = metal('ar', '#D9DCE4', .18)
+    for k in range(5):
+        bpy.ops.mesh.primitive_torus_add(major_radius=.40, minor_radius=.052, location=(-1.10, .02, 1.06 - .53 * k), major_segments=80, minor_segments=24); o = bpy.context.object; o.scale = (.62, 1.12, 1); o.data.materials.append(ar); bpy.ops.object.shade_smooth()
+    grupo(ant, (0, 0, 0), (.05, -.13, .42))
+    render(OUT + 'clientes.png', rot=(0, 0, 0), elev=9, px=PX, muestras=MU, relleno=28, expo=.20)
 
 def cristal(c, centro=.34, orilla=.92, rough=.10):
     """vidrio de color: se ve a traves de el y las orillas quedan marcadas"""
@@ -469,25 +475,20 @@ def guardado():
     render(OUT + 'guardado.png', rot=(0, 0, 0), elev=7, px=PX, muestras=MU, relleno=30, expo=.22)
 
 def descuentos():
-    """cristal: dos etiquetas (la de enfrente verde con su % blanco, la de atras clara), sin hilo (referencia del usuario)"""
-    from math import atan2
-    P = [(-.92, -1.30), (.92, -1.30), (.92, .62), (.34, 1.30), (-.34, 1.30), (-.92, .62)]
-    def etiqueta(m, t):
-        o = silueta('e', P, t, m, bis=.12)
-        bpy.ops.mesh.primitive_cylinder_add(radius=.165, depth=2, location=(0, 0, .86), rotation=(pi / 2, 0, 0), vertices=96); h = bpy.context.object
+    """cristal: un % grande y gordito, verde (la etiqueta parecia botella; nada de boletos ni sellos: parecen cine y corcholata)"""
+    ant = set(bpy.context.scene.objects); v = cristal('#0ECC59', .70, .97, .04); v2 = cristal('#5BE394', .62, .95, .04)
+    def aro(x, z, r, q, m, t, y):
+        o = silueta('a', [(r * cos(tau * k / 120), r * sin(tau * k / 120)) for k in range(120)], t, m, bis=.002); o.modifiers.clear()
+        bpy.ops.mesh.primitive_cylinder_add(radius=q, depth=3, rotation=(pi / 2, 0, 0), vertices=120); h = bpy.context.object
         b = o.modifiers.new('h', 'BOOLEAN'); b.operation = 'DIFFERENCE'; b.object = h; b.solver = 'EXACT'
+        c = o.modifiers.new('b', 'BEVEL'); c.width = .13; c.segments = 8; c.limit_method = 'ANGLE'; c.angle_limit = .7
         bpy.context.view_layer.objects.active = o
-        for x in list(o.modifiers): bpy.ops.object.modifier_apply(modifier=x.name)
-        bpy.data.objects.remove(h); return o
-    ant = set(bpy.context.scene.objects); etiqueta(cristal('#9CEEBD', .42, .95, .04), .22); grupo(ant, (-.36, .32, .02), (.02, .10, -.34), .98)
-    ant = set(bpy.context.scene.objects); etiqueta(cristal('#0ECC59', .66, .97, .04), .28); w = solido('w', '#FFFFFF')
-    for x, z in ((-.40, .16), (.40, -.76)):
-        bpy.ops.mesh.primitive_torus_add(major_radius=.19, minor_radius=.10, location=(x, -.18, z), rotation=(pi / 2, 0, 0), major_segments=96, minor_segments=40); bpy.context.object.data.materials.append(w); bpy.ops.object.shade_smooth()
-    ux, uz = .30, .56; cz = -.30
-    bpy.ops.mesh.primitive_cylinder_add(radius=.10, depth=2 * sqrt(ux * ux + uz * uz), location=(0, -.18, cz), rotation=(0, atan2(ux, uz), 0), vertices=64); bpy.context.object.data.materials.append(w); bpy.ops.object.shade_smooth()
-    for k in (-1, 1): bpy.ops.mesh.primitive_uv_sphere_add(radius=.10, location=(k * ux, -.18, cz + k * uz), segments=48, ring_count=24); bpy.context.object.data.materials.append(w); bpy.ops.object.shade_smooth()
-    grupo(ant, (.26, -.30, -.04), (.03, .12, -.24), 1.04)
-    render(OUT + 'descuentos.png', rot=(0, 0, 0), elev=6, px=PX, muestras=MU, relleno=28, expo=.15)
+        for m_ in list(o.modifiers): bpy.ops.object.modifier_apply(modifier=m_.name)
+        bpy.data.objects.remove(h); o.location = (x, y, z)
+    aro(-.98, .84, .80, .34, v, .56, 0); aro(.98, -.84, .80, .34, v, .56, 0)
+    placa('barra', .54, 3.50, .56, .265, v2, (0, -.06, 0), (0, .62, 0), bis=.13)
+    grupo(ant, (0, 0, 0), (.05, .06, -.36))
+    render(OUT + 'descuentos.png', rot=(0, 0, 0), elev=8, px=PX, muestras=MU, relleno=28, expo=.15)
 
 def impresora():
     """impresora de tickets de frente: el papel (HTML) sale por la ranura de arriba"""
