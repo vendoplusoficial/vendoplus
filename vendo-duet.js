@@ -290,10 +290,16 @@ function renderMas(){
     ${fila('informes', 'Informes y estadísticas', "duSub('stats')")}
     ${dueno ? fila('negocio', 'Información de negocio', 'openBusinessForm()') + fila('usuarios', 'Personal', "duSub('usuarios')") + fila('facturacion', 'Facturación', "duSub('facturacion')") + fila('dominios', 'Dominios', "duSub('dominios')") : multiUser() ? fila('usuarios', 'Personal', "duSub('usuarios')") : ''}</ul></section>`;
 }
-/* Al entrar, la lista sube y aparece (la pidió con animación) */
-function duMzEntra(){
-  const l = document.querySelector('.du-mz ul'); if(!l || duCalma()) return;
-  l.animate([{ opacity:0, transform:'translateY(36px)' }, { opacity:1, transform:'none' }], { duration:380, easing:'cubic-bezier(.32,.72,0,1)', fill:'backwards' });
+/* Entrada de TODAS las secciones (30 dic, la pidió): títulos, textos, tarjetas y renglones suben desde abajo, uno tras otro muy seguido (menos de medio segundo).
+   Se anima cada pieza y nunca lo que lleva algo `fixed` adentro (en iPhone se despega). Lo que entra o sale DE LADO (duEmpuja) y el Atrás del celular no la llevan. */
+function duSube(){
+  const v = document.getElementById('view'); if(!v || duCalma()) return; const L = [], fijas = [...v.querySelectorAll('*')].filter(e => /fixed|absolute/.test(getComputedStyle(e).position) && getComputedStyle(e).position === 'fixed');
+  const junta = (e, n) => {
+    const r = e.getBoundingClientRect(); if(!r.width || !r.height || r.top > innerHeight || r.bottom < 0) return;
+    const parte = !e.matches('button, a, svg, img, h1, h2, h3, p, .du-pr, .prod-row, .sale-row, .du-card, .card, .mdi-card, .du-filas, .du-pas li, .du-ind, .du-hi-f, .du-geo') && e.children.length;
+    if(parte && n < 7 && (fijas.some(f => f !== e && e.contains(f)) || e.children.length > 1 && r.height > 150 || e.children.length === 1)) return [...e.children].forEach(h => junta(h, n + 1)); L.push(e); };
+  [...v.children].forEach(e => junta(e, 0));
+  L.map(e => [e, e.getBoundingClientRect().top]).sort((a, b) => a[1] - b[1]).forEach(([e], i) => e.animate([{ opacity:0, transform:'translateY(34px)' }, { opacity:1, transform:'none' }], { duration:400, delay:Math.min(i, 9) * 26, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards' }));
 }
 EXTRA_VIEWS.mas = renderMas;
 if(matchMedia('(max-width:699px)').matches) VP_TOPNAMES.promos = 'Descuentos';
@@ -371,7 +377,7 @@ try{ if(vpCasa() === 'inicio' && !/^#menu/.test(location.hash)) history.scrollRe
 /* Al regresar, la pantalla queda en la posición en la que se dejó (lo pidió el usuario): du.ys. du.prof = qué tan adentro va cada una, para el Atrás del celular */
 function duEmpuja(clase, cambio, sinLado){      /* sinLado: la pantalla trae su propia entrada */
   const h = document.documentElement, cambia = () => {
-    const de = currentView, y = window.pageYOffset; du.ys = du.ys || {}; du.prof = du.prof || {}; du.sale = clase === 'du-sale'; try{ cambio(); }finally{ du.sale = false; } if(currentView === de) return;
+    const de = currentView, y = window.pageYOffset; du.ys = du.ys || {}; du.prof = du.prof || {}; du.sale = clase === 'du-sale'; du.lado = true; try{ cambio(); }finally{ du.sale = du.lado = false; } if(currentView === de) return;
     if(clase === 'du-entra'){
       du.ys[de] = y; const n = du.prof[currentView] = de === vpInicia() ? 1 : (du.prof[de] || 1) + 1, st = history.state || {};
       /* si antes se fue más adentro y se salió por la barra, la entrada que quedó era más honda y el Atrás del celular no hacía nada: se empareja */
@@ -1075,7 +1081,7 @@ function duCargaFin(){
   const acceso = document.body.classList.contains('auth-open');
   if(c.contains('vp-cargando') || !duLetra || window.__duEspera || !(acceso || (AUTH.isLogged() && document.getElementById('view').firstElementChild))) return false;
   try{ const v = sessionStorage.getItem('du_vuelve'); if(v && !acceso){ sessionStorage.removeItem('du_vuelve'); if(currentView === vpInicia() && DU_NUEVA.includes(v)) goTo(v); } }catch(e){}      /* se actualizó sola (duNueva): a donde iba */
-  c.remove('du-carga'); duPiso();                              /* negro hasta la dirección mientras carga; luego del color de la sección */
+  c.remove('du-carga'); if(!acceso) duSube(); duPiso();                              /* negro hasta la dirección mientras carga; luego del color de la sección */
   return true;
 }
 /* Link de una sección compartida (?seccion=…): se abre al terminar de cargar, también si primero tuvo que iniciar sesión */
@@ -1546,7 +1552,7 @@ function duBarra(){
         fondo = f; h.style.setProperty('--du-f', f || '#FFFFFF');
         const piso = duPiso(); if(!f) piso.remove();
       }
-      if(app && currentView === 'mas' && vista !== 'mas' && !du.sale) duMzEntra();
+      if(app && vista && currentView !== vista && !du.lado && !h.classList.contains('du-carga') && !(window.event && window.event.type === 'popstate')) duSube();
       if(app) duBarra();
       if(app && currentView === 'stripefin') duStripe();
       vista = currentView;

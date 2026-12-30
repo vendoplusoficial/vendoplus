@@ -109,6 +109,7 @@
   - **Página del cliente sin diseño = base BLANCA** (`cgRender`: nombre, categorías, lista con foto cuadrada, canasta negra; carrito y pago `.wbx-base`). La ven también en PC.
 - **LO ÚLTIMO (30 dic, tercera vuelta; manda sobre todo lo demás de este archivo)**:
   - **La CASITA (primera) es la Tienda digital y ahí ABRE la app** (`vpInicia()` = `menu`; Atrás regresa ahí). Arriba: perfil | buscar | campana (`duArribaTi`); con la tienda activa, debajo va su nombre con compartir, configuración y + (`.du-tt-b`). **La TIENDITA (segunda) son los diseños** (vista `inicio`), con el título "Diseños" y Para ti | Guardado.
+  - **TODAS las secciones entran con sus textos, tarjetas y renglones subiendo desde abajo** (`duSube`, una pieza tras otra). Manda sobre "sin animación en secciones". Las que entran de lado (`duEmpuja`) y los menús de muestra NO la llevan.
   - Quedan **16 diseños**: quitó también Cartel de lucha (15) y Periódico (20). **Fotos e historias (Instagram) le gusta: va PRIMERO en Tipo redes sociales**; no lo quites.
   - **Pantalla completa de un diseño**: ninguna franja blanca; arriba y abajo toman el color del menú (`duDiTono`, `--techo`, `--piso`).
   - **Productos en tarjetas** blancas como Prepara tu tienda, foto de 60px y etiqueta Activo / Desactivado (ya no el puntito). El fondo de la tarjeta es `.du-pr::before` para que arrastrar mida bien.
