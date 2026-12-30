@@ -368,8 +368,8 @@ function duEmpujaIos(clase, cambia){
    Se corta (sin poder deslizarse dos cuadros) y se cuida un momento que se quede donde la dejó el código; en cuanto se vuelve a tocar, ya no se mete */
 let duFrenaQuita = null, duMovio = 0; window.addEventListener('scroll', () => { duMovio = Date.now(); }, { passive:true });
 function duFrena(){
-  if(vpCasa() !== 'inicio') return; const volaba = Date.now() - duMovio < 250 || !!duFrenaQuita; if(duFrenaQuita) duFrenaQuita();
-  const h = document.documentElement; let meta = null; if(volaba) h.style.setProperty('overflow-y', 'hidden', 'important');
+  if(vpCasa() !== 'inicio' || (Date.now() - duMovio > 250 && !duFrenaQuita)) return; if(duFrenaQuita) duFrenaQuita();      /* quieta: no hay nada que frenar, y sostenerla la hacía temblar */
+  const h = document.documentElement; let meta = null; h.style.setProperty('overflow-y', 'hidden', 'important');
   const suelta = () => h.style.removeProperty('overflow-y'), cuida = () => { if(meta !== null && Math.abs(window.pageYOffset - meta) > 1) window.scrollTo(0, meta); };
   const quita = duFrenaQuita = () => { if(duFrenaQuita !== quita) return; duFrenaQuita = null; clearTimeout(t); suelta(); window.removeEventListener('scroll', cuida); ['touchstart', 'wheel', 'keydown', 'focusin'].forEach(k => window.removeEventListener(k, quita, true)); };
   const t = setTimeout(quita, 900);
