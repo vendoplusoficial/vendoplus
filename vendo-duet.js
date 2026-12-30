@@ -384,7 +384,8 @@ document.getElementById('vpCelNav').addEventListener('click', e => {
   const b = e.target.closest('.vp-cn[data-view]'); if(!b || b.dataset.view !== currentView || vpCasa() !== 'inicio' || duPf || document.querySelector('#modal-layer .modal-sheet')) return;
   e.preventDefault(); e.stopPropagation(); vpPopsClose(); if(currentView === 'inicio') duPagina(0); else window.scrollTo({ top:0, behavior:duCalma() ? 'instant' : 'smooth' });
 }, true);
-{ const antes = goTo; window.goTo = goTo = function(){ const v = currentView, r = antes.apply(this, arguments); if(currentView !== v){ if(!du.lado && du.ys) delete du.ys[currentView]; duFrena(); } return r; }; }      /* por la barra siempre empieza arriba */
+{ const antes = goTo; window.goTo = goTo = function(a){ const v = currentView; if(a === 'inicio' && v !== 'inicio' && !du.lado){ du.pag = 0; du.ind = 'para'; }      /* Diseños por la barra: SIEMPRE empieza en Para ti, en la primera sección (Sencillos) */
+  const r = antes.apply(this, arguments); if(currentView !== v){ if(!du.lado && du.ys) delete du.ys[currentView]; duFrena(); } return r; }; }      /* por la barra siempre empieza arriba */
 try{ if(vpCasa() === 'inicio' && !/^#menu/.test(location.hash)) history.scrollRestoration = 'manual'; }catch(e){}      /* si no, con el Atrás del celular el navegador la mandaba hasta arriba */
 /* Al regresar, la pantalla queda en la posición en la que se dejó (lo pidió el usuario): du.ys. du.prof = qué tan adentro va cada una, para el Atrás del celular */
 function duEmpuja(clase, cambio, sinLado){      /* sinLado: la pantalla trae su propia entrada */
@@ -1099,7 +1100,7 @@ function duVistaPon(){
   if(currentView !== vpInicia() || /^#\w/.test(location.hash) || /[?&](pago|seccion|stripe)=/.test(location.search)) return; if(!x || (v && x.v !== v)) return void (DU_NUEVA.includes(v) && goTo(v));      /* du_vuelve: se actualizó sola (duNueva) */
   /* Las que se llenan paso por paso regresan a la pantalla de donde se abren */
   v = { pago:'plan', portada:'menu', wconfig:'wajustes', wedita:'wajustes', weditor:'wajustes', horario:'account' }[x.v] || x.v; Object.assign(du, x.d); if(v === currentView || !DU_VISTAS.includes(v)) return void window.scrollTo(0, x.y || 0);
-  if(v === 'diseno') du.di = duDiNuevo(); goTo(v); if(x.d.prof) du.prof = x.d.prof; if(x.d.ys) du.ys = x.d.ys; if(x.y && currentView !== 'inicio'){ window.scrollTo(0, x.y); requestAnimationFrame(() => window.scrollTo(0, x.y)); }
+  if(v === 'diseno') du.di = duDiNuevo(); du.lado = true; try{ goTo(v); }finally{ du.lado = false; } if(x.d.prof) du.prof = x.d.prof; if(x.d.ys) du.ys = x.d.ys; if(x.y && currentView !== 'inicio'){ window.scrollTo(0, x.y); requestAnimationFrame(() => window.scrollTo(0, x.y)); }
 }
 window.addEventListener('pagehide', duVistaGuarda); document.addEventListener('visibilitychange', () => { if(document.hidden) duVistaGuarda(); });
 function duCargaFin(){

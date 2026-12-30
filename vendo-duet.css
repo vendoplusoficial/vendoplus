@@ -800,3 +800,6 @@ html .du-pr .du-pr-ir > .du-sl, html .du-pr > .du-sl{ margin-left:10px; }
 html.du-app .app > .topbar{ background:#FFFFFF !important; } html.du-app body .app > .topbar::before{ inset:0 !important; background:#FFFFFF !important; -webkit-mask:none; mask:none; }
 :is(.du-prs, .du-hi) .du-pr-fijo::before, .du-prs.du-hi > .du-pr-fijo::before{ inset:-60px 0 -8px !important; background:#FFFFFF !important; }
 .du .du-arriba{ padding-bottom:10px; } .du .du-arriba::before, html.du-lento .du .du-arriba::before{ background:#FFFFFF; -webkit-backdrop-filter:none; backdrop-filter:none; -webkit-mask-image:none; mask-image:none; }
+/* Guardado (30 dic): la portada mediana (7 x 10), completa, sin cortes; con forma de celular se veía muy estirada. Si son impares, el primero va acostado y no queda hueco */
+.du .du-suelto .du-foto{ aspect-ratio:7 / 10; } .du-suelto > :first-child:nth-last-child(odd){ grid-column:1 / -1; } .du .du-suelto > :first-child:nth-last-child(odd) .du-foto{ aspect-ratio:560 / 300; }
+.du .du-suelto .du-cora{ top:calc(100% + 11px); bottom:auto; right:2px; } .du-suelto .du-gd > :is(span, b, small){ margin-right:42px; }      /* el corazón junto al nombre: encima tapaba letras de la portada */
