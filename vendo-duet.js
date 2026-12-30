@@ -6,7 +6,7 @@
    No inventes menús ni dibujos (se hicieron y pidió quitarlos). SOLO comida.
 ========================================================= */
 /* Los colores salen de la captura y del video de Shop que mandó el usuario; en los claros la letra va oscura */
-const DU_TIPOS = [['sencillos', 'Sencillos'], ['tacos', 'Taquerías'], ['pizza', 'Pizzerías'], ['postres', 'Donas y postres'], ['cafe', 'Cafeterías'], ['sushi', 'Sushi'], ['elegante', 'Elegantes'], ['sano', 'Ensaladas y bowls'], ['redes', 'Tipo redes sociales']].map(([id, n]) => ({ id, n }));      /* por tipo de NEGOCIO: no juntes giros distintos (pizza con donas no le gustó) */
+const DU_TIPOS = [['sencillos', 'Sencillos'], ['tacos', 'Taquerías'], ['pizza', 'Pizzerías'], ['redes', 'Tipo redes sociales'], ['elegante', 'Elegantes'], ['sushi', 'Sushi'], ['cafe', 'Cafeterías'], ['postres', 'Donas y postres'], ['sano', 'Ensaladas y bowls']].map(([id, n]) => ({ id, n }));      /* el orden lo dio el usuario; por tipo de NEGOCIO: no juntes giros distintos (pizza con donas no le gustó) */
 const DU_IC = {
   persona:'<svg viewBox="0 0 40 40" fill="#fff" aria-hidden="true"><circle cx="20" cy="15.500" r="6"/><path d="M8.500 31.500c1.800-5.200 6.200-8 11.500-8s9.700 2.800 11.500 8A16.500 16.500 0 0 1 20 36.500a16.500 16.500 0 0 1-11.500-5Z"/></svg>',
   perfil:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.600" r="4.300"/><path d="M12 13.700c4.300 0 7.600 2.300 8.200 5.700a1.400 1.400 0 0 1-1.400 1.600H5.200a1.400 1.400 0 0 1-1.400-1.600c.6-3.400 3.900-5.700 8.200-5.700Z"/></svg>',
