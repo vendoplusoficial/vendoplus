@@ -64,10 +64,6 @@ function duSeccion(t, g){
     <div class="du-geo ${n === 1 ? 'gu' : n === 2 ? 'gd' : 'g' + (n < 4 ? 0 : 2)}">${l.slice(0, 4).map(d => duPant(d, g)).join('')}</div>
     ${n > 2 ? `<button type="button" class="du-todo" onclick="duVer('${t.id}')"><span>Ver todo</span><i>${DU_IC.ir}</i></button>` : ''}</section>`;
 }
-/* Las secciones de un solo diseño van de dos en dos en la misma pantalla */
-function duPorPantalla(l, g){
-  const o = []; let par = null; l.forEach(t => { const h = duSeccion(t, g); if(duDe(t).length > 1){ par = null; o.push(h); } else if(par !== null){ o[par] = `<div class="du-par">${o[par]}${h}</div>`; par = null; } else{ par = o.length; o.push(h); } }); return o;
-}
 /* Como el video de Shop que mandó el usuario: una sección a la vez, completa; la siguiente solo se asoma detrás de la barra y la que
    se va hacia arriba se desvanece debajo del encabezado. Es el deslizamiento PROPIO del celular (scroll-snap en vendo-duet.css), no uno
    hecho con JavaScript: con ahorro de batería el iPhone deja lo de JavaScript a 30 cuadros y el suyo no. No lo regreses a touchmove. */
@@ -79,7 +75,7 @@ function duGuardadoHTML(g){
   const s = DU_TIPOS.filter(t => g.s.includes(t.id)), d = DU_DISENOS.filter(x => g.d.includes(x.id));
   if(!s.length && !d.length) return `<div class="du-nada"><div aria-hidden="true"><i></i><span><img src="duet/comida/guardado.webp?v=4" alt="" width="440" height="346" decoding="sync"><b>${DU_IC.corazon}</b></span></div>
     <h2>Aún no has guardado ningún diseño</h2><p>Toca el ícono de corazón en cualquier diseño de menú para guardarlo y encontrarlo aquí</p><button type="button" onclick="duIndice('para')">Ver diseños</button></div>`;
-  return duPaginas((d.length ? [`<div class="du-libre"><div class="du-dos du-suelto">${d.map(duGuardaDis).join('')}</div></div>`] : []).concat(duPorPantalla(s, g)));
+  return duPaginas((d.length ? [`<div class="du-libre"><div class="du-dos du-suelto">${d.map(duGuardaDis).join('')}</div></div>`] : []).concat(s.map(t => duSeccion(t, g))));
 }
 function renderInicio(){
   const g = duGuardado(), ind = (k, n) => `<button type="button" aria-pressed="${du.ind === k}" onclick="duIndice('${k}')">${n}</button>`;
@@ -88,7 +84,7 @@ function renderInicio(){
       <h1 class="du-top">Diseños</h1>
       <nav class="du-ind" aria-label="Índice">${ind('para', 'Para ti')}${ind('guardado', 'Guardado')}</nav>
     </header>
-    <div class="du-lista">${du.ind === 'para' ? duPaginas(duPorPantalla(DU_TIPOS, g)) : duGuardadoHTML(g)}</div>
+    <div class="du-lista">${du.ind === 'para' ? duPaginas(DU_TIPOS.map(t => duSeccion(t, g))) : duGuardadoHTML(g)}</div>
   </section>`;
 }
 EXTRA_VIEWS.inicio = renderInicio;
@@ -117,6 +113,8 @@ function duPagina(n, yaMismo){
 const DU_IOS = /iP(hone|od|ad)/.test(navigator.userAgent); if(DU_IOS) document.documentElement.classList.add('du-ios');
 /* Android: con impulso lo lleva TODO el celular con su imán (scroll-snap), sin cortarle el vuelo ni apagarle el deslizamiento (eso lo hacía tardar en agarrar y trabarse).
    El código solo la lleva cuando se suelta SIN impulso. No cambies scroll-snap ni overflow con el dedo puesto: Chrome la acomoda en ese momento y brinca */
+/* La sección que se va sube haciéndose chiquita (30 dic, lo pidió): lo hace SOLO el navegador con el deslizamiento (animation-timeline, .du-pag en el CSS), sin escribir nada desde aquí. Donde no existe, solo se desvanece */
+const DU_SOLO = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: view()') && CSS.supports('animation-range: exit-crossing 0% exit-crossing 100%'));
 /* Lo único con JavaScript: cuál va, el desvanecido de la que se va (solo opacity) y que CUALQUIER jaloncito (14px) pase a la de al lado, una a la vez */
 function duDesliza(caja){
   if(caja._du) return; caja._du = true;
@@ -125,7 +123,8 @@ function duDesliza(caja){
   const mide = () => { const p = duPags(l); if(!med || med.p.length !== p.length || med.p[0] !== p[0]) med = { p, t:p.map(x => duTope(l, x)), h:p.map(x => x.offsetHeight + 16), a:l.clientHeight }; return med; };
   const pinta = () => {
     pide = 0; const { p, t:T, h:H, a } = mide(), y = l.scrollTop; let n = 0;
-    p.forEach((x, i) => { const t = T[i], h = H[i]; if(t <= y + h / 2) n = i; const o = Math.max(0, Math.min(1, (t + h - y) / Math.min(h, a * .7))).toFixed(2); if(x.style.opacity !== String(+o)) x.style.opacity = +o; });
+    p.forEach((x, i) => { const t = T[i], h = H[i]; if(!i || t - y <= y - T[i - 1]) n = i;      /* la de arriba más cercana: no todas miden igual */
+      if(DU_SOLO) return; const o = Math.max(0, Math.min(1, (t + h - y) / Math.min(h, a * .7))).toFixed(2); if(x.style.opacity !== String(+o)) x.style.opacity = +o; });
     du.pag = n;
   };
   caja._pinta = pinta;
@@ -141,7 +140,7 @@ function duDesliza(caja){
   /* Con mucho vuelo la lista se PASA de la sección a la que iba. Si el dedo la DETIENE nunca se regresa: va a la que sigue hacia donde iba. Si se soltó (solto) y se pasó poco (un tercio), sí se queda en la suya: una a la vez.
      Regresarla a la de antes era el "se detiene pero luego sube" */
   const delante = (y, baja, a, solto) => {
-    const t = duPags(l).map(x => duTope(l, x)), poco = l.clientHeight * (solto ? .35 : .04), n = t.length - 1; let k = baja ? t.findIndex(x => x > y - poco) : n - [...t].reverse().findIndex(x => x < y + poco); if(k < 0 || k > n) k = baja ? n : 0;
+    const p = duPags(l), t = p.map(x => duTope(l, x)), poco = p.map(x => solto ? Math.max(Math.min(l.clientHeight, x.offsetHeight) * .35, Math.min(130, x.offsetHeight * .55)) : Math.min(l.clientHeight, x.offsetHeight) * .04), n = t.length - 1; let k = baja ? t.findIndex((x, i) => x > y - poco[i]) : n - [...t].reverse().findIndex((x, i) => x < y + poco[n - i]);      /* un tercio de CADA sección: las de un diseño miden menos */ if(k < 0 || k > n) k = baja ? n : 0;
     return a == null ? k : baja ? Math.max(a, k) : Math.min(a, k);
   };
   const para = () => {
@@ -157,8 +156,10 @@ function duDesliza(caja){
     if(du.debe){ du.debe = false; render(); }        /* lo que se quiso redibujar mientras se movía */
   };
   let alto = l.clientHeight, ay = l.scrollTop, va = 0, ult = 0;      /* va: hacia dónde se viene moviendo (1 baja, -1 sube) */
-  l.addEventListener('scroll', () => { if(l.clientHeight !== alto && !g && !du.mueve) return; const y = l.scrollTop; if(y !== ay) va = y > ay ? 1 : -1; ay = y; ult = Date.now(); du.mueve = true; if(DU_IOS && du.va && !g){ const x = duPags(l)[du.va.a], d = x ? Math.abs(y - duTope(l, x)) : 0; if(lejos && d > lejos + 8 && veces < 5){ const v = du.va, k = delante(y, v.baja, v.a, true); v.a = k; veces++; lejos = 0; duPagina(k); du.va = v; } else lejos = d; } if(!pide) pide = requestAnimationFrame(pinta); espera(160); }, { passive:true });
-  l.addEventListener('touchstart', e => { veces = 0; lejos = 0; med = null; g = e.touches.length > 1 ? null : { y:e.touches[0].clientY, u:e.touches[0].clientY, t:e.timeStamp, v:0, vivo:du.mueve && Date.now() - ult < 70, quieta:!du.mueve && du.meta == null, n:du.pag, meta:du.meta, va:du.mueve ? (Date.now() - rumbo.t < 2500 ? rumbo.d : va) : 0 }; du.va = null; }, { passive:true });
+  l.addEventListener('scroll', () => { if(l.clientHeight !== alto && !g && !du.mueve) return; const y = l.scrollTop; if(y !== ay) va = y > ay ? 1 : -1; ay = y; ult = Date.now(); du.mueve = true; if(DU_IOS && du.va && !g){ const x = duPags(l)[du.va.a], T = x ? duTope(l, x) : y, d = Math.abs(y - T); if(d <= 2 || (du.va.baja ? y > T : y < T)) du.va.ya = true;      /* llegó o ya la pasó */
+    if(d <= 2) lejos = d; else if(du.va.ya && (du.va.pin = (du.va.pin || 0) + 1) < 60){ l.scrollTo({ top:T, behavior:'instant' }); lejos = 0; }      /* ahí se queda, con el vuelo que traiga: un jalón = UNA sección, sin pasarse y sin regresar */
+    else if(lejos && d > lejos + 8 && veces < 5){ const v = du.va, k = delante(y, v.baja, v.a, true); v.a = k; veces++; lejos = 0; duPagina(k); du.va = v; } else lejos = d; } if(!pide) pide = requestAnimationFrame(pinta); espera(160); }, { passive:true });
+  l.addEventListener('touchstart', e => { veces = 0; lejos = 0; med = null; g = e.touches.length > 1 ? null : { y:e.touches[0].clientY, u:e.touches[0].clientY, t:e.timeStamp, v:0, vivo:du.mueve && Date.now() - ult < 70, quieta:!du.mueve && du.meta == null, llego:du.va && du.va.ya ? du.va.a : null, n:du.pag, meta:du.meta, va:du.mueve ? (Date.now() - rumbo.t < 2500 ? rumbo.d : va) : 0 }; du.va = null; }, { passive:true });
   l.addEventListener('touchmove', e => { if(!g) return; const y = e.touches[0].clientY; g.lej = g.s ? g.s > 0 ? Math.max(g.lej, y) : Math.min(g.lej, y) : y; if(!g.s && Math.abs(y - g.y) > 10) g.s = y > g.y ? 1 : -1; else if(g.s && (g.lej - y) * g.s > 14){ g.y = g.lej; g.s = -g.s; g.lej = y; g.quieta = false; g.meta = null; g.giro = true; }      /* cambió de rumbo sin soltar: cuenta desde ahí */
     const dt = e.timeStamp - g.t; if(dt > 0){ g.v = (y - g.u) / dt; g.u = y; g.t = e.timeStamp; } }, { passive:true });
   l.addEventListener('touchcancel', () => { g = null; espera(160); }, { passive:true });
@@ -171,6 +172,7 @@ function duDesliza(caja){
     const p = duPags(l), fin = e.changedTouches[0] ? e.changedTouches[0].clientY : a.u, d = (Math.abs(a.u - a.y) < 14 ? fin : a.u) - a.y, baja = d < 0;
     /* Iba con vuelo y el dedo solo la DETUVO: sigue hacia donde iba. Si se deja sola, el celular la acomoda en la más cercana y se regresaba a la de arriba */
     if(Math.abs(d) < 14 && a.vivo) freno = Date.now();
+    if(Math.abs(d) < 14 && a.llego != null && p[a.llego]){ duPagina(a.llego); du.va = { y:l.scrollTop, baja:a.va > 0, a:a.llego, ya:true }; return; }      /* ya había llegado: ahí se queda */
     if(Math.abs(d) < 14 && a.va && p.length && !p.some(x => x.querySelector('.du-libre'))){
       const y = l.scrollTop, t = p.map(x => duTope(l, x)), baja = a.va > 0, m = delante(y, baja, a.meta);
       duPagina(m); du.va = { y:baja ? Math.min(y, t[m]) : Math.max(y, t[m]), baja, a:m }; return;
@@ -377,6 +379,11 @@ function duFrena(){
   requestAnimationFrame(() => requestAnimationFrame(() => { if(duFrenaQuita === quita) suelta(); }));
   window.addEventListener('scroll', cuida, { passive:true }); ['touchstart', 'wheel', 'keydown', 'focusin'].forEach(k => window.addEventListener(k, quita, { capture:true, passive:true }));
 }
+/* Tocar en la barra la sección donde ya se está: NO se dibuja otra vez (parpadeaban las imágenes); solo regresa arriba */
+document.getElementById('vpCelNav').addEventListener('click', e => {
+  const b = e.target.closest('.vp-cn[data-view]'); if(!b || b.dataset.view !== currentView || vpCasa() !== 'inicio' || duPf || document.querySelector('#modal-layer .modal-sheet')) return;
+  e.preventDefault(); e.stopPropagation(); vpPopsClose(); if(currentView === 'inicio') duPagina(0); else window.scrollTo({ top:0, behavior:duCalma() ? 'instant' : 'smooth' });
+}, true);
 { const antes = goTo; window.goTo = goTo = function(){ const v = currentView, r = antes.apply(this, arguments); if(currentView !== v){ if(!du.lado && du.ys) delete du.ys[currentView]; duFrena(); } return r; }; }      /* por la barra siempre empieza arriba */
 try{ if(vpCasa() === 'inicio' && !/^#menu/.test(location.hash)) history.scrollRestoration = 'manual'; }catch(e){}      /* si no, con el Atrás del celular el navegador la mandaba hasta arriba */
 /* Al regresar, la pantalla queda en la posición en la que se dejó (lo pidió el usuario): du.ys. du.prof = qué tan adentro va cada una, para el Atrás del celular */
@@ -473,7 +480,7 @@ async function duDespierta(){
 document.addEventListener('visibilitychange', duDespierta); setTimeout(duDespierta, 2500);
 async function duActualiza(){
   if(navigator.onLine === false) return toast('Necesitas internet para actualizar');
-  duEspera(true); try{ await Promise.race([Promise.all([Cloud.flush(), duRato()]), new Promise(r => setTimeout(r, 6000))]); }catch(e){}
+  duVistaPon.ya = false; try{ sessionStorage.removeItem('du_vista'); }catch(e){} duEspera(true); try{ await Promise.race([Promise.all([Cloud.flush(), duRato()]), new Promise(r => setTimeout(r, 6000))]); }catch(e){}
   vpReparar();      /* al terminar abre en Inicio (lo pidió el usuario) */
 }
 /* iPhone no deja hablar sin que antes se toque la pantalla: con el primer toque se prepara la voz */
@@ -1080,13 +1087,28 @@ function duPiso(){
 /* Quita lo morado de la carga (du-carga-pre, en index.html) cuando la pantalla YA está lista: así nunca se ve otra antes */
 /* La pantalla se enseña hasta que ya está la letra (máx. 1.2 s): si no, salía con la del celular, más ancha, y luego se hacía chica */
 let duLetra = vpCasa() !== 'inicio' || !document.fonts; if(!duLetra){ const ya = () => { duLetra = true; }; Promise.all([400, 600].map(n => document.fonts.load(n + ' 16px Instrument'))).then(ya, ya); setTimeout(ya, 1200); }
+/* AL RECARGAR se queda en la sección donde estaba y a la misma altura (30 dic, lo pidió). Es de esta pestaña (sessionStorage): al cerrarla o al iniciar sesión se abre en su tienda, como siempre */
+const DU_VK = ['sec', 'dis', 'disDe', 'deNeg', 'deCat', 'deIa', 'cli', 'deCli', 'us', 'venta', 'domDe', 'planK', 'planDe', 'deCob', 'pw', 'pwDe', 'ind', 'pag', 'volver', 'wbDe', 'ajDe', 'deAvisos', 'prof', 'ys'];
+function duVistaGuarda(){
+  if(!AUTH.isLogged()) try{ return sessionStorage.removeItem('du_vista'); }catch(e){ return; }
+  if(!duVistaPon.ya || vpCasa() !== 'inicio' || document.body.classList.contains('auth-open') || document.body.classList.contains('dm-mode')) return;
+  const d = {}; DU_VK.forEach(k => { if(du[k] !== undefined && du[k] !== null) d[k] = du[k]; }); try{ sessionStorage.setItem('du_vista', JSON.stringify({ v:currentView, d, y:Math.round(window.pageYOffset) })); }catch(e){}
+}
+function duVistaPon(){
+  let x = null, v = null; try{ x = JSON.parse(sessionStorage.getItem('du_vista') || 'null'); v = sessionStorage.getItem('du_vuelve'); ['du_vista', 'du_vuelve'].forEach(k => sessionStorage.removeItem(k)); }catch(e){}
+  if(currentView !== vpInicia() || /^#\w/.test(location.hash) || /[?&](pago|seccion|stripe)=/.test(location.search)) return; if(!x || (v && x.v !== v)) return void (DU_NUEVA.includes(v) && goTo(v));      /* du_vuelve: se actualizó sola (duNueva) */
+  /* Las que se llenan paso por paso regresan a la pantalla de donde se abren */
+  v = { pago:'plan', portada:'menu', wconfig:'wajustes', wedita:'wajustes', weditor:'wajustes', horario:'account' }[x.v] || x.v; Object.assign(du, x.d); if(v === currentView || !DU_VISTAS.includes(v)) return void window.scrollTo(0, x.y || 0);
+  if(v === 'diseno') du.di = duDiNuevo(); goTo(v); if(x.d.prof) du.prof = x.d.prof; if(x.d.ys) du.ys = x.d.ys; if(x.y && currentView !== 'inicio'){ window.scrollTo(0, x.y); requestAnimationFrame(() => window.scrollTo(0, x.y)); }
+}
+window.addEventListener('pagehide', duVistaGuarda); document.addEventListener('visibilitychange', () => { if(document.hidden) duVistaGuarda(); });
 function duCargaFin(){
   const c = document.documentElement.classList;
   if(!c.contains('du-carga')) return true;
   const acceso = document.body.classList.contains('auth-open');
   if(c.contains('vp-cargando') || !duLetra || window.__duEspera || !(acceso || (AUTH.isLogged() && document.getElementById('view').firstElementChild))) return false;
-  try{ const v = sessionStorage.getItem('du_vuelve'); if(v && !acceso){ sessionStorage.removeItem('du_vuelve'); if(currentView === vpInicia() && DU_NUEVA.includes(v)) goTo(v); } }catch(e){}      /* se actualizó sola (duNueva): a donde iba */
-  c.remove('du-carga'); if(!acceso) duEntraSec(); duPiso();                              /* negro hasta la dirección mientras carga; luego del color de la sección */
+  if(!acceso) duVistaPon(); duVistaPon.ya = true;
+  c.remove('du-carga'); try{ sessionStorage.removeItem('vp_intento'); }catch(e){} { const p = document.querySelectorAll('#duCarga > :is(p, button)'); p.forEach(x => x.remove()); } if(!acceso) duEntraSec(); duPiso();                              /* negro hasta la dirección mientras carga; luego del color de la sección */
   return true;
 }
 /* Link de una sección compartida (?seccion=…): se abre al terminar de cargar, también si primero tuvo que iniciar sesión */
@@ -1099,9 +1121,10 @@ function duCargaEspera(){
 /* ---------- Un diseño por dentro ----------
    Es una SUBSECCIÓN normal (vista `diseno`): entra de lado como las demás y la página se desliza, así en iPhone se ve por detrás de la dirección.
    Se probó con un círculo azul y creciendo desde el celular que se tocaba (cuadro fijo: Safari le ponía una franja blanca abajo) y no le gustaron */
+const duDiNuevo = () => ({ ed:false, mios:false, mesa:false, full:false, ok:false, h:['{}'], i:0, sel:null, junta:'' });
 function duAbrir(id){
   const d = duDiseno(id); if(!d || currentView === 'diseno') return;
-  du.dis = id; du.di = { ed:false, mios:false, mesa:false, full:false, ok:false, h:['{}'], i:0, sel:null, junta:'' }; du.disDe = ['seccion', 'menu', 'wajustes'].includes(currentView) ? currentView : 'inicio'; duEmpuja('du-entra', () => { goTo('diseno'); window.scrollTo(0, 0); });
+  du.dis = id; du.di = duDiNuevo(); du.disDe = ['seccion', 'menu', 'wajustes'].includes(currentView) ? currentView : 'inicio'; duEmpuja('du-entra', () => { goTo('diseno'); window.scrollTo(0, 0); });
   const s = du.di; setTimeout(() => { const w = du.di === s && document.querySelector('#view .du-di-v:not(.ya) > .du-di-w'); if(w) duBolas(w); }, 1300);      /* con mal internet: las bolitas mientras llega */
 }
 VP_TOPNAMES.diseno = 'Diseño';

@@ -43,7 +43,9 @@ self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
-    await Promise.all((CEL ? BASE.slice(0, 2) : BASE).map(u => c.add(u).catch(() => {})));
+    /* Celular: la página se guarda SOLO cuando ya bajó todo su código (revisa). Antes se guardaba primero la página: con mala señal quedaba a medias y la app se quedaba en blanco */
+    if (CEL) { await revisa(self.registration.scope); return; }
+    await Promise.all(BASE.map(u => c.add(u).catch(() => {})));
     /* La página guardada trae consigo sus archivos desde el primer momento */
     const pag = await c.match('./');
     if (pag) await guardarLoQuePide(c, pag);
@@ -71,8 +73,13 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== self.location.origin) return;
-  /* EatShop (duet/) es otra app: va directo, para no revolver ni borrar la copia de EatShop */
-  if (url.pathname.indexOf('/duet/') >= 0) return;
+  /* duet/ = el inicio de sesión. Celular: también abre con su copia; sus letras y dibujos, de la copia (lo que no lleva ?v= se revisa por detrás) */
+  if (url.pathname.indexOf('/duet/') >= 0) {
+    if (/\.woff2$/.test(url.pathname) || (url.searchParams.has('v') && (CEL || /\.webp$/.test(url.pathname)))) e.respondWith(primeroCopia(req));
+    else if (/\.webp$/.test(url.pathname)) e.respondWith(copiaYRevisa(e, req));
+    else if (CEL && req.mode === 'navigate') e.respondWith(paginaCel(e, req));
+    return;
+  }
   /* Los diseños de muestra (menus/dNN.html) van en un cuadro: del servidor, y la copia sin internet. No son la app: no avisan 'nueva' */
   if (url.pathname.indexOf('/menus/') >= 0 && /\.html$/.test(url.pathname)) { e.respondWith(redOCopia(req)); return; }
   if (req.mode === 'navigate') { e.respondWith(pagina(e, req)); return; }
@@ -88,11 +95,17 @@ self.addEventListener('fetch', e => {
   if (/\.(js|css|json|webmanifest)$/i.test(url.pathname)) e.respondWith(redOCopia(req));
 });
 
+/* Con datos es normal que una descarga se corte: se insiste antes de darse por vencido */
+async function baja(req, op) {
+  for (let i = 0; ; i++) {
+    try { return await fetch(req, op); } catch (x) { if (i >= 3) throw x; await new Promise(ok => setTimeout(ok, [300, 900, 2000][i])); }
+  }
+}
+const IGUAL = { ignoreVary: true };
 const sirve = r => r && r.ok && r.type === 'basic' && !r.redirected;
 
 /* Guarda los archivos con versión que pide la página (para cuando no haya internet) */
 async function guardarLoQuePide(cache, resp) {
-  if (CEL) return codigoDe(cache, await resp.text());
   try {
     const html = await resp.text();
     const urls = new Set();
@@ -111,43 +124,45 @@ async function guardarLoQuePide(cache, resp) {
 }
 
 /* Celular: baja el código que pide esa página (las imágenes no: esas se piden al verlas). false = algo no bajó */
-async function codigoDe(cache, html) {
+async function codigoDe(cache, html, base) {
   const urls = new Set(), re = /["'(]((?!https?:|\/\/|data:)[^"'()\s<>]+\.(?:js|css)\?v=[^"'()\s<>]+)["')]/g;
   let m;
-  while ((m = re.exec(html))) urls.add(new URL(m[1], self.registration.scope).href);
+  while ((m = re.exec(html))) urls.add(new URL(m[1], base || self.registration.scope).href);
+  const lib = html.match(/vendor\/[\w.-]+\.js/); if (lib) urls.add(new URL(lib[0], self.registration.scope).href);      /* la librería va sin ?v= */
   const bien = await Promise.all([...urls].map(async u => {
-    if (await cache.match(u)) return true;
-    try { const r = await fetch(u); if (!sirve(r)) return false; await cache.put(u, r); return true; } catch (x) { return false; }
+    if (await cache.match(u, IGUAL)) return true;
+    try { const r = await baja(u); if (!sirve(r)) return false; await cache.put(u, r); return true; } catch (x) { return false; }
   }));
   return bien.every(Boolean) && urls;
 }
 /* ¿Hay versión nueva? El navegador solo pregunta si cambió (no gasta datos si está igual). Se guarda hasta que está completa */
-let revisando = null;
+const revisando = {};
 function revisa(clave) {
-  return revisando || (revisando = (async () => {
+  return revisando[clave] || (revisando[clave] = (async () => {
     try {
-      const cache = await caches.open(CACHE), r = await fetch(clave, { cache: 'no-cache' });
+      const cache = await caches.open(CACHE), r = await baja(clave, { cache: 'no-cache' });
       if (!sirve(r)) return false;
-      const html = await r.clone().text(), vieja = await cache.match(clave);
+      const html = await r.clone().text(), vieja = await cache.match(clave, IGUAL);
       if (vieja && await vieja.text() === html) return false;
-      const urls = await codigoDe(cache, html);
+      const urls = await codigoDe(cache, html, clave);
       if (!urls) return false;
       await cache.put(clave, r);
       /* fuera lo de versiones pasadas */
       if (new URL(clave).pathname === new URL(self.registration.scope).pathname) for (const k of await cache.keys()) {
         const u = new URL(k.url);
-        if ((/\.(js|css)$/.test(u.pathname) && u.pathname.indexOf('/vendor/') < 0 && !urls.has(k.url)) || (u.search && u.origin + u.pathname === clave)) await cache.delete(k);
+        if ((/\.(js|css)$/.test(u.pathname) && !/\/(vendor|duet|menus)\//.test(u.pathname) && !urls.has(k.url)) || (u.search && u.origin + u.pathname === clave)) await cache.delete(k);
       }
+      else for (const k of await cache.keys()) { const u = new URL(k.url); if (/\/duet\/[^/]+\.(js|css)$/.test(u.pathname) && /\/duet\/$/.test(clave) && !urls.has(k.url)) await cache.delete(k); }
       return !!vieja;
     } catch (x) { return false; }
-  })().finally(() => { revisando = null; }));
+  })().finally(() => { delete revisando[clave]; }));
 }
 self.addEventListener('message', e => {
   if (e.data === 'revisa') e.waitUntil(revisa(self.registration.scope).then(() => { if (e.ports[0]) e.ports[0].postMessage('ya'); }));
 });
 
 async function paginaCel(e, req) {
-  const u = new URL(req.url), clave = u.origin + u.pathname, cache = await caches.open(CACHE), copia = await cache.match(clave);
+  const u = new URL(req.url), clave = u.origin + u.pathname, cache = await caches.open(CACHE), copia = await cache.match(clave, IGUAL);
   if (copia) {
     e.waitUntil(revisa(clave).then(async hay => {
       if (hay) (await self.clients.matchAll({ type: 'window' })).forEach(c => c.postMessage('nueva'));
@@ -155,8 +170,8 @@ async function paginaCel(e, req) {
     return copia;
   }
   try {
-    const r = await fetch(req);
-    if (sirve(r)) { const otra = r.clone(); e.waitUntil((async () => { const g = otra.clone(); if (await codigoDe(cache, await otra.text())) await cache.put(clave, g); })().catch(() => {})); }
+    const r = await baja(clave, { cache: 'no-cache' });      /* la de ahorita: una guardada de hace minutos pide código que ya no existe */
+    if (sirve(r)) { const otra = r.clone(); e.waitUntil((async () => { const g = otra.clone(); if (await codigoDe(cache, await otra.text(), clave)) await cache.put(clave, g); })().catch(() => {})); }
     return r;
   } catch (err) {
     return (await cache.match(self.registration.scope)) || Promise.reject(err);
@@ -191,11 +206,17 @@ async function redOCopia(req) {
 
 async function primeroCopia(req) {
   const cache = await caches.open(CACHE);
-  const copia = await cache.match(req);
+  const copia = await cache.match(req, IGUAL);
   if (copia) return copia;
-  const r = await fetch(req);
+  const r = await baja(req);
   if (sirve(r)) cache.put(req, r.clone()).catch(() => {});
   return r;
+}
+async function copiaYRevisa(e, req) {
+  const cache = await caches.open(CACHE), copia = await cache.match(req, IGUAL);
+  const nueva = baja(req, copia ? { cache: 'no-cache' } : undefined).then(r => { if (sirve(r)) return cache.put(req, r.clone()).then(() => r, () => r); return r; });
+  if (!copia) return nueva;
+  e.waitUntil(nueva.catch(() => {})); return copia;
 }
 
 /* Fotos de la nube: copia primero; si no está, se baja (con CORS, para que no quede

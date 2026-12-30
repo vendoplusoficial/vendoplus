@@ -16,6 +16,13 @@ const lee = (k, d) => { try{ return (d || localStorage).getItem(k); }catch(e){ r
 /* Ya hay un negocio abierto en este celular: directo a EatShop */
 if(lee('mesa_session') === '1' && lee('mesa_user') && lee(LLAVE_SES)){ location.replace('../'); return; }
 try{ localStorage.removeItem('duet-sesion'); }catch(e){}
+/* Con datos: mientras se inicia sesión la app ya se está guardando en el celular (sw.js); al tocar Continuar abre de inmediato */
+if('serviceWorker' in navigator && location.protocol === 'https:' && /Android.+Mobile|iPhone|iPod/i.test(navigator.userAgent)){
+  let ya = false; const guarda = () => { if(!ya){ ya = true; navigator.serviceWorker.register('/sw.js', { updateViaCache:'none' }).catch(() => {}); } };
+  addEventListener('load', () => setTimeout(guarda, 400)); setTimeout(guarda, 5000);
+}
+/* Si la librería de las cuentas no bajó (mala señal), se vuelve a intentar sola */
+try{ if(window.supabase) sessionStorage.removeItem('duet_intento'); else{ const n = +sessionStorage.getItem('duet_intento') || 0; if(n < 6){ sessionStorage.setItem('duet_intento', n + 1); setTimeout(() => location.reload(), 900 * (n + 1)); } } }catch(e){}
 const sb = window.supabase && window.supabase.createClient(URL_SB, LLAVE, {
   auth:{ storageKey:LLAVE_SES, flowType:'pkce', persistSession:true, autoRefreshToken:true, detectSessionInUrl:true }
 });
