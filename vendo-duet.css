@@ -753,7 +753,7 @@ body > iframe[name^="__privateStripe"]{ top:0 !important; }      /* las ayudas e
 @container (max-aspect-ratio:58/100){ .du-foto .du-po-v{ display:none; } .du-foto .du-po-t{ display:block; } }
 .du-ver .du-geo > :nth-child(5){ grid-column:1 / -1; } .du-ver .du-geo > :nth-child(5) .du-foto{ aspect-ratio:16 / 9; }
 .du-di-v:has(> iframe){ overflow:hidden; } .du-di-v > iframe{ display:block; width:100%; height:100%; border:0; }
-.du-di{ position:relative; } .du-di-v:has(> iframe){ position:relative; } .du-di-v > img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:top; background:#fff; transition:opacity .28s ease-out; } .du-di-v.ya > img{ opacity:0; pointer-events:none; }
+.du-di{ position:relative; } .du-di-v:has(> iframe){ position:relative; } .du-di-v > iframe{ opacity:0; transition:opacity .35s ease-out; } .du-di-v.ya > iframe{ opacity:1; } .du-di-w, .du-di-ft{ position:absolute; inset:0; overflow:hidden; pointer-events:none; } .du-di-w{ display:grid; place-items:center; color:#0B0B0C; } .du-di-v.ya > .du-di-w{ display:none; } .du-di-ft{ contain:strict; }
 html.du-app body[data-section="diseno"]{ overflow-x:clip; } html.du-app body[data-section="diseno"] #view{ overflow-x:clip; }
 /* Pantalla completa: sin encabezado; arriba ojo | lápiz, flechas, qué productos y la X. Nada fijo: el cuadro mide lo que se ve y detrás de la dirección sigue el color del menú */
 .du-di-b, .du-di-e{ display:none; }

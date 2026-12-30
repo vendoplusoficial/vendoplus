@@ -6,7 +6,7 @@
    No inventes menús ni dibujos (se hicieron y pidió quitarlos). SOLO comida.
 ========================================================= */
 /* Los colores salen de la captura y del video de Shop que mandó el usuario; en los claros la letra va oscura */
-const DU_TIPOS = [['barrio', 'De barrio'], ['cadena', 'De cadena'], ['cenar', 'Para cenar'], ['frescos', 'Frescos y café'], ['dulces', 'Postres'], ['redes', 'Tipo redes sociales']].map(([id, n]) => ({ id, n }));
+const DU_TIPOS = [['barrio', 'De barrio'], ['cenar', 'Para cenar'], ['frescos', 'Antojos y café'], ['redes', 'Tipo redes sociales']].map(([id, n]) => ({ id, n }));
 const DU_IC = {
   persona:'<svg viewBox="0 0 40 40" fill="#fff" aria-hidden="true"><circle cx="20" cy="15.500" r="6"/><path d="M8.500 31.500c1.800-5.200 6.200-8 11.500-8s9.700 2.800 11.500 8A16.500 16.500 0 0 1 20 36.500a16.500 16.500 0 0 1-11.500-5Z"/></svg>',
   perfil:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.600" r="4.300"/><path d="M12 13.700c4.300 0 7.600 2.300 8.200 5.700a1.400 1.400 0 0 1-1.400 1.600H5.200a1.400 1.400 0 0 1-1.400-1.600c.6-3.400 3.900-5.700 8.200-5.700Z"/></svg>',
@@ -19,10 +19,10 @@ const DU_IC = {
   ir:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15.500M13 5.500l6.500 6.500-6.500 6.500"/></svg>'
 };
 function duPlant(id){ return typeof WB_PLANTILLAS !== 'undefined' && WB_PLANTILLAS[id] || null; }
-/* Los 25 de muestra (30 dic; Arma tu burger y Vitrina los quitó el usuario): cada uno es una página propia, menus/dNN.html, con sus portadas en menus/t.
-   Funcionan completos con platillos inventados, pero todavía NO se pueden usar con los productos del negocio */
-const DU_MUESTRAS = { barrio:['01 Grafiti', '14 Tianguis', '15 Cartel de lucha', '13 Rótulo'], cadena:['03 Pizza rápida', '16 Cubeta', '18 Alitas', '04 Kiosko'], cenar:['19 Omakase', '20 Periódico', '06 Sushi de noche', '02 Parrilla', '05 Carta fina'],
-  frescos:['22 Arma tu bowl', '08 Cafetería', '07 Fresco', '21 Barra de café'], dulces:['10 Caja de donas', '23 Horno', '09 Heladería'], redes:['27 Swipe', '25 Videos', '26 Playlist', '11 Fotos e historias', '12 Tablero'] };
+/* Los 18 de muestra (30 dic; el usuario quitó Arma tu burger, Vitrina, Parrilla, Kiosko, Heladería, Cubeta, Alitas, Arma tu bowl y Horno): cada uno es una página propia, menus/dNN.html,
+   con sus portadas en menus/t. Funcionan completos con platillos inventados, pero todavía NO se pueden usar con los productos del negocio */
+const DU_MUESTRAS = { barrio:['01 Grafiti', '14 Tianguis', '15 Cartel de lucha', '13 Rótulo'], cenar:['19 Omakase', '20 Periódico', '06 Sushi de noche', '05 Carta fina'],
+  frescos:['08 Cafetería', '10 Caja de donas', '07 Fresco', '03 Pizza rápida', '21 Barra de café'], redes:['27 Swipe', '25 Videos', '26 Playlist', '11 Fotos e historias', '12 Tablero'] };
 const DU_DISENOS = DU_TIPOS.flatMap(t => DU_MUESTRAS[t.id].map(x => ({ id:'m' + x.slice(0, 2), m:x.slice(0, 2), tipo:t.id, name:x.slice(3), desc:'' })));
 /* La portada: ancha, alta o de celular; el CSS enseña la que va con la forma del cuadro y solo esa se baja */
 const duPortada = d => ['a', 'b', 's', 'v', 't'].map(k => `<img class="du-po-${k}" src="menus/t/${d.m}_${k}.webp?v=1" alt="" loading="lazy" decoding="async">`).join('');
@@ -303,9 +303,26 @@ if(matchMedia('(max-width:699px)').matches) VP_TOPNAMES.promos = 'Descuentos';
    no se mueve. Lo hace el navegador con View Transitions (sin capas propias: no da el brinquito del zoom). Sin soporte o con "menos movimiento", de golpe. */
 /* iPhone: la foto que toma View Transitions no trae lo de detrás de la dirección y esa parte aparecía hasta el final.
    Aquí se mueven dos copias normales de la página (la de antes y la nueva), que sí se pintan hasta abajo. */
+/* Un <iframe> copiado vuelve a CARGAR el menú: en iPhone se veía empezar, quitarse y volver a salir. En la copia va una foto quieta de lo que se está viendo
+   (el mismo HTML y estilos, sin código); si algo falla, su cuadro queda en blanco */
+function duSinMarco(v){
+  const c = v.cloneNode(true), f = v.querySelector('.du-di-v > iframe'); if(!f) return c;
+  const h = document.createElement('div'); h.className = 'du-di-ft'; c.querySelector('.du-di-v > iframe').replaceWith(h); try{ duFotoMenu(f, h); }catch(e){ console.warn(e); } return c;
+}
+function duFotoMenu(f, h){
+  const d = f.contentDocument, w = f.contentWindow; if(!w.MENU || !w.MENU.listo || !f.parentNode.classList.contains('ya')) return; const W = f.clientWidth / 100, A = f.clientHeight / 100, app = d.getElementById('app');
+  const css = [...d.styleSheets].flatMap(h => [...h.cssRules]).filter(x => x.type !== 5).map(x => x.cssText).join('\n').replace(/(^|[\s,{}>])(?::root|html)(?=[\s,{.:>])/gm, '$1.zH').replace(/(^|[\s,{}>])body(?=[\s,{.:>])/gm, '$1.zB').replace(/(-?[\d.]+)[sld]?v([wh])\b/g, (x, n, l) => (n * (l === 'w' ? W : A)).toFixed(2) + 'px');
+  const z = document.importNode(app, true), O = [app, ...app.querySelectorAll('*')], C = [z, ...z.querySelectorAll('*')], baja = [];
+  O.forEach((o, i) => { if(o.scrollTop || o.scrollLeft) baja.push([C[i], o.scrollTop, o.scrollLeft]); if(o.tagName === 'IMG'){ C[i].src = o.src; C[i].decoding = 'sync'; } }); [...z.children].slice(0, -1).forEach(x => x.remove());
+  const s = h.attachShadow({ mode:'open' }), e = document.createElement('style'), H = document.createElement('div'), B = document.createElement('div'); e.textContent = css; H.className = 'zH zya'; B.className = 'zB'; H.style.cssText = B.style.cssText = 'position:absolute;inset:0;width:auto;height:auto'; B.appendChild(z); H.appendChild(B); s.append(e, H); h._baja = () => baja.forEach(([x, t, l]) => { x.scrollTop = t; x.scrollLeft = l; });
+}
+/* Las letras del menú que se está viendo, para que su foto salga igual */
+const duLetras = new Set();
+function duLetrasPon(f){ try{ [...f.contentDocument.styleSheets].flatMap(h => [...h.cssRules]).filter(x => x.type === 5).forEach(x => { const g = k => x.style.getPropertyValue(k), u = (g('src').match(/l\/[\w.-]+\.woff2/) || [])[0], k = g('font-family') + g('font-weight') + g('font-style') + u; if(!u || duLetras.has(k)) return; duLetras.add(k);
+  new FontFace(g('font-family').replace(/["']/g, ''), `url(menus/${u})`, { weight:g('font-weight') || 'normal', style:g('font-style') || 'normal', stretch:g('font-stretch') || 'normal' }).load().then(y => document.fonts.add(y), () => {}); }); }catch(e){} }
 function duLamina(){
   const app = document.querySelector('.app'), l = document.createElement('div'), zo = x => parseFloat(getComputedStyle(x).zoom) || 1, Y = window.pageYOffset;
-  const barra = app.querySelector(':scope > .topbar'), v = document.getElementById('view'), cs = getComputedStyle(v), v2 = v.cloneNode(true), y = Y / zo(barra), yv = Y / zo(v);
+  const barra = app.querySelector(':scope > .topbar'), v = document.getElementById('view'), cs = getComputedStyle(v), v2 = duSinMarco(v), y = Y / zo(barra), yv = Y / zo(v);
   v2.style.setProperty('zoom', cs.zoom, 'important'); v2.style.setProperty('--z', cs.getPropertyValue('--z'));      /* cada sección con su tamaño */
   l.className = 'app du-lamina-h'; l.style.setProperty('height', innerHeight + 240 + 'px', 'important');
   if((c => c.display !== 'none' && c.visibility !== 'hidden')(getComputedStyle(barra))){
@@ -320,7 +337,7 @@ function duLamina(){
   l.appendChild(v2); if(fija){ l.firstElementChild.style.setProperty('top', '0px', 'important'); v2.style.setProperty('margin-top', -yv + 'px', 'important'); } else l.firstElementChild.style.setProperty('margin-top', -y + 'px', 'important');
   l.querySelectorAll('[style*="scale"]').forEach(x => { x.style.scale = ''; x.style.opacity = ''; });      /* el botón que se acaba de tocar, sin hundir */
   const de = [...v.querySelectorAll('*')], a = [...v2.querySelectorAll('*')], sc = de.map((x, i) => [a[i], x.scrollTop, x.scrollLeft]).filter(x => x[1] || x[2]);
-  l._sube = () => sc.forEach(x => { x[0].scrollTop = x[1]; x[0].scrollLeft = x[2]; });
+  l._sube = () => { sc.forEach(x => { x[0].scrollTop = x[1]; x[0].scrollLeft = x[2]; }); l.querySelectorAll('.du-di-ft').forEach(h => h._baja && h._baja()); };
   return l;
 }
 function duEmpujaIos(clase, cambia){
@@ -1073,6 +1090,7 @@ function duCargaEspera(){
 function duAbrir(id){
   const d = duDiseno(id); if(!d || currentView === 'diseno') return;
   du.dis = id; du.di = { ed:false, mios:false, mesa:false, full:false, ok:false, h:['{}'], i:0, sel:null, junta:'' }; du.disDe = ['seccion', 'menu', 'wajustes'].includes(currentView) ? currentView : 'inicio'; duEmpuja('du-entra', () => { goTo('diseno'); window.scrollTo(0, 0); });
+  const s = du.di; setTimeout(() => { const w = du.di === s && document.querySelector('#view .du-di-v:not(.ya) > .du-di-w'); if(w) duBolas(w); }, 1300);      /* con mal internet: las bolitas mientras llega */
 }
 VP_TOPNAMES.diseno = 'Diseño';
 /* Video del usuario: el diseño completo se desliza DENTRO de su cuadro (esquinas RECTAS, sin orillas redondas) y abajo el botón a lo ancho, siempre quieto.
@@ -1081,7 +1099,7 @@ EXTRA_VIEWS.diseno = () => {
   const d = duDiseno(du.dis) || DU_DISENOS[0], c = mdCfg(), pl = duPlant(d.id), uso = !!pl && c.du === d.id; VP_TOPNAMES.diseno = d.name; const b = (t, f, k) => `<button type="button" class="${k || ''}" onclick="${f}">${t}</button>`;
   const z = !pl ? '<button type="button" disabled>Próximamente</button>' : !can('gestionarProductos') ? b('Compartir', `duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])`, 'si')
     : uso ? b('Quitar', 'wbQuita()') + b('Modificar', `wbAbre('${d.id}')`, 'si') : b('Usar este diseño', `wbAbre('${d.id}')`, 'si');
-  return `<section class="du-di" data-morph-keep="di-${d.id}-${uso}"><div class="du-di-b"></div><div class="du-di-e"></div><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : `<iframe src="menus/d${d.m}.html?v=2" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><img src="menus/t/${d.m}_t.webp?v=1" alt="" decoding="async">`}</div><div class="du-di-z">${z}</div></section>`;
+  return `<section class="du-di" data-morph-keep="di-${d.id}-${uso}"><div class="du-di-b"></div><div class="du-di-e"></div><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : `<iframe src="menus/d${d.m}.html?v=3" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div>`}</div><div class="du-di-z">${z}</div></section>`;
 };
 
 /* ---------- PANTALLA COMPLETA de un diseño (30 dic, lo pidió el usuario) ----------
@@ -1100,12 +1118,12 @@ function duMenTodo(){ try{ const g = JSON.parse(localStorage.getItem(DU_MEN) || 
 const duDiCaja = () => document.querySelector('.du-di-v');
 const duDiM = () => { try{ const f = duDiCaja().querySelector('iframe'), M = f.contentWindow.MENU; return M && M.listo ? M : null; }catch(e){ return null; } };
 function duDiListo(f){
-  const s = du.di, id = du.dis, v = f.parentNode, quita = () => v.classList.add('ya'); let M = null; try{ M = f.contentWindow.MENU; }catch(e){} if(!s) return;
+  const s = du.di, id = du.dis, v = f.parentNode, quita = () => { if(document.documentElement.classList.contains('du-vt')) return setTimeout(quita, 40); v.classList.add('ya'); }; let M = null;      /* aparece suave cuando la pantalla ya llegó; sin portada antes (se veía una cosa, se quitaba y salía otra) */ try{ M = f.contentWindow.MENU; }catch(e){} if(!s) return;
   if(!M) return setTimeout(quita, 300);
   const va = () => {
     if(du.di !== s) return; const g = duMenTodo()[id]; M.tel = mdWhatsapp() || ''; M.toca = duDiToca; M.piso = c => { const x = document.querySelector('.du-di'); if(x) x.style.setProperty('--piso', c); };
-    if(g){ s.h = [JSON.stringify(g)]; s.i = 0; M.ver(g); } s.ok = true; M.mira(); quita(); duDiPinta(); };
-  if(M.listo) va(); else{ M.alListo = va; setTimeout(quita, 5000); }
+    if(g){ s.h = [JSON.stringify(g)]; s.i = 0; M.ver(g); } s.ok = true; M.mira(); quita(); duDiPinta(); if(document.documentElement.classList.contains('du-hondo')) duLetrasPon(f); };
+  if(M.listo) va(); else{ M.alListo = va; setTimeout(quita, 9000); }
 }
 function duDiPinta(solo){
   const s = du.di, b = document.querySelector('.du-di-b'), e = document.querySelector('.du-di-e'); if(!s || !b || !e) return; const puede = can('gestionarProductos'), a = JSON.parse(s.h[s.i]);
