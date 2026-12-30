@@ -5653,7 +5653,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=171">
+<link rel="stylesheet" href="vendo-duet.css?v=172">
 <link rel="stylesheet" href="vendo-web.css?v=3">
 <link rel="stylesheet" href="vendo-hoja.css?v=1">
 <script src="vendo-mesas.js?v=17"></script>
@@ -8689,8 +8689,8 @@ html body svg .ill-mas-x{ stroke:#fff !important; }
        a la derecha Sucursales. La pastilla gris marca la elegida (pintarCelNav, script vp-dock). -->
   <nav class="vp-celnav no-print" id="vpCelNav" aria-label="Menú"><div class="vp-cn-p">
     <i class="vp-cn-bola" aria-hidden="true"></i>
-    <button type="button" class="vp-cn" data-view="inicio" onclick="vpPopsClose(); goTo('inicio')" aria-label="Inicio"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 2.700c.5 0 1 .2 1.400.5l7.500 6.200c.9.8.4 2.200-.8 2.200h-.6v6.900a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-6.900h-.6c-1.200 0-1.700-1.400-.8-2.200l7.500-6.200c.4-.3.9-.5 1.400-.5Z"/></svg></button>
-    <button type="button" class="vp-cn" data-view="menu" onclick="vpPopsClose(); goTo('menu')" aria-label="Mi tienda"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M5.900 3.500h12.200c.6 0 1.100.4 1.300.9l1.900 4.900a3.100 3.100 0 0 1-6.200.6 3.100 3.100 0 0 1-6.200 0 3.100 3.100 0 0 1-6.200-.6l1.900-4.900c.2-.5.7-.9 1.300-.9ZM4.600 14.200a5 5 0 0 0 4.300-1.200 5 5 0 0 0 6.200 0 5 5 0 0 0 4.300 1.200v4.300a2 2 0 0 1-2 2h-3v-3.300a2.400 2.400 0 0 0-4.800 0v3.300h-3a2 2 0 0 1-2-2Z"/></svg></button>
+    <button type="button" class="vp-cn" data-view="menu" onclick="vpPopsClose(); goTo('menu')" aria-label="Tienda digital"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 2.700c.5 0 1 .2 1.400.5l7.500 6.200c.9.8.4 2.200-.8 2.200h-.6v6.900a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-6.900h-.6c-1.200 0-1.700-1.400-.8-2.200l7.500-6.200c.4-.3.9-.5 1.400-.5Z"/></svg></button>
+    <button type="button" class="vp-cn" data-view="inicio" onclick="vpPopsClose(); goTo('inicio')" aria-label="Diseños"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M5.900 3.500h12.200c.6 0 1.100.4 1.300.9l1.900 4.900a3.100 3.100 0 0 1-6.200.6 3.100 3.100 0 0 1-6.200 0 3.100 3.100 0 0 1-6.200-.6l1.900-4.900c.2-.5.7-.9 1.300-.9ZM4.600 14.200a5 5 0 0 0 4.300-1.200 5 5 0 0 0 6.200 0 5 5 0 0 0 4.300 1.200v4.300a2 2 0 0 1-2 2h-3v-3.300a2.400 2.400 0 0 0-4.800 0v3.300h-3a2 2 0 0 1-2-2Z"/></svg></button>
     <button type="button" class="vp-cn" data-view="products" onclick="vpPopsClose(); goTo('products')" aria-label="Productos"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M6.500 3.800h4.600v4.400H3.500l1.100-3a2.200 2.200 0 0 1 1.900-1.400ZM12.900 3.800h4.600a2.200 2.200 0 0 1 1.900 1.400l1.100 3h-7.600ZM3.400 9.900h17.200v8.100a2.500 2.500 0 0 1-2.500 2.500H5.900a2.500 2.500 0 0 1-2.500-2.500ZM9.700 12.700a.95.95 0 0 0 0 1.900h4.600a.95.95 0 0 0 0-1.900Z"/></svg></button>
     <button type="button" class="vp-cn" data-view="mas" onclick="vpPopsClose(); goTo('mas')" aria-label="Más"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4.500 7h15M4.500 12h15M4.500 17h15"/></svg></button>
   </div>
@@ -10035,9 +10035,8 @@ try{ Object.defineProperty(navigator, 'vibrate', { value:function(){ return fals
 const EXTRA_VIEWS = {};
 /* EatShop (25 dic 2026): en CELULAR la pantalla principal es Inicio ('inicio', vendo-duet.js); en PC y tablet, Nueva venta. */
 function vpCasa(){ return window.VP_DUET_APP !== false && EXTRA_VIEWS.inicio && matchMedia('(max-width:699px)').matches ? 'inicio' : 'sale'; }
-/* La sección en la que ABRE la app y a la que regresa Atrás: en celular Inicio (28 dic, lo último que pidió el usuario) */
-/* Celular: el Personal abre en la Tienda digital (los diseños también los ve, en la casita) */
-function vpInicia(){ const c = vpCasa(); if(c !== 'inicio') return c; try{ const u = multiUser() && activeUser(); return u && u.role === 'empleado' ? 'menu' : c; }catch(e){ return c; } }
+/* La sección en la que ABRE la app y a la que regresa Atrás: en celular la Tienda digital (la casita; 30 dic, lo último que pidió el usuario). Los diseños ('inicio') van en la tiendita */
+function vpInicia(){ return vpCasa() === 'inicio' ? 'menu' : 'sale'; }
 function goTo(view){
   if(view === 'home' || (view === 'inicio' && vpCasa() !== 'inicio')) view = vpInicia();
   if(view === 'reports') view = 'stats';          /* Reportes ahora vive dentro de Ventas */
@@ -34354,7 +34353,7 @@ let mdDesignDraft = 'clasico';
 
 <script id="vp-native-loader-app">
 /* Dentro de la app de Android: Google Play, botón Atrás e impresora nativa. */
-if(window.VendoNative && window.VendoApp && !window.__vpAppLoaded){ document.write('<script src="vendo-app.js?v=20261228d"><\/script>'); }
+if(window.VendoNative && window.VendoApp && !window.__vpAppLoaded){ document.write('<script src="vendo-app.js?v=20261230a"><\/script>'); }
 </script>
 <script>
 /* =========================================================================
@@ -35179,7 +35178,7 @@ printTicket = function(venta){
       b.hidden = (b.dataset.view === 'sucursales' && !(dueno || can('sucursales'))) || (b.dataset.view === 'acabo' && (dueno || can('sucursales'))) || (b.dataset.view === 'products' && !can('gestionarProductos'));
       if(b.hidden) return;
       var vv = ['datos', 'privacidad', 'idioma', 'impresora', 'alertas', 'clave'].indexOf(v) >= 0 ? 'account' : v === 'negocio' ? (typeof du !== 'undefined' && du.deNeg === 'menu' ? 'menu' : 'mas') : v;      /* lo de adentro de Cuenta */
-      var si = b.dataset.view === (({ stats:'mas', history:'mas', pedido:'mas', categorias:(typeof du !== 'undefined' && du.deCat === 'mas') ? 'mas' : 'products', escaner:(typeof du !== 'undefined' && du.deIa === 'mas') ? 'mas' : 'products', stripefin:'mas', cobros:'mas', account:(typeof du !== 'undefined' && du.volver === 'mas') ? 'mas' : 'inicio', avisos:'inicio', seccion:'inicio', diseno:'inicio', pedweb:'menu', pedhoy:'menu', wconfig:(typeof du !== 'undefined' && du.wbDe !== 'diseno') ? 'menu' : 'inicio', weditor:(typeof du !== 'undefined' && du.wbDe !== 'diseno') ? 'menu' : 'inicio', wedita:(typeof du !== 'undefined' && du.wbDe !== 'diseno') ? 'menu' : 'inicio', wajustes:'menu', usuarios:'mas', usuario:'mas', facturacion:'mas', dominios:'mas', dominio:'mas', horario:'mas', customers:'mas', cliente:'mas', promos:'mas', sale:'menu' })[vv] || vv);      /* las de las 3 rayitas */
+      var si = b.dataset.view === (({ stats:'mas', history:'mas', pedido:'mas', categorias:(typeof du !== 'undefined' && du.deCat === 'mas') ? 'mas' : 'products', escaner:(typeof du !== 'undefined' && du.deIa === 'mas') ? 'mas' : 'products', stripefin:'mas', cobros:'mas', account:(typeof du !== 'undefined' && du.volver === 'mas') ? 'mas' : 'menu', avisos:'menu', seccion:'inicio', diseno:'inicio', pedweb:'menu', pedhoy:'menu', wconfig:(typeof du !== 'undefined' && du.wbDe !== 'diseno') ? 'menu' : 'inicio', weditor:(typeof du !== 'undefined' && du.wbDe !== 'diseno') ? 'menu' : 'inicio', wedita:(typeof du !== 'undefined' && du.wbDe !== 'diseno') ? 'menu' : 'inicio', wajustes:'menu', usuarios:'mas', usuario:'mas', facturacion:'mas', dominios:'mas', dominio:'mas', horario:'mas', customers:'mas', cliente:'mas', promos:'mas', sale:'menu' })[vv] || vv);      /* las de las 3 rayitas */
       b.classList.toggle('is-on', si);
       if(si){ n = b.classList.contains('vp-cn-suc') ? -1 : k; b.setAttribute('aria-current', 'page'); } else b.removeAttribute('aria-current');
       k++;
@@ -35432,7 +35431,7 @@ printTicket = function(venta){
     if(typeof currentView !== 'undefined' && currentView === 'horario' && window.__hrsDesde === 'account'){
       try{ goTo('account'); return; }catch(e){}
     }
-    if(vpCasa() === 'inicio'){ try{ goTo(currentView === 'sale' ? 'menu' : 'inicio'); return; }catch(e){} }
+    if(vpCasa() === 'inicio'){ try{ goTo('menu'); return; }catch(e){} }
     var btn = document.querySelector('.bottomnav .navbtn[data-view="sale"]');
     try{ if(btn) btn.click(); else goTo('sale'); }catch(e){ try{ goTo('sale'); }catch(e2){} }
   };
@@ -36583,7 +36582,7 @@ window.VP_PROMOS_IMG = {
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
 <script src="vendo-web.js?v=3"></script>
-<script src="vendo-duet.js?v=196"></script>
+<script src="vendo-duet.js?v=197"></script>
 <script src="vendo-web-negocio.js?v=4"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página

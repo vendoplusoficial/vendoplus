@@ -107,6 +107,11 @@
   - **Inicio no va todo de 2 en 2**: cada sección lleva arriba uno ancho como banner y abajo otras formas (`.du-geo` g0 / g1 / g2). "Ver todo" igual (`gv`).
   - **Los 4 pasos van UNO POR UNO**: los que siguen salen apagados y al tocarlos avisa (`duPasoCerrado`). El 4 abre el diseño elegido.
   - **Página del cliente sin diseño = base BLANCA** (`cgRender`: nombre, categorías, lista con foto cuadrada, canasta negra; carrito y pago `.wbx-base`). La ven también en PC.
+- **LO ÚLTIMO (30 dic, tercera vuelta; manda sobre todo lo demás de este archivo)**:
+  - **La CASITA (primera) es la Tienda digital y ahí ABRE la app** (`vpInicia()` = `menu`; Atrás regresa ahí). Arriba: perfil | buscar | campana (`duArribaTi`); con la tienda activa, debajo va su nombre con compartir, configuración y + (`.du-tt-b`). **La TIENDITA (segunda) son los diseños** (vista `inicio`), con el título "Diseños" y Para ti | Guardado.
+  - Quedan **16 diseños**: quitó también Cartel de lucha (15) y Periódico (20). **Fotos e historias (Instagram) le gusta: va PRIMERO en Tipo redes sociales**; no lo quites.
+  - **Pantalla completa de un diseño**: ninguna franja blanca; arriba y abajo toman el color del menú (`duDiTono`, `--techo`, `--piso`).
+  - **Productos en tarjetas** blancas como Prepara tu tienda, foto de 60px y etiqueta Activo / Desactivado (ya no el puntito). El fondo de la tarjeta es `.du-pr::before` para que arrastrar mida bien.
 - **LOS 18 MENÚS DE MUESTRA, LO ÚLTIMO (30 dic, segunda vuelta de correcciones; manda sobre los dos puntos de abajo)**: quitó también Parrilla, Kiosko, Heladería, Cubeta, Alitas, Arma tu bowl y Horno (no los regreses). Quedan 4 secciones: De barrio, Para cenar, Antojos y café, Tipo redes sociales.
   - **NINGÚN menú lleva animación de entrada ni nada que se mueva solo al deslizar** ("tiembla la pantalla"): se borraron `lle`, `llega`, `REV`, los zooms y giros sin fin y todos los `:active`. Lo tocado responde en el `click`. Prueba: deslizar con el dedo y ver que TODO se mueva parejo con el scroll.
   - **Al abrir un diseño NO hay portada antes**: la pantalla entra de lado con el cuadro en blanco y el menú APARECE suave ya completo (`.ya`, espera a que acabe `du-vt`); con mal internet, bolitas. En iPhone la copia de la animación (`duLamina`) NUNCA clona el `<iframe>` (cargaba el menú dos veces): `duSinMarco` / `duFotoMenu`.
