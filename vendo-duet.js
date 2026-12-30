@@ -6,7 +6,7 @@
    No inventes menús ni dibujos (se hicieron y pidió quitarlos). SOLO comida.
 ========================================================= */
 /* Los colores salen de la captura y del video de Shop que mandó el usuario; en los claros la letra va oscura */
-const DU_TIPOS = [['barrio', 'De barrio'], ['cenar', 'Para cenar'], ['frescos', 'Antojos y café'], ['redes', 'Tipo redes sociales']].map(([id, n]) => ({ id, n }));
+const DU_TIPOS = [['sencillos', 'Sencillos'], ['tacos', 'Taquerías'], ['pizza', 'Pizzerías'], ['postres', 'Donas y postres'], ['cafe', 'Cafeterías'], ['sushi', 'Sushi'], ['elegante', 'Elegantes'], ['sano', 'Ensaladas y bowls'], ['redes', 'Tipo redes sociales']].map(([id, n]) => ({ id, n }));      /* por tipo de NEGOCIO: no juntes giros distintos (pizza con donas no le gustó) */
 const DU_IC = {
   persona:'<svg viewBox="0 0 40 40" fill="#fff" aria-hidden="true"><circle cx="20" cy="15.500" r="6"/><path d="M8.500 31.500c1.800-5.200 6.200-8 11.500-8s9.700 2.800 11.500 8A16.500 16.500 0 0 1 20 36.500a16.500 16.500 0 0 1-11.500-5Z"/></svg>',
   perfil:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.600" r="4.300"/><path d="M12 13.700c4.300 0 7.600 2.300 8.200 5.700a1.400 1.400 0 0 1-1.400 1.600H5.200a1.400 1.400 0 0 1-1.400-1.600c.6-3.400 3.900-5.700 8.200-5.700Z"/></svg>',
@@ -19,10 +19,10 @@ const DU_IC = {
   ir:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15.500M13 5.500l6.500 6.500-6.500 6.500"/></svg>'
 };
 function duPlant(id){ return typeof WB_PLANTILLAS !== 'undefined' && WB_PLANTILLAS[id] || null; }
-/* Los 16 de muestra (30 dic; el usuario quitó Cartel de lucha, Periódico, Arma tu burger, Vitrina, Parrilla, Kiosko, Heladería, Cubeta, Alitas, Arma tu bowl y Horno): cada uno es una página propia, menus/dNN.html,
+/* Los 15 de muestra (30 dic; el usuario quitó Tianguis, Rótulo, Cartel de lucha, Periódico, Arma tu burger, Vitrina, Parrilla, Kiosko, Heladería, Cubeta, Alitas, Arma tu bowl y Horno): cada uno es una página propia, menus/dNN.html,
    con sus portadas en menus/t. Funcionan completos con platillos inventados, pero todavía NO se pueden usar con los productos del negocio */
-const DU_MUESTRAS = { barrio:['01 Grafiti', '14 Tianguis', '13 Rótulo'], cenar:['19 Omakase', '06 Sushi de noche', '05 Carta fina'],
-  frescos:['08 Cafetería', '10 Caja de donas', '07 Fresco', '03 Pizza rápida', '21 Barra de café'], redes:['11 Fotos e historias', '25 Videos', '26 Playlist', '27 Swipe', '12 Tablero'] };
+const DU_MUESTRAS = { sencillos:['28 Clásico'], tacos:['01 Grafiti'], pizza:['03 Pizza rápida'], postres:['10 Caja de donas'], cafe:['08 Cafetería', '21 Barra de café'], sushi:['19 Omakase', '06 Sushi de noche'],
+  elegante:['05 Carta fina'], sano:['07 Fresco'], redes:['11 Fotos e historias', '25 Videos', '26 Playlist', '27 Swipe', '12 Tablero'] };
 const DU_DISENOS = DU_TIPOS.flatMap(t => DU_MUESTRAS[t.id].map(x => ({ id:'m' + x.slice(0, 2), m:x.slice(0, 2), tipo:t.id, name:x.slice(3), desc:'' })));
 /* La portada: ancha, alta o de celular; el CSS enseña la que va con la forma del cuadro y solo esa se baja */
 const duPortada = d => ['a', 'b', 's', 'v', 't'].map(k => `<img class="du-po-${k}" src="menus/t/${d.m}_${k}.webp?v=1" alt="" loading="lazy" decoding="async">`).join('');
@@ -59,9 +59,14 @@ const duDe = t => DU_DISENOS.filter(d => d.tipo === t.id);
 /* Arriba uno ancho como banner y abajo los demás en otras formas (lo pidió el usuario, para que no se vea todo de 2 en 2):
    g0 = dos altos (el cuarto sale en Ver todo) · g1 = uno alto y dos encimados · g2 = tres angostos */
 function duSeccion(t, g){
+  const l = duDe(t), n = l.length;      /* con 1 o 2 van acostados (a lo ancho) y no hay nada más que ver */
   return `<section class="du-card"><header><h2>${t.n}</h2><button type="button" class="du-pts" onclick="duPuntos(event, '${t.id}')" aria-label="Opciones de ${t.n}">${DU_IC.puntos}</button></header>
-    <div class="du-geo g${duDe(t).length < 4 ? 0 : DU_TIPOS.indexOf(t) % 3}">${duDe(t).slice(0, 4).map(d => duPant(d, g)).join('')}</div>
-    <button type="button" class="du-todo" onclick="duVer('${t.id}')"><span>Ver todo</span><i>${DU_IC.ir}</i></button></section>`;
+    <div class="du-geo ${n === 1 ? 'gu' : n === 2 ? 'gd' : 'g' + (n < 4 ? 0 : 2)}">${l.slice(0, 4).map(d => duPant(d, g)).join('')}</div>
+    ${n > 2 ? `<button type="button" class="du-todo" onclick="duVer('${t.id}')"><span>Ver todo</span><i>${DU_IC.ir}</i></button>` : ''}</section>`;
+}
+/* Las secciones de un solo diseño van de dos en dos en la misma pantalla */
+function duPorPantalla(l, g){
+  const o = []; let par = null; l.forEach(t => { const h = duSeccion(t, g); if(duDe(t).length > 1){ par = null; o.push(h); } else if(par !== null){ o[par] = `<div class="du-par">${o[par]}${h}</div>`; par = null; } else{ par = o.length; o.push(h); } }); return o;
 }
 /* Como el video de Shop que mandó el usuario: una sección a la vez, completa; la siguiente solo se asoma detrás de la barra y la que
    se va hacia arriba se desvanece debajo del encabezado. Es el deslizamiento PROPIO del celular (scroll-snap en vendo-duet.css), no uno
@@ -74,7 +79,7 @@ function duGuardadoHTML(g){
   const s = DU_TIPOS.filter(t => g.s.includes(t.id)), d = DU_DISENOS.filter(x => g.d.includes(x.id));
   if(!s.length && !d.length) return `<div class="du-nada"><div aria-hidden="true"><i></i><span><img src="duet/comida/guardado.webp?v=4" alt="" width="440" height="346" decoding="sync"><b>${DU_IC.corazon}</b></span></div>
     <h2>Aún no has guardado ningún diseño</h2><p>Toca el ícono de corazón en cualquier diseño de menú para guardarlo y encontrarlo aquí</p><button type="button" onclick="duIndice('para')">Ver diseños</button></div>`;
-  return duPaginas((d.length ? [`<div class="du-libre"><div class="du-dos du-suelto">${d.map(duGuardaDis).join('')}</div></div>`] : []).concat(s.map(t => duSeccion(t, g))));
+  return duPaginas((d.length ? [`<div class="du-libre"><div class="du-dos du-suelto">${d.map(duGuardaDis).join('')}</div></div>`] : []).concat(duPorPantalla(s, g)));
 }
 function renderInicio(){
   const g = duGuardado(), ind = (k, n) => `<button type="button" aria-pressed="${du.ind === k}" onclick="duIndice('${k}')">${n}</button>`;
@@ -83,12 +88,13 @@ function renderInicio(){
       <h1 class="du-top">Diseños</h1>
       <nav class="du-ind" aria-label="Índice">${ind('para', 'Para ti')}${ind('guardado', 'Guardado')}</nav>
     </header>
-    <div class="du-lista">${du.ind === 'para' ? duPaginas(DU_TIPOS.map(t => duSeccion(t, g))) : duGuardadoHTML(g)}</div>
+    <div class="du-lista">${du.ind === 'para' ? duPaginas(duPorPantalla(DU_TIPOS, g)) : duGuardadoHTML(g)}</div>
   </section>`;
 }
 EXTRA_VIEWS.inicio = renderInicio;
 /* Arriba de la Tienda digital, que es la pantalla principal: perfil | buscar | campana (va en el encabezado de siempre, duBarra) */
-const duArribaTi = () => `<div class="du-tt"><button type="button" class="du-yo" onclick="duCuenta()" aria-label="Tu cuenta">${DU_IC.persona}</button><button type="button" class="du-buscar" onclick="duBuscar()">${DU_IC.lupa}<span>Buscar</span></button><button type="button" class="du-camp" id="duCamp" onclick="duCampana(event)" aria-label="Notificaciones">${DU_IC.campana}${window.vpNotifHay && vpNotifHay() ? '<i></i>' : ''}</button></div>`;
+const duMiFoto = () => { const me = multiUser() ? activeUser() : null, f = me ? userPhoto(me) : (currentUser() || {}).photo; return f ? `<img src="${escapeHtml(f)}" alt="">` : DU_IC.persona; };
+const duArribaTi = () => `<div class="du-tt"><button type="button" class="du-yo" onclick="duCuenta()" aria-label="Tu cuenta">${duMiFoto()}</button><button type="button" class="du-buscar" onclick="duBuscar()">${DU_IC.lupa}<span>Buscar</span></button><button type="button" class="du-camp" id="duCamp" onclick="duCampana(event)" aria-label="Notificaciones">${DU_IC.campana}${window.vpNotifHay && vpNotifHay() ? '<i></i>' : ''}</button></div>`;
 function duIndice(k){
   if(k === du.ind) return duPagina(0);
   /* Para ti está a la izquierda y Guardado a la derecha: la lista de antes se va hacia un lado y la nueva entra por el otro */
@@ -362,8 +368,8 @@ function duEmpujaIos(clase, cambia){
    Se corta (sin poder deslizarse dos cuadros) y se cuida un momento que se quede donde la dejó el código; en cuanto se vuelve a tocar, ya no se mete */
 let duFrenaQuita = null, duMovio = 0; window.addEventListener('scroll', () => { duMovio = Date.now(); }, { passive:true });
 function duFrena(){
-  if(vpCasa() !== 'inicio' || (Date.now() - duMovio > 250 && !duFrenaQuita)) return; if(duFrenaQuita) duFrenaQuita();      /* quieta: no hay nada que frenar */
-  const h = document.documentElement; let meta = null; h.style.setProperty('overflow-y', 'hidden', 'important');
+  if(vpCasa() !== 'inicio') return; const volaba = Date.now() - duMovio < 250 || !!duFrenaQuita; if(duFrenaQuita) duFrenaQuita();
+  const h = document.documentElement; let meta = null; if(volaba) h.style.setProperty('overflow-y', 'hidden', 'important');
   const suelta = () => h.style.removeProperty('overflow-y'), cuida = () => { if(meta !== null && Math.abs(window.pageYOffset - meta) > 1) window.scrollTo(0, meta); };
   const quita = duFrenaQuita = () => { if(duFrenaQuita !== quita) return; duFrenaQuita = null; clearTimeout(t); suelta(); window.removeEventListener('scroll', cuida); ['touchstart', 'wheel', 'keydown', 'focusin'].forEach(k => window.removeEventListener(k, quita, true)); };
   const t = setTimeout(quita, 900);
@@ -371,7 +377,7 @@ function duFrena(){
   requestAnimationFrame(() => requestAnimationFrame(() => { if(duFrenaQuita === quita) suelta(); }));
   window.addEventListener('scroll', cuida, { passive:true }); ['touchstart', 'wheel', 'keydown', 'focusin'].forEach(k => window.addEventListener(k, quita, { capture:true, passive:true }));
 }
-{ const antes = goTo; window.goTo = goTo = function(){ const v = currentView, r = antes.apply(this, arguments); if(currentView !== v) duFrena(); return r; }; }
+{ const antes = goTo; window.goTo = goTo = function(){ const v = currentView, r = antes.apply(this, arguments); if(currentView !== v){ if(!du.lado && du.ys) delete du.ys[currentView]; duFrena(); } return r; }; }      /* por la barra siempre empieza arriba */
 try{ if(vpCasa() === 'inicio' && !/^#menu/.test(location.hash)) history.scrollRestoration = 'manual'; }catch(e){}      /* si no, con el Atrás del celular el navegador la mandaba hasta arriba */
 /* Al regresar, la pantalla queda en la posición en la que se dejó (lo pidió el usuario): du.ys. du.prof = qué tan adentro va cada una, para el Atrás del celular */
 function duEmpuja(clase, cambio, sinLado){      /* sinLado: la pantalla trae su propia entrada */
@@ -381,7 +387,7 @@ function duEmpuja(clase, cambio, sinLado){      /* sinLado: la pantalla trae su 
       du.ys[de] = y; const n = du.prof[currentView] = de === vpInicia() ? 1 : (du.prof[de] || 1) + 1, st = history.state || {};
       /* si antes se fue más adentro y se salió por la barra, la entrada que quedó era más honda y el Atrás del celular no hacía nada: se empareja */
       if(n > 1 && !window.VendoNative && !st.stf && !st.stp && (st.vpSec || 0) !== n) try{ if(st.vpSec > n) history.replaceState({ vpSec:n - 1 }, ''); history.pushState({ vpSec:n }, ''); }catch(e){}
-    }else if(du.ys[currentView]) window.scrollTo(0, du.ys[currentView]);
+    }else{ window.scrollTo(0, du.ys[currentView] || 0); delete du.ys[currentView]; }      /* solo sirve para ESE regreso */
   };
   if(window.event && window.event.type === 'popstate') return cambia();      /* Atrás del celular: sin animación, Safari ya pone la suya */
   if(sinLado || duCalma() || h.classList.contains('du-vt') || !h.classList.contains('du-app')) return cambia();
