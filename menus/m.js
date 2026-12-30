@@ -3,7 +3,7 @@ const IX={"yo": "<svg viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=
    REGLA: nada se vuelve a dibujar completo. pinta() compara (morf) y solo cambia lo que cambió; por eso las fotos no parpadean ni brinca la pantalla. */
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
 const S={c:{},srv:'',pay:'',hora:'',cat:'',v:'',x:{},t:{}},V={},TR={},FN={};
-let D={},CATS=[],INI='menu',VU=true,MARCA='',MESA=new URLSearchParams(location.search).get('mesa')||'',ED={t:{},i:{},c:{}},EDI=false,MIOS=null,TEL='';
+let D={},CATS=[],INI='menu',VU=true,MARCA='',MESA=new URLSearchParams(location.search).get('mesa')||'',ED={t:{},i:{},c:{},s:{},f:{},x:{},b:[]},EDI=false,MIOS=null,TEL='';
 const f=n=>'$'+Math.round(n).toLocaleString('es-MX'),lim=t=>String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const cant=()=>Object.values(S.c).reduce((a,b)=>a+b,0),subt=()=>Object.entries(S.c).reduce((a,[k,n])=>a+D[k].p*n,0);
 const envio=()=>S.srv==='casa'?35:0;let tot=()=>subt()+envio();
@@ -74,7 +74,7 @@ let vol=0;function vuela(o){if(!window.brinca&&o.e.isConnected)an(o.e,[{transfor
    SIN animaciones de entrada ni cosas que se muevan solas al deslizar (el usuario: «tiembla la pantalla») */
 const CAPAS=[],cap=()=>CAPAS[CAPAS.length-1];
 const Y=()=>cap().sc.scrollTop,sube=(y,suave)=>cap().sc.scrollTo({top:y,behavior:suave&&!CALMA?'smooth':'auto'});
-function arma(v){const t=document.createElement('template');let h=V[v]();for(const a in ED.c)h=h.split(a).join(ED.c[a]);t.innerHTML=h;textos(t.content);return t.content}
+function arma(v){const t=document.createElement('template');t.innerHTML=pinCol(V[v]());bloques(t.content,v);textos(t.content);if(EDI&&SEL)marca(t.content);return t.content}
 function hazCapa(v){const el=document.createElement('div'),sc=document.createElement('div');el.className='zpg';el.dataset.v=v;sc.className='zsc';sc.append(arma(v));el.append(sc);$('#app').append(el);fotos(sc);sc.addEventListener('pointerdown',()=>{sc._t=1},{passive:true});sc.addEventListener('wheel',()=>{sc._t=1},{passive:true});return{v,el,sc}}
 const PASO={lado:[[{transform:'translate3d(100%,0,0)'},{transform:'none'}],[{transform:'none'},{transform:'translate3d(-24%,0,0)'}],380],
  sube:[[{transform:'translate3d(0,100%,0)'},{transform:'none'}],[{transform:'none'},{transform:'scale(.94)'}],440],
@@ -101,7 +101,7 @@ function pinta(){if(!cap())return;cambia(cap());if(window.luego)luego(false)}
 function suma(id,n=1){S.c[id]=(S.c[id]||0)+n;if(S.c[id]<=0)delete S.c[id]}
 
 document.addEventListener('click',e=>{
- if(EDI&&edToca(e))return;const b=e.target.closest('[data-go],[data-add],[data-del],[data-set],[data-fn],[data-atras]');if(!b||b.disabled)return;const d=b.dataset;let p=1,o=null;
+ if(EDI&&!ABRE&&edToca(e))return;const b=e.target.closest('[data-go],[data-add],[data-del],[data-set],[data-fn],[data-atras]');if(!b||b.disabled)return;const d=b.dataset;let p=1,o=null;
  if(d.add){if(!/^(cart|listo|pagar)$/.test(S.v))o=toma(b);suma(d.add);S.ult=d.add}if(d.del)suma(d.del,-1);if(d.set){const j=d.set.indexOf(':');S[d.set.slice(0,j)]=d.set.slice(j+1)}
  if(d.fn){p=FN[d.fn](d.v,b)!==false}
  if(d.atras!==undefined)return atras();if(d.go)return ve(d.go);if(p)pinta();if(o)vuela(o);if(d.add&&window.agrego)agrego(d.add,b)});
@@ -159,24 +159,105 @@ const ve0=ve;ve=function(v,s){ve0(v,s);if(v==='mapa'&&S.v==='mapa')mapaPon(cap()
 
 /* ---------- editar (lo maneja la app desde afuera: window.MENU) ---------- */
 let FUENTE='',CSS0='';const PROD=()=>{const s=new Set();Object.values(D).forEach(p=>[p.n,p.d,p.a,p.m].forEach(x=>x&&s.add(String(x).trim())));return s};
-function textos(r){const P=EDI&&PROD(),w=document.createTreeWalker(r,4),L=[];while(w.nextNode())L.push(w.currentNode);for(const n of L){const o=n.nodeValue.trim();if(!o)continue;const q=ED.t[o]!==undefined?ED.t[o]:MIOS&&MIOS.marca&&o===MIOS.m0?MIOS.marca:undefined;if(q!==undefined)n.nodeValue=n.nodeValue.replace(o,()=>q);
- if(!EDI||P.has(o)||!/[a-záéíóúñ]/i.test(o)||!FUENTE.includes(o)||(MIOS&&MIOS.marca&&o===MIOS.m0))continue;const p=n.parentElement;if(!p||p.closest('svg,[data-noe]'))continue;if(p.childNodes.length===1)p.dataset.e=o;else{const s=document.createElement('e-t');s.dataset.e=o;n.replaceWith(s);s.append(n)}}}
-function edToca(e){const t=e.target,x=t.closest('[data-e]'),b=t.closest('img[data-b]');if(x){e.preventDefault();e.stopPropagation();$$('.zse').forEach(q=>q.classList.remove('zse'));x.classList.add('zse');const r=x.getBoundingClientRect();if(r.top<20||r.bottom>innerHeight*.4)cap().sc.scrollBy({top:r.top-90,behavior:'smooth'});MENU.toca&&MENU.toca('t',x.dataset.e,ED.t[x.dataset.e]!==undefined?ED.t[x.dataset.e]:x.dataset.e);return true}
- if(b){e.preventDefault();MENU.toca&&MENU.toca('i',b.dataset.b,!!ED.i[b.dataset.b]);return true}
- if(t.closest('img')||PROD().has(t.textContent.trim())){MENU.toca&&MENU.toca('p');return true}return false}
+function textos(r){const P=EDI&&PROD(),w=document.createTreeWalker(r,4),L=[];while(w.nextNode())L.push(w.currentNode);for(const n of L){const o=n.nodeValue.trim(),p=n.parentElement;if(!o||(p&&p.closest('.zb')))continue;const q=ED.t[o]!==undefined?ED.t[o]:MIOS&&MIOS.marca&&o===MIOS.m0?MIOS.marca:undefined;if(q!==undefined)n.nodeValue=n.nodeValue.replace(o,()=>q);
+ const st=esti(ED.s[o]),ed=EDI&&!P.has(o)&&/[a-záéíóúñ]/i.test(o)&&FUENTE.includes(o)&&!(MIOS&&MIOS.marca&&o===MIOS.m0);if((!st&&!ed)||!p||p.closest('svg,[data-noe]'))continue;
+ if(!st&&p.childNodes.length===1)p.dataset.e=o;else{const s=document.createElement('e-t');if(ed)s.dataset.e=o;if(st)s.style.cssText=st;n.replaceWith(s);s.append(n)}}}
+/* tocar con el lápiz: un texto, una foto, algo agregado o un platillo. Se avisa a la app, que enseña sus opciones en el panel de la derecha */
+function edToca(e){const t=e.target,x=t.closest('[data-e]'),b=t.closest('img[data-b]'),z=t.closest('.zb'),de=z&&z.dataset.zb,M=window.MENU,di=(k,v,y)=>{e.preventDefault();e.stopPropagation();SEL=v;marca();M.toca&&M.toca(k,v,y,de)};BOT=null;if(x){const k=x.dataset.e;BOT=x.closest('[data-go],[data-fn],[data-set],[data-atras]');if(de)BOT=null;di('t',k,ED.t[k]!==undefined?ED.t[k]:de?x.textContent:k);const r=x.getBoundingClientRect();if(r.top<20||r.bottom>innerHeight*.42)aLaVista(x);return true}
+ if(b){di('i',b.dataset.b,!!ED.i[b.dataset.b]);return true}
+ if(z){di('b','§'+de);return true}
+ if(t.closest('img')||PROD().has(t.textContent.trim())){e.preventDefault();SEL='';marca();M.toca&&M.toca('p');return true}return false}
 const hsl=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),M=Math.max(r,g,b),m=Math.min(r,g,b);return[M-m,(M+m)/2]};
 const todo=()=>{document.documentElement.classList.toggle('zed',EDI);CAPAS.forEach(c=>c.v==='mapa'||cambia(c,1))};
 window.MENU={toca:null,
- ver(e){ED={t:{},i:{},c:{},...(e||{})};let s=CSS0;for(const a in ED.c)s=s.split(a).join(ED.c[a]);$('#zcs').textContent=s;todo()},
- editar(b){EDI=!!b;$$('.zse').forEach(q=>q.classList.remove('zse'));todo()},
+ editar(b){EDI=!!b;SEL='';marca();todo()},
  mesa(n){MESA=n?String(n):'';FN.otra()},
- paleta(){const n={};(CSS0.replace(/\.po[\s{.][^}]*}/g,'').match(/#[0-9a-f]{6}\b/gi)||[]).forEach(h=>{const [s]=hsl(h);if(s>.16)n[h]=(n[h]||0)+1});return Object.entries(n).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0])},
  /* L = productos del negocio [{id,n,p,d,k,img}] o null para los de prueba */
  productos(L,marca){if(!MENU.d0)MENU.d0={D,CATS,MARCA};if(L&&L.length){MIOS={marca,m0:MENU.d0.MARCA};D={};L.forEach(p=>{D['x'+p.id]={k:p.k||'Menú',n:p.n,p:+p.p||0,d:p.d||'',i:'@'+(p.img||inicial(p.n)),...(window.MIO?MIO(p):{})}});const c=[...new Set(Object.values(D).map(p=>p.k))];CATS=Array.isArray(MENU.d0.CATS[0])?c.map((n,j)=>window.CAT?CAT(n,de(n),j):[n,de(n)[0].i,de(n)[0].i]):c;if(marca)MARCA=marca}else{MIOS=null;({D,CATS,MARCA}=MENU.d0)}S.cat='';if(window.PON)PON(!!MIOS);FN.otra()},
- set tel(t){TEL=String(t||'').replace(/\D/g,'')},limpia(){$$('.zse').forEach(q=>q.classList.remove('zse'))}};
+ set tel(t){TEL=String(t||'').replace(/\D/g,'')}};
+
+/* ---------- lo que se agrega con el lápiz: banners, textos y secciones (30 dic, lo pidió el usuario) ----------
+   Cada página dice en window.ZV qué partes tiene cada pantalla y entre ellas caben los agregados:
+     ZV = { menu:[[nombre, selector, tipo, relleno de su caja, color de letra ahí], …] }
+     tipo: f = va fijo arriba (nada antes) · o = se puede ocultar · c = categoría (su nombre es su título) · p = un platillo (en la lista salen juntos) · g = llega hasta la siguiente igual · m = aquí empieza la comida
+   Un agregado: { i:'b1', t:tipo, v:pantalla, d:después de cuál parte ('' = hasta arriba), a:'c'|'d', k:color de fondo }. Sus textos y fotos van con los demás, en ED.t / ED.i, con la llave §b1.a */
+const LET=[['Figtree','300 900','dab710cf2',0.442,0.588],['Outfit','100 900','357083765',0.444,0.582],['Jost','100 900','35841fe72',0.423,0.57],['Nunito Sans','200 1000','2a8836680',0.435,0.601],['Rubik','300 900','f673d8546',0.455,0.58],['Bodoni Moda','400 900','aad168b2d',0.452,0.631],['Young Serif','100 900','8cf70a5e0',0.495,0.697],['Besley','100 900','acc645025',0.531,0.766],['Shippori Mincho','100 900','0a9680e81',0.485,0.697],
+ ['Barlow Condensed','100 900','7f84396d1',0.379,0.434],['Fira Sans Extra Condensed','100 900','87b7749e5',0.38,0.451],['Rubik Mono One','100 900','443c7e924',0.85,0.85],['Permanent Marker','100 900','db42b45f1',0.504,0.624],['Sedgwick Ave Display','100 900','6c8c5046a',0.433,0.551],['Yellowtail','100 900','44d54ff73',0.34,0.579],['Grand Hotel','100 900','ad08f8a4d',0.305,0.474]];
+/* ancho de las que ya traen los diseños y no están arriba: así la letra nueva se ajusta y nada se sale */
+const ANCHO={'Inter':[0.482,0.614],'Host Grotesk':[0.472,0.584],'Hanken Grotesk':[0.454,0.568],'Zen Kaku Gothic New':[0.446,0.582],'Fira Sans Condensed':[0.41,0.485]};
+const HEX=/^#[0-9a-f]{6}$/i,esc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),h6=h=>h.length===4?'#'+[...h.slice(1)].map(x=>x+x).join(''):h,clara=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return r*.299+g*.587+b*.114>150};
+let SEL='',BOT=null,ABRE=false,BASE=null;
+/* de la hoja original: la letra de los textos, las de los títulos, el fondo, el color de la letra y el de los botones */
+function base(){if(BASE)return BASE;const c=CSS0,u=(x,r)=>(c.match(r)||[])[x]||'',b=u(0,/body\{[^}]*\}/),raw=(k,z)=>{let v=((z||b).match(new RegExp(`(?:^|[;{])${k}:(#[0-9a-f]{3,6}|var\\(--\\w+\\))`,'i'))||[])[1]||'';const w=v.match(/var\((--\w+)\)/);return w?(c.match(new RegExp(`${w[1]}:(#[0-9a-f]{3,6})`,'i'))||[])[1]||'':v};
+ const cu=(b.match(/font:[^;}]*?\/[\d.]+ '?([A-Z][^',;}]*)/)||[])[1]||'',F=[...new Set([...document.querySelectorAll('style:not([id])')].map(s=>s.textContent).join('').match(/font-family:'[^']+'/g)||[])].map(x=>x.slice(13,-1)).filter(x=>x!==cu&&x!=='Yuji Boku');
+ return BASE={cu,ti:F,bg:raw('background'),tx:raw('color'),xb:raw('--xb',u(0,/:root\{[^}]*\}/))}}
+function paleta(){const B=base(),n={},L=[],sat=h=>{const [s]=hsl(h6(h));return s>.16};(CSS0.replace(/\.po[\s{.][^}]*}/g,'').match(/#[0-9a-f]{6}\b/gi)||[]).forEach(h=>{h=h.toLowerCase();if(sat(h))n[h]=(n[h]||0)+1});
+ const xb=B.xb&&h6(B.xb).toLowerCase(),bg=B.bg&&h6(B.bg).toLowerCase(),pon=(k,v,t)=>L.push({k,v,n:t});
+ if(bg&&n[bg])pon(bg,bg,/\.zpg\{[^}]*url\(/.test(CSS0)?'Principal':'Fondo');else if(bg)pon('bg',bg,'Fondo');delete n[bg];if(xb&&n[xb]){pon(xb,xb,'Botones');delete n[xb]}else if(xb)pon('xb',xb,'Botones');if(B.tx&&!n[h6(B.tx).toLowerCase()])pon('tx',h6(B.tx).toLowerCase(),'Letra');
+ Object.entries(n).sort((a,b)=>b[1]-a[1]).slice(0,3).forEach(([h],i)=>pon(h,h,'Detalle '+(i+1)));return L}
+/* los colores se cambian de una sola pasada: si no, uno recién puesto se volvía a cambiar */
+const pinCol=s=>s.replace(/#[0-9a-f]{6}(?![0-9a-f])/gi,m=>{const v=ED.c[m.toLowerCase()];return HEX.test(v||'')?v:m});
+function hoja(){const B=base(),c=ED.c;let s=pinCol(CSS0);const p=(k,raw,q)=>{if(raw&&HEX.test(c[k]||''))s=s.replace(new RegExp(`(${q}):${esc(raw)}(?![0-9a-f])`,'gi'),(m,a)=>a+':'+c[k])};
+ p('bg',B.bg,'background|--xf');p('xb',B.xb,'background|--xb');p('tx',B.tx,'(?:[;{\\s])color|^color|--xt|--t');
+ const L=n=>LET.find(l=>l[0]===n),cam=(de,a)=>{s=s.replace(new RegExp(`(['"]?)${esc(de)}\\1(?=\\s*[,;}])`,'g'),a)};if(L(ED.f.t))B.ti.forEach(x=>cam(x,'zT'));if(L(ED.f.p))cam(B.cu,'zP');if(L(ED.f.t))s+='h1,h2,h3,.zb h2{font-family:zT!important}';return s}
+const cara=(n,l,z)=>`@font-face{font-family:${n};font-weight:${l[1]};font-display:block;src:url(l/${l[2]}.woff2) format('woff2')${z?`;size-adjust:${z}%`:''}}`;
+/* si la letra nueva es más ancha que la del diseño, se achica sola */
+function caras(){const B=base(),L=n=>LET.find(l=>l[0]===n),w=n=>{const l=L(n);return l?[l[3],l[4]]:ANCHO[n]||[.45,.62]},z=(de,a)=>{const q=w(de);return Math.round(Math.max(.5,Math.min(1.22,q[0]/a[3],q[1]/a[4]))*100)},o=[],t=L(ED.f.t),p=L(ED.f.p);if(t)o.push(cara('zT',t,z(B.ti[0]||B.cu,t)));if(p)o.push(cara('zP',p,z(B.cu,p)));
+ [...new Set(Object.values(ED.s).map(x=>x&&x.f))].forEach(n=>{const l=L(n);if(l)o.push(cara('zL'+LET.indexOf(l),l,z(B.cu,l)))});return o.join('')}
+function viste(){const s=hoja(),c=caras(),e=$('#zcs');let k=$('#zfo');if(!k){k=document.createElement('style');k.id='zfo';document.head.append(k)}const nuevo=k.textContent!==c;if(nuevo)k.textContent=c;if(e.textContent!==s)e.textContent=s;return nuevo&&c?Promise.race([Promise.all([...c.matchAll(/font-family:(z\w+)/g)].map(m=>document.fonts.load('20px '+m[1]).catch(()=>{}))),new Promise(r=>setTimeout(r,1200))]):Promise.resolve()}
+/* tamaño, color y letra de UN texto */
+const esti=s=>{if(!s)return'';const o=[],z=Math.max(-5,Math.min(8,+s.z||0)),l=LET.findIndex(x=>x[0]===s.f);if(z)o.push(`font-size:${Math.pow(1.12,z).toFixed(3)}em`);if(HEX.test(s.c||''))o.push('color:'+s.c);if(l>=0)o.push('font-family:zL'+l);return o.join(';')};
+const zt=(b,k,d,g='p')=>{const q=`§${b.i}.${k}`,v=ED.t[q]!==undefined?ED.t[q]:d,s=esti(ED.s[q]);if(!EDI&&!v.trim())return'';return`<${g} data-e="${q}">${s?`<e-t style="${s}">${lim(v)}</e-t>`:lim(v)}</${g}>`};
+const zf=(b,j='')=>{const q=`§${b.i}.f${j}`,L=Object.values(D).filter(p=>p.i),n=(+b.i.slice(1)||0)+(+j||0)*2;return`<img data-b="${q}" class="${ED.i[q]?'mia':''}" src="${lim(ED.i[q]||(L.length?U('f/'+L[n%L.length].i):`f/${(window.ZG||['mesa2'])[n%(window.ZG||[1]).length]}.webp`))}" alt="" draggable="false">`};
+const ZI={reloj:'M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm56,112H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48a8,8,0,0,1,0,16Z',ig:'M176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24ZM128,176a48,48,0,1,1,48-48A48.05,48.05,0,0,1,128,176Zm60-96a12,12,0,1,1,12-12A12,12,0,0,1,188,80Zm-28,48a32,32,0,1,1-32-32A32,32,0,0,1,160,128Z',
+ fb:'M232,128a104.16,104.16,0,0,1-91.55,103.26,4,4,0,0,1-4.45-4V152h24a8,8,0,0,0,8-8.53,8.17,8.17,0,0,0-8.25-7.47H136V112a16,16,0,0,1,16-16h16a8,8,0,0,0,8-8.53A8.17,8.17,0,0,0,167.73,80H152a32,32,0,0,0-32,32v24H96a8,8,0,0,0-8,8.53A8.17,8.17,0,0,0,96.27,152H120v75.28a4,4,0,0,1-4.44,4A104.15,104.15,0,0,1,24.07,124.09c2-54,45.74-97.9,99.78-100A104.12,104.12,0,0,1,232,128Z',tt:'M232,80v40a8,8,0,0,1-8,8,103.25,103.25,0,0,1-48-11.71V156a76,76,0,0,1-152,0c0-36.9,26.91-69.52,62.6-75.88A8,8,0,0,1,96,88v42.69a8,8,0,0,1-4.57,7.23A20,20,0,1,0,120,156V24a8,8,0,0,1,8-8h40a8,8,0,0,1,8,8,48.05,48.05,0,0,0,48,48A8,8,0,0,1,232,80Z'},zi=k=>`<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="${ZI[k]}"/></svg>`;
+const ZB={
+ ba1:{n:'Banner con foto',h:b=>`${zf(b)}<div class="zg">${zt(b,'a','Hoy se antoja','h2')}${zt(b,'b','Escribe aquí tu promoción')}</div>`,ir:1,fo:1},
+ ba2:{n:'Banner de color',h:b=>`<div class="zc1">${zt(b,'a','2 x 1 en martes','h2')}${zt(b,'b','Escribe aquí tu promoción')}</div>${zf(b)}`,ir:1,fo:1,co:1},
+ ba3:{n:'Banner completo',h:b=>`${zf(b)}<div class="zg">${zt(b,'a','Recién hecho','h2')}${zt(b,'b','Todos los días, desde temprano')}</div>`,ir:1,fo:1},
+ ba4:{n:'Aviso',h:b=>zt(b,'a','Envío gratis en tu primer pedido'),co:1},
+ te1:{n:'Título',h:b=>zt(b,'a','Escribe tu título','h2')},
+ te2:{n:'Subtítulo',h:b=>zt(b,'a','Escribe tu subtítulo')},
+ te3:{n:'Párrafo',h:b=>zt(b,'a','Cuenta aquí lo que quieras: qué preparas, de dónde vienes o por qué les va a gustar.')},
+ te4:{n:'Botón',h:b=>`<button>${zt(b,'a','Ver el menú','span')}</button>`,ir:1,co:1},
+ se1:{n:'Lo más pedido',h:b=>{const q=window.ZP&&ZP(),L=Object.entries(D).filter(([,p])=>p.i&&p.k!=='').slice(0,8);return`${zt(b,'a','Lo más pedido','h2')}<div class="lado zpr" data-x="z${b.i}">${L.map(([id,p])=>`<button ${q?`data-fn="${q}" data-v`:'data-add'}="${id}">${ft(p.i)}<b>${lim(p.n)}</b><span>${f(p.p)}</span>${S.c[id]?`<i>${S.c[id]}</i>`:''}</button>`).join('')}</div>`}},
+ se2:{n:'Fotos',h:b=>`${zt(b,'a','Así se ve','h2')}<div class="zfs">${zf(b)}${zf(b,1)}${zf(b,2)}</div>`,fo:1},
+ se3:{n:'Nosotros',h:b=>`${zf(b)}${zt(b,'a','Quiénes somos','h2')}${zt(b,'b','Cuenta tu historia: cuándo empezaron, quién cocina y qué los hace diferentes.')}`,fo:1},
+ se4:{n:'Horario',h:b=>`${zt(b,'a','Horario','h2')}<div class="zhr">${[['Lunes a jueves','1 a 10 pm'],['Viernes y sábado','1 a 11 pm'],['Domingo','1 a 8 pm']].map(([x,y],j)=>EDI||(ED.t[`§${b.i}.d${j}`]||x).trim()?`<div>${zt(b,'d'+j,x,'span')}${zt(b,'h'+j,y,'b')}</div>`:'').join('')}</div>`},
+ se5:{n:'Dónde estamos',h:b=>`${zt(b,'a','Dónde estamos','h2')}<div class="zdo">${IX.yo}${zt(b,'b',NEG.dir||'Escribe aquí tu dirección')}</div><button data-fn="zmap" data-v="${b.i}">${zt(b,'c','Cómo llegar','span')}</button>`},
+ se6:{n:'Síguenos',h:b=>`${zt(b,'a','Síguenos','h2')}<div class="zre">${[['ig','Instagram'],['fb','Facebook'],['tt','TikTok']].map(([k,n])=>EDI||(ED.t[`§${b.i}.${k}`]||'x').trim()?`<div>${zi(k)}${zt(b,k,n+': tu usuario','span')}</div>`:'').join('')}</div>`}};
+let NEG={};
+FN.zir=(v,b)=>{const L=cortes(cap().sc,S.v),y=b?b.getBoundingClientRect().top:0,c=L.find(c=>/[cpm]/.test(c.t)&&c.e.getBoundingClientRect().top>y)||L.find(c=>/[cpm]/.test(c.t));if(c)aLaVista(c.e);return false};
+FN.zmap=v=>{window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(ED.t[`§${v}.b`]||NEG.dir||MARCA),'_blank','noopener');return false};
+const nombre=e=>{const h=e.matches('h1,h2,h3')?e:$('h2,h3',e)||e,w=document.createTreeWalker(h,4);while(w.nextNode())if(w.currentNode.nodeValue.trim())return w.currentNode.nodeValue.trim();return''};
+function cortes(r,v){const L=[];((window.ZV||{})[v]||[]).forEach(([n,q,t='',pad=0,col=''],i)=>$$(q,r).filter(e=>!e._ido).forEach((e,j)=>{let fin=e;if(t.includes('g'))while(fin.nextElementSibling&&!fin.nextElementSibling.matches(q)&&!fin.nextElementSibling.dataset.zb)fin=fin.nextElementSibling;L.push({k:i+'.'+j,n:t.includes('c')?nombre(e):n,e,fin,t,pad,col})}));return L}
+const tras=(L,d)=>{if(!L.length)return null;let c=L.find(c=>c.k===d);if(!c&&d){const i=d.split('.')[0];c=L.filter(x=>x.k.split('.')[0]===i).pop()||L[L.length-1]}return c||(L[0].t.includes('f')?L[0]:null)};
+function bloque(b,c){const T=ZB[b.t],t=document.createElement('template'),st=`--zp:${c.pad}px`+(c.col?`;--zt:${c.col}`:'')+(T.co&&HEX.test(b.k||'')?`;--xb:${b.k};--xk:${clara(b.k)?'#111111':'#ffffff'}`:'');
+ t.innerHTML=`<section class="zb ${b.t} ${b.a==='c'?'zce':b.a==='d'?'zde':''} ${SEL==='§'+b.i?'zse':''}" data-zb="${b.i}" data-k="z${b.i}" style="${st}" ${T.ir?'data-fn="zir"':''}>${T.h(b)}</section>`;return t.content.firstChild}
+function bloques(r,v){const L=cortes(r,v),U={};if(!L.length)return;L.forEach(c=>{if(ED.x[v+':'+c.k]&&c.t.includes('o'))for(let e=c.e;e;e=e===c.fin?null:e.nextElementSibling)e.hidden=true});
+ ED.b.forEach(b=>{if(b.v!==v||!ZB[b.t])return;const c=tras(L,b.d),k=c?c.k:'',h=bloque(b,c||L[0]),x=U[k]||(c&&c.fin);if(x)x.after(h);else L[0].e.before(h);U[k]=h})}
+/* el orden de la pantalla: sus partes y, entre ellas, lo agregado */
+function orden(v){const L=cortes(cap().sc,v),o=[],mete=k=>ED.b.forEach(b=>{if(b.v===v&&ZB[b.t]&&(tras(L,b.d)||{k:''}).k===k)o.push({b:b.i,n:ZB[b.t].n})});mete('');L.forEach(c=>{o.push(c);mete(c.k)});return o}
+function deOrden(v,o){let d='';const N={};o.forEach((x,i)=>{if(x.b===undefined)d=x.k;else N[x.b]=[i,d]});const p=o.find(x=>x.b===undefined);if(p&&p.t.includes('f'))for(const k in N)if(!N[k][1])N[k][1]=p.k;return ED.b.filter(b=>b.v!==v).concat(ED.b.filter(b=>b.v===v).sort((a,b)=>(N[a.i]||[0])[0]-(N[b.i]||[0])[0]).map(b=>N[b.i]?{...b,d:N[b.i][1]}:b))}
+/* se desliza SOLO la lista donde está; con scrollIntoView se movía toda la app */
+function aLaVista(e,k=.16){let s=e.parentElement;while(s&&s!==cap().sc&&!(s.scrollHeight>s.clientHeight+2&&/auto|scroll/.test(getComputedStyle(s).overflowY)))s=s.parentElement;s=s||cap().sc;const r=e.getBoundingClientRect(),q=s.getBoundingClientRect(),snap=getComputedStyle(s).scrollSnapType!=='none';s.scrollBy({top:r.top-q.top-(snap?0:q.height*k),behavior:CALMA?'auto':'smooth'})}
+Object.assign(window.MENU,{letras:LET.map(l=>({n:l[0],f:l[2]})),tipos:Object.fromEntries(Object.entries(ZB).map(([k,z])=>[k,{n:z.n,co:!!z.co,fo:!!z.fo}])),paleta,
+ ver(e){const o=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};e=e||{};ED={t:o(e.t),i:o(e.i),c:o(e.c),s:o(e.s),f:o(e.f),x:o(e.x),b:Array.isArray(e.b)?e.b.filter(b=>b&&/^b\d+$/.test(b.i)&&ZB[b.t]):[]};const p=viste();todo();return p},
+ /* renglones para la app: sus partes, lo agregado y, juntos, los platillos */
+ lista(){const v=S.v,o=orden(v),L=[];o.forEach(x=>{if(x.b!==undefined)return L.push({id:x.b,b:1,n:x.n});if(x.t.includes('p')){const u=L[L.length-1];if(u&&u.p)u.p++;else L.push({id:'p'+x.k,p:1});return}L.push({id:'k'+x.k,k:x.k,n:x.n,o:x.t.includes('o'),x:!!ED.x[v+':'+x.k],f:x.t.includes('f')})});return{v,ok:!!((window.ZV||{})[v]),sin:window.ZN||[],L}},
+ /* dónde cae uno nuevo: en el hueco que se está viendo */
+ hueco(){const v=S.v,h=innerHeight*.5,L=cortes(cap().sc,v).filter(c=>!c.e.hidden);let m=null,z=1e9;L.forEach(c=>{const y=c.fin.getBoundingClientRect().bottom,d=Math.abs(y-h);if(!c.t.includes('f')||L.length<2||y>0)if(d<z){z=d;m=c.k}});return{v,d:m||''}},
+ mueve(id,n){const v=S.v,o=orden(v),i=o.findIndex(x=>x.b===id),j=i+n;if(i<0||j<0||j>=o.length||(j===0&&o[0].b===undefined&&o[0].t.includes('f')))return null;const x=o.splice(i,1)[0];o.splice(j,0,x);return deOrden(v,o)},
+ acomoda(ids){const v=S.v,o=orden(v),G={},n=[];let g=null;o.forEach(x=>{if(x.b!==undefined){g=null;return}if(x.t.includes('p')){if(!g)G['p'+x.k]=g=[];g.push(x)}else{g=null;G['k'+x.k]=[x]}});ids.forEach(q=>{if(G[q])n.push(...G[q]);else{const b=o.find(x=>x.b===q);if(b)n.push(b)}});return n.length===o.length?deOrden(v,n):null},
+ puede(id){return[!!this.mueve(id,-1),!!this.mueve(id,1)]},
+ va(id){const e=/^b/.test(id)?$(`[data-zb="${id}"]`,cap().sc):(cortes(cap().sc,S.v).find(c=>c.k===id)||{}).e;if(e&&!e.hidden)aLaVista(e)},
+ elige(k){SEL=k||'';marca()},boton(){return!!BOT},menu(){const Z=window.ZV||{},j=CAPAS.findIndex(c=>Z[c.v]);if(j<0)return FN.otra();if(j<CAPAS.length-1)vuelve(j)},abre(){const b=BOT;if(!b||!b.isConnected)return;ABRE=true;try{b.click()}finally{ABRE=false}},neg(n){NEG=n||{}},limpia(){SEL='';marca()}});
+function marca(r=document){$$('.zse',r).forEach(q=>q.classList.remove('zse'));if(SEL)$$('[data-e],img[data-b],.zb',r).forEach(e=>{if((e.dataset.zb?'§'+e.dataset.zb:e.dataset.e||e.dataset.b)===SEL)e.classList.add('zse')})}
+
 /* la app pinta detrás de la dirección del iPhone con el color de abajo del menú */
 const piso=()=>{if(MENU.piso)setTimeout(()=>{let e=document.elementFromPoint(innerWidth/2,innerHeight-3),c='';for(;e&&e!==document.documentElement;e=e.parentElement){c=getComputedStyle(e).backgroundColor;if(c&&!/, 0\)$|transparent/.test(c))break;c=''}MENU.piso(c||'#fff')},60)};
-const veP=ve;ve=function(...a){veP(...a);piso()};const vuP=vuelve;vuelve=function(...a){vuP(...a);piso()};window.MENU.mira=piso;
+/* cada cambio de pantalla: la app se entera (el panel de la derecha enseña las secciones de la que se está viendo) */
+const aviso=()=>{SEL='';marca();piso();MENU.cambio&&MENU.cambio()},veP=ve;ve=function(...a){const v=S.v;veP(...a);if(S.v!==v)aviso()};const vuP=vuelve;vuelve=function(...a){vuP(...a);aviso()};const reP=reinicia;reinicia=function(...a){reP(...a);aviso()};window.MENU.mira=piso;
 const inicial=n=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#e9e4dc"/><text x="100" y="134" font-family="system-ui" font-weight="700" font-size="96" fill="#8d857a" text-anchor="middle">${(String(n||'?').trim()[0]||'?').toUpperCase().replace(/[<&]/g,'')}</text></svg>`);
 async function empieza(v){
  FUENTE=$$('script:not([src])').pop().textContent;CSS0=$('#zcs').textContent;
