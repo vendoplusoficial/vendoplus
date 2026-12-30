@@ -179,6 +179,8 @@ async function mapaPon(sc){const di=t=>{const e=$('[data-calle]',sc);if(e)e.text
  m.on('movestart',()=>{n++;pin.classList.add('alto')});m.on('moveend',()=>{pin.classList.remove('alto');busca()});if(!st.p)FN.yo(1)}
 FN.yo=c=>{navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{MAPA&&MAPA.m&&MAPA.m.setView([p.coords.latitude,p.coords.longitude],18,{animate:false})},()=>{if(c!==1){const e=$('[data-calle]');if(e)e.textContent='Prende la ubicación de tu celular o arrastra el mapa'}},{enableHighAccuracy:true,timeout:9000});return false};
 FN.aqui=()=>{if(MAPA&&MAPA.m&&!MAPA.d&&MAPA.m.getZoom()<14){MAPA.m.setZoom(17);return false}if(MAPA&&MAPA.p&&MAPA.d){S.t.dir=MAPA.d;S.t.pos=MAPA.p}atras();return false};
+/* mapita quieto con el punto de entrega (para la pantalla de pagar); se toca y abre el grande */
+async function miniMapa(e){if(!e||!S.t.pos)return;const p=S.t.pos;if(!$('#zlf')){const l=document.createElement('link');l.id='zlf';l.rel='stylesheet';l.href='mapa.css?v=194';document.head.append(l)}try{await pideJs('mapa.js?v=194')}catch(x){return}if(!e.isConnected)return;if(!e._m){e._m=L.map(e,{zoomControl:false,attributionControl:false,dragging:false,touchZoom:false,doubleClickZoom:false,scrollWheelZoom:false,boxZoom:false,keyboard:false,tap:false,fadeAnimation:false}).setView(p,16);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(e._m);setTimeout(()=>e.isConnected&&e._m.invalidateSize(false),480)}else e._m.setView(p,16,{animate:false})}
 const ve0=ve;ve=function(v,s){ve0(v,s);if(v==='mapa'&&S.v==='mapa')mapaPon(cap().sc)};
 
 /* ---------- editar (lo maneja la app desde afuera: window.MENU) ---------- */

@@ -110,6 +110,7 @@
 - **LOS MENÚS, LO ÚLTIMO (31 dic; manda sobre lo de abajo)**:
   - **Nada elegido al entrar** (servicio, pago, hora, tamaño, con cuánto pagas) y lo elegido va con su ORILLA y palomita, nunca relleno de negro. Al elegir nada se recorre: `pinta(1)`.
   - **A domicilio abre SU pantalla** (`V.dom`: dirección, alfiler del mapa y referencia); queda elegido hasta que la guardan. "Con cuánto pagas" en UNA fila (máx. 4).
+  - **Clásico (28) cobra en dos pantallas** (capturas de Rappi que mandó): carrito y luego `V.caja` "Terminar y pagar" (mapita `miniMapa`, renglones, Cómo te llega, Método de pago con su pantalla `V.pago`, resumen que se despliega y el total fijo abajo). SIN cupones, regalo, recibo en la puerta ni entrega estimada. Los demás diseños conservan su carrito.
   - **Con el teclado abierto no se desliza nada**; se cierra tocando afuera (`.zte`, `para`).
   - **El nombre del negocio sale solo en TODOS los diseños** (`MENU.neg({nombre})`, `ponNom`, `ALIAS`); sin nombre, el de muestra. Las portadas son imágenes y conservan el suyo.
   - La foto de un producto que crece (`heroe`) es un canvas, sin parpadeo: no la regreses a `<img>`. En pantalla completa la página de atrás va quieta (`duDiFija`, `M.fija`).
