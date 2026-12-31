@@ -15463,7 +15463,7 @@ function vpResetCuenta(){
   try{ vzFsOn = false; vzDetOn = false; ['vzFs', 'vzDet'].forEach(id => { const el = document.getElementById(id); if(el) el.remove(); }); document.body.classList.remove('vz-fs-open'); }catch(e){}
   try{ vzFsType = 0; statsPeriod = 'days'; statsSel = null; statsOrigin = 'all'; reportState = { period:'today', from:'', to:'' }; }catch(e){}
   /* Claves del aparato que guardan algo de la cuenta (no empiezan con "mesa_") */
-  ['vendo_last_cat', 'vendo_ia_cache', 'cm_sync_state2', 'vp_vz_tipo', 'vp_suc_on'].forEach(k => { try{ localStorage.removeItem(k); }catch(e){} });
+  ['vendo_last_cat', 'vendo_ia_cache', 'cm_sync_state2', 'vp_vz_tipo', 'vp_suc_on', 'eat_ubis'].forEach(k => { try{ localStorage.removeItem(k); }catch(e){} });
   try{ const p = printPrefs(); if(p.footer !== DEFAULT_PRINT.footer){ delete p.footer; savePrintPrefs(p); } }catch(e){}      /* el papel es de este aparato; el mensaje del ticket era de la cuenta */
   /* Miniaturas de las fotos de productos guardadas en el aparato */
   try{ VPThumbDB.borrar(); }catch(e){}
@@ -36620,7 +36620,7 @@ window.VP_PROMOS_IMG = {
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
 <script src="vendo-web.js?v=3"></script>
-<script src="vendo-duet.js?v=241"></script>
+<script src="vendo-duet.js?v=242"></script>
 <script src="vendo-web-negocio.js?v=11"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
