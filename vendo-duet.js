@@ -348,8 +348,8 @@ function duLamina(){
   if((c => c.display !== 'none' && c.visibility !== 'hidden')(getComputedStyle(barra))){
     const b2 = barra.cloneNode(true), de = [barra, ...barra.querySelectorAll('*')], a = [b2, ...b2.querySelectorAll('*')];
     /* lo que depende de la sección se deja escrito, porque al cambiar ya no aplica */
-    de.forEach((x, i) => { const c = getComputedStyle(x); ['display', 'position', 'left', 'transform', 'font-size', 'font-weight', 'letter-spacing', 'background', 'border-radius', 'overflow'].forEach(k => a[i].style.setProperty(k, c.getPropertyValue(k), 'important')); });
-    if(['account', 'avisos', 'sale', 'categorias', 'escaner', 'seccion', 'diseno', ...DU_WB, ...DU_SUBS].includes(currentView)) b2.classList.add('du-lam-b');
+    de.forEach((x, i) => { const c = getComputedStyle(x); ['display', 'visibility', 'position', 'left', 'transform', 'font-size', 'font-weight', 'letter-spacing', 'background', 'border-radius', 'overflow'].forEach(k => a[i].style.setProperty(k, c.getPropertyValue(k), 'important')); });
+    b2.style.setProperty('background', '#fff', 'important'); b2.style.setProperty('z-index', '3', 'important');      /* blanco liso, como el de verdad: sin esto lo deslizado se veía encimado con el título */
     b2.style.setProperty('position', 'relative', 'important'); b2.style.setProperty('top', y + 'px', 'important'); l.appendChild(b2);
   }
   ['padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'max-width'].forEach(k => v2.style.setProperty(k, cs.getPropertyValue(k), 'important'));
@@ -372,7 +372,10 @@ function duEmpujaIos(clase, cambia){
   const fuera = { transform:'translateX(100%)' }, lado = { transform:'translateX(-30%)', opacity:.86 }, bien = { transform:'none', opacity:1 };
   (entra ? antes : nueva).animate(entra ? [bien, lado] : [lado, bien], op);
   const a = (entra ? nueva : antes).animate(entra ? [fuera, { transform:'none' }] : [{ transform:'none' }, fuera], op);
-  let ya = false; const fin = () => { if(ya) return; ya = true; caja.remove(); h.classList.remove('du-vt', clase, 'du-nb'); };
+  /* Al regresar de una pantalla larga ya bajada, la página nueva es más corta y Safari puede dejarla (o seguir llevándola) abajo un momento: la copia sigue a la página y la página regresa a donde iba. Si se vuelve a tocar, ya no se mete */
+  const meta = window.pageYOffset; let ya = false, toco = false; const alTocar = () => { toco = true; }, cuida = () => { const y = window.pageYOffset; caja.style.top = y + 'px'; if(!toco && Math.abs(y - meta) > 1) window.scrollTo(0, meta); };
+  window.addEventListener('scroll', cuida, { passive:true }); document.addEventListener('touchstart', alTocar, { passive:true, capture:true });
+  const fin = () => { if(ya) return; cuida(); ya = true; caja.remove(); h.classList.remove('du-vt', clase, 'du-nb'); setTimeout(() => { if(!toco && Math.abs(window.pageYOffset - meta) > 1) window.scrollTo(0, meta); window.removeEventListener('scroll', cuida); document.removeEventListener('touchstart', alTocar, true); }, 250); };
   a.onfinish = fin; setTimeout(fin, 900);
 }
 /* Si la página venía deslizándose con vuelo al cambiar de pantalla, ese vuelo SEGUÍA en la nueva y la bajaba sola (lo reportó el usuario).
@@ -1144,7 +1147,7 @@ EXTRA_VIEWS.diseno = () => {
   const d = duDiseno(du.dis) || DU_DISENOS[0], c = mdCfg(), pl = duPlant(d.id), uso = !!pl && c.du === d.id; VP_TOPNAMES.diseno = d.name; const b = (t, f, k) => `<button type="button" class="${k || ''}" onclick="${f}">${t}</button>`;
   const z = !pl ? '<button type="button" disabled>Próximamente</button>' : !can('gestionarProductos') ? b('Compartir', `duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])`, 'si')
     : uso ? b('Quitar', 'wbQuita()') + b('Modificar', `wbAbre('${d.id}')`, 'si') : b('Usar este diseño', `wbAbre('${d.id}')`, 'si');
-  return `<section class="du-di" data-morph-keep="di-${d.id}-${uso}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : `<iframe src="menus/d${d.m}.html?v=24" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div>`}</div><div class="du-di-z">${z}</div></section>`;
+  return `<section class="du-di" data-morph-keep="di-${d.id}-${uso}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : `<iframe src="menus/d${d.m}.html?v=25" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div>`}</div><div class="du-di-z">${z}</div></section>`;
 };
 
 /* ---------- PANTALLA COMPLETA de un diseño (30 dic, lo pidió el usuario) ----------
@@ -1232,7 +1235,7 @@ function duDiElegido(z, a, M){
   const sube = (k, t, c) => `<label class="du-di-bt ${c || ''}">${t}<input type="file" accept="image/*" onchange="duDiFoto(this, '${k}')"></label>`, quitaF = k => duDiB('Quitar foto', `duDiQuita('i', '${k}')`);
   const foto = k => sube(k, 'Cambiar foto', 'si') + (b || im[k] ? quitaF(k) : '');
   if(z.t === 'p') return x + `<p>${du.di.mios ? 'Los platillos se editan en Productos' : 'Es un platillo de prueba'}</p>` + duDiB(du.di.mios ? 'Ir a Productos' : 'Ver los míos', du.di.mios ? "duDiSale();goTo('products')" : 'duDiMios(true)');
-  if(z.t === 't' && red) x += `<p>Escribe arriba tu usuario. Con el botecito la quitas</p>`;
+  if(z.t === 't' && red) x += `<p>Escribe arriba tu usuario. Con el botecito la quitas</p>` + duDiMedida(b);
   else if(z.t === 't'){
     const n = +st.z || 0; x += `<h4>Tamaño</h4><div class="du-di-pr">${duDiB('A', 'duDiEstilo({ z:-1 })', 'ch', `${n <= -5 ? 'disabled' : ''} aria-label="Más chico"`)}${duDiB('A', 'duDiEstilo({ z:1 })', 'gr', `${n >= 8 ? 'disabled' : ''} aria-label="Más grande"`)}</div>${duDiCols(st.c, M)}<h4>Letra</h4>${duDiB(st.f || 'Cambiar', "duDiP('letra')", 'du-di-bt', st.f ? `style="font-family:'ZL ${st.f}'"` : '')}`;
     if(M.boton()) x += duDiB('Abrir', 'duDiAbreBoton()'); if(!b && ((a.t || {})[z.k] !== undefined || (a.s || {})[z.k])) x += duDiB('Como estaba', 'duDiDeja()');
@@ -1242,7 +1245,7 @@ function duDiElegido(z, a, M){
     if(T.fo === 1 && !falta) x += foto(q + 'f'); if(T.fo === 3 && fs.some(k => im[q + k] !== '-')) x += '<p>Toca una foto para cambiarla o quitarla</p>'; if(falta) x += sube(q + falta, DU_DII.mas + 'Agregar foto', 'si');
     if(b.t === 'se4') x += `<p>Es el horario que pusiste en Datos del menú</p>${duDiB('Cambiar horario', "duDiSale();goTo('datosmenu')", 'du-di-bt si')}`;
     if(b.t === 'se5' && !duDiPin().lat) x += `<p>Para que salga el mapa, pon tu dirección</p>${duDiB('Poner dirección', "duDiSale();goTo('negocio')", 'du-di-bt si')}`;
-    if(T.re){ x += '<p>Toca una red para poner tu usuario o quitarla</p>'; Object.entries(RED).filter(([k]) => fuera(q + k)).forEach(([k, n]) => { x += duDiB(DU_DII.mas + n, `duDiPon('t', '${q + k}', null);duDiPinta()`); }); }
+    if(T.re){ x += '<p>Toca una red para poner tu usuario o quitarla</p>' + duDiMedida(b); Object.entries(RED).filter(([k]) => fuera(q + k)).forEach(([k, n]) => { x += duDiB(DU_DII.mas + n, `duDiPon('t', '${q + k}', null);duDiPinta()`); }); }
     T.pa.filter(([k]) => fuera(q + k)).forEach(([k, n]) => { x += duDiB(DU_DII.mas + n, `duDiPon('t', '${q + k}', null);duDiPinta()`); });
   } if(z.t === 'b' && T && T.co) x += duDiCols(b.k, M);
   if(!b && z.pa) x += duDiB(DU_DII.borra + 'Eliminar ' + escapeHtml(z.pa.n.toLowerCase()), `duDiParte('${z.pa.k}')`, 'du-di-bt va');
@@ -1273,6 +1276,8 @@ function duDiCambia(f, junto){
 }
 function duDiPon(g, k, v, junto){ duDiCambia(a => { a[g] = a[g] || {}; if(v == null) delete a[g][k]; else a[g][k] = v; }, junto ? g + k : ''); }
 function duDiEstilo(q, junto){ const s = du.di, k = s.sel && s.sel.k; if(!k) return; duDiCambia(a => { a.s = a.s || {}; const o = Object.assign({}, a.s[k]); if(q.z) o.z = Math.max(-5, Math.min(8, (+o.z || 0) + q.z)); if('c' in q) o.c = q.c; if('f' in q) o.f = q.f; ['z', 'c', 'f'].forEach(i => { if(!o[i]) delete o[i]; }); if(Object.keys(o).length) a.s[k] = o; else delete a.s[k]; }, junto ? 's' + k : ''); if(!junto) duDiLado(); }
+/* Tamaño de los iconos de las redes: se arrastra la bolita o con − y + */
+const duDiMedida = b => { const n = +b.z || 54; return `<h4>Tamaño de los iconos</h4><input type="range" class="du-di-ra" min="28" max="80" step="1" value="${n}" aria-label="Tamaño de los iconos" oninput="duDiBloque({ z:+this.value }, true)" onchange="duDiLado()"><div class="du-di-pr">${duDiB('−', `duDiBloque({ z:${Math.max(28, n - 4)} })`, 'gr', `${n <= 28 ? 'disabled' : ''} aria-label="Iconos más chicos"`)}${duDiB('+', `duDiBloque({ z:${Math.min(80, n + 4)} })`, 'gr', `${n >= 80 ? 'disabled' : ''} aria-label="Iconos más grandes"`)}</div>`; };
 function duDiBloque(q, junto){ const id = du.di.sel && du.di.sel.z; duDiCambia(a => { const b = (a.b || []).find(x => x.i === id); if(b) Object.entries(q).forEach(([k, v]) => { if(v) b[k] = v; else delete b[k]; }); }, junto ? 'b' + id : ''); if(!junto) duDiLado(); }
 function duDiTinta(c, junto){ if(du.di.sel.t === 't') duDiEstilo({ c }, junto); else duDiBloque({ k:c }, junto); }
 function duDiLetra1(f){ duDiEstilo({ f }); }
@@ -2360,7 +2365,7 @@ function duCliLista(){
 function duCliPinta(){ const l = document.getElementById('duCliL'); if(l) l.innerHTML = duCliLista(); }
 { const antes = EXTRA_VIEWS.customers; EXTRA_VIEWS.customers = function(){
   if(vpCasa() !== 'inicio') return antes.apply(this, arguments);
-  if(!DB.getCustomers().length) return `<section class="du-cli-0"><img src="duet/comida/clientes.webp?v=4" alt="" width="364" height="440" decoding="sync"><h2>Haz que siempre regresen</h2><p>Guarda sus datos y lo que les gusta, para atenderlos como de casa</p><button type="button" onclick="openCustomerForm()">${duTr('<path d="M12 5v14M5 12h14"/>')}Crear cliente</button></section>`;
+  if(!DB.getCustomers().length) return `<section class="du-cli-0"><img src="duet/comida/clientes.webp?v=5" alt="" width="384" height="420" decoding="sync"><h2>Haz que siempre regresen</h2><p>Guarda sus datos y lo que les gusta, para atenderlos como de casa</p><button type="button" onclick="openCustomerForm()">${duTr('<path d="M12 5v14M5 12h14"/>')}Crear cliente</button></section>`;
   return `<section class="du-prs du-hi du-cli"><div class="du-pr-fijo"><div class="du-pr-busca"><span>${DU_IC.lupa}</span><input type="search" placeholder="Buscar" aria-label="Buscar clientes" autocomplete="off" enterkeyhint="search" value="${escapeHtml(custSearch)}" oninput="custSearch = this.value; duCliPinta(); duProdSube()"><button type="button" class="du-hi-o" onclick="duCliOrden(event)" aria-label="Ordenar">${DU_FLE}</button></div></div>
     <div id="duCliL">${duCliLista()}</div><div class="du-hi-b" aria-hidden="true"></div></section>`;
 }; }
@@ -3468,7 +3473,7 @@ function duDesProd(va, listo){
    Con el ahorro de datos del celular, no */
 function duAdelanta(){
   if(vpCasa() !== 'inicio' || document.body.classList.contains('dm-mode') || !AUTH.isLogged() || (navigator.connection || {}).saveData) return; const l = [], prod = DB.getProducts();
-  if(!mdCfg().active) l.push('v_productos_s', 'v_tienda_s', 'v_datos_s', 'v_disena_s'); if(!prod.length) l.push('v_productos.webp?v=3'); if(!DB.getCustomers().length) l.push('clientes.webp?v=4'); if(!stLinked()) l.push('cobros.webp?v=4'); l.push('guardado.webp?v=4', 'descuentos.webp?v=5');
+  if(!mdCfg().active) l.push('v_productos_s', 'v_tienda_s', 'v_datos_s', 'v_disena_s'); if(!prod.length) l.push('v_productos.webp?v=3'); if(!DB.getCustomers().length) l.push('clientes.webp?v=5'); if(!stLinked()) l.push('cobros.webp?v=4'); l.push('guardado.webp?v=4', 'descuentos.webp?v=5');
   duAdelanta.img = l.map(n => { const i = new Image(); i.src = 'duet/comida/' + (n.includes('.') ? n : n + '.webp'); if(i.decode) i.decode().catch(() => {}); return i; });      /* se quedan en memoria */
   prod.forEach(p => { if(p.image) vpThumb(p.image); });
 }
