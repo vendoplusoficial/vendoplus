@@ -2,13 +2,14 @@ const IX={"yo": "<svg viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=
 /* Lo común a todas las muestras: carrito, pantallas, animaciones, dirección, pago y ticket. El diseño y el acomodo van en cada página.
    REGLA: nada se vuelve a dibujar completo. pinta() compara (morf) y solo cambia lo que cambió; por eso las fotos no parpadean ni brinca la pantalla. */
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
-const S={c:{},srv:'',pay:'',hora:'',cat:'',v:'',x:{},t:{}},V={},TR={},FN={};
+/* n = la nota de cada producto (sale en el ticket y en el WhatsApp) */
+const S={c:{},n:{},srv:'',pay:'',hora:'',cat:'',v:'',x:{},t:{}},V={},TR={},FN={};
 let D={},CATS=[],INI='menu',VU=true,MARCA='',MESA=new URLSearchParams(location.search).get('mesa')||'',ED={t:{},i:{},c:{},s:{},f:{},x:{},b:[]},EDI=false,MIOS=null,TEL='';
 const f=n=>'$'+Math.round(n).toLocaleString('es-MX'),lim=t=>String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const cant=()=>Object.values(S.c).reduce((a,b)=>a+b,0),subt=()=>Object.entries(S.c).reduce((a,[k,n])=>a+D[k].p*n,0);
 const envio=()=>S.srv==='casa'?35:0;let tot=()=>subt()+envio();
 const lin=()=>Object.entries(S.c).filter(([k])=>D[k]).map(([k,q])=>({id:k,q,...D[k]})),de=c=>Object.entries(D).filter(([,p])=>p.k===c).map(([id,p])=>({id,...p}));
-let HAY=()=>cant()>0,LT=()=>lin().map(l=>({q:l.q,n:l.n,d:l.d2||'',p:l.p*l.q,i:l.i}));
+let HAY=()=>cant()>0,LT=()=>lin().map(l=>({q:l.q,n:l.n,d:(S.n[l.id]||'').trim()||l.d2||'',p:l.p*l.q,i:l.i}));
 const SRV={rec:'Paso a recoger',casa:'A domicilio',get aqui(){return MESA?'Mesa '+MESA:'Comer aquí'}},PAY={efe:'Efectivo',tar:'Tarjeta',tra:'Transferencia'},PAYS=[['efe','Efectivo','efe'],['tar','Tarjeta','tar'],['tra','Transferencia','tra']];
 const SRVS=[['casa','A domicilio','Te lo llevamos'],['rec','Paso a recoger','Pasas por tu pedido']];
 
@@ -113,7 +114,7 @@ let aso=0;function asoma(a){if(a.v!=='cart'||aso||CALMA)return;aso=1;setTimeout(
 function cambia(a,callado){nuevos=[];idos=[];const m=callado||CALMA?null:mide(a.sc),y=a.sc.scrollTop,q=document.createElement('div');q.append(arma(a.v));hijos(a.sc,q);alinea(a.sc);const mu=nuevos.length+idos.length,I=idos.filter(e=>e.parentElement);if(callado||mu>14)I.forEach(e=>e.remove());else sale(I,m);if(a.sc.scrollTop!==y)a.sc.scrollTop=y;if(m&&mu&&mu<15)acomoda(a.sc,m);if(!callado)entra(nuevos);fotos(a.sc);if(a.v==='caja'||a.v==='dom')miniMapa($('.kmap',a.sc))}
 /* q = al elegir (cómo te llega, cómo pagas, hora…): nada se recorre ni brinca, lo nuevo solo aparece */
 function pinta(q){if(!cap())return;if(q){QUIETO=true;try{cambia(cap(),1)}finally{QUIETO=false}nuevos.forEach(e=>e.isConnected&&an(e,[{opacity:0},{opacity:1}],160,{easing:'ease-out'}))}else cambia(cap());if(window.luego)luego(false)}
-function suma(id,n=1){S.c[id]=(S.c[id]||0)+n;if(S.c[id]<=0)delete S.c[id]}
+function suma(id,n=1){S.c[id]=(S.c[id]||0)+n;if(S.c[id]<=0){delete S.c[id];delete S.n[id]}}
 
 document.addEventListener('click',e=>{
  if(EDI&&!ABRE&&edToca(e))return;const b=e.target.closest('[data-go],[data-add],[data-del],[data-set],[data-fn],[data-atras]');if(!b||b.disabled)return;const d=b.dataset;let p=1,o=null;
@@ -165,7 +166,7 @@ const pagos=q=>`<div class="${q||'xpa'}" data-k="pay">${PAYS.map(([v,n,i])=>`<bu
 /* lo que falta se señala: baja hasta ahí y se mueve tantito */
 function pide(k){const s=cap().sc,e=k==='dom'?$('[data-k="dom"]',s):$(`[data-k="${k}"],[data-set^="${k}:"]`,s);if(!e)return false;const c=e.matches('button')?e.parentElement:e,r=c.getBoundingClientRect();if(r.top<80||r.bottom>s.clientHeight-90)s.scrollBy({top:r.top-s.clientHeight*.3,behavior:'smooth'});setTimeout(()=>{an(c,[0,-9,8,-6,4,0].map(x=>({transform:`translate3d(${x}px,0,0)`})),420,{easing:'ease-out',composite:'add'});const i=k==='dom'&&$('input',c);if(i)i.focus({preventScroll:true})},r.top<80||r.bottom>s.clientHeight-90?380:0);return false}
 FN.fin=()=>{if(!HAY())return false;if(!MESA){if(!S.srv)return pide('srv');if(S.srv==='casa'&&!(S.t.dir||'').trim())return FN.casa();if(S.srv==='rec'&&!S.hora&&$('[data-set^="hora:"]',cap().sc))return pide('hora')}if(!S.pay)return pide('pay');ve('pagar');return false};
-let INIF=()=>INI;FN.otra=()=>{S.c={};INI=INIF();S.pay=S.hora='';S.t={};S.x=window.X0?X0():{};S.srv=MESA?'aqui':'';reinicia(INI);return false};
+let INIF=()=>INI;FN.otra=()=>{S.c={};S.n={};INI=INIF();S.pay=S.hora='';S.t={};S.x=window.X0?X0():{};S.srv=MESA?'aqui':'';reinicia(INI);return false};
 FN.listo=()=>{if(S.pay==='tar'){const m=$('[data-tj="n"]').value.replace(/\D/g,'').length<13?'n':!/^\d\d\/\d\d$/.test($('[data-tj="v"]').value)?'v':$('[data-tj="c"]').value.length<3?'c':'';if(m){const i=$(`[data-tj="${m}"]`);an(i.closest('label'),[0,-8,7,-5,3,0].map(x=>({transform:`translate3d(${x}px,0,0)`})),400,{easing:'ease-out'});i.focus();return false}}if(S.pay==='efe'&&!(S.t.con>=tot()))return pide('con');S.no=Math.floor(100+Math.random()*800);reinicia('listo','sube');return false};
 FN.bi=v=>{S.t.con=+v;$$('[data-in="con"]').forEach(i=>i.value='')};FN.ej=()=>{[['n','4242 4242 4242 4242'],['v','12/30'],['c','123'],['t','Ana Prueba']].forEach(([k,v])=>{const i=$(`[data-tj="${k}"]`);i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))});return false};
 FN.cop=(v,b)=>{navigator.clipboard&&navigator.clipboard.writeText('000000000000000000').catch(()=>{});b.lastElementChild.textContent='Copiada';return false};
@@ -354,7 +355,7 @@ Object.assign(window.MENU,{letras:LET.map(l=>({n:l[0],f:l[2]})),tipos:Object.fro
 function marca(r=document){$$('.zse',r).forEach(q=>q.classList.remove('zse'));if(SEL)$$('[data-e],img[data-b],.zb',r).forEach(e=>{if((e.dataset.zb?'§'+e.dataset.zb:e.dataset.e||e.dataset.b)===SEL)e.classList.add('zse')})}
 
 /* la app pinta detrás de la dirección del iPhone con el color de abajo del menú */
-const piso=()=>{if(MENU.piso)setTimeout(()=>{let e=document.elementFromPoint(innerWidth/2,innerHeight-3),c='';for(;e&&e!==document.documentElement;e=e.parentElement){c=getComputedStyle(e).backgroundColor;if(c&&!/, 0\)$|transparent/.test(c))break;c=''}MENU.piso(c||'#fff')},60)};
+const piso=()=>{if(MENU.piso&&window.CLARO)MENU.piso('#fff');else if(MENU.piso)setTimeout(()=>{let e=document.elementFromPoint(innerWidth/2,innerHeight-3),c='';for(;e&&e!==document.documentElement;e=e.parentElement){c=getComputedStyle(e).backgroundColor;if(c&&!/, 0\)$|transparent/.test(c))break;c=''}MENU.piso(c||'#fff')},60)};
 /* cada cambio de pantalla: la app se entera (el panel de la derecha enseña las secciones de la que se está viendo) */
 const aviso=()=>{SEL='';marca();piso();MENU.cambio&&MENU.cambio()},veP=ve;ve=function(...a){const v=S.v;veP(...a);if(S.v!==v)aviso()};const vuP=vuelve;vuelve=function(...a){vuP(...a);aviso()};const reP=reinicia;reinicia=function(...a){reP(...a);aviso()};window.MENU.mira=piso;
 const inicial=n=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#e9e4dc"/><text x="100" y="134" font-family="system-ui" font-weight="700" font-size="96" fill="#8d857a" text-anchor="middle">${(String(n||'?').trim()[0]||'?').toUpperCase().replace(/[<&]/g,'')}</text></svg>`);

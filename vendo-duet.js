@@ -1147,7 +1147,7 @@ EXTRA_VIEWS.diseno = () => {
   const d = duDiseno(du.dis) || DU_DISENOS[0], c = mdCfg(), pl = duPlant(d.id), uso = !!pl && c.du === d.id; VP_TOPNAMES.diseno = d.name; const b = (t, f, k) => `<button type="button" class="${k || ''}" onclick="${f}">${t}</button>`;
   const z = !pl ? '<button type="button" disabled>Próximamente</button>' : !can('gestionarProductos') ? b('Compartir', `duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])`, 'si')
     : uso ? b('Quitar', 'wbQuita()') + b('Modificar', `wbAbre('${d.id}')`, 'si') : b('Usar este diseño', `wbAbre('${d.id}')`, 'si');
-  return `<section class="du-di" data-morph-keep="di-${d.id}-${uso}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : `<iframe src="menus/d${d.m}.html?v=30" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div>`}</div><div class="du-di-z">${z}</div></section>`;
+  return `<section class="du-di" data-morph-keep="di-${d.id}-${uso}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : `<iframe src="menus/d${d.m}.html?v=31" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div>`}</div><div class="du-di-z">${z}</div></section>`;
 };
 
 /* ---------- PANTALLA COMPLETA de un diseño (30 dic, lo pidió el usuario) ----------
@@ -1380,7 +1380,7 @@ function duDiQue(e){
 /* Entrar y salir: el cuadro crece desde donde está y regresa ahí */
 /* La franja de los botones y lo de detrás de la hora toman el color de arriba del menú, y lo de abajo el de abajo: así llega de orilla a orilla, sin blanco (lo pidió el usuario) */
 function duDiTono(){
-  const h = document.documentElement; try{ const f = duDiCaja().querySelector('iframe'), w = f.contentWindow; let e = w.document.elementFromPoint(w.innerWidth / 2, 4), c = ''; for(; e; e = e.parentElement){ c = w.getComputedStyle(e).backgroundColor; if(c && !/, 0\)$|transparent/.test(c)) break; c = ''; } h.style.setProperty('--techo', c || '#fff'); h.style.setProperty('--piso', document.querySelector('.du-di').style.getPropertyValue('--piso') || '#fff'); }catch(e){}
+  const h = document.documentElement; try{ const f = duDiCaja().querySelector('iframe'), w = f.contentWindow; if(w.CLARO){ h.style.setProperty('--techo', '#fff'); h.style.setProperty('--piso', '#fff'); return; } let e = w.document.elementFromPoint(w.innerWidth / 2, 4), c = ''; for(; e; e = e.parentElement){ c = w.getComputedStyle(e).backgroundColor; if(c && !/, 0\)$|transparent/.test(c)) break; c = ''; } h.style.setProperty('--techo', c || '#fff'); h.style.setProperty('--piso', document.querySelector('.du-di').style.getPropertyValue('--piso') || '#fff'); }catch(e){}
 }
 function duDiPant(si){
   const s = du.di, v = duDiCaja(), h = document.documentElement; if(!s || !v || s.full === si) return; const a = v.getBoundingClientRect(); if(!si && s.ed) duDiModo(false, true); if(s.fin) s.fin();
