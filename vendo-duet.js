@@ -6,7 +6,12 @@
    No inventes menús ni dibujos (se hicieron y pidió quitarlos). SOLO comida.
 ========================================================= */
 /* Los colores salen de la captura y del video de Shop que mandó el usuario; en los claros la letra va oscura */
-const DU_TIPOS = [['sencillos', 'Sencillos'], ['tacos', 'Taquerías'], ['pizza', 'Pizzerías'], ['redes', 'Tipo redes sociales'], ['elegante', 'Elegantes'], ['sushi', 'Sushi'], ['cafe', 'Cafeterías'], ['postres', 'Donas y postres'], ['sano', 'Ensaladas y bowls']].map(([id, n]) => ({ id, n }));      /* el orden lo dio el usuario; por tipo de NEGOCIO: no juntes giros distintos (pizza con donas no le gustó) */
+const DU_TIPOS = [
+  ['sencillos', 'Multiusos', 'Para cualquier negocio de comida'], ['tacos', 'Comida callejera', 'Tacos, hamburguesas, hot dogs y más'],
+  ['redes', 'Estilo redes sociales', 'Para lo que vendas, como una app conocida'], ['elegante', 'Elegantes', 'Restaurantes, cortes, mariscos y más'],
+  ['sushi', 'Sushi y comida asiática', 'Rollos, ramen, wok, poke y más'], ['cafe', 'Cafeterías y desayunos', 'Café, té, pan, brunch y más'],
+  ['postres', 'Postres y panaderías', 'Donas, pasteles, helados y más'], ['sano', 'Saludable y fresco', 'Ensaladas, bowls, jugos y más']
+].map(([id, n, d]) => ({ id, n, d }));      /* el orden lo dio el usuario. Títulos AMPLIOS y abajo para qué más sirve (1 ene, lo pidió): que no parezca que un diseño es para una sola comida */
 const DU_IC = {
   persona:'<svg viewBox="0 0 40 40" fill="#fff" aria-hidden="true"><circle cx="20" cy="15.500" r="6"/><path d="M8.500 31.500c1.800-5.200 6.200-8 11.500-8s9.700 2.800 11.500 8A16.500 16.500 0 0 1 20 36.500a16.500 16.500 0 0 1-11.500-5Z"/></svg>',
   perfil:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.600" r="4.300"/><path d="M12 13.700c4.300 0 7.600 2.300 8.200 5.700a1.400 1.400 0 0 1-1.400 1.600H5.200a1.400 1.400 0 0 1-1.400-1.600c.6-3.400 3.900-5.700 8.200-5.700Z"/></svg>',
@@ -19,13 +24,13 @@ const DU_IC = {
   ir:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15.500M13 5.500l6.500 6.500-6.500 6.500"/></svg>'
 };
 function duPlant(id){ return typeof WB_PLANTILLAS !== 'undefined' && WB_PLANTILLAS[id] || null; }
-/* Los 15 de muestra (30 dic; el usuario quitó Tianguis, Rótulo, Cartel de lucha, Periódico, Arma tu burger, Vitrina, Parrilla, Kiosko, Heladería, Cubeta, Alitas, Arma tu bowl y Horno): cada uno es una página propia, menus/dNN.html,
+/* Los 10 de muestra (30 dic; el usuario quitó Tianguis, Rótulo, Cartel de lucha, Periódico, Arma tu burger, Vitrina, Parrilla, Kiosko, Heladería, Cubeta, Alitas, Arma tu bowl, Horno, Swipe, Videos, Pizza rápida, Barra de café y Tablero): cada uno es una página propia, menus/dNN.html,
    con sus portadas en menus/t. Funcionan completos con platillos inventados, pero todavía NO se pueden usar con los productos del negocio */
-const DU_MUESTRAS = { sencillos:['28 Clásico'], tacos:['01 Grafiti'], pizza:['03 Pizza rápida'], postres:['10 Caja de donas'], cafe:['08 Cafetería', '21 Barra de café'], sushi:['19 Omakase', '06 Sushi de noche'],
-  elegante:['05 Carta fina'], sano:['07 Fresco'], redes:['11 Fotos e historias', '26 Playlist', '12 Tablero'] };
+const DU_MUESTRAS = { sencillos:['28 Clásico'], tacos:['01 Grafiti'], postres:['10 Arma tu caja'], cafe:['08 Cafetería'], sushi:['19 Omakase', '06 Sushi de noche'],
+  elegante:['05 Carta fina'], sano:['07 Fresco'], redes:['11 Fotos e historias', '26 Playlist'] };
 const DU_DISENOS = DU_TIPOS.flatMap(t => DU_MUESTRAS[t.id].map(x => ({ id:'m' + x.slice(0, 2), m:x.slice(0, 2), tipo:t.id, name:x.slice(3), desc:'' })));
 /* La portada: ancha, alta o de celular; el CSS enseña la que va con la forma del cuadro y solo esa se baja */
-const duPortada = d => ['a', 'b', 's', 'v', 't'].map(k => `<img class="du-po-${k}" src="menus/t/${d.m}_${k}.webp?v=${d.m === '28' ? 3 : d.m === '03' ? 2 : 1}" alt="" loading="lazy" decoding="async">`).join('');
+const duPortada = d => ['a', 'b', 's', 'v', 't'].map(k => `<img class="du-po-${k}" src="menus/t/${d.m}_${k}.webp?v=${d.m === '28' ? 3 : 1}" alt="" loading="lazy" decoding="async">`).join('');
 
 const du = { ind:'para', pag:0, abierto:null };
 const duDiseno = id => DU_DISENOS.find(d => d.id === id) || null;
@@ -60,7 +65,7 @@ const duDe = t => DU_DISENOS.filter(d => d.tipo === t.id);
    g0 = dos altos (el cuarto sale en Ver todo) · g1 = uno alto y dos encimados · g2 = tres angostos */
 function duSeccion(t, g){
   const l = duDe(t), n = l.length;      /* con 1 o 2 van acostados (a lo ancho) y no hay nada más que ver */
-  return `<section class="du-card"><header><h2>${t.n}</h2><button type="button" class="du-pts" onclick="duPuntos(event, '${t.id}')" aria-label="Opciones de ${t.n}">${DU_IC.puntos}</button></header>
+  return `<section class="du-card"><header><div><h2>${t.n}</h2><p>${t.d}</p></div><button type="button" class="du-pts" onclick="duPuntos(event, '${t.id}')" aria-label="Opciones de ${t.n}">${DU_IC.puntos}</button></header>
     <div class="du-geo ${n === 1 ? 'gu' : n === 2 ? 'gd' : 'g' + (n < 4 ? 0 : 2)}">${l.slice(0, 4).map(d => duPant(d, g)).join('')}</div>
     ${n > 2 ? `<button type="button" class="du-todo" onclick="duVer('${t.id}')"><span>Ver todo</span><i>${DU_IC.ir}</i></button>` : ''}</section>`;
 }
@@ -1147,7 +1152,7 @@ EXTRA_VIEWS.diseno = () => {
   const d = duDiseno(du.dis) || DU_DISENOS[0], c = mdCfg(), pl = duPlant(d.id), uso = !!pl && c.du === d.id; VP_TOPNAMES.diseno = d.name; const b = (t, f, k) => `<button type="button" class="${k || ''}" onclick="${f}">${t}</button>`;
   const z = !pl ? '<button type="button" disabled>Próximamente</button>' : !can('gestionarProductos') ? b('Compartir', `duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])`, 'si')
     : uso ? b('Quitar', 'wbQuita()') + b('Modificar', `wbAbre('${d.id}')`, 'si') : b('Usar este diseño', `wbAbre('${d.id}')`, 'si');
-  return `<section class="du-di" data-morph-keep="di-${d.id}-${uso}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : `<iframe src="menus/d${d.m}.html?v=39" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div>`}</div><div class="du-di-z">${z}</div></section>`;
+  return `<section class="du-di" data-morph-keep="di-${d.id}-${uso}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : `<iframe src="menus/d${d.m}.html?v=40" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div>`}</div><div class="du-di-z">${z}</div></section>`;
 };
 
 /* ---------- PANTALLA COMPLETA de un diseño (30 dic, lo pidió el usuario) ----------
