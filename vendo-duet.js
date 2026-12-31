@@ -393,7 +393,7 @@ document.getElementById('vpCelNav').addEventListener('click', e => {
   const b = e.target.closest('.vp-cn[data-view]'); if(!b || b.dataset.view !== currentView || vpCasa() !== 'inicio' || duPf || document.querySelector('#modal-layer .modal-sheet')) return;
   e.preventDefault(); e.stopPropagation(); vpPopsClose(); if(currentView === 'inicio') duPagina(0); else window.scrollTo({ top:0, behavior:duCalma() ? 'instant' : 'smooth' });
 }, true);
-{ const antes = goTo; window.goTo = goTo = function(a){ const v = currentView; if(a === 'inicio' && v !== 'inicio' && !du.lado){ du.pag = 0; du.ind = 'para'; }      /* Diseños por la barra: SIEMPRE empieza en Para ti, en la primera sección (Sencillos) */
+{ const antes = goTo; window.goTo = goTo = function(a){ const v = currentView; if(a !== 'stripefin' && a !== 'cobros') du.deFin = null; if(a === 'inicio' && v !== 'inicio' && !du.lado){ du.pag = 0; du.ind = 'para'; }      /* Diseños por la barra: SIEMPRE empieza en Para ti, en la primera sección (Sencillos) */
   const r = antes.apply(this, arguments); if(currentView !== v){ if(!du.lado && du.ys) delete du.ys[currentView]; duFrena(); } return r; }; }      /* por la barra siempre empieza arriba */
 try{ if(vpCasa() === 'inicio' && !/^#menu/.test(location.hash)) history.scrollRestoration = 'manual'; }catch(e){}      /* si no, con el Atrás del celular el navegador la mandaba hasta arriba */
 /* Al regresar, la pantalla queda en la posición en la que se dejó (lo pidió el usuario): du.ys. du.prof = qué tan adentro va cada una, para el Atrás del celular */
@@ -420,7 +420,7 @@ function duCuenta(){ du.volver = currentView === 'mas' ? 'mas' : 'menu'; duEmpuj
     /* El "<" y el Atrás del celular regresan UN paso: a la pantalla de donde se entró */
     if(!['account', 'avisos', 'sale', 'history', 'pedido', 'categorias', 'escaner', 'seccion', 'diseno', ...DU_WB, ...DU_DE_MAS, ...DU_SUBS].includes(currentView) || vpCasa() !== 'inicio') return antes.apply(this, arguments);
     if(currentView === 'escaner') return vpIaRegresa(); if(DU_WB.includes(currentView)) return wbRegresa();
-    if(DU_DE_MAS.includes(currentView)) return duEmpuja('du-sale', () => goTo('mas'));
+    if(DU_DE_MAS.includes(currentView)) return duEmpuja('du-sale', () => goTo(currentView === 'stripefin' && du.deFin || 'mas'));
     if(currentView === 'seccion') return duEmpuja('du-sale', () => goTo('inicio')); if(currentView === 'diseno') return duEmpuja('du-sale', () => goTo(du.disDe || 'inicio'));
     if(currentView === 'categorias'){ duSelFin(true); return duEmpuja('du-sale', () => { goTo(du.deCat || 'products'); if(du.catY) window.scrollTo(0, du.catY); }); }
     if(currentView === 'pedido') return duEmpuja('du-sale', duVentaSale);
@@ -1098,7 +1098,7 @@ function duPiso(){
 /* La pantalla se enseña hasta que ya está la letra (máx. 1.2 s): si no, salía con la del celular, más ancha, y luego se hacía chica */
 let duLetra = vpCasa() !== 'inicio' || !document.fonts; if(!duLetra){ const ya = () => { duLetra = true; }; Promise.all([400, 600].map(n => document.fonts.load(n + ' 16px Instrument'))).then(ya, ya); setTimeout(ya, 1200); }
 /* AL RECARGAR se queda en la sección donde estaba y a la misma altura (30 dic, lo pidió). Es de esta pestaña (sessionStorage): al cerrarla o al iniciar sesión se abre en su tienda, como siempre */
-const DU_VK = ['sec', 'dis', 'disDe', 'deNeg', 'deCat', 'deIa', 'cli', 'deCli', 'us', 'venta', 'domDe', 'planK', 'planDe', 'deCob', 'pw', 'pwDe', 'ind', 'pag', 'volver', 'wbDe', 'ajDe', 'dmDe', 'deAvisos', 'prof', 'ys'];
+const DU_VK = ['sec', 'dis', 'disDe', 'deNeg', 'deCat', 'deIa', 'cli', 'deCli', 'us', 'venta', 'domDe', 'planK', 'planDe', 'deCob', 'pw', 'pwDe', 'ind', 'pag', 'volver', 'wbDe', 'ajDe', 'dmDe', 'dmTar', 'deFin', 'deAvisos', 'prof', 'ys'];
 function duVistaGuarda(){
   if(!AUTH.isLogged()) try{ return sessionStorage.removeItem('du_vista'); }catch(e){ return; }
   if(!duVistaPon.ya || vpCasa() !== 'inicio' || document.body.classList.contains('auth-open') || document.body.classList.contains('dm-mode')) return;

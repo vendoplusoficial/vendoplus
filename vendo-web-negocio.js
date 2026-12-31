@@ -206,7 +206,7 @@ function dmPago(k, v){
   dmPon(c => {
     const p = c.payments, q = { cash:p.cash !== false, transfer:p.transfer === true, card:stMenuOn(), [k]:v };
     if(!q.cash && !q.transfer && !q.card){ toast('Deja al menos una forma de pago'); return false; } p[k] = v;
-  }, k === 'transfer' && v ? 'transfer' : '');
+  }, v && k !== 'cash' ? k : '');
 }
 /* − y +: los km (cada km lleva su precio en delivery.rates) */
 function dmKm(n){
@@ -235,6 +235,9 @@ function dmCuenta(){
   }); if(!m) return;
   m.pinta = () => { const i = m.I('clabe'), v = i.value.replace(/\D/g, '').slice(0, 18); if(v !== i.value) i.value = v; m.querySelector('.du-dm-b em').textContent = banco(v); }; m.pinta();
 }
+/* Tarjeta: al prenderla se abre abajo su cuadro (como la CLABE) y de ahí se va a Finanzas. Sin Stripe enlazado NO se guarda como forma de pago (du.dmTar, solo para enseñar el cuadro) */
+function dmTarjeta(v){ if(stLinked()) return dmPago('card', v); du.dmTar = v; dmPon(() => {}, v ? 'card' : ''); }
+function dmFinanzas(){ duEmpuja('du-entra', () => { du.deFin = 'datosmenu'; goTo('stripefin'); window.scrollTo(0, 0); }); }
 /* Horario: 'always' = todo el día; con días = 'custom'. El de negocio (PC) se enseña con sus días */
 const dmDias = c => (c.hours.days || bizHours() || hrsDefault()).map(x => Object.assign({}, x)), dmConHoras = c => c.hours.mode === 'custom' && !!c.hours.days || c.hours.mode === 'business' && !!bizHours();
 function dmHora(k){ dmPon(c => { c.hours = k === 'siempre' ? { mode:'always', days:c.hours.days } : { mode:'custom', days:dmDias(c) }; }); if(k === 'horas') dmHorario(); }
@@ -251,7 +254,7 @@ function dmHorario(){
 }
 EXTRA_VIEWS.datosmenu = () => {
   if(!can('gestionarProductos')) return duCuentaHTML();
-  const c = mdCfg(), d = c.delivery, p = c.payments, x = c.menu, casa = d.on === true, rec = d.on === false || casa && !d.ghost, horas = dmConHoras(c), l = d.rates, st = stCfg();
+  const c = mdCfg(), d = c.delivery, p = c.payments, x = c.menu, casa = d.on === true, rec = d.on === false || casa && !d.ghost, horas = dmConHoras(c), l = d.rates, st = stCfg(), tar = stLinked() ? p.card === true : !!du.dmTar;
   const ir = (n, v, f, falta) => `<button type="button" onclick="${f}"><span class="t"><b>${n}</b></span><em${falta ? ' class="falta"' : ''}>${escapeHtml(v)}</em>${icon('chevronRight')}</button>`;
   const km = `<div class="du-dm-s"><b>Hasta dónde llevas</b><span><button type="button" onclick="dmKm(-1)" aria-label="Menos distancia">−</button><i>${l.length} km</i><button type="button" onclick="dmKm(1)" aria-label="Más distancia">+</button></span></div>`;
   const op = (k, si, a, b) => `<button type="button" role="radio" aria-checked="${si}" onclick="dmHora('${k}')"><i></i><span class="t"><b>${a}</b><small>${b}</small></span></button>`;
@@ -259,7 +262,7 @@ EXTRA_VIEWS.datosmenu = () => {
   return `<section class="du-cta du-wb du-wb-a du-dm"><h3>Tipo de servicio</h3><div class="du-ng-c du-us-g">${duCfSw('A domicilio', 'Se lo llevas a tu cliente.', casa, "dmServicio('casa', this.checked)")}${duCfSw('Paso a recoger', 'Tu cliente pasa por su pedido.', rec, "dmServicio('rec', this.checked)")}${duCfSw('Comer aquí', 'Con el QR de cada mesa.', x.mesa, "dmServicio('mesa', this.checked)")}</div>${d.on === null ? '<p class="du-dm-n falta">Elige A domicilio, Paso a recoger o los dos.</p>' : ''}
     ${casa ? `<div data-dm="casa"><h3>A domicilio</h3><div class="du-ng-c du-us-g">${ir('Costo de envío', envio, 'dmEnvio()')}${km}${ir('Pedido mínimo', x.minimo ? dmPeso(x.minimo) : 'Sin mínimo', 'dmMinimo()')}</div></div>` : ''}
     <h3>Tipos de pago</h3><div class="du-ng-c du-us-g">${duCfSw('Efectivo', 'Al recoger o al recibir.', p.cash !== false, "dmPago('cash', this.checked)")}${duCfSw('Transferencia', 'A tu cuenta, con tu CLABE.', p.transfer === true, "dmPago('transfer', this.checked)")}${p.transfer ? `<div class="du-dm-t" data-dm="transfer"><button type="button" class="du-ng-b${p.clabe ? ' si' : ''}" onclick="dmCuenta()"><span>CLABE</span>${p.clabe ? `<b>${escapeHtml(p.clabe)}</b>` : ''}</button><button type="button" class="du-ng-b${p.holder ? ' si' : ''}" onclick="dmCuenta()"><span>A nombre de quién</span>${p.holder ? `<b>${escapeHtml(p.holder)}</b>` : ''}</button>${mdClabeOk(p.clabe) ? '' : '<p class="du-dm-n falta">Falta tu CLABE para poder recibir transferencias.</p>'}</div>` : ''}
-      ${stLinked() ? duCfSw('Tarjeta', 'El dinero llega a tus Finanzas.', p.card === true, "dmPago('card', this.checked)") : `<button type="button" onclick="${st.on && st.rev ? "duEmpuja('du-entra', () => goTo('stripefin'))" : 'duCobros()'}"><span class="t"><b>Tarjeta</b><small>${st.on && st.rev ? 'Stripe está revisando tus datos.' : 'Se cobra con Stripe.'}</small></span><em class="ac">${st.on && st.rev ? 'En revisión' : 'Activar'}</em>${icon('chevronRight')}</button>`}</div>
+      ${duCfSw('Tarjeta', 'Con Stripe, directo a tus Finanzas.', tar, "dmTarjeta(this.checked)")}${tar ? `<div class="du-dm-t" data-dm="card"><div class="du-dm-f"><b>Cobra con tarjeta en tu menú con Stripe</b><p>${stLinked() ? 'Tus clientes ya pueden pagar con tarjeta. Tu saldo y tus retiros están en Finanzas.' : st.on && st.rev ? 'Stripe está revisando tus datos. En cuanto los apruebe, la opción sale en tu menú.' : 'Actívalo en Finanzas. Hasta entonces, tus clientes no verán esta opción.'}</p><button type="button" onclick="dmFinanzas()">Ir a Finanzas${icon('chevronRight')}</button></div></div>` : ''}</div>
     <h3>Horario</h3><div class="du-ng-c du-us-g" role="radiogroup" aria-label="Horario">${op('siempre', !horas, 'Todo el día', 'Recibes pedidos a cualquier hora.')}<button type="button" role="radio" aria-checked="${horas}" onclick="${horas ? 'dmHorario()' : "dmHora('horas')"}"><i></i><span class="t"><b>Con horario</b><small>${horas ? escapeHtml(hrsSummary(dmDias(c))) : 'Elige tus días y tus horas.'}</small></span>${icon('chevronRight')}</button></div></section>`;
 };
 
