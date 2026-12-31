@@ -58,8 +58,6 @@ const an=(e,k,d,o={})=>e&&!CALMA?e.animate(k,{duration:d,easing:SAL,...o}):null;
 /* DE TERMINAR Y PAGAR EN ADELANTE todos los diseños se ven IGUAL, como Clásico (clase .kx en base.css); hasta el carrito cada quien el suyo. Solo Fotos e historias
    (window.KIG=1) conserva sus colores ahí. La dirección y el mapa también, si se llegó desde Terminar y pagar (Pizza rápida la pide antes de su menú) */
 const esK=v=>!window.KIG&&(/^(caja|pago|pagar|listo)$/.test(v)||/^(dom|mapa)$/.test(v)&&CAPAS.some(c=>c.v==='caja'));
-/* Estilo EatShop (azul, Instrument, tarjetas blancas suaves) encima de .kx: a prueba, lo pidió el usuario. Si dice que no, basta poner ESTILO=''. En el link ?estilo=menu se ve sin él */
-const ESTILO=/[?&]estilo=menu/.test(location.search)?'':' ke';
 const LISTO=()=>`<section class="xfi"><h1>Recibimos tu pedido</h1>${TK()}</section>`,luegoK=x=>window.luego&&!esK(S.v)&&luego(x);
 /* deja en la pila solo estas pantallas */
 const poda=L=>{for(const c of CAPAS.slice(0,-1))if(!L.includes(c.v)){CAPAS.splice(CAPAS.indexOf(c),1);setTimeout(()=>c.el.remove(),520)}};
@@ -85,7 +83,7 @@ let vol=0;function vuela(o){if(!window.brinca&&o.e.isConnected)an(o.e,[{transfor
 const CAPAS=[],cap=()=>CAPAS[CAPAS.length-1];
 const Y=()=>cap().sc.scrollTop,sube=(y,suave)=>cap().sc.scrollTo({top:y,behavior:suave&&!CALMA?'smooth':'auto'});
 function arma(v){const t=document.createElement('template');t.innerHTML=pinCol((v==='listo'&&esK(v)?LISTO:V[v])());bloques(t.content,v);textos(t.content);if(EDI&&SEL)marca(t.content);return t.content}
-function hazCapa(v){const el=document.createElement('div'),sc=document.createElement('div');el.className='zpg'+(esK(v)?' kx'+ESTILO:'');el.dataset.v=v;sc.className='zsc';sc.append(arma(v));el.append(sc);$('#app').append(el);fotos(sc);sc.addEventListener('pointerdown',()=>{sc._t=1},{passive:true});sc.addEventListener('wheel',()=>{sc._t=1},{passive:true});return{v,el,sc}}
+function hazCapa(v){const el=document.createElement('div'),sc=document.createElement('div');el.className='zpg'+(esK(v)?' kx':'');el.dataset.v=v;sc.className='zsc';sc.append(arma(v));el.append(sc);$('#app').append(el);fotos(sc);sc.addEventListener('pointerdown',()=>{sc._t=1},{passive:true});sc.addEventListener('wheel',()=>{sc._t=1},{passive:true});return{v,el,sc}}
 const PASO={lado:[[{transform:'translate3d(100%,0,0)'},{transform:'none'}],[{transform:'none'},{transform:'translate3d(-24%,0,0)'}],380],
  sube:[[{transform:'translate3d(0,100%,0)'},{transform:'none'}],[{transform:'none'},{transform:'scale(.94)'}],440],
  /* una sola pieza que sube completa; lo de atrás se queda quieto. NADA se pone gris atrás al entrar o salir (lo pidió). No la uses con data-h (la foto que vuela) */
