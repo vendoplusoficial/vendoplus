@@ -33,12 +33,12 @@ const wbProds = () => duSucFuera(() => DB.getProducts().filter(p => p.active && 
 const wbDir = () => { const x = duSucs().l.find(y => y.id === '1') || {}; return (x.d || bizData().address || '').trim(); };
 function wbFalta(){
   const c = mdCfg(), e = c.delivery, p = c.payments;
-  return [!wbProds() && 'productos', (!(bizData().name || '').trim() || !mdWhatsapp()) && 'negocio', (e.on === null || !mdValidLatLng(e.lat, e.lng) || !wbDir()) && 'entrega', (p.transfer === null || p.transfer && !mdClabeOk(p.clabe)) && 'pago', !c.id && 'link'].filter(Boolean);
+  return [!wbProds() && 'productos', (!(bizData().name || '').trim() || !mdWhatsapp()) && 'negocio', (e.on === null || !mdValidLatLng(e.lat, e.lng) || !wbDir()) && 'entrega', (p.transfer === null || p.transfer && !mdClabeOk(p.clabe)) && 'pago'].filter(Boolean);
 }
 function wbEmpieza(id, l, solo){
   const c = mdCfg(), w = mdWhatsapp() || { country:(currentUser() || {}).country || 'MX', number:'' }, e = c.delivery, p = c.payments;
   VP_TOPNAMES.wconfig = solo ? 'Configuración' : 'Configura tu menú';
-  wbC = { id, l, solo:!!solo, paso:1, mal:null, d:{ nombre:(bizData().name || '').trim(), lada:w.country, tel:w.number, entrega:e.on === null ? '' : e.on === false ? 'tienda' : e.ghost ? 'casa' : 'ambos', efectivo:p.cash !== false, transfer:p.transfer === true, clabe:p.clabe || '', titular:p.holder || '', link:c.id || '',
+  wbC = { id, l, solo:!!solo, paso:1, mal:null, d:{ nombre:(bizData().name || '').trim(), lada:w.country, tel:w.number, entrega:e.on === null ? '' : e.on === false ? 'tienda' : e.ghost ? 'casa' : 'ambos', efectivo:p.cash !== false, transfer:p.transfer === true, clabe:p.clabe || '', titular:p.holder || '',
     hora:c.hours.mode === 'custom' && c.hours.days ? 'horas' : 'siempre', dias:(c.hours.days || bizHours() || hrsDefault()).map(x => Object.assign({}, x)) } };
 }
 function wbAbre(id){
@@ -56,7 +56,6 @@ function wbRevisa(){
   if(k === 'negocio') return !d.nombre.trim() ? ['nombre', 'Escribe el nombre de tu negocio'] : d.tel.replace(/\D/g, '').length !== c.digits ? ['tel', `El número lleva ${c.digits} dígitos`] : null;
   if(k === 'entrega'){ const e = mdCfg().delivery; return !d.entrega ? ['entrega', 'Elige cómo entregas tus pedidos'] : !mdValidLatLng(e.lat, e.lng) || !wbDir() ? ['dir', 'Marca dónde está tu negocio'] : null; }
   if(k === 'pago') return d.transfer && !mdClabeOk(d.clabe) ? ['clabe', d.clabe.replace(/\D/g, '').length === 18 ? 'Revisa tu CLABE: algún número no coincide' : 'La CLABE lleva 18 números'] : !d.efectivo && !d.transfer && !stMenuOn() ? ['pago', 'Elige al menos una forma de pago'] : null;
-  if(k === 'link') return d.link.replace(/-+$/, '').length < 4 ? ['link', 'Escribe al menos 4 letras'] : null;
   if(k === 'horario') return d.hora === 'horas' && !d.dias.some(x => x.open) ? ['hora', 'Deja abierto al menos un día'] : null;
   return null;
 }
@@ -66,7 +65,6 @@ function wbGuarda(k){
   if(k === 'negocio'){ if(d.nombre.trim() !== (bizData().name || '')) updateUser({ business:Object.assign({}, bizData(), { name:d.nombre.trim() }) }); c.whatsapp = { country:d.lada, number:d.tel.replace(/\D/g, '') }; }
   if(k === 'entrega') Object.assign(c.delivery, { on:d.entrega !== 'tienda', ghost:d.entrega === 'casa' });
   if(k === 'pago') Object.assign(c.payments, { cash:d.efectivo, transfer:d.transfer }, d.transfer ? { clabe:d.clabe.replace(/\D/g, ''), holder:d.titular.trim() } : {});
-  if(k === 'link') c.id = d.link.replace(/-+$/, '');
   if(k === 'horario') c.hours = d.hora === 'siempre' ? { mode:'always', days:null } : { mode:'custom', days:d.dias };
   mdSaveCfg(c); if(k === 'negocio') paintChrome();
 }
@@ -75,15 +73,8 @@ function wbVa(n, mal){
   if(an){ const p = document.querySelector('.du-cbr-p'); duCbSaca(viejo, [{ opacity:1, transform:'none' }, { opacity:0, offset:.75 }, { opacity:0, transform:`translateX(${dir * -56}px)` }], 260); if(p) [...p.children].forEach((x, k) => x.animate([{ opacity:0, transform:`translateX(${dir * 64}px)` }, { opacity:1, transform:'none' }], { duration:560, delay:90 + k * 50, easing:'cubic-bezier(.32,.72,0,1)', fill:'backwards' })); }
   if(mal) duCbEnsena();
 }
-async function wbSigue(){
-  if(wbC.ocupado) return; const K = wbC.l, k = K[wbC.paso - 1], mal = wbRevisa(); if(mal) return wbVa(wbC.paso, mal);
-  if(k === 'link'){
-    const v = wbC.d.link.replace(/-+$/, ''), yo = wbC;
-    if(v !== mdCfg().id){
-      yo.ocupado = true; const b = document.querySelector('.du-cbr-z .du-cbr-b'); if(b) b.textContent = 'Revisando…'; let r; try{ r = await dmrFetch(v); }catch(e){ r = { status:'error' }; } yo.ocupado = false; if(wbC !== yo || currentView !== 'wconfig') return;
-      if(r.status === 'ok') return wbVa(yo.paso, ['link', 'Ese link ya lo usa otra tienda. Prueba con otro.']); if(r.status === 'error') return wbVa(yo.paso, ['link', 'No se pudo revisar. Checa tu internet e inténtalo otra vez.']);
-    }
-  }
+function wbSigue(){
+  const K = wbC.l, k = K[wbC.paso - 1], mal = wbRevisa(); if(mal) return wbVa(wbC.paso, mal);
   wbGuarda(k); if(wbC.solo){ toast('Guardado'); return vpRegresar(); } if(wbC.paso < K.length) return wbVa(wbC.paso + 1);
   if(wbPl(wbC.id)) return wbDisena(); wbActiva();
 }
@@ -98,9 +89,9 @@ function wbActiva(){
 function wbPon(e){
   const i = e.target, k = i.dataset.k; if(!k) return; const d = wbC.d;
   if(i.dataset.d){ d.dias[+i.dataset.d][k] = i.type === 'checkbox' ? i.checked : i.value || d.dias[+i.dataset.d][k]; if(i.type === 'checkbox') render(); return; }
-  if(k === 'link'){ const v = duDomLimpia(i.value); if(v !== i.value) i.value = v; } if(k === 'tel'){ const c = countryOf(d.lada), l = c.dial.replace(/\D/g, ''); let v = i.value.replace(/\D/g, ''); if(v.length > c.digits && v.startsWith(l)) v = v.slice(l.length); v = v.slice(0, c.digits); if(v !== i.value) i.value = v; }
+  if(k === 'tel'){ const c = countryOf(d.lada), l = c.dial.replace(/\D/g, ''); let v = i.value.replace(/\D/g, ''); if(v.length > c.digits && v.startsWith(l)) v = v.slice(l.length); v = v.slice(0, c.digits); if(v !== i.value) i.value = v; }
   if(k === 'clabe'){ const v = i.value.replace(/\D/g, '').slice(0, 18); if(v !== i.value) i.value = v; const b = document.getElementById('wbBan'); if(b) b.textContent = mdBankOf(v) || ''; }
-  d[k] = i.value; if(k === 'lada') return render(); if(k === 'link'){ const x = document.querySelector('.du-dom b'); if(x) x.textContent = i.value.replace(/-+$/, '') || 'tu-link'; }
+  d[k] = i.value; if(k === 'lada') return render();
   if(wbC.mal){ wbC.mal = null; const x = document.querySelector('.du-cbr-e'); if(x) x.remove(); } const b = document.querySelector('.du-cbr-z .du-cbr-b'); if(b) b.classList.toggle('gris', !!wbRevisa());
 }
 function wbElige(k, v){ wbC.d[k] = v; wbC.mal = null; render(); const x = (k === 'transfer' && v || k === 'hora' && v === 'horas') && !duCalma() && document.querySelector('.du-cbr-d'); if(x) x.animate([{ opacity:0, transform:'translateY(-8px)' }, { opacity:1, transform:'none' }], { duration:260, easing:DU_SUA }); }
@@ -115,7 +106,6 @@ EXTRA_VIEWS.wconfig = () => {
     negocio:() => ['Tu negocio', 'Es lo primero que ven tus clientes.', `<div class="du-cc">${caja('Nombre del negocio', 'nombre', 'type="text" maxlength="60" autocomplete="organization" autocapitalize="words"')}${caja('WhatsApp de pedidos', 'tel', 'type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="16"', lada)}</div>`],
     entrega:() => ['Cómo entregas', 'Tus clientes solo verán lo que elijas.', `<div class="du-ng-c du-us-g" role="radiogroup" aria-label="Cómo entregas">${op('entrega', 'tienda', 'Pasan por su pedido', 'Lo recogen en tu negocio.')}${op('entrega', 'ambos', 'Recoger y a domicilio', 'El cliente elige.')}${op('entrega', 'casa', 'Solo a domicilio', 'No tienes local para recibir clientes.')}</div>${mal('entrega')}<div class="du-ng-c du-cbr-q"><button type="button" onclick="duNegMapa('1')"><b>${escapeHtml(dir && hayP ? dir : 'Dirección')}</b><i>${dir && hayP ? 'Cambiar' : 'Marcar en el mapa'}</i></button></div>${mal('dir')}<p class="du-cbr-m">Desde ahí se calcula el costo de envío.</p>`],
     pago:() => ['Cómo te pagan', 'Puedes cambiarlo después.', `<div class="du-ng-c du-us-g">${sw('efectivo', 'Efectivo', 'Al recoger o al recibir.')}${sw('transfer', 'Transferencia', 'A tu cuenta, con tu CLABE.')}${d.transfer ? `<div class="du-cbr-d du-wb-tr"><div class="du-cbr-c">${caja('CLABE', 'clabe', 'type="tel" inputmode="numeric" maxlength="24" autocomplete="off"').replace(mal('clabe'), '')}<em id="wbBan">${escapeHtml(mdBankOf(d.clabe) || '')}</em></div>${mal('clabe')}${caja('A nombre de quién', 'titular', 'type="text" maxlength="60" autocomplete="off" autocapitalize="words"')}</div>` : ''}</div>${mal('pago')}<p class="du-cbr-m">${stMenuOn() ? 'Los pagos con tarjeta ya están activados.' : 'Para cobrar con tarjeta, activa Stripe en Finanzas. También lo puedes hacer después.'}</p>`],
-    link:() => ['El link de tu menú', 'Es el que vas a compartir con tus clientes.', `<div class="du-cc">${caja('Escribe tu link', 'link', 'type="search" name="buscar-link" maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"')}</div><p class="du-cbr-m"><span class="du-dom">${escapeHtml(mdLink({ id:'' }).replace(/^https?:\/\//, ''))}<b>${escapeHtml(d.link.replace(/-+$/, '') || 'tu-link')}</b></span></p>`],
     horario:() => ['Cuándo recibes pedidos', 'Fuera de ese horario ven tu menú, pero no pueden pedir.', `<div class="du-ng-c du-us-g">${op('hora', 'siempre', 'Todo el día', 'Recibes pedidos a cualquier hora.')}${op('hora', 'horas', 'Con horario', 'Elige tus días y tus horas.')}</div>${d.hora === 'horas' ? `<div class="du-ng-c du-us-g du-cbr-d du-wb-di">${HRS_ORDER.map(n => { const x = d.dias[n]; return `<div><label><b>${HRS_DAYS[n]}</b><span class="switch"><input type="checkbox" data-k="open" data-d="${n}" ${x.open ? 'checked' : ''}><span class="track"></span></span></label>${x.open ? `<p><input type="time" data-k="from" data-d="${n}" value="${x.from}" aria-label="Abre el ${HRS_DAYS[n]}"><span>a</span><input type="time" data-k="to" data-d="${n}" value="${x.to}" aria-label="Cierra el ${HRS_DAYS[n]}"></p>` : ''}</div>`; }).join('')}</div>` : ''}${mal('hora')}`]
   }[k]();
   return `<section class="du-cta du-cbr du-wb-n0">${wbC.solo || N < 2 ? '' : `<div class="du-cbr-a"><span>Paso ${n} de ${N}</span><div role="progressbar" aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="${n}"><i style="transform:scaleX(${n / N})"></i></div></div>`}
@@ -187,7 +177,7 @@ function wbDisenoAbre(){ if(du.ajDe === 'weditor') return vpRegresar(); const id
 EXTRA_VIEWS.wajustes = () => {
   const c = mdCfg(), b = bizData(), e = c.delivery, p = c.payments, w = mdWhatsapp(), d = duDiseno(c.du), puede = can('gestionarProductos'), f = (n, v, ir, falta) => `<button type="button" ${puede ? `onclick="${ir}"` : 'disabled'}><b>${n}</b><i${falta ? ' class="falta"' : ''}>${escapeHtml(v)}</i>${icon('chevronRight')}</button>`;
   const pagos = [p.cash !== false && 'Efectivo', p.transfer && 'Transferencia', stMenuOn() && 'Tarjeta'].filter(Boolean).join(', ');
-  return `<section class="du-cta du-wb du-wb-a"><h3>Tu negocio</h3><div class="du-ng-c du-cbr-q">${f('Nombre', (b.name || '').trim() || 'Falta', "wbSolo('negocio')", !(b.name || '').trim())}${f('WhatsApp', w ? mdWhatsappLabel() : 'Falta', "wbSolo('negocio')", !w)}${f('Link', c.id || 'Falta', "wbSolo('link')", !c.id)}</div>
+  return `<section class="du-cta du-wb du-wb-a"><h3>Tu negocio</h3><div class="du-ng-c du-cbr-q">${f('Nombre', (b.name || '').trim() || 'Falta', "wbSolo('negocio')", !(b.name || '').trim())}${f('WhatsApp', w ? mdWhatsappLabel() : 'Falta', "wbSolo('negocio')", !w)}${f('Link', c.id || 'Se crea solo', "wbSolo('link')")}</div>
     <h3>Pedidos</h3><div class="du-ng-c du-cbr-q">${f('Entrega', e.on === null ? 'Falta' : e.on ? e.ghost ? 'Solo a domicilio' : 'Recoger y a domicilio' : 'Pasan por su pedido', "wbSolo('entrega')", e.on === null)}${f('Pagos', pagos || 'Falta', "wbSolo('pago')", !pagos)}${f('Horario', c.hours.mode === 'custom' ? 'Con horario' : c.hours.mode === 'business' && bizHours() ? 'El de tu negocio' : 'Todo el día', "wbSolo('horario')")}</div>
     ${c.active && puede ? `<div class="du-ng-c du-us-g">${duCfSw('Recibir pedidos', 'Apágalo para pausarlos sin quitar tu menú.', !c.paused, 'mdSetPaused(!this.checked)')}</div>` : ''}
     <h3>Diseño</h3><div class="du-ng-c du-cbr-q">${wbPl(c.du) ? '' : f('Color', mdColorName(c.color), 'mdOpenColorForm()') + ((c.banner || {}).img ? f('Banner y redes', 'Puesto', 'mdOpenBannerForm()') : '')}${f(wbPl(c.du) ? 'Editar diseño' : d ? 'Tu diseño' : 'Elegir diseño', d ? d.name : '', 'wbDisenoAbre()')}</div>
