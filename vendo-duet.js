@@ -938,7 +938,7 @@ function duSucQuita(f, listo){
 }
 
 /* ---------- Tienda digital: pasos, vacío y botón + (26 dic, lo pidió el usuario con capturas de Shopify) ----------
-   Sin configurar: 3 pasos con su círculo (el link NO es un paso: lo pidió el 31 dic; se crea solo al activar, mdActivate, y se cambia en Dominios), SIN dibujos (los quitó el usuario el 27 dic). El círculo del paso que sigue se llena y su barrita corre hacia abajo,
+   Sin configurar: 4 pasos con su círculo: productos, información, datos del menú y diseño (el link NO es un paso: lo pidió el 31 dic; se crea solo al activar, mdActivate, y se cambia en Dominios), SIN dibujos (los quitó el usuario el 27 dic). El círculo del paso que sigue se llena y su barrita corre hacia abajo,
    desaparece y vuelve a correr, hasta que se completa (entonces se queda morado). Todo con transform / opacity. */
 function duPasosEstado(){
   const c = mdCfg(), b = (currentUser() || {}).business || {}, d = duDiseno(c.du), n = duSucFuera(() => DB.getProducts().filter(p => p.active && !p.demo).length), nom = (b.name || '').trim(), g = duSucs(), suc = g.l.find(x => x.id === g.on) || {};
@@ -947,6 +947,7 @@ function duPasosEstado(){
   return [
     { k:'productos', img:'v_productos', t:'Agrega productos', s:n ? (n === 1 ? '1 producto en tu menú' : n + ' productos en tu menú') : 'Llena tu menú con tus platillos', ok:n > 0, ir:"duSucPrin(); goTo('products')" },
     { k:'nombre', img:'v_tienda', t:'Información de tu tienda', s:sin.length === 3 ? 'Nombre, teléfono y dirección' : sin.length ? 'Falta ' + sin.join(' y ') : nom, ok:!sin.length, ir:'openBusinessForm()' },
+    { k:'datos', img:'v_datos', t:'Datos del menú', s:dmFalta() ? c.delivery.on === null ? 'Cómo entregas, cómo te pagan y tu horario' : 'Falta completar tus pagos' : dmResumen(), ok:!dmFalta(), ir:'dmDatosAbre()' },
     { k:'diseno', img:'v_disena', t:'Diseña tu tienda', s:d ? c.active ? d.name : 'Falta activar ' + d.name : 'Elige cómo se verá tu menú', ok:!!d && c.active, ir:d ? `duAbrir('${d.id}')` : "goTo('inicio')" }
   ];
 }
@@ -958,7 +959,7 @@ function duPasosHTML(){
 /* cerrado: van UNO POR UNO, no se puede brincar al que sigue sin terminar el anterior (lo pidió el usuario) */
 function duPasoCerrado(){ const l = duPasosEstado(), i = l.findIndex(x => !x.ok); toast('Primero termina el paso ' + (i + 1), { subtitle:l[i].t }); }
 function duPasoLi(x, i, va, solo, cerrado){
-  return `<li class="${x.ok ? 'ok' : va ? 'va' : cerrado ? 'no' : ''}" data-paso="${x.k}"><i class="du-aro" aria-hidden="true"><u></u><u></u><b>${x.ok ? DU_PIC.si : solo ? '!' : i + 1}</b></i>${i < 2 && !solo ? '<i class="du-hilo" aria-hidden="true"></i>' : ''}
+  return `<li class="${x.ok ? 'ok' : va ? 'va' : cerrado ? 'no' : ''}" data-paso="${x.k}"><i class="du-aro" aria-hidden="true"><u></u><u></u><b>${x.ok ? DU_PIC.si : solo ? '!' : i + 1}</b></i>${i < 3 && !solo ? '<i class="du-hilo" aria-hidden="true"></i>' : ''}
       <button type="button" onclick="${cerrado ? 'duPasoCerrado()' : x.ir}"${cerrado ? ' aria-disabled="true"' : ''} aria-label="${solo ? '' : `Paso ${i + 1}: `}${x.t}. ${x.ok ? 'Listo' : 'Pendiente'}"><span><b>${x.t}</b><small>${escapeHtml(x.s)}</small></span><img src="duet/comida/${x.img}_s.webp" alt="" decoding="sync"></button></li>`;
 }
 function duTiendaHTML(){
@@ -2395,8 +2396,6 @@ function duNegocioHTML(){
     <div class="du-ng-c">${caja('duNegTel()', 'Teléfono de la tienda', tel)}<p>A este número te llegan los pedidos por WhatsApp</p></div>
     <h3>Dirección de la sucursal</h3>
     <div class="du-ng-c">${g.l.filter(x => x.id === g.on).map(x => caja(`duNegDir('${escapeHtml(x.id)}', event)`, x.d ? x.n : 'Dirección de ' + x.n, x.d || '', !!x.d)).join('')}<p>${g.l.length > 1 ? 'Tus clientes la ven al elegir sucursal' : 'Se muestra en tus tickets'}</p></div>
-    <h3>Tu menú</h3>
-    <button type="button" class="du-ng-c du-dmn du-dm-ir" onclick="dmDatosAbre()"><span><b>Datos del menú</b><small>${dmFalta() ? 'Falta elegir cómo entregas o cobras' : 'Servicio, pagos, tiempos y horario'}</small></span>${icon('chevronRight')}</button>
   </section>`;
 }
 EXTRA_VIEWS.negocio = duNegocioHTML;
@@ -3426,7 +3425,7 @@ function duDesProd(va, listo){
    Con el ahorro de datos del celular, no */
 function duAdelanta(){
   if(vpCasa() !== 'inicio' || document.body.classList.contains('dm-mode') || !AUTH.isLogged() || (navigator.connection || {}).saveData) return; const l = [], prod = DB.getProducts();
-  if(!mdCfg().active) l.push('v_productos_s', 'v_tienda_s', 'v_disena_s'); if(!prod.length) l.push('v_productos.webp?v=3'); if(!DB.getCustomers().length) l.push('clientes.webp?v=4'); if(!stLinked()) l.push('cobros.webp?v=4'); l.push('guardado.webp?v=4', 'descuentos.webp?v=5');
+  if(!mdCfg().active) l.push('v_productos_s', 'v_tienda_s', 'v_datos_s', 'v_disena_s'); if(!prod.length) l.push('v_productos.webp?v=3'); if(!DB.getCustomers().length) l.push('clientes.webp?v=4'); if(!stLinked()) l.push('cobros.webp?v=4'); l.push('guardado.webp?v=4', 'descuentos.webp?v=5');
   duAdelanta.img = l.map(n => { const i = new Image(); i.src = 'duet/comida/' + (n.includes('.') ? n : n + '.webp'); if(i.decode) i.decode().catch(() => {}); return i; });      /* se quedan en memoria */
   prod.forEach(p => { if(p.image) vpThumb(p.image); });
 }

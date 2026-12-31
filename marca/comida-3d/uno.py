@@ -440,6 +440,24 @@ def v_disena():
     silueta('pu', [(-.17, .0), (.17, .0), (.05, -.36), (-.05, -.36)], .30, solido('ma', '#FFD9A8'), (0, 0, -.63), .03); silueta('mi', [(-.06, .0), (.06, .0), (.012, -.14), (-.012, -.14)], .10, solido('mi', '#16161A'), (0, 0, -.97), .01); grupo(ant, (1.02, -.75, -.42), (.06, .52, .20))
     render(OUT + 'v_disena.png', rot=(0, 0, 0), elev=7, px=PX, muestras=MU, relleno=30, expo=.22)
 
+def v_datos():
+    """cristal: tarjeta con interruptores, un reloj y una moneda (Datos del menu: servicio, tiempos y pagos)"""
+    w = solido('w', '#FFFFFF'); gr = solido('gr', '#DCDDE4'); ne = solido('ne', '#16161A'); oro = solido('oro', '#FFC93C')
+    ant = set(bpy.context.scene.objects); placa('t', 2.55, 2.85, .18, .24, cristal('#F6F7FC', .32), bis=.07)
+    for k, (c, on) in enumerate((('#FF6B5E', 1), ('#F5A524', 1), ('#4C8DFF', 0))):
+        z = .86 - k * .74; placa('ic', .42, .42, .08, .12, cristal(c, .62), (-.86, -.12, z), bis=.03); placa('l', .62, .12, .05, .055, gr, (-.18, -.11, z), bis=.02)
+        placa('sw', .74, .40, .10, .198, cristal('#2FBF63', .72) if on else solido('of', '#C9CBD4'), (.76, -.12, z), bis=.03); placa('b', .31, .31, .09, .153, w, (.76 + (.17 if on else -.17), -.20, z), bis=.03)
+    grupo(ant, (-.35, .30, .25), (.03, -.06, .20))
+    ant = set(bpy.context.scene.objects); placa('re', 1.46, 1.46, .30, .728, cristal('#5AA2FF', .52), bis=.09); placa('ca', 1.12, 1.12, .06, .558, w, (0, -.17, 0), bis=.02)
+    for x, z in ((0, .43), (.43, 0), (0, -.43), (-.43, 0)): placa('m', .085, .085, .04, .042, gr, (x, -.21, z), bis=.01)
+    placa('h', .085, .36, .04, .042, ne, (0, -.22, .13), bis=.01); o = placa('n', .085, .30, .04, .042, ne, (.11, -.22, -.05), bis=.01); o.rotation_euler = (0, 2.05, 0); placa('p', .14, .14, .05, .069, ne, (0, -.23, 0), bis=.01)
+    grupo(ant, (1.12, -.45, -.85), (.04, .06, .24))
+    ant = set(bpy.context.scene.objects); placa('mo', .98, .98, .20, .488, oro, bis=.06); placa('md', .74, .74, .05, .368, solido('o2', '#F5AE1E'), (0, -.10, 0), bis=.02)
+    S = [(.17, 0, .15), (.10, 0, .21), (-.05, 0, .22), (-.16, 0, .15), (-.13, 0, .05), (0, 0, 0), (.13, 0, -.05), (.16, 0, -.15), (.05, 0, -.22), (-.10, 0, -.21), (-.17, 0, -.15)]
+    e = tubo('s', S, .040, w, 20, 120); e.location = (0, -.14, 0); t = tubo('b', [(0, 0, .30), (0, 0, 0), (0, 0, -.30)], .034, w, 20, 20); t.location = (0, -.14, 0)
+    grupo(ant, (-1.42, -.55, -1.02), (.04, -.08, .16))
+    render(OUT + 'v_datos.png', rot=(0, 0, 0), elev=7, px=PX, muestras=MU, relleno=30, expo=.22)
+
 def v_dominio():
     """cristal: ventana de internet con dos eslabones (Agrega un dominio)"""
     w = solido('w', '#FFFFFF'); gr = solido('gr', '#DCDDE4'); ant = set(bpy.context.scene.objects)

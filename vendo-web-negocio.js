@@ -178,13 +178,17 @@ EXTRA_VIEWS.wajustes = () => {
     ${c.active && puede ? '<button type="button" class="du-wb-off" onclick="mdDeactivate()">Desactivar mi tienda</button>' : ''}</section>`;
 };
 
-/* ---------- Datos del menú (31 dic, lo pidió el usuario): subsección de Información de tu tienda; también la abre la ruedita ----------
+/* ---------- Datos del menú (31 dic, lo pidió el usuario): su propio paso en Prepara tu tienda (después de Información) y, ya activa, SOLO en la ruedita ----------
    Servicio, a domicilio, pagos, tiempos y horario. SIN botón: cada cosa se guarda sola al moverla. Nombre, teléfono y dirección NO van (ya están en Información de tu tienda).
    Usa los datos de siempre (delivery, payments, hours) y los nuevos de mdCleanMenu. */
 const dmFalta = () => { const c = mdCfg(), p = c.payments; return c.delivery.on === null || p.cash === false && !(p.transfer && mdClabeOk(p.clabe)) && !stMenuOn() || !!p.transfer && !mdClabeOk(p.clabe); };
+/* Lo que se lee en su paso ya listo: "A domicilio y recoger · Efectivo, Tarjeta" */
+function dmResumen(){
+  const c = mdCfg(), d = c.delivery, p = c.payments; return [d.on ? d.ghost ? 'A domicilio' : 'A domicilio y recoger' : 'Paso a recoger', [p.cash !== false && 'Efectivo', p.transfer && 'Transferencia', stMenuOn() && 'Tarjeta'].filter(Boolean).join(', ')].join(' · ');
+}
 function dmDatosAbre(){
   if(!requirePerm('gestionarProductos', 'No tienes permiso para cambiar el menú')) return;
-  du.dmDe = currentView === 'wajustes' ? 'wajustes' : 'negocio'; duEmpuja('du-entra', () => { goTo('datosmenu'); window.scrollTo(0, 0); });
+  du.dmDe = currentView === 'wajustes' ? 'wajustes' : 'menu'; duEmpuja('du-entra', () => { goTo('datosmenu'); window.scrollTo(0, 0); });
 }
 /* k = lo que se acaba de abrir: baja suave en lugar de aparecer de golpe */
 function dmPon(f, k){
@@ -295,5 +299,5 @@ function pwMapa(o){ const e = document.getElementById('mdiMap'); if(e && current
 { const antes = goTo; window.goTo = goTo = function(){ const de = currentView, r = antes.apply(this, arguments); if(de === 'pedweb' && currentView !== 'pedweb') mdiUI = { id:null, compare:false, text:'', result:null }; return r; }; }
 /* "<": un paso atrás */
 window.wbRegresa = function(){
-  const v = currentView, a = { wconfig:wbC && wbC.solo ? 'wajustes' : du.wbDe || 'inicio', weditor:du.wbDe || 'inicio', wedita:'weditor', wajustes:du.ajDe || 'menu', datosmenu:du.dmDe || 'negocio', pedweb:du.pwDe || 'menu', pedhoy:'menu' }[v]; duEmpuja('du-sale', () => goTo(a));
+  const v = currentView, a = { wconfig:wbC && wbC.solo ? 'wajustes' : du.wbDe || 'inicio', weditor:du.wbDe || 'inicio', wedita:'weditor', wajustes:du.ajDe || 'menu', datosmenu:du.dmDe || 'menu', pedweb:du.pwDe || 'menu', pedhoy:'menu' }[v]; duEmpuja('du-sale', () => goTo(a));
 };
