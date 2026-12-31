@@ -1144,7 +1144,7 @@ EXTRA_VIEWS.diseno = () => {
   const d = duDiseno(du.dis) || DU_DISENOS[0], c = mdCfg(), pl = duPlant(d.id), uso = !!pl && c.du === d.id; VP_TOPNAMES.diseno = d.name; const b = (t, f, k) => `<button type="button" class="${k || ''}" onclick="${f}">${t}</button>`;
   const z = !pl ? '<button type="button" disabled>Próximamente</button>' : !can('gestionarProductos') ? b('Compartir', `duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])`, 'si')
     : uso ? b('Quitar', 'wbQuita()') + b('Modificar', `wbAbre('${d.id}')`, 'si') : b('Usar este diseño', `wbAbre('${d.id}')`, 'si');
-  return `<section class="du-di" data-morph-keep="di-${d.id}-${uso}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : `<iframe src="menus/d${d.m}.html?v=23" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div>`}</div><div class="du-di-z">${z}</div></section>`;
+  return `<section class="du-di" data-morph-keep="di-${d.id}-${uso}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : `<iframe src="menus/d${d.m}.html?v=24" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div>`}</div><div class="du-di-z">${z}</div></section>`;
 };
 
 /* ---------- PANTALLA COMPLETA de un diseño (30 dic, lo pidió el usuario) ----------
@@ -1185,7 +1185,7 @@ function duDiPinta(solo){
   if(b._x !== x){ b._x = x; b.innerHTML = x; }
   if(solo) return; const z = s.sel, t = s.ed && z && z.t === 't', k = t ? z.k : '';
   /* El texto se escribe ARRIBA, encima de los botones: nada se recorre y en iPhone el teclado no mueve la página. Con el mismo texto no se vuelve a hacer (se cerraría el teclado) */
-  if(e._k !== k){ e._k = k; e.hidden = !t; e.innerHTML = t ? `<form onsubmit="duDiFin();return false"><input type="search" id="duDiT" value="${escapeHtml(z.v)}" maxlength="180" enterkeyhint="done" autocomplete="off" aria-label="Texto" oninput="duDiEscribe(this.value)"><button type="submit" class="du-di-ok" aria-label="Listo">${DU_DIC.si}</button></form>` : ''; }
+  if(e._k !== k){ e._k = k; e.hidden = !t; e.innerHTML = t ? `<form onsubmit="duDiFin();return false"><input type="search" id="duDiT" value="${escapeHtml(z.v)}" maxlength="180" enterkeyhint="done" autocomplete="off" aria-label="Texto" oninput="duDiEscribe(this.value)">${z.z || z.q ? `<button type="button" class="du-di-tb" onclick="duDiTira()" aria-label="Eliminar este texto">${DU_DII.borra}</button>` : ''}<button type="submit" class="du-di-ok" aria-label="Listo">${DU_DIC.si}</button></form>` : ''; }
   duDiLado();
 }
 
@@ -1202,6 +1202,7 @@ const DU_DII = {
   sube:DU_DIP('M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z'),
   baja:DU_DIP('M205.66,149.66l-72,72a8,8,0,0,1-11.32,0l-72-72a8,8,0,0,1,11.32-11.32L120,196.69V40a8,8,0,0,1,16,0V196.69l58.34-58.35a8,8,0,0,1,11.32,11.32Z'),
   izq:DU_DIP('M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64Zm8,48H168a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16Zm176,24H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm-48,40H40a8,8,0,0,0,0,16H168a8,8,0,0,0,0-16Z'),
+  der:DU_DIP('M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64ZM216,96H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm0,40H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm0,40H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z'),
   medio:DU_DIP('M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64ZM64,96a8,8,0,0,0,0,16H192a8,8,0,0,0,0-16Zm152,40H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm-24,40H64a8,8,0,0,0,0,16H192a8,8,0,0,0,0-16Z'),
   se1:DU_DIP('M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.15a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86a16.46,16.46,0,0,0-9.37,28.86l45,38.83L53,211.75a16.38,16.38,0,0,0,24.5,17.82L128,198.49l50.53,31.08A16.4,16.4,0,0,0,203,211.75l-13.76-58.07,45-38.83A16.43,16.43,0,0,0,239.18,97.26Zm-15.34,5.47-48.7,42a8,8,0,0,0-2.56,7.91l14.88,62.8a.37.37,0,0,1-.17.48c-.18.14-.23.11-.38,0l-54.72-33.65a8,8,0,0,0-8.38,0L69.09,215.94c-.15.09-.19.12-.38,0a.37.37,0,0,1-.17-.48l14.88-62.8a8,8,0,0,0-2.56-7.91l-48.7-42c-.12-.1-.23-.19-.13-.5s.18-.27.33-.29l63.92-5.16A8,8,0,0,0,103,91.86l24.62-59.61c.08-.17.11-.25.35-.25s.27.08.35.25L153,91.86a8,8,0,0,0,6.75,4.92l63.92,5.16c.15,0,.24,0,.33.29S224,102.63,223.84,102.73Z'),
   se2:DU_DIP('M216,40H72A16,16,0,0,0,56,56V72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V184h16a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM72,56H216v62.75l-10.07-10.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L72,109.37ZM184,200H40V88H56v80a16,16,0,0,0,16,16H184Zm32-32H72V132l36-36,49.66,49.66a8,8,0,0,0,11.31,0L194.63,120,216,141.38V168ZM160,84a12,12,0,1,1,12,12A12,12,0,0,1,160,84Z'),
@@ -1231,23 +1232,23 @@ function duDiElegido(z, a, M){
   const sube = (k, t, c) => `<label class="du-di-bt ${c || ''}">${t}<input type="file" accept="image/*" onchange="duDiFoto(this, '${k}')"></label>`, quitaF = k => duDiB('Quitar foto', `duDiQuita('i', '${k}')`);
   const foto = k => sube(k, 'Cambiar foto', 'si') + (b || im[k] ? quitaF(k) : '');
   if(z.t === 'p') return x + `<p>${du.di.mios ? 'Los platillos se editan en Productos' : 'Es un platillo de prueba'}</p>` + duDiB(du.di.mios ? 'Ir a Productos' : 'Ver los míos', du.di.mios ? "duDiSale();goTo('products')" : 'duDiMios(true)');
-  if(z.t === 't' && red) x += `<p>Escribe arriba tu usuario</p>` + duDiB('Quitar', `duDiQuita('t', '${z.k}')`);
+  if(z.t === 't' && red) x += `<p>Escribe arriba tu usuario. Con el botecito la quitas</p>`;
   else if(z.t === 't'){
     const n = +st.z || 0; x += `<h4>Tamaño</h4><div class="du-di-pr">${duDiB('A', 'duDiEstilo({ z:-1 })', 'ch', `${n <= -5 ? 'disabled' : ''} aria-label="Más chico"`)}${duDiB('A', 'duDiEstilo({ z:1 })', 'gr', `${n >= 8 ? 'disabled' : ''} aria-label="Más grande"`)}</div>${duDiCols(st.c, M)}<h4>Letra</h4>${duDiB(st.f || 'Cambiar', "duDiP('letra')", 'du-di-bt', st.f ? `style="font-family:'ZL ${st.f}'"` : '')}`;
     if(M.boton()) x += duDiB('Abrir', 'duDiAbreBoton()'); if(!b && ((a.t || {})[z.k] !== undefined || (a.s || {})[z.k])) x += duDiB('Como estaba', 'duDiDeja()');
-    if(b && T.pa.length) x += duDiB('Quitar texto', `duDiQuita('t', '${z.k}')`);
   }
   if(z.t === 'i') x += foto(z.k); if(z.t === 'b' && T){
     const q = '§' + b.i + '.', fs = ['f', 'f1', 'f2'].slice(0, T.fo), falta = fs.find(k => im[q + k] === '-');
     if(T.fo === 1 && !falta) x += foto(q + 'f'); if(T.fo === 3 && fs.some(k => im[q + k] !== '-')) x += '<p>Toca una foto para cambiarla o quitarla</p>'; if(falta) x += sube(q + falta, DU_DII.mas + 'Agregar foto', 'si');
     if(b.t === 'se4') x += `<p>Es el horario que pusiste en Datos del menú</p>${duDiB('Cambiar horario', "duDiSale();goTo('datosmenu')", 'du-di-bt si')}`;
     if(b.t === 'se5' && !duDiPin().lat) x += `<p>Para que salga el mapa, pon tu dirección</p>${duDiB('Poner dirección', "duDiSale();goTo('negocio')", 'du-di-bt si')}`;
-    if(T.re) x += '<h4>Tus redes</h4>' + Object.entries(RED).map(([k, n]) => { const no = fuera(q + k); return `<button type="button" class="du-di-r" aria-pressed="${!no}" onclick="${no ? `duDiPon('t', '${q + k}', null);duDiPinta()` : `duDiQuita('t', '${q + k}', true)`}"><span>${n}</span><i></i></button>`; }).join('');
+    if(T.re){ x += '<p>Toca una red para poner tu usuario o quitarla</p>'; Object.entries(RED).filter(([k]) => fuera(q + k)).forEach(([k, n]) => { x += duDiB(DU_DII.mas + n, `duDiPon('t', '${q + k}', null);duDiPinta()`); }); }
     T.pa.filter(([k]) => fuera(q + k)).forEach(([k, n]) => { x += duDiB(DU_DII.mas + n, `duDiPon('t', '${q + k}', null);duDiPinta()`); });
   } if(z.t === 'b' && T && T.co) x += duDiCols(b.k, M);
+  if(!b && z.pa) x += duDiB(DU_DII.borra + 'Eliminar ' + escapeHtml(z.pa.n.toLowerCase()), `duDiParte('${z.pa.k}')`, 'du-di-bt va');
   if(b){
-    const [s, j] = M.puede(b.i), c = b.a === 'c';
-    x += `<h4>Acomodo</h4><div class="du-di-pr">${duDiB(DU_DII.izq, "duDiBloque({ a:'' })", '', `aria-pressed="${!c}" aria-label="A la izquierda"`)}${duDiB(DU_DII.medio, "duDiBloque({ a:'c' })", '', `aria-pressed="${c}" aria-label="En medio"`)}</div><h4>Lugar</h4><div class="du-di-pr">${duDiB(DU_DII.sube, 'duDiMueve(-1)', '', `${s ? '' : 'disabled'} aria-label="Subir"`)}${duDiB(DU_DII.baja, 'duDiMueve(1)', '', `${j ? '' : 'disabled'} aria-label="Bajar"`)}</div>${duDiB(DU_DII.borra + 'Eliminar ' + cosa, 'duDiBorra()', 'du-di-bt va')}`;
+    const [s, j] = M.puede(b.i), al = b.a || T.a;
+    x += `<h4>Acomodo</h4><div class="du-di-pr tr">${[['i', 'izq', 'A la izquierda'], ['c', 'medio', 'En medio'], ['d', 'der', 'A la derecha']].map(([k, g, n]) => duDiB(DU_DII[g], `duDiBloque({ a:'${k}' })`, '', `aria-pressed="${al === k}" aria-label="${n}"`)).join('')}</div><h4>Lugar</h4><div class="du-di-pr">${duDiB(DU_DII.sube, 'duDiMueve(-1)', '', `${s ? '' : 'disabled'} aria-label="Subir"`)}${duDiB(DU_DII.baja, 'duDiMueve(1)', '', `${j ? '' : 'disabled'} aria-label="Bajar"`)}</div>${duDiB(DU_DII.borra + 'Eliminar ' + cosa, 'duDiBorra()', 'du-di-bt va')}`;
   }
   return x;
 }
@@ -1256,7 +1257,7 @@ function duDiLado(){
   const solo = `<p>Eso va en la pantalla de tu menú</p>${duDiB('Ir al menú', 'duDiMenu()', 'du-di-bt si')}`, cab = (t, f) => duDiCab(t, f || "duDiP('')");
   if(z && p === 'letra') x = cab('Letra') + duDiLetras(((a.s || {})[z.k] || {}).f, 'duDiLetra1', M);
   else if(z) x = duDiElegido(z, a, M);
-  else if(p === 'mas') x = cab('Agregar') + (!L.ok ? solo : ['se1', 'se2', 'se3', 'se4', 'se5', 'se6'].filter(k => !L.sin.includes(k)).map(k => duDiOp(k, M.tipos[k].n, `duDiMas('${k}')`)).join('') + L.L.filter(q => q.x).map(q => duDiB('Mostrar ' + escapeHtml(q.n), `duDiOculta('${q.k}')`)).join(''));
+  else if(p === 'mas') x = cab('Agregar') + (!L.ok ? solo : ['se1', 'se2', 'se3', 'se4', 'se5', 'se6'].filter(k => !L.sin.includes(k)).map(k => duDiOp(k, M.tipos[k].n, `duDiMas('${k}')`)).join('') + (y => y ? '<h4>Lo que quitaste</h4>' + y : '')(L.L.filter(q => q.x).map(q => duDiB(DU_DII.mas + escapeHtml(q.n), `duDiOculta('${q.k}')`)).join('') + Object.keys(a.t || {}).filter(k => k[0] !== '§' && !a.t[k].trim()).map(k => duDiB(DU_DII.mas + `<span class="c">${escapeHtml(k)}</span>`, 'duDiRegresa(this)', 'du-di-bt', `data-k="${escapeHtml(k)}"`)).join('')));
   else if(p === 'banner') x = cab('Banner') + (!L.ok ? solo : [['ba1', 'Con foto', '<i style="background-image:linear-gradient(#0000 20%,#000b),url(menus/f/mesa2.webp)"><b>Tu banner</b></i>'], ['ba2', 'De color', '<i class="k"><b>Tu<br>banner</b><u style="background-image:url(menus/f/pz1.webp)"></u></i>'], ['ba3', 'Completo', '<i class="c" style="background-image:linear-gradient(#0006,#0006),url(menus/f/b8.webp)"><b>Tu banner</b></i>']].map(([k, n, h]) => duDiB(h + `<span>${n}</span>`, `duDiMas('${k}')`, 'du-di-mi')).join(''));
   else if(p === 'texto') x = cab('Texto') + (!L.ok ? solo : [['te1', '<b style="font-size:23px">Título</b>'], ['te2', '<b style="font-size:17px">Subtítulo</b>'], ['te3', '<span style="font-size:14.5px">Párrafo</span>'], ['te4', '<em>Botón</em>']].map(([k, h]) => duDiB(h, `duDiMas('${k}')`, 'du-di-tx', `aria-label="Agregar ${M.tipos[k].n}"`)).join(''));
   else if(p === 'letras'){ const q = s.lt || 't'; x = cab('Letras') + `<div class="du-di-sg">${duDiB('Títulos', "du.di.lt='t';duDiLado()", '', `aria-pressed="${q === 't'}"`)}${duDiB('Textos', "du.di.lt='p';duDiLado()", '', `aria-pressed="${q === 'p'}"`)}</div>` + duDiLetras((a.f || {})[q], 'duDiLetra', M); }
@@ -1291,15 +1292,34 @@ function duDiBorra(){
   s.sel = null; s.p = /^ba/.test(t) ? 'banner' : /^te/.test(t) ? 'texto' : 'mas'; if(M) M.limpia(); duDiPinta(); if(M && s.antes && s.antes.id === id) M.regresa(s.antes.pos); s.antes = null;
 }
 /* Quitar SOLO un texto, una foto o una red de lo agregado; lo demás se queda y sus opciones siguen a la vista */
-function duDiQuita(g, k, queda){
-  const s = du.di, M = duDiM(), z = s.sel && s.sel.z, c = document.getElementById('duDiT'); if(c) c.blur(); if(!z) return duDiPon(g, k, null), duDiPinta();
-  s.junta = ''; if(!queda){ s.p = ''; s.sel = { t:'b', k:'§' + z, v:'', z }; M.elige('§' + z); } duDiPon(g, k, g === 'i' ? '-' : '\u00a0'); duDiPinta();
+function duDiQuita(g, k){
+  const s = du.di, M = duDiM(), z = s.sel && s.sel.z, c = document.getElementById('duDiT'), v = g === 'i' ? '-' : '\u00a0'; if(c) c.blur(); if(!z) return duDiPon(g, k, null), duDiPinta();
+  s.junta = ''; const a = duDiHoy(); (a[g] = a[g] || {})[k] = v; if(duDiHueco(a, z)) return duDiBorra();
+  s.p = ''; s.sel = { t:'b', k:'§' + z, v:'', z }; M.elige('§' + z); duDiPon(g, k, v); duDiPinta();
 }
+/* ¿a este agregado ya no le queda nada? */
+function duDiHueco(a, id){
+  const b = (a.b || []).find(x => x.i === id), T = b && duDiM().tipos[b.t]; if(!T || /^se[145]$/.test(b.t)) return false; const q = '§' + id + '.', no = k => (a.t || {})[q + k] !== undefined && !a.t[q + k].trim();
+  return (T.pa.length ? T.pa.map(p => p[0]) : ['a']).concat(T.re ? ['ig', 'fb', 'tt'] : []).every(no) && ['f', 'f1', 'f2'].slice(0, T.fo).every(k => (a.i || {})[q + k] === '-');
+}
+/* Borraron todas las letras de un texto: se queda quitado (menos los de un botón, que regresan) y si era lo último, se va completo */
+function duDiVacio(){
+  const z = du.di.sel, a = duDiHoy(), v = z && z.t === 't' ? (a.t || {})[z.k] : undefined; if(v === undefined || v.trim()) return;
+  if(!z.z){ if(!z.q) duDiPon('t', z.k, null, true); else duDiAplica(); } else if(duDiHueco(a, z.z)) duDiCambia(x => { x.b = x.b.filter(b => b.i !== z.z); }, true);
+}
+/* el botecito junto a donde se escribe */
+function duDiTira(){
+  const s = du.di, z = s.sel, M = duDiM(), c = document.getElementById('duDiT'); if(!z) return; if(z.z) return duDiQuita('t', z.k);
+  if(c) c.blur(); s.sel = null; s.junta = ''; if(s.p === 'letra') s.p = ''; M.limpia(); duDiPon('t', z.k, '\u00a0'); duDiPinta();
+}
+function duDiRegresa(b){ duDiPon('t', b.dataset.k, null); duDiLado(); }
+/* una parte del diseño (portada, título…); se regresa en Agregar */
+function duDiParte(k){ const s = du.di, c = document.getElementById('duDiT'); if(c) c.blur(); s.sel = null; s.p = ''; duDiM().limpia(); duDiOculta(k); duDiPinta(); }
 function duDiMenu(){ const M = duDiM(); if(M) M.menu(); }
 function duDiAbreBoton(){ const s = du.di, M = duDiM(); if(!M) return; const c = document.getElementById('duDiT'); if(c) c.blur(); s.sel = null; M.abre(); duDiPinta(); }
 /* Lo que se tocó adentro del menú (con el lápiz). de = en qué agregado está */
 function duDiToca(t, k, v, de){
-  const s = du.di; if(!s || !s.ed) return; s.junta = ''; s.p = ''; s.sel = { t, k, v:typeof v === 'string' ? v : '', z:de || (t === 'b' ? k.slice(1) : '') }; duDiPinta(); const c = document.getElementById('duDiT'); if(c && t === 't'){ c.focus({ preventScroll:true }); try{ c.setSelectionRange(c.value.length, c.value.length); }catch(e){} }
+  const s = du.di; if(!s || !s.ed) return; s.junta = ''; s.p = ''; duDiVacio(); s.sel = { t, k, v:typeof v === 'string' ? v : '', z:de || (t === 'b' ? k.slice(1) : ''), q:!de && duDiM().quita(), pa:de ? null : duDiM().parte() }; duDiPinta(); const c = document.getElementById('duDiT'); if(c && t === 't'){ c.focus({ preventScroll:true }); try{ c.setSelectionRange(c.value.length, c.value.length); }catch(e){} }
 }
 function duDiAplica(){ const M = duDiM(), s = du.di; if(M) M.ver(JSON.parse(s.h[s.i])); duDiPinta(true); clearTimeout(du.diT); du.diT = setTimeout(duDiGuarda, 500); }
 function duDiGuarda(){
@@ -1307,7 +1327,7 @@ function duDiGuarda(){
   if(j !== (localStorage.getItem(DU_MEN) || '{}')) try{ localStorage.setItem(DU_MEN, j); }catch(e){ toast('Ya no cabe en tu celular: quita una foto de otro diseño'); }
 }
 function duDiEscribe(v){ const k = du.di.sel.k; duDiPon('t', k, v.trim() ? v : /\.(ig|fb|tt)$/.test(k) ? null : '\u00a0', true); }
-function duDiFin(){ const s = du.di, z = s.sel, c = document.getElementById('duDiT'); if(c){ c.blur(); if(z && !z.z && !c.value.trim()) duDiPon('t', z.k, null, true); } s.sel = null; s.junta = ''; if(s.p === 'letra') s.p = ''; const M = duDiM(); if(M) M.limpia(); duDiPinta(); }
+function duDiFin(){ const s = du.di, c = document.getElementById('duDiT'); if(c) c.blur(); duDiVacio(); s.sel = null; s.junta = ''; if(s.p === 'letra') s.p = ''; const M = duDiM(); if(M) M.limpia(); duDiPinta(); }
 function duDiVa(n){ const s = du.di; if(!s.h[s.i + n]) return; s.i += n; s.sel = null; s.junta = ''; if(s.p === 'letra') s.p = ''; const M = duDiM(); if(M) M.limpia(); duDiAplica(); duDiPinta(); }
 /* El menú se achica hacia arriba a la izquierda y lo blanco entra por la derecha; al salir, al revés. Solo se mueve con transform: adentro nada se vuelve a acomodar mientras tanto */
 function duDiAncho(){ return Math.round(Math.max(106, Math.min(142, innerWidth * .32))); }
