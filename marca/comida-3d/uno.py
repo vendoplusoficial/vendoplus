@@ -458,6 +458,46 @@ def v_datos():
     grupo(ant, (-1.42, -.55, -1.02), (.04, -.08, .16))
     render(OUT + 'v_datos.png', rot=(0, 0, 0), elev=7, px=PX, muestras=MU, relleno=30, expo=.22)
 
+def p_efe():
+    """metodo de pago: fajo de billetes con una moneda (nada de billetes de verdad)"""
+    ve = solido('ve', '#3E9E68'); cl = solido('cl', '#CFEBD8'); os = solido('os', '#2B7A4E'); oro = metal('oro', '#F2B632', .22); o2 = metal('o2', '#D9971C', .28)
+    ant = set(bpy.context.scene.objects)
+    for k in range(4):
+        a = (k - 3) * .035; placa('b', 2.7, 1.36, .07, .07, ve if k % 2 else os, (a, .33 - k * .11, .05 * (3 - k)), (0, a, 0), bis=.015)
+    placa('m', 2.44, 1.10, .02, .05, cl, (0, -.045, 0), bis=.006); placa('n', 2.34, 1.0, .02, .04, ve, (0, -.056, 0), bis=.006); placa('c', .66, .66, .03, .328, cl, (0, -.07, 0), bis=.008)
+    S = [(.13, 0, .12), (.06, 0, .17), (-.06, 0, .17), (-.13, 0, .10), (-.08, 0, .03), (.08, 0, -.03), (.13, 0, -.10), (.06, 0, -.17), (-.06, 0, -.17), (-.13, 0, -.12)]
+    e = tubo('s', S, .032, os, 16, 90); e.location = (0, -.09, 0); t = tubo('t', [(0, 0, .24), (0, 0, 0), (0, 0, -.24)], .026, os, 16, 12); t.location = (0, -.09, 0)
+    for x in (-.86, .86): placa('p', .26, .26, .03, .128, cl, (x, -.07, 0), bis=.008)
+    grupo(ant, (0, 0, .12), (.10, -.10, .26))
+    ant = set(bpy.context.scene.objects); placa('o', .92, .92, .16, .458, oro, bis=.05); placa('q', .70, .70, .04, .348, o2, (0, -.085, 0), bis=.015); e = tubo('s', [(x * 1.15, y, z * 1.15) for x, y, z in S], .04, oro, 16, 90); e.location = (0, -.12, 0); t = tubo('t', [(0, 0, .27), (0, 0, 0), (0, 0, -.27)], .032, oro, 16, 12); t.location = (0, -.12, 0)
+    grupo(ant, (1.02, -.62, -.58), (.06, .1, .30)); render(OUT + 'p_efe.png', rot=(0, 0, 0), elev=10, px=PX, muestras=MU, relleno=26, expo=.12)
+
+def p_tar():
+    """metodo de pago: tarjeta con su chip, y otra detras (sin marcas)"""
+    w = solido('w', '#F4F6FA'); oro = metal('oro', '#E9BE5A', .25); li = metal('li', '#B98C2E', .3)
+    ant = set(bpy.context.scene.objects); placa('a', 2.6, 1.64, .08, .16, solido('a', '#E8A33D'), bis=.025); grupo(ant, (.26, .45, .36), (.04, -.17, .24))
+    ant = set(bpy.context.scene.objects); placa('t', 2.7, 1.70, .09, .17, solido('t', '#1F4E9E'), bis=.028); placa('g', .50, .38, .03, .07, oro, (-.88, -.055, .16), bis=.01)
+    for z in (.07, .16, .25): placa('l', .50, .014, .01, .006, li, (-.88, -.073, z), bis=.002)
+    placa('l', .014, .36, .01, .006, li, (-.88, -.073, .16), bis=.002)
+    for g in range(4):
+        for k in range(4): placa('n', .075, .075, .02, .036, w, (-1.10 + g * .54 + k * .115, -.052, -.24), bis=.006)
+    placa('m', .92, .085, .02, .04, w, (-.68, -.052, -.55), bis=.006); placa('f', .40, .085, .02, .04, w, (.92, -.052, -.55), bis=.006)
+    for r in (.13, .23, .33): e = tubo('c', [(r * cos(a), 0, r * sin(a)) for a in [(-48 + 12 * k) * pi / 180 for k in range(9)]], .021, w, 12, 40); e.location = (.78, -.055, .46)
+    grupo(ant, (-.08, -.10, -.10), (.10, .07, .26)); render(OUT + 'p_tar.png', rot=(0, 0, 0), elev=9, px=PX, muestras=MU, relleno=26, expo=.12)
+
+def p_tra():
+    """metodo de pago: banco de piedra con columnas y techo azul"""
+    pi1 = mat('pi1', '#F1E9DA', rough=.5, coat=.2, coat_r=.3); pi2 = mat('pi2', '#D8CCB6', rough=.55, coat=.2, coat_r=.3); az = solido('az', '#2C6FD1'); oro = metal('oro', '#F2B632', .22); os = mat('os', '#6B4A33', rough=.45)
+    ant = set(bpy.context.scene.objects)
+    for k, (a, h) in enumerate(((2.9, 1.5), (2.65, 1.32), (2.4, 1.16))): placa('e', a, .16, h, .03, pi2 if k % 2 else pi1, (0, 0, -1.16 + k * .16), bis=.02)
+    placa('mu', 1.9, 1.24, .55, .02, pi2, (0, .22, -.13), bis=.01); placa('pu', .50, .92, .10, .05, os, (0, -.08, -.29), bis=.02)
+    for x in (-.94, -.42, .42, .94):
+        bpy.ops.mesh.primitive_cylinder_add(radius=.135, depth=1.10, location=(x, -.36, -.13), vertices=48); o = bpy.context.object; o.data.materials.append(pi1); bpy.ops.object.shade_smooth_by_angle() if hasattr(bpy.ops.object, 'shade_smooth_by_angle') else bpy.ops.object.shade_smooth()
+        for z in (-.70, .44): placa('k', .38, .12, .38, .03, pi1, (x, -.36, z), bis=.02)
+    placa('v', 2.55, .20, 1.20, .03, pi1, (0, 0, .60), bis=.025); silueta('f', [(1.40, .70), (0, 1.38), (-1.40, .70)], 1.24, az, bis=.03); silueta('g', [(1.02, .79), (0, 1.27), (-1.02, .79)], .06, pi1, (0, -.63, 0), bis=.015)
+    placa('m', .26, .26, .08, .128, oro, (0, -.69, .97), bis=.02)
+    grupo(ant, (0, 0, 0), (0, 0, .34)); render(OUT + 'p_tra.png', rot=(0, 0, 0), elev=13, px=PX, muestras=MU, relleno=26, expo=.06)
+
 def v_dominio():
     """cristal: ventana de internet con dos eslabones (Agrega un dominio)"""
     w = solido('w', '#FFFFFF'); gr = solido('gr', '#DCDDE4'); ant = set(bpy.context.scene.objects)

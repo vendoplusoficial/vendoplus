@@ -5677,7 +5677,7 @@ div.stf-row{ cursor:default; }
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
 <link rel="stylesheet" href="vendo-duet.css?v=177">
-<link rel="stylesheet" href="vendo-web.css?v=7">
+<link rel="stylesheet" href="vendo-web.css?v=8">
 <link rel="stylesheet" href="vendo-hoja.css?v=1">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
@@ -22623,12 +22623,21 @@ const MD_HOURS_MODES = [
 function mdCleanHours(h){
   h = h || {};
   const mode = MD_HOURS_MODES.some(m => m.id === h.mode) ? h.mode : 'business';
-  return { mode, days: hrsClean(h.days) };
+  /* esp: días especiales (libres, o con otras horas) por fecha: [{ a:'AAAA-MM-DD', b (hasta, vacío = solo ese día), open, from, to }] */
+  const f = x => /^\d{4}-\d{2}-\d{2}$/.test(x || ''), esp = (Array.isArray(h.esp) ? h.esp : []).filter(x => x && f(x.a)).slice(0, 60).map(x => ({ a:x.a, b:f(x.b) && x.b > x.a ? x.b : '', open:x.open === true, from:hrsValidTime(x.from) ? x.from : '09:00', to:hrsValidTime(x.to) ? x.to : '15:00' }));
+  return { mode, days: hrsClean(h.days), esp };
+}
+/* La semana que viene (de ayer a dentro de 5 días) con sus días especiales ya puestos: así abierto / cerrado / "abre el…" salen bien sin tocar nada más */
+function mdDiasEsp(h, hoy){
+  if(!h.days || !(h.esp || []).length) return h.days;
+  const l = h.days.map(x => Object.assign({}, x));
+  for(let i = -1; i < 6; i++){ const d = new Date(hoy || Date.now()); d.setDate(d.getDate() + i); const k = hrsYmdDe(d), x = h.esp.filter(y => k >= y.a && k <= (y.b || y.a)).pop(); if(x) l[d.getDay()] = { open:x.open, from:x.from, to:x.to }; }
+  return l;
 }
 function mdMenuHours(cfg){
   const h = (cfg || mdCfg()).hours;
   if(h.mode === 'always') return null;
-  if(h.mode === 'custom') return h.days;
+  if(h.mode === 'custom') return mdDiasEsp(h);
   return typeof bizHours === 'function' ? bizHours() : null;
 }
 function mdClosedNow(cfg){ return !hrsIsOpen(mdMenuHours(cfg)) || !!(typeof bizCierreEn === 'function' && bizCierreEn(new Date())); }
@@ -22685,9 +22694,9 @@ function mdSaveHours(){
   if(mdHoursMode === 'custom'){
     const days = hrsClean(hrsDraft);
     if(!days.some(x => x.open)){ toast('Marca al menos un día abierto'); return; }
-    cfg.hours = { mode:'custom', days };
+    cfg.hours = { mode:'custom', days, esp:cfg.hours.esp };
   }else{
-    cfg.hours = { mode:mdHoursMode, days:cfg.hours.days };
+    cfg.hours = { mode:mdHoursMode, days:cfg.hours.days, esp:cfg.hours.esp };
   }
   mdSaveCfg(cfg);
   closeModal();
@@ -36611,8 +36620,8 @@ window.VP_PROMOS_IMG = {
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
 <script src="vendo-web.js?v=3"></script>
-<script src="vendo-duet.js?v=213"></script>
-<script src="vendo-web-negocio.js?v=9"></script>
+<script src="vendo-duet.js?v=214"></script>
+<script src="vendo-web-negocio.js?v=10"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */
