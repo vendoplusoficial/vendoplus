@@ -267,7 +267,7 @@ window.MENU={toca:null,
  editar(b){EDI=!!b;SEL='';marca();todo()},
  mesa(n){MESA=n?String(n):'';FN.otra()},
  /* L = productos del negocio [{id,n,p,d,k,img}] o null para los de prueba */
- productos(L,marca){if(!MENU.d0)MENU.d0={D,CATS};if(L&&L.length){MIOS={marca};D={};L.forEach(p=>{D['x'+p.id]={k:p.k||'Menú',n:p.n,p:+p.p||0,d:p.d||'',i:'@'+(p.img||inicial(p.n)),...(window.MIO?MIO(p):{})}});const c=[...new Set(Object.values(D).map(p=>p.k))];CATS=Array.isArray(MENU.d0.CATS[0])?c.map((n,j)=>window.CAT?CAT(n,de(n),j):[n,de(n)[0].i,de(n)[0].i]):c}else{MIOS=null;({D,CATS}=MENU.d0)}ponNom();S.cat='';if(window.PON)PON(!!MIOS);FN.otra()},
+ productos(L,marca){if(!MENU.d0)MENU.d0={D,CATS};if(L&&L.length){MIOS={marca};D={};L.forEach(p=>{D['x'+p.id]={k:p.k||'Menú',n:p.n,p:+p.p||0,d:p.d||'',i:'@'+(p.img||SINF),...(window.MIO?MIO(p):{})}});const c=[...new Set(Object.values(D).map(p=>p.k))];CATS=Array.isArray(MENU.d0.CATS[0])?c.map((n,j)=>window.CAT?CAT(n,de(n),j):[n,de(n)[0].i,de(n)[0].i]):c}else{MIOS=null;({D,CATS}=MENU.d0)}ponNom();S.cat='';if(window.PON)PON(!!MIOS);FN.otra()},
  set tel(t){TEL=String(t||'').replace(/\D/g,'')}};
 
 /* ---------- lo que se agrega con el lápiz: banners, textos y secciones (30 dic, lo pidió el usuario) ----------
@@ -371,10 +371,11 @@ Object.assign(window.MENU,{letras:LET.map(l=>({n:l[0],f:l[2]})),tipos:Object.fro
 function marca(r=document){$$('.zse',r).forEach(q=>q.classList.remove('zse'));if(SEL)$$('[data-e],img[data-b],.zb',r).forEach(e=>{if((e.dataset.zb?'§'+e.dataset.zb:e.dataset.e||e.dataset.b)===SEL)e.classList.add('zse')})}
 
 /* la app pinta detrás de la dirección del iPhone con el color de abajo del menú */
-const piso=()=>{if(MENU.piso&&window.CLARO)MENU.piso('#fff');else if(MENU.piso)setTimeout(()=>{let e=document.elementFromPoint(innerWidth/2,innerHeight-3),c='';for(;e&&e!==document.documentElement;e=e.parentElement){c=getComputedStyle(e).backgroundColor;if(c&&!/, 0\)$|transparent/.test(c))break;c=''}MENU.piso(c||'#fff')},60)};
+const piso=()=>{if(MENU.piso&&window.CLARO)MENU.piso(window.PISO&&$('.pie,.papel',cap().sc)?PISO():'#fff');else if(MENU.piso)setTimeout(()=>{let e=document.elementFromPoint(innerWidth/2,innerHeight-3),c='';for(;e&&e!==document.documentElement;e=e.parentElement){c=getComputedStyle(e).backgroundColor;if(c&&!/, 0\)$|transparent/.test(c))break;c=''}MENU.piso(c||'#fff')},60)};
 /* cada cambio de pantalla: la app se entera (el panel de la derecha enseña las secciones de la que se está viendo) */
 const aviso=()=>{SEL='';marca();piso();MENU.cambio&&MENU.cambio()},veP=ve;ve=function(...a){const v=S.v;veP(...a);if(S.v!==v)aviso()};const vuP=vuelve;vuelve=function(...a){vuP(...a);aviso()};const reP=reinicia;reinicia=function(...a){reP(...a);aviso()};window.MENU.mira=piso;
-const inicial=n=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#e9e4dc"/><text x="100" y="134" font-family="system-ui" font-weight="700" font-size="96" fill="#8d857a" text-anchor="middle">${(String(n||'?').trim()[0]||'?').toUpperCase().replace(/[<&]/g,'')}</text></svg>`);
+/* producto sin foto: blanco con el icono de foto (Phosphor), nunca gris ni con la letra */
+const SINF='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#fff"/><g transform="translate(70 70) scale(.234)" fill="#a4a7b0"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z"/></g></svg>');
 async function empieza(v){
  NOM.o=MARCA;FUENTE=$$('script:not([src])').pop().textContent+V.caja+V.pago;CSS0=$('#zcs').textContent;
  if(location.hash==='#portada'&&window.PORT){if(window.X0)S.x=X0();document.body.className='portada';$('#app').innerHTML=PORT();$$('img').forEach(i=>i.dataset.ok='1');return}

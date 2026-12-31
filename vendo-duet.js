@@ -18,11 +18,13 @@ const DU_IC = {
   atras:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14.500 5.500-6.500 6.500 6.500 6.500"/></svg>',
   ir:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15.500M13 5.500l6.500 6.500-6.500 6.500"/></svg>'
 };
+/* producto sin foto: blanco con el icono de foto (Phosphor) */
+const DU_SINF = '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z"/></svg>';
 function duPlant(id){ return typeof WB_PLANTILLAS !== 'undefined' && WB_PLANTILLAS[id] || null; }
 /* Los 8 de muestra, uno por sección (30 dic; el usuario quitó Tianguis, Rótulo, Cartel de lucha, Periódico, Arma tu burger, Vitrina, Parrilla, Kiosko, Heladería, Cubeta, Alitas, Arma tu bowl, Horno, Swipe, Videos, Pizza rápida, Barra de café, Tablero, Playlist y Omakase): cada uno es una página propia, menus/dNN.html,
    con sus portadas en menus/t. Funcionan completos con platillos inventados, pero todavía NO se pueden usar con los productos del negocio */
-const DU_MUESTRAS = { sencillos:['28 Clásico'], tacos:['01 Grafiti'], postres:['10 Arma tu caja'], cafe:['08 Cafetería'], sushi:['06 Sushi de noche'],
-  elegante:['05 Carta fina'], sano:['07 Fresco'], redes:['11 Fotos e historias'] };
+const DU_MUESTRAS = { sencillos:['28 Blanc'], tacos:['01 Asfalto'], postres:['10 Bonbon'], cafe:['08 Latte'], sushi:['06 Midnight'],
+  elegante:['05 Velvet'], sano:['07 Bloom'], redes:['11 Feed'] };
 const DU_DISENOS = DU_TIPOS.flatMap(t => DU_MUESTRAS[t.id].map(x => ({ id:'m' + x.slice(0, 2), m:x.slice(0, 2), tipo:t.id, name:x.slice(3), desc:'' })));
 /* La portada: ancha, alta o de celular; el CSS enseña la que va con la forma del cuadro y solo esa se baja */
 const duPortada = d => ['a', 'b', 's', 'v', 't'].map(k => `<img class="du-po-${k}" src="menus/t/${d.m}_${k}.webp?v=${d.m === '28' ? 3 : ['01', '11'].includes(d.m) ? 2 : 1}" alt="" loading="lazy" decoding="async">`).join('');
@@ -1147,7 +1149,7 @@ EXTRA_VIEWS.diseno = () => {
   const d = duDiseno(du.dis) || DU_DISENOS[0], c = mdCfg(), pl = duPlant(d.id), uso = !!pl && c.du === d.id; VP_TOPNAMES.diseno = d.name; const b = (t, f, k) => `<button type="button" class="${k || ''}" onclick="${f}">${t}</button>`;
   const z = !pl ? '<button type="button" disabled>Próximamente</button>' : !can('gestionarProductos') ? b('Compartir', `duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])`, 'si')
     : uso ? b('Quitar', 'wbQuita()') + b('Modificar', `wbAbre('${d.id}')`, 'si') : b('Usar este diseño', `wbAbre('${d.id}')`, 'si');
-  return `<section class="du-di" data-morph-keep="di-${d.id}-${uso}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : `<iframe src="menus/d${d.m}.html?v=44" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div>`}</div><div class="du-di-z">${z}</div></section>`;
+  return `<section class="du-di" data-morph-keep="di-${d.id}-${uso}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : `<iframe src="menus/d${d.m}.html?v=45" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div>`}</div><div class="du-di-z">${z}</div></section>`;
 };
 
 /* ---------- PANTALLA COMPLETA de un diseño (30 dic, lo pidió el usuario) ----------
@@ -1380,7 +1382,7 @@ function duDiQue(e){
 /* Entrar y salir: el cuadro crece desde donde está y regresa ahí */
 /* La franja de los botones y lo de detrás de la hora toman el color de arriba del menú, y lo de abajo el de abajo: así llega de orilla a orilla, sin blanco (lo pidió el usuario) */
 function duDiTono(){
-  const h = document.documentElement; try{ const f = duDiCaja().querySelector('iframe'), w = f.contentWindow; if(w.CLARO){ h.style.setProperty('--techo', '#fff'); h.style.setProperty('--piso', '#fff'); return; } let e = w.document.elementFromPoint(w.innerWidth / 2, 4), c = ''; for(; e; e = e.parentElement){ c = w.getComputedStyle(e).backgroundColor; if(c && !/, 0\)$|transparent/.test(c)) break; c = ''; } h.style.setProperty('--techo', c || '#fff'); h.style.setProperty('--piso', document.querySelector('.du-di').style.getPropertyValue('--piso') || '#fff'); }catch(e){}
+  const h = document.documentElement; try{ const f = duDiCaja().querySelector('iframe'), w = f.contentWindow; if(w.CLARO){ h.style.setProperty('--techo', '#fff'); h.style.setProperty('--piso', document.querySelector('.du-di').style.getPropertyValue('--piso') || '#fff'); return; } let e = w.document.elementFromPoint(w.innerWidth / 2, 4), c = ''; for(; e; e = e.parentElement){ c = w.getComputedStyle(e).backgroundColor; if(c && !/, 0\)$|transparent/.test(c)) break; c = ''; } h.style.setProperty('--techo', c || '#fff'); h.style.setProperty('--piso', document.querySelector('.du-di').style.getPropertyValue('--piso') || '#fff'); }catch(e){}
 }
 function duDiPant(si){
   const s = du.di, v = duDiCaja(), h = document.documentElement; if(!s || !v || s.full === si) return; const a = v.getBoundingClientRect(); if(!si && s.ed) duDiModo(false, true); if(s.fin) s.fin();
@@ -1540,7 +1542,7 @@ function duProductosHTML(){
   const grupo = p => suya(p) + (duEstado(p) === 'archivado' ? '|a' : ''), van = {}; l.forEach(p => { van[grupo(p)] = (van[grupo(p)] || 0) + 1; }); const mueve = edita && !q && !DU_PORDF[duPr.ord];
   const fila = p => {
     const s = stockInfo(p), e = duEstado(p);
-    const dentro = `<span class="du-pr-foto">${p.image ? `<img src="${vpThumb(p.image)}" alt="" ${vpImgA(vpThumb(p.image))}>` : icon('plate')}</span>
+    const dentro = `<span class="du-pr-foto">${p.image ? `<img src="${vpThumb(p.image)}" alt="" ${vpImgA(vpThumb(p.image))}>` : DU_SINF}</span>
       <span class="du-pr-txt"><b>${vpNom(p.name)}</b><small>${hasSizes(p) ? 'Desde ' : ''}${formatMoney(duPrecio(p))}${p.soldOut ? ' · <i class="out"><b>Se acabó</b></i>' : s.control ? ` · <i class="${s.level}"><b>${fmtStock(p, s.stock)}</b> disponibles</i>` : ''}</small></span>`;
     return `<div class="prod-row du-pr" data-pid="${p.id}" data-g="${escapeHtml(grupo(p))}">${edita ? `<button type="button" class="du-pr-ir" ontouchmove="duLevaSigue(event)" onclick="openProductForm('${p.id}')">${dentro}</button><button type="button" class="du-pr-pt ${e}" onclick="duProdEstado(event, '${p.id}')" aria-label="${DU_EST[e]}. Cambiar estado de ${escapeHtml(p.name)}"><em>${DU_EST[e]}</em></button>${mueve && van[grupo(p)] > 1 ? `<button type="button" class="du-ct-g" ontouchstart="event.preventDefault()" onpointerdown="duProdMueve(event)" aria-label="Arrastrar ${escapeHtml(p.name)} para cambiar el orden">${duTr('<path d="M5 9h14M5 15h14"/>')}</button>` : ''}`
       : `<div class="du-pr-ir">${dentro}</div><span class="du-pr-pt ${e}" ><em>${DU_EST[e]}</em></span>`}</div>`;
@@ -2239,7 +2241,7 @@ function duPedidoHTML(){
   const t = computeTotals(), l = cart.map((c, i) => ({ c, i })).filter(x => !duPedEnvio(x.c)), env = round2(cart.filter(duPedEnvio).reduce((a, c) => a + cartLineBase(c) * c.qty, 0)), cl = checkout.customerId ? customerById(checkout.customerId) : null, hay = l.length > 0, esp = parkedCount(), desc = round2(t.lineDisc + t.orderDisc), d = checkout.discount;
   const fila = ({ c, i }) => {
     const p = findProduct(c.productId) || {}, n = escapeHtml(p.name || 'Producto') + (c.sizeLabel ? ` · ${escapeHtml(c.sizeLabel)}` : '');
-    return `<div class="du-pe-l"><span class="du-pr-foto">${p.image ? `<img src="${vpThumb(p.image)}" alt="" ${vpImgA(vpThumb(p.image))}>` : icon('plate')}</span>
+    return `<div class="du-pe-l"><span class="du-pr-foto">${p.image ? `<img src="${vpThumb(p.image)}" alt="" ${vpImgA(vpThumb(p.image))}>` : DU_SINF}</span>
       <button type="button" class="du-pe-n" onclick="duPedNota(${i})" aria-label="Nota de ${n}"><b>${vpNom(p.name || 'Producto')}${c.sizeLabel ? ` · ${escapeHtml(c.sizeLabel)}` : ''}</b><small>${formatMoney(cartLineBase(c))}</small><small class="${c.note ? '' : 'va'}">${c.note ? escapeHtml(c.note) : 'Agregar nota'}</small></button>
       <div class="du-pe-c"><button type="button" onclick="duPedCant(${i}, -1)" aria-label="${c.qty <= 1 ? 'Quitar' : 'Uno menos'}">${c.qty <= 1 ? icon('trash') : DU_MENOS}</button><b>${fmtNum(c.qty)}</b><button type="button" onclick="duPedCant(${i}, 1)" aria-label="Uno más">${DU_SUMA}</button></div></div>`;
   };
@@ -2415,7 +2417,7 @@ function duPedElige(){
   };
   const pinta = () => {
     const q = b.value.trim(), f = items.filter(i => solo ? si.has(i.k) : q ? saleMatches(i.p, q) : !cat || suya(i.p) === cat);
-    caja.innerHTML = f.map(i => { const s = stockInfo(i.p); return `<button type="button" class="du-sp-i" role="checkbox" aria-checked="${si.has(i.k)}" data-k="${escapeHtml(i.k)}"><i class="du-sl${si.has(i.k) ? ' si' : ''}">${DU_PIC.si}</i><span class="du-pr-foto">${i.p.image ? `<img src="${vpThumb(i.p.image)}" alt="" ${vpImgA(vpThumb(i.p.image))}>` : icon('plate')}</span><span class="du-pr-txt"><b>${vpNom(i.n)}</b><small>${formatMoney(i.v)}${s.control ? ` · <i class="${s.level}">${fmtStock(i.p, s.stock)} disponibles</i>` : ''}</small></span></button>`; }).join('') || `<p class="du-sp-n">${items.length ? 'No hay productos aquí' : 'Todavía no tienes productos activos'}</p>`;
+    caja.innerHTML = f.map(i => { const s = stockInfo(i.p); return `<button type="button" class="du-sp-i" role="checkbox" aria-checked="${si.has(i.k)}" data-k="${escapeHtml(i.k)}"><i class="du-sl${si.has(i.k) ? ' si' : ''}">${DU_PIC.si}</i><span class="du-pr-foto">${i.p.image ? `<img src="${vpThumb(i.p.image)}" alt="" ${vpImgA(vpThumb(i.p.image))}>` : DU_SINF}</span><span class="du-pr-txt"><b>${vpNom(i.n)}</b><small>${formatMoney(i.v)}${s.control ? ` · <i class="${s.level}">${fmtStock(i.p, s.stock)} disponibles</i>` : ''}</small></span></button>`; }).join('') || `<p class="du-sp-n">${items.length ? 'No hay productos aquí' : 'Todavía no tienes productos activos'}</p>`;
     m.querySelectorAll('.du-pr-pest button').forEach(g => g.setAttribute('aria-pressed', !solo && g.dataset.g === (q ? '' : cat)));
   };
   caja.onclick = e => {
@@ -2942,7 +2944,7 @@ function duEsHTML(){
   const lista = (t, junta, max) => {
     const m = {}; B.forEach((l, i) => l.forEach(s => junta(s, (k, nom, monto, c, pid) => { const x = m[k] = m[k] || { nom, tot:0, c:0, v:new Array(n).fill(0) }; x.p = [pid, s.suc]; x.tot += monto; x.c += c || 0; x.v[i] += monto; })));
     const l = Object.values(m).filter(x => x.tot > .004).sort((a, b) => b.tot - a.tot).slice(0, max);
-    const foto = ([pid, suc]) => { const p = pid && duSucEn(suc, () => findProduct(pid)), u = p && p.image && vpThumb(p.image); return `<i class="du-pr-foto">${u ? `<img src="${u}" alt="" ${vpImgA(u)}>` : icon('plate')}</i>`; };      /* la foto sale del menú de la sucursal donde se vendió */
+    const foto = ([pid, suc]) => { const p = pid && duSucEn(suc, () => findProduct(pid)), u = p && p.image && vpThumb(p.image); return `<i class="du-pr-foto">${u ? `<img src="${u}" alt="" ${vpImgA(u)}>` : DU_SINF}</i>`; };      /* la foto sale del menú de la sucursal donde se vendió */
     return `<article class="du-es-c"><h3>${t}</h3>${l.length ? `<ul class="du-es-r">${l.map(x => `<li>${foto(x.p)}<span><b>${vpNom(x.nom)}</b>${x.c ? `<small>${x.c}</small>` : ''}</span>${duEsMini(x.v, null, va)}<strong>${$(x.tot)}</strong></li>`).join('')}</ul>` : '<p class="du-es-n">Aquí lo verás en cuanto tengas ventas en estas fechas.</p>'}</article>`;
   };
   const horas = new Array(24).fill(0); O.forEach(s => { horas[new Date(s.date).getHours()] += Number(s.total) || 0; }); const pico = horas.indexOf(Math.max(...horas)), hh = i => (i % 12 || 12) + (i < 12 ? ' am' : ' pm'), nom = id === 'custom' ? nv : (DU_FE.find(x => x[0] === id) || [0, 'Hoy'])[1];
@@ -3411,7 +3413,7 @@ function duAcabo(){
   const pinta = () => {
     const q = b.value.trim(), l = DB.getProducts().filter(p => p.active && (!q || saleMatches(p, q))), de = p => cats.some(c => c.id === p.category) ? p.category : '-';
     caja.innerHTML = '<p>Toca lo que se terminó. Tus clientes no lo podrán pedir hasta que lo vuelvas a tocar.</p>' + (cats.map(c => [c.id, c.name]).concat([['-', 'Sin categoría']]).map(([id, n]) => { const g = l.filter(p => de(p) === id); return g.length ? `<h3>${escapeHtml(n)}</h3>` + g.map(p => { const cero = !p.soldOut && stockInfo(p).level === 'out', no = p.soldOut || cero;
-      return `<button type="button" class="du-sp-i${no ? ' no' : ''}" role="switch" aria-checked="${!no}" data-id="${escapeHtml(p.id)}"><span class="du-pr-foto">${p.image ? `<img src="${vpThumb(p.image)}" alt="" ${vpImgA(vpThumb(p.image))}>` : icon('plate')}</span><span class="du-pr-txt"><b>${vpNom(p.name)}</b></span><em>${p.soldOut ? 'Se acabó' : cero ? 'Sin existencias' : 'Sí hay'}</em></button>`; }).join('') : ''; }).join('') || `<p class="du-sp-n">${q ? 'No encontré ese producto' : 'Todavía no hay productos'}</p>`);
+      return `<button type="button" class="du-sp-i${no ? ' no' : ''}" role="switch" aria-checked="${!no}" data-id="${escapeHtml(p.id)}"><span class="du-pr-foto">${p.image ? `<img src="${vpThumb(p.image)}" alt="" ${vpImgA(vpThumb(p.image))}>` : DU_SINF}</span><span class="du-pr-txt"><b>${vpNom(p.name)}</b></span><em>${p.soldOut ? 'Se acabó' : cero ? 'Sin existencias' : 'Sí hay'}</em></button>`; }).join('') : ''; }).join('') || `<p class="du-sp-n">${q ? 'No encontré ese producto' : 'Todavía no hay productos'}</p>`);
   };
   caja.onclick = e => {
     const f = e.target.closest('.du-sp-i'), p = f && DB.getProducts().find(x => x.id === f.dataset.id); if(!p) return;
@@ -3473,7 +3475,7 @@ function duDesProd(va, listo){
   const items = DB.getProducts().filter(p => p.active || va.includes(p.id)), si = new Set(va.filter(z => items.some(p => p.id === z)));
   const m = duHoja('Productos', `${duPedBusca('Buscar')}<div class="du-hj-l"><div class="du-hj-m"></div></div>`, () => listo([...si]), true); if(!m) return; m.classList.add('du-sp'); duPedQuieta(m); m.estado = () => [...si].sort().join(); m.estado0 = m.estado();
   const caja = m.querySelector('.du-hj-m'), b = m.querySelector('.du-sp-t input');
-  const pinta = () => { const q = b.value.trim(), l = items.filter(p => !q || saleMatches(p, q)); caja.innerHTML = l.map(p => `<button type="button" class="du-sp-i" role="checkbox" aria-checked="${si.has(p.id)}" data-id="${escapeHtml(p.id)}"><i class="du-sl${si.has(p.id) ? ' si' : ''}">${DU_PIC.si}</i><span class="du-pr-foto">${p.image ? `<img src="${vpThumb(p.image)}" alt="" ${vpImgA(vpThumb(p.image))}>` : icon('plate')}</span><span class="du-pr-txt"><b>${vpNom(p.name)}</b><small>${hasSizes(p) ? 'Desde ' : ''}${formatMoney(duPrecio(p))}</small></span></button>`).join('') || `<p class="du-sp-n">${items.length ? 'No encontré ese producto' : 'Todavía no tienes productos'}</p>`; };
+  const pinta = () => { const q = b.value.trim(), l = items.filter(p => !q || saleMatches(p, q)); caja.innerHTML = l.map(p => `<button type="button" class="du-sp-i" role="checkbox" aria-checked="${si.has(p.id)}" data-id="${escapeHtml(p.id)}"><i class="du-sl${si.has(p.id) ? ' si' : ''}">${DU_PIC.si}</i><span class="du-pr-foto">${p.image ? `<img src="${vpThumb(p.image)}" alt="" ${vpImgA(vpThumb(p.image))}>` : DU_SINF}</span><span class="du-pr-txt"><b>${vpNom(p.name)}</b><small>${hasSizes(p) ? 'Desde ' : ''}${formatMoney(duPrecio(p))}</small></span></button>`).join('') || `<p class="du-sp-n">${items.length ? 'No encontré ese producto' : 'Todavía no tienes productos'}</p>`; };
   caja.onclick = e => { const f = e.target.closest('.du-sp-i'); if(!f) return; const z = f.dataset.id, v = !si.has(z), c = f.firstElementChild; v ? si.add(z) : si.delete(z); f.setAttribute('aria-checked', v); c.classList.toggle('si', v); if(v && !duCalma()) c.animate([{ transform:'scale(.7)' }, { transform:'none' }], { duration:180, easing:'ease-out' }); m.toco(); };
   b.oninput = pinta; pinta();
 }
