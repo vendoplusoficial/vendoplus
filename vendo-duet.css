@@ -179,7 +179,7 @@ html.du-lento :is(.vp-cn-p, .vp-cn-suc){ -webkit-backdrop-filter:none !important
 .du-geo.g2{ grid-template:minmax(0, 48fr) minmax(0, 52fr) / repeat(3, minmax(0, 1fr)); } :is(.g1 > :nth-child(n+3), .g2 > :not(:first-child)) .du-nom{ top:9px; left:8px; max-width:calc(100% - 16px); font-size:12px; } .g2 > :not(:first-child) .du-cora{ right:9px; bottom:9px; }
 @media (max-height:640px){ .g1 > :nth-child(n+3) .du-cora{ right:7px !important; bottom:7px !important; width:25px !important; height:25px !important; } .g1 > :nth-child(n+3) .du-cora svg{ width:14px; height:14px; } }
 .du-ver .du-geo{ gap:12px; grid-template-columns:1fr 1fr; } .du-ver .du-geo > :is(:first-child, :nth-child(4)){ grid-column:1 / -1; } .du-ver .du-geo > :is(:first-child, :nth-child(4)) .du-foto{ aspect-ratio:16 / 9; }
-.du-card > header{ flex:none; display:flex; align-items:center; justify-content:space-between; height:64px; } .du-card h2{ margin:0; font:600 18px/1.2 Instrument, system-ui, sans-serif; letter-spacing:0; color:#0B0B0C; } .du-card > header p{ margin:2px 0 0; font:400 14px/1.25 Instrument, system-ui, sans-serif; color:#66666D; }
+.du-card > header{ flex:none; display:flex; align-items:center; justify-content:space-between; height:64px; } .du-card h2{ margin:0; font:600 18px/1.2 Instrument, system-ui, sans-serif; letter-spacing:0; color:#0B0B0C; }
 .du-pts{ flex:none; width:44px; height:44px; margin-right:-10px; display:grid; place-items:center; } .du-pts svg{ width:24px; height:24px; }
 .du-dos{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .du-pant{ position:relative; min-width:0; }
