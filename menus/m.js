@@ -82,7 +82,7 @@ let vol=0;function vuela(o){if(!window.brinca&&o.e.isConnected)an(o.e,[{transfor
    SIN animaciones de entrada ni cosas que se muevan solas al deslizar (el usuario: «tiembla la pantalla») */
 const CAPAS=[],cap=()=>CAPAS[CAPAS.length-1];
 const Y=()=>cap().sc.scrollTop,sube=(y,suave)=>cap().sc.scrollTo({top:y,behavior:suave&&!CALMA?'smooth':'auto'});
-function arma(v){const t=document.createElement('template');t.innerHTML=pinCol((v==='listo'&&esK(v)?LISTO:V[v])());bloques(t.content,v);textos(t.content);if(EDI&&SEL)marca(t.content);return t.content}
+function arma(v){const t=document.createElement('template');t.innerHTML=pinCol((v==='listo'&&esK(v)?LISTO:V[v])());bloques(t.content,v);textos(t.content);if(EDI)grises(t.content);if(EDI&&SEL)marca(t.content);return t.content}
 function hazCapa(v){const el=document.createElement('div'),sc=document.createElement('div');el.className='zpg'+(esK(v)?' kx':'');el.dataset.v=v;sc.className='zsc';sc.append(arma(v));el.append(sc);$('#app').append(el);alinea(sc);fotos(sc);sc.addEventListener('pointerdown',()=>{sc._t=1},{passive:true});sc.addEventListener('wheel',()=>{sc._t=1},{passive:true});return{v,el,sc}}
 const PASO={lado:[[{transform:'translate3d(100%,0,0)'},{transform:'none'}],[{transform:'none'},{transform:'translate3d(-24%,0,0)'}],380],
  sube:[[{transform:'translate3d(0,100%,0)'},{transform:'none'}],[{transform:'none'},{transform:'scale(.94)'}],440],
@@ -321,6 +321,9 @@ function alinea(r){$$('e-t',r).forEach(x=>{const a=x.style.getPropertyValue('--a
   e=p}})}
 /* dónde se ve ahora el texto elegido */
 function dondeVa(){const x=$$('[data-e]',cap().sc).find(e=>e.dataset.e===SEL);if(!x)return'';let e=x;while(e!==cap().sc&&/^inline/.test(getComputedStyle(e).display))e=e.parentElement;const t=document.createRange();t.selectNodeContents(x);const a=t.getBoundingClientRect(),b=e.getBoundingClientRect(),i=a.left-b.left,d=b.right-a.right;return i+d<6?'':Math.abs(i-d)<5?'c':i<d?'i':'d'}
+/* con el lápiz: lo que no se edita se marca para verse en gris. Un botón o platillo completo si adentro no hay nada que editar; si no, solo sus letras, fotos e iconos (nunca una barra con fondo: se vería lo de atrás) */
+const SIED='[data-e],img[data-b]';
+function grises(r){const va=e=>{if(e.matches(SIED)||e.matches('.zb')&&!e.matches('.se1'))return;const n=!e.querySelector(SIED+',.zb');if(n&&(e.matches('button,a,img,svg,input,textarea,select,video,canvas')||[...e.childNodes].some(q=>q.nodeType===3&&q.nodeValue.trim())))return void(e.dataset.zn='');[...e.children].forEach(va)};[...r.children].forEach(va)}
 /* ¿tiene lugar para moverse? Se prueba sin que se vea y se deja como estaba (las pestañas o lo que va de orilla a orilla no se mueven) */
 const CAB={};function cabeMover(){if(!SEL)return false;const k=S.v+SEL+innerWidth;if(k in CAB)return CAB[k];const s0=ED.s,c=cap(),m=a=>{ED.s={...s0,[SEL]:{...s0[SEL],a}};cambia(c,1);const x=$$('[data-e]',c.sc).find(e=>e.dataset.e===SEL);if(!x)return 0;const t=document.createRange();t.selectNodeContents(x);return t.getBoundingClientRect().left};const d=m('d')-m('i');ED.s=s0;cambia(c,1);if(BOT){const x=$$('[data-e]',c.sc).find(e=>e.dataset.e===SEL);BOT=x&&x.closest('[data-go],[data-fn],[data-set],[data-atras]')}return CAB[k]=d>5}
 function bloques(r,v){const L=cortes(r,v),U={};if(!L.length)return;L.forEach(c=>{if(ED.x[v+':'+c.k]&&c.t.includes('o'))for(let e=c.e;e;e=e===c.fin?null:e.nextElementSibling)e.hidden=true});
