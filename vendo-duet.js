@@ -1147,7 +1147,7 @@ EXTRA_VIEWS.diseno = () => {
   const d = duDiseno(du.dis) || DU_DISENOS[0], c = mdCfg(), pl = duPlant(d.id), uso = !!pl && c.du === d.id; VP_TOPNAMES.diseno = d.name; const b = (t, f, k) => `<button type="button" class="${k || ''}" onclick="${f}">${t}</button>`;
   const z = !pl ? '<button type="button" disabled>Próximamente</button>' : !can('gestionarProductos') ? b('Compartir', `duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])`, 'si')
     : uso ? b('Quitar', 'wbQuita()') + b('Modificar', `wbAbre('${d.id}')`, 'si') : b('Usar este diseño', `wbAbre('${d.id}')`, 'si');
-  return `<section class="du-di" data-morph-keep="di-${d.id}-${uso}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : `<iframe src="menus/d${d.m}.html?v=28" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div>`}</div><div class="du-di-z">${z}</div></section>`;
+  return `<section class="du-di" data-morph-keep="di-${d.id}-${uso}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : `<iframe src="menus/d${d.m}.html?v=29" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div>`}</div><div class="du-di-z">${z}</div></section>`;
 };
 
 /* ---------- PANTALLA COMPLETA de un diseño (30 dic, lo pidió el usuario) ----------
@@ -1178,7 +1178,7 @@ function duDiListo(f){
   const s = du.di, id = du.dis, v = f.parentNode, quita = () => { if(document.documentElement.classList.contains('du-vt')) return setTimeout(quita, 40); v.classList.add('ya'); }; let M = null;      /* aparece suave cuando la pantalla ya llegó; sin portada antes (se veía una cosa, se quitaba y salía otra) */ try{ M = f.contentWindow.MENU; }catch(e){} if(!s) return;
   if(!M) return setTimeout(quita, 300);
   const va = () => {
-    if(du.di !== s) return; const g = duMenTodo()[id]; M.tel = mdWhatsapp() || ''; M.neg({ dir:(bizData().address || '').trim(), nombre:(bizData().name || '').trim(), logo:duDiSrc(bizData().logo), hor:duDiHor(), hoy:duDiHoyAbre(), ...duDiPin() }); M.fija(s.full); M.tecla = () => { if(du.di === s && window.scrollY) window.scrollTo({ top:0, behavior:duCalma() ? 'auto' : 'smooth' }); }; M.toca = duDiToca; M.cambio = () => { if(du.di !== s || !s.ed) return; s.sel = null; duDiPinta(); }; M.piso = c => { const x = document.querySelector('.du-di'); if(x) x.style.setProperty('--piso', c); duDiTono(); };
+    if(du.di !== s) return; const g = duMenTodo()[id]; M.tel = mdWhatsapp() || ''; M.neg({ dir:(bizData().address || '').trim(), nombre:(bizData().name || '').trim(), logo:duDiSrc(bizData().logo), hor:duDiHor(), hoy:duDiHoyAbre(), ...duDiPin() }); M.fija(s.full); M.tecla = () => { if(du.di === s && window.scrollY) window.scrollTo({ top:0, behavior:duCalma() ? 'auto' : 'smooth' }); }; M.toca = duDiToca; M.fuera = () => { if(du.di !== s || !s.ed || !s.sel) return false; duDiFin(); return true; }; M.cambio = () => { if(du.di !== s || !s.ed) return; s.sel = null; duDiPinta(); }; M.piso = c => { const x = document.querySelector('.du-di'); if(x) x.style.setProperty('--piso', c); duDiTono(); };
     const sale = () => { if(du.di !== s) return; s.ok = true; M.mira(); quita(); duDiPinta(); }; if(g){ s.h = [JSON.stringify(g)]; s.i = 0; M.ver(g).then(sale, sale); } else sale(); if(document.documentElement.classList.contains('du-hondo')) duLetrasPon(f); };
   if(M.listo) va(); else{ M.alListo = va; setTimeout(quita, 9000); }
 }
@@ -1336,6 +1336,8 @@ function duDiGuarda(){
 }
 function duDiEscribe(v){ const k = du.di.sel.k; duDiPon('t', k, v.trim() ? v : /\.(ig|fb|tt)$/.test(k) ? null : '\u00a0', true); }
 function duDiFin(){ const s = du.di, c = document.getElementById('duDiT'); if(c) c.blur(); duDiVacio(); s.sel = null; s.junta = ''; if(s.p === 'letra') s.p = ''; const M = duDiM(); if(M) M.limpia(); duDiPinta(); }
+/* también tocando lo blanco de arriba o del panel (no un botón, una casilla ni un texto) */
+document.addEventListener('click', e => { const s = du.di; if(s && s.ed && s.sel && e.target.matches && e.target.matches('.du-di-l, .du-di-b, .du-di-e, .du-di-e form')) duDiFin(); });
 function duDiVa(n){ const s = du.di; if(!s.h[s.i + n]) return; s.i += n; s.sel = null; s.junta = ''; if(s.p === 'letra') s.p = ''; const M = duDiM(); if(M) M.limpia(); duDiAplica(); duDiPinta(); }
 /* El menú se achica hacia arriba a la izquierda y lo blanco entra por la derecha; al salir, al revés. Solo se mueve con transform: adentro nada se vuelve a acomodar mientras tanto */
 function duDiAncho(){ return Math.round(Math.max(106, Math.min(142, innerWidth * .32))); }

@@ -239,6 +239,8 @@ function edToca(e){const t=e.target,x=t.closest('[data-e]'),b=t.closest('img[dat
  if(b){di('i',b.dataset.b,!!ED.i[b.dataset.b]);return true}
  if(z){di('b','§'+de);return true}
  if(!t.closest('img')&&!t.closest('button,input,label')){const h=document.elementsFromPoint(e.clientX,e.clientY),y=h.findIndex(q=>q.matches('img[data-b]')),w=h[y];if(w&&!h.slice(0,y).some(q=>q.matches('img'))){di('i',w.dataset.b,!!ED.i[w.dataset.b]);return true}}
+ /* tocar fuera de lo elegido (lo gris o un espacio vacío): se quita el marco y ya */
+ if(M.fuera&&M.fuera()){e.preventDefault();e.stopPropagation();return true}
  const kt=DECAT().has(t.textContent.trim());if(kt||t.closest('img')||PROD().has(t.textContent.trim())){e.preventDefault();SEL='';marca();M.toca&&M.toca('p',kt?'cat':'');return true}return false}
 const hsl=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),M=Math.max(r,g,b),m=Math.min(r,g,b);return[M-m,(M+m)/2]};
 const todo=()=>{document.documentElement.classList.toggle('zed',EDI);CAPAS.forEach(c=>c.v==='mapa'||cambia(c,1))};
