@@ -95,6 +95,6 @@ svg:not([fill]){fill:none}[hidden]{display:none!important}e-t{display:inline}
 .kpe{padding-top:20px}.kpe h2{margin-bottom:8px}.kpr{display:flex;gap:13px;align-items:center;padding:8px 0;font-size:16px}.kpr>span:nth-last-child(2){flex:1;min-width:0}.kpr img{flex:none;width:54px;height:54px;object-fit:cover}.kpr b{display:block;font-weight:500;font-size:16px;line-height:1.25}.kpr small{display:block;margin-top:2px;font-size:14.5px;opacity:.72}.kpr>span:last-child{font-variant-numeric:tabular-nums}
 .kps{margin:14px 18px 0;padding:0;list-style:none;counter-reset:n}.kps li{display:grid;grid-template-columns:26px 1fr;gap:13px;padding:7px 0;font-size:15.5px;line-height:1.35;counter-increment:n}.kps li::before{content:counter(n);width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--xt) 8%,transparent);font-weight:600;font-size:14px;line-height:26px;text-align:center}
 /* con el lápiz, los textos también cuentan como algo que se toca: si no, el celular le pasaba el toque al platillo de junto y lo abría */
-html.zed :is([data-e],img[data-b],.zb){cursor:pointer;touch-action:manipulation}html.zed [data-e]:active{opacity:.6}
+html.zed [data-zn]:active{outline-offset:0}html.zed :is([data-e],[data-zn],img[data-b],.zb){cursor:pointer;touch-action:manipulation}html.zed [data-e]:active{opacity:.6}
 /* lo que NO se puede editar va en gris clarito, solo con el lápiz (31 dic, lo pidió el usuario); lo que sí, sin bordes */
 .zed :is([data-zn],.tr>button[data-zn]:first-child>*){opacity:.32!important;filter:grayscale(1)}
