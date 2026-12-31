@@ -10,7 +10,7 @@ const envio=()=>S.srv==='casa'?35:0;let tot=()=>subt()+envio();
 const lin=()=>Object.entries(S.c).filter(([k])=>D[k]).map(([k,q])=>({id:k,q,...D[k]})),de=c=>Object.entries(D).filter(([,p])=>p.k===c).map(([id,p])=>({id,...p}));
 let HAY=()=>cant()>0,LT=()=>lin().map(l=>({q:l.q,n:l.n,d:l.d2||'',p:l.p*l.q}));
 const SRV={rec:'Paso a recoger',casa:'A domicilio',get aqui(){return MESA?'Mesa '+MESA:'Comer aquí'}},PAY={efe:'Efectivo',tar:'Tarjeta',tra:'Transferencia'},PAYS=[['efe','Efectivo','efe'],['tar','Tarjeta','tar'],['tra','Transferencia','tra']];
-const SRVS=[['casa','A domicilio','Llega en 35 minutos'],['rec','Paso a recoger','Listo en 20 minutos']];
+const SRVS=[['casa','A domicilio','Te lo llevamos'],['rec','Paso a recoger','Pasas por tu pedido']];
 
 /* ---------- fotos ---------- */
 /* '@https…' = la foto de un producto del negocio; sin foto, un cuadro con su inicial */

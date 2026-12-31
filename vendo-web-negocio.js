@@ -179,7 +179,7 @@ EXTRA_VIEWS.wajustes = () => {
 };
 
 /* ---------- Datos del menú (31 dic, lo pidió el usuario): su propio paso en Prepara tu tienda (después de Información) y, ya activa, SOLO en la ruedita ----------
-   Servicio, a domicilio, pagos, tiempos y horario. SIN botón: cada cosa se guarda sola al moverla. Nombre, teléfono y dirección NO van (ya están en Información de tu tienda).
+   Servicio, a domicilio, pagos y horario (SIN tiempos de entrega: los quitó, cada platillo tarda distinto). SIN botón: cada cosa se guarda sola al moverla. Nombre, teléfono y dirección NO van (ya están en Información de tu tienda).
    Usa los datos de siempre (delivery, payments, hours) y los nuevos de mdCleanMenu. */
 const dmFalta = () => { const c = mdCfg(), p = c.payments; return c.delivery.on === null || p.cash === false && !(p.transfer && mdClabeOk(p.clabe)) && !stMenuOn() || !!p.transfer && !mdClabeOk(p.clabe); };
 /* Lo que se lee en su paso ya listo: "A domicilio y recoger · Efectivo, Tarjeta" */
@@ -208,12 +208,9 @@ function dmPago(k, v){
     if(!q.cash && !q.transfer && !q.card){ toast('Deja al menos una forma de pago'); return false; } p[k] = v;
   }, k === 'transfer' && v ? 'transfer' : '');
 }
-/* − y +: minutos de 5 en 5, y los km (cada km lleva su precio en delivery.rates) */
-function dmMas(k, n){
-  dmPon(c => {
-    if(k !== 'km'){ c.menu[k] = Math.min(240, Math.max(5, c.menu[k] + n * 5)); return; }
-    const l = c.delivery.rates, u = l[l.length - 1], fijo = l.every(x => x === l[0]); if(n > 0 && l.length < 60) l.push(fijo ? u : Math.min(10000, u + 5)); if(n < 0 && l.length > 1) l.pop(); c.menu.km = l.length;
-  });
+/* − y +: los km (cada km lleva su precio en delivery.rates) */
+function dmKm(n){
+  dmPon(c => { const l = c.delivery.rates, u = l[l.length - 1], fijo = l.every(x => x === l[0]); if(n > 0 && l.length < 60) l.push(fijo ? u : Math.min(10000, u + 5)); if(n < 0 && l.length > 1) l.pop(); c.menu.km = l.length; });
 }
 const dmPeso = n => '$' + (Number.isInteger(n) ? n : n.toFixed(2)).toLocaleString('en-US');
 function dmEnvio(){
@@ -240,25 +237,30 @@ function dmCuenta(){
 }
 /* Horario: 'always' = todo el día; con días = 'custom'. El de negocio (PC) se enseña con sus días */
 const dmDias = c => (c.hours.days || bizHours() || hrsDefault()).map(x => Object.assign({}, x)), dmConHoras = c => c.hours.mode === 'custom' && !!c.hours.days || c.hours.mode === 'business' && !!bizHours();
-function dmHora(k){ dmPon(c => { c.hours = k === 'siempre' ? { mode:'always', days:c.hours.days } : { mode:'custom', days:dmDias(c) }; }, k === 'horas' ? 'horas' : ''); }
-function dmDia(n, k, v){
-  if(k !== 'open' && !v) return render();
-  dmPon(c => { const l = dmDias(c); l[n][k] = v; if(!l.some(x => x.open)){ toast('Deja abierto al menos un día'); return false; } c.hours = { mode:'custom', days:l }; });
+function dmHora(k){ dmPon(c => { c.hours = k === 'siempre' ? { mode:'always', days:c.hours.days } : { mode:'custom', days:dmDias(c) }; }); if(k === 'horas') dmHorario(); }
+/* Los días y sus horas van en su HOJA (X, o jalarla hacia abajo), no desplegados en la sección (lo pidió el usuario). Se guarda solo */
+function dmHorario(){
+  const pon = (n, y) => `<div data-n="${n}"><label><b>${HRS_DAYS[n]}</b><span class="switch"><input type="checkbox" ${y.open ? 'checked' : ''}><span class="track"></span></span></label><p${y.open ? '' : ' hidden'}><label><input type="time" data-k="from" value="${y.from}" aria-label="Abre el ${HRS_DAYS[n]}"></label><span>a</span><label><input type="time" data-k="to" value="${y.to}" aria-label="Cierra el ${HRS_DAYS[n]}"></label></p></div>`;
+  const d = dmDias(mdCfg()), m = duHoja('Horario', `<div class="du-hj-l"><div class="du-hj-m"><div class="du-hor-c">${HRS_ORDER.map(n => pon(n, d[n])).join('')}</div></div></div>`, () => true); if(!m) return;
+  m.classList.add('du-hor'); m.jala = true; const cierra = m.cierra; m.cierra = () => { const a = m.querySelector(':focus'); if(a) a.blur(); cierra(); render(); };
+  m.querySelector('.du-hor-c').addEventListener('change', e => {
+    const i = e.target, f = i.closest('[data-n]'), n = +f.dataset.n, c = mdCfg(), l = dmDias(c), k = i.dataset.k; if(k && !i.value){ i.value = l[n][k]; return; } l[n][k || 'open'] = k ? i.value : i.checked;
+    if(!l.some(x => x.open)){ i.checked = true; return toast('Deja abierto al menos un día'); } c.hours = { mode:'custom', days:l }; mdSaveCfg(c);
+    if(!k){ const p = f.querySelector('p'); p.hidden = !i.checked; if(i.checked && !duCalma()) p.animate([{ opacity:0, transform:'translateY(-8px)' }, { opacity:1, transform:'none' }], { duration:260, easing:DU_SUA }); }
+  });
 }
 EXTRA_VIEWS.datosmenu = () => {
   if(!can('gestionarProductos')) return duCuentaHTML();
   const c = mdCfg(), d = c.delivery, p = c.payments, x = c.menu, casa = d.on === true, rec = d.on === false || casa && !d.ghost, horas = dmConHoras(c), l = d.rates, st = stCfg();
   const ir = (n, v, f, falta) => `<button type="button" onclick="${f}"><span class="t"><b>${n}</b></span><em${falta ? ' class="falta"' : ''}>${escapeHtml(v)}</em>${icon('chevronRight')}</button>`;
-  const mas = (n, v, k, nom) => `<div class="du-dm-s"><b>${n}</b><span><button type="button" onclick="dmMas('${k}', -1)" aria-label="Menos ${nom}">−</button><i>${v}</i><button type="button" onclick="dmMas('${k}', 1)" aria-label="Más ${nom}">+</button></span></div>`;
+  const km = `<div class="du-dm-s"><b>Hasta dónde llevas</b><span><button type="button" onclick="dmKm(-1)" aria-label="Menos distancia">−</button><i>${l.length} km</i><button type="button" onclick="dmKm(1)" aria-label="Más distancia">+</button></span></div>`;
   const op = (k, si, a, b) => `<button type="button" role="radio" aria-checked="${si}" onclick="dmHora('${k}')"><i></i><span class="t"><b>${a}</b><small>${b}</small></span></button>`;
   const envio = l.every(y => y === l[0]) ? l[0] ? dmPeso(l[0]) : 'Gratis' : 'De ' + dmPeso(Math.min(...l)) + ' a ' + dmPeso(Math.max(...l));
   return `<section class="du-cta du-wb du-wb-a du-dm"><h3>Tipo de servicio</h3><div class="du-ng-c du-us-g">${duCfSw('A domicilio', 'Se lo llevas a tu cliente.', casa, "dmServicio('casa', this.checked)")}${duCfSw('Paso a recoger', 'Tu cliente pasa por su pedido.', rec, "dmServicio('rec', this.checked)")}${duCfSw('Comer aquí', 'Con el QR de cada mesa.', x.mesa, "dmServicio('mesa', this.checked)")}</div>${d.on === null ? '<p class="du-dm-n falta">Elige A domicilio, Paso a recoger o los dos.</p>' : ''}
-    ${casa ? `<div data-dm="casa"><h3>A domicilio</h3><div class="du-ng-c du-us-g">${ir('Costo de envío', envio, 'dmEnvio()')}${mas('Hasta dónde llevas', l.length + ' km', 'km', 'distancia')}${ir('Pedido mínimo', x.minimo ? dmPeso(x.minimo) : 'Sin mínimo', 'dmMinimo()')}</div></div>` : ''}
+    ${casa ? `<div data-dm="casa"><h3>A domicilio</h3><div class="du-ng-c du-us-g">${ir('Costo de envío', envio, 'dmEnvio()')}${km}${ir('Pedido mínimo', x.minimo ? dmPeso(x.minimo) : 'Sin mínimo', 'dmMinimo()')}</div></div>` : ''}
     <h3>Tipos de pago</h3><div class="du-ng-c du-us-g">${duCfSw('Efectivo', 'Al recoger o al recibir.', p.cash !== false, "dmPago('cash', this.checked)")}${duCfSw('Transferencia', 'A tu cuenta, con tu CLABE.', p.transfer === true, "dmPago('transfer', this.checked)")}${p.transfer ? `<div class="du-dm-t" data-dm="transfer"><button type="button" class="du-ng-b${p.clabe ? ' si' : ''}" onclick="dmCuenta()"><span>CLABE</span>${p.clabe ? `<b>${escapeHtml(p.clabe)}</b>` : ''}</button><button type="button" class="du-ng-b${p.holder ? ' si' : ''}" onclick="dmCuenta()"><span>A nombre de quién</span>${p.holder ? `<b>${escapeHtml(p.holder)}</b>` : ''}</button>${mdClabeOk(p.clabe) ? '' : '<p class="du-dm-n falta">Falta tu CLABE para poder recibir transferencias.</p>'}</div>` : ''}
       ${stLinked() ? duCfSw('Tarjeta', 'El dinero llega a tus Finanzas.', p.card === true, "dmPago('card', this.checked)") : `<button type="button" onclick="${st.on && st.rev ? "duEmpuja('du-entra', () => goTo('stripefin'))" : 'duCobros()'}"><span class="t"><b>Tarjeta</b><small>${st.on && st.rev ? 'Stripe está revisando tus datos.' : 'Se cobra con Stripe.'}</small></span><em class="ac">${st.on && st.rev ? 'En revisión' : 'Activar'}</em>${icon('chevronRight')}</button>`}</div>
-    ${casa || rec ? `<h3>Tiempos</h3><div class="du-ng-c du-us-g">${casa ? mas('A domicilio', x.tcasa + ' min', 'tcasa', 'tiempo a domicilio') : ''}${rec ? mas('Listo para recoger', x.trec + ' min', 'trec', 'tiempo para recoger') : ''}</div>` : ''}
-    <h3>Horario</h3><div class="du-ng-c du-us-g" role="radiogroup" aria-label="Horario">${op('siempre', !horas, 'Todo el día', 'Recibes pedidos a cualquier hora.')}${op('horas', horas, 'Con horario', 'Elige tus días y tus horas.')}</div>
-    ${horas ? `<div class="du-ng-c du-us-g du-wb-di" data-dm="horas">${dmDias(c).length ? HRS_ORDER.map(n => { const y = dmDias(c)[n]; return `<div><label><b>${HRS_DAYS[n]}</b><span class="switch"><input type="checkbox" ${y.open ? 'checked' : ''} onchange="dmDia(${n}, 'open', this.checked)"><span class="track"></span></span></label>${y.open ? `<p><input type="time" value="${y.from}" aria-label="Abre el ${HRS_DAYS[n]}" onblur="if(this.value !== '${y.from}') dmDia(${n}, 'from', this.value)"><span>a</span><input type="time" value="${y.to}" aria-label="Cierra el ${HRS_DAYS[n]}" onblur="if(this.value !== '${y.to}') dmDia(${n}, 'to', this.value)"></p>` : ''}</div>`; }).join('') : ''}</div>` : ''}</section>`;
+    <h3>Horario</h3><div class="du-ng-c du-us-g" role="radiogroup" aria-label="Horario">${op('siempre', !horas, 'Todo el día', 'Recibes pedidos a cualquier hora.')}<button type="button" role="radio" aria-checked="${horas}" onclick="${horas ? 'dmHorario()' : "dmHora('horas')"}"><i></i><span class="t"><b>Con horario</b><small>${horas ? escapeHtml(hrsSummary(dmDias(c))) : 'Elige tus días y tus horas.'}</small></span>${icon('chevronRight')}</button></div></section>`;
 };
 
 /* ---------- Pedidos recibidos, con el diseño de la app (PC sigue con mdi*) ---------- */

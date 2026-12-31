@@ -5677,7 +5677,7 @@ div.stf-row{ cursor:default; }
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
 <link rel="stylesheet" href="vendo-duet.css?v=177">
-<link rel="stylesheet" href="vendo-web.css?v=5">
+<link rel="stylesheet" href="vendo-web.css?v=6">
 <link rel="stylesheet" href="vendo-hoja.css?v=1">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
@@ -22582,10 +22582,10 @@ function mdSaveDelivery(){
     subtitle: d.on ? (d.ghost ? 'Tus clientes solo podrán pedir a domicilio' : 'Tus clientes podrán elegir ir a buscar o a domicilio') : 'Tus clientes pasarán por su pedido al negocio' });
   mdRerenderIfMenu();
 }
-/* Lo que se pone en "Datos del menú" (celular): comer aquí con el QR de la mesa, pedido mínimo a domicilio, hasta cuántos km se lleva (km = null: no se ha puesto) y los minutos */
+/* Lo que se pone en "Datos del menú" (celular): comer aquí con el QR de la mesa, pedido mínimo a domicilio, hasta cuántos km se lleva (km = null: no se ha puesto) */
 function mdCleanMenu(m){
   m = m || {}; const n = (v, a, b, d) => { v = Number(v); return Number.isFinite(v) && v >= a && v <= b ? Math.round(v * 100) / 100 : d; };
-  return { mesa:m.mesa === true, minimo:n(m.minimo, 0, 100000, 0), km:m.km == null ? null : n(m.km, 1, 100, null), tcasa:n(m.tcasa, 5, 240, 35), trec:n(m.trec, 5, 240, 20) };
+  return { mesa:m.mesa === true, minimo:n(m.minimo, 0, 100000, 0), km:m.km == null ? null : n(m.km, 1, 100, null) };
 }
 function mdCfg(){
   let c = {};
@@ -36611,8 +36611,8 @@ window.VP_PROMOS_IMG = {
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
 <script src="vendo-web.js?v=3"></script>
-<script src="vendo-duet.js?v=211"></script>
-<script src="vendo-web-negocio.js?v=7"></script>
+<script src="vendo-duet.js?v=212"></script>
+<script src="vendo-web-negocio.js?v=8"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */
