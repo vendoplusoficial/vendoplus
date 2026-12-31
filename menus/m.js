@@ -125,9 +125,9 @@ function suma(id,n=1){S.c[id]=(S.c[id]||0)+n;if(S.c[id]<=0){delete S.c[id];delet
 
 document.addEventListener('click',e=>{
  if(EDI&&!ABRE&&edToca(e))return;const b=e.target.closest('[data-go],[data-add],[data-del],[data-set],[data-fn],[data-atras]');if(!b||b.disabled)return;const d=b.dataset;let p=1,o=null;
- if(d.add){if(!/^(cart|listo|pagar)$/.test(S.v))o=toma(b);suma(d.add);S.ult=d.add}if(d.del)suma(d.del,-1);if(d.set){const j=d.set.indexOf(':');S[d.set.slice(0,j)]=d.set.slice(j+1)}
+ if(d.add){if(!/^(cart|listo|pagar)$/.test(S.v))o=toma(b);suma(d.add);S.ult=d.add}if(d.del)suma(d.del,-1);if(d.set){const j=d.set.indexOf(':'),k=d.set.slice(0,j),v=d.set.slice(j+1);S[k]=S[k]===v&&k!=='cat'?'':v}   /* tocar otra vez lo elegido lo quita, en TODOS los menús (una pestaña de categoría no) */
  if(d.fn){p=FN[d.fn](d.v,b)!==false}
- if(d.atras!==undefined)return atras();if(d.go)return ve(d.go);if(p)pinta(d.set||d.fn==='bi');if(o)vuela(o);if(d.add&&window.agrego)agrego(d.add,b)});
+ if(d.atras!==undefined)return atras();if(d.go)return ve(d.go);if(p)pinta(d.set||/^(bi|casa)$/.test(d.fn));if(o)vuela(o);if(d.add&&window.agrego)agrego(d.add,b)});
 /* lo que se toca responde YA que se tocó. Nada de :active: al empezar a deslizar encima de una foto se achicaba y parecía que temblaba (en iPhone solo se aclara: con scale dejaba las letras dobles) */
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||EDI)return;const z=Math.max(.92,1-9/Math.max(60,b.offsetWidth));an(b,IOS?[{opacity:1},{opacity:.6,offset:.35},{opacity:1}]:[{scale:1},{scale:z,offset:.35},{scale:1}],220)},true);
@@ -166,9 +166,9 @@ function roto(s,ar=1,ab=1,n=26,h=9){let r=s*97+13;const z=()=>(r=(r*9301+49297)%
    El LINK es para pedir a domicilio o pasar a recoger. El CÓDIGO QR de la mesa (?mesa=4) es para comer aquí: ahí no se pregunta nada. SIN iconos (los quitó el usuario). */
 const stp=l=>`<button data-del="${l.id}" aria-label="Quitar uno">${ic.menos}</button><b>${l.q||0}</b><button data-add="${l.id}" aria-label="Agregar uno">${ic.mas}</button>`;
 /* A domicilio abre SU pantalla (V.dom): la casilla, el alfiler del mapa y la referencia. Queda elegido hasta que la guardan; en el carrito solo sale el renglón con la dirección */
-const cual=v=>v==='casa'?'data-fn="casa"':`data-set="srv:${v}"`;
+const cual=v=>v==='casa'?'data-fn="casa" data-v="q"':`data-set="srv:${v}"`;
 const dir=()=>S.srv==='casa'&&!MESA?`<button class="xdr" data-k="dir" data-fn="casa"><span><b>${lim(S.t.dir)}</b>${(S.t.ref||'').trim()?`<small>${lim(S.t.ref)}</small>`:''}</span><u>Cambiar</u></button>`:'';
-FN.casa=()=>{ve('dom');return false};
+FN.casa=v=>{if(v==='q'&&S.srv==='casa'){S.srv='';return}ve('dom');return false};
 /* Dirección con el mismo estilo de Terminar y pagar (renglones con icono, sin cajas). */
 V.dom=()=>`<section class="kj kdo"><div class="kh"><button data-atras aria-label="Regresar">${KI.at}</button><span>¿A dónde te lo llevamos?</span></div>${S.t.pos?`<div class="kmm" data-k="mm"><div class="kmap" data-fijo></div><i class="kpi">${IX.yo}</i><small>© OpenStreetMap</small></div>`:''}
 <div class="krs" data-k="dom"><div class="krg kdi"><i>${KI.pin}</i><label><b>Dirección</b><input id="xdi" data-in="dir" value="${lim(S.t.dir)}" placeholder="Calle, número y colonia" autocomplete="off" enterkeyhint="done"></label><button data-go="mapa">${KMA}<span>Elegir en el mapa</span></button></div><label class="krg"><i>${KI.nota}</i><span><b>Referencia</b><input id="xre" data-in="ref" value="${lim(S.t.ref)}" placeholder="Portón, color, piso" autocomplete="off" enterkeyhint="done"></span></label></div></section><div class="kba"><button class="kok" data-fn="dom">Guardar dirección</button></div>`;
@@ -184,7 +184,7 @@ function pide(k){const s=cap().sc,e=k==='dom'?$('[data-k="dom"]',s):$(`[data-k="
 FN.fin=()=>{if(!HAY())return false;if(!MESA){if(!S.srv)return pide('srv');if(S.srv==='casa'&&!(S.t.dir||'').trim())return FN.casa();if(S.srv==='rec'&&!S.hora&&$('[data-set^="hora:"]',cap().sc))return pide('hora')}if(!S.pay)return pide('pay');ve('pagar');return false};
 let INIF=()=>INI;FN.otra=()=>{S.c={};S.n={};INI=INIF();S.pay=S.hora='';S.t={};S.x=window.X0?X0():{};S.srv=MESA?'aqui':'';reinicia(INI);return false};
 FN.listo=()=>{if(S.pay==='tar'){const m=$('[data-tj="n"]').value.replace(/\D/g,'').length<13?'n':!/^\d\d\/\d\d$/.test($('[data-tj="v"]').value)?'v':$('[data-tj="c"]').value.length<3?'c':'';if(m){const i=$(`[data-tj="${m}"]`);an(i.closest('label'),[0,-8,7,-5,3,0].map(x=>({transform:`translate3d(${x}px,0,0)`})),400,{easing:'ease-out'});i.focus();return false}}if(S.pay==='efe'&&!(S.t.con>=tot()))return pide('con');S.no=Math.floor(100+Math.random()*800);reinicia('listo','sube');return false};
-FN.bi=v=>{S.t.con=+v;$$('[data-in="con"]').forEach(i=>i.value='')};FN.ej=()=>{[['n','4242 4242 4242 4242'],['v','12/30'],['c','123'],['t','Ana Prueba']].forEach(([k,v])=>{const i=$(`[data-tj="${k}"]`);i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))});return false};
+FN.bi=v=>{S.t.con=S.t.con===+v?0:+v;$$('[data-in="con"]').forEach(i=>i.value='')};FN.ej=()=>{[['n','4242 4242 4242 4242'],['v','12/30'],['c','123'],['t','Ana Prueba']].forEach(([k,v])=>{const i=$(`[data-tj="${k}"]`);i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))});return false};
 FN.cop=(v,b)=>{navigator.clipboard&&navigator.clipboard.writeText('000000000000000000').catch(()=>{});b.lastElementChild.textContent='Copiada';return false};
 /* ---------- pagar: hasta el final. Muestra: nada de lo escrito se manda ni se guarda ---------- */
 const xa=t=>`<div class="xa"><button data-atras aria-label="Regresar">${window.KIG?ic.at:KI.at}</button><span>${t}</span></div>`;
@@ -226,7 +226,7 @@ const KP={'efe': 'M244.24,60a8,8,0,0,0-7.75-.4c-42.93,21-73.59,11.16-106,.78C96.
 const kpa=v=>`<i class="kpa"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="${KP[v]}"/></svg></i>`;
 const KMA='<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M231.38,46.54a12,12,0,0,0-10.29-2.18L161.4,59.28l-60-30a12,12,0,0,0-8.28-.91l-64,16A12,12,0,0,0,20,56V200a12,12,0,0,0,14.91,11.64L94.6,196.72l60,30a12,12,0,0,0,8.28.91l64-16A12,12,0,0,0,236,200V56A12,12,0,0,0,231.38,46.54ZM108,59.42l40,20V196.58l-40-20Zm-64,6,40-10V174.63l-40,10ZM212,190.63l-40,10V81.37l40-10Z"/></svg>';
 const kba=()=>`<div class="kes"></div><div class="kba">${HAY()?`<div class="ktp"><small>Subtotal</small><b>${f(tot()-envio())}</b></div><button class="kok" data-go="caja">Realizar pedido</button>`:'<button class="kok" data-atras>Ver el menú</button>'}</div>`;
-FN.res=()=>{S.x.kab=!S.x.kab;pinta(1);return false};FN.elpago=()=>{S.x.pg=S.pay;ve('pago');return false};FN.pg=v=>{S.x.pg=v;pinta(1);return false};FN.pgok=()=>{if(!S.x.pg)return pide('pg');S.pay=S.x.pg;atras();return false};
+FN.res=()=>{S.x.kab=!S.x.kab;pinta(1);return false};FN.elpago=()=>{S.x.pg=S.pay;ve('pago');return false};FN.pg=v=>{S.x.pg=S.x.pg===v?'':v;pinta(1);return false};FN.pgok=()=>{if(!S.x.pg)return pide('pg');S.pay=S.x.pg;atras();return false};
 FN.paga=()=>{if(!HAY())return false;if(!MESA){if(!S.srv)return pide('srv');if(S.srv==='casa'&&!(S.t.dir||'').trim())return FN.casa();if(S.srv==='rec'&&window.KH&&!S.hora)return pide('hora')}return S.pay?FN.fin():FN.elpago()};
 const krg=(i,t,d,fn,x='')=>`<${fn?'button':'div'} class="krg" ${fn}><i>${i}</i><span><b>${t}</b>${d?`<small>${d}</small>`:''}${x?`<em>${x}</em>`:''}</span>${fn?KI.de:''}</${fn?'button':'div'}>`;
 V.caja=()=>{const c=S.srv==='casa'&&!MESA,l=LT(),n=l.reduce((a,x)=>a+x.q,0),ref=(S.t.ref||'').trim(),KS=window.KS!==0;return`<section class="kj"><div class="kh"><button data-atras aria-label="Regresar">${KI.at}</button><span>Terminar y pagar</span></div>${c&&S.t.pos?`<div class="kmm" data-k="mm"><div class="kmap" data-fijo></div><i class="kpi">${IX.yo}</i><button data-go="mapa">Ajustar punto de entrega</button><small>© OpenStreetMap</small></div>`:''}
