@@ -22,7 +22,7 @@ function duPlant(id){ return typeof WB_PLANTILLAS !== 'undefined' && WB_PLANTILL
 /* Los 15 de muestra (30 dic; el usuario quitó Tianguis, Rótulo, Cartel de lucha, Periódico, Arma tu burger, Vitrina, Parrilla, Kiosko, Heladería, Cubeta, Alitas, Arma tu bowl y Horno): cada uno es una página propia, menus/dNN.html,
    con sus portadas en menus/t. Funcionan completos con platillos inventados, pero todavía NO se pueden usar con los productos del negocio */
 const DU_MUESTRAS = { sencillos:['28 Clásico'], tacos:['01 Grafiti'], pizza:['03 Pizza rápida'], postres:['10 Caja de donas'], cafe:['08 Cafetería', '21 Barra de café'], sushi:['19 Omakase', '06 Sushi de noche'],
-  elegante:['05 Carta fina'], sano:['07 Fresco'], redes:['11 Fotos e historias', '25 Videos', '26 Playlist', '12 Tablero'] };
+  elegante:['05 Carta fina'], sano:['07 Fresco'], redes:['11 Fotos e historias', '26 Playlist', '12 Tablero'] };
 const DU_DISENOS = DU_TIPOS.flatMap(t => DU_MUESTRAS[t.id].map(x => ({ id:'m' + x.slice(0, 2), m:x.slice(0, 2), tipo:t.id, name:x.slice(3), desc:'' })));
 /* La portada: ancha, alta o de celular; el CSS enseña la que va con la forma del cuadro y solo esa se baja */
 const duPortada = d => ['a', 'b', 's', 'v', 't'].map(k => `<img class="du-po-${k}" src="menus/t/${d.m}_${k}.webp?v=${d.m === '28' ? 3 : 1}" alt="" loading="lazy" decoding="async">`).join('');
@@ -1144,7 +1144,7 @@ EXTRA_VIEWS.diseno = () => {
   const d = duDiseno(du.dis) || DU_DISENOS[0], c = mdCfg(), pl = duPlant(d.id), uso = !!pl && c.du === d.id; VP_TOPNAMES.diseno = d.name; const b = (t, f, k) => `<button type="button" class="${k || ''}" onclick="${f}">${t}</button>`;
   const z = !pl ? '<button type="button" disabled>Próximamente</button>' : !can('gestionarProductos') ? b('Compartir', `duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])`, 'si')
     : uso ? b('Quitar', 'wbQuita()') + b('Modificar', `wbAbre('${d.id}')`, 'si') : b('Usar este diseño', `wbAbre('${d.id}')`, 'si');
-  return `<section class="du-di" data-morph-keep="di-${d.id}-${uso}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : `<iframe src="menus/d${d.m}.html?v=20" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div>`}</div><div class="du-di-z">${z}</div></section>`;
+  return `<section class="du-di" data-morph-keep="di-${d.id}-${uso}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : `<iframe src="menus/d${d.m}.html?v=21" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div>`}</div><div class="du-di-z">${z}</div></section>`;
 };
 
 /* ---------- PANTALLA COMPLETA de un diseño (30 dic, lo pidió el usuario) ----------
@@ -1163,11 +1163,19 @@ const DU_DIC = { pant:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 function duMenTodo(){ try{ const g = JSON.parse(localStorage.getItem(DU_MEN) || '{}'); return g && typeof g === 'object' && !Array.isArray(g) ? g : {}; }catch(e){ return {}; } }
 const duDiCaja = () => document.querySelector('.du-di-v');
 const duDiM = () => { try{ const f = duDiCaja().querySelector('iframe'), M = f.contentWindow.MENU; return M && M.listo ? M : null; }catch(e){ return null; } };
+/* Lo que el negocio ya puso en EatShop: su horario (Datos del menú) y el alfiler de su dirección */
+function duDiHor(){
+  const c = mdCfg(), k = x => x.open ? x.from + x.to : 'x', L = []; if(!dmConHoras(c)) L.push(['Todos los días', 'Abierto']);
+  else{ const d = dmDias(c); HRS_ORDER.forEach(n => { const g = L[L.length - 1]; if(g && g.k === k(d[n])){ g.b = n; g.n++; } else L.push({ k:k(d[n]), a:n, b:n, n:1, t:d[n].open ? hrsRange(d[n]) : 'Cerrado' }); }); L.forEach((g, i) => { L[i] = [g.n === 7 ? 'Todos los días' : g.n === 1 ? HRS_DAYS[g.a] : HRS_DAYS[g.a] + (g.n === 2 ? ' y ' : ' a ') + HRS_DAYS[g.b].toLowerCase(), g.t]; }); }
+  return L.concat(dmEspVivos(c).slice(0, 3).map(y => [y.b ? dmFechaTxt(y.a, 1) + ' al ' + dmFechaTxt(y.b, 1) : dmFechaTxt(y.a), y.open ? hrsRange(y) : 'Cerrado']));
+}
+function duDiHoyAbre(){ const c = mdCfg(), k = dayKey(new Date()), e = dmEspVivos(c).find(y => k >= y.a && k <= (y.b || y.a)), x = e || (dmConHoras(c) ? dmDias(c)[new Date().getDay()] : null); return !x ? 'Abierto todos los días' : !x.open ? 'Hoy está cerrado' : x.from === x.to ? 'Hoy abierto 24 horas' : 'Hoy abierto de ' + hrsFmt(x.from) + ' a ' + hrsFmt(x.to); }
+function duDiPin(){ const b = bizData().ubicacion || {}, d = mdCfg().delivery || {}, p = mdValidLatLng(b.lat, b.lng) || mdValidLatLng(d.lat, d.lng); return p ? { lat:p.lat, lng:p.lng } : {}; }
 function duDiListo(f){
   const s = du.di, id = du.dis, v = f.parentNode, quita = () => { if(document.documentElement.classList.contains('du-vt')) return setTimeout(quita, 40); v.classList.add('ya'); }; let M = null;      /* aparece suave cuando la pantalla ya llegó; sin portada antes (se veía una cosa, se quitaba y salía otra) */ try{ M = f.contentWindow.MENU; }catch(e){} if(!s) return;
   if(!M) return setTimeout(quita, 300);
   const va = () => {
-    if(du.di !== s) return; const g = duMenTodo()[id]; M.tel = mdWhatsapp() || ''; M.neg({ dir:(bizData().address || '').trim(), nombre:(bizData().name || '').trim(), logo:duDiSrc(bizData().logo) }); M.fija(s.full); M.tecla = () => { if(du.di === s && window.scrollY) window.scrollTo({ top:0, behavior:duCalma() ? 'auto' : 'smooth' }); }; M.toca = duDiToca; M.cambio = () => { if(du.di !== s || !s.ed) return; s.sel = null; duDiPinta(); }; M.piso = c => { const x = document.querySelector('.du-di'); if(x) x.style.setProperty('--piso', c); duDiTono(); };
+    if(du.di !== s) return; const g = duMenTodo()[id]; M.tel = mdWhatsapp() || ''; M.neg({ dir:(bizData().address || '').trim(), nombre:(bizData().name || '').trim(), logo:duDiSrc(bizData().logo), hor:duDiHor(), hoy:duDiHoyAbre(), ...duDiPin() }); M.fija(s.full); M.tecla = () => { if(du.di === s && window.scrollY) window.scrollTo({ top:0, behavior:duCalma() ? 'auto' : 'smooth' }); }; M.toca = duDiToca; M.cambio = () => { if(du.di !== s || !s.ed) return; s.sel = null; duDiPinta(); }; M.piso = c => { const x = document.querySelector('.du-di'); if(x) x.style.setProperty('--piso', c); duDiTono(); };
     const sale = () => { if(du.di !== s) return; s.ok = true; M.mira(); quita(); duDiPinta(); }; if(g){ s.h = [JSON.stringify(g)]; s.i = 0; M.ver(g).then(sale, sale); } else sale(); if(document.documentElement.classList.contains('du-hondo')) duLetrasPon(f); };
   if(M.listo) va(); else{ M.alListo = va; setTimeout(quita, 9000); }
 }
@@ -1182,11 +1190,10 @@ function duDiPinta(solo){
 }
 
 /* ---------- El lápiz: el menú se hace chico y lo blanco queda ARRIBA y a la DERECHA con todo lo que se puede cambiar (30 dic, lo pidió el usuario) ----------
-   s.p = qué enseña el panel: '' (las opciones) · secciones · mas · banner · texto · letras · colores · letra (la de un solo texto). Al tocar algo del menú (s.sel) salen sus opciones.
+   s.p = qué enseña el panel: '' (las opciones) · mas (secciones) · banner · texto · letras · colores · letra (la de un solo texto). Al tocar algo del menú (s.sel) salen sus opciones.
    El menú NO se vuelve a acomodar: su cuadro mide lo mismo de ancho que siempre y solo se achica con `scale` (duDiMide). Cada cambio es un paso de s.h, así las flechas lo deshacen */
 const DU_DIP = d => `<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`;
 const DU_DII = {
-  secciones:DU_DIP('M208,136H48a16,16,0,0,0-16,16v40a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136Zm0,56H48V152H208v40Zm0-144H48A16,16,0,0,0,32,64v40a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V64A16,16,0,0,0,208,48Zm0,56H48V64H208v40Z'),
   banner:DU_DIP('M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z'),
   texto:DU_DIP('M208,56V88a8,8,0,0,1-16,0V64H136V192h24a8,8,0,0,1,0,16H96a8,8,0,0,1,0-16h24V64H64V88a8,8,0,0,1-16,0V56a8,8,0,0,1,8-8H200A8,8,0,0,1,208,56Z'),
   letras:DU_DIP('M87.24,52.59a8,8,0,0,0-14.48,0l-64,136a8,8,0,1,0,14.48,6.81L39.9,160h80.2l16.66,35.4a8,8,0,1,0,14.48-6.81ZM47.43,144,80,74.79,112.57,144ZM200,96c-12.76,0-22.73,3.47-29.63,10.32a8,8,0,0,0,11.26,11.36c3.8-3.77,10-5.68,18.37-5.68,13.23,0,24,9,24,20v3.22A42.76,42.76,0,0,0,200,128c-22.06,0-40,16.15-40,36s17.94,36,40,36a42.73,42.73,0,0,0,24-7.25,8,8,0,0,0,16-.75V132C240,112.15,222.06,96,200,96Zm0,88c-13.23,0-24-9-24-20s10.77-20,24-20,24,9,24,20S213.23,184,200,184Z'),
@@ -1219,17 +1226,28 @@ function duDiLetras(v, f, M){
 function duDiCaras(M){ if(duDiCaras.ya) return; duDiCaras.ya = true; M.letras.forEach(l => new FontFace('ZL ' + l.n, `url(menus/l/${l.f}.woff2)`).load().then(x => document.fonts.add(x), () => { duDiCaras.ya = false; })); }
 /* lo que se tocó: sus opciones */
 function duDiElegido(z, a, M){
-  const b = z.z && (a.b || []).find(q => q.i === z.z), T = b ? M.tipos[b.t] : null, st = (a.s || {})[z.k] || {}; let x = duDiCab(z.t === 't' ? 'Texto' : z.t === 'i' ? 'Foto' : z.t === 'p' ? 'Platillo' : T ? T.n : '', 'duDiFin()');
-  const foto = k => `<label class="du-di-bt si">Cambiar foto<input type="file" accept="image/*" onchange="duDiFoto(this, '${k}')"></label>${(a.i || {})[k] ? duDiB('La de antes', `duDiPon('i', '${k}', null);duDiPinta()`) : ''}`;
+  const b = z.z && (a.b || []).find(q => q.i === z.z), T = b ? M.tipos[b.t] : null, st = (a.s || {})[z.k] || {}; const RED = { ig:'Instagram', fb:'Facebook', tt:'TikTok' }; let x = duDiCab(z.t === 't' && b && RED[z.k.split('.')[1]] ? RED[z.k.split('.')[1]] : z.t === 't' ? 'Texto' : z.t === 'i' ? 'Foto' : z.t === 'p' ? 'Platillo' : T ? T.n : '', 'duDiFin()');
+  const T0 = b && b.t || '', cosa = /^ba/.test(T0) ? 'banner' : /^te/.test(T0) ? T.n.toLowerCase() : 'sección', ti = a.t || {}, im = a.i || {}, fuera = k => ti[k] !== undefined && !ti[k].trim(), red = /\.(ig|fb|tt)$/.test(z.k);
+  const sube = (k, t, c) => `<label class="du-di-bt ${c || ''}">${t}<input type="file" accept="image/*" onchange="duDiFoto(this, '${k}')"></label>`, quitaF = k => duDiB('Quitar foto', `duDiQuita('i', '${k}')`);
+  const foto = k => sube(k, 'Cambiar foto', 'si') + (b || im[k] ? quitaF(k) : '');
   if(z.t === 'p') return x + `<p>${du.di.mios ? 'Los platillos se editan en Productos' : 'Es un platillo de prueba'}</p>` + duDiB(du.di.mios ? 'Ir a Productos' : 'Ver los míos', du.di.mios ? "duDiSale();goTo('products')" : 'duDiMios(true)');
-  if(z.t === 't'){
+  if(z.t === 't' && red) x += `<p>Escribe arriba tu usuario</p>` + duDiB('Quitar', `duDiQuita('t', '${z.k}')`);
+  else if(z.t === 't'){
     const n = +st.z || 0; x += `<h4>Tamaño</h4><div class="du-di-pr">${duDiB('A', 'duDiEstilo({ z:-1 })', 'ch', `${n <= -5 ? 'disabled' : ''} aria-label="Más chico"`)}${duDiB('A', 'duDiEstilo({ z:1 })', 'gr', `${n >= 8 ? 'disabled' : ''} aria-label="Más grande"`)}</div>${duDiCols(st.c, M)}<h4>Letra</h4>${duDiB(st.f || 'Cambiar', "duDiP('letra')", 'du-di-bt', st.f ? `style="font-family:'ZL ${st.f}'"` : '')}`;
     if(M.boton()) x += duDiB('Abrir', 'duDiAbreBoton()'); if(!b && ((a.t || {})[z.k] !== undefined || (a.s || {})[z.k])) x += duDiB('Como estaba', 'duDiDeja()');
+    if(b && T.pa.length) x += duDiB('Quitar texto', `duDiQuita('t', '${z.k}')`);
   }
-  if(z.t === 'i') x += foto(z.k); if(z.t === 'b' && T && T.fo) x += foto(z.k + '.f'); if(z.t === 'b' && T && T.co) x += duDiCols(b.k, M);
+  if(z.t === 'i') x += foto(z.k); if(z.t === 'b' && T){
+    const q = '§' + b.i + '.', fs = ['f', 'f1', 'f2'].slice(0, T.fo), falta = fs.find(k => im[q + k] === '-');
+    if(T.fo === 1 && !falta) x += foto(q + 'f'); if(T.fo === 3 && fs.some(k => im[q + k] !== '-')) x += '<p>Toca una foto para cambiarla o quitarla</p>'; if(falta) x += sube(q + falta, DU_DII.mas + 'Agregar foto', 'si');
+    if(b.t === 'se4') x += `<p>Es el horario que pusiste en Datos del menú</p>${duDiB('Cambiar horario', "duDiSale();goTo('datosmenu')", 'du-di-bt si')}`;
+    if(b.t === 'se5' && !duDiPin().lat) x += `<p>Para que salga el mapa, pon tu dirección</p>${duDiB('Poner dirección', "duDiSale();goTo('negocio')", 'du-di-bt si')}`;
+    if(T.re) x += '<h4>Tus redes</h4>' + Object.entries(RED).map(([k, n]) => { const no = fuera(q + k); return `<button type="button" class="du-di-r" aria-pressed="${!no}" onclick="${no ? `duDiPon('t', '${q + k}', null);duDiPinta()` : `duDiQuita('t', '${q + k}', true)`}"><span>${n}</span><i></i></button>`; }).join('');
+    T.pa.filter(([k]) => fuera(q + k)).forEach(([k, n]) => { x += duDiB(DU_DII.mas + n, `duDiPon('t', '${q + k}', null);duDiPinta()`); });
+  } if(z.t === 'b' && T && T.co) x += duDiCols(b.k, M);
   if(b){
     const [s, j] = M.puede(b.i), c = b.a === 'c';
-    x += `<h4>Acomodo</h4><div class="du-di-pr">${duDiB(DU_DII.izq, "duDiBloque({ a:'' })", '', `aria-pressed="${!c}" aria-label="A la izquierda"`)}${duDiB(DU_DII.medio, "duDiBloque({ a:'c' })", '', `aria-pressed="${c}" aria-label="En medio"`)}</div><h4>Lugar</h4><div class="du-di-pr">${duDiB(DU_DII.sube, 'duDiMueve(-1)', '', `${s ? '' : 'disabled'} aria-label="Subir"`)}${duDiB(DU_DII.baja, 'duDiMueve(1)', '', `${j ? '' : 'disabled'} aria-label="Bajar"`)}</div>${duDiB(DU_DII.borra + 'Eliminar', 'duDiBorra()', 'du-di-bt va')}`;
+    x += `<h4>Acomodo</h4><div class="du-di-pr">${duDiB(DU_DII.izq, "duDiBloque({ a:'' })", '', `aria-pressed="${!c}" aria-label="A la izquierda"`)}${duDiB(DU_DII.medio, "duDiBloque({ a:'c' })", '', `aria-pressed="${c}" aria-label="En medio"`)}</div><h4>Lugar</h4><div class="du-di-pr">${duDiB(DU_DII.sube, 'duDiMueve(-1)', '', `${s ? '' : 'disabled'} aria-label="Subir"`)}${duDiB(DU_DII.baja, 'duDiMueve(1)', '', `${j ? '' : 'disabled'} aria-label="Bajar"`)}</div>${duDiB(DU_DII.borra + 'Eliminar ' + cosa, 'duDiBorra()', 'du-di-bt va')}`;
   }
   return x;
 }
@@ -1238,14 +1256,12 @@ function duDiLado(){
   const solo = `<p>Eso va en la pantalla de tu menú</p>${duDiB('Ir al menú', 'duDiMenu()', 'du-di-bt si')}`, cab = (t, f) => duDiCab(t, f || "duDiP('')");
   if(z && p === 'letra') x = cab('Letra') + duDiLetras(((a.s || {})[z.k] || {}).f, 'duDiLetra1', M);
   else if(z) x = duDiElegido(z, a, M);
-  else if(p === 'secciones') x = cab('Secciones') + (!L.ok ? solo : duDiB(DU_DII.mas + 'Agregar', "duDiP('mas')", 'du-di-bt si') + `<div class="du-di-sl">${L.L.map(q => q.b ? `<div class="du-di-s b" data-id="${q.id}"><button type="button" onclick="duDiElige('${q.id}')">${q.n}</button><button type="button" class="du-ct-g" aria-label="Mover ${q.n}" ontouchstart="event.preventDefault()" onpointerdown="duDiArrastra(event, this.parentNode)">${DU_DIC.asa}</button></div>`
-    : q.p ? `<div class="du-di-s" data-id="${q.id}"><span>${q.p} ${q.p === 1 ? 'platillo' : 'platillos'}</span></div>` : `<div class="du-di-s ${q.x ? 'no' : ''}" data-id="${q.id}"><button type="button" onclick="duDiVe('${q.k}')">${escapeHtml(q.n)}</button>${q.o ? `<button type="button" class="ojo" aria-pressed="${!q.x}" aria-label="${q.x ? 'Mostrar' : 'Ocultar'} ${escapeHtml(q.n)}" onclick="duDiOculta('${q.k}')">${DU_DII[q.x ? 'noojo' : 'ojo']}</button>` : ''}</div>`).join('')}</div>`);
-  else if(p === 'mas') x = cab('Agregar', "duDiP('secciones')") + (!L.ok ? solo : ['se1', 'se2', 'se3', 'se4', 'se5', 'se6'].filter(k => !L.sin.includes(k)).map(k => duDiOp(k, M.tipos[k].n, `duDiMas('${k}')`)).join(''));
-  else if(p === 'banner') x = cab('Banner') + (!L.ok ? solo : [['ba1', 'Con foto', '<i style="background-image:linear-gradient(#0000 20%,#000b),url(menus/f/mesa2.webp)"><b>Tu banner</b></i>'], ['ba2', 'De color', '<i class="k"><b>Tu<br>banner</b><u style="background-image:url(menus/f/pz1.webp)"></u></i>'], ['ba3', 'Completo', '<i class="c" style="background-image:linear-gradient(#0006,#0006),url(menus/f/b8.webp)"><b>Tu banner</b></i>'], ['ba4', 'Aviso', '<i class="v"><b>Envío gratis</b></i>']].map(([k, n, h]) => duDiB(h + `<span>${n}</span>`, `duDiMas('${k}')`, 'du-di-mi')).join(''));
+  else if(p === 'mas') x = cab('Agregar') + (!L.ok ? solo : ['se1', 'se2', 'se3', 'se4', 'se5', 'se6'].filter(k => !L.sin.includes(k)).map(k => duDiOp(k, M.tipos[k].n, `duDiMas('${k}')`)).join('') + L.L.filter(q => q.x).map(q => duDiB('Mostrar ' + escapeHtml(q.n), `duDiOculta('${q.k}')`)).join(''));
+  else if(p === 'banner') x = cab('Banner') + (!L.ok ? solo : [['ba1', 'Con foto', '<i style="background-image:linear-gradient(#0000 20%,#000b),url(menus/f/mesa2.webp)"><b>Tu banner</b></i>'], ['ba2', 'De color', '<i class="k"><b>Tu<br>banner</b><u style="background-image:url(menus/f/pz1.webp)"></u></i>'], ['ba3', 'Completo', '<i class="c" style="background-image:linear-gradient(#0006,#0006),url(menus/f/b8.webp)"><b>Tu banner</b></i>']].map(([k, n, h]) => duDiB(h + `<span>${n}</span>`, `duDiMas('${k}')`, 'du-di-mi')).join(''));
   else if(p === 'texto') x = cab('Texto') + (!L.ok ? solo : [['te1', '<b style="font-size:23px">Título</b>'], ['te2', '<b style="font-size:17px">Subtítulo</b>'], ['te3', '<span style="font-size:14.5px">Párrafo</span>'], ['te4', '<em>Botón</em>']].map(([k, h]) => duDiB(h, `duDiMas('${k}')`, 'du-di-tx', `aria-label="Agregar ${M.tipos[k].n}"`)).join(''));
   else if(p === 'letras'){ const q = s.lt || 't'; x = cab('Letras') + `<div class="du-di-sg">${duDiB('Títulos', "du.di.lt='t';duDiLado()", '', `aria-pressed="${q === 't'}"`)}${duDiB('Textos', "du.di.lt='p';duDiLado()", '', `aria-pressed="${q === 'p'}"`)}</div>` + duDiLetras((a.f || {})[q], 'duDiLetra', M); }
-  else if(p === 'colores') x = cab('Colores') + M.paleta().map(c => { const v = (a.c || {})[c.k] || c.v; return `<label class="du-di-k"><i style="background:${v}"></i><span>${c.n}</span><input type="color" value="${v}" aria-label="${c.n}" oninput="this.parentNode.firstChild.style.background=this.value;duDiPon('c', '${c.k}', this.value, true)" onchange="duDiLado()"></label>`; }).join('') + (Object.keys(a.c || {}).length ? duDiB('Los de antes', 'duDiCambia(a => { a.c = {}; });duDiLado()') : '');
-  else x = [['secciones', 'Secciones'], ['banner', 'Banner'], ['texto', 'Texto'], ['letras', 'Letras'], ['colores', 'Colores']].map(([k, n]) => duDiOp(k, n, `duDiP('${k}')`)).join('') + '<p>Toca un texto o una foto de tu menú para cambiarlo</p>';
+  else if(p === 'colores') x = cab('Colores') + M.paleta().map(c => { const v = (a.c || {})[c.k] || c.v; return `<label class="du-di-k"><i style="background:${v}"></i><span>${c.n}</span><input type="color" value="${v}" aria-label="${c.n}" oninput="this.parentNode.firstChild.style.background=this.value;duDiPon('c', '${c.k}', this.value, true)" onchange="duDiLado()"></label>`; }).join('') + (Object.keys(a.c || {}).length ? duDiB('Restablecer', 'duDiCambia(a => { a.c = {}; });duDiLado()') : '');
+  else x = [['mas', 'Agregar'], ['banner', 'Banner'], ['texto', 'Texto'], ['letras', 'Letras'], ['colores', 'Colores']].map(([k, n]) => duDiOp(k, n, `duDiP('${k}')`)).join('') + '<p>Toca un texto o una foto de tu menú para cambiarlo</p>';
   if(l._x === x) return; l._x = x; const y = l.scrollTop, k = [p, z && z.t + z.k, L.v].join(); l.innerHTML = x; l.scrollTop = l._k === k ? y : 0; if(l._k !== undefined && l._k !== k && !duCalma()) [...l.children].forEach(e => e.animate([{ opacity:0, transform:'translateX(14px)' }, { opacity:1, transform:'none' }], { duration:200, easing:'cubic-bezier(.22,1,.36,1)' })); l._k = k;
 }
 function duDiP(p){ const s = du.di, M = duDiM(); if(!M) return; s.p = p; if(p === 'letras' || p === 'letra') duDiCaras(M); duDiLado(); }
@@ -1264,14 +1280,21 @@ function duDiDeja(){ const k = du.di.sel.k; duDiCambia(a => { if(a.t) delete a.t
 /* Agregar: cae en el hueco que se está viendo (o después de lo que está elegido), se baja hasta ahí y quedan sus opciones a la mano */
 function duDiMas(t){
   const s = du.di, M = duDiM(); if(!M || !M.lista().ok) return; const h = M.hueco(), n = 1 + Math.max(0, ...s.h.join().match(/"i":"b(\d+)"/g)?.map(x => +x.replace(/\D/g, '')) || [0]), id = 'b' + n;
-  duDiCambia(a => { a.b = (a.b || []).concat({ i:id, t, v:h.v, d:h.d }); }); duDiElige(id); try{ navigator.vibrate && navigator.vibrate(8); }catch(e){}
+  s.antes = { id, pos:M.pos() }; duDiCambia(a => { a.b = (a.b || []).concat({ i:id, t, v:h.v, d:h.d }); }); duDiElige(id); try{ navigator.vibrate && navigator.vibrate(8); }catch(e){}
 }
 function duDiElige(id){ const s = du.di, M = duDiM(); if(!M) return; s.p = ''; s.junta = ''; s.sel = { t:'b', k:'§' + id, v:'', z:id }; M.elige('§' + id); M.va(id); duDiPinta(); }
-function duDiVe(k){ const M = duDiM(); if(M) M.va(k); }
 function duDiOculta(k){ const M = duDiM(), v = M.lista().v + ':' + k; duDiCambia(a => { a.x = a.x || {}; if(a.x[v]) delete a.x[v]; else a.x[v] = 1; }); duDiLado(); M.va(k); }
 function duDiMueve(n){ const id = du.di.sel.z, M = duDiM(), b = M.mueve(id, n); if(!b) return; duDiCambia(a => { a.b = b; }); M.va(id); duDiLado(); }
-function duDiArrastra(e, f){ const l = document.querySelector('.du-di-l'); duCtArrastra(e, f, ids => { const M = duDiM(), b = M && M.acomoda(ids); if(b) duDiCambia(a => { a.b = b; }); l._x = ''; duDiLado(); if(M) M.va(f.dataset.id); }, e.currentTarget, l, [...f.parentNode.children]); }
-function duDiBorra(){ const s = du.di, id = s.sel.z, M = duDiM(), q = '§' + id + '.'; duDiCambia(a => { a.b = (a.b || []).filter(b => b.i !== id); ['t', 'i', 's'].forEach(g => { for(const k in a[g] || {}) if(k.startsWith(q)) delete a[g][k]; }); }); s.sel = null; if(M) M.limpia(); duDiPinta(); }
+function duDiBorra(){
+  const s = du.di, id = s.sel.z, M = duDiM(), q = '§' + id + '.', t = ((duDiHoy().b || []).find(b => b.i === id) || {}).t || ''; duDiCambia(a => { a.b = (a.b || []).filter(b => b.i !== id); ['t', 'i', 's'].forEach(g => { for(const k in a[g] || {}) if(k.startsWith(q)) delete a[g][k]; }); });
+  /* regresa a la lista de donde salió y, si lo acababa de agregar, a donde estaba el menú */
+  s.sel = null; s.p = /^ba/.test(t) ? 'banner' : /^te/.test(t) ? 'texto' : 'mas'; if(M) M.limpia(); duDiPinta(); if(M && s.antes && s.antes.id === id) M.regresa(s.antes.pos); s.antes = null;
+}
+/* Quitar SOLO un texto, una foto o una red de lo agregado; lo demás se queda y sus opciones siguen a la vista */
+function duDiQuita(g, k, queda){
+  const s = du.di, M = duDiM(), z = s.sel && s.sel.z, c = document.getElementById('duDiT'); if(c) c.blur(); if(!z) return duDiPon(g, k, null), duDiPinta();
+  s.junta = ''; if(!queda){ s.p = ''; s.sel = { t:'b', k:'§' + z, v:'', z }; M.elige('§' + z); } duDiPon(g, k, g === 'i' ? '-' : '\u00a0'); duDiPinta();
+}
 function duDiMenu(){ const M = duDiM(); if(M) M.menu(); }
 function duDiAbreBoton(){ const s = du.di, M = duDiM(); if(!M) return; const c = document.getElementById('duDiT'); if(c) c.blur(); s.sel = null; M.abre(); duDiPinta(); }
 /* Lo que se tocó adentro del menú (con el lápiz). de = en qué agregado está */
@@ -1283,7 +1306,7 @@ function duDiGuarda(){
   clearTimeout(du.diT); const s = du.di; if(!s || !s.ok) return; const g = duMenTodo(), a = JSON.parse(s.h[s.i]), hay = Object.values(a).some(x => x && Object.keys(x).length); if(hay) g[du.dis] = a; else delete g[du.dis]; const j = JSON.stringify(g);
   if(j !== (localStorage.getItem(DU_MEN) || '{}')) try{ localStorage.setItem(DU_MEN, j); }catch(e){ toast('Ya no cabe en tu celular: quita una foto de otro diseño'); }
 }
-function duDiEscribe(v){ duDiPon('t', du.di.sel.k, v.trim() ? v : '\u00a0', true); }
+function duDiEscribe(v){ const k = du.di.sel.k; duDiPon('t', k, v.trim() ? v : /\.(ig|fb|tt)$/.test(k) ? null : '\u00a0', true); }
 function duDiFin(){ const s = du.di, z = s.sel, c = document.getElementById('duDiT'); if(c){ c.blur(); if(z && !z.z && !c.value.trim()) duDiPon('t', z.k, null, true); } s.sel = null; s.junta = ''; if(s.p === 'letra') s.p = ''; const M = duDiM(); if(M) M.limpia(); duDiPinta(); }
 function duDiVa(n){ const s = du.di; if(!s.h[s.i + n]) return; s.i += n; s.sel = null; s.junta = ''; if(s.p === 'letra') s.p = ''; const M = duDiM(); if(M) M.limpia(); duDiAplica(); duDiPinta(); }
 /* El menú se achica hacia arriba a la izquierda y lo blanco entra por la derecha; al salir, al revés. Solo se mueve con transform: adentro nada se vuelve a acomodar mientras tanto */
