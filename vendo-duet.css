@@ -801,6 +801,8 @@ html.du-app [data-section="menu"] #view > .du-tt-b{ zoom:1; display:flex; align-
 html.du-di-on, html.du-di-on body{ background:var(--piso, #fff) !important; } html.du-di-on .app, html.du-di-on #view{ background:none !important; } html.du-di-on #duOrilla{ background:var(--techo, #fff) !important; }
 .du-di-b button, .du-di-m, .du-di-b .du-di-q{ background:#fff; } .du-di-m button{ background:none; }
 html .du-pr .du-pr-ir > .du-sl, html .du-pr > .du-sl{ margin-left:10px; }
+/* redes sociales: dos parados, uno al lado del otro */
+.du-card > .du-geo.gd.gp{ grid-template:none / 1fr 1fr; } .du-geo.gd.gp > *{ grid-column:auto; } .du .du-card .du-geo.gd.gp .du-foto{ aspect-ratio:560 / 800; }
 /* 30 dic: las secciones de 1 o 2 diseños van acostadas y miden lo suyo; se baja UNA por una (cada una es su .du-pag). La foto de perfil arriba; y NADA difuminado arriba al deslizar: blanco liso (lo pidió) */
 .du-geo:is(.gu, .gd) > *{ grid-column:1 / -1; } .du-card > .du-geo:is(.gu, .gd){ flex:none; grid-template:none / 1fr; grid-auto-rows:auto; } .du .du-card .du-geo:is(.gu, .gd) .du-foto{ height:auto; aspect-ratio:560 / 300; }
 .du-pag:has(> .du-card > :is(.gu, .gd)){ height:auto; } .du-pag > .du-card:has(> :is(.gu, .gd)){ height:auto; padding-bottom:6px; } .du-pag:last-child:has(> .du-card > :is(.gu, .gd)){ min-height:calc(100dvh - var(--du-h) - var(--du-b)); }
@@ -810,7 +812,7 @@ html .du-pr .du-pr-ir > .du-sl, html .du-pr > .du-sl{ margin-left:10px; }
 }
 @keyframes duChica{ 55%{ opacity:.72; } to{ transform:scale(.62); opacity:0; } }
 @media (prefers-reduced-motion:reduce){ .du-pag > .du-card{ animation-name:duSeVa !important; } } @keyframes duSeVa{ to{ opacity:0; } }
-.du-ver .du-geo:has(> :nth-child(2):last-child) > *{ grid-column:1 / -1; } .du-ver .du-geo:has(> :nth-child(2):last-child) .du-foto{ aspect-ratio:16 / 9; }
+.du-ver .du-geo:has(> :nth-child(2):last-child) > *{ grid-column:1 / -1; } .du-ver .du-geo:has(> :nth-child(2):last-child) .du-foto{ aspect-ratio:16 / 9; } .du-ver .du-geo.gp:has(> :nth-child(2):last-child) > *{ grid-column:auto; } .du-ver .du-geo.gp:has(> :nth-child(2):last-child) .du-foto{ aspect-ratio:560 / 800; }
 .du-yo img{ width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
 html.du-app .app > .topbar{ background:#FFFFFF !important; } html.du-app body .app > .topbar::before{ inset:0 !important; background:#FFFFFF !important; -webkit-mask:none; mask:none; }
 :is(.du-prs, .du-hi) .du-pr-fijo::before, .du-prs.du-hi > .du-pr-fijo::before{ inset:-60px 0 -8px !important; background:#FFFFFF !important; }
