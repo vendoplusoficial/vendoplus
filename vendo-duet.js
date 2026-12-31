@@ -1147,7 +1147,7 @@ EXTRA_VIEWS.diseno = () => {
   const d = duDiseno(du.dis) || DU_DISENOS[0], c = mdCfg(), pl = duPlant(d.id), uso = !!pl && c.du === d.id; VP_TOPNAMES.diseno = d.name; const b = (t, f, k) => `<button type="button" class="${k || ''}" onclick="${f}">${t}</button>`;
   const z = !pl ? '<button type="button" disabled>Próximamente</button>' : !can('gestionarProductos') ? b('Compartir', `duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])`, 'si')
     : uso ? b('Quitar', 'wbQuita()') + b('Modificar', `wbAbre('${d.id}')`, 'si') : b('Usar este diseño', `wbAbre('${d.id}')`, 'si');
-  return `<section class="du-di" data-morph-keep="di-${d.id}-${uso}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : `<iframe src="menus/d${d.m}.html?v=29" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div>`}</div><div class="du-di-z">${z}</div></section>`;
+  return `<section class="du-di" data-morph-keep="di-${d.id}-${uso}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : `<iframe src="menus/d${d.m}.html?v=30" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div>`}</div><div class="du-di-z">${z}</div></section>`;
 };
 
 /* ---------- PANTALLA COMPLETA de un diseño (30 dic, lo pidió el usuario) ----------
@@ -1308,7 +1308,8 @@ function duDiQuita(g, k){
 /* ¿a este agregado ya no le queda nada? */
 function duDiHueco(a, id){
   const b = (a.b || []).find(x => x.i === id), T = b && duDiM().tipos[b.t]; if(!T || /^se[145]$/.test(b.t)) return false; const q = '§' + id + '.', no = k => (a.t || {})[q + k] !== undefined && !a.t[q + k].trim();
-  return (T.pa.length ? T.pa.map(p => p[0]) : ['a']).concat(T.re ? ['ig', 'fb', 'tt'] : []).every(no) && ['f', 'f1', 'f2'].slice(0, T.fo).every(k => (a.i || {})[q + k] === '-');
+  if(T.re) return ['ig', 'fb', 'tt'].every(no);      /* sin ninguna red, el puro título no sirve: se va toda la sección */
+  return (T.pa.length ? T.pa.map(p => p[0]) : ['a']).every(no) && ['f', 'f1', 'f2'].slice(0, T.fo).every(k => (a.i || {})[q + k] === '-');
 }
 /* Borraron todas las letras de un texto: se queda quitado (menos los de un botón, que regresan) y si era lo último, se va completo */
 function duDiVacio(){
