@@ -2,14 +2,15 @@ const IX={"yo": "<svg viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=
 /* Lo común a todas las muestras: carrito, pantallas, animaciones, dirección, pago y ticket. El diseño y el acomodo van en cada página.
    REGLA: nada se vuelve a dibujar completo. pinta() compara (morf) y solo cambia lo que cambió; por eso las fotos no parpadean ni brinca la pantalla. */
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
-/* n = la nota de cada producto (sale en el ticket y en el WhatsApp) */
+/* c = cuántos de cada renglón: 'ta1' = sin nota; 'ta1~1', 'ta1~2'… = el mismo platillo con SU nota, que está en n (sale en el ticket y en el WhatsApp) */
 const S={c:{},n:{},srv:'',pay:'',hora:'',cat:'',v:'',x:{},t:{}},V={},TR={},FN={};
 let D={},CATS=[],INI='menu',VU=true,MARCA='',MESA=new URLSearchParams(location.search).get('mesa')||'',ED={t:{},i:{},c:{},s:{},f:{},x:{},b:[]},EDI=false,MIOS=null,TEL='';
 const f=n=>'$'+Math.round(n).toLocaleString('es-MX'),lim=t=>String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-const cant=()=>Object.values(S.c).reduce((a,b)=>a+b,0),subt=()=>Object.entries(S.c).reduce((a,[k,n])=>a+D[k].p*n,0);
+const bas=k=>k.split('~')[0],num=id=>Object.entries(S.c).reduce((a,[k,n])=>a+(bas(k)===id?n:0),0);
+const cant=()=>Object.values(S.c).reduce((a,b)=>a+b,0),subt=()=>Object.entries(S.c).reduce((a,[k,n])=>a+(D[bas(k)]?D[bas(k)].p*n:0),0);
 const envio=()=>S.srv==='casa'?35:0;let tot=()=>subt()+envio();
-const lin=()=>Object.entries(S.c).filter(([k])=>D[k]).map(([k,q])=>({id:k,q,...D[k]})),de=c=>Object.entries(D).filter(([,p])=>p.k===c).map(([id,p])=>({id,...p}));
-let HAY=()=>cant()>0,LT=()=>lin().map(l=>({q:l.q,n:l.n,d:(S.n[l.id]||'').trim()||l.d2||'',p:l.p*l.q,i:l.i}));
+const lin=()=>Object.entries(S.c).filter(([k])=>D[bas(k)]).map(([k,q])=>({id:k,q,...D[bas(k)]})),de=c=>Object.entries(D).filter(([,p])=>p.k===c).map(([id,p])=>({id,...p}));
+let HAY=()=>cant()>0,LT=()=>lin().map(l=>({q:l.q,n:l.n,d:(S.n[l.id]||'').trim()||l.d2||'',p:l.p*l.q,i:l.i,no:(S.n[l.id]||'').trim()}));
 const SRV={rec:'Paso a recoger',casa:'A domicilio',get aqui(){return MESA?'Mesa '+MESA:'Comer aquí'}},PAY={efe:'Efectivo',tar:'Tarjeta',tra:'Transferencia'},PAYS=[['efe','Efectivo','efe'],['tar','Tarjeta','tar'],['tra','Transferencia','tra']];
 const SRVS=[['casa','A domicilio','Te lo llevamos'],['rec','Paso a recoger','Pasas por tu pedido']];
 
@@ -114,6 +115,12 @@ let aso=0;function asoma(a){if(a.v!=='cart'||aso||CALMA)return;aso=1;setTimeout(
 function cambia(a,callado){nuevos=[];idos=[];const m=callado||CALMA?null:mide(a.sc),y=a.sc.scrollTop,q=document.createElement('div');q.append(arma(a.v));hijos(a.sc,q);alinea(a.sc);const mu=nuevos.length+idos.length,I=idos.filter(e=>e.parentElement);if(callado||mu>14)I.forEach(e=>e.remove());else sale(I,m);if(a.sc.scrollTop!==y)a.sc.scrollTop=y;if(m&&mu&&mu<15)acomoda(a.sc,m);if(!callado)entra(nuevos);fotos(a.sc);if(a.v==='caja'||a.v==='dom')miniMapa($('.kmap',a.sc))}
 /* q = al elegir (cómo te llega, cómo pagas, hora…): nada se recorre ni brinca, lo nuevo solo aparece */
 function pinta(q){if(!cap())return;if(q){QUIETO=true;try{cambia(cap(),1)}finally{QUIETO=false}nuevos.forEach(e=>e.isConnected&&an(e,[{opacity:0},{opacity:1}],160,{easing:'ease-out'}))}else cambia(cap());if(window.luego)luego(false)}
+/* agrega q de un platillo con su nota. Cada nota es su propio renglón; si ya hay uno IGUAL (mismo platillo y misma nota) se juntan. de = el renglón que se está cambiando desde el carrito */
+function guarda(id,q,nota,de){nota=(nota||'').trim();const ya=Object.keys(S.c).find(k=>k!==de&&bas(k)===id&&(S.n[k]||'').trim()===nota);if(ya){S.c[ya]+=q;if(de){delete S.c[de];delete S.n[de]}return}
+ let k=id;if(nota)for(let j=1;k===id||(S.c[k]&&k!==de);j++)k=id+'~'+j;
+ if(de){S.c=Object.fromEntries(Object.entries(S.c).map(([a,b])=>a===de?[k,q]:[a,b]));delete S.n[de]}else S.c[k]=q;if(nota)S.n[k]=nota}
+/* − 1 + de un platillo en el menú: el + pone uno normal y el − quita primero los normales */
+const stm=id=>{const L=Object.keys(S.c).filter(k=>bas(k)===id);return stp({id,q:num(id)}).replace(`data-del="${id}"`,`data-del="${S.c[id]?id:L[L.length-1]}"`)};
 function suma(id,n=1){S.c[id]=(S.c[id]||0)+n;if(S.c[id]<=0){delete S.c[id];delete S.n[id]}}
 
 document.addEventListener('click',e=>{
@@ -174,7 +181,7 @@ FN.cop=(v,b)=>{navigator.clipboard&&navigator.clipboard.writeText('0000000000000
 const xa=t=>`<div class="xa"><button data-atras aria-label="Regresar">${window.KIG?ic.at:KI.at}</button><span>${t}</span></div>`;
 /* Tarjeta, Transferencia y Efectivo: renglones como la dirección, SIN el dibujo de una tarjeta (lo quitó el usuario) y con el total y el botón abajo como Terminar y pagar */
 const khe=q=>{const l=LT(),n=l.reduce((a,x)=>a+x.q,0);return`<div class="khe"><small>${q}</small><b>${f(tot())}</b><span>${lim(MARCA)}, ${n} ${n===1?'producto':'productos'}</span></div>`};
-const kpe=()=>{const c=S.srv==='casa'&&!MESA;return`<div class="kcb kre kpe"><h2>Tu pedido</h2>${LT().map(x=>`<div class="kpr">${x.i?ft(x.i):''}<span><b>${lim(x.n)}</b><small>${x.d&&!x.i?lim(x.d):x.q+(x.q===1?' pieza':' piezas')}</small></span><span>${f(x.p)}</span></div>`).join('')}${c?`<div class="ksu"><span>Costo de envío</span><span>${f(envio())}</span></div>`:''}<div class="ksu ktt1"><span>Total</span><span>${f(tot())}</span></div></div>`};
+const kpe=()=>{const c=S.srv==='casa'&&!MESA;return`<div class="kcb kre kpe"><h2>Tu pedido</h2>${LT().map(x=>`<div class="kpr">${x.i?ft(x.i):''}<span><b>${lim(x.n)}</b><small>${x.d&&!x.i?lim(x.d):x.q+(x.q===1?' pieza':' piezas')}</small>${x.no&&x.i?`<small>${lim(x.no)}</small>`:''}</span><span>${f(x.p)}</span></div>`).join('')}${c?`<div class="ksu"><span>Costo de envío</span><span>${f(envio())}</span></div>`:''}<div class="ksu ktt1"><span>Total</span><span>${f(tot())}</span></div></div>`};
 const kpg=(tt,q,b,h)=>`<section class="kj kpg"><div class="kh"><button data-atras aria-label="Regresar">${KI.at}</button><span>${tt}</span></div>${khe(q)}${h}${kpe()}</section><div class="kba"><button class="kok" data-fn="listo">${b}</button></div>`;
 const kca=(k,n,ph,m,x='')=>`<label class="krg">${x?`<i>${x}</i>`:''}<span><b>${n}</b><input data-tj="${k}" ${k==='t'?'autocapitalize="words"':'inputmode="numeric"'} autocomplete="off" maxlength="${m}" placeholder="${ph}"></span></label>`;
 V.pagar=()=>{const T=tot();
@@ -304,7 +311,7 @@ const ZB={
  te2:{n:'Subtítulo',h:b=>zt(b,'a','Escribe tu subtítulo')},
  te3:{n:'Párrafo',h:b=>zt(b,'a','Cuenta aquí lo que quieras: qué preparas, de dónde vienes o por qué les va a gustar.')},
  te4:{n:'Botón',h:b=>`<button>${zt(b,'a','Ver el menú','span')}</button>`,ir:1,co:1},
- se1:{n:'Lo más pedido',h:b=>{const q=window.ZP&&ZP(),L=Object.entries(D).filter(([,p])=>p.i&&p.k!=='').slice(0,8);return`${zt(b,'a','Lo más pedido','h2')}<div class="lado zpr" data-x="z${b.i}">${L.map(([id,p])=>`<button ${q?`data-fn="${q}" data-v`:'data-add'}="${id}">${ft(p.i)}<b>${lim(p.n)}</b><span>${f(p.p)}</span>${S.c[id]?`<i>${S.c[id]}</i>`:''}</button>`).join('')}</div>`},pa:[['a','Título']]},
+ se1:{n:'Lo más pedido',h:b=>{const q=window.ZP&&ZP(),L=Object.entries(D).filter(([,p])=>p.i&&p.k!=='').slice(0,8);return`${zt(b,'a','Lo más pedido','h2')}<div class="lado zpr" data-x="z${b.i}">${L.map(([id,p])=>`<button ${q?`data-fn="${q}" data-v`:'data-add'}="${id}">${ft(p.i)}<b>${lim(p.n)}</b><span>${f(p.p)}</span>${num(id)?`<i>${num(id)}</i>`:''}</button>`).join('')}</div>`},pa:[['a','Título']]},
  se2:{n:'Fotos',h:b=>{const L=['',1,2].filter(j=>zff(b,j));return`${zt(b,'a','Así se ve','h2')}${L.length?`<div class="zfs n${L.length}">${L.map(j=>zf(b,j)).join('')}</div>`:''}`},fo:3,pa:[['a','Título']]},
  se3:{n:'Nosotros',h:b=>`${zf(b)}${zt(b,'a','Quiénes somos','h2')}${zt(b,'b','Cuenta tu historia: cuándo empezaron, quién cocina y qué los hace diferentes.')}`,fo:1,pa:[['a','Título'],['b','Texto']]},
  /* el horario NO se escribe aquí: es el que ya puso en Datos del menú */
