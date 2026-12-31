@@ -98,3 +98,5 @@ svg:not([fill]){fill:none}[hidden]{display:none!important}e-t{display:inline}
 html.zed body{cursor:pointer}html.zed [data-zn]:active{outline-offset:0}html.zed :is([data-e],[data-zn],img[data-b],.zb){cursor:pointer;touch-action:manipulation}html.zed [data-e]:active{opacity:.6}
 /* lo que NO se puede editar va en gris clarito, solo con el lápiz (31 dic, lo pidió el usuario); lo que sí, sin bordes */
 .zed :is([data-zn],.tr>button[data-zn]:first-child>*){opacity:.32!important;filter:grayscale(1)}
+/* escribiendo: la barra de abajo no estorba, y abajo hay lugar para que la casilla suba (m.js, lleva) */
+.zq{opacity:0!important;pointer-events:none!important}html.ztp .zpg:last-child .zsc::after{content:'';display:block;height:70vh}.zfo{position:fixed;left:16px;top:130px;width:1px;height:20px;padding:0;border:0;opacity:0;font-size:16px;pointer-events:none}
