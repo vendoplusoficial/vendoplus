@@ -5677,7 +5677,7 @@ div.stf-row{ cursor:default; }
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
 <link rel="stylesheet" href="vendo-duet.css?v=177">
-<link rel="stylesheet" href="vendo-web.css?v=3">
+<link rel="stylesheet" href="vendo-web.css?v=4">
 <link rel="stylesheet" href="vendo-hoja.css?v=1">
 <script src="vendo-mesas.js?v=17"></script>
 <style id="vp-usuarios-css">
@@ -22582,6 +22582,11 @@ function mdSaveDelivery(){
     subtitle: d.on ? (d.ghost ? 'Tus clientes solo podrán pedir a domicilio' : 'Tus clientes podrán elegir ir a buscar o a domicilio') : 'Tus clientes pasarán por su pedido al negocio' });
   mdRerenderIfMenu();
 }
+/* Lo que se pone en "Datos del menú" (celular): comer aquí con el QR de la mesa, pedido mínimo a domicilio, hasta cuántos km se lleva (km = null: no se ha puesto) y los minutos */
+function mdCleanMenu(m){
+  m = m || {}; const n = (v, a, b, d) => { v = Number(v); return Number.isFinite(v) && v >= a && v <= b ? Math.round(v * 100) / 100 : d; };
+  return { mesa:m.mesa === true, minimo:n(m.minimo, 0, 100000, 0), km:m.km == null ? null : n(m.km, 1, 100, null), tcasa:n(m.tcasa, 5, 240, 35), trec:n(m.trec, 5, 240, 20) };
+}
 function mdCfg(){
   let c = {};
   try{ c = JSON.parse(localStorage.getItem(MD_CFG_KEY) || '{}') || {}; }catch(e){ c = {}; }
@@ -22590,12 +22595,13 @@ function mdCfg(){
   out.hours = mdCleanHours(c.hours);
   out.delivery = mdCleanDelivery(c.delivery);
   out.payments = mdCleanPayments(c.payments);
+  out.menu = mdCleanMenu(c.menu);
   out.banner = mdCleanBanner(c.banner);
   if(out.du && typeof wbPl === 'function' && !wbPl(out.du)) out.du = '';      /* un diseño en blanco o que ya no existe no cuenta como elegido */
   return out;
 }
 function mdSaveCfg(c){
-  const limpio = { active:!!c.active, id:c.id || null, activatedAt:c.activatedAt || null, paused:!!c.paused, whatsapp:c.whatsapp || { country:'', number:'' }, color:mdValidColor(c.color) || MD_DEFAULT_COLOR, design:mdValidDesign(c.design), hours:mdCleanHours(c.hours), delivery:mdCleanDelivery(c.delivery), payments:mdCleanPayments(c.payments), banner:mdCleanBanner(c.banner), du:typeof c.du === 'string' ? c.du.slice(0, 40) : '', web:typeof wbLimpia === 'function' ? wbLimpia(c.web) : c.web || {} };      /* du = diseño de Duet elegido en Inicio */
+  const limpio = { active:!!c.active, id:c.id || null, activatedAt:c.activatedAt || null, paused:!!c.paused, whatsapp:c.whatsapp || { country:'', number:'' }, color:mdValidColor(c.color) || MD_DEFAULT_COLOR, design:mdValidDesign(c.design), hours:mdCleanHours(c.hours), delivery:mdCleanDelivery(c.delivery), payments:mdCleanPayments(c.payments), menu:mdCleanMenu(c.menu), banner:mdCleanBanner(c.banner), du:typeof c.du === 'string' ? c.du.slice(0, 40) : '', web:typeof wbLimpia === 'function' ? wbLimpia(c.web) : c.web || {} };      /* du = diseño de Duet elegido en Inicio */
   try{
     localStorage.setItem(MD_CFG_KEY, JSON.stringify(limpio));
     return true;
@@ -35201,7 +35207,7 @@ printTicket = function(venta){
       b.hidden = (b.dataset.view === 'sucursales' && !(dueno || can('sucursales'))) || (b.dataset.view === 'acabo' && (dueno || can('sucursales'))) || (b.dataset.view === 'products' && !can('gestionarProductos'));
       if(b.hidden) return;
       var vv = ['datos', 'privacidad', 'idioma', 'impresora', 'alertas', 'clave'].indexOf(v) >= 0 ? 'account' : v === 'negocio' ? (typeof du !== 'undefined' && du.deNeg === 'menu' ? 'menu' : 'mas') : v;      /* lo de adentro de Cuenta */
-      var si = b.dataset.view === (({ stats:'mas', history:'mas', pedido:'mas', categorias:(typeof du !== 'undefined' && du.deCat === 'mas') ? 'mas' : 'products', escaner:(typeof du !== 'undefined' && du.deIa === 'mas') ? 'mas' : 'products', stripefin:'mas', cobros:(typeof du !== 'undefined' && du.deCob === 'menu') ? 'menu' : 'mas', plan:(typeof du !== 'undefined' && /^(menu|diseno|weditor)$/.test(du.planDe)) ? 'menu' : 'mas', pago:(typeof du !== 'undefined' && /^(menu|diseno|weditor)$/.test(du.planDe)) ? 'menu' : 'mas', account:(typeof du !== 'undefined' && du.volver === 'mas') ? 'mas' : 'menu', avisos:'menu', seccion:'inicio', diseno:(typeof du !== 'undefined' && /^(menu|wajustes)$/.test(du.disDe)) ? 'menu' : 'inicio', pedweb:'menu', pedhoy:'menu', wconfig:(typeof du !== 'undefined' && du.wbDe !== 'diseno') ? 'menu' : 'inicio', weditor:(typeof du !== 'undefined' && du.wbDe !== 'diseno') ? 'menu' : 'inicio', wedita:(typeof du !== 'undefined' && du.wbDe !== 'diseno') ? 'menu' : 'inicio', wajustes:'menu', usuarios:'mas', usuario:'mas', facturacion:'mas', dominios:'mas', dominio:(typeof du !== 'undefined' && /^(menu|wajustes)$/.test(du.domDe)) ? 'menu' : 'mas', horario:'mas', customers:'mas', cliente:'mas', promos:'mas', sale:'menu' })[vv] || vv);      /* las de las 3 rayitas */
+      var si = b.dataset.view === (({ stats:'mas', history:'mas', pedido:'mas', categorias:(typeof du !== 'undefined' && du.deCat === 'mas') ? 'mas' : 'products', escaner:(typeof du !== 'undefined' && du.deIa === 'mas') ? 'mas' : 'products', stripefin:'mas', cobros:(typeof du !== 'undefined' && du.deCob === 'menu') ? 'menu' : 'mas', plan:(typeof du !== 'undefined' && /^(menu|diseno|weditor)$/.test(du.planDe)) ? 'menu' : 'mas', pago:(typeof du !== 'undefined' && /^(menu|diseno|weditor)$/.test(du.planDe)) ? 'menu' : 'mas', account:(typeof du !== 'undefined' && du.volver === 'mas') ? 'mas' : 'menu', avisos:'menu', seccion:'inicio', diseno:(typeof du !== 'undefined' && /^(menu|wajustes)$/.test(du.disDe)) ? 'menu' : 'inicio', pedweb:'menu', pedhoy:'menu', wconfig:(typeof du !== 'undefined' && du.wbDe !== 'diseno') ? 'menu' : 'inicio', weditor:(typeof du !== 'undefined' && du.wbDe !== 'diseno') ? 'menu' : 'inicio', wedita:(typeof du !== 'undefined' && du.wbDe !== 'diseno') ? 'menu' : 'inicio', wajustes:'menu', datosmenu:(typeof du !== 'undefined' && (du.dmDe === 'wajustes' || du.deNeg === 'menu')) ? 'menu' : 'mas', usuarios:'mas', usuario:'mas', facturacion:'mas', dominios:'mas', dominio:(typeof du !== 'undefined' && /^(menu|wajustes)$/.test(du.domDe)) ? 'menu' : 'mas', horario:'mas', customers:'mas', cliente:'mas', promos:'mas', sale:'menu' })[vv] || vv);      /* las de las 3 rayitas */
       b.classList.toggle('is-on', si);
       if(si){ n = b.classList.contains('vp-cn-suc') ? -1 : k; b.setAttribute('aria-current', 'page'); } else b.removeAttribute('aria-current');
       k++;
@@ -36605,8 +36611,8 @@ window.VP_PROMOS_IMG = {
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
 <script src="vendo-web.js?v=3"></script>
-<script src="vendo-duet.js?v=209"></script>
-<script src="vendo-web-negocio.js?v=5"></script>
+<script src="vendo-duet.js?v=210"></script>
+<script src="vendo-web-negocio.js?v=6"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */

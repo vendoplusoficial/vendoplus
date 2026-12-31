@@ -34,7 +34,7 @@ const duCalma = () => { try{ return prefersLessMotion(); }catch(e){ return false
 /* SOLO estas llevan el diseño de Duet (26 dic 2026, lo pidió el usuario): las de la barra y lo que se abre desde ellas
    (horario = renglón de Perfil; portada = Stripe / Tienda digital sin Premium). Las demás siguen con el diseño viejo y SIN
    acceso en celular hasta que el usuario diga cómo van. */
-const DU_WB = ['wconfig', 'weditor', 'wedita', 'wajustes', 'pedweb', 'pedhoy'];      /* vendo-web.js */
+const DU_WB = ['wconfig', 'weditor', 'wedita', 'wajustes', 'datosmenu', 'pedweb', 'pedhoy'];      /* vendo-web.js */
 const DU_VISTAS = ['inicio', 'mas', 'history', 'pedido', 'categorias', 'escaner', 'seccion', 'diseno', ...DU_WB, 'stripefin', 'menu', 'portada', 'products', 'stats', 'account', 'datos', 'privacidad', 'idioma', 'impresora', 'alertas', 'clave', 'negocio', 'cliente', 'usuarios', 'usuario', 'facturacion', 'plan', 'pago', 'dominios', 'dominio', 'cobros', 'avisos', 'horario', 'sale', 'customers', 'promos'];
 
 /* ---------- Pantalla de Inicio ---------- */
@@ -1097,7 +1097,7 @@ function duPiso(){
 /* La pantalla se enseña hasta que ya está la letra (máx. 1.2 s): si no, salía con la del celular, más ancha, y luego se hacía chica */
 let duLetra = vpCasa() !== 'inicio' || !document.fonts; if(!duLetra){ const ya = () => { duLetra = true; }; Promise.all([400, 600].map(n => document.fonts.load(n + ' 16px Instrument'))).then(ya, ya); setTimeout(ya, 1200); }
 /* AL RECARGAR se queda en la sección donde estaba y a la misma altura (30 dic, lo pidió). Es de esta pestaña (sessionStorage): al cerrarla o al iniciar sesión se abre en su tienda, como siempre */
-const DU_VK = ['sec', 'dis', 'disDe', 'deNeg', 'deCat', 'deIa', 'cli', 'deCli', 'us', 'venta', 'domDe', 'planK', 'planDe', 'deCob', 'pw', 'pwDe', 'ind', 'pag', 'volver', 'wbDe', 'ajDe', 'deAvisos', 'prof', 'ys'];
+const DU_VK = ['sec', 'dis', 'disDe', 'deNeg', 'deCat', 'deIa', 'cli', 'deCli', 'us', 'venta', 'domDe', 'planK', 'planDe', 'deCob', 'pw', 'pwDe', 'ind', 'pag', 'volver', 'wbDe', 'ajDe', 'dmDe', 'deAvisos', 'prof', 'ys'];
 function duVistaGuarda(){
   if(!AUTH.isLogged()) try{ return sessionStorage.removeItem('du_vista'); }catch(e){ return; }
   if(!duVistaPon.ya || vpCasa() !== 'inicio' || document.body.classList.contains('auth-open') || document.body.classList.contains('dm-mode')) return;
@@ -2395,6 +2395,8 @@ function duNegocioHTML(){
     <div class="du-ng-c">${caja('duNegTel()', 'Teléfono de la tienda', tel)}<p>A este número te llegan los pedidos por WhatsApp</p></div>
     <h3>Dirección de la sucursal</h3>
     <div class="du-ng-c">${g.l.filter(x => x.id === g.on).map(x => caja(`duNegDir('${escapeHtml(x.id)}', event)`, x.d ? x.n : 'Dirección de ' + x.n, x.d || '', !!x.d)).join('')}<p>${g.l.length > 1 ? 'Tus clientes la ven al elegir sucursal' : 'Se muestra en tus tickets'}</p></div>
+    <h3>Tu menú</h3>
+    <button type="button" class="du-ng-c du-dmn du-dm-ir" onclick="dmDatosAbre()"><span><b>Datos del menú</b><small>${dmFalta() ? 'Falta elegir cómo entregas o cobras' : 'Servicio, pagos, tiempos y horario'}</small></span>${icon('chevronRight')}</button>
   </section>`;
 }
 EXTRA_VIEWS.negocio = duNegocioHTML;
@@ -3031,7 +3033,7 @@ function duCobros(otra){
   if(s.on && s.rev){ if(currentView !== 'stripefin') duEmpuja('du-entra', () => { goTo('stripefin'); window.scrollTo(0, 0); }); return; }      /* Stripe lo está revisando: no hay nada que hacer ahí */
   if(s.on && s.datos && otra !== true) return duCbVa({ action:'start' });      /* ya los llenó: directo a Stripe */
   if(!duCb || duCb.modo !== 'pasos') duCb = duCbNuevo(); try{ closeModal(); }catch(e){}
-  du.deCob = ['stripefin', 'menu'].includes(de) ? de : 'mas'; if(currentView === 'cobros') render(); else duCubre('', '', () => goTo('cobros'));      /* pantalla de carga de segundo y medio y luego los pasos entran */
+  du.deCob = ['stripefin', 'menu', 'datosmenu'].includes(de) ? de : 'mas'; if(currentView === 'cobros') render(); else duCubre('', '', () => goTo('cobros'));      /* pantalla de carga de segundo y medio y luego los pasos entran */
   /* Un enlace de antes: ¿ya cobra o Stripe lo está revisando? Entonces no hay nada que llenar */
   if(s.on && otra !== true) Promise.all([stSyncStatus(true), new Promise(ok => setTimeout(ok, 260))]).then(([j]) => { if(currentView === 'cobros' && j && j.connected && duCb && !duCb.ocupado && duCb.paso === 1 && duCbModo(j) !== 'pasos') duCbLlega(j); });
 }
