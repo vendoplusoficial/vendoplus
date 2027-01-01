@@ -39,6 +39,7 @@ Las notas de antes siguen en git (`git show afa02cd:CLAUDE.md`), solo para consu
 ## Reglas técnicas del celular (cada una costó un error)
 - **`vpCasa()`** o `matchMedia('(max-width:699px)')` para saber si es celular; nunca `innerWidth`. Un celular acostado sigue siendo celular (`vp-cel-pre`).
 - **iPhone, Safari 26**: nada `fixed` / `sticky` puede tocar los últimos 10px de abajo ni llenar la pantalla (deja blanca la zona de la dirección). La página se ve detrás de la dirección (`html.du-hondo`). Lo oscuro de las hojas va `absolute`.
+- **Dos dedos no acercan la página** y, si Safari la trae acercada (la guarda al recargar: todo se sale a la derecha), `duDerecha` la abre derecha sola. No lo quites.
 - **El encabezado es siempre el mismo, `fixed`, y mide LO MISMO en todas** (64.8px + la hora). Se esconde con `visibility`, nunca `display:none`. `#view` sin capa y el encabezado con la suya siempre.
 - **Sin `zoom`** en pantallas nuevas ni en nada que se anime. Sin `translate3d` / `will-change:transform` dentro de algo con zoom.
 - Dibujos de pantallas vacías con su alto ESCRITO en el CSS (`--w`), si no el título brinca.

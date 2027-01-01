@@ -1132,7 +1132,7 @@ VP_TOPNAMES.diseno = 'Diseño';
    Los que siguen en blanco NO se pueden usar (lo pidió): botón apagado "Próximamente" */
 EXTRA_VIEWS.diseno = () => {
   const d = duDiseno(du.dis) || DU_DISENOS[0]; VP_TOPNAMES.diseno = d.name;
-  return `<section class="du-di" data-morph-keep="di-${d.id}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}"><iframe src="menus/d${d.m}.html?v=55" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div></div><div class="du-di-z"><button type="button" disabled>Próximamente</button></div></section>`;
+  return `<section class="du-di" data-morph-keep="di-${d.id}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}"><iframe src="menus/d${d.m}.html?v=56" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div></div><div class="du-di-z"><button type="button" disabled>Próximamente</button></div></section>`;
 };
 
 /* ---------- PANTALLA COMPLETA de un diseño (30 dic, lo pidió el usuario) ----------
@@ -3408,6 +3408,26 @@ async function duNueva(){
   }catch(e){}
 }
 document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(duNueva, 400); }); window.addEventListener('pageshow', e => { if(e.persisted) setTimeout(duNueva, 400); });
+
+/* PANTALLA ACERCADA (2 ene, captura del usuario: todo se salía hacia la derecha y ni recargando se componía). En iPhone dos dedos acercan la página aunque diga maximum-scale=1, y Safari
+   GUARDA ese acercamiento al recargar; solo una dirección nueva lo quita. Aquí: 1) no se deja acercar (también touch-action en vendo-duet.css y gesturestart en menus/m.js) y 2) si ya venía
+   acercada, se abre sola derecha (?derecha=…, que se borra) y regresa a la misma sección. Los links de los clientes sí se pueden acercar. */
+const duEsApp = () => vpCasa() === 'inicio' && !document.body.classList.contains('dm-mode');
+document.addEventListener('gesturestart', e => { if(duEsApp()) e.preventDefault(); }, { passive:false });
+function duDerecha(abriendo){
+  const V = window.visualViewport, mal = () => duEsApp() && !document.hidden && V && V.scale > 1.02; if(!mal() || duDerecha.va) return; duDerecha.va = true;
+  const m = document.querySelector('meta[name="viewport"]'), c = m.content; m.content = c.replace('maximum-scale=1', 'minimum-scale=1, maximum-scale=1, user-scalable=no');
+  setTimeout(() => {
+    m.content = c; duDerecha.va = false; if(!mal() || navigator.onLine === false) return; let t = 0; try{ t = +sessionStorage.getItem('du_derecha') || 0; }catch(e){}
+    if(Date.now() - t < 20000 || /[?&](pago|seccion|stripe)=/.test(location.search) || /^#\w/.test(location.hash)) return;
+    if(!abriendo && (!DU_NUEVA.includes(currentView) || (typeof cart !== 'undefined' && cart.length) || duSel || document.querySelector('.du-hj, .du-al, .du-menu, .du-pte, #modal-layer .modal-overlay') || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || ''))) return;
+    try{ sessionStorage.setItem('du_derecha', Date.now()); }catch(e){ return; } location.replace(location.pathname + '?derecha=' + Date.now());
+  }, 350);
+}
+if(/[?&]derecha=/.test(location.search)) try{ history.replaceState(history.state, '', location.pathname + location.hash); }catch(e){}
+window.addEventListener('load', () => [60, 700, 1800].forEach(t => setTimeout(() => duDerecha(true), t))); window.addEventListener('pageshow', e => { if(e.persisted) setTimeout(duDerecha, 300); });
+if(window.visualViewport) visualViewport.addEventListener('resize', () => { if(visualViewport.scale > 1.02){ clearTimeout(duDerecha.t); duDerecha.t = setTimeout(duDerecha, 400); } });
+document.addEventListener('click', () => { if(window.visualViewport && visualViewport.scale > 1.02) setTimeout(duDerecha, 700); }, { passive:true });
 
 /* ===== "Se acabó" (28 dic, lo pidió el usuario): lo que ve el Personal en lugar de Sucursales. Toca un producto y los clientes ya no lo pueden pedir (p.soldOut); al tocarlo otra vez, regresa. Se guarda al momento ===== */
 function duAcaboPon(id, si){ const l = DB.getProducts(), p = l.find(x => x.id === id); if(!p) return; if(si) p.soldOut = true; else delete p.soldOut; DB.saveProducts(l); }

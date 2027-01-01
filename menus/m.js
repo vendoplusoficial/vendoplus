@@ -384,3 +384,5 @@ async function empieza(v){
  const h=innerHeight,L=$$('img',a.sc).filter(i=>i.getBoundingClientRect().top<h&&!i.complete);await Promise.race([Promise.all([document.fonts.ready,...L.map(i=>new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true})}))]),new Promise(r=>setTimeout(r,1500))]);
  document.documentElement.classList.add('zya');luegoK(true);MENU.listo=1;MENU.alListo&&MENU.alListo();setTimeout(adelanta,500)}
 window.PORT=null;
+/* dentro de la app dos dedos no acercan: en iPhone se acercaba TODA la página y se quedaba salida hacia un lado */
+if(window.parent!==window)document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
