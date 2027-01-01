@@ -828,7 +828,7 @@
   function datosPortada(clave) {
     var im = window.VP_PROMOS_IMG || {};
     var P = {
-    menu: { h: im['menu-h'], v: im['menu-v'], alt: 'EatShop Premium: tu menú en internet, recibe pedidos desde ahí',
+    menu: { h: im['menu-h'], alt: 'EatShop Premium: tu menú en internet, recibe pedidos desde ahí',
             titulo: 'La Tienda digital viene incluido en Premium', sub: 'Tus clientes ven tu menú y te mandan su pedido.' }
     };
     return P[clave] || null;
@@ -948,7 +948,6 @@
      no se puede configurar ni activar. */
   function irMenuPortada() {
     if (enCel()) { duPlanAbre('menu'); return; }
-    try { if (vpCasa() === 'inicio' && !mdCfg().active) { VPPortada.abrir('menu'); return; } } catch (e) {}
     try { if (fn('closeModal')) ref('closeModal')(); } catch (e) {}
     try { if (ref('currentView') !== 'menu' && fn('goTo')) ref('goTo')('menu'); else if (fn('render')) ref('render')(); } catch (e) {}
   }
@@ -958,7 +957,7 @@
       var env0 = function () {
         /* Celular (Duet): la sección se ve siempre (ahí está Venta libre); Premium se pide al activar la tienda */
         if (enCel() && !activo() && mdCfg().active) return duPlanHTML('menu');
-        if (!activo() && window.VPPortada && !(vpCasa() === 'inicio' && !mdCfg().active)) return VPPortada.html('menu');
+        if (!activo() && window.VPPortada && !enCel()) return VPPortada.html('menu');
         return rmd.apply(this, arguments);
       };
       env0.__vpPr = true;
