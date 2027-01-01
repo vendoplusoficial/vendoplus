@@ -101,14 +101,14 @@ Las notas de antes siguen en git (`git show afa02cd:CLAUDE.md`), solo para consu
 
 ## Los diseños de menú (`menus/`)
 - Sección Diseños: Para ti | Guardado; secciones de `DU_TIPOS` sin descripción, cuadros rectos, una sección por jalón; las dos últimas son una sola parada (`duJuntas`).
-- **Son 8, UNO por sección**, con el nombre del negocio de muestra: Sobremesa (28, multiusos), Calle Brava (01, callejera), antojo.club (11, redes), Aurelia (05, elegante), Hanami (06, sushi), Café Lunar (08), dulce lío (10, panes), Brota (07, saludable). Los demás los quitó: no los regreses.
+- **Son 8, UNO por sección**, con el nombre del negocio de muestra: Sobremesa (28, multiusos), Calle Brava (01, callejera), antojo.club (11, redes), Aurelia (05, elegante), Hanami (06, sushi), Café Lunar (08), dulce lío (10, panes), Brota (07, saludable). Los demás los quitó: no los regreses. **A la vista solo hay 4** (28, 01, 11 y 08): Aurelia, Hanami, dulce lío y Brota están ESCONDIDOS (`DU_OCULTAS` en vendo-duet.js), con sus archivos guardados; se borran solo si él dice "elimínalos".
 - Cada `dNN.html` tiene su menú y carrito PROPIOS; motor `m.js`, estilos comunes `base.css`, letras en `l/`. Fotos: `c/` recortadas, `f/` completas, `t/NN_{a,b,s,v,t}.webp` portadas (salen de `dNN.html#portada`).
 - Portadas: la comida grande y el nombre, sin celulares dibujados. antojo.club = el menú TAL COMO SE VE POR DENTRO (clases `pg…`, nunca `.po`). Aurelia BLANCA. dulce lío azul cielo. Hanami CLARO. Calle Brava: muro negro, tira roja rota y las brochetas `bro`.
 - **Siguen en "Próximamente"**: falta conectarlos con productos y pedidos de verdad (y con lo de Datos del menú). Mientras, el cliente ve la base blanca (`cgRender`, `.wbx-base`).
 - Reglas: nada elegido al entrar; tocar otra vez lo elegido lo QUITA; cada nota es SU renglón (`guarda`, `bas(k)`, `num(id)`); nada se vuelve a dibujar completo (`morf`); sin animación de entrada ni nada que se mueva solo; lista con rebote; nada vuela al carrito; en ningún lado se pone gris lo de atrás.
 - Carrito de cada quien → "Realizar pedido" → `V.caja` Terminar y pagar → `V.pago` → `V.pagar`: desde Terminar y pagar TODOS iguales, blancos (`.kx`), letra 500, sin contornos ni cajas; solo Fotos e historias (`KIG`) conserva sus colores. Los datos de tarjeta, efectivo o transferencia van hasta el final. La tarjeta de prueba nunca se manda ni se guarda.
 - "A domicilio" / "Paso a recoger". La hora solo al recoger. Link = domicilio o recoger; QR de mesa (`?mesa=4`) = comer aquí.
-- Calle Brava: fondo NEGRO en todo el menú; lo único blanco es lo de EatShop (`CLARO`). El + abre el producto completo.
+- Calle Brava: fondo NEGRO en todo el menú; lo único blanco es lo de EatShop (`CLARO`). El + abre el producto completo. Sin barra amarilla de la orden abajo (la quitó): al carrito se entra con "Mi orden", arriba.
 - **El lápiz** (`.du-di`, `duDi…`): el menú se hace chico y el panel va a la derecha (Agregar | Banner | Texto | Letras | Colores). Se guarda por diseño en `mesa_du_menus` (`t i c s f x b`). Gris solo lo que no se edita. Restablecer pregunta antes. Un diseño nuevo TIENE que llevar `ZV`.
 
 ## Apagado por ahora (no lo enseñes)

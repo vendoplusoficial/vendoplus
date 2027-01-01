@@ -6,7 +6,9 @@
    No inventes menús ni dibujos (se hicieron y pidió quitarlos). SOLO comida.
 ========================================================= */
 /* Los colores salen de la captura y del video de Shop que mandó el usuario; en los claros la letra va oscura */
-const DU_TIPOS = [['sencillos', 'Multiusos'], ['tacos', 'Comida callejera'], ['redes', 'Estilo redes sociales'], ['elegante', 'Elegantes'], ['sushi', 'Sushi y comida asiática'], ['cafe', 'Cafeterías y desayunos'], ['postres', 'Postres y panaderías'], ['sano', 'Saludable y fresco']].map(([id, n]) => ({ id, n }));      /* el orden lo dio el usuario. Títulos AMPLIOS y sin descripción abajo (la quitó) */
+/* ESCONDIDAS (1 ene, lo pidió el usuario), NO borradas: sus menús siguen en menus/. Para regresar una, quítala de aquí; si dice "elimínalos", se borran con sus archivos */
+const DU_OCULTAS = ['elegante', 'sushi', 'postres', 'sano'];
+const DU_TIPOS = [['sencillos', 'Multiusos'], ['tacos', 'Comida callejera'], ['redes', 'Estilo redes sociales'], ['elegante', 'Elegantes'], ['sushi', 'Sushi y comida asiática'], ['cafe', 'Cafeterías y desayunos'], ['postres', 'Postres y panaderías'], ['sano', 'Saludable y fresco']].map(([id, n]) => ({ id, n })).filter(t => !DU_OCULTAS.includes(t.id));      /* el orden lo dio el usuario. Títulos AMPLIOS y sin descripción abajo (la quitó) */
 const DU_IC = {
   persona:'<svg viewBox="0 0 40 40" fill="#fff" aria-hidden="true"><circle cx="20" cy="15.500" r="6"/><path d="M8.500 31.500c1.800-5.200 6.200-8 11.500-8s9.700 2.800 11.500 8A16.500 16.500 0 0 1 20 36.500a16.500 16.500 0 0 1-11.500-5Z"/></svg>',
   perfil:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.600" r="4.300"/><path d="M12 13.700c4.300 0 7.600 2.300 8.200 5.700a1.400 1.400 0 0 1-1.400 1.600H5.200a1.400 1.400 0 0 1-1.400-1.600c.6-3.400 3.900-5.700 8.200-5.700Z"/></svg>',
@@ -67,7 +69,7 @@ function duSeccion(t, g){
 /* Como el video de Shop que mandó el usuario: una sección a la vez, completa; la siguiente solo se asoma detrás de la barra y la que
    se va hacia arriba se desvanece debajo del encabezado. Es el deslizamiento PROPIO del celular (scroll-snap en vendo-duet.css), no uno
    hecho con JavaScript: con ahorro de batería el iPhone deja lo de JavaScript a 30 cuadros y el suyo no. No lo regreses a touchmove. */
-/* Diseños termina en Postres y panaderías con Saludable y fresco debajo (1 ene, lo pidió: Saludable quedaba sola arriba, con todo blanco abajo): las dos últimas son UNA sola parada */
+/* Las dos últimas secciones son UNA sola parada (1 ene, lo pidió: la última quedaba sola arriba, con todo blanco abajo) */
 const duJuntas = l => l.length < 3 ? l : [...l.slice(0, -2), l.slice(-2).join('')];
 const duPaginas = l => `<div class="du-riel">${l.map(x => `<div class="du-pag">${x}</div>`).join('')}</div>`;
 /* Guardado (capturas de Shop, sin "Crear colección"): cuadro con su corazón morado y abajo la sección, el nombre y si es el que está en uso */
@@ -1130,7 +1132,7 @@ VP_TOPNAMES.diseno = 'Diseño';
    Los que siguen en blanco NO se pueden usar (lo pidió): botón apagado "Próximamente" */
 EXTRA_VIEWS.diseno = () => {
   const d = duDiseno(du.dis) || DU_DISENOS[0]; VP_TOPNAMES.diseno = d.name;
-  return `<section class="du-di" data-morph-keep="di-${d.id}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}"><iframe src="menus/d${d.m}.html?v=54" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div></div><div class="du-di-z"><button type="button" disabled>Próximamente</button></div></section>`;
+  return `<section class="du-di" data-morph-keep="di-${d.id}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}"><iframe src="menus/d${d.m}.html?v=55" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div></div><div class="du-di-z"><button type="button" disabled>Próximamente</button></div></section>`;
 };
 
 /* ---------- PANTALLA COMPLETA de un diseño (30 dic, lo pidió el usuario) ----------
