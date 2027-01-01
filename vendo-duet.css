@@ -802,6 +802,8 @@ html.du-di-on, html.du-di-on body{ background:var(--piso, #fff) !important; } ht
 .du-di-b button, .du-di-m, .du-di-b .du-di-q{ background:#fff; } .du-di-m button{ background:none; }
 html .du-pr .du-pr-ir > .du-sl, html .du-pr > .du-sl{ margin-left:10px; }
 
+/* las dos últimas juntas: caben las dos entre el título y la barra; en pantallas bajitas la foto se recorta un poco */
+.du-pag > .du-card + .du-card{ margin-top:16px; } .du .du-pag:has(> .du-card + .du-card) .du-foto{ max-height:calc((100dvh - var(--du-h) - var(--du-b) - 16px) / 2 - 68px); } .du .du-pag:has(> .du-card + .du-card) .du-foto img{ object-position:0 50%; }
 /* 30 dic: las secciones de 1 o 2 diseños van acostadas y miden lo suyo; se baja UNA por una (cada una es su .du-pag). La foto de perfil arriba; y NADA difuminado arriba al deslizar: blanco liso (lo pidió) */
 .du-geo:is(.gu, .gd) > *{ grid-column:1 / -1; } .du-card > .du-geo:is(.gu, .gd){ flex:none; grid-template:none / 1fr; grid-auto-rows:auto; } .du .du-card .du-geo:is(.gu, .gd) .du-foto{ height:auto; aspect-ratio:560 / 300; }
 .du-pag:has(> .du-card > :is(.gu, .gd)){ height:auto; } .du-pag > .du-card:has(> :is(.gu, .gd)){ height:auto; padding-bottom:6px; } .du-pag:last-child:has(> .du-card > :is(.gu, .gd)){ min-height:calc(100dvh - var(--du-h) - var(--du-b)); }

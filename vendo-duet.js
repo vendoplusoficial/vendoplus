@@ -27,7 +27,7 @@ const DU_MUESTRAS = { sencillos:['28 Blanc'], tacos:['01 Asfalto'], postres:['10
   elegante:['05 Velvet'], sano:['07 Bloom'], redes:['11 Feed'] };
 const DU_DISENOS = DU_TIPOS.flatMap(t => DU_MUESTRAS[t.id].map(x => ({ id:'m' + x.slice(0, 2), m:x.slice(0, 2), tipo:t.id, name:x.slice(3), desc:'' })));
 /* La portada: ancha, alta o de celular; el CSS enseña la que va con la forma del cuadro y solo esa se baja */
-const duPortada = d => ['a', 'b', 's', 'v', 't'].map(k => `<img class="du-po-${k}" src="menus/t/${d.m}_${k}.webp?v=${['01', '28'].includes(d.m) ? 3 : d.m === '11' ? 2 : 1}" alt="" loading="lazy" decoding="async">`).join('');
+const duPortada = d => ['a', 'b', 's', 'v', 't'].map(k => `<img class="du-po-${k}" src="menus/t/${d.m}_${k}.webp?v=${({ '01':4, '28':4, '11':3, '05':2, '06':2, '10':2 })[d.m] || 1}" alt="" loading="lazy" decoding="async">`).join('');
 
 const du = { ind:'para', pag:0, abierto:null };
 const duDiseno = id => DU_DISENOS.find(d => d.id === id) || null;
@@ -69,6 +69,8 @@ function duSeccion(t, g){
 /* Como el video de Shop que mandó el usuario: una sección a la vez, completa; la siguiente solo se asoma detrás de la barra y la que
    se va hacia arriba se desvanece debajo del encabezado. Es el deslizamiento PROPIO del celular (scroll-snap en vendo-duet.css), no uno
    hecho con JavaScript: con ahorro de batería el iPhone deja lo de JavaScript a 30 cuadros y el suyo no. No lo regreses a touchmove. */
+/* Diseños termina en Postres y panaderías con Saludable y fresco debajo (1 ene, lo pidió: Saludable quedaba sola arriba, con todo blanco abajo): las dos últimas son UNA sola parada */
+const duJuntas = l => l.length < 3 ? l : [...l.slice(0, -2), l.slice(-2).join('')];
 const duPaginas = l => `<div class="du-riel">${l.map(x => `<div class="du-pag">${x}</div>`).join('')}</div>`;
 /* Guardado (capturas de Shop, sin "Crear colección"): cuadro con su corazón morado y abajo la sección, el nombre y si es el que está en uso */
 const duGuardaDis = d => `<article class="du-pant du-gd"><div><button type="button" class="du-foto" onclick="duAbrir('${d.id}', this)" aria-label="${escapeHtml(d.name)}">${duPortada(d)}</button><button type="button" class="du-cora" data-id="${d.id}" aria-pressed="true" aria-label="Quitar ${escapeHtml(d.name)} de Guardado" onclick="duGuarda('d', '${d.id}')">${DU_IC.corazon}</button></div>
@@ -86,7 +88,7 @@ function renderInicio(){
       <h1 class="du-top">Diseños</h1>
       <nav class="du-ind" aria-label="Índice">${ind('para', 'Para ti')}${ind('guardado', 'Guardado')}</nav>
     </header>
-    <div class="du-lista">${du.ind === 'para' ? duPaginas(DU_TIPOS.map(t => duSeccion(t, g))) : duGuardadoHTML(g)}</div>
+    <div class="du-lista">${du.ind === 'para' ? duPaginas(duJuntas(DU_TIPOS.map(t => duSeccion(t, g)))) : duGuardadoHTML(g)}</div>
   </section>`;
 }
 EXTRA_VIEWS.inicio = renderInicio;
@@ -1149,7 +1151,7 @@ EXTRA_VIEWS.diseno = () => {
   const d = duDiseno(du.dis) || DU_DISENOS[0], c = mdCfg(), pl = duPlant(d.id), uso = !!pl && c.du === d.id; VP_TOPNAMES.diseno = d.name; const b = (t, f, k) => `<button type="button" class="${k || ''}" onclick="${f}">${t}</button>`;
   const z = !pl ? '<button type="button" disabled>Próximamente</button>' : !can('gestionarProductos') ? b('Compartir', `duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])`, 'si')
     : uso ? b('Quitar', 'wbQuita()') + b('Modificar', `wbAbre('${d.id}')`, 'si') : b('Usar este diseño', `wbAbre('${d.id}')`, 'si');
-  return `<section class="du-di" data-morph-keep="di-${d.id}-${uso}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : `<iframe src="menus/d${d.m}.html?v=46" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div>`}</div><div class="du-di-z">${z}</div></section>`;
+  return `<section class="du-di" data-morph-keep="di-${d.id}-${uso}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : `<iframe src="menus/d${d.m}.html?v=47" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div>`}</div><div class="du-di-z">${z}</div></section>`;
 };
 
 /* ---------- PANTALLA COMPLETA de un diseño (30 dic, lo pidió el usuario) ----------
