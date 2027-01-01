@@ -26,7 +26,7 @@ document.addEventListener('load',e=>{if(e.target.tagName==='IMG')lista(e.target)
 document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG'||/^(data|blob):/.test(i.src))return;i._n=(i._n||0)+1;const u=i.getAttribute('src');if(i._n<6)setTimeout(()=>{if(i.getAttribute('src')===u){i.src='';i.src=u}},400*i._n*i._n)},true);
 const fotos=r=>$$('img',r).forEach(i=>{if(i.complete&&i.naturalWidth)lista(i)});
 /* las que siguen se bajan con el menú ya a la vista, de una en una, para que el carrito y lo demás abran con foto */
-function adelanta(){const h=[];Object.values(D).forEach(p=>{if(p.i&&!p.i.includes('@'))h.push(p.i)});const L=[...new Set($$('script:not([src])').pop().textContent.match(/(?:cl|ft|bc|bf)\('([\w]+)'/g)||[])].map(x=>[/^(cl|bc)/.test(x)?'c/':'f/',x.match(/'(\w+)/)[1]].join('')),cf=$('img[src^="f/"]')&&!$('img[src^="c/"]')?'f/':'c/';h.forEach(i=>L.push(cf+i));let j=0;const s=()=>{if(j>=L.length)return;const i=new Image();i.onload=i.onerror=()=>setTimeout(s,30);i.src=L[j++]+'.webp'};s();s()}
+function adelanta(){const h=[];Object.values(D).forEach(p=>{if(p.i&&!p.i.includes('@'))h.push(p.i)});const t=$$('script:not([src])').pop().textContent,L=[...new Set(t.match(/(?:cl|ft|bc|bf)\('([\w]+)'/g)||[])].map(x=>[/^(cl|bc)/.test(x)?'c/':'f/',x.match(/'(\w+)/)[1]].join('')),cf=/\bcl\((?:[\w.]*i|c)\b/.test(t)&&$('img[src^="c/"]')?'c/':'f/';h.forEach(i=>L.push(cf+i));let j=0;const s=()=>{if(j>=L.length)return;const i=new Image();i.onload=i.onerror=()=>setTimeout(s,30);i.src=L[j++]+'.webp'};s();s()}
 
 /* ---------- comparar y cambiar solo lo distinto ---------- */
 let nuevos=[],idos=[],QUIETO=false;
