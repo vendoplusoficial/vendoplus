@@ -23,11 +23,11 @@ const DU_SINF = '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="tru
 function duPlant(id){ return typeof WB_PLANTILLAS !== 'undefined' && WB_PLANTILLAS[id] || null; }
 /* Los 8 de muestra, uno por sección (30 dic; el usuario quitó Tianguis, Rótulo, Cartel de lucha, Periódico, Arma tu burger, Vitrina, Parrilla, Kiosko, Heladería, Cubeta, Alitas, Arma tu bowl, Horno, Swipe, Videos, Pizza rápida, Barra de café, Tablero, Playlist y Omakase): cada uno es una página propia, menus/dNN.html,
    con sus portadas en menus/t. Funcionan completos con platillos inventados, pero todavía NO se pueden usar con los productos del negocio */
-const DU_MUESTRAS = { sencillos:['28 Blanc'], tacos:['01 Asfalto'], postres:['10 Bonbon'], cafe:['08 Latte'], sushi:['06 Midnight'],
-  elegante:['05 Velvet'], sano:['07 Bloom'], redes:['11 Feed'] };
+const DU_MUESTRAS = { sencillos:['28 Sobremesa'], tacos:['01 Calle Brava'], postres:['10 dulce lío'], cafe:['08 Café Lunar'], sushi:['06 Hanami'],
+  elegante:['05 Aurelia'], sano:['07 Brota'], redes:['11 antojo.club'] };
 const DU_DISENOS = DU_TIPOS.flatMap(t => DU_MUESTRAS[t.id].map(x => ({ id:'m' + x.slice(0, 2), m:x.slice(0, 2), tipo:t.id, name:x.slice(3), desc:'' })));
 /* La portada: ancha, alta o de celular; el CSS enseña la que va con la forma del cuadro y solo esa se baja */
-const duPortada = d => ['a', 'b', 's', 'v', 't'].map(k => `<img class="du-po-${k}" src="menus/t/${d.m}_${k}.webp?v=${({ '01':4, '28':4, '11':5, '05':4, '06':2, '10':2 })[d.m] || 1}" alt="" loading="lazy" decoding="async">`).join('');
+const duPortada = d => ['a', 'b', 's', 'v', 't'].map(k => `<img class="du-po-${k}" src="menus/t/${d.m}_${k}.webp?v=${({ '01':4, '28':4, '11':6, '05':5, '06':2, '10':3, '07':2, '08':2 })[d.m] || 1}" alt="" loading="lazy" decoding="async">`).join('');
 
 const du = { ind:'para', pag:0, abierto:null };
 const duDiseno = id => DU_DISENOS.find(d => d.id === id) || null;
@@ -1151,7 +1151,7 @@ EXTRA_VIEWS.diseno = () => {
   const d = duDiseno(du.dis) || DU_DISENOS[0], c = mdCfg(), pl = duPlant(d.id), uso = !!pl && c.du === d.id; VP_TOPNAMES.diseno = d.name; const b = (t, f, k) => `<button type="button" class="${k || ''}" onclick="${f}">${t}</button>`;
   const z = !pl ? '<button type="button" disabled>Próximamente</button>' : !can('gestionarProductos') ? b('Compartir', `duComparte(DU_TIPOS.find(t => t.id === '${d.tipo}') || DU_TIPOS[0])`, 'si')
     : uso ? b('Quitar', 'wbQuita()') + b('Modificar', `wbAbre('${d.id}')`, 'si') : b('Usar este diseño', `wbAbre('${d.id}')`, 'si');
-  return `<section class="du-di" data-morph-keep="di-${d.id}-${uso}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : `<iframe src="menus/d${d.m}.html?v=49" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div>`}</div><div class="du-di-z">${z}</div></section>`;
+  return `<section class="du-di" data-morph-keep="di-${d.id}-${uso}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}">${pl ? `<div inert>${wbTodo(c, d.id, Object.assign(wbCtx(false), { todo:true }))}</div>` : `<iframe src="menus/d${d.m}.html?v=50" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div>`}</div><div class="du-di-z">${z}</div></section>`;
 };
 
 /* ---------- PANTALLA COMPLETA de un diseño (30 dic, lo pidió el usuario) ----------
