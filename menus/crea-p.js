@@ -1,4 +1,4 @@
-/* Lo que ya viene hecho en el creador: portadas, promociones, combinaciones de letras, estilos y paletas. Todo se puede cambiar después de ponerlo */
+/* Lo que ya viene hecho en el creador: portadas, promociones, combinaciones de letras y paletas. Todo se puede cambiar después de ponerlo */
 window.CRP=(()=>{
 let n=0;const I=()=>'p'+(1000+n++),c=(x,o)=>({t:'c',c:x,...(o!==undefined?{o}:{})}),gr=(a,...p)=>({t:'g',k:'l',a,p}),pa=(q,a,b,z,i)=>({t:'p',n:q,c:a,b,z,...(i?{i}:{})});
 const T=(tx,x,y,w,z,f,col,m)=>({i:I(),t:'t',tx,x,y,w,z,f,p:400,c:typeof col==='string'?c(col):col,al:'c',lh:1,...m}),NE=(x,y,w,z,f,col,m)=>{const t=T('',x,y,w,z,f,col,m);delete t.tx;return{...t,ne:1}};
@@ -43,23 +43,8 @@ const textos=[
  {n:'Infantil',e:[T('Para compartir',46,0,301,42,'Chewy','#2b90ff',{ef:{k:'contorno',c:'#ffffff',n:60},sh:so(4,8,.2)})]}];
 const P=(n,fo,tx,pr,ps,su,li,gr,ac)=>({n,c:{fo,tx,pr,ps,su,li,gr,ac}});
 const paletas=[P('Blanco y negro','#ffffff','#1d1d1f','#1d1d1f','#ffffff','#ffffff','#e6e6ea','#6c6c73','#e4572e'),P('Azul','#ffffff','#10243d','#2b90ff','#ffffff','#ffffff','#d9e8f8','#5c6f86','#ffb020'),P('Café','#faf5ec','#3b2418','#6f4528','#ffffff','#ffffff','#eadfce','#86705f','#c98a4b'),P('Mercado','#fffdf6','#20331f','#2f7d3b','#ffffff','#ffffff','#e2ead6','#6a7a63','#f0932b'),P('Taquería','#fff8e3','#2b1a12','#d6232a','#ffffff','#ffffff','#f2e0b4','#7b6552','#ffc21a'),P('Dulce','#fff5f7','#5a1e35','#e2517f','#ffffff','#ffffff','#f8d7e0','#96677a','#ffb3c6'),P('Mar','#f3fbfe','#0b3a55','#0f75a8','#ffffff','#ffffff','#cfe8f2','#577c90','#ff7a59'),P('Noche','#121214','#ffffff','#ffd21f','#121214','#1e1e22','#33333a','#a9a9b2','#ff5a36'),P('Vino','#fbf6f3','#33121b','#7c1d33','#ffffff','#ffffff','#ecdcd8','#84646b','#c9a25f'),P('Salvia','#f6f8f2','#26352c','#4c6b57','#ffffff','#ffffff','#dbe4d6','#6e7f73','#e0a458'),P('Naranja','#fffaf5','#33200f','#f26a1b','#ffffff','#ffffff','#f6e0cd','#85705f','#1f7a6b'),P('Lila','#fbf8ff','#2b1f4a','#6d4aff','#ffffff','#ffffff','#e4dcfb','#746a92','#ff6f91'),P('Carbón','#1b1b1b','#f4efe6','#e8d6a8','#1b1b1b','#262626','#3b3a37','#b1aa9c','#c8102e'),P('Arena','#f4ece0','#3d2f24','#b4552d','#ffffff','#fffaf2','#e2d3bf','#86735f','#2f6f6a'),P('Menta','#effaf6','#123d33','#12907a','#ffffff','#ffffff','#cdeae0','#5b8378','#ff8a5b'),P('Rosa mexicano','#ffffff','#2b0f20','#e4007c','#ffffff','#ffffff','#f7d3e6','#835f74','#ffc21a')];
-const pal=n=>paletas.find(p=>p.n===n).c,E=(n,p,ti,tx,r,po,x)=>({n,g:{c:{...pal(p)},ti,tx,r},po,...x}),no=(z,p,m)=>({z,p,...m});
-/* un estilo cambia colores, letras y cómo se ven los platillos; no toca lo que se acomodó a mano */
-const estilos=[
- E('Sencillo','Blanco y negro','Figtree','Figtree',14,'Solo letras',{prods:{di:'der',fl:1},cats:{es:'pil',r:24}}),
- E('Cafetería','Café','DM Serif Display','Figtree',18,'Cafetería',{prods:{di:'arr',fl:2,im:{ra:1,r:14},no:no(18,400),ti:{z:30,p:400},bo:null,sh:{x:0,y:4,b:16,c:'#3b2418',o:.1}},cats:{es:'sub'}}),
- E('Taquería','Taquería','Lilita One','Figtree',16,'Taquería',{prods:{di:'izq',fl:1,im:{k:'circ',w:96},no:no(20,400),ti:{z:30,p:400,de:'marca',dc:'@ac'}},cats:{es:'cir'}}),
- E('Callejero','Noche','Anton','Barlow Condensed',4,'Antojo grande',{prods:{di:'fon',fl:1,im:{ra:.58},no:no(30,400,{ma:1}),de:{z:16},pr:{z:24,p:700,pi:1,pc:'@pr',c:'@ps'},ti:{z:40,p:400,ma:1},bo:null},cats:{es:'pil',r:4,no:{z:18,ma:1}}}),
- E('Repostería','Dulce','Pacifico','Quicksand',24,'Repostería',{prods:{di:'cir',fl:2,im:{w:128},no:no(17,700,{f:'@tx',al:'c'}),ti:{z:30,p:400,al:'c'}},cats:{es:'pil',r:30}}),
- E('Restaurante','Carbón','Cormorant','Jost',0,'Elegante',{prods:{di:'sin',fl:1,ga:6,pd:8,no:no(22,600),pr:{z:17,p:500,c:'@pr'},ti:{z:36,p:600,al:'c',de:'lados',dc:'@pr'},bo:null,fo:{t:'n'},bt:{z:30}},cats:{es:'sub'}}),
- E('Fresco','Mercado','League Spartan','Outfit',22,'Fresco',{prods:{di:'arr',fl:2,im:{ra:1,r:18},ti:{z:30,p:800}},cats:{es:'cua',r:30}}),
- E('Redes','Blanco y negro','Instrument Sans','Instrument Sans',12,'Álbum de fotos',{prods:{di:'post',fl:1,pa:0,r:0,bo:null,ga:18,im:{ra:1}},cats:{es:'cir',w:72}}),
- E('Sushi','Arena','Shippori Mincho','Jost',6,'Sushi',{prods:{di:'zig',fl:1,im:{w:132,r:6},no:no(20,700),ti:{z:32,p:800,al:'c'},bo:null,fo:{t:'n'}},cats:{es:'sub'}}),
- E('Mariscos','Mar','Paytone One','Nunito Sans',20,'Del mar',{prods:{di:'der',fl:1,im:{k:'circ',w:104},no:no(18,400),ti:{z:28,p:400}},cats:{es:'pil',r:30}}),
- E('Bar','Noche','Righteous','Outfit',18,'Noche',{prods:{di:'arr',fl:2,im:{ra:1.15,r:12},no:no(18,400),ti:{z:30,p:400,c:'@pr'}},cats:{es:'pil',r:30}}),
- E('Fonda','Taquería','Alfa Slab One','Lora',8,'Fonda',{prods:{di:'sin',fl:1,pd:10,no:no(18,400),li:{on:1,c:'@li',w:1},bo:null,ti:{z:26,p:400,al:'c',de:'fondo',dc:'@pr',c:'@ps'}},cats:{es:'pil',r:8}})];
 /* degradados listos para usar */
 const degra=[[135,'#ff7a59','#ff3d8b'],[135,'#ffd21f','#ff7a1a'],[135,'#8b3dff','#ff3d8b'],[135,'#2b90ff','#57e0ff'],[135,'#12907a','#a9e34b'],[180,'#fdfbfb','#ebedee'],[135,'#1d1d1f','#4a4a52'],[135,'#c8102e','#5f0a1a'],[135,'#ffe7c7','#ffc59e'],[135,'#ffd9e2','#ffb3c6'],[135,'#e8d6a8','#b88a3b'],[135,'#0f5b86','#5fb9dc'],[180,'#3b2418','#a8703f'],[135,'#e4f3dc','#a9d68e'],[135,'#3a1466','#ff3d8b'],[90,'#ffb34d','#ff3d77','#8b3dff'],[135,'#dfe9ff','#f6d5f7'],[135,'#f5f0e6','#dcc7a8']].map(([a,...p])=>({t:'g',k:'l',a,p:p.map((x,i)=>[x,Math.round(i*100/(p.length-1))])}));
 const fotos={f:'mar mesa2 sopa huevo pasl bowl pizm yogf mere tarf hecf hevc hemg dosu doro cupm maca macr tacz marg trio ta3 ta2 quesa nachos b2 b6 b8 pz5 pasta pl12 pl2 salm cev ens bo1 bo4 su4 su1 su3 ra1 ra3 gy2 al6 pa1 cro pan pn1 panes pay cu2 crep ps6 ch2 ca4 ca2 ca9 ca8 be1 be2 be3 ma2 vino whisky port gran muro pared'.split(' '),c:'b9 b6 b2 ta1 ta6 burrito nachos bro al4 pa4 bo1 bo2 bo7 su4 su1 su3 ra1 ra3 gy1 gy2 cu2 pan6 waf ps1 ga1 pan1 pan2 pan4 pn1 ca4 ca3 ca6 ca7 ca8 ca11 ma3 be2 be3'.split(' ')};
 /* una portada lleva letras de la palabra del estilo solo si dice @ti/@tx */
-return{portadas,promos,textos,paletas,estilos,degra,fotos}})();
+return{portadas,promos,textos,paletas,degra,fotos}})();

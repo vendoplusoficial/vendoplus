@@ -27,8 +27,8 @@ const U=p=>{const j=p.indexOf('@');return j>=0?p.slice(j+1):p+'.webp'},img=(p,q)
 const cl=(i,q='')=>img('c/'+i,q),ft=(i,q='')=>img('f/'+i,q);
 /* las que NO son de un producto (portadas, adornos): se pueden cambiar con el lápiz */
 const bn=(p,q='',x='')=>`<img class="${q}${ED.i[p]?' mia':''}" data-b="${p}" src="${lim(ED.i[p]||U(p))}" alt="" draggable="false" ${x}>`,bc=(i,q,x)=>bn('c/'+i,q,x),bf=(i,q,x)=>bn('f/'+i,q,x);
-/* la foto de perfil del menú es la del NEGOCIO (Información de tu tienda): con el lápiz no se cambia. Con productos suyos y sin foto, sus iniciales */
-const logo=(q,mu)=>NEG.logo?`<img class="zlo mio ${q}" src="${lim(NEG.logo)}" alt="" draggable="false">`:MIOS||VIVO?`<i class="zlo zsi ${q}"><b>${lim(MARCA.split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase())}</b></i>`:`<img class="zlo ${q}" src="${U('f/'+mu)}" alt="" draggable="false">`;
+/* la foto de perfil del menú es la del NEGOCIO (Información de tu tienda): con el lápiz no se cambia. Con productos suyos y sin foto, el dibujito de la foto (lo pidió: nada de iniciales) */
+const logo=(q,mu)=>NEG.logo?`<img class="zlo mio ${q}" src="${lim(NEG.logo)}" alt="" draggable="false">`:MIOS||VIVO?`<i class="zlo zsi ${q}"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z"/></svg></i>`:`<img class="zlo ${q}" src="${U('f/'+mu)}" alt="" draggable="false">`;
 const lista=i=>{i.dataset.ok='1'};
 document.addEventListener('load',e=>{if(e.target.tagName==='IMG')lista(e.target)},true);
 /* con mal internet una foto puede fallar: se vuelve a pedir sola hasta 5 veces */
@@ -106,6 +106,10 @@ const PASO={lado:[[{transform:'translate3d(100%,0,0)'},{transform:'none'}],[{tra
  funde:[[{opacity:0},{opacity:1}],null,260]};
 function pasa(ab,ar,t,d,fin){const [A,B,ms]=PASO[t]||PASO.lado,vu=k=>d>0?k:[...k].reverse(),o={duration:CALMA?1:d>0?ms:ms*.8,easing:HOJ,fill:'both'};ab.el.style.visibility='';let n=0;const x=ar.el.animate(vu(CALMA?PASO.funde[0]:A),o),L=[x];if(B&&!CALMA)L.push(ab.el.animate(vu(B),o));
  x.onfinish=()=>{L.forEach(a=>a.cancel());if(d>0&&ab!==cap())ab.el.style.visibility='hidden';fin&&fin()}}
+/* secciones de una barra de abajo (window.BARRA = ['menu','bus',…], en su orden): la que llega entra del lado donde está su botón y la otra se va por el contrario. La barra se queda QUIETA: se pone una copia encima mientras pasan por detrás */
+const enBarra=(a,b)=>!!window.BARRA&&BARRA.includes(a)&&BARRA.includes(b);
+function lados(ab,ar,fin){if(CALMA)return pasa(ab,ar,'funde',1,fin);const d=BARRA.indexOf(ar.v)>BARRA.indexOf(ab.v)?1:-1,o={duration:360,easing:HOJ,fill:'both'},n=$('.ab',ar.sc);let c=null;if(n){c=n.cloneNode(true);c.classList.add('zba');c.setAttribute('aria-hidden','true');$$('img',c).forEach(i=>i.dataset.ok='1');$('#app').append(c)}ab.el.style.visibility=ar.el.style.visibility='';
+ const L=[ar.el.animate([{transform:`translate3d(${d*100}%,0,0)`},{transform:'none'}],o),ab.el.animate([{transform:'none'},{transform:`translate3d(${-d*100}%,0,0)`}],o)];L[0].onfinish=()=>{L.forEach(a=>a.cancel());if(ab!==cap()&&CAPAS.includes(ab))ab.el.style.visibility='hidden';if(c)c.remove();fin&&fin()}}
 /* la foto que tocaste se vuelve la foto grande de la pantalla que abre (y al regresar vuelve a su lugar) */
 const pinto=i=>{try{const c=document.createElement('canvas'),k=Math.min(1,1100/Math.max(i.naturalWidth,i.naturalHeight));c.width=Math.max(1,i.naturalWidth*k);c.height=Math.max(1,i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c}catch(e){return null}};
 /* la que viaja es un dibujo (canvas) de la que YA se ve: una <img> nueva tarda un instante en salir y parpadeaba. Al llegar, la de verdad ya está debajo, sin desvanecido, y hasta entonces se quita la copia */
@@ -114,8 +118,8 @@ function heroe(a,b,ms){if(CALMA||!a||!b||!a.isConnected||!a.naturalWidth)return;
  c.animate([{transform:`translate3d(${p.left+p.width/2-q.left-q.width/2}px,${p.top+p.height/2-q.top-q.height/2}px,0) scale(${e})`},{transform:'none'}],{duration:ms||400,easing:HOJ}).onfinish=()=>Promise.race([lista,new Promise(r=>setTimeout(r,900))]).then(()=>{b.dataset.ok='1';for(const i of[a,b])i.style.opacity='';requestAnimationFrame(()=>requestAnimationFrame(()=>{c.remove();for(const i of[a,b])i.style.transition=''}))})}
 function ve(v,src){
  if(v===S.v||!V[v])return;suelta();const j=CAPAS.findIndex(c=>c.v===v);if(j>=0)return vuelve(j);
- const ab=cap(),a=hazCapa(S.v=v);a.src=src;CAPAS.push(a);const h=src&&$('[data-h]',a.sc);if(h){a.h=1;heroe(src,h)}pasa(ab,a,(esK(v)?'':TR[v])||'lado',1);luegoK(true);asoma(a)}
-function vuelve(j){suelta();const L=CAPAS.splice(j+1),t=L.pop(),a=CAPAS[j];L.forEach(c=>c.el.remove());S.v=a.v;a.el.style.visibility='';cambia(a,1);const h=t.h&&$('[data-h]',t.sc);if(h&&t.src)heroe(h,t.src,320);pasa(a,t,(esK(t.v)?'':TR[t.v])||'lado',-1,()=>t.el.remove());luegoK('atras')}
+ const ab=cap(),a=hazCapa(S.v=v);a.src=src;CAPAS.push(a);const h=src&&$('[data-h]',a.sc);if(h){a.h=1;heroe(src,h)}if(enBarra(ab.v,v))lados(ab,a);else pasa(ab,a,(esK(v)?'':TR[v])||'lado',1);luegoK(true);asoma(a)}
+function vuelve(j){suelta();const L=CAPAS.splice(j+1),t=L.pop(),a=CAPAS[j];L.forEach(c=>c.el.remove());S.v=a.v;a.el.style.visibility='';cambia(a,1);const h=t.h&&$('[data-h]',t.sc);if(h&&t.src)heroe(h,t.src,320);if(enBarra(t.v,a.v))lados(t,a,()=>t.el.remove());else pasa(a,t,(esK(t.v)?'':TR[t.v])||'lado',-1,()=>t.el.remove());luegoK('atras')}
 function atras(){if(CAPAS.length>1)vuelve(CAPAS.length-2)}
 /* empezar de cero en otra pantalla, sin nada atrás */
 function reinicia(v,t='funde'){suelta();const L=CAPAS.splice(0),a=hazCapa(S.v=v);CAPAS.push(a);const u=L.pop();L.forEach(c=>c.el.remove());if(u)pasa(u,a,t,1,()=>u.el.remove());luegoK(true);asoma(a)}
@@ -406,7 +410,7 @@ Object.assign(window.MENU,{letras:LET.map(l=>({n:l[0],f:l[2]})),tipos:Object.fro
 function marca(r=document){$$('.zse',r).forEach(q=>q.classList.remove('zse'));if(SEL)$$('[data-e],img[data-b],.zb',r).forEach(e=>{if((e.dataset.zb?'§'+e.dataset.zb:e.dataset.e||e.dataset.b)===SEL)e.classList.add('zse')})}
 
 /* la app pinta detrás de la dirección del iPhone con el color de abajo del menú */
-const piso=()=>{if(MENU.piso&&window.CLARO)MENU.piso(window.PISO&&$('.pie,.papel',cap().sc)?PISO():'#fff');else if(MENU.piso)setTimeout(()=>{let e=document.elementFromPoint(innerWidth/2,innerHeight-3),c='';for(;e&&e!==document.documentElement;e=e.parentElement){c=getComputedStyle(e).backgroundColor;if(c&&!/, 0\)$|transparent/.test(c))break;c=''}MENU.piso(c||'#fff')},60)};
+let pisoT=0;const piso=()=>{clearTimeout(pisoT);if(MENU.piso&&window.CLARO)MENU.piso(window.PISO&&$('.pie,.papel',cap().sc)?PISO():'#fff');else if(MENU.piso)pisoT=setTimeout(()=>{let e=document.elementFromPoint(innerWidth/2,innerHeight-3),c='';for(;e&&e!==document.documentElement;e=e.parentElement){c=getComputedStyle(e).backgroundColor;if(c&&!/, 0\)$|transparent/.test(c))break;c=''}MENU.piso(c||'#fff')},560)};
 /* cada cambio de pantalla: la app se entera (el panel de la derecha enseña las secciones de la que se está viendo) */
 const aviso=()=>{SEL='';marca();piso();MENU.cambio&&MENU.cambio()},veP=ve;ve=function(...a){const v=S.v;veP(...a);if(S.v!==v)aviso()};const vuP=vuelve;vuelve=function(...a){vuP(...a);aviso()};const reP=reinicia;reinicia=function(...a){reP(...a);aviso()};window.MENU.mira=piso;
 /* producto sin foto: blanco con el icono de foto (Phosphor), nunca gris ni con la letra */

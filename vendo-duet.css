@@ -305,7 +305,8 @@ html.du-vt.du-sale::view-transition-old(root){ z-index:1; animation-name:duVtSal
 .du-lamina > .app.du-lamina-h{ grid-area:1 / 1; zoom:1 !important; width:100% !important; max-width:none !important; margin:0 !important; min-height:0 !important; min-width:0; overflow:hidden !important; background:#FFFFFF !important; will-change:transform; }
 .du-lamina-h > #view.view{ width:100% !important; margin-left:0 !important; margin-right:0 !important; box-sizing:border-box; }
 .du-lamina-h > .topbar{ width:100% !important; box-sizing:border-box; }
-@keyframes duVtEntra{ from{ transform:translateX(100%); } } @keyframes duVtSale{ to{ transform:translateX(100%); } }
+html.du-vt.du-vert.du-entra::view-transition-old(root), html.du-vt.du-vert.du-sale::view-transition-new(root){ animation-name:none; } html.du-vt.du-vert.du-entra::view-transition-new(root){ animation-name:duVtCae; } html.du-vt.du-vert.du-sale::view-transition-old(root){ animation-name:duVtAlza; }
+@keyframes duVtCae{ from{ transform:translateY(-100%); } } @keyframes duVtAlza{ to{ transform:translateY(-100%); } } @keyframes duVtEntra{ from{ transform:translateX(100%); } } @keyframes duVtSale{ to{ transform:translateX(100%); } }
 @keyframes duVtAtras{ to{ transform:translateX(-30%); opacity:.86; } } @keyframes duVtFrente{ from{ transform:translateX(-30%); opacity:.86; } }
 
 /* ---------- Productos, como los de Shopify (captura del usuario, 26 dic 2026) ---------- */
