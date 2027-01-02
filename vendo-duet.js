@@ -28,7 +28,7 @@ const DU_MUESTRAS = { sencillos:['28 Sobremesa'], tacos:['01 Calle Brava'], post
   elegante:['05 Aurelia'], sano:['07 Brota'], redes:['11 domingo.brunch'] };
 const DU_DISENOS = DU_TIPOS.flatMap(t => DU_MUESTRAS[t.id].map(x => ({ id:'m' + x.slice(0, 2), m:x.slice(0, 2), tipo:t.id, name:x.slice(3), desc:'' })));
 /* La portada: ancha, alta o de celular; el CSS enseña la que va con la forma del cuadro y solo esa se baja */
-const duPortada = d => ['a', 'b', 's', 'v', 't'].map(k => `<img class="du-po-${k}" src="menus/t/${d.m}_${k}.webp?v=${({ '01':4, '28':5, '11':11, '05':6, '06':2, '10':3, '07':2, '08':2 })[d.m] || 1}" alt="" loading="lazy" decoding="async">`).join('');
+const duPortada = d => ['a', 'b', 's', 'v', 't'].map(k => `<img class="du-po-${k}" src="menus/t/${d.m}_${k}.webp?v=${({ '01':4, '28':5, '11':12, '05':6, '06':2, '10':3, '07':2, '08':2 })[d.m] || 1}" alt="" loading="lazy" decoding="async">`).join('');
 
 const du = { ind:'para', pag:0, abierto:null };
 const duDiseno = id => DU_DISENOS.find(d => d.id === id) || (c => c ? { id, name:c.n } : null)(/^cr_/.test(id || '') && czDis(id));      /* también los que hizo él en el creador */
@@ -1132,7 +1132,7 @@ VP_TOPNAMES.diseno = 'Diseño';
 /* Video del usuario: el diseño completo se desliza DENTRO de su cuadro (esquinas RECTAS, sin orillas redondas) y abajo el botón a lo ancho, siempre quieto. "Usar este diseño" (duUsa, vendo-menu.js) */
 EXTRA_VIEWS.diseno = () => {
   const d = duDiseno(du.dis) || DU_DISENOS[0]; VP_TOPNAMES.diseno = d.name;
-  return `<section class="du-di" data-morph-keep="di-${d.id}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}"><iframe src="menus/d${d.m}.html?v=7af8f51" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div></div><div class="du-di-z">${duUsaB(d.id)}</div></section>`;
+  return `<section class="du-di" data-morph-keep="di-${d.id}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}"><iframe src="menus/d${d.m}.html?v=91badbd" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div></div><div class="du-di-z">${duUsaB(d.id)}</div></section>`;
 };
 
 /* ---------- PANTALLA COMPLETA de un diseño (30 dic, lo pidió el usuario) ----------
@@ -2838,14 +2838,18 @@ function duConfeti(c){
   }
   setTimeout(() => k.remove(), 3200);
 }
-/* Tienda activada: pantalla completa como la de Premium (palomita, confeti), con el link para copiarlo o compartirlo */
+/* Tienda activada: solo la palomita, el confeti y el aviso; a los 2 segundos se quita sola y queda Tienda digital (lo pidió el usuario: sin botones ni link) */
 { const antes = mdOpenDone; mdOpenDone = window.mdOpenDone = function(){ if(vpCasa() !== 'inicio') return antes.apply(this, arguments); goTo('activa'); window.scrollTo(0, 0); duCbCelebra(); duConfeti(document.querySelector('#view .du-cbr-i')); }; }
 VP_TOPNAMES.activa = 'Tienda digital';
+function duActVa(){
+  if(duActVa.t) return; duActVa.t = setTimeout(() => {
+    duActVa.t = 0; if(currentView !== 'activa') return; if(document.hidden) return duActVa();
+    const f = document.querySelector('#view .du-cbr-f'), fin = () => { if(currentView === 'activa'){ goTo('menu'); window.scrollTo(0, 0); } }; if(!f || duCalma()) return fin();
+    f.animate([{ opacity:1, transform:'none' }, { opacity:0, transform:'translateY(-14px)' }], { duration:240, easing:'ease-out', fill:'forwards' }); setTimeout(fin, 230);
+  }, 2300);
+}
 EXTRA_VIEWS.activa = () => {
-  const c = mdCfg(); if(!c.active) return duTiendaHTML(); const l = mdLink(c);
-  return `<section class="du-cta du-cbr du-act" data-morph-keep="activa"><div class="du-cbr-f"><div class="du-cbr-i"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.500 25 6.700 6.700L34 18.500"/></svg></div><h2>Tu tienda ya está activa</h2><p>Comparte tu link y empieza a recibir pedidos.</p>
-    <button type="button" class="du-act-l" onclick="mdCopyLink()" aria-label="Copiar el link"><span>${escapeHtml(l.replace(/^https?:\/\//, ''))}</span>${icon('copy')}</button></div>
-    <div class="du-pla-z"><button type="button" class="du-cbr-b" onclick="mdShareLink()">Compartir mi menú</button><button type="button" class="du-cbr-t" onclick="duEmpuja('du-sale', () => goTo('menu'))">Ir a mi tienda</button></div></section>`;
+  duActVa(); return `<section class="du-cta du-cbr du-act" data-morph-keep="activa"><div class="du-cbr-f"><div class="du-cbr-i"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.500 25 6.700 6.700L34 18.500"/></svg></div><h2>Tu tienda ya está activa</h2><p>Ya puedes compartir tu menú y recibir pedidos.</p></div></section>`;
 };
 /* ---------- Lo que en celular todavía abría una pantalla vieja (1 ene): ahora va en sus hojas. PC sigue con las suyas ---------- */
 /* Existencias, desde el estado de un producto: solo cuántos hay */

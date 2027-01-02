@@ -821,6 +821,6 @@ body.vm-on #dmRoot{ zoom:1 !important; animation:none !important; padding:0; mar
 .vm-av:empty{ display:none; }
 .vm-av{ flex:none; padding:calc(10px + env(safe-area-inset-top, 0px)) 18px 10px; background:#fff; box-shadow:0 1px 0 rgba(20,16,40,.1); position:relative; z-index:1; }
 .vm-av p{ margin:0; color:#242424; font:500 15px/1.35 Instrument, system-ui, sans-serif; text-align:center; text-wrap:pretty; }
-/* Tienda activada */
-.du-act .du-act-l{ display:flex; align-items:center; gap:12px; width:100%; max-width:340px; min-height:54px; margin-top:24px; padding:0 18px; border-radius:18px; background:#fff; box-shadow:inset 0 0 0 1px rgba(20,16,40,.12); color:#242424; font-size:16px; font-weight:500; text-align:left; } .du-act-l span{ flex:1; min-width:0; overflow-wrap:anywhere; line-height:1.3; padding:10px 0; } .du-act-l svg{ flex:none; width:21px; height:21px; }
-html.du-app body[data-section="activa"] .topbar .vp-back{ visibility:hidden; }
+/* Tienda activada: blanco, sin título ni barra, todo en medio */
+html.du-app body[data-section="activa"] :is(.topbar > *, #vpCelNav){ visibility:hidden; }
+.du-cta.du-act{ min-height:calc(100svh - 150px); }
