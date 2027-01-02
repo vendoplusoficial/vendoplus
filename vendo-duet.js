@@ -1,6 +1,6 @@
 /* =========================================================
    EatShop · INICIO (26 dic 2026, captura del usuario de la app Shop) — solo celular
-   Arriba: usuario, Buscar y campana; índice "Para ti | Guardado". Abajo, una tarjeta de color por sección de comida: su nombre,
+   Arriba: usuario, Buscar y campana; índice "Para ti | Favoritos". Abajo, una tarjeta de color por sección de comida: su nombre,
    los 3 puntitos (guardar / compartir la sección), dos diseños del tamaño de una pantalla y "Ver todo".
    LOS DISEÑOS TODAVÍA NO EXISTEN: el usuario los va a mandar. Mientras, nombres de relleno y pantallas EN BLANCO.
    No inventes menús ni dibujos (se hicieron y pidió quitarlos). SOLO comida.
@@ -72,21 +72,23 @@ function duSeccion(t, g){
 /* Las dos últimas secciones son UNA sola parada (1 ene, lo pidió: la última quedaba sola arriba, con todo blanco abajo) */
 const duJuntas = l => l.length < 3 ? l : [...l.slice(0, -2), l.slice(-2).join('')];
 const duPaginas = l => `<div class="du-riel">${l.map(x => `<div class="du-pag">${x}</div>`).join('')}</div>`;
-/* Guardado (capturas de Shop, sin "Crear colección"): cuadro con su corazón morado y abajo la sección, el nombre y si es el que está en uso */
-const duGuardaDis = d => `<article class="du-pant du-gd"><div><button type="button" class="du-foto" onclick="duAbrir('${d.id}', this)" aria-label="${escapeHtml(d.name)}">${duPortada(d)}</button><button type="button" class="du-cora" data-id="${d.id}" aria-pressed="true" aria-label="Quitar ${escapeHtml(d.name)} de Guardado" onclick="duGuarda('d', '${d.id}')">${DU_IC.corazon}</button></div>
+/* Favoritos (antes se llamaba Guardado): cuadro con su corazón y abajo la sección y el nombre. También los de Mis diseños */
+const duCora = (id, n) => `<button type="button" class="du-cora" data-id="${id}" aria-pressed="${duGuardado().d.includes(id)}" aria-label="Favorito: ${escapeHtml(n)}" onclick="duGuarda('d', '${id}')">${DU_IC.corazon}</button>`;
+const duGuardaMio = d => `<article class="du-pant du-gd du-gm"><div><button type="button" class="du-foto" onclick="czAbrir('${d.id}')" aria-label="Editar ${escapeHtml(d.n)}"><span class="cz-ta" data-cz="${d.id}"></span></button>${duCora(d.id, d.n)}</div><span>Mis diseños</span><b>${escapeHtml(d.n)}</b></article>`;
+const duGuardaDis = d => `<article class="du-pant du-gd"><div><button type="button" class="du-foto" onclick="duAbrir('${d.id}', this)" aria-label="${escapeHtml(d.name)}">${duPortada(d)}</button><button type="button" class="du-cora" data-id="${d.id}" aria-pressed="true" aria-label="Quitar ${escapeHtml(d.name)} de Favoritos" onclick="duGuarda('d', '${d.id}')">${DU_IC.corazon}</button></div>
   <span>${escapeHtml((DU_TIPOS.find(t => t.id === d.tipo) || {}).n || '')}</span><b>${escapeHtml(d.name)}</b></article>`;
 function duGuardadoHTML(g){
-  const s = DU_TIPOS.filter(t => g.s.includes(t.id)), d = DU_DISENOS.filter(x => g.d.includes(x.id));
-  if(!s.length && !d.length) return `<div class="du-nada">
-    <h2>Aún no has guardado ningún diseño</h2><p>Toca el ícono de corazón en cualquier diseño de menú para guardarlo y encontrarlo aquí</p><button type="button" onclick="duIndice('para')">Ver diseños</button></div>`;
-  return duPaginas((d.length ? [`<div class="du-libre"><div class="du-dos du-suelto">${d.map(duGuardaDis).join('')}</div></div>`] : []).concat(s.map(t => duSeccion(t, g))));
+  const s = DU_TIPOS.filter(t => g.s.includes(t.id)), d = DU_DISENOS.filter(x => g.d.includes(x.id)), mio = can('gestionarProductos') ? czTodos().filter(x => g.d.includes(x.id)) : [];
+  if(!s.length && !d.length && !mio.length) return `<div class="du-nada">
+    <h2>Aún no tienes favoritos</h2><p>Toca el corazón de cualquier diseño y aquí lo encuentras</p><button type="button" onclick="duIndice('para')">Ver diseños</button></div>`;
+  return duPaginas((d.length || mio.length ? [`<div class="du-libre"><div class="du-dos du-suelto">${d.map(duGuardaDis).join('')}${mio.map(duGuardaMio).join('')}</div></div>`] : []).concat(s.map(t => duSeccion(t, g))));
 }
 function renderInicio(){
   const g = duGuardado(), ind = (k, n) => `<button type="button" aria-pressed="${du.ind === k}" onclick="duIndice('${k}')">${n}</button>`;
   return `<section class="du">
     <header class="du-arriba">
       <h1 class="du-top">Diseños</h1>
-      <nav class="du-ind" aria-label="Índice">${ind('para', 'Para ti')}${ind('guardado', 'Guardado')}</nav>
+      <nav class="du-ind" aria-label="Índice">${ind('para', 'Para ti')}${ind('guardado', 'Favoritos')}</nav>
     </header>
     <div class="du-lista">${du.ind === 'para' ? duPaginas(duJuntas([...czInicio(), ...DU_TIPOS.map(t => duSeccion(t, g))])) : duGuardadoHTML(g)}</div>
   </section>`;
@@ -97,7 +99,7 @@ const duMiFoto = () => { const me = multiUser() ? activeUser() : null, f = me ? 
 const duArribaTi = () => `<div class="du-tt"><button type="button" class="du-yo" onclick="duCuenta()" aria-label="Tu cuenta">${duMiFoto()}</button><button type="button" class="du-buscar" onclick="duBuscar()">${DU_IC.lupa}<span>Buscar</span></button><button type="button" class="du-camp" id="duCamp" onclick="duCampana(event)" aria-label="Notificaciones">${DU_IC.campana}${window.vpNotifHay && vpNotifHay() ? '<i></i>' : ''}</button></div>`;
 function duIndice(k){
   if(k === du.ind) return duPagina(0);
-  /* Para ti está a la izquierda y Guardado a la derecha: la lista de antes se va hacia un lado y la nueva entra por el otro */
+  /* Para ti está a la izquierda y Favoritos a la derecha: la lista de antes se va hacia un lado y la nueva entra por el otro */
   const l = document.querySelector('.du-lista'), Y = l.scrollTop, v = duCalma() ? null : l.cloneNode(true), d = k === 'para' ? -1 : 1;
   du.ind = k; du.pag = 0; du.mueve = false; render(); duPagina(0, true); document.querySelector('.du')._pinta(); if(!v) return;
   const n = document.querySelector('.du-lista'), caja = n.parentNode, op = { duration:420, easing:'cubic-bezier(.32,.72,0,1)' }; caja.querySelectorAll('.du-lista.va').forEach(x => x.remove());
@@ -250,10 +252,10 @@ function duPuntos(e, id){
   const t = DU_TIPOS.find(x => x.id === id), el = e.currentTarget, r = el.getBoundingClientRect(), m = document.createElement('div');
   m.className = 'du-menu';
   m.innerHTML = `<div role="menu" style="top:${Math.min(r.top - 4, innerHeight - 130)}px;right:${innerWidth - r.right}px">
-    <button type="button" role="menuitem">${DU_IC.guardar}${duGuardado().s.includes(id) ? 'Quitar de guardado' : 'Guardar sección'}</button>
+    <button type="button" role="menuitem">${DU_IC.guardar}${duGuardado().s.includes(id) ? 'Quitar de favoritos' : 'Agregar a favoritos'}</button>
     <button type="button" role="menuitem">${icon('share')}Compartir sección</button></div>`;
   const [a, b] = m.querySelectorAll('button');
-  a.onclick = () => toast(duGuarda('s', id) ? 'Sección guardada' : 'Sección quitada de Guardado');
+  a.onclick = () => toast(duGuarda('s', id) ? 'Agregada a Favoritos' : 'Quitada de Favoritos');
   b.onclick = () => duComparte(t);
   duMenuSale(m, r, el);
 }
@@ -373,7 +375,7 @@ function duEmpujaIos(clase, cambia){
   h.classList.add('du-vt', clase); caja.className = 'du-lamina'; caja.setAttribute('aria-hidden', 'true');
   caja.style.top = window.pageYOffset + 'px';      /* al regresar a media lista: la copia va donde se está viendo, no hasta arriba de la página (salía partida) */
   caja.append(...(entra ? [antes, nueva] : [nueva, antes])); app.insertBefore(caja, document.getElementById('vpCelNav')); antes._sube(); nueva._sube();
-  const fuera = { transform:vert ? `translateY(${-innerHeight - 160}px)` : 'translateX(100%)' }, lado = vert ? { transform:'none', opacity:1 } : { transform:'translateX(-30%)', opacity:.86 }, bien = { transform:'none', opacity:1 };
+  const fuera = { transform:vert ? `translateY(${innerHeight + 160}px)` : 'translateX(100%)' }, lado = vert ? { transform:'none', opacity:1 } : { transform:'translateX(-30%)', opacity:.86 }, bien = { transform:'none', opacity:1 };
   (entra ? antes : nueva).animate(entra ? [bien, lado] : [lado, bien], op);
   const a = (entra ? nueva : antes).animate(entra ? [fuera, { transform:'none' }] : [{ transform:'none' }, fuera], op);
   /* Al regresar de una pantalla larga ya bajada, la página nueva es más corta y Safari puede dejarla (o seguir llevándola) abajo un momento: la copia sigue a la página y la página regresa a donde iba. Si se vuelve a tocar, ya no se mete */
@@ -404,7 +406,7 @@ document.getElementById('vpCelNav').addEventListener('click', e => {
   const r = antes.apply(this, arguments); if(currentView !== v){ if(!du.lado && du.ys) delete du.ys[currentView]; duFrena(); } return r; }; }      /* por la barra siempre empieza arriba */
 try{ if(vpCasa() === 'inicio' && !/^#menu/.test(location.hash)) history.scrollRestoration = 'manual'; }catch(e){}      /* si no, con el Atrás del celular el navegador la mandaba hasta arriba */
 /* Al regresar, la pantalla queda en la posición en la que se dejó (lo pidió el usuario): du.ys. du.prof = qué tan adentro va cada una, para el Atrás del celular */
-function duEmpuja(clase, cambio, sinLado){      /* sinLado: la pantalla trae su propia entrada · du.vert = true: baja desde arriba y se va hacia arriba (Crear diseño) */
+function duEmpuja(clase, cambio, sinLado){      /* sinLado: la pantalla trae su propia entrada · du.vert = true: sube desde abajo y se va hacia abajo (Crear diseño) */
   const vert = du.vert; du.vert = false; const h = document.documentElement, cambia = () => {
     const de = currentView, y = window.pageYOffset; du.ys = du.ys || {}; du.prof = du.prof || {}; du.sale = clase === 'du-sale'; du.lado = true; try{ cambio(); }finally{ du.sale = du.lado = false; } if(currentView === de) return;
     if(clase === 'du-entra'){

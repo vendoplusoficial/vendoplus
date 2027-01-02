@@ -304,8 +304,8 @@ html.du-vt.du-sale::view-transition-old(root){ z-index:1; animation-name:duVtSal
 .du-lamina > .app.du-lamina-h{ grid-area:1 / 1; zoom:1 !important; width:100% !important; max-width:none !important; margin:0 !important; min-height:0 !important; min-width:0; overflow:hidden !important; background:#FFFFFF !important; will-change:transform; }
 .du-lamina-h > #view.view{ width:100% !important; margin-left:0 !important; margin-right:0 !important; box-sizing:border-box; }
 .du-lamina-h > .topbar{ width:100% !important; box-sizing:border-box; }
-html.du-vt.du-vert.du-entra::view-transition-old(root), html.du-vt.du-vert.du-sale::view-transition-new(root){ animation-name:none; } html.du-vt.du-vert.du-entra::view-transition-new(root){ animation-name:duVtCae; } html.du-vt.du-vert.du-sale::view-transition-old(root){ animation-name:duVtAlza; }
-@keyframes duVtCae{ from{ transform:translateY(-100%); } } @keyframes duVtAlza{ to{ transform:translateY(-100%); } } @keyframes duVtEntra{ from{ transform:translateX(100%); } } @keyframes duVtSale{ to{ transform:translateX(100%); } }
+html.du-vt.du-vert.du-entra::view-transition-old(root), html.du-vt.du-vert.du-sale::view-transition-new(root){ animation-name:none; } html.du-vt.du-vert.du-entra::view-transition-new(root){ animation-name:duVtSube; } html.du-vt.du-vert.du-sale::view-transition-old(root){ animation-name:duVtBaja; }
+@keyframes duVtSube{ from{ transform:translateY(100%); } } @keyframes duVtBaja{ to{ transform:translateY(100%); } } @keyframes duVtEntra{ from{ transform:translateX(100%); } } @keyframes duVtSale{ to{ transform:translateX(100%); } }
 @keyframes duVtAtras{ to{ transform:translateX(-30%); opacity:.86; } } @keyframes duVtFrente{ from{ transform:translateX(-30%); opacity:.86; } }
 
 /* ---------- Productos, como los de Shopify (captura del usuario, 26 dic 2026) ---------- */
@@ -803,7 +803,7 @@ html.du-app .app > .topbar{ background:#FFFFFF !important; } html.du-app body .a
 :is(.du-prs, .du-hi) .du-pr-fijo::before, .du-prs.du-hi > .du-pr-fijo::before{ inset:-60px 0 -8px !important; background:#FFFFFF !important; }
 .du .du-arriba{ padding-bottom:10px; } .du .du-arriba::before, html.du-lento .du .du-arriba::before{ background:#FFFFFF; -webkit-backdrop-filter:none; backdrop-filter:none; -webkit-mask-image:none; mask-image:none; }
 /* Guardado (30 dic): la portada mediana (7 x 10), completa, sin cortes; con forma de celular se veía muy estirada. Si son impares, el primero va acostado y no queda hueco */
-.du .du-suelto .du-foto{ aspect-ratio:7 / 10; } .du-suelto > :first-child:nth-last-child(odd){ grid-column:1 / -1; } .du .du-suelto > :first-child:nth-last-child(odd) .du-foto{ aspect-ratio:560 / 300; }
+.du .du-suelto .du-foto{ aspect-ratio:7 / 10; } .du-suelto > :first-child:nth-last-child(odd):not(.du-gm){ grid-column:1 / -1; } .du .du-suelto > :first-child:nth-last-child(odd):not(.du-gm) .du-foto{ aspect-ratio:560 / 300; } .du .du-gm .du-foto{ position:relative; display:block; width:100%; padding:0; overflow:hidden; background:#fff; } .du-gm .cz-ta{ position:absolute; inset:0; overflow:hidden; }
 .du .du-suelto .du-cora{ top:calc(100% + 11px); bottom:auto; right:2px; } .du-suelto .du-gd > :is(span, b, small){ margin-right:42px; }      /* el corazón junto al nombre: encima tapaba letras de la portada */
 /* celular muy angosto: el nombre de un diseño cabe entre el "<" y sus botones (los tapaba y no se podían tocar) */
 @media (max-width:350px){ html.du-app body[data-section="diseno"] .topbar .vp-topname.vp-topname.vp-topname{ left:62px; right:112px; transform:none; justify-content:center; font-size:16.4px; pointer-events:none; } }
