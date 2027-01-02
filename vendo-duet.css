@@ -308,6 +308,8 @@ html.du-vt.du-sale::view-transition-old(root){ z-index:1; animation-name:duVtSal
 .du-lamina-h > #view.view{ width:100% !important; margin-left:0 !important; margin-right:0 !important; box-sizing:border-box; }
 .du-lamina-h > .topbar{ width:100% !important; box-sizing:border-box; }
 html.du-vt.du-vert.du-entra::view-transition-old(root), html.du-vt.du-vert.du-sale::view-transition-new(root){ animation-name:none; } html.du-vt.du-vert.du-entra::view-transition-new(root){ animation-name:duVtSube; } html.du-vt.du-vert.du-sale::view-transition-old(root){ animation-name:duVtBaja; }
+html.du-vt.du-rev.du-entra::view-transition-old(root){ animation-name:duVtAtrasR; } html.du-vt.du-rev.du-entra::view-transition-new(root){ animation-name:duVtEntraR; } html.du-vt.du-rev.du-sale::view-transition-old(root){ animation-name:duVtSaleR; } html.du-vt.du-rev.du-sale::view-transition-new(root){ animation-name:duVtFrenteR; }
+@keyframes duVtEntraR{ from{ transform:translateX(-100%); } } @keyframes duVtSaleR{ to{ transform:translateX(-100%); } } @keyframes duVtAtrasR{ to{ transform:translateX(30%); opacity:.86; } } @keyframes duVtFrenteR{ from{ transform:translateX(30%); opacity:.86; } }
 @keyframes duVtSube{ from{ transform:translateY(100%); } } @keyframes duVtBaja{ to{ transform:translateY(100%); } } @keyframes duVtEntra{ from{ transform:translateX(100%); } } @keyframes duVtSale{ to{ transform:translateX(100%); } }
 @keyframes duVtAtras{ to{ transform:translateX(-30%); opacity:.86; } } @keyframes duVtFrente{ from{ transform:translateX(-30%); opacity:.86; } }
 

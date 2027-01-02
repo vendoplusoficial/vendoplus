@@ -368,19 +368,19 @@ function duLamina(){
   return l;
 }
 function duEmpujaIos(clase, cambia){
-  const h = document.documentElement, app = document.querySelector('.app'), caja = document.createElement('div'), entra = clase === 'du-entra', vert = h.classList.contains('du-vert'), nb = du.sinBarra || ['diseno', 'creador'].includes(currentView), op = { duration:500, easing:'cubic-bezier(.32,.72,0,1)', fill:'both' };
+  const h = document.documentElement, app = document.querySelector('.app'), caja = document.createElement('div'), entra = clase === 'du-entra', vert = h.classList.contains('du-vert'), k = h.classList.contains('du-rev') ? -1 : 1, nb = du.sinBarra || ['diseno', 'creador'].includes(currentView), op = { duration:500, easing:'cubic-bezier(.32,.72,0,1)', fill:'both' };
   let antes, nueva;
-  h.classList.toggle('du-nb', !!nb); try{ antes = duLamina(); cambia(); nueva = duLamina(); }catch(e){ console.warn(e); h.classList.remove('du-nb'); if(!antes) cambia(); return; }
+  h.classList.toggle('du-nb', !!nb); try{ antes = duLamina(); cambia(); nueva = duLamina(); }catch(e){ console.warn(e); h.classList.remove('du-nb'); h.classList.remove('du-rev'); if(!antes) cambia(); return; }
   h.classList.add('du-vt', clase); caja.className = 'du-lamina'; caja.setAttribute('aria-hidden', 'true');
   caja.style.top = window.pageYOffset + 'px';      /* al regresar a media lista: la copia va donde se está viendo, no hasta arriba de la página (salía partida) */
   caja.append(...(entra ? [antes, nueva] : [nueva, antes])); app.insertBefore(caja, document.getElementById('vpCelNav')); antes._sube(); nueva._sube();
-  const fuera = { transform:vert ? `translateY(${innerHeight + 160}px)` : 'translateX(100%)' }, lado = vert ? { transform:'none', opacity:1 } : { transform:'translateX(-30%)', opacity:.86 }, bien = { transform:'none', opacity:1 };
+  const fuera = { transform:vert ? `translateY(${innerHeight + 160}px)` : `translateX(${k * 100}%)` }, lado = vert ? { transform:'none', opacity:1 } : { transform:`translateX(${k * -30}%)`, opacity:.86 }, bien = { transform:'none', opacity:1 };
   (entra ? antes : nueva).animate(entra ? [bien, lado] : [lado, bien], op);
   const a = (entra ? nueva : antes).animate(entra ? [fuera, { transform:'none' }] : [{ transform:'none' }, fuera], op);
   /* Al regresar de una pantalla larga ya bajada, la página nueva es más corta y Safari puede dejarla (o seguir llevándola) abajo un momento: la copia sigue a la página y la página regresa a donde iba. Si se vuelve a tocar, ya no se mete */
   const meta = window.pageYOffset; let ya = false, toco = false; const alTocar = () => { toco = true; }, cuida = () => { const y = window.pageYOffset; caja.style.top = y + 'px'; if(!toco && Math.abs(y - meta) > 1) window.scrollTo(0, meta); };
   window.addEventListener('scroll', cuida, { passive:true }); document.addEventListener('touchstart', alTocar, { passive:true, capture:true });
-  const fin = () => { if(ya) return; cuida(); ya = true; caja.remove(); h.classList.remove('du-vt', clase, 'du-nb', 'du-vert'); setTimeout(() => { if(!toco && Math.abs(window.pageYOffset - meta) > 1) window.scrollTo(0, meta); window.removeEventListener('scroll', cuida); document.removeEventListener('touchstart', alTocar, true); }, 250); };
+  const fin = () => { if(ya) return; cuida(); ya = true; caja.remove(); h.classList.remove('du-vt', clase, 'du-nb', 'du-vert', 'du-rev'); setTimeout(() => { if(!toco && Math.abs(window.pageYOffset - meta) > 1) window.scrollTo(0, meta); window.removeEventListener('scroll', cuida); document.removeEventListener('touchstart', alTocar, true); }, 250); };
   a.onfinish = fin; setTimeout(fin, 900);
 }
 /* Si la página venía deslizándose con vuelo al cambiar de pantalla, ese vuelo SEGUÍA en la nueva y la bajaba sola (lo reportó el usuario).
@@ -405,8 +405,8 @@ document.getElementById('vpCelNav').addEventListener('click', e => {
   const r = antes.apply(this, arguments); if(currentView !== v){ if(!du.lado && du.ys) delete du.ys[currentView]; duFrena(); } return r; }; }      /* por la barra siempre empieza arriba */
 try{ if(vpCasa() === 'inicio' && !/^#menu/.test(location.hash)) history.scrollRestoration = 'manual'; }catch(e){}      /* si no, con el Atrás del celular el navegador la mandaba hasta arriba */
 /* Al regresar, la pantalla queda en la posición en la que se dejó (lo pidió el usuario): du.ys. du.prof = qué tan adentro va cada una, para el Atrás del celular */
-function duEmpuja(clase, cambio, sinLado){      /* sinLado: la pantalla trae su propia entrada · du.vert = true: sube desde abajo y se va hacia abajo (Crear diseño) */
-  const vert = du.vert; du.vert = false; const h = document.documentElement, cambia = () => {
+function duEmpuja(clase, cambio, sinLado){      /* sinLado: la pantalla trae su propia entrada · du.vert = true: sube desde abajo y se va hacia abajo (Crear diseño) · du.rev = true: al revés, entra desde la IZQUIERDA y se va por ahí (Perfil, al revés que Notificaciones) */
+  const vert = du.vert, rev = du.rev; du.vert = du.rev = false; const h = document.documentElement, cambia = () => {
     const de = currentView, y = window.pageYOffset; du.ys = du.ys || {}; du.prof = du.prof || {}; du.sale = clase === 'du-sale'; du.lado = true; try{ cambio(); }finally{ du.sale = du.lado = false; } if(currentView === de) return;
     if(clase === 'du-entra'){
       du.ys[de] = y; const n = du.prof[currentView] = de === vpInicia() ? 1 : (du.prof[de] || 1) + 1, st = history.state || {};
@@ -416,13 +416,13 @@ function duEmpuja(clase, cambio, sinLado){      /* sinLado: la pantalla trae su 
   };
   if(window.event && window.event.type === 'popstate') return cambia();      /* Atrás del celular: sin animación, Safari ya pone la suya */
   if(sinLado || duCalma() || h.classList.contains('du-vt') || !h.classList.contains('du-app')) return cambia();
-  if(h.classList.contains('du-hondo')){ h.classList.toggle('du-vert', !!vert); return duEmpujaIos(clase, cambia); }
-  if(!document.startViewTransition) return cambia(); h.classList.toggle('du-vert', !!vert);
+  h.classList.toggle('du-rev', !!rev); if(h.classList.contains('du-hondo')){ h.classList.toggle('du-vert', !!vert); return duEmpujaIos(clase, cambia); }
+  if(!document.startViewTransition){ h.classList.remove('du-rev'); return cambia(); } h.classList.toggle('du-vert', !!vert);
   h.classList.add('du-vt', clase); h.classList.toggle('du-nb', !!(du.sinBarra || ['diseno', 'creador'].includes(currentView)));
-  const fin = () => h.classList.remove('du-vt', clase, 'du-nb', 'du-vert');
+  const fin = () => h.classList.remove('du-vt', clase, 'du-nb', 'du-vert', 'du-rev');
   try{ const t = document.startViewTransition(cambia); t.ready.catch(() => {}); t.finished.then(fin, fin); }catch(e){ fin(); cambia(); }
 }
-function duCuenta(){ du.volver = currentView === 'mas' ? 'mas' : 'menu'; duEmpuja('du-entra', () => goTo('account')); }
+function duCuenta(){ du.volver = currentView === 'mas' ? 'mas' : 'menu'; du.rev = true; duEmpuja('du-entra', () => goTo('account')); }
 { const antes = window.vpRegresar;
   window.vpRegresar = function(){
     /* El "<" y el Atrás del celular regresan UN paso: a la pantalla de donde se entró */
@@ -441,7 +441,7 @@ function duCuenta(){ du.volver = currentView === 'mas' ? 'mas' : 'menu'; duEmpuj
     if(currentView === 'cobros') return duCb && duCb.ocupado ? undefined : duCb && duCb.modo === 'listo' ? duCbFin() : duCbSale();      /* "<" saca de la sección (lo pidió el usuario); el paso anterior es el botón Atrás de abajo */
     if(currentView === 'plan') return duEmpuja('du-sale', () => goTo(du.planDe || 'mas')); if(currentView === 'pago') return duPagoSale();
     if(DU_MSUBS.includes(currentView)) return duEmpuja('du-sale', () => goTo(currentView === 'usuario' ? 'usuarios' : currentView === 'dominio' ? du.domDe || 'dominios' : 'mas'));
-    const a = currentView === 'impresora' && du.impDe ? du.impDe : DU_SUBS.includes(currentView) ? 'account' : currentView === 'avisos' ? du.deAvisos || 'menu' : du.volver || 'menu'; duEmpuja('du-sale', () => goTo(a));
+    const a = currentView === 'impresora' && du.impDe ? du.impDe : DU_SUBS.includes(currentView) ? 'account' : currentView === 'avisos' ? du.deAvisos || 'menu' : du.volver || 'menu'; du.rev = currentView === 'account'; duEmpuja('du-sale', () => goTo(a));
   }; }
 const duR = (d, x) => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/>${x || ''}</svg>`;
 const DU_CIC = {
@@ -1135,7 +1135,7 @@ VP_TOPNAMES.diseno = 'Diseño';
 /* Video del usuario: el diseño completo se desliza DENTRO de su cuadro (esquinas RECTAS, sin orillas redondas) y abajo el botón a lo ancho, siempre quieto. "Usar este diseño" (duUsa, vendo-menu.js) */
 EXTRA_VIEWS.diseno = () => {
   const d = duDiseno(du.dis) || DU_YA[0]; VP_TOPNAMES.diseno = d.name;
-  return `<section class="du-di" data-morph-keep="di-${d.id}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}"><iframe src="menus/d${d.m}.html?v=ca28c84" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div></div><div class="du-di-z">${duUsaB(d.id)}</div></section>`;
+  return `<section class="du-di" data-morph-keep="di-${d.id}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}"><iframe src="menus/d${d.m}.html?v=6967c22" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div></div><div class="du-di-z">${duUsaB(d.id)}</div></section>`;
 };
 
 /* ---------- PANTALLA COMPLETA de un diseño (30 dic, lo pidió el usuario) ----------
