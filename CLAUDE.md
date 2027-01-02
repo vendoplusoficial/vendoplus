@@ -52,9 +52,9 @@ Las notas de antes siguen en git (`git show afa02cd:CLAUDE.md`), solo para consu
 - **No repitas nombres de función** en vendo-duet.js: `grep -o "^function [A-Za-z0-9_]*" vendo-duet.js | sort | uniq -d`.
 
 ## Archivos
-- `index.html`: motor (ventas, productos, nube, tienda del cliente) + PC. `vendo-duet.js` / `.css`: TODO el diseño del celular. `vendo-web-negocio.js` / `vendo-web.css`: Configuración, Datos del menú y pedidos recibidos (y los estilos `.wbx` de la canasta del cliente). `vendo-premium.js`, `vendo-escaner-ia.js`, `vendo-mesas.*`, `vendo-hoja.*` (Términos dentro de la app), `vendo-legal.*`, `vendo-app.js` / `vendo-bridge.js` (app de Android), `vendo-apps.js` (Rappi, DiDi, Uber: APAGADO).
+- `index.html`: motor (ventas, productos, nube, tienda del cliente) + PC. `vendo-duet.js` / `.css`: TODO el diseño del celular. `vendo-web-negocio.js` / `vendo-web.css`: Configuración, Datos del menú y pedidos recibidos (y los estilos `.wbx` de la canasta del cliente). `vendo-crea.js` / `.css`: el creador de menús. `vendo-premium.js`, `vendo-escaner-ia.js`, `vendo-mesas.*`, `vendo-hoja.*` (Términos dentro de la app), `vendo-legal.*`, `vendo-app.js` / `vendo-bridge.js` (app de Android), `vendo-apps.js` (Rappi, DiDi, Uber: APAGADO).
 - `duet/`: acceso (bienvenida, iniciar sesión, crear cuenta) y dibujos (`duet/comida`). `menus/`: los diseños de menú. `legal.html`, `privacidad.html`, `eliminar-cuenta.html`: dados en las tiendas de apps, no los borres ni les cambies el nombre.
-- **Sube el `?v=`** en index.html de cada archivo que cambies. SIEMPRE el de vendo-duet.js al publicar: con él la app se actualiza sola (`duNueva`). En `menus/`: el `?v=` de m.js y base.css en los `dNN.html`, y `html?v=` en vendo-duet.js.
+- **Sube el `?v=`** en index.html de cada archivo que cambies. SIEMPRE el de vendo-duet.js al publicar: con él la app se actualiza sola (`duNueva`). En `menus/`: `python3 marca/creador/versiones.py`.
 - `sw.js`: el celular abre con su copia y baja la versión nueva por detrás. **No cambies `CACHE`.** Con datos o mal internet la app reintenta sola (`du-carga-pre`).
 - Al publicar, `.github/workflows/publicar.yml` comprime (`.github/minificar.js`); en `main` el código queda legible. Lo ideal: Settings → Pages → Source = "GitHub Actions".
 - Claves `mesa_…` = de la cuenta (se suben a la nube). Lo de CADA celular va en `vp_este_cel` (`duCel()` / `duCelPon()`). Lo que guardes en memoria de una cuenta, límpialo en `vpResetCuenta()`.
@@ -101,8 +101,8 @@ Las notas de antes siguen en git (`git show afa02cd:CLAUDE.md`), solo para consu
 - Un pedido con tarjeta NO le llega al negocio hasta que el pago está confirmado: `mdiEsperaPago(row)` mira `charge_status` y `received_at` (del servidor). No bases esa puerta en algo que mande el cliente.
 
 ## Los diseños de menú (`menus/`)
-- Sección Diseños: Para ti | Guardado; secciones de `DU_TIPOS` sin descripción, cuadros rectos, una sección por jalón; las dos últimas son una sola parada (`duJuntas`).
-- **Son 8, UNO por sección**, con el nombre del negocio de muestra: Sobremesa (28, multiusos), Calle Brava (01, callejera), antojo.club (11, redes), Aurelia (05, elegante), Hanami (06, sushi), Café Lunar (08), dulce lío (10, panes), Brota (07, saludable). Los demás los quitó: no los regreses. **A la vista solo hay 4** (28, 01, 11 y 08): Aurelia, Hanami, dulce lío y Brota están ESCONDIDOS (`DU_OCULTAS` en vendo-duet.js), con sus archivos guardados; se borran solo si él dice "elimínalos".
+- Sección Diseños: Para ti | Guardado. En Para ti: **Crear diseño**, **Mis diseños** (si hay; fila que se desliza de lado, 3 puntitos: editar, nombre, duplicar, eliminar) y las plantillas de `DU_TIPOS`; sin descripción, cuadros rectos, una sección por jalón; las dos últimas son una sola parada (`duJuntas`).
+- **A la vista solo hay 2 plantillas** (2 ene): **Clásico** (28, Sobremesa) y **Estilo redes sociales** (11, antojo.club). Los otros 6 están ESCONDIDOS (`DU_OCULTAS` en vendo-duet.js) con sus archivos guardados: Calle Brava (01), Café Lunar (08), Aurelia (05), Hanami (06), dulce lío (10), Brota (07). Se borran solo si él dice "elimínalos". Fotos claras en Clásico; de colores (helados, donas, pasteles) en antojo.club.
 - Cada `dNN.html` tiene su menú y carrito PROPIOS; motor `m.js`, estilos comunes `base.css`, letras en `l/`. Fotos: `c/` recortadas, `f/` completas, `t/NN_{a,b,s,v,t}.webp` portadas (salen de `dNN.html#portada`).
 - Portadas: la comida grande y el nombre, sin celulares dibujados. antojo.club = el menú TAL COMO SE VE POR DENTRO (clases `pg…`, nunca `.po`). Aurelia BLANCA. dulce lío azul cielo. Hanami CLARO. Calle Brava: muro negro, tira roja rota y las brochetas `bro`.
 - **Siguen en "Próximamente"**: falta conectarlos con productos y pedidos de verdad (y con lo de Datos del menú). Mientras, el cliente ve la base blanca (`cgRender`, `.wbx-base`).
@@ -110,7 +110,16 @@ Las notas de antes siguen en git (`git show afa02cd:CLAUDE.md`), solo para consu
 - Carrito de cada quien → "Realizar pedido" → `V.caja` Terminar y pagar → `V.pago` → `V.pagar`: desde Terminar y pagar TODOS iguales, blancos (`.kx`), letra 500, sin contornos ni cajas; solo Fotos e historias (`KIG`) conserva sus colores. Los datos de tarjeta, efectivo o transferencia van hasta el final. La tarjeta de prueba nunca se manda ni se guarda.
 - "A domicilio" / "Paso a recoger". La hora solo al recoger. Link = domicilio o recoger; QR de mesa (`?mesa=4`) = comer aquí.
 - Calle Brava: fondo NEGRO en todo el menú; lo único blanco es lo de EatShop (`CLARO`). El + abre el producto completo. Sin barra amarilla de la orden abajo (la quitó): al carrito se entra con "Mi orden", arriba.
-- **El lápiz** (`.du-di`, `duDi…`): el menú se hace chico y el panel va a la derecha (Agregar | Banner | Texto | Letras | Colores). Se guarda por diseño en `mesa_du_menus` (`t i c s f x b`). Gris solo lo que no se edita. Restablecer pregunta antes. Un diseño nuevo TIENE que llevar `ZV`.
+- **El lápiz** (`.du-di`, `duDi…`), para las PLANTILLAS: el menú se hace chico y el panel va a la derecha (Agregar | Banner | Texto | Letras | Colores). Texto → Estilo y efectos; foto → Ajustar foto (filtro, esquinas, acercar, mover); lo agregado → Fondo y espacio (paneles de `DU_DI_SUB`). Se guarda por diseño en `mesa_du_menus` (`t i c s f x b`). Gris solo lo que no se edita. Restablecer pregunta antes. Un diseño nuevo TIENE que llevar `ZV`.
+- Si cambias algo en `menus/`: `python3 marca/creador/versiones.py` pone todos los `?v=`.
+
+## El creador de menús (`vendo-crea.js` / `.css`, vista `creador`)
+- Como Canva pero de menús: se empieza con un **menú base ya armado** (12 estilos de arranque) y se cambia TODO con libertad. NO se editan: categorías, productos, nombres, precios ni el orden de las categorías (vienen de Productos).
+- Se guarda en `mesa_du_creados` `[{id,n,m,d}]` (`czTodos`, `czGuarda`); `d` es el documento (`limpiaDoc` en crea.js lo revisa). Las fotos suben a su nube (`czNube`); en memoria van con una seña corta (`cz.fo`).
+- `menus/crea.html` dibuja el menú: `formas.js` (letras, formas e iconos), `m.js`, `crea.js` (motor: `SEC` secciones, `DIS` acomodos de platillos, `EF`, `FIL`, `PAT`), `crea-ed.js` (tocar, mover, agrandar, girar, guías, capas) y `crea-p.js` (portadas, promos, estilos, paletas). `window.CR` es lo que usa la app.
+- Abajo los temas; al tocar algo salen SOLO sus opciones y cada una abre un panel corto (`CZ_P`, `CZ_H`). Nada acumulado. El texto se escribe ARRIBA (`.cz-e`) para que el teclado no mueva la página. Atrás cierra primero lo abierto (`czCierraAlgo`).
+- Las miniaturas (estilos, Mis diseños) son el menú de verdad en Shadow DOM (`czMini`, `czTarjeta`), nunca un `<iframe>` por tarjeta.
+- **Para después** (lo dijo él): compartir diseños y la sección de la comunidad; diseños para banners y anuncios. Lo creado también sigue en "Próximamente" hasta conectar los menús.
 
 ## Apagado por ahora (no lo enseñes)
 - Apps de delivery: `window.VP_APPS_ACTIVO = false`. Cobro con NFC: `window.VP_NFC_ACTIVO = false` (falta que Stripe active `card_present`).
