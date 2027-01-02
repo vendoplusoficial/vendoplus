@@ -1,13 +1,12 @@
 /* =========================================================
-   EatShop · INICIO (26 dic 2026, captura del usuario de la app Shop) — solo celular
-   Arriba: usuario, Buscar y campana; índice "Para ti | Favoritos". Abajo, una tarjeta de color por sección de comida: su nombre,
-   los 3 puntitos (guardar / compartir la sección), dos diseños del tamaño de una pantalla y "Ver todo".
-   LOS DISEÑOS TODAVÍA NO EXISTEN: el usuario los va a mandar. Mientras, nombres de relleno y pantallas EN BLANCO.
-   No inventes menús ni dibujos (se hicieron y pidió quitarlos). SOLO comida.
+   EatShop · DISEÑOS — solo celular. Índice "Para ti | Favoritos". En Para ti: Crear diseño y Mis diseños (vendo-crea.js).
+   Clásico y Estilo redes sociales YA NO salen aquí (4 ene 2027, lo pidió el usuario): son los dos primeros esqueletos del creador.
 ========================================================= */
 /* Los colores salen de la captura y del video de Shop que mandó el usuario; en los claros la letra va oscura */
 /* ESCONDIDAS (1 ene, lo pidió el usuario), NO borradas: sus menús siguen en menus/. Para regresar una, quítala de aquí; si dice "elimínalos", se borran con sus archivos */
-const DU_OCULTAS = ['tacos', 'cafe', 'elegante', 'sushi', 'postres', 'sano'];
+const DU_OCULTAS = ['sencillos', 'redes', 'tacos', 'cafe', 'elegante', 'sushi', 'postres', 'sano'];
+/* las dos plantillas que ahora son esqueletos: ya no se ofrecen, pero quien las tiene puestas las sigue viendo y editando (Configuración → Editar mi diseño) */
+const DU_YA = [{ id:'m28', m:'28', tipo:'sencillos', name:'Clásico' }, { id:'m11', m:'11', tipo:'redes', name:'Estilo redes sociales' }];
 const DU_TIPOS = [['sencillos', 'Clásico'], ['tacos', 'Comida callejera'], ['redes', 'Estilo redes sociales'], ['elegante', 'Elegantes'], ['sushi', 'Sushi y comida asiática'], ['cafe', 'Cafeterías y desayunos'], ['postres', 'Postres y panaderías'], ['sano', 'Saludable y fresco']].map(([id, n]) => ({ id, n })).filter(t => !DU_OCULTAS.includes(t.id));      /* el orden lo dio el usuario. Títulos AMPLIOS y sin descripción abajo (la quitó) */
 const DU_IC = {
   persona:'<svg viewBox="0 0 40 40" fill="#fff" aria-hidden="true"><circle cx="20" cy="15.500" r="6"/><path d="M8.500 31.500c1.800-5.200 6.200-8 11.500-8s9.700 2.800 11.500 8A16.500 16.500 0 0 1 20 36.500a16.500 16.500 0 0 1-11.500-5Z"/></svg>',
@@ -31,7 +30,7 @@ const DU_DISENOS = DU_TIPOS.flatMap(t => DU_MUESTRAS[t.id].map(x => ({ id:'m' + 
 const duPortada = d => ['a', 'b', 's', 'v', 't'].map(k => `<img class="du-po-${k}" src="menus/t/${d.m}_${k}.webp?v=${({ '01':4, '28':5, '11':12, '05':6, '06':2, '10':3, '07':2, '08':2 })[d.m] || 1}" alt="" loading="lazy" decoding="async">`).join('');
 
 const du = { ind:'para', pag:0, abierto:null };
-const duDiseno = id => DU_DISENOS.find(d => d.id === id) || (c => c ? { id, name:c.n } : null)(/^cr_/.test(id || '') && czDis(id));      /* también los que hizo él en el creador */
+const duDiseno = id => DU_DISENOS.find(d => d.id === id) || DU_YA.find(d => d.id === id) || (c => c ? { id, name:c.n } : null)(/^cr_/.test(id || '') && czDis(id));      /* también los que hizo él en el creador */
 const duCalma = () => { try{ return prefersLessMotion(); }catch(e){ return false; } };
 
 /* SOLO estas llevan el diseño de Duet (26 dic 2026, lo pidió el usuario): las de la barra y lo que se abre desde ellas
@@ -271,7 +270,7 @@ function duVer(id){
   if(!DU_TIPOS.some(x => x.id === id)) return;
   du.sec = id; if(currentView === 'seccion'){ render(); return window.scrollTo(0, 0); } duEmpuja('du-entra', () => goTo('seccion'));
 }
-function duVerHTML(){ const t = DU_TIPOS.find(x => x.id === du.sec) || DU_TIPOS[0], g = duGuardado(); VP_TOPNAMES.seccion = t.n; return `<section class="du-ver"><div class="du-geo gv">${duDe(t).map(d => duPant(d, g)).join('')}</div></section>`; }
+function duVerHTML(){ const t = DU_TIPOS.find(x => x.id === du.sec), g = duGuardado(); if(!t){ setTimeout(() => { if(currentView === 'seccion') goTo('inicio'); }, 0); return ''; } VP_TOPNAMES.seccion = t.n; return `<section class="du-ver"><div class="du-geo gv">${duDe(t).map(d => duPant(d, g)).join('')}</div></section>`; }
 VP_TOPNAMES.seccion = 'Diseños'; EXTRA_VIEWS.seccion = duVerHTML;
 
 /* ---------- Las 3 rayitas: menú a pantalla completa como el de Shopify, en BLANCO (captura del usuario, 26 dic 2026) ----------
@@ -1133,7 +1132,7 @@ function duAbrir(id){
 VP_TOPNAMES.diseno = 'Diseño';
 /* Video del usuario: el diseño completo se desliza DENTRO de su cuadro (esquinas RECTAS, sin orillas redondas) y abajo el botón a lo ancho, siempre quieto. "Usar este diseño" (duUsa, vendo-menu.js) */
 EXTRA_VIEWS.diseno = () => {
-  const d = duDiseno(du.dis) || DU_DISENOS[0]; VP_TOPNAMES.diseno = d.name;
+  const d = duDiseno(du.dis) || DU_YA[0]; VP_TOPNAMES.diseno = d.name;
   return `<section class="du-di" data-morph-keep="di-${d.id}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}"><iframe src="menus/d${d.m}.html?v=6432465" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div></div><div class="du-di-z">${duUsaB(d.id)}</div></section>`;
 };
 
@@ -1443,12 +1442,12 @@ function duBuscaPinta(q){
   const secs = duSecLista().filter(x => si(x.n)).map(x => fila(x.v, x.n));
   const g = (t, l) => l.length ? `<h2>${t}</h2>${l.join('')}` : '';
   const r = du.busca.querySelector('.du-b-res');
-  const men = w.length ? DU_TIPOS.filter(t => si(t.n)).map(t => fila('ver:' + t.id, t.n)).concat(DU_DISENOS.filter(d => si(d.name)).map(d => fila('dis:' + d.id, d.name))) : DU_TIPOS.map(t => fila('ver:' + t.id, t.n));
+  const men = [...(can('gestionarProductos') ? [['crear', 'Crear diseño'], ...czTodos().map(d => ['dis:' + d.id, d.n])] : []), ...DU_TIPOS.map(t => ['ver:' + t.id, t.n]), ...(w.length ? DU_DISENOS.map(d => ['dis:' + d.id, d.name]) : [])].filter(x => si(x[1])).map(x => fila(...x));
   r.innerHTML = g('Menús', men) + g('Tu negocio', secs) || `<p class="du-b-nada">No encontramos “${escapeHtml(q)}”</p>`;
   r.scrollTop = 0;
   r.onclick = e => {
     const b = e.target.closest('[data-acc]'); if(!b) return;
-    duSal(duBuscaCierra, () => { const [k, id] = b.dataset.acc.split(':'); if(k === 'ver') duVer(id); else if(k === 'dis') setTimeout(() => duAbrir(id)); else if(b.dataset.acc === 'stripefin') stAbrir(); else if(b.dataset.acc === 'sucursales') duSucursales(); else goTo(b.dataset.acc); });
+    duSal(duBuscaCierra, () => { const [k, id] = b.dataset.acc.split(':'); if(k === 'ver') duVer(id); else if(k === 'dis') setTimeout(() => duAbrir(id)); else if(k === 'crear') setTimeout(() => czAbrir()); else if(b.dataset.acc === 'stripefin') stAbrir(); else if(b.dataset.acc === 'sucursales') duSucursales(); else goTo(b.dataset.acc); });
   };
 }
 function duBuscaCierra(yaSalio){

@@ -9,7 +9,7 @@ EXTRA_VIEWS.wajustes = () => {
   return `<section class="du-cta du-wb du-wb-a"><h3>Tu negocio</h3><div class="du-ng-c du-cbr-q">${f('Nombre', (b.name || '').trim() || 'Falta', 'duNegNombre()', !(b.name || '').trim())}${f('WhatsApp', w ? mdWhatsappLabel() : 'Falta', 'duNegTel()', !w)}${f('Link', c.id || 'Se crea solo', 'wbLink()')}</div>
     <h3>Pedidos</h3><div class="du-ng-c du-cbr-q">${f('Datos del menú', dmFalta() ? 'Falta' : 'Servicio y pagos', 'dmDatosAbre()', dmFalta())}</div>
     ${c.active && puede ? `<div class="du-ng-c du-us-g">${duCfSw('Recibir pedidos', 'Apágalo para pausarlos sin quitar tu menú.', !c.paused, 'mdSetPaused(!this.checked)')}</div>` : ''}
-    <h3>Diseño</h3><div class="du-ng-c du-cbr-q">${f('Elegir diseño', '', "goTo('inicio')")}</div>
+    <h3>Diseño</h3><div class="du-ng-c du-cbr-q">${DU_YA.some(d => d.id === c.du) ? f('Editar mi diseño', duDiseno(c.du).name, `duAbrir('${c.du}')`) : ''}${f('Elegir diseño', '', "goTo('inicio')")}</div>
     ${c.active && puede ? '<button type="button" class="du-wb-off" onclick="mdDeactivate()">Desactivar mi tienda</button>' : ''}</section>`;
 };
 
