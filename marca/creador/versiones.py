@@ -14,3 +14,5 @@ cambia('menus/crea.html',*[V(n) for n in ('base.css','crea.css','ic-hu.js','form
 cambia('vendo-crea.js',V('crea.html'),V('crea.css'))
 d=hashlib.md5(b''.join(open(q,'rb').read() for q in sorted(glob.glob(R+'menus/d*.html')))).hexdigest()[:7]
 cambia('vendo-duet.js',(r'(menus/d\$\{d\.m\}\.html)\?v=\w+',r'\1?v='+d))
+e=hashlib.md5(b''.join(open(q,'rb').read() for q in sorted(glob.glob(R+'menus/d*.html'))+[R+'menus/crea.html'])).hexdigest()[:7]
+cambia('vendo-menu.js',(r"(\+ '\.html)\?v=\w+",r'\1?v='+e))

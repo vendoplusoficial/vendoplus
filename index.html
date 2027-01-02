@@ -5465,8 +5465,8 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=193">
-<link rel="stylesheet" href="vendo-crea.css?v=1">
+<link rel="stylesheet" href="vendo-duet.css?v=194">
+<link rel="stylesheet" href="vendo-crea.css?v=2">
 <link rel="stylesheet" href="vendo-web.css?v=10">
 <link rel="stylesheet" href="vendo-hoja.css?v=1">
 <script src="vendo-mesas.js?v=17"></script>
@@ -21635,6 +21635,8 @@ function mdCleanMenu(m){
   m = m || {}; const n = (v, a, b, d) => { v = Number(v); return Number.isFinite(v) && v >= a && v <= b ? Math.round(v * 100) / 100 : d; };
   return { mesa:m.mesa === true, minimo:n(m.minimo, 0, 100000, 0), km:m.km == null ? null : n(m.km, 1, 100, null) };
 }
+/* el diseño que ven los clientes: una plantilla (m28, m11) o uno del creador (cr_…) */
+const mdDu = x => /^(m28|m11|cr_\w{1,40})$/.test(x || '') ? x : '';
 function mdCfg(){
   let c = {};
   try{ c = JSON.parse(localStorage.getItem(MD_CFG_KEY) || '{}') || {}; }catch(e){ c = {}; }
@@ -21645,11 +21647,11 @@ function mdCfg(){
   out.payments = mdCleanPayments(c.payments);
   out.menu = mdCleanMenu(c.menu);
   out.banner = mdCleanBanner(c.banner);
-  out.du = '';      /* ningún diseño se puede elegir todavía (falta conectarlos con pedidos de verdad) */
+  out.du = mdDu(c.du);
   return out;
 }
 function mdSaveCfg(c){
-  const limpio = { active:!!c.active, id:c.id || null, activatedAt:c.activatedAt || null, paused:!!c.paused, whatsapp:c.whatsapp || { country:'', number:'' }, color:mdValidColor(c.color) || MD_DEFAULT_COLOR, design:mdValidDesign(c.design), hours:mdCleanHours(c.hours), delivery:mdCleanDelivery(c.delivery), payments:mdCleanPayments(c.payments), menu:mdCleanMenu(c.menu), banner:mdCleanBanner(c.banner), du:'' };
+  const limpio = { active:!!c.active, id:c.id || null, activatedAt:c.activatedAt || null, paused:!!c.paused, whatsapp:c.whatsapp || { country:'', number:'' }, color:mdValidColor(c.color) || MD_DEFAULT_COLOR, design:mdValidDesign(c.design), hours:mdCleanHours(c.hours), delivery:mdCleanDelivery(c.delivery), payments:mdCleanPayments(c.payments), menu:mdCleanMenu(c.menu), banner:mdCleanBanner(c.banner), du:mdDu(c.du) };
   try{
     localStorage.setItem(MD_CFG_KEY, JSON.stringify(limpio));
     return true;
@@ -31204,7 +31206,7 @@ bootApp = async function(){
 ========================================================================= */
 const MENU_TABLE = 'public_menus';
 const MENU_WATCH = {};
-[MD_CFG_KEY, 'mesa_products', 'mesa_categories', 'mesa_user', POS_CFG_KEY, 'mesa_promos'].forEach(k => MENU_WATCH[k] = 1);
+[MD_CFG_KEY, 'mesa_products', 'mesa_categories', 'mesa_user', POS_CFG_KEY, 'mesa_promos', 'mesa_du_menus', 'mesa_du_creados'].forEach(k => MENU_WATCH[k] = 1);
 
 /* ---------- Lo que se publica (nada privado) ---------- */
 /* Promociones del producto que se publican en la Tienda digital (solo para el iconito de la
@@ -31264,7 +31266,7 @@ function mdPublicSnapshot(){
          /* Formas de pago: la CLABE solo se publica si aceptas transferencias */
          /* El banner y las redes viajan junto con el resto del menú */
          banner: mdCleanBanner(cfg.banner),
-         du:'',
+         menu:cfg.menu, dis:vmPublica(cfg),      /* el diseño con lo que se le cambió (vendo-menu.js) */
          payments:{ cash: cfg.payments.cash !== false, card: cfg.payments.card === true, mp:{ on: mpVisible() && cfg.payments.card === true && !!(cfg.payments.mp && cfg.payments.mp.on && cfg.payments.mp.publicKey) }, st:{ on: cfg.payments.card === true && !!(cfg.payments.st && cfg.payments.st.on && cfg.payments.st.ready) }, transfer: cfg.payments.transfer === true && mdClabeOk(cfg.payments.clabe), clabe: cfg.payments.transfer === true && mdClabeOk(cfg.payments.clabe) ? cfg.payments.clabe : '', holder: cfg.payments.transfer === true ? cfg.payments.holder : '' } },
     wa: mdWhatsappDigits(),
     biz:{ name:b.name || '', address:'', logo:b.logo || u.photo || null, giro:b.giro || '', type:b.type || '', hours:hrsClean(b.hours),
@@ -31648,9 +31650,9 @@ function mdiCloudSend(order){
       body
     }).then(async r => {
       const result = await r.json().catch(() => null);
-      if(result?.ok === false && (order.autoDelivery || order.stripeCheckout)) throw new Error(result.error || '');
+      if(result?.ok === false && (order.autoDelivery || order.stripeCheckout || order.conError)) throw new Error(result.error || '');
       return r.ok && result?.ok === true;
-    }).catch(error => { if(order.autoDelivery || order.stripeCheckout) throw error; return false; });
+    }).catch(error => { if(order.autoDelivery || order.stripeCheckout || order.conError) throw error; return false; });
   }catch(e){ return Promise.resolve(false); }
 }
 
@@ -35543,9 +35545,10 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=266"></script>
-<script src="vendo-crea.js?v=2"></script>
+<script src="vendo-duet.js?v=267"></script>
+<script src="vendo-crea.js?v=3"></script>
 <script src="vendo-web-negocio.js?v=12"></script>
+<script src="vendo-menu.js?v=1"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */

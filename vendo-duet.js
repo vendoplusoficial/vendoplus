@@ -23,15 +23,15 @@ const DU_IC = {
 /* producto sin foto: blanco con el icono de foto (Phosphor) */
 const DU_SINF = '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z"/></svg>';
 /* Los 8 de muestra, uno por sección (30 dic; el usuario quitó Tianguis, Rótulo, Cartel de lucha, Periódico, Arma tu burger, Vitrina, Parrilla, Kiosko, Heladería, Cubeta, Alitas, Arma tu bowl, Horno, Swipe, Videos, Pizza rápida, Barra de café, Tablero, Playlist y Omakase): cada uno es una página propia, menus/dNN.html,
-   con sus portadas en menus/t. Funcionan completos con platillos inventados, pero todavía NO se pueden usar con los productos del negocio */
+   con sus portadas en menus/t. Aquí se ven con platillos de prueba; en la página del cliente, con los del negocio (vendo-menu.js) */
 const DU_MUESTRAS = { sencillos:['28 Sobremesa'], tacos:['01 Calle Brava'], postres:['10 dulce lío'], cafe:['08 Café Lunar'], sushi:['06 Hanami'],
-  elegante:['05 Aurelia'], sano:['07 Brota'], redes:['11 antojo.club'] };
+  elegante:['05 Aurelia'], sano:['07 Brota'], redes:['11 domingo.brunch'] };
 const DU_DISENOS = DU_TIPOS.flatMap(t => DU_MUESTRAS[t.id].map(x => ({ id:'m' + x.slice(0, 2), m:x.slice(0, 2), tipo:t.id, name:x.slice(3), desc:'' })));
 /* La portada: ancha, alta o de celular; el CSS enseña la que va con la forma del cuadro y solo esa se baja */
-const duPortada = d => ['a', 'b', 's', 'v', 't'].map(k => `<img class="du-po-${k}" src="menus/t/${d.m}_${k}.webp?v=${({ '01':4, '28':5, '11':10, '05':6, '06':2, '10':3, '07':2, '08':2 })[d.m] || 1}" alt="" loading="lazy" decoding="async">`).join('');
+const duPortada = d => ['a', 'b', 's', 'v', 't'].map(k => `<img class="du-po-${k}" src="menus/t/${d.m}_${k}.webp?v=${({ '01':4, '28':5, '11':11, '05':6, '06':2, '10':3, '07':2, '08':2 })[d.m] || 1}" alt="" loading="lazy" decoding="async">`).join('');
 
 const du = { ind:'para', pag:0, abierto:null };
-const duDiseno = id => DU_DISENOS.find(d => d.id === id) || null;
+const duDiseno = id => DU_DISENOS.find(d => d.id === id) || (c => c ? { id, name:c.n } : null)(/^cr_/.test(id || '') && czDis(id));      /* también los que hizo él en el creador */
 const duCalma = () => { try{ return prefersLessMotion(); }catch(e){ return false; } };
 
 /* SOLO estas llevan el diseño de Duet (26 dic 2026, lo pidió el usuario): las de la barra y lo que se abre desde ellas
@@ -1124,16 +1124,15 @@ function duCargaEspera(){
    Se probó con un círculo azul y creciendo desde el celular que se tocaba (cuadro fijo: Safari le ponía una franja blanca abajo) y no le gustaron */
 const duDiNuevo = () => ({ ed:false, mios:false, mesa:false, full:false, ok:false, h:['{}'], i:0, sel:null, junta:'' });
 function duAbrir(id){
-  const d = duDiseno(id); if(!d || currentView === 'diseno') return;
+  const d = duDiseno(id); if(!d || currentView === 'diseno') return; if(!d.m) return czAbrir(id);
   du.dis = id; du.di = duDiNuevo(); du.disDe = ['seccion', 'menu', 'wajustes'].includes(currentView) ? currentView : 'inicio'; du.sinBarra = true; duEmpuja('du-entra', () => { goTo('diseno'); window.scrollTo(0, 0); }); du.sinBarra = false;
   const s = du.di; setTimeout(() => { const w = du.di === s && document.querySelector('#view .du-di-v:not(.ya) > .du-di-w'); if(w) duBolas(w); }, 1300);      /* con mal internet: las bolitas mientras llega */
 }
 VP_TOPNAMES.diseno = 'Diseño';
-/* Video del usuario: el diseño completo se desliza DENTRO de su cuadro (esquinas RECTAS, sin orillas redondas) y abajo el botón a lo ancho, siempre quieto.
-   Los que siguen en blanco NO se pueden usar (lo pidió): botón apagado "Próximamente" */
+/* Video del usuario: el diseño completo se desliza DENTRO de su cuadro (esquinas RECTAS, sin orillas redondas) y abajo el botón a lo ancho, siempre quieto. "Usar este diseño" (duUsa, vendo-menu.js) */
 EXTRA_VIEWS.diseno = () => {
   const d = duDiseno(du.dis) || DU_DISENOS[0]; VP_TOPNAMES.diseno = d.name;
-  return `<section class="du-di" data-morph-keep="di-${d.id}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}"><iframe src="menus/d${d.m}.html?v=0c9a882" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div></div><div class="du-di-z"><button type="button" disabled>Próximamente</button></div></section>`;
+  return `<section class="du-di" data-morph-keep="di-${d.id}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}"><iframe src="menus/d${d.m}.html?v=8360855" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div></div><div class="du-di-z">${duUsaB(d.id)}</div></section>`;
 };
 
 /* ---------- PANTALLA COMPLETA de un diseño (30 dic, lo pidió el usuario) ----------
@@ -1220,10 +1219,11 @@ function duDiCaras(M){ if(duDiCaras.ya) return; duDiCaras.ya = true; M.letras.fo
 const duDiAcomodo = (al, f) => `<h4>Acomodo</h4><div class="du-di-pr tr">${[['i', 'izq', 'A la izquierda'], ['c', 'medio', 'En medio'], ['d', 'der', 'A la derecha']].map(([k, g, n]) => duDiB(DU_DII[g], `${f}({ a:'${k}' })`, '', `aria-pressed="${al === k}" aria-label="${n}"`)).join('')}</div>`;
 /* lo que se tocó: sus opciones */
 function duDiElegido(z, a, M){
-  const b = z.z && (a.b || []).find(q => q.i === z.z), T = b ? M.tipos[b.t] : null, st = (a.s || {})[z.k] || {}; const RED = { ig:'Instagram', fb:'Facebook', tt:'TikTok' }; let x = duDiCab(z.t === 't' && b && RED[z.k.split('.')[1]] ? RED[z.k.split('.')[1]] : z.t === 't' ? 'Texto' : z.t === 'i' ? 'Foto' : z.t === 'p' ? (z.k === 'cat' ? 'Categoría' : 'Platillo') : T ? T.n : '', 'duDiFin()');
+  const b = z.z && (a.b || []).find(q => q.i === z.z), T = b ? M.tipos[b.t] : null, st = (a.s || {})[z.k] || {}; const RED = { ig:'Instagram', fb:'Facebook', tt:'TikTok' }; let x = duDiCab(z.t === 't' && b && RED[z.k.split('.')[1]] ? RED[z.k.split('.')[1]] : z.t === 't' ? 'Texto' : z.t === 'i' ? 'Foto' : z.t === 'p' ? (z.k === 'logo' ? 'Foto de perfil' : z.k === 'cat' ? 'Categoría' : 'Platillo') : T ? T.n : '', 'duDiFin()');
   const T0 = b && b.t || '', cosa = /^ba/.test(T0) ? 'banner' : /^te/.test(T0) ? T.n.toLowerCase() : 'sección', ti = a.t || {}, im = a.i || {}, fuera = k => ti[k] !== undefined && !ti[k].trim(), red = /\.(ig|fb|tt)$/.test(z.k);
   const sube = (k, t, c) => `<label class="du-di-bt ${c || ''}">${t}<input type="file" accept="image/*" onchange="duDiFoto(this, '${k}')"></label>`, quitaF = k => duDiB('Quitar foto', `duDiQuita('i', '${k}')`);
   const foto = k => sube(k, 'Cambiar foto', 'si') + duDiB('Ajustar foto', `du.di.ft='${k}';duDiP('foto')`) + (b || im[k] ? quitaF(k) : '');
+  if(z.t === 'p' && z.k === 'logo') return x + '<p>Es la foto de tu tienda</p>' + duDiB('Cambiarla', 'duDiSale();openBusinessForm()');
   if(z.t === 'p') return x + `<p>${z.k === 'cat' ? (du.di.mios ? 'Las categorías se editan en Productos' : 'Aquí van tus categorías') : du.di.mios ? 'Los platillos se editan en Productos' : 'Es un platillo de prueba'}</p>` + duDiB(du.di.mios ? 'Ir a Productos' : 'Ver los míos', du.di.mios ? "duDiSale();goTo('products')" : 'duDiMios(true)');
   if(z.t === 't' && red) x += duDiMedida(b);
   else if(z.t === 't'){

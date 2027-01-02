@@ -725,7 +725,7 @@ html.du-app body:is([data-section="pago"], [data-section="plan"]):has(.du-cbr-f)
 html.du-app body[data-section="diseno"] #vpCelNav{ visibility:hidden; } html.du-app body[data-section="diseno"] .app > #view#view#view{ padding-bottom:0 !important; } #duAcc .du-cora{ position:relative; } #duAcc .du-cora::after{ display:none; } #duAcc .du-cora[aria-pressed="true"]{ color:#2B90FF; }
 .du-di-v{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; scrollbar-width:none; border-radius:0; background:#fff; box-shadow:0 0 0 1px rgba(20,16,40,.1), 0 8px 26px -14px rgba(20,16,40,.24); outline:none; } .du-di-v::-webkit-scrollbar{ display:none; }
 .du-di-v > p{ display:grid; place-items:center; height:100%; margin:0; padding:0 30px; box-sizing:border-box; font-size:16px; text-align:center; color:var(--du-g); }
-.du-di-z{ flex:none; display:flex; gap:10px; } .du-di-z button{ flex:1; height:50px; padding:0 18px; border:0; border-radius:999px; background:#fff; box-shadow:inset 0 0 0 1px rgba(20,16,40,.14); color:#0B0B0C; font:600 16.6px/1 Instrument, system-ui, sans-serif; -webkit-tap-highlight-color:transparent; } .du-di-z .si{ background:#2B90FF; box-shadow:none; color:#fff; } .du-di-z button:disabled{ color:#8C8C94; }
+.du-di-z{ flex:none; display:flex; gap:10px; } .du-di-z button{ flex:1; height:50px; padding:0 18px; border:0; border-radius:999px; background:#fff; box-shadow:inset 0 0 0 1px rgba(20,16,40,.14); color:#0B0B0C; font:600 16.6px/1 Instrument, system-ui, sans-serif; -webkit-tap-highlight-color:transparent; } .du-di-z .si{ background:#2B90FF; box-shadow:none; color:#fff; } .du-di-z button:disabled{ color:#242424; }
 
 body > iframe[name^="__privateStripe"]{ top:0 !important; }      /* las ayudas escondidas de Stripe van fijas al final de la página: en iPhone tocaban la orilla y Safari la dejaba blanca */
 @media (max-width:350px){ .du-cta.du-fin .du-fin-t{ flex-wrap:nowrap; gap:8px; } .du-fin-t b{ font-size:20px; } .du-cta .du-fin-t .du-fin-r{ padding:0 12px; font-size:14.3px; } }
@@ -811,3 +811,13 @@ html.du-app .app > .topbar{ background:#FFFFFF !important; } html.du-app body .a
 /* Dos dedos o doble toque NO acercan la página: en iPhone se quedaba salida hacia la derecha (ver duDerecha). Los links de los clientes sí */
 @media (max-width:699px){ html:not(:has(body.dm-mode)){ touch-action:pan-x pan-y; } }
 /* lápiz: estilo de un texto y ajustes de una foto */ .du-di-l .du-di-pr:is(.ef, .fi) button{ height:auto; gap:5px; padding:10px 2px 8px; overflow:hidden; } .du-di-pr.ef b{ font-size:21px; line-height:1.15; font-weight:800; } .du-di-pr small{ font-size:11.3px; letter-spacing:-.03em; line-height:1; font-weight:500; } .du-di-l .du-di-pr.fi button{ padding:5px 5px 7px; } .du-di-pr.fi img{ display:block; width:100%; aspect-ratio:1; object-fit:cover; border-radius:9px; } .du-di-pr em{ font-style:italic; }
+
+/* ---------- La página del cliente con su diseño (vendo-menu.js) ---------- */
+body.vm-on{ background:#fff; margin:0; overscroll-behavior:none; }
+body.vm-on #dmRoot{ zoom:1 !important; animation:none !important; padding:0; margin:0; max-width:none; min-height:0; }
+.vm{ display:flex; flex-direction:column; height:100vh; height:100dvh; max-width:480px; margin:0 auto; }
+.vm iframe{ flex:1; min-height:0; width:100%; border:0; display:block; background:transparent; opacity:0; transition:opacity .25s ease-out; }
+.vm iframe.ya{ opacity:1; }
+.vm-av:empty{ display:none; }
+.vm-av{ flex:none; padding:calc(10px + env(safe-area-inset-top, 0px)) 18px 10px; background:#fff; box-shadow:0 1px 0 rgba(20,16,40,.1); position:relative; z-index:1; }
+.vm-av p{ margin:0; color:#242424; font:500 15px/1.35 Instrument, system-ui, sans-serif; text-align:center; text-wrap:pretty; }
