@@ -18,7 +18,7 @@ Las notas de antes siguen en git (`git show afa02cd:CLAUDE.md`), solo para consu
 - **Azul** `#2B90FF` (fondos, botones, interruptores, gráficas), `#0F78E6` (letras), `#1168C9` (oscuro), `#E4F1FF` / `#A9D3FF` / `#7CBBFF` (claritos). Lo principal también puede ir NEGRO `#242424` (Agregar producto, Crear cliente, Crear descuento, pasos de Cobros). Verde SOLO en las etiquetas Activo / Elegido. Nada morado (salvo el propio de Stripe).
 - **Letra Instrument** en todo; títulos de TODAS las secciones centrados arriba, 600 de 22.2px. Mide igual en pantallas nuevas.
 - **Al escribir NO se marca el contorno de ninguna casilla**, de ningún color. Casillas de letras: dicen lo que son, sin ejemplos ("Ej. …"); las de números sí llevan su 0.
-- Dibujos de **CRISTAL** (`marca/comida-3d/uno.py`): SOLO en los 4 pasos de Prepara tu tienda (`v_*_s.webp`). Los demás los quitó el 2 ene (Productos, Clientes, Descuentos, Favoritos y Finanzas vacíos van solo con texto y botón): no los regreses. Iconos de librería (Phosphor, simple-icons), nunca dibujados a mano. Si cambias un dibujo súbele su `?v=`; las fotos de `menus/` cambian de NOMBRE.
+- **Sin dibujos de cristal en NINGÚN lado** (los últimos, los 4 de Prepara tu tienda, los quitó el 2 ene): las pantallas van solo con texto y botón. No los regreses. Los iconos de Descuentos van a COLOR (Phosphor duotone), no negros. Iconos de librería (Phosphor, simple-icons), nunca dibujados a mano. Si cambias un dibujo súbele su `?v=`; las fotos de `menus/` cambian de NOMBRE.
 - Sin textos de ayuda de más, sin porcentajes de cambio, sin marcas reales (ni logos, ni fotos, ni textos copiados de Shopify, Rappi, etc.).
 - **Nada difuminado arriba al deslizar**: blanco liso. Las pantallas que suben no oscurecen lo de atrás; solo los avisos y cuadros chicos.
 - **Botones y textos sin sombra de color.** Avisos (`toast`) sin icono. Avisos de confirmar: `duAlerta` (también `askConfirm` en celular).
@@ -68,7 +68,7 @@ Las notas de antes siguen en git (`git show afa02cd:CLAUDE.md`), solo para consu
 - Logo: la E de hamburguesa (`marca/eatshop-*`). Panel = fondo blanco con E azul; cliente = azul con E blanca.
 
 ## Tienda digital (`duTiendaHTML`)
-- Arriba perfil | buscar | campana. Sin activar: **4 pasos UNO POR UNO** (productos, información, datos del menú, diseño) con dibujo de cristal `v_*_s.webp` y círculo; los que siguen, apagados. El link se crea solo (no es requisito).
+- Arriba perfil | buscar | campana. Sin activar: **4 pasos UNO POR UNO** (productos, información, datos del menú, diseño) con su círculo, sin dibujos; los que siguen, apagados. El link se crea solo (no es requisito).
 - Activa: nombre con compartir, ruedita (Configuración, `wajustes`: Nombre, WhatsApp, Link, Datos del menú, Recibir pedidos, Elegir diseño) y + (directo a Crear pedido). Pedidos en tarjetas; `pedhoy` y `pedweb` son subsecciones. Los pedidos entran DIRECTO a "Por cobrar".
 - Al activar: pantalla `activa`: solo palomita, confeti y el aviso, se quita SOLA a los 2 segundos (sin botones ni link).
 - **La foto del negocio (`business.logo`) y la de perfil del usuario (`photo`) son DOS cosas**: nunca uses una en lugar de la otra; sin foto del negocio va el icono de foto (ya no sus iniciales).
@@ -77,7 +77,7 @@ Las notas de antes siguen en git (`git show afa02cd:CLAUDE.md`), solo para consu
 - **Sucursales** (`duSucursales`): cuadro que crece desde el pin. Cada una con su menú (`mesa_products__<id>`, `duSucKey`, `duSucEn`; si una función usa productos de un pedido, agrégala a `envuelve`). UN SOLO LINK y el cliente elige. Sin dirección no la ven los clientes. Solo dueño o permiso `sucursales`.
 
 ## Productos
-- Tarjetas blancas divididas por categoría con su título, buscador con 2 flechitas (`duProdOrden`), sin pastillas. Vacío: sin dibujo, "Agrega tu primer producto" y botón negro que abre directo el producto nuevo.
+- UNA tarjeta blanca con filito por categoría, con rayita entre productos (como Crear pedido) y letra 500; sin tarjetas sueltas ni sombras: lo mareaba. Activo = puntito verde (se toca para cambiarlo); solo lo desactivado lleva etiqueta. Título de categoría, buscador con 2 flechitas (`duProdOrden`), sin pastillas. Vacío: sin dibujo, "Agrega tu primer producto" y botón negro que abre directo el producto nuevo.
 - Dejar presionado = seleccionar (`duSel`, barra BLANCA `.du-slb`) y mover con las 2 rayitas solo dentro de su categoría.
 - **Agregar / editar** (`duPf`): Estado; foto a la izquierda y al lado Nombre y Precio; Descripción (SOLO texto); Categoría; Inventario (solo Disponibles). Todo se escribe en su hoja. El formulario de siempre va escondido (`.du-pf-viejo`) y es el que se guarda. Sin variantes, precio de comparación ni varias medidas. Cobrar impuesto: el IVA siempre va incluido (`p.tax`).
 - Categorías (`categorias`) = subsección. Escanear con IA (`escaner`) = subsección, 3 gratis al mes.
