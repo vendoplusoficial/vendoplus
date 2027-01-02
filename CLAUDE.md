@@ -18,7 +18,7 @@ Las notas de antes siguen en git (`git show afa02cd:CLAUDE.md`), solo para consu
 - **Azul** `#2B90FF` (fondos, botones, interruptores, gráficas), `#0F78E6` (letras), `#1168C9` (oscuro), `#E4F1FF` / `#A9D3FF` / `#7CBBFF` (claritos). Lo principal también puede ir NEGRO `#242424` (Agregar producto, Crear cliente, Crear descuento, pasos de Cobros). Verde SOLO en las etiquetas Activo / Elegido. Nada morado (salvo el propio de Stripe).
 - **Letra Instrument** en todo; títulos de TODAS las secciones centrados arriba, 600 de 22.2px. Mide igual en pantallas nuevas.
 - **Al escribir NO se marca el contorno de ninguna casilla**, de ningún color. Casillas de letras: dicen lo que son, sin ejemplos ("Ej. …"); las de números sí llevan su 0.
-- Dibujos de **CRISTAL** (`marca/comida-3d/uno.py`), con colores de verdad; nada infantil ni con cara de IA. Iconos de librería (Phosphor, simple-icons), nunca dibujados a mano. Si cambias un dibujo súbele su `?v=`; las fotos de `menus/` cambian de NOMBRE.
+- Dibujos de **CRISTAL** (`marca/comida-3d/uno.py`): SOLO en los 4 pasos de Prepara tu tienda (`v_*_s.webp`). Los demás los quitó el 2 ene (Productos, Clientes, Descuentos, Guardado y Finanzas vacíos van solo con texto y botón): no los regreses. Iconos de librería (Phosphor, simple-icons), nunca dibujados a mano. Si cambias un dibujo súbele su `?v=`; las fotos de `menus/` cambian de NOMBRE.
 - Sin textos de ayuda de más, sin porcentajes de cambio, sin marcas reales (ni logos, ni fotos, ni textos copiados de Shopify, Rappi, etc.).
 - **Nada difuminado arriba al deslizar**: blanco liso. Las pantallas que suben no oscurecen lo de atrás; solo los avisos y cuadros chicos.
 - **Botones y textos sin sombra de color.** Avisos (`toast`) sin icono. Avisos de confirmar: `duAlerta` (también `askConfirm` en celular).
@@ -77,7 +77,7 @@ Las notas de antes siguen en git (`git show afa02cd:CLAUDE.md`), solo para consu
 - **Sucursales** (`duSucursales`): cuadro que crece desde el pin. Cada una con su menú (`mesa_products__<id>`, `duSucKey`, `duSucEn`; si una función usa productos de un pedido, agrégala a `envuelve`). UN SOLO LINK y el cliente elige. Sin dirección no la ven los clientes. Solo dueño o permiso `sucursales`.
 
 ## Productos
-- Tarjetas blancas divididas por categoría con su título, buscador con 2 flechitas (`duProdOrden`), sin pastillas. Vacío: `v_productos.webp`, "Agrega tu primer producto" y botón negro que abre directo el producto nuevo.
+- Tarjetas blancas divididas por categoría con su título, buscador con 2 flechitas (`duProdOrden`), sin pastillas. Vacío: sin dibujo, "Agrega tu primer producto" y botón negro que abre directo el producto nuevo.
 - Dejar presionado = seleccionar (`duSel`, barra BLANCA `.du-slb`) y mover con las 2 rayitas solo dentro de su categoría.
 - **Agregar / editar** (`duPf`): Estado; foto a la izquierda y al lado Nombre y Precio; Descripción (SOLO texto); Categoría; Inventario (solo Disponibles). Todo se escribe en su hoja. El formulario de siempre va escondido (`.du-pf-viejo`) y es el que se guarda. Sin variantes, precio de comparación ni varias medidas. Cobrar impuesto: el IVA siempre va incluido (`p.tax`).
 - Categorías (`categorias`) = subsección. Escanear con IA (`escaner`) = subsección, 3 gratis al mes.
@@ -88,7 +88,7 @@ Las notas de antes siguen en git (`git show afa02cd:CLAUDE.md`), solo para consu
 - **Historial** (`duHistorial`): por día, buscador con flechitas, sin fotos ni filtros. Un pedido (`pedido`): ticket en imagen y abajo solo Cancelar pedido (o Eliminar: SOLO el dueño).
 - **Estadísticas** (`duEsHTML`): botón de fecha blanco, las 2 gráficas en CURVA, desglose, tarjetas y hasta abajo Lo más vendido con foto. Calendario `duEsCal`.
 - `mesa_sales` se JUNTA por id entre celulares (`ventasJunta`, `ventasBaja`); lo eliminado en `mesa_sales_gone`. No subas `mesa_sales` sin juntar. `merge()` de pedidos vuelve a subir si este aparato va más adelante.
-- Clientes: lista como el Historial, `clientes.webp` (2 personas transparentes), página con contacto y nota. Sin saldos ni deuda en celular.
+- Clientes: lista como el Historial, página con contacto y nota. Sin saldos ni deuda en celular.
 - **Descuentos** (`duDesTipos`, `duDesForma`): productos, toda la tienda, 2x1 & 3x2, valor y envío gratis. Motor `promoCalc` = `vendo_promo_desc` en Supabase: si cambias uno, cambia el otro.
 
 ## Personal y cuenta
