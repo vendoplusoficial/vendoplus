@@ -5465,7 +5465,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=194">
+<link rel="stylesheet" href="vendo-duet.css?v=195">
 <link rel="stylesheet" href="vendo-crea.css?v=2">
 <link rel="stylesheet" href="vendo-web.css?v=10">
 <link rel="stylesheet" href="vendo-hoja.css?v=1">
@@ -21903,8 +21903,8 @@ function mdChecklist(){
       sub:(b.name || '').trim() ? escapeHtml(b.name) + ' · aparece arriba de tu menú' : 'Aparece arriba de tu menú', action:'openBusinessForm()' },
     { label:'Color del menú', ok:true, swatch:mdCfg().color,
       sub:mdColorName(mdCfg().color) + ' · ' + (mdValidColor(mdCfg().color) || MD_DEFAULT_COLOR) + ' · lo ven tus clientes', action:'mdOpenColorForm()' },
-    { label:'Logo del negocio', ok:!!(b.logo || u.photo), optional:true, owner:true,
-      sub:b.logo ? 'Tu logo se muestra arriba a la derecha' : (u.photo ? 'Se usa tu foto de perfil · sube tu logo en Mi negocio' : 'Opcional · súbelo en la información de tu negocio'), action:'openBusinessForm()' },
+    { label:'Logo del negocio', ok:!!b.logo, optional:true, owner:true,
+      sub:b.logo ? 'Tu logo se muestra arriba a la derecha' : 'Opcional · súbelo en la información de tu negocio', action:'openBusinessForm()' },
     { label:'Horario del menú', ok:true, icon:'clock',
       sub:escapeHtml(mdHoursSub()), action:'mdOpenHoursForm()' },
     (function(){
@@ -22459,7 +22459,7 @@ function dmRender(){
   dmApplyColor(d.cfg.color);
   const nombre = (d.b.name || '').trim() || 'Nuestro menú';
   document.title = nombre + ' · Tienda digital';
-  const logoSrc = d.b.logo || d.u.photo;
+  const logoSrc = d.b.logo;
   const logo = logoSrc
     ? `<img src="${escapeHtml(logoSrc)}" alt="${escapeHtml(nombre)}">`
     : ((d.b.name || '').trim() ? escapeHtml(d.b.name.trim().split(/\s+/).slice(0, 2).map(w => w[0].toUpperCase()).join('')) : icon('forkDark'));
@@ -31269,7 +31269,8 @@ function mdPublicSnapshot(){
          menu:cfg.menu, dis:vmPublica(cfg),      /* el diseño con lo que se le cambió (vendo-menu.js) */
          payments:{ cash: cfg.payments.cash !== false, card: cfg.payments.card === true, mp:{ on: mpVisible() && cfg.payments.card === true && !!(cfg.payments.mp && cfg.payments.mp.on && cfg.payments.mp.publicKey) }, st:{ on: cfg.payments.card === true && !!(cfg.payments.st && cfg.payments.st.on && cfg.payments.st.ready) }, transfer: cfg.payments.transfer === true && mdClabeOk(cfg.payments.clabe), clabe: cfg.payments.transfer === true && mdClabeOk(cfg.payments.clabe) ? cfg.payments.clabe : '', holder: cfg.payments.transfer === true ? cfg.payments.holder : '' } },
     wa: mdWhatsappDigits(),
-    biz:{ name:b.name || '', address:'', logo:b.logo || u.photo || null, giro:b.giro || '', type:b.type || '', hours:hrsClean(b.hours),
+    biz:{ name:b.name || '', address:'', logo:b.logo || null,      /* solo la foto del NEGOCIO; la de perfil del usuario nunca se publica */
+         giro:b.giro || '', type:b.type || '', hours:hrsClean(b.hours),
          holidays: Array.isArray(b.holidays) ? b.holidays : [], closures: Array.isArray(b.closures) ? b.closures : [],
          holidayOff: Array.isArray(b.holidayOff) ? b.holidayOff : [], holidayCustom: Array.isArray(b.holidayCustom) ? b.holidayCustom : [] },
     tax:{ taxMode:pc.taxMode, taxRate:pc.taxRate },
@@ -35545,10 +35546,10 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=267"></script>
+<script src="vendo-duet.js?v=268"></script>
 <script src="vendo-crea.js?v=3"></script>
 <script src="vendo-web-negocio.js?v=12"></script>
-<script src="vendo-menu.js?v=1"></script>
+<script src="vendo-menu.js?v=2"></script>
 <script id="vp-arranque-fin">
 /* Arranque de la app, YA con todo cargado (ver ARRANQUE). Hasta este momento la página
    va escondida (vp-cargando, en el <head>): así nunca se ve el diseño a medias. */

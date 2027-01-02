@@ -282,6 +282,8 @@ function edToca(e){const t=e.target,x=t.closest('[data-e]'),b=t.closest('img[dat
 const hsl=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),M=Math.max(r,g,b),m=Math.min(r,g,b);return[M-m,(M+m)/2]};
 const todo=()=>{document.documentElement.classList.toggle('zed',EDI);CAPAS.forEach(c=>c.v==='mapa'||cambia(c,1))};
 window.MENU={toca:null,
+ /* al entrar y salir del lápiz el cuadro cambia de tamaño: lo pegado abajo (barra, carrito) va al paso, para que nunca se salga de la vista. K = cuánto se recorre en cada paso */
+ baja(K,o){const L=[],w=e=>{for(const x of e.children){const c=getComputedStyle(x);if((c.position==='fixed'||c.position==='sticky'&&c.bottom!=='auto')&&x.getBoundingClientRect().bottom>innerHeight-130&&x.getBoundingClientRect().top>innerHeight/3)L.push(x);else w(x)}};if(cap())w(cap().el);return L.map(x=>x.animate(K.map(y=>({translate:`0 ${y}px`})),o))},
  editar(b){EDI=!!b;SEL='';marca();todo()},
  mesa(n){MESA=n?String(n):'';FN.otra()},
  /* L = productos del negocio [{id,n,p,d,k,img}] o null para los de prueba */
