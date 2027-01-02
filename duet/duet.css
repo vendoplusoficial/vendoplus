@@ -3,7 +3,7 @@
 @font-face{ font-family:Marca; src:url(fonts/inter-marca-800c.woff2) format('woff2'); font-weight:800; font-display:block; }
 @font-face{ font-family:Instrument; src:url(fonts/instrument.woff2) format('woff2'); font-weight:400 700; font-display:block; }
 
-:root{ --negro:#0B0B0C; --tinta:#0B0B0C; --gris:#8D8D92; --suave:#F6F6F7; --rojo:#C4281C; --lado:24px; }
+:root{ --negro:#2B90FF; --tinta:#0B0B0C; --gris:#8D8D92; --suave:#F6F6F7; --rojo:#C4281C; --lado:24px; }
 *{ box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent; }
 [hidden]{ display:none !important; }
 /* Color de las barras del navegador: --a = arriba, --b = abajo (los cambia barras() en duet.js) */
@@ -28,17 +28,16 @@ button{ background:none; border:0; padding:0; cursor:pointer; touch-action:manip
 /* Lo que queda descubierto al moverla: arriba negro, abajo blanco */
 #app{ transition:transform .56s cubic-bezier(.4,0,.1,1); box-shadow:0 -400px 0 var(--a), 0 400px 0 var(--b); }
 
-/* ---------- Arriba: la pasarela de menús. Termina en diagonal: baja a la izquierda y sube a la derecha ----------
-   Cada columna es UNA pieza que solo baja con transform (va fluida con ahorro de energía). La diagonal es una cuña blanca quieta encima, no un recorte: pesa menos. */
-#pasa{ position:absolute; z-index:2; left:0; top:0; width:100%; height:var(--ph, 260px); overflow:hidden; background:#0B0B0C; pointer-events:none; }
-#pasa .giro{ position:absolute; left:-9%; top:-30%; width:118%; display:grid; grid-template-columns:repeat(3, 1fr); gap:9px; transform:rotate(13deg); transform-origin:50% 210px; }
-#pasa .tira{ display:flex; flex-direction:column; will-change:transform; animation:pasa 54s linear infinite; } #pasa .tira:nth-child(2){ animation-delay:-21s; } #pasa .tira:nth-child(3){ animation-delay:-39s; }
+/* ---------- Arriba: la pasarela de menús. Abajo termina en onda: baja a la izquierda y sube suave a la derecha ----------
+   Cada columna es UNA pieza que solo baja con transform (la mueve pasarela() en duet.js). Lo blanco de abajo es una pieza quieta encima, no un recorte: pesa menos. */
+#pasa{ position:absolute; z-index:2; left:0; top:0; width:100%; height:var(--ph, 260px); overflow:hidden; background:#2B90FF; pointer-events:none; }
+#pasa .giro{ position:absolute; left:-9%; top:-80px; width:118%; display:grid; grid-template-columns:repeat(3, 1fr); gap:9px; transform:rotate(13deg); transform-origin:50% 210px; }
+#pasa .tira{ will-change:transform; backface-visibility:hidden; }
 #pasa img{ display:block; width:100%; height:auto; margin-bottom:9px; border-radius:10px; }
-@keyframes pasa{ from{ transform:translateY(-50%); } to{ transform:none; } }
-@media (prefers-reduced-motion:reduce){ #pasa .tira{ animation-play-state:paused; } }
-/* lo oscuro detrás del nombre (a la derecha se ven los menús limpios) y, arriba, del color de la hora */
-#pasa::before{ content:''; position:absolute; z-index:1; inset:0; background:linear-gradient(#0B0B0C 12px, rgba(11,11,12,0) 30%), linear-gradient(97deg, rgba(11,11,12,.88) 0, rgba(11,11,12,.74) 42%, rgba(11,11,12,.34) 66%, rgba(11,11,12,0) 88%); }
-#cuna{ position:absolute; z-index:2; left:0; right:0; top:calc(var(--ph, 260px) * .68); height:calc(var(--ph, 260px) * .32 + 3px); background:#fff; clip-path:polygon(0 calc(100% - 4px), 100% 0, 100% 100%, 0 100%); pointer-events:none; } #pasa[hidden] + #cuna{ display:none; }
+/* lo azul detrás del nombre (a la derecha se ven los menús limpios) y, arriba, del color de la hora */
+#pasa::before{ content:''; position:absolute; z-index:1; inset:0; background:linear-gradient(#2B90FF 12px, rgba(43,144,255,0) 32%), linear-gradient(97deg, rgba(43,144,255,.97) 0, rgba(43,144,255,.9) 42%, rgba(43,144,255,.45) 66%, rgba(43,144,255,0) 86%); }
+#pasa > b{ position:absolute; z-index:2; inset:0; background:#2B90FF; }      /* tapa los menús hasta que ya cargaron todos; se desvanece una vez */
+#cuna{ position:absolute; z-index:2; left:0; width:100%; top:calc(var(--ph, 260px) * .64); height:calc(var(--ph, 260px) * .36 + 3px); fill:#fff; pointer-events:none; } #pasa[hidden] + #cuna{ display:none; }
 .logo{ font-weight:500; letter-spacing:.15em; line-height:1; white-space:nowrap; }
 #marca{ position:absolute; z-index:3; left:var(--lado); right:var(--lado); --ic:clamp(34px, calc(var(--h) * .07), 54px); top:max(calc(var(--h) * .118), calc(env(safe-area-inset-top) + var(--ic) + 21px)); color:#fff; pointer-events:none; }
 /* Letra gruesa como los títulos de App Store: la de Apple en iPhone; en Android, Inter (solo trae las letras de EatShop) */

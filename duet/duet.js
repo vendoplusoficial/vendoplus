@@ -3,7 +3,7 @@
 'use strict';
 const URL_SB = 'https://yacmyrpluhjaphvrbqno.supabase.co';
 const LLAVE  = 'sb_publishable_uxy6ZYubuYn6Q2LPwuElpg_qYwwWinX';      /* clave PÚBLICA */
-const NEGRO = '#0B0B0C';
+const AZUL = '#2B90FF';
 const $ = (s, d) => (d || document).querySelector(s);
 const $$ = (s, d) => [...(d || document).querySelectorAll(s)];
 const PRUEBA = /[?&]prueba\b/.test(location.search);
@@ -76,7 +76,22 @@ async function apagar(els, dur = 240){
   const as = els.map(el => el.animate([{ opacity:1 }, { opacity:0 }], { duration:calma ? 80 : dur, easing:'ease-out', fill:'forwards' }));
   await Promise.all(as.map(a => a.finished.catch(() => {}))); els.forEach(el => el.hidden = true); as.forEach(a => a.cancel());
 }
-const pasa = $('#pasa');
+/* LA PASARELA: cada columna baja lo que miden sus 3 menús, en pixeles enteros, y como los 2 primeros se repiten la vuelta cae exacto en el mismo dibujo.
+   Arranca hasta que las fotos ya están listas y se destapa quitando una capa azul: no se anima la opacidad de las columnas (al terminar, el celular las volvía a dibujar y temblaba). */
+const pasa = $('#pasa'); let pasan = [], anchoP = 0;
+function pasarela(){
+  if(anchoP === W) return; anchoP = W; pasan.forEach(a => a.cancel());
+  pasan = $$('.tira', pasa).map((t, i) => {
+    const w = t.clientWidth, alto = Math.round(w * 696 / 360); $$('img', t).forEach(m => { m.style.height = alto + 'px'; });
+    const d = 3 * (alto + 9), a = t.animate([{ transform:`translate3d(0,${-d}px,0)` }, { transform:'translate3d(0,0,0)' }], { duration:d / 17 * 1000, iterations:Infinity, easing:'linear' });
+    a.currentTime = d / 17 * 1000 * [.62, .3, .05][i]; if(calma) a.pause(); return a;
+  });
+}
+async function destapa(){
+  pasarela(); const b = $('b', pasa); if(!b) return;
+  await Promise.race([Promise.all($$('img', pasa).map(m => m.decode().catch(() => {}))), espera(4000)]);
+  await b.animate([{ opacity:1 }, { opacity:0 }], { duration:calma ? 150 : 600, easing:'ease-out', fill:'forwards' }).finished.catch(() => {}); b.remove();
+}
 
 /* ---------- Las 2 bolitas ----------
    La chica va y viene; al pasar por el centro la grande crece. Entre las dos hay un cuello
@@ -154,9 +169,9 @@ async function abrirAcceso(n, error){
   $('#sub').textContent = formulario(n).dataset.sub;
   $('#acceso').hidden = false; $('#fin').hidden = true; app.classList.add('claro');
   if(error) $('.error', formulario(n)).textContent = error;
-  ajustar(); barras(NEGRO, '#FFFFFF');
+  ajustar(); barras(AZUL, '#FFFFFF');
   marca.hidden = pasa.hidden = false;
-  $('.giro', pasa).animate([{ opacity:0 }, { opacity:1 }], { duration:calma ? 150 : 700, easing:'ease-out' });
+  destapa();
   entrar($$('#marca > *'), 60, 60); await entrar(piezas(n), 110, 40);
 }
 /* ---------- CUENTA NUEVA: los menús pasan despacio, como en una rueda ----------
@@ -565,7 +580,7 @@ addEventListener('resize', () => {
     if(innerWidth === ancho && (casilla() || altoVisto - visto() > 110)) return;
     const w = W, h = H;
     ancho = innerWidth; medir(); ajustar();
-    if(w !== W || h !== H) if(!fin.hidden) rodar();
+    if(w !== W || h !== H) if(!fin.hidden) rodar(); else if(!pasa.hidden) pasarela();
   }, 140);
 });
 (async () => {
