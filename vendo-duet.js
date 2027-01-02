@@ -304,14 +304,14 @@ function renderMas(){
     ${dueno ? fila('negocio', 'Información de negocio', 'openBusinessForm()') + fila('usuarios', 'Personal', "duSub('usuarios')") + fila('facturacion', 'Facturación', "duSub('facturacion')") + fila('dominios', 'Dominios', "duSub('dominios')") : multiUser() ? fila('usuarios', 'Personal', "duSub('usuarios')") : ''}</ul></section>`;
 }
 /* Entrada de TODAS las secciones, IGUAL a la del video que mandó el usuario (30 dic, medida cuadro por cuadro): la sección sube COMPLETA y pareja desde 26px mientras aparece, medio segundo,
-   arranca rápido y termina suave. Solo en las pantallas vacías (dibujo, título, texto y botón) van uno tras otro. Lo de arriba y la barra no se mueven.
+   arranca rápido y termina suave. Lo de arriba y la barra no se mueven. También las vacías y la lista de Productos van en UNA pieza (2 ene): con los textos o los renglones cada uno por su lado se veía que temblaba.
+   Mientras sube no se vuelve a dibujar sola (llegó algo de la nube): espera a que termine (du.entra).
    (La de pieza por pieza que hubo antes se veía mal y la quitó.) Lo que lleva algo `fixed` adentro se abre en sus partes: si se mueve junto, en iPhone se despega. Lo que entra DE LADO (duEmpuja) y el Atrás del celular no la llevan. */
 function duEntraSec(){
   const v = document.getElementById('view'); if(!v || duCalma()) return; const L = [], fijas = [...v.querySelectorAll('*')].filter(e => getComputedStyle(e).position === 'fixed');
-  const junta = e => { if(!fijas.some(f => f !== e && e.contains(f))) return L.push([e, 0]); [...e.children].forEach(junta); };
-  const lista = v.querySelector('.du-lista'), cero = v.querySelector('.du-pr-cero, .du-avs-cero, .du-cli-0');
-  if(lista) L.push([lista, 0]); else if(cero && !fijas.length) [...v.children].forEach(e => e === cero ? [...e.children].forEach((h, i) => L.push([h, i * 45])) : L.push([e, 0])); else [...v.children].forEach(junta);
-  L.forEach(([e, delay]) => e.animate([{ opacity:0, transform:'translateY(26px)' }, { opacity:1, transform:'none' }], { duration:500, delay, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards' }));
+  const junta = e => { if(!fijas.some(f => f !== e && e.contains(f))) return L.push(e); [...e.children].forEach(junta); };
+  const lista = v.querySelector('.du-lista'); if(lista) L.push(lista); else [...v.children].forEach(junta); du.entra = performance.now() + 460;
+  L.forEach(e => e.animate([{ opacity:0, transform:'translateY(26px)' }, { opacity:1, transform:'none' }], { duration:440, easing:'cubic-bezier(.2,.85,.3,1)', fill:'backwards' }));
 }
 EXTRA_VIEWS.mas = renderMas;
 if(matchMedia('(max-width:699px)').matches) VP_TOPNAMES.promos = 'Descuentos';
@@ -1135,7 +1135,7 @@ VP_TOPNAMES.diseno = 'Diseño';
 /* Video del usuario: el diseño completo se desliza DENTRO de su cuadro (esquinas RECTAS, sin orillas redondas) y abajo el botón a lo ancho, siempre quieto. "Usar este diseño" (duUsa, vendo-menu.js) */
 EXTRA_VIEWS.diseno = () => {
   const d = duDiseno(du.dis) || DU_YA[0]; VP_TOPNAMES.diseno = d.name;
-  return `<section class="du-di" data-morph-keep="di-${d.id}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}"><iframe src="menus/d${d.m}.html?v=9461e4e" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div></div><div class="du-di-z">${duUsaB(d.id)}</div></section>`;
+  return `<section class="du-di" data-morph-keep="di-${d.id}"><div class="du-di-b"></div><div class="du-di-e" hidden></div><aside class="du-di-l" aria-label="Opciones para editar"></aside><div class="du-di-v" role="region" aria-label="${escapeHtml(d.name)}"><iframe src="menus/d${d.m}.html?v=ca28c84" title="${escapeHtml(d.name)}" onload="duDiListo(this)"></iframe><div class="du-di-w" aria-hidden="true"></div></div><div class="du-di-z">${duUsaB(d.id)}</div></section>`;
 };
 
 /* ---------- PANTALLA COMPLETA de un diseño (30 dic, lo pidió el usuario) ----------
@@ -1538,7 +1538,7 @@ function duProductosHTML(){
   const nada = `<div class="empty-state"><div class="empty-title">Sin resultados</div><div class="empty-text">No hay productos que coincidan con “${escapeHtml(q)}”.</div></div>`;
   return `<section class="du-prs"><div class="du-pr-fijo">
     <div class="du-pr-busca"><span>${DU_IC.lupa}</span><input type="search" id="productsSearch" placeholder="${escapeHtml(suc)}" aria-label="Buscar productos" autocomplete="off" enterkeyhint="search" value="${escapeHtml(productsSearch)}" oninput="onProductsSearch(this.value); duProdSube()"><button type="button" class="du-hi-o" onclick="duProdOrden(event)" aria-label="Ordenar">${DU_FLE}</button></div></div>
-    ${l.length ? partes.map(x => (cats.length ? `<h3 data-g="${escapeHtml(x.id)}">${escapeHtml(x.n)}</h3>` : '') + x.l.map(fila).join('')).join('') : nada}</section>`;
+    <div class="du-pr-l">${l.length ? partes.map(x => (cats.length ? `<h3 data-g="${escapeHtml(x.id)}">${escapeHtml(x.n)}</h3>` : '') + x.l.map(fila).join('')).join('') : nada}</div></section>`;
 }
 function duProdSube(){ if(window.pageYOffset > 0){ window.scrollTo(0, 0); duFrena(); } }
 /* Menú chico que sale junto a lo que se tocó: filas = [{ n, ic, si, rojo, ir }] */
@@ -1723,6 +1723,7 @@ function duBarra(){
   window.render = render = function(){
     if(du.lleva && vista === currentView){ du.debeL = true; return; } du.lleva = false;      /* a medio arrastrar no se redibuja (llegó algo de otro aparato) */
     if(currentView === 'inicio' && vista === 'inicio' && du.mueve && document.querySelector('.du')){ du.debe = true; return; }
+    if(vista === currentView && performance.now() < (du.entra || 0) && !/^(click|touch|pointer|key|input|change|submit|popstate)/.test((window.event || {}).type || '')){ clearTimeout(du.entraT); du.entraT = setTimeout(() => render(), du.entra - performance.now() + 20); return; }
     if(vista !== currentView){ duMideOtra(); document.querySelectorAll('.du-hj').forEach(x => x.cierra && x.cierra()); }      /* si se cambia de sección (Atrás del celular), la hoja no se queda encima */
     const x = r0.apply(this, arguments); duSelPinta();
     const cl = document.body.classList, app = vpCasa() === 'inicio' && DU_VISTAS.includes(currentView) && !cl.contains('dm-mode') && !cl.contains('auth-open');

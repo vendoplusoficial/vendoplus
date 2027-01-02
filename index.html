@@ -4745,7 +4745,6 @@ body.dm-lock .cg-srch-btn, body.dm-srch-on .cg-srch-btn{ visibility:hidden; }
 .cgs-pr{ font-size:15px; font-weight:700; color:#111827; font-variant-numeric:tabular-nums; }
 .cgs-pr small{ font-size:12px; color:#6B7280; }
 .cgs-add{ flex:none; width:34px; height:34px; border-radius:50%; background:#F1F3F5; color:#111827; display:grid; place-items:center; font-size:14px; font-weight:700; }
-.cgs-add svg{ width:16px; height:16px; }
 .cgs-add.on{ background:var(--whatsapp, #16C15B); color:#fff; }
 .cgs-none{ padding-top:60px; }
 @media (prefers-reduced-motion:reduce){ .cgs, .cgs.is-out{ transition:none; } }
@@ -4773,9 +4772,7 @@ body.dm-lock .cg-srch-btn, body.dm-srch-on .cg-srch-btn{ visibility:hidden; }
 .cg-card .dm-slot{ position:absolute; left:0; right:122px; bottom:14px; margin:0; }
 .cg-bar{ display:flex; align-items:center; gap:12px; min-height:34px; cursor:pointer; }
 .cg-price{ font:600 17px/1.2 Instrument, system-ui, sans-serif; color:#0B0B0C; font-variant-numeric:tabular-nums; } .cg-price small{ font-size:14px; font-weight:500; color:#6A6A72; }
-.cg-q{ display:flex; align-items:center; border-radius:999px; background:#fff; box-shadow:inset 0 0 0 1px rgba(20,16,40,.14); }
-.cg-q button{ width:34px; height:34px; padding:0; border:0; background:none; color:#0B0B0C; font:500 20px/1 Instrument, system-ui, sans-serif; cursor:pointer; } .cg-q button:disabled{ opacity:.3; }
-.cg-q span{ min-width:20px; text-align:center; font-size:16px; font-weight:600; } .cg-inped{ font-size:15px; font-weight:500; color:#6A6A72; }
+.cg-inped{ font-size:15px; font-weight:500; color:#6A6A72; }
 .cg-none{ position:relative; z-index:1; }
 /* ===== Banner del negocio y sus redes ===== */
 .cgb{ position:relative; margin:12px 16px 0; }
@@ -5465,7 +5462,7 @@ div.stf-row{ cursor:default; }
 
 </style>
 <link rel="stylesheet" href="vendo-mesas.css?v=16">
-<link rel="stylesheet" href="vendo-duet.css?v=202">
+<link rel="stylesheet" href="vendo-duet.css?v=203">
 <link rel="stylesheet" href="vendo-crea.css?v=6">
 <link rel="stylesheet" href="vendo-web.css?v=10">
 <link rel="stylesheet" href="vendo-hoja.css?v=1">
@@ -22410,23 +22407,6 @@ function dmAddLine(p, qty, sizeId, note, mod){
     dm.cart.push(line);
   }
 }
-function dmStepCard(pid, dir){
-  const p = dmFind(pid); if(!p) return;
-  const step = productStep(p);
-  if(dir > 0){
-    if(dmStockUse(pid) + step > dmMaxFor(p) + 1e-9){ dmToast('Ya no hay más existencias'); return; }
-    dmAddLine(p, step, null, '');
-    
-  }else{
-    const lines = dm.cart.filter(l => l.productId === pid);
-    const l = lines.find(x => !x.note && !x.sizeId) || lines[lines.length - 1];
-    if(!l) return;
-    const s = l.sizeId ? 1 : productStep(p);
-    l.qty = r3(l.qty - s);
-    if(l.qty < s - 1e-9) dm.cart.splice(dm.cart.indexOf(l), 1);
-  }
-  dmRefreshCards();
-}
 function dmStepLine(i, dir){
   const l = dm.cart[i]; if(!l) return;
   const p = dmFind(l.productId);
@@ -32824,19 +32804,8 @@ function cgPriceHTML(p){
 function dmCardBar(p){
   const q = dmQtyOf(p.id);
   const id = escapeHtml(p.id);
-  if(q > 0 && !hasSizes(p)){
-    const full = dmStockUse(p.id) + productStep(p) > dmMaxFor(p) + 1e-9;
-    return `<div class="cg-bar">
-      <div class="cg-q">
-        <button type="button" onclick="dmStepCard('${id}',-1)" aria-label="Quitar">−</button>
-        <span>${escapeHtml(dmQtyText(p, q))}</span>
-        <button type="button" onclick="dmStepCard('${id}',1)" aria-label="Agregar" ${full ? 'disabled' : ''}>+</button>
-      </div>
-      <b class="cg-price">${formatMoney(dmAmountOf(p.id))}</b>
-    </div>`;
-  }
   if(q > 0){
-    return `<div class="cg-bar" onclick="dmOpenProduct('${id}')"><span class="cg-inped">${fmtNum(q)} en tu pedido</span><b class="cg-price">${formatMoney(dmAmountOf(p.id))}</b></div>`;
+    return `<div class="cg-bar" onclick="dmOpenProduct('${id}')"><span class="cg-inped">${escapeHtml(hasSizes(p) ? fmtNum(q) : dmQtyText(p, q))} en tu pedido</span><b class="cg-price">${formatMoney(dmAmountOf(p.id))}</b></div>`;
   }
   return `<div class="cg-bar" onclick="dmOpenProduct('${id}')"><b class="cg-price">${cgPriceHTML(p)}</b></div>`;
 };
@@ -32970,7 +32939,7 @@ function cgSearchRowHTML(p){
   return `<button type="button" class="cgs-row ${out ? 'out' : ''}" onclick="dmOpenProduct('${escapeHtml(p.id)}')">
     <span class="cgs-pic">${pic}</span>
     <span class="cgs-txt"><b>${vpNom(p.name)}</b>${(p.description || '').trim() ? `<small>${escapeHtml(p.description)}</small>` : ''}<span class="cgs-pr">${out ? 'Agotado' : cgPriceHTML(p)}</span></span>
-    <span class="cgs-add ${q > 0 ? 'on' : ''}">${q > 0 ? fmtNum(q) : icon('plus')}</span>
+    ${q > 0 ? `<span class="cgs-add on">${fmtNum(q)}</span>` : ''}
   </button>`;
 }
 function cgSearchFill(anim){
@@ -35546,8 +35515,8 @@ window.VP_PROMOS_IMG = {
   /* Casillas para marcar ("Usar horario", combo…): sin borde no se veían; llevan un contorno pintado por dentro */
   input[type=checkbox].pm-combo-chk:not(:checked){ box-shadow:inset 0 0 0 1.5px #9CA3AF !important; }
 </style>
-<script src="vendo-duet.js?v=277"></script>
-<script src="vendo-crea.js?v=7"></script>
+<script src="vendo-duet.js?v=278"></script>
+<script src="vendo-crea.js?v=8"></script>
 <script src="vendo-web-negocio.js?v=13"></script>
 <script src="vendo-menu.js?v=7"></script>
 <script id="vp-arranque-fin">
