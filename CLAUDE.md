@@ -53,7 +53,7 @@ Las notas de antes siguen en git (`git show afa02cd:CLAUDE.md`), solo para consu
 
 ## Archivos
 - `index.html`: motor (ventas, productos, nube, tienda del cliente) + PC. `vendo-duet.js` / `.css`: TODO el diseño del celular. `vendo-web-negocio.js` / `vendo-web.css`: Configuración, Datos del menú y pedidos recibidos (y los estilos `.wbx` de la canasta del cliente). `vendo-crea.js` / `.css`: el creador de menús. `vendo-menu.js`: el menú que ven los clientes con su diseño y sus pedidos. `vendo-premium.js`, `vendo-escaner-ia.js`, `vendo-mesas.*`, `vendo-hoja.*` (Términos dentro de la app), `vendo-legal.*`, `vendo-app.js` / `vendo-bridge.js` (app de Android), `vendo-apps.js` (Rappi, DiDi, Uber: APAGADO).
-- `duet/`: acceso (bienvenida, iniciar sesión, crear cuenta) y dibujos (`duet/comida`). `menus/`: los diseños de menú. `legal.html`, `privacidad.html`, `eliminar-cuenta.html`: dados en las tiendas de apps, no los borres ni les cambies el nombre.
+- `duet/`: acceso (iniciar sesión, crear cuenta) y los menús de la pasarela (`duet/menus`). `menus/`: los diseños de menú. `legal.html`, `privacidad.html`, `eliminar-cuenta.html`: dados en las tiendas de apps, no los borres ni les cambies el nombre.
 - **Sube el `?v=`** en index.html de cada archivo que cambies. SIEMPRE el de vendo-duet.js al publicar: con él la app se actualiza sola (`duNueva`). En `menus/`: `python3 marca/creador/versiones.py`.
 - `sw.js`: el celular abre con su copia y baja la versión nueva por detrás. **No cambies `CACHE`.** Con datos o mal internet la app reintenta sola (`du-carga-pre`).
 - Al publicar, `.github/workflows/publicar.yml` comprime (`.github/minificar.js`); en `main` el código queda legible. Lo ideal: Settings → Pages → Source = "GitHub Actions".
@@ -61,14 +61,14 @@ Las notas de antes siguen en git (`git show afa02cd:CLAUDE.md`), solo para consu
 - **Ya NO existen** (se borraron el 1 ene, no los regreses): `vendo-web.js` y su editor (`WB_PLANTILLAS`, `wconfig`, `weditor`, `wedita`, Salón, Brasa), Horario aparte en celular, hojas viejas de Existencias, Abono, Pedidos en espera, Impresora rápida, Olvidé mi contraseña, Color y Banner del menú, el carrito viejo en celular (`openCartSheet` ahí solo manda a Crear pedido o a Cobrar).
 
 ## Acceso (`duet/`)
-- Bienvenida: objetos 3D girando (sin taco ni papas; con moneda, impresora y bolsa), "Empezar" → **Iniciar sesión** → Crear cuenta → código → contraseña → pantalla blanca de tarjetas EN BLANCO (`#fin`, solo al crear cuenta) → la app.
-- Arriba la E azul y "EatShop Panel". Las pantallas no se deslizan ni se recargan jalando. Ya aprobó cómo se mueve con el teclado y Face ID: no lo cambies (`camara()`, `FLOTA`, `puedeCara`). En iPhone sube solo lo justo.
+- **Sin bienvenida** (la quitó el 2 ene, con sus objetos 3D): abre directo en **Iniciar sesión** → Crear cuenta → código → contraseña → pantalla blanca de tarjetas EN BLANCO (`#fin`, solo al crear cuenta) → la app. El acceso es NEGRO (`#0B0B0C`), no azul. Arriba, `#pasa`: pasarela de menús en 3 columnas inclinadas que solo bajan, terminando en DIAGONAL (`#cuna`), nada de curvas; lo oscuro queda solo detrás del nombre. Esos menús (`duet/menus/p0…p8.webp`) llevan nombres inventados y salen de `node marca/creador/pasarela.js`. Ninguna animación tapa la pantalla de un color.
+- Arriba la E (negra sobre blanco, solo aquí) y "EatShop Panel". Las pantallas no se deslizan ni se recargan jalando. Ya aprobó cómo se mueve con el teclado y Face ID: no lo cambies (`camara()`, `FLOTA`, `puedeCara`). En iPhone sube solo lo justo.
 - Cuentas: el mismo Supabase y la misma sesión (`LLAVE_SES`). Google y Facebook: faltan las claves (las pone él en Supabase).
 - `duet/` tiene candado (Content-Security-Policy): ahí no sirven estilos puestos desde JavaScript.
 - Logo: la E de hamburguesa (`marca/eatshop-*`). Panel = fondo blanco con E azul; cliente = azul con E blanca.
 
 ## Tienda digital (`duTiendaHTML`)
-- Arriba perfil | buscar | campana. Sin activar: **4 pasos UNO POR UNO** (productos, información, datos del menú, diseño) con su círculo, sin dibujos; los que siguen, apagados. El link se crea solo (no es requisito).
+- Arriba perfil | buscar | campana. Sin activar: **4 pasos UNO POR UNO** (productos, información, datos del menú, diseño) con su círculo, sin dibujos, TODO NEGRO (es lo único negro junto con el acceso; lo demás sigue azul): tarjeta negra con el avance y dos menús asomándose, y los pasos en una sola tarjeta blanca; los que siguen, apagados. El link se crea solo (no es requisito).
 - Activa: nombre con compartir, ruedita (Configuración, `wajustes`: Nombre, WhatsApp, Link, Datos del menú, Recibir pedidos, Elegir diseño) y + (directo a Crear pedido). Pedidos en tarjetas; `pedhoy` y `pedweb` son subsecciones. Los pedidos entran DIRECTO a "Por cobrar".
 - Al activar: pantalla `activa`: solo palomita, confeti y el aviso, se quita SOLA a los 2 segundos (sin botones ni link).
 - **La foto del negocio (`business.logo`) y la de perfil del usuario (`photo`) son DOS cosas**: nunca uses una en lugar de la otra; sin foto del negocio va el icono de foto (ya no sus iniciales).

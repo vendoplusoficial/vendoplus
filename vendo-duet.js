@@ -947,8 +947,8 @@ function duSucQuita(f, listo){
 }
 
 /* ---------- Tienda digital: pasos, vacío y botón + (26 dic, lo pidió el usuario con capturas de Shopify) ----------
-   Sin configurar: 4 pasos con su círculo: productos, información, datos del menú y diseño (el link NO es un paso: lo pidió el 31 dic; se crea solo al activar, mdActivate, y se cambia en Dominios), SIN dibujos (los quitó el usuario el 27 dic). El círculo del paso que sigue se llena y su barrita corre hacia abajo,
-   desaparece y vuelve a correr, hasta que se completa (entonces se queda morado). Todo con transform / opacity. */
+   Sin configurar: 4 pasos con su círculo: productos, información, datos del menú y diseño (el link NO es un paso: lo pidió el 31 dic; se crea solo al activar, mdActivate, y se cambia en Dominios), SIN dibujos en los pasos. Todo va NEGRO (2 ene): arriba una tarjeta negra con dos menús asomándose (duet/menus) y abajo los 4 pasos en una sola tarjeta. El círculo del paso que sigue se llena y su barrita corre hacia abajo,
+   desaparece y vuelve a correr, hasta que se completa. Todo con transform / opacity. */
 function duPasosEstado(){
   const c = mdCfg(), b = (currentUser() || {}).business || {}, d = duDiseno(c.du), n = duSucFuera(() => DB.getProducts().filter(p => p.active && !p.demo).length), nom = (b.name || '').trim(), g = duSucs(), suc = g.l.find(x => x.id === g.on) || {};
   /* Información queda lista SOLO con todo: nombre, teléfono y la dirección de la sucursal elegida; mientras, dice qué falta (lo pidió el usuario) */
@@ -960,16 +960,18 @@ function duPasosEstado(){
     { k:'diseno', t:'Diseña tu tienda', s:d ? c.active ? d.name : 'Falta activar ' + d.name : 'Elige cómo se verá tu menú', ok:!!d && c.active, ir:d ? `duAbrir('${d.id}')` : "goTo('inicio')" }
   ];
 }
+/* el aro que se va llenando en el paso que sigue: UNA sola línea (antes eran dos mitades y se veía la unión) */
+const DU_ARO = '<svg class="va" viewBox="0 0 34 34"><circle cx="17" cy="17" r="15.5" pathLength="100"/></svg>';
 function duPasosHTML(){
   const l = duPasosEstado(), sigue = l.findIndex(x => !x.ok);
-  return `<section class="du-pas"><header><h2>Prepara tu tienda</h2><p>${l.filter(x => x.ok).length} de ${l.length} pasos listos</p></header>
+  return `<section class="du-pas du-pas-4"><header><div><h2>Prepara tu tienda</h2><p>${l.filter(x => x.ok).length} de ${l.length} pasos listos</p><span aria-hidden="true">${l.map(x => `<i${x.ok ? ' class="ok"' : ''}></i>`).join('')}</span></div>${['p5', 'p0'].map(n => `<img src="duet/menus/${n}.webp?v=1" alt="" width="360" height="696" decoding="sync">`).join('')}</header>
     <ol>${l.map((x, i) => duPasoLi(x, i, i === sigue, false, !x.ok && i > sigue)).join('')}</ol></section>`;
 }
 /* cerrado: van UNO POR UNO, no se puede brincar al que sigue sin terminar el anterior (lo pidió el usuario) */
 function duPasoCerrado(){ const l = duPasosEstado(), i = l.findIndex(x => !x.ok); toast('Primero termina el paso ' + (i + 1), { subtitle:l[i].t }); }
 function duPasoLi(x, i, va, solo, cerrado){
-  return `<li class="${x.ok ? 'ok' : va ? 'va' : cerrado ? 'no' : ''}" data-paso="${x.k}"><i class="du-aro" aria-hidden="true"><u></u><u></u><b>${x.ok ? DU_PIC.si : solo ? '!' : i + 1}</b></i>${i < 3 && !solo ? '<i class="du-hilo" aria-hidden="true"></i>' : ''}
-      <button type="button" onclick="${cerrado ? 'duPasoCerrado()' : x.ir}"${cerrado ? ' aria-disabled="true"' : ''} aria-label="${solo ? '' : `Paso ${i + 1}: `}${x.t}. ${x.ok ? 'Listo' : 'Pendiente'}"><span><b>${x.t}</b><small>${escapeHtml(x.s)}</small></span></button></li>`;
+  return `<li class="${x.ok ? 'ok' : va ? 'va' : cerrado ? 'no' : ''}" data-paso="${x.k}"><i class="du-aro" aria-hidden="true">${DU_ARO}<b>${x.ok ? DU_PIC.si : solo ? '!' : i + 1}</b></i>${i < 3 && !solo ? '<i class="du-hilo" aria-hidden="true"></i>' : ''}
+      <button type="button" onclick="${cerrado ? 'duPasoCerrado()' : x.ir}"${cerrado ? ' aria-disabled="true"' : ''} aria-label="${solo ? '' : `Paso ${i + 1}: `}${x.t}. ${x.ok ? 'Listo' : 'Pendiente'}"><span><b>${x.t}</b><small>${escapeHtml(x.s)}</small></span>${va ? `<em aria-hidden="true">${DU_PF_IC.fl}</em>` : ''}</button></li>`;
 }
 function duTiendaHTML(){
   const hay = MDI.all(), curso = hay.some(o => ['nuevo', 'pendiente'].includes(mdiStage(o).id));
@@ -3321,7 +3323,7 @@ window.duFinHTML = function(){
     const b = t => `<button type="button" class="du-cbr-b" onclick="stConnect(this)">${t}</button>`;
     if(!(s.on && s.datos)) return sec(`<div class="du-ng-c du-fin-v"><h2>Agrega pagos con tarjeta con Stripe</h2><p>Tus clientes pagan su pedido desde tu menú y el dinero llega directo a tu banco.</p>${b('Activar pagos con Stripe')}</div>`);
     /* A medias: aquí mismo, con los 3 pasos (antes eran 2 pantallas aparte) */
-    const paso = (e, n, t, p) => `<li class="${e}"><i class="du-aro" aria-hidden="true"><u></u><u></u><b>${e === 'ok' ? DU_PIC.si : n}</b></i>${n < 3 ? '<i class="du-hilo" aria-hidden="true"></i>' : ''}<span><b>${t}</b>${p ? `<small>${p}</small>` : ''}</span></li>`;
+    const paso = (e, n, t, p) => `<li class="${e}"><i class="du-aro" aria-hidden="true">${DU_ARO}<b>${e === 'ok' ? DU_PIC.si : n}</b></i>${n < 3 ? '<i class="du-hilo" aria-hidden="true"></i>' : ''}<span><b>${t}</b>${p ? `<small>${p}</small>` : ''}</span></li>`;
     return sec(`<div class="du-ng-c du-fin-v"><h2>${s.rev ? 'Ya casi puedes cobrar' : 'Falta un paso'}</h2><ol class="du-pas du-fin-p">${paso('ok', 1, 'Llenaste tus datos')}${s.rev ? paso('va', 2, 'Stripe los está revisando', 'Normalmente tarda poco. No tienes que hacer nada.') : s.mas ? paso('va', 2, 'Stripe te pide algo más', 'Complétalo para que pueda aprobarte.') : paso('va', 2, 'Confirma que eres tú', 'Se hace en Stripe y tarda unos minutos.')}${paso('', 3, 'Recibe pagos con tarjeta')}</ol>${s.rev ? '' : b('Continuar')}${s.rev || s.mas ? '' : '<button type="button" class="du-cbr-t" onclick="duCobros(true)">Volver a llenar mis datos</button>'}</div>`);
   }
   const man = d && d.schedule && d.schedule.interval === 'manual' && d.available >= 1;

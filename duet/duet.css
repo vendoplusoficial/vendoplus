@@ -3,14 +3,13 @@
 @font-face{ font-family:Marca; src:url(fonts/inter-marca-800c.woff2) format('woff2'); font-weight:800; font-display:block; }
 @font-face{ font-family:Instrument; src:url(fonts/instrument.woff2) format('woff2'); font-weight:400 700; font-display:block; }
 
-:root{ --negro:#2B90FF; --tinta:#0B0B0C; --gris:#8D8D92; --suave:#F6F6F7; --rojo:#C4281C; --lado:24px; }
+:root{ --negro:#0B0B0C; --tinta:#0B0B0C; --gris:#8D8D92; --suave:#F6F6F7; --rojo:#C4281C; --lado:24px; }
 *{ box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent; }
 [hidden]{ display:none !important; }
 /* Color de las barras del navegador: --a = arriba, --b = abajo (los cambia barras() en duet.js) */
 /* El fondo de la página va BLANCO desde el principio y NUNCA cambia: Safari pinta la zona de abajo con él */
 /* …y la mitad de arriba lleva detrás el color de arriba: así nunca se asoma una raya blanca junto a la hora */
 html{ --a:#fff; --b:#fff; background:#fff linear-gradient(var(--a), var(--a)) top / 100% 40% no-repeat; -webkit-text-size-adjust:100%; }
-html.lleno{ background:var(--negro); }
 /* La página NO se desliza ni se recarga jalando: todo cabe en la pantalla (ver ajustar() en duet.js) */
 html{ overflow:hidden; } html, body{ height:100%; overscroll-behavior:none; touch-action:none; }
 body{ position:fixed; inset:0; color:var(--tinta); font:400 14px/1.45 Jakarta, system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
@@ -29,8 +28,17 @@ button{ background:none; border:0; padding:0; cursor:pointer; touch-action:manip
 /* Lo que queda descubierto al moverla: arriba negro, abajo blanco */
 #app{ transition:transform .56s cubic-bezier(.4,0,.1,1); box-shadow:0 -400px 0 var(--a), 0 400px 0 var(--b); }
 
-/* ---------- Lo negro ---------- */
-.manto{ fill:var(--negro); position:absolute; left:0; width:100%; z-index:2; pointer-events:none; visibility:hidden; will-change:transform; }
+/* ---------- Arriba: la pasarela de menús. Termina en diagonal: baja a la izquierda y sube a la derecha ----------
+   Cada columna es UNA pieza que solo baja con transform (va fluida con ahorro de energía). La diagonal es una cuña blanca quieta encima, no un recorte: pesa menos. */
+#pasa{ position:absolute; z-index:2; left:0; top:0; width:100%; height:var(--ph, 260px); overflow:hidden; background:#0B0B0C; pointer-events:none; }
+#pasa .giro{ position:absolute; left:-9%; top:-30%; width:118%; display:grid; grid-template-columns:repeat(3, 1fr); gap:9px; transform:rotate(13deg); transform-origin:50% 210px; }
+#pasa .tira{ display:flex; flex-direction:column; will-change:transform; animation:pasa 54s linear infinite; } #pasa .tira:nth-child(2){ animation-delay:-21s; } #pasa .tira:nth-child(3){ animation-delay:-39s; }
+#pasa img{ display:block; width:100%; height:auto; margin-bottom:9px; border-radius:10px; }
+@keyframes pasa{ from{ transform:translateY(-50%); } to{ transform:none; } }
+@media (prefers-reduced-motion:reduce){ #pasa .tira{ animation-play-state:paused; } }
+/* lo oscuro detrás del nombre (a la derecha se ven los menús limpios) y, arriba, del color de la hora */
+#pasa::before{ content:''; position:absolute; z-index:1; inset:0; background:linear-gradient(#0B0B0C 12px, rgba(11,11,12,0) 30%), linear-gradient(97deg, rgba(11,11,12,.88) 0, rgba(11,11,12,.74) 42%, rgba(11,11,12,.34) 66%, rgba(11,11,12,0) 88%); }
+#cuna{ position:absolute; z-index:2; left:0; right:0; top:calc(var(--ph, 260px) * .68); height:calc(var(--ph, 260px) * .32 + 3px); background:#fff; clip-path:polygon(0 calc(100% - 4px), 100% 0, 100% 100%, 0 100%); pointer-events:none; } #pasa[hidden] + #cuna{ display:none; }
 .logo{ font-weight:500; letter-spacing:.15em; line-height:1; white-space:nowrap; }
 #marca{ position:absolute; z-index:3; left:var(--lado); right:var(--lado); --ic:clamp(34px, calc(var(--h) * .07), 54px); top:max(calc(var(--h) * .118), calc(env(safe-area-inset-top) + var(--ic) + 21px)); color:#fff; pointer-events:none; }
 /* Letra gruesa como los títulos de App Store: la de Apple en iPhone; en Android, Inter (solo trae las letras de EatShop) */
@@ -40,21 +48,6 @@ button{ background:none; border:0; padding:0; cursor:pointer; touch-action:manip
 #marca p{ margin-top:13px; font-size:13px; color:rgba(255,255,255,.78); }
 @media (max-width:340px){ #marca p{ font-size:11px; } }
 @media (max-height:520px){ #marca{ top:calc(var(--h) * .085); } #marca .logo{ font-size:28px; } #marca p{ margin-top:9px; font-size:11px; } #marca .icono{ display:none; } }
-
-/* ---------- Bienvenida (medidas de la captura del usuario) ---------- */
-#hola{ position:absolute; inset:0; z-index:1; display:flex; flex-direction:column; align-items:center; height:var(--h); padding:calc(var(--h) * .055 + env(safe-area-inset-top)) 15px calc(var(--h) * .035 + env(safe-area-inset-bottom)); background:#fff; font-family:Instrument, system-ui, sans-serif; text-align:center; overflow:hidden; }
-#ronda{ position:relative; flex:1; align-self:stretch; min-height:0; margin:0 -15px; display:grid; place-items:center; }
-.plato{ position:absolute; inset:0; pointer-events:none; }
-.plato i{ position:absolute; left:50%; top:50%; will-change:transform; }
-.plato img{ display:block; width:100%; height:100%; object-fit:contain; }
-#ronda h1{ position:relative; font-size:clamp(19px, min(6.5vw, 3.7vh), 28px); font-weight:700; line-height:1.3; letter-spacing:-.018em; }
-#holaBtn{ flex:none; width:100%; height:48px; border-radius:24px; background:#2B90FF; color:#fff; font-size:16px; font-weight:600; transition:transform .16s cubic-bezier(.23,1,.32,1); }
-#holaBtn:active{ transform:scale(.955); }
-.hola-legal{ margin-top:14px; max-width:320px; font-size:13px; line-height:1.4; color:#5C5C61; text-wrap:balance; }
-.hola-legal a{ color:#0F78E6; text-decoration:none; }
-#hola :focus-visible{ outline:2px solid #2B90FF; outline-offset:3px; }
-
-#gota{ position:absolute; z-index:5; border-radius:50%; background:#2B90FF; pointer-events:none; will-change:transform; }
 
 /* ---------- Acceso ---------- */
 #acceso{ position:relative; z-index:1; background:#fff; }

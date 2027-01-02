@@ -1,2 +1,0 @@
-Comidas 3D hechas para Duet UI (modeladas y renderizadas en Blender). Los guiones estan en marca/comida-3d/.
-bebida.webp (sin usar): Fluent Emoji de Microsoft, licencia MIT, Copyright (c) Microsoft Corporation. https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE

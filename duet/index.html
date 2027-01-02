@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://yacmyrpluhjaphvrbqno.supabase.co; form-action 'self'; base-uri 'none'; frame-src 'self'; manifest-src 'self'">
 <link rel="canonical" href="https://vendoplusoficial.com/">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#0B0B0C">
 <meta name="format-detection" content="telephone=no">
 <title>EatShop Panel</title>
 <link rel="icon" type="image/svg+xml" href="/icon.svg?v=7">
@@ -15,7 +15,7 @@
 <link rel="preload" href="fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/instrument.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://yacmyrpluhjaphvrbqno.supabase.co" crossorigin>
-<link rel="stylesheet" href="duet.css?v=24">
+<link rel="stylesheet" href="duet.css?v=25">
 <link rel="stylesheet" href="../vendo-hoja.css?v=1">
 </head>
 <body>
@@ -23,7 +23,6 @@
 <div id="orillaA" aria-hidden="true"></div><div id="orillaB" aria-hidden="true"></div>
 <div id="gira"><p>Gira tu celular</p></div>
 <div id="app" class="claro">
-  <i id="gota" hidden></i>
 
   <!-- Solo al CREAR cuenta: blanca, con tarjetas que pasan despacio. VAN EN BLANCO: el usuario mandará los diseños de los menús (cada <b> será su <img>) -->
   <main id="fin" hidden>
@@ -97,28 +96,19 @@
     </form>
   </main>
 
-  <svg class="manto" id="mantoA" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
-  <svg class="manto" id="mantoB" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
+  <!-- Arriba: los menús pasan como en pasarela (3 columnas) y terminan en diagonal. Los dibuja marca/creador/pasarela.js; cada columna va dos veces para que nunca se corte -->
+  <div id="pasa" aria-hidden="true" hidden><div class="giro"><div class="tira"><img src="menus/p7.webp?v=1" alt="" width="360" height="696" decoding="async"><img src="menus/p2.webp?v=1" alt="" width="360" height="696" decoding="async"><img src="menus/p5.webp?v=1" alt="" width="360" height="696" decoding="async"><img src="menus/p7.webp?v=1" alt="" width="360" height="696" decoding="async"><img src="menus/p2.webp?v=1" alt="" width="360" height="696" decoding="async"><img src="menus/p5.webp?v=1" alt="" width="360" height="696" decoding="async"></div><div class="tira"><img src="menus/p0.webp?v=1" alt="" width="360" height="696" decoding="async"><img src="menus/p4.webp?v=1" alt="" width="360" height="696" decoding="async"><img src="menus/p8.webp?v=1" alt="" width="360" height="696" decoding="async"><img src="menus/p0.webp?v=1" alt="" width="360" height="696" decoding="async"><img src="menus/p4.webp?v=1" alt="" width="360" height="696" decoding="async"><img src="menus/p8.webp?v=1" alt="" width="360" height="696" decoding="async"></div><div class="tira"><img src="menus/p3.webp?v=1" alt="" width="360" height="696" decoding="async"><img src="menus/p1.webp?v=1" alt="" width="360" height="696" decoding="async"><img src="menus/p6.webp?v=1" alt="" width="360" height="696" decoding="async"><img src="menus/p3.webp?v=1" alt="" width="360" height="696" decoding="async"><img src="menus/p1.webp?v=1" alt="" width="360" height="696" decoding="async"><img src="menus/p6.webp?v=1" alt="" width="360" height="696" decoding="async"></div></div></div><i id="cuna" aria-hidden="true"></i>
 
   <header id="marca" hidden>
-    <svg class="icono" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="124" fill="#fff"/><g fill="#2B90FF" transform="translate(256 256) scale(1.12) translate(-256 -257)"><path d="M116 222c0-68 58-110 140-110s140 42 140 110a14 14 0 0 1-14 14H130a14 14 0 0 1-14-14z"/><rect x="116" y="262" width="204" height="46" rx="23"/><path d="M130 334h252a14 14 0 0 1 14 14c0 32-26 54-58 54H174c-32 0-58-22-58-54a14 14 0 0 1 14-14z"/></g></svg>
+    <svg class="icono" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="124" fill="#fff"/><g fill="#0B0B0C" transform="translate(256 256) scale(1.12) translate(-256 -257)"><path d="M116 222c0-68 58-110 140-110s140 42 140 110a14 14 0 0 1-14 14H130a14 14 0 0 1-14-14z"/><rect x="116" y="262" width="204" height="46" rx="23"/><path d="M130 334h252a14 14 0 0 1 14 14c0 32-26 54-58 54H174c-32 0-58-22-58-54a14 14 0 0 1 14-14z"/></g></svg>
     <div class="logo">EatShop Panel</div>
     <p id="sub"></p>
   </header>
 
-  <!-- Bienvenida (sin sesión): comidas girando alrededor de la frase. Hechas en Blender: marca/comida-3d/ -->
-  <main id="hola" hidden>
-    <div id="ronda">
-      <div class="plato" aria-hidden="true"><i><img src="comida/hamburguesa.webp" alt="" decoding="async"></i><i><img src="comida/cafe.webp" alt="" decoding="async"></i><i><img src="comida/moneda.webp" alt="" decoding="async"></i><i><img src="comida/dona.webp" alt="" decoding="async"></i><i><img src="comida/sushi.webp" alt="" decoding="async"></i><i><img src="comida/bolsa.webp" alt="" decoding="async"></i><i><img src="comida/pizza.webp" alt="" decoding="async"></i><i><img src="comida/helado.webp" alt="" decoding="async"></i><i><img src="comida/impresora.webp" alt="" decoding="async"></i><i><img src="comida/hotdog.webp" alt="" decoding="async"></i></div>
-      <h1>Crea tu menú digital<br>y recibe pedidos<br>en un solo lugar</h1>
-    </div>
-    <button type="button" id="holaBtn">Empezar</button>
-    <p class="hola-legal">Si continúas usando EatShop Panel, aceptas nuestros <span class="dos"><a data-hoja="t" href="../legal.html?doc=t" target="_blank" rel="noopener">Términos del servicio</a> y la <a data-hoja="p" href="../legal.html?doc=p" target="_blank" rel="noopener">política de privacidad</a>.</span></p>
-  </main>
 </div>
 <noscript>EatShop necesita JavaScript para funcionar.</noscript>
 <script src="../vendor/supabase-2.119.0.js"></script>
 <script src="../vendo-hoja.js?v=2"></script>
-<script src="duet.js?v=28"></script>
+<script src="duet.js?v=29"></script>
 </body>
 </html>
