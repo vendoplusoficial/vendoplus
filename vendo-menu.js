@@ -107,7 +107,7 @@ function vmRender(d, x){
     root.querySelector('.vm-av').innerHTML = av; if(!vm.ok) return; const M = vmW().MENU; M.vivo(vmVivo()); const l = vmProds(d); if(l.length) M.productos(l, vmLimpio(nom), true); return;
   }
   vmJunta(); vm.ok = false; vm.k = k; vm.dis = x; root.innerHTML = `<div class="vm"><div class="vm-av" role="status">${av}</div><iframe title="${escapeHtml(nom)}"></iframe></div>`;
-  const f = vm.f = root.querySelector('iframe'); f.onload = () => vmListo(f); f.src = 'menus/' + (x.d ? 'crea' : 'd' + VM_PLANT[x.id]) + '.html?v=e434355';
+  const f = vm.f = root.querySelector('iframe'); f.onload = () => vmListo(f); f.src = 'menus/' + (x.d ? 'crea' : 'd' + VM_PLANT[x.id]) + '.html?v=b906e66';
 }
 /* la página del cliente: con diseño elegido se ve el diseño; sin él, la base blanca de siempre */
 { const antes = cgRender; cgRender = function(d){ const x = vmDis(d); if(x && (x.d && /^cr_\w+$/.test(x.id) || VM_PLANT[x.id]) && d.prods.length) return vmRender(d, x); if(document.body.classList.contains('vm-on')){ vmJunta(); vm.f = null; vm.k = ''; document.body.classList.remove('vm-on'); document.body.style.background = ''; } return antes.apply(this, arguments); }; }

@@ -44,20 +44,20 @@ const grupo=id=>{const q=busca(id);return q&&q.e.gr?q.L.filter(e=>e.gr===q.e.gr)
 
 /* ---------- tocar ---------- */
 let ult=0;
-function toca(x,y){const H=document.elementsFromPoint(x,y),C=[];let sec=null,con=false;for(const h of H){const c=h.closest('.ce');if(c){const id=c.dataset.ce,q=busca(id);if(q&&!C.includes(id)&&!con)C.push(id);else if(q&&con&&!C.includes(id))C.push(id);continue}if(h.closest('.cc0')&&!h.matches('.cc0')&&!C.length)con=true;const s=h.closest('.cs');if(s&&!sec)sec=s.dataset.cs}
- if(!H.some(h=>h.id==='app'||h.closest&&h.closest('#app'))){return elige('',[])}
+function toca(x,y){const EP=document.elementsFromPoint(x,y),C=[];let sec=null,con=false;for(const h of EP){const c=h.closest('.ce');if(c){const id=c.dataset.ce,q=busca(id);if(q&&!C.includes(id)&&!con)C.push(id);else if(q&&con&&!C.includes(id))C.push(id);continue}if(h.closest('.cc0')&&!h.matches('.cc0')&&!C.length)con=true;const s=h.closest('.cs');if(s&&!sec)sec=s.dataset.cs}
+ if(!EP.some(h=>h.id==='app'||h.closest&&h.closest('#app'))){return elige('',[])}
  /* con algo elegido, tocar afuera nada más lo suelta */
  if(!MULTI&&(SE.k==='e'&&!SE.ids.some(i=>C.includes(i))||SE.k==='s'&&sec!==SE.ids[0]))return elige('',[]);
  if(con&&C.length&&!(SE.k==='e'))C.length=0;                                                     /* tocó un platillo o un título: es su sección, no el adorno de atrás */
  if(MULTI&&C.length){const g=grupo(C[0]),ya=SE.k==='e'&&g.every(i=>SE.ids.includes(i));return elige('e',ya?SE.ids.filter(i=>!g.includes(i)):[...new Set((SE.k==='e'?SE.ids:[]).concat(g))])}
  if(C.length){const a=SE.k==='e'&&SE.ids.length===1?C.indexOf(SE.ids[0]):-1;if(a>=0){const q=busca(C[a]);if(q&&!q.e.ne&&!q.e.lk&&(/[tb]/.test(q.e.t)||q.e.t==='w'&&q.e.k==='red')){CR.alTexto&&CR.alTexto(C[a]);return}if(q&&q.e.t==='i'&&!q.e.s&&!q.e.lk){CR.alFoto&&CR.alFoto();return}if(con&&a===C.length-1&&sec)return elige('s',[sec]);return elige('e',grupo(C[(a+1)%C.length]))}return elige('e',grupo(C[0]))}
  if(H())return sec?elige('s',[sec]):elige('',[]);elige('p',[S.v])}
-addEventListener('click',e=>{if(!CED)return;e.preventDefault();e.stopImmediatePropagation();const m=e.target.closest('#ov b.bo');if(m&&/^(x|lk)$/.test(m.dataset.a)){ult=Date.now();return CR.alMini&&CR.alMini(m.dataset.a==='x'?'bor':'lk')}if(e.target.closest('#ov b')||Date.now()-ult<350)return;toca(e.clientX,e.clientY)},true);
+addEventListener('click',e=>{if(!CED)return;e.preventDefault();e.stopImmediatePropagation();const m=e.target.closest('#ov b.bo');if(m&&/^(x|lk)$/.test(m.dataset.a)){ult=Date.now();return CR.alMini&&CR.alMini(m.dataset.a==='x'?'bor':'lk')}if(e.target.closest('#ov b')||Date.now()-ult<350)return;if(CR.quieto)return CR.alQuieto&&CR.alQuieto();toca(e.clientX,e.clientY)},true);
 /* mientras se edita, lo de tocar un menú normal no corre */
 for(const t of['touchstart','touchend','mousedown','focusin'])addEventListener(t,e=>{if(CED)e.stopPropagation()},true);
 document.addEventListener('contextmenu',e=>{if(CED)e.preventDefault()});
 /* dejar presionado = elegir varias */
-let pre=0,px0=0,py0=0;document.addEventListener('pointerdown',e=>{if(!CED||!e.isPrimary)return;px0=e.clientX;py0=e.clientY;clearTimeout(pre);const c=e.target.closest('.ce');if(c&&!e.target.closest('#ov'))pre=setTimeout(()=>{ult=Date.now();MULTI=true;CR.alVarios&&CR.alVarios(true);elige('e',[...new Set((SE.k==='e'?SE.ids:[]).concat(grupo(c.dataset.ce)))]);setTimeout(()=>{ult=Date.now()},300);try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}},480)},true);
+let pre=0,px0=0,py0=0;document.addEventListener('pointerdown',e=>{if(!CED||!e.isPrimary)return;px0=e.clientX;py0=e.clientY;clearTimeout(pre);const c=!CR.quieto&&e.target.closest('.ce');if(c&&!e.target.closest('#ov'))pre=setTimeout(()=>{ult=Date.now();MULTI=true;CR.alVarios&&CR.alVarios(true);elige('e',[...new Set((SE.k==='e'?SE.ids:[]).concat(grupo(c.dataset.ce)))]);setTimeout(()=>{ult=Date.now()},300);try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}},480)},true);
 document.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-px0,e.clientY-py0)>8)clearTimeout(pre)},{capture:true,passive:true});for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>clearTimeout(pre),true);
 
 /* ---------- mover, agrandar y girar ---------- */

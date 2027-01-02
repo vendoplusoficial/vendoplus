@@ -14,3 +14,5 @@ return{
 }})();
 /* la foto de perfil de ejemplo, de la misma comida */
 Object.entries({no:'mar',ig:'macr',ham:'b3',mex:'ta1',caf:'ca6',sus:'su3',res:'pl6'}).forEach(([k,f])=>{EJ[k].l=`f/${f}.webp`});
+/* Sin nombres inventados (lo pidió el usuario, 2 ene): las fotos son de verdad, pero todo dice qué es y ya */
+for(const k in EJ){const q=EJ[k],C=q.CATS.slice();q.CATS=C.map((_,i)=>'Título '+(i+1));Object.values(q.D).forEach((p,i)=>{p.k='Título '+(C.indexOf(p.k)+1);p.n='Producto '+(i+1);p.d='Descripción';p.p=100;delete p.l})}
